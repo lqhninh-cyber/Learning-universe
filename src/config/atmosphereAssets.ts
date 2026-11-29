@@ -41,11 +41,6 @@ export const STUDIO_PREVIEW_ASSETS = {
     alt: 'Bàn phác thảo hình học không gian với vở ô ly và bút bảng viết toán',
     fallbackGradient: 'linear-gradient(135deg, #EAF3F6 0%, #DFECE9 54%, #F6EFE2 100%)',
   },
-  examBuilder: {
-    src: `${ATMOSPHERE_BASE_PATH}/studio-exam-folio.jpg`,
-    alt: 'Tập hồ sơ soạn đề toán học kèm thước đồng và dải ruy-băng ngọc lục bảo',
-    fallbackGradient: 'linear-gradient(135deg, #F6F1E7 0%, #E7EFEA 55%, #DCE6E2 100%)',
-  },
 } as const;
 
 export const PLANNER_EMPTY_ASSET = {

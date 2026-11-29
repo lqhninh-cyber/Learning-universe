@@ -180,8 +180,8 @@ describe('Tính năng Cá nhân hóa Trang Tổng quan (Step 1)', () => {
 
     expect(screen.getByTestId('recent-studio-shelf')).toBeInTheDocument();
     const studioStrip = screen.getByTestId('studio-visual-preview-strip');
-    expect(studioStrip.querySelectorAll('img')).toHaveLength(2);
-    expect(screen.getByTestId('studio-recent-exam')).toBeInTheDocument();
+    expect(studioStrip.querySelectorAll('img')).toHaveLength(1);
+    expect(screen.queryByTestId('studio-recent-exam')).not.toBeInTheDocument();
     expect(screen.getByTestId('calendar-studio-section')).toBeInTheDocument();
     expect(screen.getByTestId('todo-empty-illustration')).toBeInTheDocument();
 

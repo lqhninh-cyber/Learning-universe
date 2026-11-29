@@ -26,7 +26,7 @@ function RootLayoutContent() {
     /^\/(mon-hoc|courses)\/[^/]+\/[^/]+\/[^/]+\/?$/.test(pathname) ||
     /^\/bai-hoc\/[^/]+\/?$/.test(pathname) ||
     pathname === '/dev/mdx';
-  const isStudioPage = pathname === ROUTES.mathInk || pathname === ROUTES.examBuilder;
+  const isStudioPage = pathname === ROUTES.mathInk;
   const isFullWidthWorkspace = isHomePage || isLearningSpacePage || isLessonPage || isStudioPage;
 
   const { theme } = useReadingSettings();

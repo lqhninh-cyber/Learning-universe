@@ -254,8 +254,7 @@ export const HeaderAccountMenu: FC<HeaderAccountMenuProps> = ({
 
               <p className="font-mono text-[10px] leading-snug text-[var(--text-muted)] tabular-nums">
                 Tiến độ {Math.round(storageUsage.progressKB + storageUsage.workspaceKB)} KB · Vở
-                viết {Math.round(storageUsage.mathInkKB)} KB · Đề thi{' '}
-                {Math.round(storageUsage.examBuilderKB)} KB
+                viết {Math.round(storageUsage.mathInkKB)} KB
               </p>
 
               <div className="space-y-1.5 pt-0.5">

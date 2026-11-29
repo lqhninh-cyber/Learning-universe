@@ -3,8 +3,6 @@ import {
   BookOpen,
   CornerDownLeft,
   Download,
-  FilePenLine,
-  FilePlus2,
   FolderKanban,
   Gamepad2,
   Hourglass,
@@ -36,7 +34,6 @@ import { getIslandSubjectByIdOrSlug } from '@/context/island-helpers';
 import { useLayout } from '@/context/LayoutContext';
 import { usePomodoro } from '@/context/PomodoroContext';
 import { useReadingSettings } from '@/context/ReadingSettingsContext';
-import { selectActiveExamBucket, useExamBuilderStore } from '@/features/exam-builder';
 import { getAllGlossaryEntries } from '@/features/math-glossary';
 import {
   selectActiveInkBucket,
@@ -269,15 +266,11 @@ export const CommandPalette: FC<CommandPaletteProps> = ({
   const { pomodoro, startPomodoro, pausePomodoro, resumePomodoro, resetPomodoro } = usePomodoro();
   const { canInstall, isStandalone, promptInstall } = usePwaStatus();
 
-  // Kết nối trực tiếp Vở Bảng viết & Đề thi trong Xưởng Soạn đề
+  // Kết nối trực tiếp Vở Bảng viết
   const inkBucket = useInkNotebookStore(selectActiveInkBucket);
   const inkFolders = useInkNotebookStore(selectActiveInkFolders);
   const selectNotebook = useInkNotebookStore((s) => s.selectNotebook);
   const createNotebook = useInkNotebookStore((s) => s.createNotebook);
-
-  const examBucket = useExamBuilderStore(selectActiveExamBucket);
-  const selectExam = useExamBuilderStore((s) => s.selectExam);
-  const createNewExam = useExamBuilderStore((s) => s.createNewExam);
 
   const [query, setQuery] = useState('');
   const [activeScope, setActiveScope] = useState<OsCommandScopeKey>('all');
@@ -391,19 +384,6 @@ export const CommandPalette: FC<CommandPaletteProps> = ({
           'tap giang ghi hinh quay video bai giang micro teaching laser thuyet trinh su pham',
       },
       {
-        id: 'action-new-exam',
-        group: 'actions',
-        title: 'Tạo đề kiểm tra mới trong Xưởng Soạn đề',
-        subtitle: 'Khởi tạo đề chuẩn THPT 2025 (A–D, Đúng/Sai, Trả lời ngắn) sẵn sàng xuất PDF',
-        badge: 'Tạo đề',
-        dotColor: '#1B5E4A',
-        searchText: 'tao de moi xuong soan de kiem tra de thi trac nghiem latex a4',
-        onExecute: () => {
-          createNewExam('blank');
-          void navigate(ROUTES.examBuilder);
-        },
-      },
-      {
         id: 'action-pomodoro',
         group: 'actions',
         title: isPomodoroRunning
@@ -460,16 +440,6 @@ export const CommandPalette: FC<CommandPaletteProps> = ({
           'bang viet scrble ink vo o ly ve do thi ham so hinh khong gian 3d geogebra cong thuc',
       },
       {
-        id: 'action-goto-exam-builder',
-        group: 'actions',
-        title: 'Mở Soạn đề',
-        subtitle: 'Soạn đề 3 phần chuẩn PDF (A–D, Đúng/Sai, Trả lời ngắn), KaTeX & in A4',
-        badge: 'Soạn đề',
-        dotColor: '#1B5E4A',
-        href: ROUTES.examBuilder,
-        searchText: 'soan de tao de kiem tra toan trac nghiem dung sai tra loi ngan latex pdf in',
-      },
-      {
         id: 'action-goto-billiards',
         group: 'actions',
         title: 'Đi tới Bida 8-Ball Khoáng Thạch',
@@ -513,7 +483,6 @@ export const CommandPalette: FC<CommandPaletteProps> = ({
     return list;
   }, [
     canInstall,
-    createNewExam,
     createNotebook,
     isDark,
     isRailCollapsed,
@@ -561,22 +530,8 @@ export const CommandPalette: FC<CommandPaletteProps> = ({
       };
     });
 
-    const examItems: OsCommandItem[] = examBucket.exams.map((exam) => ({
-      id: `studio-exam-${exam.id}`,
-      group: 'studio',
-      title: exam.title,
-      subtitle: `Xưởng Soạn đề · ${exam.images.length} hình đính kèm · Chuẩn in A4 / LaTeX`,
-      badge: 'Đề soạn',
-      dotColor: '#1B5E4A',
-      searchText: `${exam.title} de thi de kiem tra xuong soan de studio`,
-      onExecute: () => {
-        selectExam(exam.id);
-        void navigate(ROUTES.examBuilder);
-      },
-    }));
-
-    return [...notebookItems, ...examItems];
-  }, [examBucket.exams, inkBucket.notebooks, inkFolders, navigate, selectExam, selectNotebook]);
+    return notebookItems;
+  }, [inkBucket.notebooks, inkFolders, navigate, selectNotebook]);
 
   const groups = useMemo<readonly CommandGroupSection[]>(() => {
     const isEmpty = query.trim().length === 0;
@@ -623,7 +578,7 @@ export const CommandPalette: FC<CommandPaletteProps> = ({
       { key: 'actions', label: 'LỆNH NHANH OS', icon: Sparkles, items: matchedActions },
       {
         key: 'studio',
-        label: `STUDIO CÁ NHÂN (${inkBucket.notebooks.length} VỞ · ${examBucket.exams.length} ĐỀ)`,
+        label: `STUDIO CÁ NHÂN (${inkBucket.notebooks.length} VỞ)`,
         icon: FolderKanban,
         items: matchedStudio,
       },
@@ -648,14 +603,7 @@ export const CommandPalette: FC<CommandPaletteProps> = ({
     ];
 
     return all.filter((section) => section.items.length > 0);
-  }, [
-    activeScope,
-    examBucket.exams.length,
-    inkBucket.notebooks.length,
-    osActionItems,
-    query,
-    studioItems,
-  ]);
+  }, [activeScope, inkBucket.notebooks.length, osActionItems, query, studioItems]);
 
   const flatItems = useMemo(() => groups.flatMap((section) => section.items), [groups]);
 
@@ -755,10 +703,6 @@ export const CommandPalette: FC<CommandPaletteProps> = ({
         icon = <PenTool className="h-4 w-4 shrink-0" aria-hidden="true" />;
       } else if (item.id === 'action-teach-mode') {
         icon = <Presentation className="h-4 w-4 shrink-0" aria-hidden="true" />;
-      } else if (item.id === 'action-new-exam') {
-        icon = <FilePlus2 className="h-4 w-4 shrink-0" aria-hidden="true" />;
-      } else if (item.id === 'action-goto-exam-builder') {
-        icon = <FilePenLine className="h-4 w-4 shrink-0" aria-hidden="true" />;
       } else if (item.id === 'action-install-pwa') {
         icon = <Download className="h-4 w-4 shrink-0" aria-hidden="true" />;
       }
@@ -776,7 +720,6 @@ export const CommandPalette: FC<CommandPaletteProps> = ({
     }
 
     if (item.group === 'studio') {
-      const isExam = item.id.startsWith('studio-exam-');
       return (
         <span
           className={cn(
@@ -784,11 +727,7 @@ export const CommandPalette: FC<CommandPaletteProps> = ({
             isSelected ? 'text-[var(--accent-os)]' : 'text-[var(--text-secondary)]',
           )}
         >
-          {isExam ? (
-            <FilePenLine className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          ) : (
-            <PenTool className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          )}
+          <PenTool className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         </span>
       );
     }

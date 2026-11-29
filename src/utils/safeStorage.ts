@@ -6,7 +6,6 @@ export const LOCAL_STORAGE_QUOTA_KB = 5120;
 export const STORAGE_KEYS = {
   learningProgress: 'learning-universe-progress-v1',
   workspace: 'learning-universe-workspace-v1',
-  examBuilder: 'learning-universe-exam-builder-v1',
   mathInk: 'learning-universe-math-ink-v1',
 } as const;
 
@@ -28,7 +27,6 @@ export interface StorageUsageBreakdown {
   readonly progressKB: number;
   readonly workspaceKB: number;
   readonly mathInkKB: number;
-  readonly examBuilderKB: number;
   readonly otherKB: number;
 }
 
@@ -92,7 +90,6 @@ export function estimateLocalStorageUsage(
     progressKB: 0,
     workspaceKB: 0,
     mathInkKB: 0,
-    examBuilderKB: 0,
     otherKB: 0,
   };
 
@@ -103,7 +100,6 @@ export function estimateLocalStorageUsage(
   let progressBytes = 0;
   let workspaceBytes = 0;
   let mathInkBytes = 0;
-  let examBuilderBytes = 0;
   let otherBytes = 0;
 
   try {
@@ -121,8 +117,6 @@ export function estimateLocalStorageUsage(
         workspaceBytes += bytes;
       } else if (k === STORAGE_KEYS.mathInk) {
         mathInkBytes += bytes;
-      } else if (k === STORAGE_KEYS.examBuilder) {
-        examBuilderBytes += bytes;
       } else {
         otherBytes += bytes;
       }
@@ -142,7 +136,6 @@ export function estimateLocalStorageUsage(
     progressKB: bytesToKB(progressBytes),
     workspaceKB: bytesToKB(workspaceBytes),
     mathInkKB: bytesToKB(mathInkBytes),
-    examBuilderKB: bytesToKB(examBuilderBytes),
     otherKB: bytesToKB(otherBytes),
   };
 }

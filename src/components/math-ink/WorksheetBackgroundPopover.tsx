@@ -5,9 +5,7 @@ import { cn } from '@/shared/lib/cn';
 
 export interface WorksheetBackgroundPopoverProps {
   readonly background: InkWorksheetBackground | null | undefined;
-  readonly activeExamTitle: string | null;
   readonly onUploadImages: (files: FileList) => void;
-  readonly onImportActiveExam: () => void;
   readonly onUpdateBackground: (patch: Partial<InkWorksheetBackground>) => void;
   readonly onRemoveBackground: () => void;
   readonly onClose: () => void;
@@ -25,9 +23,7 @@ const FIT_OPTIONS: readonly {
 
 export const WorksheetBackgroundPopover: FC<WorksheetBackgroundPopoverProps> = ({
   background,
-  activeExamTitle,
   onUploadImages,
-  onImportActiveExam,
   onUpdateBackground,
   onRemoveBackground,
   onClose,
@@ -72,11 +68,11 @@ export const WorksheetBackgroundPopover: FC<WorksheetBackgroundPopoverProps> = (
       </div>
 
       <p className="mb-3 text-[11px] leading-relaxed text-[var(--text-muted)]">
-        Gắn ảnh chụp đề thi hoặc nạp đề từ <strong>Xưởng Soạn Đề</strong> làm lớp nền cố định để
-        dùng bút viết lời giải trực tiếp mà không sợ dịch chuyển đề.
+        Gắn ảnh chụp phiếu bài tập hoặc trang đề thi làm lớp nền cố định để dùng bút viết lời giải
+        trực tiếp mà không sợ dịch chuyển đề.
       </p>
 
-      {/* Hai nguồn nạp nhanh */}
+      {/* Nguồn nạp nhanh */}
       <div className="mb-3 space-y-1.5">
         <button
           type="button"
@@ -87,21 +83,6 @@ export const WorksheetBackgroundPopover: FC<WorksheetBackgroundPopoverProps> = (
           <ImageUp className="h-4 w-4" aria-hidden="true" />
           <span>Chọn ảnh phiếu bài tập (1 hoặc nhiều trang)</span>
         </button>
-
-        {activeExamTitle && (
-          <button
-            type="button"
-            data-testid="worksheet-import-exam-btn"
-            onClick={onImportActiveExam}
-            className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 py-2 text-xs font-medium text-[var(--text-main)] transition-colors hover:border-[var(--accent-os)]"
-          >
-            <FileText
-              className="h-3.5 w-3.5 text-[#8C5828] dark:text-[#D4AF6A]"
-              aria-hidden="true"
-            />
-            <span className="truncate">Nạp đề: {activeExamTitle}</span>
-          </button>
-        )}
       </div>
 
       {/* Điều khiển nền phiếu đang gắn */}

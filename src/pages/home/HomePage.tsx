@@ -186,7 +186,7 @@ function DashboardPomodoroBar() {
  * TRANG TỔNG QUAN (/): ACADEMIC OS PERSONALIZED WORKSPACE
  * - Khối A: Khung Hero thích ứng theo khung giờ (Sáng/Chiều/Tối/Đêm) + lời chào cá nhân hóa, KHÔNG lặp thanh tìm kiếm.
  * - Khối B: 3 thẻ (Đang học dở | Chỉ số + Pomodoro | Việc hôm nay & mục tiêu tuần).
- *   Lối tắt điều hướng (Không gian học tập, Bảng viết, Soạn đề, Thư giãn) đã có ở Rail trái nên không lặp lại.
+ *   Lối tắt điều hướng (Không gian học tập, Bảng viết, Thư giãn) đã có ở Rail trái nên không lặp lại.
  * - Khối C: 4 Thẻ Học Phần với đồ họa vector toán học siêu mảnh (SVG thuần, 0% ảnh phong cảnh) + bài học gần nhất theo môn.
  * - Khối D: Lịch biểu (Calendar) + Mốc kỳ thi + To-Do List cá nhân hóa theo tài khoản & Nhịp chuyên cần (Streak, Nhiệt đồ 28 ngày, Mục tiêu tuần).
  * - Khối E: Di sản trong ngày (kèm dòng liên hệ Toán học/Sư phạm 40/40) + Thuật ngữ KaTeX (có chế độ Flashcard).

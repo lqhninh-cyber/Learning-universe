@@ -6,7 +6,6 @@ import { IslandProvider, POMODORO_RETURN_PATH_KEY, useIsland } from '@/context/I
 import { LayoutProvider } from '@/context/LayoutContext';
 import { ReadingSettingsProvider } from '@/context/ReadingSettingsContext';
 import { AuthProvider } from '@/features/auth';
-import { useExamBuilderStore } from '@/features/exam-builder';
 import { useLearningStore } from '@/features/learning';
 import { selectActiveNotebook, useInkNotebookStore } from '@/features/math-ink';
 import { resetPwaStatusForTests } from '@/shared/hooks/usePwaStatus';
@@ -60,7 +59,6 @@ describe('Academic OS AppShell, LeftRail, TopContextBar & CommandPalette (⌘K)'
     sessionStorage.clear();
     useLearningStore.getState().resetLearningStore();
     useInkNotebookStore.getState().resetInkStore();
-    useExamBuilderStore.getState().resetExamBuilderStore();
     resetPwaStatusForTests();
     document.documentElement.classList.remove('dark');
     document.documentElement.removeAttribute('data-theme');
@@ -90,7 +88,6 @@ describe('Academic OS AppShell, LeftRail, TopContextBar & CommandPalette (⌘K)'
       'href',
       '/thuat-ngu',
     );
-    expect(within(rail).getByRole('link', { name: 'Soạn đề' })).toHaveAttribute('href', '/soan-de');
     expect(within(rail).getByRole('link', { name: 'Bảng viết' })).toHaveAttribute(
       'href',
       '/bang-viet',

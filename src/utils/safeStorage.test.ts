@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useExamBuilderStore } from '@/features/exam-builder';
 import { buildExerciseStorageKey, useLearningStore } from '@/features/learning';
 import { useInkNotebookStore } from '@/features/math-ink';
 import {
@@ -33,7 +32,6 @@ describe('safeStorage, IndexedDB mediaDb & JSON Backup Snapshot', () => {
     localStorage.clear();
     clearMediaMemoryCache();
     useLearningStore.getState().resetLearningStore();
-    useExamBuilderStore.getState().resetExamBuilderStore();
     useInkNotebookStore.getState().resetInkStore();
   });
 
@@ -90,20 +88,18 @@ describe('safeStorage, IndexedDB mediaDb & JSON Backup Snapshot', () => {
     }
   });
 
-  it('estimateLocalStorageUsage phân loại dung lượng Tiến độ, Vở viết và Đề thi chính xác', () => {
+  it('estimateLocalStorageUsage phân loại dung lượng Tiến độ và Vở viết chính xác', () => {
     localStorage.setItem(STORAGE_KEYS.learningProgress, 'x'.repeat(1024));
     localStorage.setItem(STORAGE_KEYS.mathInk, 'y'.repeat(2048));
-    localStorage.setItem(STORAGE_KEYS.examBuilder, 'z'.repeat(512));
 
     const usage = estimateLocalStorageUsage();
     expect(usage.quotaKB).toBe(5120);
     expect(usage.progressKB).toBeGreaterThanOrEqual(2);
     expect(usage.mathInkKB).toBeGreaterThanOrEqual(4);
-    expect(usage.examBuilderKB).toBeGreaterThanOrEqual(1);
-    expect(usage.totalKB).toBeGreaterThanOrEqual(7);
+    expect(usage.totalKB).toBeGreaterThanOrEqual(6);
   });
 
-  it('mediaDb tách chuỗi base64 ảnh khỏi localStorage sang tham chiếu idb:// cho cả ExamBuilder và MathInk', async () => {
+  it('mediaDb tách chuỗi base64 ảnh khỏi localStorage sang tham chiếu idb:// cho MathInk', async () => {
     const fakePng =
       'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 
@@ -111,18 +107,6 @@ describe('safeStorage, IndexedDB mediaDb & JSON Backup Snapshot', () => {
     expect(isIdbMediaUri(uri)).toBe(true);
     expect(getMediaDataUrlSync(uri)).toBe(fakePng);
     expect(await resolveMediaDataUrl(uri)).toBe(fakePng);
-
-    // Gắn ảnh vào ExamBuilder -> store chỉ giữ idb:// trong JSON của localStorage
-    const attached = useExamBuilderStore.getState().attachImageToActiveExam({
-      dataUrl: fakePng,
-      caption: 'Hình minh họa',
-      widthPercent: 50,
-    });
-    expect(isIdbMediaUri(attached.dataUrl)).toBe(true);
-    expect(await resolveMediaDataUrl(attached.dataUrl)).toBe(fakePng);
-    const persistedExamRaw = localStorage.getItem(STORAGE_KEYS.examBuilder) ?? '';
-    expect(persistedExamRaw).toContain('idb://');
-    expect(persistedExamRaw).not.toContain('data:image/png;base64,');
 
     // Gắn nền phiếu bài tập vào MathInk -> store chỉ giữ idb:// trong localStorage
     useInkNotebookStore.getState().setWorksheetBackground({

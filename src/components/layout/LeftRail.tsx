@@ -2,7 +2,6 @@ import {
   BookMarked,
   BookOpen,
   Compass,
-  FilePenLine,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
@@ -143,7 +142,6 @@ export const LeftRail: FC<LeftRailProps> = ({ hiddenInZen = false }) => {
     pathname.startsWith('/courses/') ||
     pathname.startsWith('/bai-hoc/');
   const isGlossaryActive = pathname === ROUTES.glossary || pathname === '/glossary';
-  const isExamBuilderActive = pathname === ROUTES.examBuilder;
   const isMathInkActive = pathname === ROUTES.mathInk;
 
   const handleSelectFontSize = (scale: ReadingFontSize) => {
@@ -181,7 +179,6 @@ export const LeftRail: FC<LeftRailProps> = ({ hiddenInZen = false }) => {
       ) : undefined,
     },
     { to: ROUTES.glossary, label: 'Kho Thuật ngữ', icon: BookMarked, active: isGlossaryActive },
-    { to: ROUTES.examBuilder, label: 'Soạn đề', icon: FilePenLine, active: isExamBuilderActive },
     {
       to: ROUTES.mathInk,
       label: 'Bảng viết',

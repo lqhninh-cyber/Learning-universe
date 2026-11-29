@@ -1,6 +1,6 @@
 /**
  * Bộ lưu trữ ảnh nhị phân / DataURL nhẹ qua IndexedDB (~110 dòng, 0 dependency).
- * - Tách các chuỗi `data:image/...` lớn của Bảng viết và Soạn đề khỏi localStorage 5MB.
+ * - Tách các chuỗi `data:image/...` lớn của Bảng viết khỏi localStorage 5MB.
  * - Chỉ lưu tham chiếu gọn `idb://<assetId>` vào JSON của Zustand store.
  * - Có bộ nhớ đệm RAM đồng bộ và fallback an toàn cho môi trường jsdom / SSR / Private mode.
  */

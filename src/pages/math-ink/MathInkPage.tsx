@@ -14,7 +14,6 @@ import {
   EyeOff,
   FileDown,
   FileImage,
-  FilePenLine,
   Hand,
   ImagePlus,
   Maximize2,
@@ -50,7 +49,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { FolderNotebookSidebar } from '@/components/math-ink/FolderNotebookSidebar';
 import { FunctionGraphPopover } from '@/components/math-ink/FunctionGraphPopover';
 import { GeoGebraToolbar } from '@/components/math-ink/GeoGebraToolbar';
@@ -76,7 +75,6 @@ import { ToolbarPopoverAnchor } from '@/components/math-ink/ToolbarPopoverAnchor
 import { VariationTablePopover } from '@/components/math-ink/VariationTablePopover';
 import { WorksheetBackgroundPopover } from '@/components/math-ink/WorksheetBackgroundPopover';
 import { useLayout } from '@/context/LayoutContext';
-import { useExamBuilderStore } from '@/features/exam-builder';
 import { buildExerciseStorageKey, useLearningStore } from '@/features/learning';
 import { InlineMathText } from '@/features/math-glossary';
 import {
@@ -97,7 +95,6 @@ import {
   PAGE_DIMENSIONS,
   recognizeInkGesture,
   removeGeoObjectsWithCascade,
-  renderExamTextToWorksheetDataUrl,
   renderInkPageToCanvas,
   renderLaserOverlay,
   selectActiveInkBucket,
@@ -131,7 +128,6 @@ import {
   type SelectionMode,
   type ShapeToolKind,
 } from '@/features/math-ink';
-import { ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import {
   clearExerciseHandoff,
@@ -257,7 +253,6 @@ function translateSelectedOnPage(
 }
 
 export function MathInkPage() {
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { setRailCollapsed } = useLayout();
   const [pinnedExercise, setPinnedExercise] = useState<InkExerciseHandoff | null>(() =>
@@ -325,14 +320,6 @@ export function MathInkPage() {
   const redo = useInkNotebookStore((s) => s.redo);
   const selectPenPreset = useInkNotebookStore((s) => s.selectPenPreset);
   const updateActivePenPreset = useInkNotebookStore((s) => s.updateActivePenPreset);
-
-  const attachImageToActiveExam = useExamBuilderStore((s) => s.attachImageToActiveExam);
-  const updateActiveExam = useExamBuilderStore((s) => s.updateActiveExam);
-  const activeExamTitle = useExamBuilderStore((s) => {
-    const examBucket = s.buckets[s.activeAccountKey];
-    const doc = examBucket?.exams.find((ex) => ex.id === examBucket.activeExamId);
-    return doc?.title ?? null;
-  });
 
   const [activeTool, setActiveTool] = useState<InkActiveTool>('pen');
   const [inkMode, setInkMode] = useState<InkRecognitionMode>('ink');
@@ -412,7 +399,6 @@ export function MathInkPage() {
   const [zoomInputDraft, setZoomInputDraft] = useState<string | null>(null);
   const [isSpaceHeld, setIsSpaceHeld] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [sentToExamNotice, setSentToExamNotice] = useState(false);
   const [isTeachMode, setIsTeachMode] = useState<boolean>(
     () => searchParams.get('mode') === 'teach',
   );
@@ -2581,27 +2567,6 @@ export function MathInkPage() {
     });
   };
 
-  const handleImportActiveExamAsWorksheet = () => {
-    const currentExam = useExamBuilderStore.getState();
-    const activeExamDoc =
-      currentExam.buckets[currentExam.activeAccountKey]?.exams.find(
-        (ex) => ex.id === currentExam.buckets[currentExam.activeAccountKey]?.activeExamId,
-      ) ?? null;
-    if (!activeExamDoc) return;
-
-    const dataUrl = renderExamTextToWorksheetDataUrl(activeExamDoc.title, activeExamDoc.rawMarkup);
-    if (!dataUrl) return;
-    setWorksheetBackground({
-      id: makeLocalId('ws-exam'),
-      title: activeExamDoc.title || 'Đề từ Xưởng Soạn Đề',
-      dataUrl,
-      opacity: 0.95,
-      fitMode: 'top-half',
-      locked: true,
-    });
-    setOpenPopover(null);
-  };
-
   const renderActivePageExportDataUrl = useCallback((): string | null => {
     const scale = 1.5;
     const offscreen = document.createElement('canvas');
@@ -2703,31 +2668,6 @@ export function MathInkPage() {
     } finally {
       setIsExportingPdf(false);
     }
-  };
-
-  const handleSendToExamBuilder = () => {
-    const dataUrl = renderActivePageExportDataUrl();
-    if (!dataUrl) return;
-    const attached = attachImageToActiveExam({
-      dataUrl,
-      caption: `${activeNotebook.title} — Trang ${activeNotebook.activePageIndex + 1}`,
-      widthPercent: 60,
-    });
-    const currentExam = useExamBuilderStore.getState();
-    const activeExamDoc =
-      currentExam.buckets[currentExam.activeAccountKey]?.exams.find(
-        (ex) => ex.id === currentExam.buckets[currentExam.activeAccountKey]?.activeExamId,
-      ) ?? null;
-    if (activeExamDoc) {
-      updateActiveExam({
-        rawMarkup: `${activeExamDoc.rawMarkup}\n[HÌNH:${attached.id}]\n`,
-      });
-    }
-    setSentToExamNotice(true);
-    window.setTimeout(() => {
-      setSentToExamNotice(false);
-      void navigate(ROUTES.examBuilder);
-    }, 650);
   };
 
   const toggleFullscreen = () => {
@@ -3309,9 +3249,7 @@ export function MathInkPage() {
                   <ToolbarPopoverAnchor anchorRef={worksheetAnchorRef} preferAlign="left">
                     <WorksheetBackgroundPopover
                       background={activePage.worksheetBackground}
-                      activeExamTitle={activeExamTitle}
                       onUploadImages={handleUploadWorksheetImages}
-                      onImportActiveExam={handleImportActiveExamAsWorksheet}
                       onUpdateBackground={(patch) => {
                         if (!activePage.worksheetBackground) return;
                         setWorksheetBackground({ ...activePage.worksheetBackground, ...patch });
@@ -3335,7 +3273,7 @@ export function MathInkPage() {
               </button>
             </div>
 
-            {/* PHẢI: Tập giảng · Đưa vào Soạn đề · Xuất PNG / PDF · Toàn màn hình */}
+            {/* PHẢI: Tập giảng · Xuất PNG / PDF · Toàn màn hình */}
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
@@ -3349,26 +3287,6 @@ export function MathInkPage() {
               >
                 <Presentation className="h-4 w-4" aria-hidden="true" />
                 <span className="hidden md:inline">Tập giảng</span>
-              </button>
-
-              <button
-                type="button"
-                data-testid="ink-send-to-exam"
-                onClick={handleSendToExamBuilder}
-                title="Xuất hình trang này và gắn trực tiếp vào đề đang soạn ở Xưởng Soạn Đề"
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--accent-heritage)]/45 bg-[#FDF8F3] px-3 text-[13px] font-semibold text-[#8C5828] transition-colors hover:bg-[#F7ECE0] dark:bg-[#1D1813] dark:text-[#D4AF6A]"
-              >
-                {sentToExamNotice ? (
-                  <>
-                    <Check className="h-4 w-4" aria-hidden="true" />
-                    <span>Đã gửi!</span>
-                  </>
-                ) : (
-                  <>
-                    <FilePenLine className="h-4 w-4" aria-hidden="true" />
-                    <span className="hidden lg:inline">Đưa vào Soạn đề</span>
-                  </>
-                )}
               </button>
 
               <div className="mx-0.5 h-5 w-px bg-[var(--border-hairline)]" />

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useExamBuilderStore } from '@/features/exam-builder';
 import { useLearningStore } from '@/features/learning';
 import { useInkNotebookStore } from '@/features/math-ink';
 import { useWorkspaceStore } from '@/features/workspace';
@@ -53,7 +52,6 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
         .getState()
         .enableLearnerMode(user.fullName || user.email || undefined, user.id);
       useWorkspaceStore.getState().setActiveAccount(user.id);
-      useExamBuilderStore.getState().setActiveAccount(user.id);
       useInkNotebookStore.getState().setActiveAccount(user.id);
       void fetchUserLearningData(user.id).then((cloudData) => {
         if (cloudData) {
@@ -68,7 +66,6 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
     } else {
       useLearningStore.getState().signOutLearnerMode();
       useWorkspaceStore.getState().setActiveAccount(null);
-      useExamBuilderStore.getState().setActiveAccount(null);
       useInkNotebookStore.getState().setActiveAccount(null);
     }
     saveStoredUser(user);

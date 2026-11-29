@@ -90,13 +90,6 @@ export const routes: RouteObject[] = [
         },
       },
       {
-        path: ROUTES.examBuilder,
-        lazy: async () => {
-          const { ExamBuilderPage } = await import('@/pages/exam-builder/ExamBuilderPage');
-          return { Component: ExamBuilderPage };
-        },
-      },
-      {
         path: ROUTES.mathInk,
         lazy: async () => {
           const { MathInkPage } = await import('@/pages/math-ink/MathInkPage');

@@ -76,9 +76,6 @@ function buildContextBreadcrumbs(pathname: string): readonly BreadcrumbSegment[]
   if (pathname === ROUTES.glossary || pathname === '/glossary') {
     return [{ label: 'Kho Thuật ngữ' }];
   }
-  if (pathname === ROUTES.examBuilder) {
-    return [{ label: 'Soạn đề' }];
-  }
   if (pathname === ROUTES.mathInk) {
     return [{ label: 'Bảng viết' }];
   }
@@ -171,7 +168,7 @@ const TopBarPwaStatus: FC = () => {
         <span
           role="status"
           data-testid="topbar-offline-badge"
-          title="Đang ở chế độ Ngoại tuyến — Bảng viết, Soạn đề và bài giảng đã mở vẫn hoạt động bình thường trên máy"
+          title="Đang ở chế độ Ngoại tuyến — Bảng viết và bài giảng đã mở vẫn hoạt động bình thường trên máy"
           className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300"
         >
           <WifiOff className="h-3 w-3 shrink-0" aria-hidden="true" />
