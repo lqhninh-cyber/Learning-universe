@@ -2,7 +2,7 @@
   "stats": {
     "totalLessons": 122,
     "totalTerms": 67,
-    "totalBacklinks": 524,
+    "totalBacklinks": 526,
     "termsWithBacklinks": 67,
     "lessonsWithBacklinks": 116
   },
@@ -2271,6 +2271,14 @@
         "count": 1
       },
       {
+        "lessonId": "toa-do-xa-anh-va-muc-tieu-xa-anh",
+        "lessonCode": "HHAVE 3.2",
+        "lessonTitle": "Tọa độ Xạ ảnh và Mục tiêu Xạ ảnh",
+        "subjectId": "hinh-hoc-affine",
+        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/toa-do-xa-anh-va-muc-tieu-xa-anh",
+        "count": 1
+      },
+      {
         "lessonId": "phuong-trinh-cua-m-phang-trong-khong-gian-xa-anh",
         "lessonCode": "HHAVE 3.3",
         "lessonTitle": "Phương trình của m-Phẳng trong Không gian Xạ ảnh",
@@ -2326,6 +2334,14 @@
         "lessonTitle": "Nhóm các Phép Biến đổi Affine và Hình học Affine",
         "subjectId": "hinh-hoc-affine",
         "href": "/mon-hoc/hinh-hoc-affine/khong-gian-affine/nhom-cac-phep-bien-doi-afin-va-hinh-hoc-afin",
+        "count": 6
+      },
+      {
+        "lessonId": "toa-do-xa-anh-va-muc-tieu-xa-anh",
+        "lessonCode": "HHAVE 3.2",
+        "lessonTitle": "Tọa độ Xạ ảnh và Mục tiêu Xạ ảnh",
+        "subjectId": "hinh-hoc-affine",
+        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/toa-do-xa-anh-va-muc-tieu-xa-anh",
         "count": 6
       },
       {
@@ -3029,6 +3045,14 @@
         "count": 36
       },
       {
+        "lessonId": "toa-do-xa-anh-va-muc-tieu-xa-anh",
+        "lessonCode": "HHAVE 3.2",
+        "lessonTitle": "Tọa độ Xạ ảnh và Mục tiêu Xạ ảnh",
+        "subjectId": "hinh-hoc-affine",
+        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/toa-do-xa-anh-va-muc-tieu-xa-anh",
+        "count": 9
+      },
+      {
         "lessonId": "nguyen-tac-doi-ngau-trong-khong-gian-xa-anh",
         "lessonCode": "HHAVE 3.7",
         "lessonTitle": "Nguyên tắc Đối ngẫu trong Không gian Xạ ảnh",
@@ -3051,14 +3075,6 @@
         "subjectId": "hinh-hoc-affine",
         "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/mo-hinh-xa-anh-cua-khong-gian-afin",
         "count": 5
-      },
-      {
-        "lessonId": "toa-do-xa-anh-va-muc-tieu-xa-anh",
-        "lessonCode": "HHAVE 3.2",
-        "lessonTitle": "Tọa độ Xạ ảnh và Mục tiêu Xạ ảnh",
-        "subjectId": "hinh-hoc-affine",
-        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/toa-do-xa-anh-va-muc-tieu-xa-anh",
-        "count": 3
       },
       {
         "lessonId": "sieu-mat-bac-hai-trong-khong-gian-xa-anh",
@@ -3100,7 +3116,7 @@
         "lessonTitle": "Tọa độ Xạ ảnh và Mục tiêu Xạ ảnh",
         "subjectId": "hinh-hoc-affine",
         "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/toa-do-xa-anh-va-muc-tieu-xa-anh",
-        "count": 17
+        "count": 43
       },
       {
         "lessonId": "ti-so-kep",
@@ -4786,6 +4802,8 @@
     "toa-do-xa-anh-va-muc-tieu-xa-anh": [
       "toa-do-xa-anh",
       "khong-gian-xa-anh",
+      "muc-tieu-afin",
+      "khong-gian-afin",
       "sieu-phang"
     ],
     "phuong-trinh-cua-m-phang-trong-khong-gian-xa-anh": [

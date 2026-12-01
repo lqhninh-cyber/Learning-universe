@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-27T18:31:35.275Z",
+  "updatedAt": "2026-12-01T09:20:43.364Z",
   "lessons": {
     "tap-hop-anh-xa-va-cong-cu-so-hoc": {
       "path": "content/algebraic-structures/00-ngon-ngu-va-cong-cu-dai-so/01-tap-hop-anh-xa-va-cong-cu-so-hoc.mdx",
@@ -1227,7 +1227,7 @@
       "path": "content/affine-geometry/03-khong-gian-xa-anh/02-toa-do-xa-anh-va-muc-tieu-xa-anh.mdx",
       "status": "published",
       "version": "1.0.0",
-      "sha256": "beb7b7ad063d018f9762a8dbf8c4c4574fa1e6e97025b842db30164901232ae4",
+      "sha256": "f2e56d9bd6d3f36ddbefd0f9779d905ec9c939b570b885c65136d9e7cce2ba99",
       "numberedBlocks": {
         "def-p2-1": "3.2.1",
         "ex-p2-2": "3.2.1",
@@ -1245,8 +1245,12 @@
         "ex-p2-15": "3.2.6",
         "thm-p2-16": "3.2.9",
         "ex-p2-17": "3.2.7",
-        "exr-p2-1": "3.2.1",
-        "exr-p2-2": "3.2.2"
+        "exr-p2-4": "3.2.1",
+        "exr-p2-8": "3.2.2",
+        "exr-p2-9": "3.2.3",
+        "exr-p2-10": "3.2.4",
+        "exr-p2-11": "3.2.5",
+        "exr-p2-12": "3.2.6"
       }
     },
     "phuong-trinh-cua-m-phang-trong-khong-gian-xa-anh": {

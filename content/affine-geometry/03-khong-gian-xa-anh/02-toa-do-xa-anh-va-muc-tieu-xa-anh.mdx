@@ -1,17 +1,21 @@
 ---
 id: toa-do-xa-anh-va-muc-tieu-xa-anh
-title: "Tọa độ Xạ ảnh và Mục tiêu Xạ ảnh"
-description: "Hệ tọa độ thuần nhất, mục tiêu xạ ảnh gồm n+2 điểm và công thức đổi mục tiêu."
-estimatedMinutes: 45
+title: 'Tọa độ Xạ ảnh và Mục tiêu Xạ ảnh'
+description: 'Vectơ đại diện, hệ điểm độc lập, tọa độ xạ ảnh thuần nhất, mục tiêu xạ ảnh gồm n + 2 điểm, các m-phẳng tọa độ và công thức đổi mục tiêu xạ ảnh.'
+estimatedMinutes: 60
 level: basic
-prerequisites: []
+prerequisites:
+  - khong-gian-xa-anh
+  - toa-do-afin-va-muc-tieu-afin
 tags:
-  - "mục tiêu xạ ảnh"
-  - "tọa độ thuần nhất"
-  - "đổi mục tiêu"
+  - 'tọa độ xạ ảnh'
+  - 'tọa độ thuần nhất'
+  - 'mục tiêu xạ ảnh'
+  - 'm-phẳng tọa độ'
+  - 'đổi mục tiêu xạ ảnh'
 sources:
   - source: gt-hhcc-nmh-2004
-    pages: '174-181'
+    pages: '153-163'
     sections: '§2'
 status: published
 version: 1.0.0
@@ -24,335 +28,600 @@ authoring:
 
 ## 1. Vectơ đại diện cho một điểm
 
-<Definition id="def-p2-1" title="Định nghĩa">
-Gọi $\mathbb{P} ^{n}$ là không gian xạ ảnh liên kết với $V ^{n+1}$ qua song ánh π.
+<Definition id="def-p2-1" title="Định nghĩa vectơ đại diện cho một điểm xạ ảnh">
+Gọi $\mathcal{P}^n$ là <GlossaryTerm termId="khong-gian-xa-anh">không gian xạ ảnh</GlossaryTerm> liên kết với không gian vectơ $V^{n+1}$ qua song ánh $\pi$. Trong $V^{n+1}$, mỗi vectơ $\vec{a} \neq \vec{0}$ sẽ sinh ra một không gian vectơ con một chiều $\operatorname{span}\{\vec{a}\}$, và qua song ánh $\pi$ không gian con này ứng với một điểm $A$ duy nhất của $\mathcal{P}^n$. Ta nói rằng *vectơ $\vec{a}$ đại diện cho điểm $A$*.
 
-Trong $V ^{n+1}$, mỗi vectơ $\vec{a} \neq \vec{0}$ sinh ra một không gian con một chiều, và qua π không gian này ứng với một điểm A duy nhất của $\mathbb{P} ^{n}$.
-
-Ta nói *vectơ* $\vec{a}$ *đại diện cho điểm* A.
-
-Hai vectơ $\vec{a}$ và $\vec{b}$ cùng đại diện cho một điểm khi và chỉ khi $\vec{a} = k\vec{b}$ với k là số thực khác 0; như vậy hai vectơ cộng tuyến của $V ^{n+1}$ cùng đại diện cho một điểm của $\mathbb{P} ^{n}$.
+Từ đó suy ra hai vectơ $\vec{a}$ và $\vec{b}$ (khác $\vec{0}$) cùng đại diện cho một điểm $A \in \mathcal{P}^n$ khi và chỉ khi:
+$$
+\vec{a} = k\vec{b} \qquad (k \in \mathbb{R} \setminus \{0\}).
+$$
+Như vậy, hai vectơ cộng tuyến (khác $\vec{0}$) của $V^{n+1}$ sẽ cùng đại diện cho một điểm của $\mathcal{P}^n$.
 </Definition>
 
-<Example id="ex-p2-2" title="Ví dụ">
-Trong $\R^{3}, \vec{a} = (1,2,3)$ và $\vec{b} = (-2,-4,-6) = -2\vec{a}$ cùng đại diện cho một điểm của $\mathbb{P} ^{2}$; còn $\vec{c} = (1,2,4)$ không cộng tuyến với $\vec{a}$ nên đại diện cho điểm khác.
+<Example id="ex-p2-2" title="Ví dụ kiểm tra các vectơ cùng đại diện cho một điểm trong P2">
+**Đề bài:** Trong $V^3 = \mathbb{R}^3$ liên kết với $\mathcal{P}^2$, xét ba vectơ $\vec{a} = (1, 2, 3)$, $\vec{b} = (-2, -4, -6)$ và $\vec{c} = (1, 2, 4)$. Cho biết các vectơ nào cùng đại diện cho một điểm của $\mathcal{P}^2$.
+
+**Lời giải:** Vì $\vec{b} = -2\vec{a}$ ($k = -2 \neq 0$) nên hai vectơ $\vec{a}$ và $\vec{b}$ cộng tuyến và cùng đại diện cho một điểm của $\mathcal{P}^2$. Ngược lại, không tồn tại $k \neq 0$ để $(1, 2, 4) = k(1, 2, 3)$, nên $\vec{c}$ đại diện cho một điểm khác với điểm do $\vec{a}, \vec{b}$ đại diện.
 </Example>
 
 ## 2. Hệ điểm độc lập
 
-<Definition id="def-p2-3" title="Định nghĩa">
-Hệ gồm r điểm $M_{1}, M_{2}, \dots , M_{r}$ của $\mathbb{P} ^{n}$ gọi là *độc lập* nếu trong $V ^{n+1}$ liên kết với $\mathbb{P} ^{n}$, r vectơ đại diện cho r điểm ấy độc lập tuyến tính.
+<Definition id="def-p2-3" title="Định nghĩa hệ điểm độc lập trong Pn">
+Ta gọi một hệ gồm $r$ điểm $M_1, M_2, \dots, M_r$ của $\mathcal{P}^n$ là *độc lập* nếu trong không gian vectơ $V^{n+1}$ liên kết với $\mathcal{P}^n$ có $r$ vectơ đại diện cho $r$ điểm ấy lập thành một hệ độc lập tuyến tính.
 
-Nếu có r điểm độc lập thì bất cứ hệ r vectơ nào đại diện cho chúng cũng độc lập tuyến tính, nên r điểm đó xác định một (r−1)-phẳng xạ ảnh.
-
-Muốn xác định một m-phẳng xạ ảnh phải biết $m+1$ điểm độc lập thuộc phẳng đó.
-
-Trong $\mathbb{P} ^{n}$, muốn có r điểm độc lập thì $r \le n+1$; do đó mọi hệ nhiều hơn $n+1$ điểm đều không độc lập.
+- Nếu $r$ điểm $M_1, M_2, \dots, M_r$ độc lập thì bất cứ hệ $r$ vectơ nào đại diện cho chúng (nhân từng vectơ với các số $k_i \neq 0$) cũng độc lập tuyến tính, và do đó $r$ điểm $M_1, M_2, \dots, M_r$ xác định duy nhất một $(r - 1)$-phẳng xạ ảnh.
+- Như vậy, muốn xác định một $m$-phẳng xạ ảnh ($0 \le m \le n$) ta phải biết $m + 1$ điểm độc lập thuộc phẳng đó.
+- Trong $\mathcal{P}^n$, vì $\dim V^{n+1} = n + 1$, muốn có $r$ điểm độc lập thì phải có $r \le n + 1$ *(đính chính lỗi in sách gốc tr. 153 dòng áp chót in thiếu dấu bằng thành $r < n + 1$)*, và do đó mọi hệ điểm gồm nhiều hơn $n + 1$ điểm đều không độc lập (phụ thuộc).
 </Definition>
 
-<Example id="ex-p2-4" title="Ví dụ">
-Trong $\mathbb{P} ^{2}$, ba điểm (1,0,0), (0,1,0), (0,0,1) độc lập (định thức bằng 1), nên xác định một 2-phẳng, tức chính $\mathbb{P} ^{2}$.
+<Example id="ex-p2-4" title="Ví dụ xét tính độc lập của hệ điểm trong P2">
+**Đề bài:** Trong $\mathcal{P}^2$ liên kết với $\mathbb{R}^3$, xét hai hệ điểm: hệ $(I)$ có các vectơ đại diện $\vec{u}_1 = (1, 0, 0)$, $\vec{u}_2 = (0, 1, 0)$, $\vec{u}_3 = (0, 0, 1)$; và hệ $(II)$ có các vectơ đại diện $\vec{v}_1 = (1, 0, 0)$, $\vec{v}_2 = (0, 1, 0)$, $\vec{v}_3 = (1, 1, 0)$. Xét tính độc lập của từng hệ điểm.
 
-Ba điểm (1,0,0), (0,1,0), (1,1,0) không độc lập vì $(1,1,0) = (1,0,0) + (0,1,0)$; chúng cùng thuộc một đường thẳng xạ ảnh.
+**Lời giải:**
+- Hệ $(I)$ có $\det[\vec{u}_1, \vec{u}_2, \vec{u}_3] = 1 \neq 0$, nên ba vectơ đại diện độc lập tuyến tính; ba điểm tương ứng là $3$ điểm độc lập và xác định $2$-phẳng chính là toàn bộ $\mathcal{P}^2$.
+- Hệ $(II)$ có $\vec{v}_3 = \vec{v}_1 + \vec{v}_2$ nên phụ thuộc tuyến tính; ba điểm tương ứng không độc lập mà cùng thuộc một $1$-phẳng (đường thẳng xạ ảnh).
 </Example>
 
 ## 3. Tọa độ xạ ảnh của một điểm
 
-<Definition id="def-p2-5" title="Định nghĩa">
-Cho $\mathbb{P} ^{n}$ liên kết với $V ^{n+1}$.
+<Definition id="def-p2-5" title="Định nghĩa tọa độ xạ ảnh ứng với một cơ sở của Vn+1">
+Cho không gian xạ ảnh $\mathcal{P}^n$ liên kết với không gian vectơ $V^{n+1}$. Chọn trong $V^{n+1}$ một cơ sở $\varepsilon = \{\vec{e}_1, \vec{e}_2, \dots, \vec{e}_{n+1}\}$. Gọi $X$ là một điểm tùy ý của $\mathcal{P}^n$ và $\vec{x} \in V^{n+1} \setminus \{\vec{0}\}$ là một vectơ đại diện cho điểm $X$.
 
-Chọn trong $V ^{n+1}$ một cơ sở $ε = {\vect{e_{1}}, \vect{e_{2}}, \dots , \vect{e_{n+1}}}$.
-
-Gọi X là điểm tùy ý của $\mathbb{P} ^{n}$ và $\vec{x}$ là vectơ đại diện cho X.
-
-Nếu $(x_{1}, x_{2}, \dots , x_{n+1})$ là tọa độ của $\vec{x}$ đối với cơ sở ε thì ta cũng gọi đó là *tọa độ xạ ảnh* của điểm X ứng với cơ sở ε.
-
-Khi đó ta kí hiệu $X = (x_{1}, x_{2}, \dots , x_{n+1})$ hoặc $X(x_{1}, x_{2}, \dots , x_{n+1})$.
+Nếu $(x_1, x_2, \dots, x_{n+1})$ là tọa độ của vectơ $\vec{x}$ đối với cơ sở $\varepsilon$ trong $V^{n+1}$, thì ta cũng gọi đó là *<GlossaryTerm termId="toa-do-xa-anh">tọa độ xạ ảnh</GlossaryTerm>* (hay *tọa độ thuần nhất*) của điểm $X \in \mathcal{P}^n$ ứng với cơ sở $\varepsilon$. Khi đó ta kí hiệu $X = (x_1, x_2, \dots, x_{n+1})$ hoặc $X(x_1, x_2, \dots, x_{n+1})$.
 </Definition>
 
-<Theorem id="thm-p2-6" title="Tính chất">
-a) Nếu $(x_{1}, \dots , x_{n+1})$ là tọa độ xạ ảnh của một điểm thì các x$_{i}$ không đồng thời bằng 0, vì vectơ đại diện cho một điểm phải khác $\vec{0}$.
+<Proposition id="thm-p2-6" title="Các tính chất cơ bản của tọa độ xạ ảnh">
+Do cách xây dựng trên, tọa độ xạ ảnh của các điểm thuộc $\mathcal{P}^n$ có ba tính chất cơ bản sau đây:
+1. **a)** Nếu $(x_1, x_2, \dots, x_{n+1})$ là tọa độ xạ ảnh của một điểm thì các thành phần $x_i$ **không đồng thời bằng $0$**, vì vectơ đại diện cho một điểm luôn phải khác vectơ $\vec{0}$.
+2. **b)** Mỗi bộ số thực có thứ tự gồm $n + 1$ số $(x_1, x_2, \dots, x_{n+1})$ trong đó có ít nhất một số khác $0$ xác định một điểm $X$ **duy nhất** của $\mathcal{P}^n$; điểm $X$ này nhận bộ số đó làm tọa độ xạ ảnh ứng với cơ sở đã cho.
+3. **c)** Nếu $(x_1, x_2, \dots, x_{n+1})$ là tọa độ xạ ảnh của một điểm $X \in \mathcal{P}^n$ thì mọi bộ số có dạng $(k x_1, k x_2, \dots, k x_{n+1})$ với $k \neq 0$ đều là tọa độ xạ ảnh của chính điểm $X$ đó *(và ngược lại, mọi bộ tọa độ xạ ảnh của $X$ ứng với cùng cơ sở $\varepsilon$ đều có dạng này)*.
+</Proposition>
 
-b) Một bộ số có thứ tự gồm $n+1$ số $(x_{1}, \dots , x_{n+1})$ trong đó ít nhất một số khác 0 xác định một điểm X duy nhất của $\mathbb{P} ^{n}$; điểm X này nhận bộ số đó làm tọa độ xạ ảnh ứng với cơ sở đã cho.
-
-c) Nếu $(x_{1}, \dots , x_{n+1})$ là tọa độ xạ ảnh của điểm X thì mọi bộ số có dạng $(kx_{1}, \dots , kx_{n+1})$ với $k \neq 0$ đều là tọa độ của điểm X đó.
-</Theorem>
-
-<Remark title="Chú ý">
-Chú ý.
-
-Các tính chất trên là đặc biệt của tọa độ xạ ảnh.
-
-Chẳng hạn: trong $\mathbb{P} ^{2}$ bộ số $(0,0,0)$ không là tọa độ của điểm xạ ảnh nào, nhưng trong $\mathcal{A} ^{3}$ hoặc $\mathbb{E} ^{3}$ bộ số đó là tọa độ của điểm gốc mục tiêu.
-
-Trong $\mathbb{P} ^{2}$ hai bộ số $(1,0,-2)$ và $(-1,0,2)$ là tọa độ của cùng một điểm xạ ảnh, còn trong $\mathcal{A} ^{3}$ hoặc $\mathbb{E} ^{3}$ chúng là tọa độ của hai điểm hoàn toàn khác nhau.
+<Remark id="rem-p2-6" title="Chú ý so sánh tọa độ xạ ảnh với tọa độ affine và tọa độ Ơclit (tr. 154)">
+Các tính chất trên là đặc trưng riêng của tọa độ xạ ảnh so với tọa độ affine hay tọa độ Ơclit. Chẳng hạn:
+- Trong $\mathcal{P}^2$, bộ số $(0, 0, 0)$ không phải là tọa độ của bất cứ điểm xạ ảnh nào, nhưng trong $\mathcal{A}^3$ hoặc trong $\mathcal{E}^3$ bộ số $(0, 0, 0)$ là tọa độ của điểm gốc mục tiêu tọa độ.
+- Trong $\mathcal{P}^2$, hai bộ số $(1, 0, -2)$ và $(-1, 0, 2)$ là tọa độ của **cùng một điểm xạ ảnh** (ứng với $k = -1$), còn trong $\mathcal{A}^3$ hoặc $\mathcal{E}^3$ hai bộ số đó là tọa độ của hai điểm hoàn toàn khác nhau.
 </Remark>
 
-<Example id="ex-p2-7" title="Ví dụ">
-Trong $\mathbb{P} ^{2}$ đối với cơ sở chính tắc, điểm $X(2,4,6)$ cũng có tọa độ $(1,2,3)$ và $(-1,-2,-3)$.
+<Example id="ex-p2-7" title="Ví dụ chuẩn hóa tọa độ xạ ảnh của một điểm trong P2">
+**Đề bài:** Trong $\mathcal{P}^2$ ứng với cơ sở đã chọn, cho hai điểm $X(2, 4, 6)$ và $Y(3, -1, 0)$. Tìm bộ tọa độ xạ ảnh của $X$ có thành phần thứ ba bằng $1$, và xét xem điểm $Y$ có thể đưa về dạng thành phần thứ ba bằng $1$ hay không.
 
-Nếu $x_{3} \neq 0$ ta có thể chuẩn hóa $X = (\frac{x_{1}}{x_{3}}, \frac{x_{2}}{x_{3}}, 1)$; chẳng hạn $(2,4,6) = (\frac{1}{3}, \frac{2}{3}, 1)·6$ cho $X = (\frac{1}{3}, \frac{2}{3}, 1)$.
-
-Điểm $(3,-1,0)$ có $x_{3} = 0$ nên không chuẩn hóa được theo cách này.
+**Lời giải:**
+- Điểm $X(2, 4, 6)$ có $x_3 = 6 \neq 0$; nhân bộ tọa độ với $k = \dfrac{1}{6} \neq 0$, ta được $X = \left(\dfrac{1}{3},\; \dfrac{2}{3},\; 1\right)$ (hoặc với $k = \dfrac{1}{2}$ được $X = (1, 2, 3)$).
+- Điểm $Y(3, -1, 0)$ có $y_3 = 0$, nên với mọi $k \neq 0$ thành phần thứ ba $k y_3$ luôn bằng $0$; do đó không thể chuẩn hóa thành phần thứ ba của $Y$ về $1$ (nhưng có thể chuẩn hóa thành phần thứ nhất hoặc thứ hai, chẳng hạn $Y = (-3, 1, 0)$).
 </Example>
 
 ## 4. Mục tiêu xạ ảnh
 
-Giả sử không gian xạ ảnh $\mathbb{P} ^{n}$ liên kết với $V ^{n+1}$.
+Giả sử không gian xạ ảnh $\mathcal{P}^n$ liên kết với không gian vectơ $V^{n+1}$, và gọi $\varepsilon = \{\vec{e}_1, \vec{e}_2, \dots, \vec{e}_{n+1}\}$ là một cơ sở cho trước của $V^{n+1}$. Khi đó trong $\mathcal{P}^n$, tọa độ xạ ảnh của mỗi điểm đều được xác định đối với cơ sở $\varepsilon$ đó:
+- Gọi $A_i \in \mathcal{P}^n$ là các điểm nhận các vectơ $\vec{e}_i$ ($i = 1, 2, \dots, n + 1$) làm các vectơ đại diện. Tọa độ xạ ảnh của các điểm $A_i$ ứng với $\varepsilon$ là:
+  $$
+  \begin{aligned}
+  A_1 &= (1, 0, 0, \dots, 0, 0), \\
+  A_2 &= (0, 1, 0, \dots, 0, 0), \\
+  &\;\;\vdots \\
+  A_n &= (0, 0, 0, \dots, 1, 0), \\
+  A_{n+1} &= (0, 0, 0, \dots, 0, 1).
+  \end{aligned}
+  $$
+- Gọi $E \in \mathcal{P}^n$ là điểm có vectơ đại diện là vectơ tổng:
+  $$
+  \vec{e} = \vec{e}_1 + \vec{e}_2 + \dots + \vec{e}_{n+1}.
+  $$
+  Như vậy điểm $E$ có tọa độ xạ ảnh ứng với $\varepsilon$ là $E = (1, 1, \dots, 1)$.
 
-Gọi $ε = {\vect{e_{1}}, \vect{e_{2}}, \dots , \vect{e_{n+1}}}$ là một cơ sở cho trước của $V ^{n+1}$.
-
-Khi đó trong $\mathbb{P} ^{n}$, tọa độ xạ ảnh của mỗi điểm đều được xác định đối với cơ sở ε.
-
-Gọi A$_{i}$ là các điểm nhận các vectơ $\vect{e_{i}} (i = 1, \dots , n+1)$ làm vectơ đại diện.
-
-Tọa độ xạ ảnh của các điểm A$_{i}$ là:
- 
-
+<Definition id="def-p2-8" title="a) Định nghĩa mục tiêu xạ ảnh">
+Một tập hợp gồm $n + 2$ điểm được xây dựng như trên:
 $$
-A_{1} = (1,0, \dots ,0,0); A_{2} = (0,1, \dots ,0,0); \dots ; A_{n} = (0,0, \dots ,1,0); A_{n+1} = (0,0, \dots ,0,1).
+\{A_1, A_2, \dots, A_{n+1}; E\}
 $$
+được gọi là một *mục tiêu xạ ảnh* của không gian xạ ảnh $n$ chiều $\mathcal{P}^n$ ứng với cơ sở $\varepsilon$ trong $V^{n+1}$, viết gọn là $\{A_i; E\}$ ($i = 1, 2, \dots, n + 1$).
+- Các điểm $A_1, A_2, \dots, A_{n+1}$ được gọi là các *đỉnh* của mục tiêu xạ ảnh.
+- Điểm $E$ được gọi là *điểm đơn vị* của mục tiêu xạ ảnh.
 
- 
-Gọi E là điểm có vectơ đại diện $\vec{e} = \vect{e_{1}} + \vect{e_{2}} + \dots + \vect{e_{n+1}}$.
-
-Như vậy E có tọa độ xạ ảnh $(1, 1, \dots , 1)$.
-
-<Definition id="def-p2-8" title="a) Định nghĩa">
-Tập hợp gồm $n+2$ điểm ${A_{1}, A_{2}, \dots , A_{n+1}; E}$ được xây dựng như trên là một *mục tiêu xạ ảnh* của $\mathbb{P} ^{n}$ ứng với cơ sở ε trong $V ^{n+1}$.
-
-Kí hiệu mục tiêu xạ ảnh đó là \{A$_{i}$; E\} với $i = 1, 2, \dots , n+1$.
-
-Các điểm A$_{i}$ là các *đỉnh* của mục tiêu và điểm E là *điểm đơn vị*.
-
-Nếu một điểm X thuộc $\mathbb{P} ^{n}$ có tọa độ $(x_{1}, x_{2}, \dots , x_{n+1})$ đối với cơ sở ε, và mục tiêu xạ ảnh \{A$_{i}$; E\} được xây dựng cũng ứng với cơ sở ε đó, thì ta nói $(x_{1}, \dots , x_{n+1})$ là *tọa độ xạ ảnh* của điểm X đối với mục tiêu xạ ảnh \{A$_{i}$; E\}.
+Nếu một điểm $X \in \mathcal{P}^n$ có tọa độ $(x_1, x_2, \dots, x_{n+1})$ đối với cơ sở $\varepsilon$, và mục tiêu xạ ảnh $\{A_i; E\}$ được xây dựng ứng với cùng cơ sở $\varepsilon$ đó, thì ta nói rằng $(x_1, x_2, \dots, x_{n+1})$ là *tọa độ xạ ảnh của điểm $X$ đối với mục tiêu xạ ảnh $\{A_i; E\}$*.
 </Definition>
 
-<Remark title="Chú ý">
-Chú ý.
-
-Trong $n+2$ điểm ${A_{1}, A_{2}, \dots , A_{n+1}; E}$ của một mục tiêu xạ ảnh trong $\mathbb{P} ^{n}$, bất cứ $n+1$ điểm nào cũng độc lập.
+<Remark id="rem-p2-8" title="Chú ý về vị trí tổng quát của n + 2 điểm mục tiêu (tr. 156)">
+Trong $n + 2$ điểm $\{A_1, A_2, \dots, A_{n+1}; E\}$ của một mục tiêu xạ ảnh trong $\mathcal{P}^n$, **bất cứ $n + 1$ điểm nào cũng độc lập** *(thật vậy, $\{\vec{e}_1, \dots, \vec{e}_{n+1}\}$ là cơ sở của $V^{n+1}$, và nếu thay bất kì một vectơ $\vec{e}_k$ nào bởi $\vec{e} = \sum_{i=1}^{n+1} \vec{e}_i$ thì hệ $n + 1$ vectơ thu được vẫn có định thức đối với $\varepsilon$ bằng $1 \neq 0$, nên độc lập tuyến tính)*.
 </Remark>
 
-<Example id="ex-p2-9" title="Thí dụ">
-Trên đường thẳng xạ ảnh $\mathbb{P} ^{1}$, mục tiêu xạ ảnh là một bộ ba điểm phân biệt thẳng hàng ${A_{1}, A_{2}; E}$ với $A_{1} = (1,0), A_{2} = (0,1), E = (1,1)$; một điểm X bất kì xác định bởi tọa độ $X = (x_{1}, x_{2})$.
+<Example id="ex-p2-9" title="b) Thí dụ mục tiêu xạ ảnh trên P1 và trên P2 (tr. 156)">
+**Đề bài:** Mô tả cấu trúc hình học của một mục tiêu xạ ảnh trên đường thẳng xạ ảnh $\mathcal{P}^1$ và trên mặt phẳng xạ ảnh $\mathcal{P}^2$. Kiểm chứng tính độc lập của bộ ba điểm $\{A_1, A_2, E\}$ trong $\mathcal{P}^2$.
 
-Trong mặt phẳng xạ ảnh $\mathbb{P} ^{2}$, mục tiêu xạ ảnh là bộ bốn điểm trong đó bất cứ ba điểm nào cũng không thẳng hàng: ${A_{1}, A_{2}, A_{3}; E}$ với $A_{1} = (1,0,0), A_{2} = (0,1,0), A_{3} = (0,0,1), E = (1,1,1)$; điểm X xác định bởi $X = (x_{1}, x_{2}, x_{3})$.
-
-Ví dụ số: trong $\mathbb{P} ^{2}$, điểm $X = (2,3,5)$ có $x_{3} \neq 0$ nên cũng viết $X = (\frac{2}{5}, \frac{3}{5}, 1)$.
-
-Ba điểm $A_{1}, A_{2}, E$ không thẳng hàng vì định thức của (1,0,0), (0,1,0), (1,1,1) bằng $1 \neq 0$.
+**Lời giải:**
+- **Trên đường thẳng xạ ảnh $\mathcal{P}^1$ ($n = 1$):** Mục tiêu xạ ảnh là một bộ gồm **ba điểm phân biệt** thẳng hàng $\{A_1, A_2; E\}$, với $A_1 = (1, 0)$, $A_2 = (0, 1)$, $E = (1, 1)$ (bất cứ $2$ điểm nào trong $3$ điểm đều phân biệt nên độc lập). Mỗi điểm $X \in \mathcal{P}^1$ xác định bởi tọa độ xạ ảnh $X = (x_1, x_2)$.
+- **Trong mặt phẳng xạ ảnh $\mathcal{P}^2$ ($n = 2$):** Mục tiêu xạ ảnh là một bộ gồm **bốn điểm** $\{A_1, A_2, A_3; E\}$ trong đó **bất cứ ba điểm nào cũng không thẳng hàng**, với $A_1 = (1, 0, 0)$, $A_2 = (0, 1, 0)$, $A_3 = (0, 0, 1)$, $E = (1, 1, 1)$. Mỗi điểm $X \in \mathcal{P}^2$ xác định bởi $X = (x_1, x_2, x_3)$. Chẳng hạn, ba điểm $A_1, A_2, E$ độc lập (không thẳng hàng) vì định thức tọa độ của $(1, 0, 0)$, $(0, 1, 0)$, $(1, 1, 1)$ bằng $1 \neq 0$.
 </Example>
 
-## 5. Mối liên hệ giữa mục tiêu xạ ảnh của Pn và cơ sở tương ứng ε trong Vn+1
+## 5. Mối liên hệ giữa mục tiêu xạ ảnh của $\mathcal{P}^n$ và cơ sở tương ứng $\varepsilon$ trong $V^{n+1}$
 
-<Theorem id="thm-p2-10" title="Định lí">
-Gọi $\mathbb{P} ^{n}$ là không gian xạ ảnh liên kết với $V ^{n+1}$.
+*(Hai cơ sở $\varepsilon = \{\vec{e}_1, \dots, \vec{e}_{n+1}\}$ và $\varepsilon' = \{\vec{a}_1, \dots, \vec{a}_{n+1}\}$ của $V^{n+1}$ được gọi là **vị tự với nhau** nếu tồn tại một số thực $k \neq 0$ sao cho $\vec{a}_i = k\vec{e}_i$ với mọi $i = 1, 2, \dots, n + 1$).*
 
-Khi đó:
-
-a) Trong $V ^{n+1}$ các cơ sở vị tự với nhau xác định một và chỉ một mục tiêu xạ ảnh tương ứng trong $\mathbb{P} ^{n}$.
-
-b) Trong $\mathbb{P} ^{n}$ với một mục tiêu xạ ảnh ${A_{i}; E} (i = 1, \dots , n+1)$ cho trước (hoặc $n+2$ điểm $A_{1}, \dots , A_{n+1}, E$ sao cho bất kì $n+1$ điểm nào trong chúng đều độc lập), ta tìm được trong $V ^{n+1}$ một lớp duy nhất các cơ sở vị tự với nhau nhận \{A$_{i}$; E\} làm mục tiêu xạ ảnh tương ứng.
+<Theorem id="thm-p2-10" title="Định lí về sự tương ứng 1–1 giữa mục tiêu xạ ảnh và lớp cơ sở vị tự">
+Gọi $\mathcal{P}^n$ là không gian xạ ảnh liên kết với không gian vectơ $V^{n+1}$. Khi đó:
+1. **a)** Trong $V^{n+1}$, các cơ sở vị tự với nhau xác định một và chỉ một mục tiêu xạ ảnh tương ứng trong $\mathcal{P}^n$.
+2. **b)** Trong $\mathcal{P}^n$, với một mục tiêu xạ ảnh $\{A_i; E\}$ ($i = 1, 2, \dots, n + 1$) cho trước — hoặc tổng quát là một hệ gồm $n + 2$ điểm $A_1, A_2, \dots, A_{n+1}, E$ sao cho bất kì $n + 1$ điểm nào trong chúng đều độc lập — ta luôn tìm được trong $V^{n+1}$ **một lớp duy nhất các cơ sở vị tự với nhau** nhận $\{A_i; E\}$ làm mục tiêu xạ ảnh tương ứng.
 </Theorem>
 
-<Proof of="thm-p2-10">
-a) Với một cơ sở ε cho trước ta xác định được một mục tiêu xạ ảnh \{A$_{i}$; E\}.
+<Proof>
+**a)** Trong $V^{n+1}$, với một cơ sở $\varepsilon = \{\vec{e}_1, \vec{e}_2, \dots, \vec{e}_{n+1}\}$ cho trước ta hoàn toàn xác định được một mục tiêu xạ ảnh $\{A_i; E\}$ tương ứng của $\mathcal{P}^n$ (trong đó $\vec{e}_i$ đại diện cho $A_i$ và $\vec{e} = \sum_{i=1}^{n+1} \vec{e}_i$ đại diện cho $E$).
 
-Nếu chọn cơ sở khác $ε' = {k\vect{e_{1}}, \dots , k\vect{e_{n+1}}}$ với $k \neq 0$ thì mục tiêu xạ ảnh tương ứng với $ε'$ hoàn toàn trùng với mục tiêu ứng với ε; khi k thay đổi ta được lớp các cơ sở vị tự với ε.
+Nếu chọn một cơ sở khác $\varepsilon' = \{k\vec{e}_1, k\vec{e}_2, \dots, k\vec{e}_{n+1}\}$ trong $V^{n+1}$ với số thực $k \neq 0$, thì $k\vec{e}_i$ vẫn đại diện cho cùng điểm $A_i$ và vectơ tổng $\sum_{i=1}^{n+1} k\vec{e}_i = k\vec{e}$ vẫn đại diện cho cùng điểm đơn vị $E$; do đó mục tiêu xạ ảnh tương ứng với $\varepsilon'$ hoàn toàn trùng với mục tiêu xạ ảnh ứng với $\varepsilon$. Khi $k \neq 0$ thay đổi, ta thu được lớp các cơ sở vị tự với $\varepsilon$. Ngược lại, như chứng minh ở phần (b) dưới đây, hai cơ sở $\varepsilon_1$ và $\varepsilon_2$ không vị tự với nhau sẽ ứng với hai mục tiêu xạ ảnh khác nhau của $\mathcal{P}^n$.
 
-Hai cơ sở $ε_{1}, ε_{2}$ không vị tự với nhau thì ứng với hai mục tiêu xạ ảnh khác nhau.
+**b)** Giả sử trong $\mathcal{P}^n$ cho $n + 2$ điểm $\{A_i; E\}$ ($i = 1, 2, \dots, n + 1$) sao cho bất kì $n + 1$ điểm nào trong chúng cũng độc lập:
 
-b) Trong $\mathbb{P} ^{n}$ cho mục tiêu \{A$_{i}$; E\}.
+- **Chứng minh sự tồn tại:** Trong $V^{n+1}$, lấy các vectơ $\vec{e}'_i$ đại diện cho các điểm $A_i$ ($i = 1, 2, \dots, n + 1$) và một vectơ $\vec{e}$ đại diện cho điểm $E$. Vì $n + 1$ điểm $A_1, A_2, \dots, A_{n+1}$ độc lập nên $n + 1$ vectơ $\vec{e}'_1, \vec{e}'_2, \dots, \vec{e}'_{n+1}$ độc lập tuyến tính và tạo thành một cơ sở của $V^{n+1}$. Vì $\vec{e} \in V^{n+1}$ nên $\vec{e}$ biểu thị tuyến tính duy nhất qua cơ sở $\{\vec{e}'_i\}$:
+  $$
+  \vec{e} = t_1\vec{e}'_1 + t_2\vec{e}'_2 + \dots + t_{n+1}\vec{e}'_{n+1}.
+  $$
+  Vì điểm $E$ cùng với $n$ điểm bất kì trong số các điểm $A_i$ lập thành một hệ gồm $n + 1$ điểm độc lập, nên vectơ $\vec{e}$ cùng với $n$ vectơ $\vec{e}'_j$ tương ứng là một hệ $n + 1$ vectơ độc lập tuyến tính. Từ đó suy ra **$t_i \neq 0$ với mọi $i = 1, 2, \dots, n + 1$** (bởi nếu có một $t_i = 0$ thì $\vec{e}$ biểu thị tuyến tính chỉ qua $n$ vectơ $\vec{e}'_j$ còn lại, nên $\vec{e}$ cùng $n$ vectơ đó phụ thuộc tuyến tính, mâu thuẫn với giả thiết).
 
-Trong $V ^{n+1}$ có các vectơ $\vect{e'_{i}}$ đại diện cho A$_{i}$ và $\vect{e'}$ đại diện cho E.
+  Vì $t_i \neq 0$ với mọi $i$, ta đặt:
+  $$
+  \vec{e}_i = t_i\vec{e}'_i \qquad (i = 1, 2, \dots, n + 1).
+  $$
+  Khi đó $\varepsilon = \{\vec{e}_1, \vec{e}_2, \dots, \vec{e}_{n+1}\}$ vẫn là một cơ sở của $V^{n+1}$, mỗi vectơ $\vec{e}_i = t_i\vec{e}'_i$ ($t_i \neq 0$) đại diện cho đúng điểm $A_i$, và vectơ tổng $\vec{e}_1 + \vec{e}_2 + \dots + \vec{e}_{n+1} = \vec{e}$ đại diện cho đúng điểm đơn vị $E$. Vậy tồn tại cơ sở $\varepsilon$ sinh ra mục tiêu xạ ảnh $\{A_i; E\}$.
 
-Vì $n+1$ điểm A$_{i}$ độc lập nên $\vect{e'_{1}}, \dots , \vect{e'_{n+1}}$ độc lập tuyến tính, tạo thành một cơ sở, và $\vect{e'} = t_{1}\vect{e'_{1}} + \dots + t_{n+1}\vect{e'_{n+1}}$.
-
-Vì E cùng n điểm A$_{i}$ nào đó là $n+1$ điểm độc lập nên mọi $t_{i} \neq 0$ (nếu $t_{i} = 0$ thì $\vect{e'}$ biểu thị tuyến tính qua n vectơ còn lại, trái với giả thiết).
-
-Đặt $\vect{e_{i}} = t_{i}\vect{e'_{i}}$ thì $\vec{e} = \vect{e_{1}} + \dots + \vect{e_{n+1}} = \vect{e'}$, nên cơ sở \{$\vect{e_{i}}$\} sinh ra mục tiêu \{A$_{i}$; E\}.
-
-Tính duy nhất: nếu \{$\vect{a_{i}}$\} cũng sinh ra mục tiêu ấy thì $\vect{a_{i}} = k_{i}\vect{e_{i}} (k_{i} \neq 0)$ và $\vec{a} = \sum_{i=1}^{n+1}\vect{a_{i}} = k\vec{e} = \sum_{i=1}^{n+1}k\vect{e_{i}}, so$ sánh hệ số được $k_{i} = k$ với mọi i; vậy các cơ sở vị tự với nhau.
+- **Chứng minh tính duy nhất đến phép vị tự:** Giả sử $\varepsilon^* = \{\vec{a}_1, \vec{a}_2, \dots, \vec{a}_{n+1}\}$ là một cơ sở bất kì khác của $V^{n+1}$ cũng nhận $\{A_i; E\}$ làm mục tiêu xạ ảnh tương ứng. Vì $\vec{a}_i$ và $\vec{e}_i$ cùng đại diện cho điểm $A_i$ nên tồn tại các số thực $k_i \neq 0$ sao cho $\vec{a}_i = k_i\vec{e}_i$ ($i = 1, 2, \dots, n + 1$). Mặt khác, vì $\vec{a} = \sum_{i=1}^{n+1} \vec{a}_i$ và $\vec{e} = \sum_{i=1}^{n+1} \vec{e}_i$ cùng đại diện cho điểm đơn vị $E$, nên tồn tại số thực $k \neq 0$ sao cho $\vec{a} = k\vec{e}$. Ta có:
+  $$
+  \vec{a} = k\vec{e} = k\sum_{i=1}^{n+1} \vec{e}_i = \sum_{i=1}^{n+1} k\vec{e}_i, \tag{1}
+  $$
+  và mặt khác:
+  $$
+  \vec{a} = \sum_{i=1}^{n+1} \vec{a}_i = \sum_{i=1}^{n+1} k_i\vec{e}_i. \tag{2}
+  $$
+  Trừ vế theo vế hai hệ thức $(1)$ và $(2)$, ta thu được:
+  $$
+  \sum_{i=1}^{n+1} (k - k_i)\vec{e}_i = \vec{0}. \tag{3}
+  $$
+  Vì $\{\vec{e}_1, \vec{e}_2, \dots, \vec{e}_{n+1}\}$ là hệ vectơ độc lập tuyến tính nên từ $(3)$ suy ra $k - k_i = 0$, tức $k_i = k$ với mọi $i = 1, 2, \dots, n + 1$, và do đó $\vec{a}_i = k\vec{e}_i$ ($\forall i$). Vậy mọi cơ sở sinh ra mục tiêu $\{A_i; E\}$ tạo thành một lớp duy nhất các cơ sở vị tự với nhau.
 </Proof>
 
-<Example id="ex-p2-12" title="Ví dụ">
-Trong $\R ^{3}$, cơ sở chính tắc $ε = {(1,0,0), (0,1,0), (0,0,1)}$ xác định mục tiêu $A_{1} = (1,0,0), A_{2} = (0,1,0), A_{3} = (0,0,1), E = (1,1,1)$.
+<Example id="ex-p2-12" title="Ví dụ đối chiếu hai cơ sở vị tự và không vị tự trong R3">
+**Đề bài:** Trong $V^3 = \mathbb{R}^3$, cho ba cơ sở $\varepsilon = \{(1, 0, 0), (0, 1, 0), (0, 0, 1)\}$, $\varepsilon' = \{(2, 0, 0), (0, 2, 0), (0, 0, 2)\}$ và $\varepsilon'' = \{(1, 0, 0), (0, 2, 0), (0, 0, 1)\}$. Xác định các mục tiêu xạ ảnh tương ứng trong $\mathcal{P}^2$ (viết tọa độ các điểm theo cơ sở $\varepsilon$).
 
-Cơ sở $ε' = {(2,0,0), (0,2,0), (0,0,2)} = 2ε$ (vị tự) cho cùng mục tiêu.
-
-Còn cơ sở \{(1,0,0), (0,2,0), (0,0,1)\} không vị tự với ε và cho điểm đơn vị là $E = (1,2,1)$ (đối với ε), tức một mục tiêu khác.
+**Lời giải:**
+- Hai cơ sở $\varepsilon$ và $\varepsilon' = 2\varepsilon$ vị tự với nhau ($k = 2$), nên cùng sinh ra một mục tiêu xạ ảnh duy nhất $\{A_1, A_2, A_3; E\}$ với $A_1(1, 0, 0)$, $A_2(0, 1, 0)$, $A_3(0, 0, 1)$ và $E(1, 1, 1)$ (vì $(2, 2, 2) \sim (1, 1, 1)$).
+- Cơ sở $\varepsilon''$ không vị tự với $\varepsilon$: tuy ba đỉnh vẫn là $A_1(1, 0, 0)$, $A_2(0, 1, 0)$, $A_3(0, 0, 1)$, nhưng vectơ tổng của $\varepsilon''$ là $(1, 0, 0) + (0, 2, 0) + (0, 0, 1) = (1, 2, 1)$, xác định điểm đơn vị mới $E''(1, 2, 1) \neq E(1, 1, 1)$, tức cho một mục tiêu xạ ảnh khác.
 </Example>
 
-## 6. Các m-phẳng tọa độ
+## 6. Các $m$-phẳng tọa độ
 
-<Definition id="def-p2-13" title="a) Định nghĩa">
-Qua $m+1$ đỉnh A$_{i}$ của mục tiêu xạ ảnh \{A$_{i}$; E\} với $0 < m < n$ ta có một m-phẳng xạ ảnh, gọi là *m-phẳng tọa độ*.
+<Definition id="def-p2-13" title="a) Định nghĩa m-phẳng tọa độ">
+Qua $m + 1$ đỉnh $A_i$ bất kì của mục tiêu xạ ảnh $\{A_i; E\}$ trong $\mathcal{P}^n$ với $0 < m < n$, ta có một $m$-phẳng xạ ảnh duy nhất và gọi nó là một *$m$-phẳng tọa độ*.
 </Definition>
 
-<Theorem id="thm-p2-14" title="b) Phương trình">
-Viết phương trình của m-phẳng tọa độ $\mathbb{P} ^{m}$ đi qua $m+1$ đỉnh sau: $A_{n-m+1}, A_{n-m+2}, \dots , A_{n}, A_{n+1}$.
-
-Điểm $X \in \mathbb{P}^{m}$ khi và chỉ khi vectơ $\vec{x}$ đại diện cho nó thuộc không gian vectơ $V ^{m+1}$ có cơ sở ${\vect{e_{n-m+1}}, \dots , \vect{e_{n}}, \vect{e_{n+1}}}$, tức là $\vec{x} = 0\vect{e_{1}} + \dots + 0\vect{e_{n-m}} + x_{n-m+1}\vect{e_{n-m+1}} + \dots + x_{n+1}\vect{e_{n+1}}$.
-
-Vậy
- 
-
+<Theorem id="thm-p2-14" title="b) Phương trình tổng quát của m-phẳng tọa độ">
+Xét $m$-phẳng tọa độ $\mathcal{P}^m$ ($0 < m < n$) đi qua $m + 1$ đỉnh cuối của mục tiêu xạ ảnh $\{A_i; E\}$:
 $$
-X \in \mathbb{P}^{m} \iff x_{i} = 0 với i = 1, 2, \dots , n-m. (4)
+A_{n-m+1},\; A_{n-m+2},\; \dots,\; A_n,\; A_{n+1}.
 $$
-
- 
-Phương trình tổng quát của m-phẳng tọa độ $\mathbb{P} ^{m}$ là hệ gồm $n-m$ phương trình $(4)$ nói trên.
+Một điểm $X(x_1, x_2, \dots, x_{n+1}) \in \mathcal{P}^n$ thuộc $m$-phẳng tọa độ $\mathcal{P}^m$ này khi và chỉ khi:
+$$
+\begin{cases}
+x_1 = 0, \\
+x_2 = 0, \\
+\;\;\vdots \\
+x_{n-m} = 0
+\end{cases}
+\qquad (x_i = 0,\; i = 1, 2, \dots, n - m). \tag{4}
+$$
+Hệ gồm $n - m$ phương trình ở $(4)$ là phương trình tổng quát của $m$-phẳng tọa độ $\mathcal{P}^m$ nói trên *(tổng quát, $m$-phẳng tọa độ đi qua $m + 1$ đỉnh $A_{i_1}, \dots, A_{i_{m+1}}$ có phương trình tổng quát gồm $n - m$ phương trình $x_j = 0$ ứng với tất cả các chỉ số $j \notin \{i_1, \dots, i_{m+1}\}$ của các đỉnh không thuộc phẳng đó)*.
 </Theorem>
 
-<Example id="ex-p2-15" title="Thí dụ">
-Trong $\mathbb{P} ^{2}$ với mục tiêu ${A_{1}, A_{2}, A_{3}; E}$: đường thẳng $A_{1}A_{2}$ có phương trình $x_{3} = 0$; đường thẳng $A_{2}A_{3}$ có phương trình $x_{1} = 0$; đường thẳng $A_{3}A_{1}$ có phương trình $x_{2} = 0$.
-
-Trong $\mathbb{P} ^{3}$ với mục tiêu ${A_{1}, A_{2}, A_{3}, A_{4}; E}$: mặt phẳng $A_{1}A_{2}A_{3}$ có phương trình $x_{4} = 0$; mặt phẳng $A_{2}A_{3}A_{4}$ có phương trình $x_{1} = 0$; mặt phẳng $A_{3}A_{4}A_{1}$ có phương trình $x_{2} = 0$.
-
-Đường thẳng $A_{1}A_{2}$ có phương trình
- 
-
+<Proof>
+Điểm $X(x_1, \dots, x_{n+1})$ thuộc $\mathcal{P}^m$ khi và chỉ khi vectơ đại diện $\vec{x} = \sum_{k=1}^{n+1} x_k\vec{e}_k$ của nó thuộc không gian vectơ con $V^{m+1}$ có cơ sở là $m + 1$ vectơ $\{\vec{e}_{n-m+1}, \vec{e}_{n-m+2}, \dots, \vec{e}_n, \vec{e}_{n+1}\}$, tức là khi và chỉ khi:
 $$
-\begin{cases} x_{3} = 0 \\ x_{4} = 0 \end{cases}
+\vec{x} = 0\vec{e}_1 + \dots + 0\vec{e}_{n-m} + x_{n-m+1}\vec{e}_{n-m+1} + \dots + x_{n+1}\vec{e}_{n+1} \iff x_i = 0 \quad (\forall i = 1, 2, \dots, n - m).
 $$
+</Proof>
 
- 
-và đường thẳng $A_{2}A_{3}$ có phương trình
- 
+<Example id="ex-p2-15" title="c) Thí dụ phương trình các đường thẳng và mặt phẳng tọa độ trong P2 và P3 (tr. 159–160)">
+**Đề bài:** Viết phương trình tổng quát của các đường thẳng tọa độ trong $\mathcal{P}^2$ đối với mục tiêu $\{A_1, A_2, A_3; E\}$, và của các mặt phẳng tọa độ, đường thẳng tọa độ trong $\mathcal{P}^3$ đối với mục tiêu $\{A_1, A_2, A_3, A_4; E\}$.
 
-$$
-\begin{cases} x_{1} = 0 \\ x_{4} = 0. \end{cases}
-$$
+**Lời giải:**
+- **Trong $\mathcal{P}^2$ với mục tiêu $\{A_1, A_2, A_3; E\}$:**
+  - Đường thẳng $A_1 A_2$ có phương trình $x_3 = 0$;
+  - Đường thẳng $A_2 A_3$ có phương trình $x_1 = 0$;
+  - Đường thẳng $A_3 A_1$ có phương trình $x_2 = 0$ *(đính chính lỗi in sách gốc đầu tr. 160 in nhầm thành $x_3 = 0$, trong khi Hình 26 ngay bên dưới ghi đúng $x_2 = 0$)*.
+- **Trong $\mathcal{P}^3$ với mục tiêu $\{A_1, A_2, A_3, A_4; E\}$:**
+  - Các mặt phẳng tọa độ ($2$-phẳng): mặt phẳng $A_1 A_2 A_3$ có phương trình $x_4 = 0$; mặt phẳng $A_2 A_3 A_4$ có phương trình $x_1 = 0$; mặt phẳng $A_3 A_4 A_1$ có phương trình $x_2 = 0$; mặt phẳng $A_4 A_1 A_2$ có phương trình $x_3 = 0$.
+  - Các đường thẳng tọa độ ($1$-phẳng): đường thẳng $A_1 A_2$ có phương trình $\begin{cases} x_3 = 0, \\ x_4 = 0; \end{cases}$ đường thẳng $A_2 A_3$ có phương trình $\begin{cases} x_1 = 0, \\ x_4 = 0; \end{cases}$ và tương tự cho bốn cạnh còn lại của tứ diện mục tiêu $A_1 A_2 A_3 A_4$.
 </Example>
 
 ## 7. Công thức đổi mục tiêu xạ ảnh
 
-Trong $\mathbb{P} ^{n}$ cho hai mục tiêu xạ ảnh \{A$_{i}$; E\} và ${A'_{i}; E'}$ lần lượt ứng với hai cơ sở $ε = {\vect{e_{i}}}$ và $ε' = {\vect{e'_{i}}}$ của $V ^{n+1}$.
-
-Giả sử $(x_{1}, \dots , x_{n+1})$ và $(x'_{1}, \dots , x'_{n+1})$ lần lượt là tọa độ của một điểm X đối với mục tiêu \{A$_{i}$; E\} và ${A'_{i}; E'}$.
-
-Để tìm liên hệ giữa các tọa độ này, ta tìm liên hệ giữa tọa độ của vectơ $\vec{x}$ đại diện cho X đối với ε và $ε'$.
-
-Trong $V ^{n+1}$ ta có:
+Trong không gian xạ ảnh $\mathcal{P}^n$, cho hai mục tiêu xạ ảnh $\{A_i; E\}$ và $\{A'_i; E'\}$ lần lượt ứng với hai cơ sở $\varepsilon = \{\vec{e}_i\}$ và $\varepsilon' = \{\vec{e}'_i\}$ của $V^{n+1}$. Giả sử $(x_1, x_2, \dots, x_{n+1})$ và $(x'_1, x'_2, \dots, x'_{n+1})$ lần lượt là tọa độ xạ ảnh của cùng một điểm $X \in \mathcal{P}^n$ đối với mục tiêu $\{A_i; E\}$ và mục tiêu $\{A'_i; E'\}$.
 
 <Theorem id="thm-p2-16" title="Công thức đổi mục tiêu xạ ảnh">
+Gọi $C = (c_{ij})$ là ma trận chuyển từ cơ sở $\varepsilon = \{\vec{e}_i\}$ sang cơ sở $\varepsilon' = \{\vec{e}'_i\}$ theo quy ước hàng *(tức hàng thứ $i$ của $C$ là tọa độ của vectơ $\vec{e}'_i$ đối với cơ sở $\varepsilon$: $\vec{e}'_i = \sum_{j=1}^{n+1} c_{ij}\vec{e}_j$)*, và $C^*$ là ma trận chuyển vị của $C$ *(có cột thứ $i$ là tọa độ của $\vec{e}'_i$ đối với $\varepsilon$)*. Khi đó giữa ma trận cột tọa độ cũ $[x]$ và ma trận cột tọa độ mới $[x']$ của cùng một điểm $X \in \mathcal{P}^n$ (ứng với cùng một vectơ đại diện $\vec{x}$) có hệ thức:
 $$
-[x] = C*[x'], hay [x'] = (C*)^{-1}[x],
+[x] = C^* [x'] \qquad \iff \qquad [x'] = (C^*)^{-1} [x],
 $$
-
- 
-trong đó C là ma trận chuyển từ cơ sở ε sang cơ sở $ε', C*$ là ma trận chuyển vị của C, còn [x] và $[x']$ là ma trận cột tọa độ của cùng một điểm đối với mục tiêu thứ nhất và mục tiêu thứ hai.
-
-C cũng được gọi là *ma trận chuyển từ mục tiêu* \{A$_{i}$; E\} *sang mục tiêu* ${A'_{i}; E'}$.
-
-Như vậy khi chuyển từ mục tiêu này sang mục tiêu khác, các tọa độ cũ và mới liên hệ với nhau bằng một phép biến đổi tuyến tính thuần nhất có ma trận vuông cấp $n+1$ không suy biến.
+hay viết tổng quát cho các bộ tọa độ thuần nhất bất kì của điểm $X$ với hệ số tỉ lệ $\rho \neq 0$:
+$$
+\rho [x] = C^* [x'] \qquad (\rho \in \mathbb{R} \setminus \{0\}).
+$$
+Ma trận $C$ được gọi là *ma trận chuyển từ mục tiêu $\{A_i; E\}$ sang mục tiêu $\{A'_i; E'\}$*. Như vậy, khi chuyển từ mục tiêu xạ ảnh này sang mục tiêu xạ ảnh khác, tọa độ cũ và tọa độ mới của mỗi điểm liên hệ với nhau bằng một phép biến đổi tuyến tính thuần nhất có ma trận vuông cấp $n + 1$ không suy biến.
 </Theorem>
 
-<Remark title="Chú ý">
-Chú ý.
+<Proof>
+Nếu chọn cùng một vectơ đại diện $\vec{x} \in V^{n+1} \setminus \{\vec{0}\}$ cho điểm $X$ để có $\vec{x} = \sum_{j=1}^{n+1} x_j\vec{e}_j = \sum_{i=1}^{n+1} x'_i\vec{e}'_i$, thay $\vec{e}'_i = \sum_{j=1}^{n+1} c_{ij}\vec{e}_j$ vào vế phải ta được:
+$$
+\sum_{j=1}^{n+1} x_j\vec{e}_j = \sum_{i=1}^{n+1} x'_i \left(\sum_{j=1}^{n+1} c_{ij}\vec{e}_j\right) = \sum_{j=1}^{n+1} \left(\sum_{i=1}^{n+1} c_{ij} x'_i\right)\vec{e}_j.
+$$
+Đồng nhất hệ số theo cơ sở $\varepsilon$ cho $x_j = \sum_{i=1}^{n+1} c_{ij} x'_i$ ($j = 1, \dots, n + 1$), tức $[x] = C^* [x']$, tương đương $[x'] = (C^*)^{-1}[x]$ do $\det C \neq 0$. Khi lấy hai bộ tọa độ thuần nhất tùy ý của $X$ đối với hai mục tiêu (tương ứng với hai vectơ đại diện tỉ lệ nhau theo hệ số $\rho \neq 0$), ta có $\rho [x] = C^* [x']$.
+</Proof>
 
-Ma trận C trong công thức đổi mục tiêu xạ ảnh không xác định một cách duy nhất, mà xác định sai khác một số tỉ lệ khác 0: nếu C là ma trận chuyển của hai mục tiêu xạ ảnh thì $kC (k \neq 0)$ cũng là ma trận chuyển của chúng.
-
-Nếu biết tọa độ các đỉnh $A'_{i}$ và điểm đơn vị $E'$ của mục tiêu ${A'_{i}; E'}$ đối với mục tiêu \{A$_{i}$; E\} thì ma trận chuyển C được xác định.
-
-Ngược lại, nếu cho C là ma trận vuông cấp $n+1$ không suy biến thì xác định được mục tiêu ${A'_{i}; E'}$ sao cho ma trận chuyển từ \{A$_{i}$; E\} sang ${A'_{i}; E'}$ chính là C.
+<Remark id="rem-p2-16" title="Chú ý về tính xác định sai khác hệ số tỉ lệ của ma trận chuyển C (tr. 161)">
+- Ma trận chuyển $C$ trong công thức đổi mục tiêu xạ ảnh không được xác định duy nhất tuyệt đối, mà **xác định duy nhất sai khác một hệ số tỉ lệ $k \neq 0$**: nếu $C$ là ma trận chuyển từ $\{A_i; E\}$ sang $\{A'_i; E'\}$ thì $k C$ ($k \neq 0$) cũng là ma trận chuyển của hai mục tiêu đó (ứng với việc thay cơ sở $\varepsilon'$ bởi cơ sở vị tự $k\varepsilon'$).
+- Nếu biết tọa độ của tất cả các đỉnh $A'_i$ và điểm đơn vị $E'$ của mục tiêu $\{A'_i; E'\}$ đối với mục tiêu $\{A_i; E\}$ thì ma trận chuyển $C$ hoàn toàn xác định (sai khác hằng số nhân $k \neq 0$). Ngược lại, nếu cho trước một ma trận vuông cấp $n + 1$ không suy biến $C$, ta xác định được duy nhất mục tiêu $\{A'_i; E'\}$ nhận $C$ làm ma trận chuyển từ $\{A_i; E\}$ sang $\{A'_i; E'\}$.
 </Remark>
 
-<Example id="ex-p2-17" title="Thí dụ">
-Trong $\mathbb{P} ^{2}$, lập công thức đổi mục tiêu xạ ảnh đối với hai mục tiêu ${A_{1}, A_{2}, A_{3}; E}$ và ${A'_{1}, A'_{2}, A'_{3}; E'}$, biết tọa độ các đỉnh và điểm đơn vị của mục tiêu thứ hai đối với mục tiêu thứ nhất là:
- 
-
+<Example id="ex-p2-17" title="Thí dụ lập công thức đổi mục tiêu xạ ảnh trong P2 (tr. 161–162)">
+**Đề bài:** Trong không gian xạ ảnh hai chiều $\mathcal{P}^2$, hãy lập công thức đổi mục tiêu xạ ảnh đối với hai mục tiêu $\{A_1, A_2, A_3; E\}$ và $\{A'_1, A'_2, A'_3; E'\}$, biết tọa độ các đỉnh và điểm đơn vị của mục tiêu thứ hai đối với mục tiêu thứ nhất là:
 $$
-\begin{cases} A'_{1} = (0,1,1) \\ A'_{2} = (2,0,1) \\ A'_{3} = (1,1,0) \\ E' = (1,1,1). \end{cases}
+A'_1 = (0, 1, 1), \quad A'_2 = (2, 0, 1), \quad A'_3 = (1, 1, 0), \quad E' = (1, 1, 1).
 $$
 
- 
-
-*Giải.*
-
-Gọi $\vect{e'_{1}}$, $\vect{e'_{2}}$, $\vect{e'_{3}}$, $\vect{e'}$ là các vectơ đại diện cho $A'_{1}, A'_{2}, A'_{3}, E'$.
-
-Vì $\vect{e'} = \vect{e'_{1}} + \vect{e'_{2}} + \vect{e'_{3}}$ nên tìm α, β, γ sao cho $(1,1,1) = \alpha (0,1,1) + \beta (2,0,1) + \gamma (1,1,0)$, tức là
- 
-
+**Lời giải:** Gọi $\varepsilon = \{\vec{e}_1, \vec{e}_2, \vec{e}_3\}$ là cơ sở của $V^3$ ứng với $\{A_1, A_2, A_3; E\}$, và tìm cơ sở $\varepsilon' = \{\vec{e}'_1, \vec{e}'_2, \vec{e}'_3\}$ ứng với $\{A'_1, A'_2, A'_3; E'\}$. Vì $\vec{e}'_1, \vec{e}'_2, \vec{e}'_3$ lần lượt đại diện cho $A'_1, A'_2, A'_3$ và $\vec{e}' = \vec{e}'_1 + \vec{e}'_2 + \vec{e}'_3$ đại diện cho $E'(1, 1, 1)$, ta chọn cố định đại diện $\vec{e}' = (1, 1, 1)$ và đặt $\vec{e}'_1 = \alpha(0, 1, 1)$, $\vec{e}'_2 = \beta(2, 0, 1)$, $\vec{e}'_3 = \gamma(1, 1, 0)$ sao cho:
 $$
-\begin{cases} 1 = 2 \beta + \gamma \\ 1 = \alpha + \gamma \\ 1 = \alpha + \beta . \end{cases}
+\begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}
+= \alpha \begin{bmatrix} 0 \\ 1 \\ 1 \end{bmatrix}
++ \beta \begin{bmatrix} 2 \\ 0 \\ 1 \end{bmatrix}
++ \gamma \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix}
+\iff
+\begin{cases}
+2\beta + \gamma = 1, \\
+\alpha + \gamma = 1, \\
+\alpha + \beta = 1.
+\end{cases}
 $$
-
- 
-
-Giải hệ được  
-
+Từ phương trình thứ hai và thứ ba suy ra $\beta = \gamma$, thay vào phương trình đầu được $3\beta = 1 \implies \beta = \dfrac{1}{3}$, $\gamma = \dfrac{1}{3}$ và $\alpha = 1 - \dfrac{1}{3} = \dfrac{2}{3}$. Do đó:
 $$
-\begin{cases} \beta = \frac{1}{3} \\ \gamma = \frac{1}{3} \\ \alpha = \frac{2}{3}. \end{cases}
+\begin{cases}
+\vec{e}'_1 = \left(0,\; \dfrac{2}{3},\; \dfrac{2}{3}\right), \\[6pt]
+\vec{e}'_2 = \left(\dfrac{2}{3},\; 0,\; \dfrac{1}{3}\right), \\[6pt]
+\vec{e}'_3 = \left(\dfrac{1}{3},\; \dfrac{1}{3},\; 0\right)
+\end{cases}
+\implies
+C = \begin{bmatrix}
+0 & \dfrac{2}{3} & \dfrac{2}{3} \\[6pt]
+\dfrac{2}{3} & 0 & \dfrac{1}{3} \\[6pt]
+\dfrac{1}{3} & \dfrac{1}{3} & 0
+\end{bmatrix}.
 $$
-
- Do đó
- 
-
+Vì ma trận chuyển $C$ được xác định sai khác một hệ số tỉ lệ $k \neq 0$, lấy $k = 3$ ta được ma trận nguyên gọn đẹp:
 $$
-\begin{cases} \vect{e'_{1}} = (0, \frac{2}{3}, \frac{2}{3}) \\ \vect{e'_{2}} = (\frac{2}{3}, 0, \frac{1}{3}) \\ \vect{e'_{3}} = (\frac{1}{3}, \frac{1}{3}, 0). \end{cases}
+3C = \begin{bmatrix}
+0 & 2 & 2 \\
+2 & 0 & 1 \\
+1 & 1 & 0
+\end{bmatrix}
+\implies
+(3C)^* = \begin{bmatrix}
+0 & 2 & 1 \\
+2 & 0 & 1 \\
+2 & 1 & 0
+\end{bmatrix}.
 $$
-
- 
-
-Ma trận chuyển C có các hàng là ba vectơ trên.
-
-Vì C xác định sai khác một số tỉ lệ khác 0 nên lấy $3C = \begin{pmatrix} 0 & 2 & 2 \\ 2 & 0 & 1 \\ 1 & 1 & 0 \end{pmatrix}$ và chuyển vị $(3C)* = \begin{pmatrix} 0 & 2 & 1 \\ 2 & 0 & 1 \\ 2 & 1 & 0 \end{pmatrix}$.
-
-Công thức đổi mục tiêu xạ ảnh đối với hai mục tiêu ${A_{1}, A_{2}, A_{3}; E}$ và ${A'_{1}, A'_{2}, A'_{3}; E'}$ là $(ρ \neq 0)$:
- 
-
+Vậy công thức đổi mục tiêu xạ ảnh từ $\{A_1, A_2, A_3; E\}$ sang $\{A'_1, A'_2, A'_3; E'\}$ là:
 $$
-\begin{cases} ρx_{1} = 2x'_{2} + x'_{3} \\ ρx_{2} = 2x'_{1} + x'_{3} \\ ρx_{3} = 2x'_{1} + x'_{2}. \end{cases}
+\begin{cases}
+\rho x_1 = 2x'_2 + x'_3, \\
+\rho x_2 = 2x'_1 + x'_3, \\
+\rho x_3 = 2x'_1 + x'_2
+\end{cases}
+\qquad (\rho \in \mathbb{R} \setminus \{0\})
 $$
-
- 
-
-Kiểm tra: điểm $A'_{1}$ có tọa độ mới $(1,0,0)$, thay vào được $(ρx_{1}, ρx_{2}, ρx_{3}) = (0, 2, 2) ~ (0,1,1)$ đúng bằng $A'_{1} = (0,1,1)$ đối với mục tiêu thứ nhất.
+*(đính chính lỗi in sách gốc cuối tr. 162 ghi $\rho \in \mathbb{R}$ thiếu điều kiện $\rho \neq 0$)*.
 </Example>
 
-## Bài tập vận dụng và củng cố
+## Bài tập
 
-<Exercise id="exr-p2-1" title="Vectơ đại diện và tọa độ xạ ảnh (§2, mục 1, 3)">
-Trong P², những bộ số nào sau đây biểu diễn cùng một điểm: (1,-2,3), (-1,2,-3), (2,-4,6), (1,2,3)?
+*(Trọn bộ $6$ bài tập thuộc §2 trong cụm bài tập §1, §2, §3 cuối Chương III, trang 264–265: gồm Bài 3.4 và Bài 3.8–3.12).*
 
+<Exercise id="exr-p2-4" title="Bài tập 3.4 (Bao hàm thức của m-phẳng đi qua m + 1 điểm độc lập của p-phẳng — tr. 264)">
+Chứng minh rằng nếu một $m$-phẳng xạ ảnh đi qua $m + 1$ điểm độc lập của một $p$-phẳng ($m < p$) thì nó nằm trên $p$-phẳng đó.
 
 <Hint>
-Hai bộ biểu diễn cùng điểm khi bộ này bằng k lần bộ kia (k  $ neq$  0).
+Chuyển sang các không gian vectơ con liên kết $U^{m+1}$ và $W^{p+1}$ trong $V^{n+1}$: chứng tỏ $m + 1$ vectơ đại diện của $m + 1$ điểm độc lập đã cho lập thành một cơ sở của $U^{m+1}$ và đồng thời đều nằm trong $W^{p+1}$.
 </Hint>
 
 <Solution>
-(-1,2,-3) = -1·(1,-2,3) và (2,-4,6) = 2·(1,-2,3).
+Giả sử trong không gian xạ ảnh $\mathcal{P}^n = (X, \pi, V^{n+1})$, $m$-phẳng xạ ảnh $\mathcal{P}^m = \pi\bigl[P(U^{m+1})\bigr]$ và $p$-phẳng xạ ảnh $\mathcal{P}^p = \pi\bigl[P(W^{p+1})\bigr]$ ($0 \le m < p \le n$) lần lượt được xác định bởi không gian vectơ con $(m + 1)$ chiều $U^{m+1} \subset V^{n+1}$ và không gian vectơ con $(p + 1)$ chiều $W^{p+1} \subset V^{n+1}$.
 
-(1,2,3) không tỉ lệ với (1,-2,3).
+Gọi $M_1, M_2, \dots, M_{m+1}$ là $m + 1$ điểm độc lập của $\mathcal{P}^p$ mà $\mathcal{P}^m$ đi qua, tức $M_i \in \mathcal{P}^m \cap \mathcal{P}^p$ với mọi $i = 1, 2, \dots, m + 1$. Với mỗi điểm $M_i$, chọn một vectơ đại diện $\vec{u}_i \in V^{n+1} \setminus \{\vec{0}\}$ (tức $\pi\bigl(\operatorname{span}\{\vec{u}_i\}\bigr) = M_i$):
+- Vì $M_i \in \mathcal{P}^m = \pi\bigl[P(U^{m+1})\bigr]$ và $\pi$ là đơn ánh nên $\operatorname{span}\{\vec{u}_i\} \subset U^{m+1}$, suy ra $\vec{u}_i \in U^{m+1}$ với mọi $i = 1, \dots, m + 1$. Mặt khác, vì hệ điểm $M_1, \dots, M_{m+1}$ độc lập nên hệ $m + 1$ vectơ $\{\vec{u}_1, \vec{u}_2, \dots, \vec{u}_{m+1}\}$ độc lập tuyến tính trong không gian $(m + 1)$ chiều $U^{m+1}$, và do đó tạo thành một **cơ sở** của $U^{m+1}$:
+  $$
+  U^{m+1} = \operatorname{span}\{\vec{u}_1, \vec{u}_2, \dots, \vec{u}_{m+1}\}.
+  $$
+- Tương tự, vì $M_i \in \mathcal{P}^p = \pi\bigl[P(W^{p+1})\bigr]$ nên $\vec{u}_i \in W^{p+1}$ với mọi $i = 1, \dots, m + 1$. Vì $W^{p+1}$ là một không gian vectơ con nên mọi tổ hợp tuyến tính của $\vec{u}_1, \dots, \vec{u}_{m+1}$ đều thuộc $W^{p+1}$, tức là:
+  $$
+  U^{m+1} = \operatorname{span}\{\vec{u}_1, \dots, \vec{u}_{m+1}\} \subset W^{p+1}.
+  $$
 
-**Đáp án:** Ba bộ đầu: (1,-2,3), (-1,2,-3), (2,-4,6)
+Suy ra mọi không gian con một chiều thuộc $P(U^{m+1})$ đều thuộc $P(W^{p+1})$, nghĩa là $\mathcal{P}^m = \pi\bigl[P(U^{m+1})\bigr] \subset \pi\bigl[P(W^{p+1})\bigr] = \mathcal{P}^p$. Vậy $m$-phẳng $\mathcal{P}^m$ nằm trọn trên $p$-phẳng $\mathcal{P}^p$.
 </Solution>
 </Exercise>
 
-<Exercise id="exr-p2-2" title="Hệ điểm độc lập và mặt phẳng trong P³ (§2, mục 2; §3)">
-Trong P³ cho A(1,0,0,0), B(0,1,0,0), C(0,0,1,1). Chứng minh A, B, C độc lập, viết phương trình mặt phẳng ABC và kiểm tra D(2,3,5,5), E(1,1,1,0) có thuộc mặt phẳng đó không.
+<Exercise id="exr-p2-8" title="Bài tập 3.8 (Kiểm định điều kiện mục tiêu xạ ảnh và lập công thức đổi mục tiêu trong P2 — tr. 264)">
+Trong không gian xạ ảnh $\mathcal{P}^2$ cho mục tiêu xạ ảnh $\{A_1, A_2, A_3; E\}$ và các điểm:
+$$
+A'_1 = (0, 1, 1), \quad A'_2 = (2, 0, 1), \quad A'_3 = (1, 1, 0), \quad E' = (1, 1, 1).
+$$
 
+a) Chứng tỏ có thể chọn hệ điểm $\{A'_1, A'_2, A'_3; E'\}$ làm mục tiêu xạ ảnh của $\mathcal{P}^2$.
+
+b) Lập công thức đổi mục tiêu từ $\{A_1, A_2, A_3; E\}$ sang $\{A'_1, A'_2, A'_3; E'\}$.
 
 <Hint>
-Ba điểm độc lập khi ma trận tọa độ có hạng 3; mặt phẳng: tìm [u] thỏa [u]·A = [u]·B = [u]·C = 0.
+Câu a: Theo Định lí ở Mục 5b, kiểm tra bất kì $3$ điểm nào trong $4$ điểm $A'_1, A'_2, A'_3, E'$ cũng độc lập bằng cách tính $4$ định thức cấp $3$ (hoặc kiểm tra $\det[A'_1, A'_2, A'_3] \neq 0$ và biểu diễn của $(1, 1, 1)$ qua ba bộ đầu có cả ba hệ số đều khác $0$). Câu b: Áp dụng quy trình ở Mục 7.
 </Hint>
 
 <Solution>
-Ma trận [[1,0,0,0],[0,1,0,0],[0,0,1,1]] có hạng 3 nên A, B, C độc lập.
+**a) Chứng minh $\{A'_1, A'_2, A'_3; E'\}$ chọn được làm mục tiêu xạ ảnh của $\mathcal{P}^2$:**
 
-[u] = (u₁,u₂,u₃,u₄) với u₁ = 0, u₂ = 0, u₃ + u₄ = 0: chọn [0,0,1,-1], mặt phẳng x₃ - x₄ = 0.
+Theo Định lí Mục 5b, bốn điểm $\{A'_1, A'_2, A'_3; E'\}$ trong $\mathcal{P}^2$ lập thành một mục tiêu xạ ảnh khi và chỉ khi bất cứ $3$ điểm nào trong chúng cũng độc lập (không thẳng hàng), tức định thức cấp $3$ lập từ tọa độ của mỗi bộ $3$ điểm đều khác $0$. Ta tính trực tiếp cả bốn định thức:
+$$
+\begin{vmatrix} 0 & 1 & 1 \\ 2 & 0 & 1 \\ 1 & 1 & 0 \end{vmatrix} = 3 \neq 0, \qquad
+\begin{vmatrix} 0 & 1 & 1 \\ 2 & 0 & 1 \\ 1 & 1 & 1 \end{vmatrix} = 1 \neq 0,
+$$
+$$
+\begin{vmatrix} 0 & 1 & 1 \\ 1 & 1 & 0 \\ 1 & 1 & 1 \end{vmatrix} = -1 \neq 0, \qquad
+\begin{vmatrix} 2 & 0 & 1 \\ 1 & 1 & 0 \\ 1 & 1 & 1 \end{vmatrix} = 2 \neq 0.
+$$
+Vì cả bốn định thức đều khác $0$ nên bất kì $3$ điểm nào trong $\{A'_1, A'_2, A'_3, E'\}$ cũng độc lập; do đó hệ điểm $\{A'_1, A'_2, A'_3; E'\}$ hoàn toàn chọn được làm mục tiêu xạ ảnh của $\mathcal{P}^2$.
 
-D: 5 - 5 = 0 (thuộc); E: 1 - 0 = 1  $ neq$  0 (không thuộc).
+**b) Lập công thức đổi mục tiêu từ $\{A_1, A_2, A_3; E\}$ sang $\{A'_1, A'_2, A'_3; E'\}$:**
 
-**Đáp án:** Mặt phẳng x₃ - x₄ = 0; D thuộc, E không thuộc
+Tìm bộ số $(\alpha, \beta, \gamma)$ sao cho $\alpha(0, 1, 1) + \beta(2, 0, 1) + \gamma(1, 1, 0) = (1, 1, 1)$:
+$$
+\begin{cases}
+2\beta + \gamma = 1, \\
+\alpha + \gamma = 1, \\
+\alpha + \beta = 1
+\end{cases}
+\iff
+\alpha = \frac{2}{3}, \quad \beta = \frac{1}{3}, \quad \gamma = \frac{1}{3}.
+$$
+Nhân cả ba vectơ cơ sở $\vec{e}'_1 = \left(0, \dfrac{2}{3}, \dfrac{2}{3}\right)$, $\vec{e}'_2 = \left(\dfrac{2}{3}, 0, \dfrac{1}{3}\right)$, $\vec{e}'_3 = \left(\dfrac{1}{3}, \dfrac{1}{3}, 0\right)$ với $k = 3 \neq 0$, ta chọn được ma trận chuyển mục tiêu nguyên:
+$$
+C = \begin{bmatrix}
+0 & 2 & 2 \\
+2 & 0 & 1 \\
+1 & 1 & 0
+\end{bmatrix}, \qquad
+C^* = \begin{bmatrix}
+0 & 2 & 1 \\
+2 & 0 & 1 \\
+2 & 1 & 0
+\end{bmatrix}.
+$$
+Vậy công thức đổi mục tiêu $\rho [x] = C^* [x']$ (tính tọa độ cũ theo tọa độ mới) là:
+$$
+\begin{cases}
+\rho x_1 = 2x'_2 + x'_3, \\
+\rho x_2 = 2x'_1 + x'_3, \\
+\rho x_3 = 2x'_1 + x'_2
+\end{cases}
+\qquad (\rho \neq 0).
+$$
+*(Ngoài ra, vì $\det C^* = 6$ và $6(C^*)^{-1} = \begin{bmatrix} -1 & 1 & 2 \\ 2 & -2 & 2 \\ 2 & 4 & -4 \end{bmatrix}$, công thức ngược tính tọa độ mới theo tọa độ cũ là $\sigma x'_1 = -x_1 + x_2 + 2x_3,\; \sigma x'_2 = 2x_1 - 2x_2 + 2x_3,\; \sigma x'_3 = 2x_1 + 4x_2 - 4x_3$ với $\sigma \neq 0$)*.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p2-9" title="Bài tập 3.9 (Ma trận chuyển mục tiêu và tìm tọa độ điểm M trong mục tiêu mới — tr. 265)">
+Trong $\mathcal{P}^2$ với mục tiêu xạ ảnh $\{A_i; E\}$ cho các điểm $A'_1(0, 1, 1)$, $A'_2(2, 0, 1)$, $A'_3(1, 1, 0)$, $E'(1, 1, 1)$.
+
+a) Tìm ma trận chuyển mục tiêu từ mục tiêu $\{A_i; E\}$ sang mục tiêu $\{A'_i; E'\}$.
+
+b) Tìm tọa độ của điểm $M(1, 2, 3)$ đối với mục tiêu $\{A'_i; E'\}$.
+
+<Hint>
+Câu a: Dùng kết quả phân tích $(1, 1, 1) = \alpha(0, 1, 1) + \beta(2, 0, 1) + \gamma(1, 1, 0)$ từ Bài tập 3.8 để viết ma trận chuyển $C$. Câu b: Giải hệ $C^* [x'] = \rho [x]$ ứng với $[x] = (1, 2, 3)^*$ hoặc nhân trực tiếp với $(C^*)^{-1}$.
+</Hint>
+
+<Solution>
+**a) Tìm ma trận chuyển mục tiêu $C$:**
+
+Tương tự Bài tập 3.8, giải hệ $\alpha(0, 1, 1) + \beta(2, 0, 1) + \gamma(1, 1, 0) = (1, 1, 1)$ ta thu được $\alpha = \dfrac{2}{3}$, $\beta = \dfrac{1}{3}$, $\gamma = \dfrac{1}{3}$, suy ra cơ sở đại diện $\vec{e}'_1 = \left(0, \dfrac{2}{3}, \dfrac{2}{3}\right)$, $\vec{e}'_2 = \left(\dfrac{2}{3}, 0, \dfrac{1}{3}\right)$, $\vec{e}'_3 = \left(\dfrac{1}{3}, \dfrac{1}{3}, 0\right)$. Vì ma trận chuyển mục tiêu xác định sai khác một hệ số tỉ lệ $k \neq 0$, ta có ma trận chuyển từ $\{A_i; E\}$ sang $\{A'_i; E'\}$ (viết theo hàng như quy ước ở Mục 7, chọn đại diện nguyên với $k = 3$) là:
+$$
+C = k \begin{bmatrix}
+0 & 2 & 2 \\
+2 & 0 & 1 \\
+1 & 1 & 0
+\end{bmatrix} \qquad (k \in \mathbb{R} \setminus \{0\}).
+$$
+
+**b) Tìm tọa độ của điểm $M(1, 2, 3)$ đối với mục tiêu $\{A'_i; E'\}$:**
+
+Gọi $(x'_1, x'_2, x'_3)$ là tọa độ của điểm $M$ đối với mục tiêu $\{A'_i; E'\}$. Chọn $\rho = 1$ (hoặc $\rho = 6$ để khử mẫu) trong công thức $C^* [x'] = \rho [x]$ với $C^* = \begin{bmatrix} 0 & 2 & 1 \\ 2 & 0 & 1 \\ 2 & 1 & 0 \end{bmatrix}$:
+$$
+\begin{cases}
+2x'_2 + x'_3 = 6 \cdot 1 = 6, \\
+2x'_1 + x'_3 = 6 \cdot 2 = 12, \\
+2x'_1 + x'_2 = 6 \cdot 3 = 18.
+\end{cases}
+$$
+Trừ phương trình thứ nhất khỏi phương trình thứ hai được $2(x'_1 - x'_2) = 6 \implies x'_1 - x'_2 = 3$. Kết hợp với phương trình thứ ba $2x'_1 + x'_2 = 18$:
+- Cộng vế theo vế: $3x'_1 = 21 \implies x'_1 = 7$;
+- Suy ra $x'_2 = 7 - 3 = 4$ và $x'_3 = 6 - 2 \cdot 4 = -2$.
+
+*(Kiểm tra ngược: $C^* (7, 4, -2)^* = (6, 12, 18)^* = 6(1, 2, 3)^* \sim (1, 2, 3)^*$).* Vậy đối với mục tiêu $\{A'_i; E'\}$, điểm $M$ có tọa độ xạ ảnh là **$M = (7, 4, -2)$** *(hoặc mọi bộ tỉ lệ $k(7, 4, -2)$ với $k \neq 0$)*.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p2-10" title="Bài tập 3.10 (Ma trận chuyển mục tiêu và tìm tọa độ điểm N trong mục tiêu mới — tr. 265)">
+Trong $\mathcal{P}^2$ với mục tiêu xạ ảnh $\{A_i; E\}$ cho các điểm $A'_1(1, 1, 0)$, $A'_2(0, 1, -2)$, $A'_3(1, 1, 1)$, $E'(2, 3, -5)$.
+
+a) Tìm ma trận chuyển mục tiêu từ mục tiêu $\{A_i; E\}$ sang mục tiêu $\{A'_i; E'\}$.
+
+b) Tìm tọa độ của điểm $N(0, 1, 1)$ đối với mục tiêu $\{A'_i; E'\}$.
+
+<Hint>
+Câu a: Giải hệ $\alpha(1, 1, 0) + \beta(0, 1, -2) + \gamma(1, 1, 1) = (2, 3, -5)$ để xác định các vectơ cơ sở $\vec{e}'_1, \vec{e}'_2, \vec{e}'_3$ và lập ma trận $C$. Câu b: Giải hệ tuyến tính $C^* [x'] = \rho (0, 1, 1)^*$.
+</Hint>
+
+<Solution>
+**a) Tìm ma trận chuyển mục tiêu $C$:**
+
+Đặt $\vec{e}'_1 = \alpha(1, 1, 0)$, $\vec{e}'_2 = \beta(0, 1, -2)$, $\vec{e}'_3 = \gamma(1, 1, 1)$ và chọn $\vec{e}' = (2, 3, -5)$. Điều kiện $\vec{e}'_1 + \vec{e}'_2 + \vec{e}'_3 = \vec{e}'$ cho hệ phương trình:
+$$
+\begin{cases}
+\alpha + \gamma = 2, \\
+\alpha + \beta + \gamma = 3, \\
+-2\beta + \gamma = -5.
+\end{cases}
+$$
+Thay $\alpha + \gamma = 2$ vào phương trình thứ hai được $2 + \beta = 3 \implies \beta = 1$. Thay $\beta = 1$ vào phương trình thứ ba được $-2 + \gamma = -5 \implies \gamma = -3$, từ đó $\alpha = 2 - (-3) = 5$. (Vì $\det[A'_1, A'_2, A'_3] = 1 \neq 0$ và $\alpha, \beta, \gamma$ đều khác $0$, bốn điểm đã cho thực sự tạo thành một mục tiêu xạ ảnh).
+
+Ba vectơ của cơ sở $\varepsilon'$ có tọa độ đối với $\varepsilon$ là:
+$$
+\vec{e}'_1 = (5, 5, 0), \qquad \vec{e}'_2 = (0, 1, -2), \qquad \vec{e}'_3 = (-3, -3, -3).
+$$
+Vậy ma trận chuyển mục tiêu từ $\{A_i; E\}$ sang $\{A'_i; E'\}$ (sai khác hệ số tỉ lệ $k \neq 0$) là:
+$$
+C = k \begin{bmatrix}
+5 & 5 & 0 \\
+0 & 1 & -2 \\
+-3 & -3 & -3
+\end{bmatrix}, \qquad
+C^* = k \begin{bmatrix}
+5 & 0 & -3 \\
+5 & 1 & -3 \\
+0 & -2 & -3
+\end{bmatrix} \qquad (k \in \mathbb{R} \setminus \{0\}).
+$$
+
+**b) Tìm tọa độ của điểm $N(0, 1, 1)$ đối với mục tiêu $\{A'_i; E'\}$:**
+
+Chọn $k = 1$ và giải hệ $C^* [x'] = \rho (0, 1, 1)^*$ (lấy $\rho = -5$ để nghiệm nguyên gọn):
+$$
+\begin{cases}
+5x'_1 - 3x'_3 = 0, \\
+5x'_1 + x'_2 - 3x'_3 = -5, \\
+-2x'_2 - 3x'_3 = -5.
+\end{cases}
+$$
+- Thế $5x'_1 - 3x'_3 = 0$ từ phương trình thứ nhất vào phương trình thứ hai được $x'_2 = -5$.
+- Thế $x'_2 = -5$ vào phương trình thứ ba được $10 - 3x'_3 = -5 \implies 3x'_3 = 15 \implies x'_3 = 5$.
+- Từ $5x'_1 = 3x'_3 = 15$ suy ra $x'_1 = 3$.
+
+*(Kiểm tra ngược: $C^* (3, -5, 5)^* = (0, -5, -5)^* = -5(0, 1, 1)^* \sim (0, 1, 1)^*$).* Vậy tọa độ của điểm $N$ đối với mục tiêu $\{A'_i; E'\}$ là **$N = (3, -5, 5)$** *(hoặc $k(3, -5, 5)$ với $k \neq 0$)*.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p2-11" title="Bài tập 3.11 (Tọa độ xạ ảnh của điểm thông thường và điểm vô tận khi bổ sung mặt phẳng affine A2 — tr. 265)">
+Trong $\mathcal{A}^2$ với mục tiêu affine $\{A_3; E_1, E_2\}$ cho điểm $E(1, 1)$. Từ một điểm $O$ nằm ngoài mặt phẳng affine đó (trong $\mathcal{A}^3$), ta gọi:
+$$
+\vec{e}_1 = \overrightarrow{OA'_1} = \overrightarrow{A_3 E_1}, \qquad
+\vec{e}_2 = \overrightarrow{OA'_2} = \overrightarrow{A_3 E_2}, \qquad
+\vec{e}_3 = \overrightarrow{OA_3}, \qquad
+\vec{e} = \overrightarrow{OE}.
+$$
+Ta có $\{\vec{e}_1, \vec{e}_2, \vec{e}_3\}$ là một cơ sở của $V^3$. Bây giờ ta bổ sung các phần tử vô tận vào mặt phẳng affine đã cho để có mặt phẳng xạ ảnh $\mathcal{P}^2$, và gọi $\{A_1, A_2, A_3; E\}$ là mục tiêu xạ ảnh ứng với cơ sở nói trên.
+
+a) Nếu một điểm $X$ của mặt phẳng affine có tọa độ affine là $(x_1, x_2)$ thì điểm đó có tọa độ xạ ảnh là bao nhiêu?
+
+b) Các điểm vô tận được bổ sung vào mặt phẳng affine có tọa độ xạ ảnh là bao nhiêu?
+
+<Hint>
+Sử dụng mô hình affine bổ sung phần tử vô tận (§1, Mục 2d): với điểm thông thường $X(x_1, x_2) \in \mathcal{A}^2$, khai triển vectơ đại diện $\overrightarrow{OX} = \overrightarrow{OA_3} + \overrightarrow{A_3 X}$ theo $\{\vec{e}_1, \vec{e}_2, \vec{e}_3\}$; với điểm vô tận, xét các vectơ chỉ phương khác $\vec{0}$ nằm trong phương $V^2 = \operatorname{span}\{\vec{e}_1, \vec{e}_2\}$ của mặt phẳng $\mathcal{A}^2$.
+</Hint>
+
+<Solution>
+Trước hết, ta kiểm tra sự tương thích của điểm đơn vị $E$: vì điểm $E \in \mathcal{A}^2$ có tọa độ affine là $(1, 1)$ đối với mục tiêu affine $\{A_3; E_1, E_2\}$ nên $\overrightarrow{A_3 E} = 1\overrightarrow{A_3 E_1} + 1\overrightarrow{A_3 E_2} = \vec{e}_1 + \vec{e}_2$. Theo quy tắc Chasles:
+$$
+\vec{e} = \overrightarrow{OE} = \overrightarrow{OA_3} + \overrightarrow{A_3 E} = \vec{e}_3 + \vec{e}_1 + \vec{e}_2 = \vec{e}_1 + \vec{e}_2 + \vec{e}_3,
+$$
+nên điểm $E \in \mathcal{A}^2$ thực sự là điểm đơn vị $E(1, 1, 1)$ của mục tiêu xạ ảnh $\{A_1, A_2, A_3; E\}$ ứng với cơ sở $\varepsilon = \{\vec{e}_1, \vec{e}_2, \vec{e}_3\}$ (trong đó $A_1, A_2$ lần lượt là hai điểm vô tận của hai trục tọa độ $A_3 E_1$, $A_3 E_2$, còn $A_3$ là gốc tọa độ affine).
+
+**a) Tọa độ xạ ảnh của điểm thông thường $X(x_1, x_2) \in \mathcal{A}^2$:**
+
+Vì $X \in \mathcal{A}^2$ có tọa độ affine $(x_1, x_2)$ đối với $\{A_3; E_1, E_2\}$ nên $\overrightarrow{A_3 X} = x_1\overrightarrow{A_3 E_1} + x_2\overrightarrow{A_3 E_2} = x_1\vec{e}_1 + x_2\vec{e}_2$. Trong mô hình bó / mô hình bổ sung phần tử vô tận (với tâm chiếu $O \notin \mathcal{A}^2$), vectơ đại diện của điểm thông thường $X$ trong $V^3$ chính là:
+$$
+\overrightarrow{OX} = \overrightarrow{OA_3} + \overrightarrow{A_3 X} = x_1\vec{e}_1 + x_2\vec{e}_2 + 1 \cdot \vec{e}_3.
+$$
+Vậy đối với mục tiêu xạ ảnh $\{A_1, A_2, A_3; E\}$, điểm $X$ có tọa độ xạ ảnh là **$(x_1, x_2, 1)$** — hay tổng quát là **$(k x_1,\; k x_2,\; k)$ với $k \neq 0$** *(tức có tọa độ thứ ba khác $0$)*.
+
+**b) Tọa độ xạ ảnh của các điểm vô tận bổ sung vào $\mathcal{A}^2$:**
+
+Theo §1 (Mục 2d), mỗi điểm vô tận $M_\infty$ bổ sung vào $\mathcal{A}^2$ là ảnh $\pi(V^1)$ của một không gian vectơ con một chiều $V^1$ nằm trong không gian phương $V^2 = \operatorname{span}\{\vec{e}_1, \vec{e}_2\}$ của mặt phẳng $\mathcal{A}^2$. Mọi vectơ đại diện $\vec{u} \in V^1 \setminus \{\vec{0}\}$ đều có khai triển theo cơ sở $\varepsilon = \{\vec{e}_1, \vec{e}_2, \vec{e}_3\}$ dưới dạng:
+$$
+\vec{u} = u_1\vec{e}_1 + u_2\vec{e}_2 + 0 \cdot \vec{e}_3 \qquad \bigl((u_1, u_2) \neq (0, 0)\bigr).
+$$
+Vậy các điểm vô tận được bổ sung vào mặt phẳng affine có tọa độ xạ ảnh dạng **$(u_1, u_2, 0)$ trong đó $u_1, u_2$ không đồng thời bằng $0$** *(tức tập hợp tất cả các điểm xạ ảnh có tọa độ thứ ba $X_3 = 0$, nằm trên đường thẳng tọa độ $A_1 A_2$)*.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p2-12" title="Bài tập 3.12 (Tọa độ xạ ảnh khi chọn bốn điểm thông thường trong A2 làm mục tiêu xạ ảnh — tr. 265)">
+Mặt phẳng affine $\mathcal{A}^2$ được bổ sung các điểm vô tận để trở thành một mặt phẳng xạ ảnh $\mathcal{P}^2$. Trong $\mathcal{A}^2$ ta chọn một mục tiêu affine và xét các điểm có tọa độ đối với mục tiêu đó như sau:
+$$
+A_1 = (1, 0), \quad A_2 = (0, 1), \quad A_3 = (0, 0), \quad E = (1, 1).
+$$
+Xem $\{A_1, A_2, A_3; E\}$ là mục tiêu xạ ảnh của $\mathcal{P}^2$.
+
+1. Nếu một điểm $M \in \mathcal{A}^2$ có tọa độ affine là $(x_1, x_2)$ thì tọa độ xạ ảnh của nó bằng bao nhiêu?
+2. Điểm vô tận của mỗi đường thẳng affine $\Delta$ sẽ có tọa độ xạ ảnh là bao nhiêu nếu biết phương trình của đường thẳng $\Delta$ đối với mục tiêu affine đã cho?
+
+<Hint>
+Nhúng $\mathcal{A}^2 \subset \mathcal{A}^3$ với một điểm $O \notin \mathcal{A}^2$. Đặt $\vec{u}_i = \overrightarrow{OA_i}$ ($i = 1, 2, 3$), biểu diễn $\overrightarrow{OE}$ qua $\{\vec{u}_1, \vec{u}_2, \vec{u}_3\}$ (chú ý $\overrightarrow{OE} = \vec{u}_1 + \vec{u}_2 - \vec{u}_3$) để tìm đúng cơ sở chuẩn hóa $\varepsilon = \{\vec{e}_1, \vec{e}_2, \vec{e}_3\}$ sinh ra mục tiêu xạ ảnh $\{A_1, A_2, A_3; E\}$ theo Định lí Mục 5b, rồi biểu diễn $\overrightarrow{OM}$ và vectơ chỉ phương của $\Delta: a x_1 + b x_2 + c = 0$ theo $\varepsilon$.
+</Hint>
+
+<Solution>
+Nhúng $\mathcal{A}^2$ làm một siêu phẳng trong không gian affine $\mathcal{A}^3$ (liên kết với $V^3$) và chọn một điểm cố định $O \in \mathcal{A}^3 \setminus \mathcal{A}^2$ như trong mô hình §1 Mục 2d. Theo đề bài, mục tiêu affine đã chọn trong $\mathcal{A}^2$ chính là $\{A_3; A_1, A_2\}$ (vì gốc là $A_3(0, 0)$ và hai điểm đơn vị trên hai trục là $A_1(1, 0)$, $A_2(0, 1)$).
+
+Đặt $\vec{u}_1 = \overrightarrow{OA_1}$, $\vec{u}_2 = \overrightarrow{OA_2}$, $\vec{u}_3 = \overrightarrow{OA_3}$. Vì $A_1, A_2, A_3$ không thẳng hàng và $O \notin \mathcal{A}^2$ nên $\{\vec{u}_1, \vec{u}_2, \vec{u}_3\}$ là một cơ sở của $V^3$, với hai vectơ cơ sở phương của $\mathcal{A}^2$ là:
+$$
+\overrightarrow{A_3 A_1} = \vec{u}_1 - \vec{u}_3, \qquad \overrightarrow{A_3 A_2} = \vec{u}_2 - \vec{u}_3.
+$$
+Xác định cơ sở $\varepsilon = \{\vec{e}_1, \vec{e}_2, \vec{e}_3\}$ của $V^3$ ứng với mục tiêu xạ ảnh $\{A_1, A_2, A_3; E\}$: vì $E$ có tọa độ affine $(1, 1)$ nên $\overrightarrow{A_3 E} = \overrightarrow{A_3 A_1} + \overrightarrow{A_3 A_2} = \vec{u}_1 + \vec{u}_2 - 2\vec{u}_3$, suy ra vectơ đại diện của $E$ là:
+$$
+\overrightarrow{OE} = \overrightarrow{OA_3} + \overrightarrow{A_3 E} = \vec{u}_3 + (\vec{u}_1 + \vec{u}_2 - 2\vec{u}_3) = \vec{u}_1 + \vec{u}_2 - \vec{u}_3.
+$$
+Theo Định lí Mục 5b, để $\vec{e}_1 + \vec{e}_2 + \vec{e}_3 = \overrightarrow{OE}$ trong khi $\vec{e}_i$ đại diện cho $A_i$, ta đặt:
+$$
+\vec{e}_1 = \vec{u}_1, \qquad \vec{e}_2 = \vec{u}_2, \qquad \vec{e}_3 = -\vec{u}_3 \qquad (\iff \vec{u}_3 = -\vec{e}_3).
+$$
+
+**1. Tọa độ xạ ảnh của điểm thông thường $M(x_1, x_2) \in \mathcal{A}^2$:**
+
+Với điểm $M \in \mathcal{A}^2$ có tọa độ affine $(x_1, x_2)$, ta có $\overrightarrow{A_3 M} = x_1\overrightarrow{A_3 A_1} + x_2\overrightarrow{A_3 A_2} = x_1(\vec{u}_1 - \vec{u}_3) + x_2(\vec{u}_2 - \vec{u}_3)$, do đó vectơ đại diện $\overrightarrow{OM}$ khai triển theo cơ sở $\varepsilon = \{\vec{e}_1, \vec{e}_2, \vec{e}_3\}$ là:
+$$
+\overrightarrow{OM} = \vec{u}_3 + \overrightarrow{A_3 M} = x_1\vec{u}_1 + x_2\vec{u}_2 + (1 - x_1 - x_2)\vec{u}_3 = x_1\vec{e}_1 + x_2\vec{e}_2 + (x_1 + x_2 - 1)\vec{e}_3.
+$$
+Vậy đối với mục tiêu xạ ảnh $\{A_1, A_2, A_3; E\}$, điểm $M(x_1, x_2)$ có tọa độ xạ ảnh là:
+$$
+M = (x_1,\; x_2,\; x_1 + x_2 - 1)
+$$
+*(hoặc nhân với hệ số $k \neq 0$ tùy ý; kiểm tra ngay tại bốn điểm mục tiêu: $A_1(1, 0) \mapsto (1, 0, 0)$, $A_2(0, 1) \mapsto (0, 1, 0)$, $A_3(0, 0) \mapsto (0, 0, -1) \sim (0, 0, 1)$, $E(1, 1) \mapsto (1, 1, 1)$)*.
+
+**2. Tọa độ xạ ảnh của điểm vô tận trên đường thẳng affine $\Delta$:**
+
+Giả sử đối với mục tiêu affine đã cho trong $\mathcal{A}^2$, đường thẳng $\Delta$ có phương trình tổng quát:
+$$
+a x_1 + b x_2 + c = 0 \qquad \bigl((a, b) \neq (0, 0)\bigr).
+$$
+Một vectơ chỉ phương khác $\vec{0}$ của đường thẳng $\Delta$ trong không gian phương $V^2$ của $\mathcal{A}^2$ là:
+$$
+\vec{v} = b\overrightarrow{A_3 A_1} - a\overrightarrow{A_3 A_2}.
+$$
+Biểu diễn $\overrightarrow{A_3 A_1} = \vec{u}_1 - \vec{u}_3 = \vec{e}_1 + \vec{e}_3$ và $\overrightarrow{A_3 A_2} = \vec{u}_2 - \vec{u}_3 = \vec{e}_2 + \vec{e}_3$ theo cơ sở $\varepsilon$, ta thu được:
+$$
+\vec{v} = b(\vec{e}_1 + \vec{e}_3) - a(\vec{e}_2 + \vec{e}_3) = b\vec{e}_1 - a\vec{e}_2 + (b - a)\vec{e}_3.
+$$
+Theo mô hình bổ sung phần tử vô tận, điểm vô tận $M_\infty$ của đường thẳng $\Delta$ chính là điểm của $\mathcal{P}^2$ có vectơ đại diện là $\vec{v} \in V^2 \setminus \{\vec{0}\}$. Vậy đối với mục tiêu xạ ảnh $\{A_1, A_2, A_3; E\}$, điểm vô tận của đường thẳng $\Delta: a x_1 + b x_2 + c = 0$ có tọa độ xạ ảnh là:
+$$
+M_\infty = (b,\; -a,\; b - a)
+$$
+*(hoặc mọi bộ tỉ lệ $k(b,\; -a,\; b - a)$ với $k \neq 0$; nhận xét: tọa độ của $M_\infty$ chỉ phụ thuộc vào phương $(b, -a)$ mà không phụ thuộc vào hệ số tự do $c$, và mọi điểm vô tận của $\mathcal{A}^2$ trong mục tiêu này đều thỏa mãn phương trình đường thẳng vô tận $X_1 + X_2 - X_3 = 0$)*.
 </Solution>
 </Exercise>
 
 <KeyTakeaways>
-- Tọa độ xạ ảnh được xác định sai khác một thừa số tỷ lệ khác 0 (tọa độ thuần nhất).
-- Một mục tiêu xạ ảnh trong không gian n chiều gồm n+2 điểm ở vị trí tổng quát (không có n+1 điểm nào nằm trên cùng một siêu phẳng).
+- Tọa độ xạ ảnh $(x_1, x_2, \dots, x_{n+1}) \neq (0, \dots, 0)$ của một điểm trong $\mathcal{P}^n$ được xác định sai khác một thừa số tỉ lệ $k \neq 0$; hệ $r$ điểm là độc lập ($r \le n + 1$) khi hệ $r$ vectơ đại diện của chúng độc lập tuyến tính trong $V^{n+1}$.
+- Một mục tiêu xạ ảnh $\{A_1, \dots, A_{n+1}; E\}$ của $\mathcal{P}^n$ gồm $n + 2$ điểm mà bất kì $n + 1$ điểm nào cũng độc lập, tương ứng 1–1 với một lớp duy nhất các cơ sở vị tự với nhau của $V^{n+1}$.
+- Phép đổi mục tiêu xạ ảnh từ $\{A_i; E\}$ sang $\{A'_i; E'\}$ cho bởi phép biến đổi tuyến tính thuần nhất không suy biến $\rho [x] = C^* [x']$ ($\rho \neq 0$), trong đó các hàng của $C$ là tọa độ của cơ sở chuẩn hóa $\{\vec{e}'_i\}$ đối với $\{\vec{e}_i\}$.
 </KeyTakeaways>
