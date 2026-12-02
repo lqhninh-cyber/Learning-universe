@@ -2,7 +2,7 @@
   "stats": {
     "totalLessons": 122,
     "totalTerms": 67,
-    "totalBacklinks": 527,
+    "totalBacklinks": 529,
     "termsWithBacklinks": 67,
     "lessonsWithBacklinks": 116
   },
@@ -2523,20 +2523,20 @@
         "count": 9
       },
       {
+        "lessonId": "anh-xa-xa-anh-va-bien-doi-xa-anh",
+        "lessonCode": "HHAVE 3.4",
+        "lessonTitle": "Ánh xạ Xạ ảnh và Biến đổi Xạ ảnh",
+        "subjectId": "hinh-hoc-affine",
+        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/anh-xa-xa-anh-va-bien-doi-xa-anh",
+        "count": 9
+      },
+      {
         "lessonId": "mo-hinh-xa-anh-cua-khong-gian-euclide",
         "lessonCode": "HHAVE 3.11",
         "lessonTitle": "Mô hình Xạ ảnh của Không gian Ơclit",
         "subjectId": "hinh-hoc-affine",
         "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/mo-hinh-xa-anh-cua-khong-gian-euclide",
         "count": 9
-      },
-      {
-        "lessonId": "anh-xa-xa-anh-va-bien-doi-xa-anh",
-        "lessonCode": "HHAVE 3.4",
-        "lessonTitle": "Ánh xạ Xạ ảnh và Biến đổi Xạ ảnh",
-        "subjectId": "hinh-hoc-affine",
-        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/anh-xa-xa-anh-va-bien-doi-xa-anh",
-        "count": 7
       },
       {
         "lessonId": "sieu-mat-bac-hai-trong-khong-gian-xa-anh",
@@ -3077,6 +3077,14 @@
         "count": 8
       },
       {
+        "lessonId": "anh-xa-xa-anh-va-bien-doi-xa-anh",
+        "lessonCode": "HHAVE 3.4",
+        "lessonTitle": "Ánh xạ Xạ ảnh và Biến đổi Xạ ảnh",
+        "subjectId": "hinh-hoc-affine",
+        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/anh-xa-xa-anh-va-bien-doi-xa-anh",
+        "count": 5
+      },
+      {
         "lessonId": "mo-hinh-xa-anh-cua-khong-gian-afin",
         "lessonCode": "HHAVE 3.6",
         "lessonTitle": "Mô hình Xạ ảnh của Không gian Affine",
@@ -3091,14 +3099,6 @@
         "subjectId": "hinh-hoc-affine",
         "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/sieu-mat-bac-hai-trong-khong-gian-xa-anh",
         "count": 3
-      },
-      {
-        "lessonId": "anh-xa-xa-anh-va-bien-doi-xa-anh",
-        "lessonCode": "HHAVE 3.4",
-        "lessonTitle": "Ánh xạ Xạ ảnh và Biến đổi Xạ ảnh",
-        "subjectId": "hinh-hoc-affine",
-        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/anh-xa-xa-anh-va-bien-doi-xa-anh",
-        "count": 2
       },
       {
         "lessonId": "mo-hinh-xa-anh-cua-khong-gian-euclide",
@@ -3159,6 +3159,14 @@
         "count": 4
       },
       {
+        "lessonId": "anh-xa-xa-anh-va-bien-doi-xa-anh",
+        "lessonCode": "HHAVE 3.4",
+        "lessonTitle": "Ánh xạ Xạ ảnh và Biến đổi Xạ ảnh",
+        "subjectId": "hinh-hoc-affine",
+        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/anh-xa-xa-anh-va-bien-doi-xa-anh",
+        "count": 2
+      },
+      {
         "lessonId": "sieu-mat-bac-hai-trong-khong-gian-xa-anh",
         "lessonCode": "HHAVE 3.8",
         "lessonTitle": "Siêu mặt Bậc hai trong Không gian Xạ ảnh",
@@ -3199,6 +3207,14 @@
         "subjectId": "hinh-hoc-affine",
         "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/mo-hinh-xa-anh-cua-khong-gian-euclide",
         "count": 3
+      },
+      {
+        "lessonId": "anh-xa-xa-anh-va-bien-doi-xa-anh",
+        "lessonCode": "HHAVE 3.4",
+        "lessonTitle": "Ánh xạ Xạ ảnh và Biến đổi Xạ ảnh",
+        "subjectId": "hinh-hoc-affine",
+        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/anh-xa-xa-anh-va-bien-doi-xa-anh",
+        "count": 1
       }
     ],
     "nguyen-tac-doi-ngau": [
@@ -4823,7 +4839,9 @@
     ],
     "anh-xa-xa-anh-va-bien-doi-xa-anh": [
       "sieu-phang",
-      "khong-gian-xa-anh"
+      "khong-gian-xa-anh",
+      "toa-do-xa-anh",
+      "ti-so-kep"
     ],
     "ti-so-kep": [
       "ti-so-kep",
