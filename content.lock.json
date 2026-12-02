@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-01T09:20:43.364Z",
+  "updatedAt": "2026-12-02T01:24:56.473Z",
   "lessons": {
     "tap-hop-anh-xa-va-cong-cu-so-hoc": {
       "path": "content/algebraic-structures/00-ngon-ngu-va-cong-cu-dai-so/01-tap-hop-anh-xa-va-cong-cu-so-hoc.mdx",
@@ -1257,7 +1257,7 @@
       "path": "content/affine-geometry/03-khong-gian-xa-anh/03-phuong-trinh-cua-m-phang-trong-khong-gian-xa-anh.mdx",
       "status": "published",
       "version": "1.0.0",
-      "sha256": "37f58516339cf4a0a9cdac3c6f4210a1af6157aab6527437802bbd0b3949a68f",
+      "sha256": "9717d3ebce3907b99682753b246b25b495d86a1848efbd3ac597bac142acc105",
       "numberedBlocks": {
         "thm-p3-1": "3.3.1",
         "ex-p3-2": "3.3.1",
@@ -1275,14 +1275,31 @@
         "ex-p3-15": "3.3.7",
         "def-p3-16": "3.3.8",
         "thm-p3-17": "3.3.9",
+        "cor-p3-17": "3.3.10",
         "ex-p3-19": "3.3.8",
-        "thm-p3-20": "3.3.10",
+        "thm-p3-20": "3.3.11",
+        "cor-p3-20": "3.3.12",
         "ex-p3-22": "3.3.9",
         "ex-p3-23": "3.3.10",
         "ex-p3-24": "3.3.11",
-        "exr-p3-1": "3.3.1",
-        "exr-p3-2": "3.3.2",
-        "exr-p3-3": "3.3.3"
+        "exr-p3-5": "3.3.1",
+        "exr-p3-6": "3.3.2",
+        "exr-p3-7": "3.3.3",
+        "exr-p3-13": "3.3.4",
+        "exr-p3-14": "3.3.5",
+        "exr-p3-15": "3.3.6",
+        "exr-p3-16": "3.3.7",
+        "exr-p3-17": "3.3.8",
+        "exr-p3-18": "3.3.9",
+        "exr-p3-19": "3.3.10",
+        "exr-p3-20": "3.3.11",
+        "exr-p3-21": "3.3.12",
+        "exr-p3-22": "3.3.13",
+        "exr-p3-23": "3.3.14",
+        "exr-p3-24": "3.3.15",
+        "exr-p3-25": "3.3.16",
+        "exr-p3-26": "3.3.17",
+        "exr-p3-27": "3.3.18"
       }
     },
     "anh-xa-xa-anh-va-bien-doi-xa-anh": {

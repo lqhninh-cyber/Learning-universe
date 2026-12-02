@@ -2,7 +2,7 @@
   "stats": {
     "totalLessons": 122,
     "totalTerms": 67,
-    "totalBacklinks": 526,
+    "totalBacklinks": 527,
     "termsWithBacklinks": 67,
     "lessonsWithBacklinks": 116
   },
@@ -2395,6 +2395,14 @@
     ],
     "sieu-phang": [
       {
+        "lessonId": "phuong-trinh-cua-m-phang-trong-khong-gian-xa-anh",
+        "lessonCode": "HHAVE 3.3",
+        "lessonTitle": "Phương trình của m-Phẳng trong Không gian Xạ ảnh",
+        "subjectId": "hinh-hoc-affine",
+        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/phuong-trinh-cua-m-phang-trong-khong-gian-xa-anh",
+        "count": 60
+      },
+      {
         "lessonId": "cac-phang-trong-khong-gian-euclide",
         "lessonCode": "HHAVE 2.4",
         "lessonTitle": "Các Phẳng trong Không gian Ơclit",
@@ -2425,14 +2433,6 @@
         "subjectId": "hinh-hoc-affine",
         "href": "/mon-hoc/hinh-hoc-affine/khong-gian-euclide/sieu-cau-trong-khong-gian-euclide",
         "count": 37
-      },
-      {
-        "lessonId": "phuong-trinh-cua-m-phang-trong-khong-gian-xa-anh",
-        "lessonCode": "HHAVE 3.3",
-        "lessonTitle": "Phương trình của m-Phẳng trong Không gian Xạ ảnh",
-        "subjectId": "hinh-hoc-affine",
-        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/phuong-trinh-cua-m-phang-trong-khong-gian-xa-anh",
-        "count": 31
       },
       {
         "lessonId": "goc-trong-khong-gian-euclide",
@@ -2925,6 +2925,14 @@
         "subjectId": "hinh-hoc-affine",
         "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/khong-gian-xa-anh",
         "count": 1
+      },
+      {
+        "lessonId": "phuong-trinh-cua-m-phang-trong-khong-gian-xa-anh",
+        "lessonCode": "HHAVE 3.3",
+        "lessonTitle": "Phương trình của m-Phẳng trong Không gian Xạ ảnh",
+        "subjectId": "hinh-hoc-affine",
+        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/phuong-trinh-cua-m-phang-trong-khong-gian-xa-anh",
+        "count": 1
       }
     ],
     "muc-tieu-truc-chuan": [
@@ -3045,6 +3053,14 @@
         "count": 36
       },
       {
+        "lessonId": "phuong-trinh-cua-m-phang-trong-khong-gian-xa-anh",
+        "lessonCode": "HHAVE 3.3",
+        "lessonTitle": "Phương trình của m-Phẳng trong Không gian Xạ ảnh",
+        "subjectId": "hinh-hoc-affine",
+        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/phuong-trinh-cua-m-phang-trong-khong-gian-xa-anh",
+        "count": 12
+      },
+      {
         "lessonId": "toa-do-xa-anh-va-muc-tieu-xa-anh",
         "lessonCode": "HHAVE 3.2",
         "lessonTitle": "Tọa độ Xạ ảnh và Mục tiêu Xạ ảnh",
@@ -3059,14 +3075,6 @@
         "subjectId": "hinh-hoc-affine",
         "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/nguyen-tac-doi-ngau-trong-khong-gian-xa-anh",
         "count": 8
-      },
-      {
-        "lessonId": "phuong-trinh-cua-m-phang-trong-khong-gian-xa-anh",
-        "lessonCode": "HHAVE 3.3",
-        "lessonTitle": "Phương trình của m-Phẳng trong Không gian Xạ ảnh",
-        "subjectId": "hinh-hoc-affine",
-        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/phuong-trinh-cua-m-phang-trong-khong-gian-xa-anh",
-        "count": 6
       },
       {
         "lessonId": "mo-hinh-xa-anh-cua-khong-gian-afin",
@@ -3135,20 +3143,20 @@
         "count": 7
       },
       {
+        "lessonId": "phuong-trinh-cua-m-phang-trong-khong-gian-xa-anh",
+        "lessonCode": "HHAVE 3.3",
+        "lessonTitle": "Phương trình của m-Phẳng trong Không gian Xạ ảnh",
+        "subjectId": "hinh-hoc-affine",
+        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/phuong-trinh-cua-m-phang-trong-khong-gian-xa-anh",
+        "count": 5
+      },
+      {
         "lessonId": "mo-hinh-xa-anh-cua-khong-gian-euclide",
         "lessonCode": "HHAVE 3.11",
         "lessonTitle": "Mô hình Xạ ảnh của Không gian Ơclit",
         "subjectId": "hinh-hoc-affine",
         "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/mo-hinh-xa-anh-cua-khong-gian-euclide",
         "count": 4
-      },
-      {
-        "lessonId": "phuong-trinh-cua-m-phang-trong-khong-gian-xa-anh",
-        "lessonCode": "HHAVE 3.3",
-        "lessonTitle": "Phương trình của m-Phẳng trong Không gian Xạ ảnh",
-        "subjectId": "hinh-hoc-affine",
-        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/phuong-trinh-cua-m-phang-trong-khong-gian-xa-anh",
-        "count": 2
       },
       {
         "lessonId": "sieu-mat-bac-hai-trong-khong-gian-xa-anh",
@@ -4810,7 +4818,8 @@
       "sieu-phang",
       "khong-gian-xa-anh",
       "toa-do-xa-anh",
-      "khong-gian-afin"
+      "khong-gian-afin",
+      "khong-gian-euclide"
     ],
     "anh-xa-xa-anh-va-bien-doi-xa-anh": [
       "sieu-phang",

@@ -1,17 +1,21 @@
 ---
 id: phuong-trinh-cua-m-phang-trong-khong-gian-xa-anh
-title: "Phương trình của m-Phẳng trong Không gian Xạ ảnh"
-description: "Phương trình tham số và phương trình thuần nhất của m-phẳng, chùm siêu phẳng xạ ảnh."
-estimatedMinutes: 45
+title: 'Phương trình của m-Phẳng trong Không gian Xạ ảnh'
+description: 'Phương trình tham số và phương trình tổng quát của m-phẳng xạ ảnh, tọa độ siêu phẳng, định lí Desargues và vị trí tương đối giữa các phẳng trong không gian xạ ảnh.'
+estimatedMinutes: 60
 level: intermediate
-prerequisites: []
+prerequisites:
+  - khong-gian-xa-anh
+  - toa-do-xa-anh-va-muc-tieu-xa-anh
 tags:
-  - "m-phẳng"
-  - "phương trình thuần nhất"
-  - "chùm siêu phẳng"
+  - 'm-phẳng xạ ảnh'
+  - 'phương trình tham số'
+  - 'phương trình tổng quát'
+  - 'tọa độ siêu phẳng'
+  - 'định lí Desargues'
 sources:
   - source: gt-hhcc-nmh-2004
-    pages: '182-190'
+    pages: '163-175'
     sections: '§3'
 status: published
 version: 1.0.0
@@ -22,468 +26,1188 @@ authoring:
   draftedAt: '2026-11-03'
 ---
 
-Ta biết m-phẳng trong $\mathbb{P} ^{n}$ được xác định bởi $m+1$ điểm độc lập, nghĩa là trong không gian $V ^{n+1}$ liên kết với $\mathbb{P}^{n}, m+1$ vectơ đại diện của $m+1$ điểm đã cho tạo nên một hệ $m+1$ vectơ độc lập tuyến tính.
+Ta biết rằng mỗi $m$-phẳng trong <GlossaryTerm termId="khong-gian-xa-anh">không gian xạ ảnh</GlossaryTerm> $\mathcal{P}^n$ ($0 \le m \le n$) được xác định bởi $m + 1$ điểm độc lập, nghĩa là trong không gian vectơ $V^{n+1}$ liên kết với $\mathcal{P}^n$, $m + 1$ vectơ đại diện của $m + 1$ điểm đã cho tạo nên một hệ $m + 1$ vectơ độc lập tuyến tính.
 
-## 1. Phương trình tham số của m-phẳng xạ ảnh
+## 1. Phương trình tham số của $m$-phẳng xạ ảnh
 
-Giả sử trong $\mathbb{P} ^{n}$, m-phẳng $\mathbb{P} ^{m}$ xác định bởi $m+1$ điểm độc lập $A_{1}, A_{2}, \dots , A_{m+1}$ và đối với mục tiêu xạ ảnh cho trước, các điểm A$_{i}$ có tọa độ $A_{i} = (a_{i1}, a_{i2}, \dots , a_{i,n+1}), i = 1, \dots , m+1$.
-
-Gọi $\vect{a_{i}}$ là các vectơ trong $V ^{n+1}$ đại diện cho A$_{i}$; vì $m+1$ điểm độc lập nên chúng độc lập tuyến tính và tạo nên một cơ sở của không gian vectơ $V ^{m+1}$.
-
-Ta có $X(x_{1}, \dots , x_{n+1}) \in \mathbb{P}^{m} \iff \vec{x} \in V^{m+1} \iff \vec{x} = \sum_{i=1}^{m+1}t_{i}\vect{a_{i}}$.
-
-Viết dưới dạng tọa độ:
-
-<Theorem id="thm-p3-1" title="Phương trình tham số">
+Giả sử trong $\mathcal{P}^n$, $m$-phẳng $\mathcal{P}^m$ được xác định bởi $m + 1$ điểm độc lập $A_1, A_2, \dots, A_{m+1}$, và đối với một mục tiêu xạ ảnh cho trước, các điểm $A_i$ có <GlossaryTerm termId="toa-do-xa-anh">tọa độ xạ ảnh</GlossaryTerm> là:
 $$
-x_{1} = t_{1}a_{11} + t_{2}a_{21} + \dots + t_{m+1}a_{m+1,1}; x_{2} = t_{1}a_{12} + t_{2}a_{22} + \dots + t_{m+1}a_{m+1,2}; \dots ; x_{n+1} = t_{1}a_{1,n+1} + t_{2}a_{2,n+1} + \dots + t_{m+1}a_{m+1,n+1}. (1)
+A_i = (a_{i1}, a_{i2}, \dots, a_{i, n+1}) \qquad (i = 1, 2, \dots, m + 1).
 $$
+Gọi $\vec{a}_i \in V^{n+1}$ theo thứ tự là các vectơ đại diện có tọa độ $(a_{i1}, \dots, a_{i, n+1})$ cho các điểm $A_i$ ($i = 1, 2, \dots, m + 1$). Vì $m + 1$ điểm $A_i$ độc lập nên $m + 1$ vectơ $\vec{a}_i$ độc lập tuyến tính và tạo nên một cơ sở của không gian vectơ con $V^{m+1}$ xác định $\mathcal{P}^m$. Do đó với mọi điểm $X(x_1, x_2, \dots, x_{n+1}) \in \mathcal{P}^n$ có vectơ đại diện $\vec{x}$:
+$$
+X(x_1, x_2, \dots, x_{n+1}) \in \mathcal{P}^m \iff \vec{x} \in V^{m+1} \iff \vec{x} = \sum_{i=1}^{m+1} t_i\vec{a}_i,
+$$
+trong đó các tham số thực $t_1, t_2, \dots, t_{m+1}$ không đồng thời bằng $0$.
 
- 
-Vì $m+1$ vectơ $\vect{a_{i}}$ độc lập tuyến tính nên ma trận [a$_{ij}$] của hệ $(1)$ có hạng $m+1$.
+<Theorem id="thm-p3-1" title="Định lí và định nghĩa phương trình tham số của m-phẳng xạ ảnh">
+Viết đẳng thức $\vec{x} = \sum_{i=1}^{m+1} t_i\vec{a}_i$ dưới dạng tọa độ (sai khác hệ số tỉ lệ khác $0$, có thể gộp thẳng vào các tham số $t_i$), điểm $X(x_1, \dots, x_{n+1}) \in \mathcal{P}^m$ khi và chỉ khi tồn tại bộ $m + 1$ số thực $(t_1, t_2, \dots, t_{m+1}) \neq (0, 0, \dots, 0)$ sao cho:
+$$
+\begin{cases}
+x_1 = t_1 a_{11} + t_2 a_{21} + \dots + t_{m+1} a_{m+1, 1}, \\
+x_2 = t_1 a_{12} + t_2 a_{22} + \dots + t_{m+1} a_{m+1, 2}, \\
+\;\;\vdots \\
+x_{n+1} = t_1 a_{1, n+1} + t_2 a_{2, n+1} + \dots + t_{m+1} a_{m+1, n+1},
+\end{cases} \tag{1}
+$$
+trong đó ma trận hệ số $[a_{ij}]$ (gồm $m + 1$ hàng, $n + 1$ cột) có hạng bằng $m + 1$.
 
-Dạng ma trận: $[x] = t_{1}[a_{1}] + t_{2}[a_{2}] + \dots + t_{m+1}[a_{m+1}] (1')$, trong đó [x], [a$_{i}$] là ma trận cột tọa độ của điểm X và của các điểm A$_{i}$.
-
-Với mỗi bộ $m+1$ giá trị của các tham số $t_{1}, \dots , t_{m+1}$ không đồng thời bằng 0 ta có một điểm X thuộc $\mathbb{P} ^{m}$ và ngược lại; một bộ $m+1$ tham số nhân với hệ số tỉ lệ $k \neq 0$ ứng 1–1 với một điểm $X \in \mathbb{P}^{m}$.
-
-Phương trình $(1)$ và $(1')$ gọi là *phương trình tham số của m-phẳng xạ ảnh* $\mathbb{P} ^{m}$ xác định bởi $m+1$ điểm độc lập $A_{1}, \dots , A_{m+1}$.
-
-Ngược lại, mọi phương trình tham số dạng $(1)$ hoặc $(1')$ mà ma trận [a$_{ij}$] có hạng $m+1$ đều là phương trình tham số của một m-phẳng trong $\mathbb{P} ^{n}$.
-
-Thật vậy, vì [a$_{ij}$] có hạng $m+1$ nên $m+1$ điểm A$_{i}$ có tọa độ $(a_{i1}, \dots , a_{i,n+1})$ là hệ điểm độc lập; viết phương trình tham số của m-phẳng xác định bởi chúng ta lại được $(1)$.
+Dưới dạng ma trận cột, hệ phương trình $(1)$ được viết là:
+$$
+[x] = t_1[a_1] + t_2[a_2] + \dots + t_{m+1}[a_{m+1}], \tag{1'}
+$$
+trong đó $[x], [a_i]$ lần lượt là ma trận cột tọa độ của điểm $X$ và của các điểm $A_i$:
+- Với mỗi bộ $m + 1$ giá trị không đồng thời bằng $0$ của các tham số $t_1, t_2, \dots, t_{m+1}$, hệ $(1)$ xác định duy nhất một điểm $X \in \mathcal{P}^m$ và ngược lại; cần chú ý rằng hai bộ tham số sai khác nhau một hệ số tỉ lệ $k \neq 0$ ứng 1–1 với cùng một điểm $X \in \mathcal{P}^m$. Hệ $(1)$ và $(1')$ được gọi là *phương trình tham số của $m$-phẳng xạ ảnh $\mathcal{P}^m$* xác định bởi $m + 1$ điểm độc lập $A_1, A_2, \dots, A_{m+1}$.
+- **Đảo lại:** Mọi hệ phương trình tham số có dạng $(1)$ hoặc $(1')$ trong đó ma trận $[a_{ij}]$ có hạng bằng $m + 1$ đều là phương trình tham số của một $m$-phẳng xác định trong $\mathcal{P}^n$ *(đính chính lỗi in sách gốc tr. 164 dòng 11 in nhầm không gian chứa là $\mathcal{P}^m$ thay vì $\mathcal{P}^n$)*.
 </Theorem>
 
-<Example id="ex-p3-2" title="Ví dụ">
-Trong $\mathbb{P} ^{3}$, đường thẳng $(m = 1)$ đi qua $A_{1} = (1,2,0,1)$ và $A_{2} = (0,1,1,2)$.
-
-Hai vectơ (1,2,0,1), (0,1,1,2) độc lập tuyến tính (ma trận hạng 2), nên $A_{1}, A_{2}$ độc lập.
-
-Phương trình tham số:
- 
-
-$$
-\begin{cases} x_{1} = t_{1} \\ x_{2} = 2t_{1} + t_{2} \\ x_{3} = t_{2} \\ x_{4} = t_{1} + 2t_{2}. \end{cases}
-$$
-
- 
-
-Với $(t_{1}, t_{2}) = (1,1)$ ta được điểm $(1,3,1,3)$; nhân $(t_{1}, t_{2})$ với $k \neq 0$ vẫn cho cùng điểm đó.
-</Example>
-
-## 2. Phương trình tổng quát của m-phẳng xạ ảnh
-
-<Theorem id="thm-p3-3" title="Định lí">
-Trong $\mathbb{P} ^{n}$:
-
-a) Một m-phẳng xạ ảnh $\mathbb{P}^{m} (0 \le m < n)$ được biểu thị bằng một hệ phương trình tuyến tính thuần nhất có hạng $n-m$; đó là phương trình tổng quát của m-phẳng đối với một mục tiêu xạ ảnh cho trước.
-
-b) Ngược lại, đối với một mục tiêu xạ ảnh đã chọn, bất kì hệ phương trình tuyến tính thuần nhất có hạng $n-m (0 \le m < n)$ đều là phương trình của một m-phẳng xác định.
-</Theorem>
-
-<Proof of="thm-p3-3">
-a) Xét phương trình tham số của m-phẳng xác định bởi $m+1$ điểm độc lập $A_{i}: x_{j} = t_{1}a_{1j} + \dots +$ t$_{m+1}$a$_{m+1,j}$, $j = 1, \dots , n+1$.
-
-Đây là hệ $n+1$ phương trình với $m+1$ ẩn t$_{i}$ và có hạng $m+1$, nên chọn được $m+1$ phương trình độc lập; giả sử $m+1$ phương trình đầu.
-
-Giải hệ này ta được t$_{i}$ là các biểu thức bậc nhất theo $x_{1}, \dots , x_{m+1}$.
-
-Thay vào $n-m$ phương trình còn lại ta được phương trình tổng quát dạng
- 
-
-$$
-c_{i1}x_{1} + c_{i2}x_{2} + \dots + c_{i,m+1}x_{m+1} + x_{m+1+i} = 0, i = 1, \dots , n-m. (2)
-$$
-
- 
-Quá trình tìm các nghiệm t$_{i}$ rồi thay vào $n-m$ phương trình còn lại gọi là *quá trình khử tham số*.
-
-Sau khi khử ta có hệ phương trình tuyến tính thuần nhất có ma trận hệ số gồm $n-m$ hàng và $n+1$ cột, hạng $n-m$.
-
-Viết gọn:
- 
-
-$$
-\sum_{j=1}^{n+1} a_{ij}x_{j} = 0, i = 1, 2, \dots , n-m. (2')
-$$
-
- 
-b) Giả sử có hệ phương trình tuyến tính thuần nhất hạng $n-m$, với $n+1$ ẩn.
-
-Hệ có $(n+1)-(n-m) = m+1$ nghiệm độc lập tuyến tính và mọi nghiệm khác đều biểu thị tuyến tính qua $m+1$ nghiệm đó, gọi là $(b_{i1}, \dots , b_{i,n+1}), i = 1, \dots , m+1$.
-
-Gọi $\vect{b_{i}}$ là các vectơ của $V ^{n+1}$ có tọa độ $(b_{i1}, \dots , b_{i,n+1})$ đối với cơ sở đã cho; chúng độc lập tuyến tính và xác định một không gian $V ^{m+1}$.
-
-Gọi $\mathbb{P} ^{m}$ là m-phẳng xạ ảnh liên kết với $V ^{m+1}$.
-
-Khi đó $X \in \mathbb{P}^{m} \iff \vec{x} = t_{1}\vect{b_{1}} + \dots + t_{m+1}\vect{b_{m+1}}$, tức là $X \in \mathbb{P}^{m}$ khi và chỉ khi tọa độ của X thỏa hệ đã cho.
-
-Vậy $(2')$ là phương trình tổng quát của một m-phẳng xạ ảnh.
+<Proof>
+Phần thuận đã được thiết lập trực tiếp từ cơ sở $\{\vec{a}_1, \dots, \vec{a}_{m+1}\}$ của $V^{m+1}$. Đối với chiều đảo lại: giả sử có hệ $(1)$ mà ma trận $[a_{ij}]$ (cấp $(m + 1) \times (n + 1)$) có hạng bằng $m + 1$. Khi đó $m + 1$ hàng $(a_{i1}, a_{i2}, \dots, a_{i, n+1})$ ($i = 1, \dots, m + 1$) độc lập tuyến tính (đặc biệt không hàng nào bằng $(0, \dots, 0)$), nên xác định một hệ gồm $m + 1$ điểm độc lập $A_1, A_2, \dots, A_{m+1}$ trong $\mathcal{P}^n$. Viết phương trình tham số của $m$-phẳng $\mathcal{P}^m$ đi qua $m + 1$ điểm độc lập $A_1, \dots, A_{m+1}$ này, ta thu lại chính hệ phương trình $(1)$.
 </Proof>
 
-<Example id="ex-p3-5" title="Ví dụ">
-Với đường thẳng ở ví dụ trên $(A_{1} = (1,2,0,1), A_{2} = (0,1,1,2)$ trong $\mathbb{P} ^{3}$), khử $t_{1}, t_{2}$: từ $x_{1} = t_{1}$ và $x_{3} = t_{2}$ thay vào hai phương trình còn lại được
- 
+<Example id="ex-p3-2" title="Ví dụ lập phương trình tham số của đường thẳng trong P3">
+**Đề bài:** Trong $\mathcal{P}^3$ với mục tiêu xạ ảnh cho trước, lập phương trình tham số của đường thẳng ($1$-phẳng) đi qua hai điểm $A_1(1, 2, 0, 1)$ và $A_2(0, 1, 1, 2)$, đồng thời tìm tọa độ điểm ứng với $(t_1, t_2) = (1, 1)$.
 
+**Lời giải:** Ma trận tọa độ $\begin{bmatrix} 1 & 2 & 0 & 1 \\ 0 & 1 & 1 & 2 \end{bmatrix}$ có hạng bằng $2$, nên $A_1, A_2$ độc lập và xác định một đường thẳng xạ ảnh có phương trình tham số:
 $$
-\begin{cases} 2x_{1} - x_{2} + x_{3} = 0 \\ x_{1} + 2x_{3} - x_{4} = 0. \end{cases}
+\begin{cases}
+x_1 = t_1, \\
+x_2 = 2t_1 + t_2, \\
+x_3 = t_2, \\
+x_4 = t_1 + 2t_2
+\end{cases}
+\qquad \bigl((t_1, t_2) \neq (0, 0)\bigr).
 $$
-
- 
-
-Đây là hệ $n-m = 3-1 = 2$ phương trình độc lập.
-
-Kiểm tra: $A_{1}$ cho $2 - 2 + 0 = 0$ và $1 + 0 - 1 = 0; A_{2}$ cho $0 - 1 + 1 = 0$ và $0 + 2 - 2 = 0$.
+Với $(t_1, t_2) = (1, 1)$ (hoặc mọi bộ $(k, k)$ với $k \neq 0$), ta nhận được cùng một điểm $M(1, 3, 1, 3)$ trên đường thẳng $A_1 A_2$.
 </Example>
 
-## 3. Phương trình tổng quát của siêu phẳng trong Pn
+## 2. Phương trình tổng quát của $m$-phẳng xạ ảnh
 
-<Theorem id="thm-p3-6" title="a) Phương trình tổng quát">
-Với $m = n-1$, phương trình tổng quát của siêu phẳng gồm $n-m = 1$ phương trình và có dạng
- 
+<Theorem id="thm-p3-3" title="Định lí về phương trình tổng quát của m-phẳng xạ ảnh">
+Trong không gian xạ ảnh $\mathcal{P}^n$ đối với một mục tiêu xạ ảnh cho trước:
+1. **a)** Mỗi $m$-phẳng xạ ảnh $\mathcal{P}^m$ ($0 \le m < n$) được biểu thị bằng một hệ phương trình tuyến tính thuần nhất gồm $n + 1$ ẩn $x_1, \dots, x_{n+1}$ có hạng bằng $n - m$:
+   $$
+   \sum_{j=1}^{n+1} a_{ij} x_j = 0 \qquad (i = 1, 2, \dots, n - m), \tag{2'}
+   $$
+   gọi là *phương trình tổng quát* của $m$-phẳng $\mathcal{P}^m$ đối với mục tiêu đã cho.
+2. **b)** Ngược lại, đối với mục tiêu xạ ảnh đã chọn, bất kì một hệ phương trình tuyến tính thuần nhất $n + 1$ ẩn nào có hạng bằng $n - m$ ($0 \le m < n$) đều là phương trình tổng quát của một $m$-phẳng xác định trong $\mathcal{P}^n$.
+</Theorem>
 
+<Proof>
+**a)** Trong $\mathcal{P}^n$ đối với mục tiêu xạ ảnh cho trước, giả sử $m$-phẳng $\mathcal{P}^m$ ($0 \le m < n$) xác định bởi $m + 1$ điểm độc lập $A_i$ có phương trình tham số:
 $$
-u_{1}x_{1} + u_{2}x_{2} + \dots + u_{n+1}x_{n+1} = 0 hay \sum_{i=1}^{n+1} u_{i}x_{i} = 0, (3)
+\begin{cases}
+x_1 = a_{11} t_1 + a_{21} t_2 + \dots + a_{m+1, 1} t_{m+1}, \\
+\;\;\vdots \\
+x_{m+1} = a_{1, m+1} t_1 + a_{2, m+1} t_2 + \dots + a_{m+1, m+1} t_{m+1}, \\
+x_{m+2} = a_{1, m+2} t_1 + a_{2, m+2} t_2 + \dots + a_{m+1, m+2} t_{m+1}, \\
+\;\;\vdots \\
+x_{n+1} = a_{1, n+1} t_1 + a_{2, n+1} t_2 + \dots + a_{m+1, n+1} t_{m+1}.
+\end{cases}
+$$
+Đây là hệ gồm $n + 1$ phương trình tuyến tính đối với $m + 1$ ẩn $t_1, t_2, \dots, t_{m+1}$, có ma trận hệ số hạng $m + 1$; do đó luôn chọn được $m + 1$ phương trình độc lập tuyến tính. Không mất tính tổng quát (bằng cách đánh số lại các tọa độ nếu cần), giả sử $m + 1$ phương trình đầu độc lập. Giải hệ Cramer $m + 1$ phương trình đầu này, ta biểu diễn duy nhất được $m + 1$ tham số $t_1, \dots, t_{m+1}$ thành các tổ hợp tuyến tính thuần nhất bậc nhất đối với $x_1, x_2, \dots, x_{m+1}$ (và $(x_1, \dots, x_{n+1}) \neq (0, \dots, 0)$ tương đương $(t_1, \dots, t_{m+1}) \neq (0, \dots, 0)$). Thay các biểu thức của $t_1, \dots, t_{m+1}$ vào $n - m$ phương trình còn lại (quá trình này gọi là *quá trình khử tham số*), ta thu được hệ phương trình tổng quát không còn chứa tham số:
+$$
+\begin{cases}
+c_{11} x_1 + c_{12} x_2 + \dots + c_{1, m+1} x_{m+1} - x_{m+2} = 0, \\
+c_{21} x_1 + c_{22} x_2 + \dots + c_{2, m+1} x_{m+1} - x_{m+3} = 0, \\
+\;\;\vdots \\
+c_{n-m, 1} x_1 + c_{n-m, 2} x_2 + \dots + c_{n-m, m+1} x_{m+1} - x_{n+1} = 0
+\end{cases} \tag{2}
+$$
+*(hoặc đổi dấu các hệ số $c_{ik}$ để mang dấu $+ x_{m+1+i}$ như cách viết trong sách gốc tr. 165)*. Hệ phương trình tuyến tính thuần nhất $(2)$ có ma trận hệ số gồm $n - m$ hàng, $n + 1$ cột và chứa định thức con cấp $n - m$ ở $n - m$ cột cuối khác $0$ (bằng $\pm 1$), nên có hạng đúng bằng $n - m$. Viết gọn hệ $(2)$ (hoặc mọi hệ tương đương gồm $n - m$ phương trình độc lập của nó), ta được phương trình tổng quát $(2')$:
+$$
+\sum_{j=1}^{n+1} a_{ij} x_j = 0 \qquad (i = 1, 2, \dots, n - m). \tag{2'}
 $$
 
- 
-trong đó các hệ số u$_{i}$ không đồng thời bằng 0 (vì phương trình có ma trận hạng 1).
+**b)** Ngược lại, giả sử có một hệ phương trình tuyến tính thuần nhất dạng $(2')$ gồm $n + 1$ ẩn $x_1, \dots, x_{n+1}$ và có hạng bằng $n - m$ ($0 \le m < n$). Theo lý thuyết hệ phương trình tuyến tính thuần nhất, không gian nghiệm của hệ có số chiều bằng $(n + 1) - (n - m) = m + 1$, tức tồn tại một hệ nghiệm cơ bản gồm $m + 1$ nghiệm độc lập tuyến tính:
+$$
+(b_{i1}, b_{i2}, \dots, b_{i, n+1}) \qquad (i = 1, 2, \dots, m + 1),
+$$
+và mọi nghiệm khác của hệ đều biểu thị tuyến tính qua $m + 1$ nghiệm đó. Gọi $\vec{b}_1, \dots, \vec{b}_{m+1} \in V^{n+1}$ là các vectơ có tọa độ đối với cơ sở $\varepsilon$ ứng với mục tiêu đã cho lần lượt là $(b_{i1}, \dots, b_{i, n+1})$. Vì $m + 1$ vectơ $\vec{b}_i$ độc lập tuyến tính nên chúng sinh ra một không gian vectơ con $(m + 1)$ chiều $V^{m+1} \subset V^{n+1}$, xác định duy nhất $m$-phẳng xạ ảnh $\mathcal{P}^m$ liên kết với $V^{m+1}$. Khi đó với mọi điểm $X(x_1, \dots, x_{n+1}) \in \mathcal{P}^n$ có vectơ đại diện $\vec{x}$:
+$$
+X \in \mathcal{P}^m \iff \vec{x} = t_1\vec{b}_1 + t_2\vec{b}_2 + \dots + t_{m+1}\vec{b}_{m+1} \qquad \bigl((t_1, \dots, t_{m+1}) \neq (0, \dots, 0)\bigr)
+$$
+*(đính chính lỗi in sách gốc tr. 166 dòng 12 dùng kí hiệu $x_1, \dots, x_{m+1}$ trùng với tọa độ của $\vec{x}$ thay vì bộ tham số $t_1, \dots, t_{m+1}$)*, tức là $X \in \mathcal{P}^m$ khi và chỉ khi bộ tọa độ $(x_1, x_2, \dots, x_{n+1}) \neq (0, \dots, 0)$ của nó là nghiệm của hệ $(2')$. Vậy $(2')$ là phương trình tổng quát của $m$-phẳng xạ ảnh $\mathcal{P}^m$ duy nhất đó.
+</Proof>
 
-Ngược lại mỗi phương trình dạng $(3)$ đều là phương trình của một siêu phẳng xác định.
+<Example id="ex-p3-5" title="Ví dụ khử tham số lập phương trình tổng quát của đường thẳng trong P3">
+**Đề bài:** Từ phương trình tham số của đường thẳng đi qua $A_1(1, 2, 0, 1)$ và $A_2(0, 1, 1, 2)$ trong $\mathcal{P}^3$ ở Ví dụ Mục 1, hãy khử tham số để viết phương trình tổng quát của đường thẳng.
+
+**Lời giải:** Từ phương trình thứ nhất và thứ ba của hệ tham số ta có $t_1 = x_1$ và $t_2 = x_3$. Thế vào phương trình thứ hai ($x_2 = 2t_1 + t_2$) và phương trình thứ tư ($x_4 = t_1 + 2t_2$), ta thu được phương trình tổng quát của đường thẳng gồm $n - m = 3 - 1 = 2$ phương trình tuyến tính thuần nhất độc lập:
+$$
+\begin{cases}
+2x_1 - x_2 + x_3 = 0, \\
+x_1 + 2x_3 - x_4 = 0.
+\end{cases}
+$$
+Kiểm tra: $A_1(1, 2, 0, 1)$ thỏa $2 - 2 + 0 = 0,\; 1 + 0 - 1 = 0$; $A_2(0, 1, 1, 2)$ thỏa $0 - 1 + 1 = 0,\; 0 + 2 - 2 = 0$.
+</Example>
+
+## 3. Phương trình tổng quát của siêu phẳng trong $\mathcal{P}^n$
+
+<Theorem id="thm-p3-6" title="a) Phương trình tổng quát của siêu phẳng xạ ảnh">
+Với $m = n - 1$, phương trình tổng quát của một siêu phẳng trong $\mathcal{P}^n$ gồm $n - m = n - (n - 1) = 1$ phương trình tuyến tính thuần nhất:
+$$
+u_1 x_1 + u_2 x_2 + \dots + u_{n+1} x_{n+1} = 0 \qquad \iff \qquad \sum_{i=1}^{n+1} u_i x_i = 0, \tag{3}
+$$
+trong đó các hệ số $u_1, u_2, \dots, u_{n+1}$ không đồng thời bằng $0$ (vì ma trận hệ số có hạng bằng $1$). Ngược lại, mỗi phương trình có dạng $(3)$ với $(u_1, \dots, u_{n+1}) \neq (0, \dots, 0)$ đều là phương trình tổng quát của một siêu phẳng xác định duy nhất trong $\mathcal{P}^n$.
 </Theorem>
 
 <Definition id="def-p3-7" title="b) Tọa độ của siêu phẳng xạ ảnh">
-Cho siêu phẳng $u_{1}x_{1} + u_{2}x_{2} + \dots + u_{n+1}x_{n+1} = 0$ trong $\mathbb{P} ^{n}$.
+Cho siêu phẳng có phương trình $u_1 x_1 + u_2 x_2 + \dots + u_{n+1} x_{n+1} = 0$ đối với một mục tiêu xạ ảnh trong $\mathcal{P}^n$. Bộ số viết trong dấu ngoặc vuông:
+$$
+[u_1, u_2, \dots, u_{n+1}]
+$$
+được gọi là *tọa độ của siêu phẳng* có phương trình đã cho *(được kí hiệu bằng ngoặc vuông để phân biệt rõ với tọa độ $(x_1, \dots, x_{n+1})$ của điểm)*. Như vậy nếu biết tọa độ của siêu phẳng thì siêu phẳng đó hoàn toàn xác định (vì viết ngay được phương trình) và ngược lại.
 
-Bộ số $[u_{1}, u_{2}, \dots , u_{n+1}]$ gọi là *tọa độ của siêu phẳng* (kí hiệu bằng ngoặc vuông để phân biệt với tọa độ của điểm).
-
-Biết tọa độ của siêu phẳng thì siêu phẳng hoàn toàn xác định (viết được phương trình) và ngược lại.
-
-Tọa độ siêu phẳng có các tính chất giống tọa độ xạ ảnh của điểm:
-
-• Các u$_{i}$ không đồng thời bằng 0.
-
-• Mỗi bộ $[u_{1}, \dots , u_{n+1}]$ xác định một siêu phẳng duy nhất.
-
-• Hai bộ số [u$_{i}$] và [v$_{i}$] xác định một siêu phẳng khi và chỉ khi có số $k \neq 0$ sao cho $u_{i} = kv_{i}$ với mọi i.
+Tọa độ của siêu phẳng có đầy đủ các tính chất hoàn toàn tương tự tọa độ xạ ảnh của điểm:
+- Các thành phần $u_i$ không đồng thời bằng $0$.
+- Mỗi bộ $[u_1, u_2, \dots, u_{n+1}] \neq [0, \dots, 0]$ xác định một siêu phẳng duy nhất của $\mathcal{P}^n$.
+- Hai bộ số $[u_1, u_2, \dots, u_{n+1}]$ và $[v_1, v_2, \dots, v_{n+1}]$ xác định cùng một siêu phẳng khi và chỉ khi tồn tại một số thực $k \neq 0$ sao cho $u_i = k v_i$ với mọi $i = 1, 2, \dots, n + 1$.
 </Definition>
 
-<Example id="ex-p3-8" title="Ví dụ">
-Trong $\mathbb{P} ^{2}$, đường thẳng $x_{1} - 2x_{2} + 3x_{3} = 0$ có tọa độ $[1, -2, 3]$, và $[2, -4, 6]$ cũng là tọa độ của chính đường thẳng đó.
+<Example id="ex-p3-8" title="Ví dụ tọa độ của đường thẳng (siêu phẳng) trong P2">
+**Đề bài:** Trong $\mathcal{P}^2$ với mục tiêu $\{A_1, A_2, A_3; E\}$, xác định tọa độ của đường thẳng $(d): x_1 - 2x_2 + 3x_3 = 0$ và đường thẳng tọa độ $A_1 A_2$, đồng thời kiểm tra điểm $M(3, 0, -1)$ có thuộc $(d)$ hay không.
 
-Đường thẳng $x_{3} = 0$ (đường thẳng $A_{1}A_{2})$ có tọa độ [0, 0, 1].
-
-Điểm $(3, 0, -1)$ thỏa $x_{1} - 2x_{2} + 3x_{3} = 3 - 0 - 3 = 0$ nên thuộc đường thẳng thứ nhất.
+**Lời giải:** Đường thẳng $(d)$ là một siêu phẳng của $\mathcal{P}^2$ có tọa độ $[1, -2, 3]$ (hoặc $[k, -2k, 3k]$ với $k \neq 0$, chẳng hạn $[2, -4, 6]$). Đường thẳng tọa độ $A_1 A_2: x_3 = 0$ có tọa độ $[0, 0, 1]$. Thay tọa độ điểm $M(3, 0, -1)$ vào $(d)$ ta được $1 \cdot 3 - 2 \cdot 0 + 3(-1) = 0$, nên $M \in (d)$.
 </Example>
 
 ## 4. Các thí dụ
 
-<Example id="ex-p3-9" title="Thí dụ 1">
-Trong $\mathbb{P} ^{2}$ với mục tiêu xạ ảnh cho trước, viết phương trình đường thẳng đi qua hai điểm phân biệt $A(a_{1}, a_{2}, a_{3})$ và $B(b_{1}, b_{2}, b_{3})$.
+<Example id="ex-p3-9" title="Thí dụ 1: Phương trình đường thẳng đi qua hai điểm phân biệt trong P2 (tr. 167–168)">
+**Đề bài:** Trong $\mathcal{P}^2$ với mục tiêu xạ ảnh cho trước, hãy viết phương trình tổng quát và tìm tọa độ của đường thẳng đi qua hai điểm phân biệt $A(a_1, a_2, a_3)$ và $B(b_1, b_2, b_3)$. Áp dụng cho $A(1, 0, 1)$ và $B(0, 1, 2)$.
 
-*Giải.*
-
-Gọi $\vec{x}$, $\vec{a}$, $\vec{b}$ lần lượt đại diện cho $X(x_{1}, x_{2}, x_{3})$ thuộc đường thẳng AB, A và B.
-
-$X \in AB \iff {\vec{x}, \vec{a}, \vec{b}}$ phụ thuộc tuyến tính $\iff$ định thức cấp 3 của ba hàng $(x_{1},x_{2},x_{3}), (a_{1},a_{2},a_{3}), (b_{1},b_{2},b_{3})$ bằng 0.
-
-Vậy phương trình tổng quát của đường thẳng AB là
- 
-
+**Lời giải:** Gọi $\vec{x}, \vec{a}, \vec{b}$ lần lượt là các vectơ đại diện có tọa độ $(x_1, x_2, x_3)$, $(a_1, a_2, a_3)$, $(b_1, b_2, b_3)$ cho điểm $X(x_1, x_2, x_3)$ và hai điểm phân biệt $A, B$ (hệ $\{\vec{a}, \vec{b}\}$ độc lập tuyến tính). Ta có $X \in AB$ khi và chỉ khi hệ $\{\vec{x}, \vec{a}, \vec{b}\}$ phụ thuộc tuyến tính, tương đương với:
 $$
-u_{1}x_{1} + u_{2}x_{2} + u_{3}x_{3} = 0, [u_{1}, u_{2}, u_{3}] = [ |a_{2} a_{3}; b_{2} b_{3}|, |a_{3} a_{1}; b_{3} b_{1}|, |a_{1} a_{2}; b_{1} b_{2}| ].
+\begin{vmatrix}
+x_1 & x_2 & x_3 \\
+a_1 & a_2 & a_3 \\
+b_1 & b_2 & b_3
+\end{vmatrix} = 0.
 $$
-
- 
-
-Ví dụ số: A(1,0,1), B(0,1,2) cho $[u_{1}, u_{2}, u_{3}] = [0·2 - 1·1, 1·0 - 1·2, 1·1 - 0·0] = [-1, -2, 1]$, tức $-x_{1} - 2x_{2} + x_{3} = 0$.
-
-Kiểm tra: A cho $-1 + 0 + 1 = 0; B$ cho $0 - 2 + 2 = 0$.
+Khai triển định thức theo hàng thứ nhất, phương trình tổng quát của đường thẳng $AB$ có dạng:
+$$
+u_1 x_1 + u_2 x_2 + u_3 x_3 = 0,
+$$
+trong đó tọa độ của đường thẳng $AB$ là:
+$$
+[u_1, u_2, u_3] = \left[
+\begin{vmatrix} a_2 & a_3 \\ b_2 & b_3 \end{vmatrix},\;
+\begin{vmatrix} a_3 & a_1 \\ b_3 & b_1 \end{vmatrix},\;
+\begin{vmatrix} a_1 & a_2 \\ b_1 & b_2 \end{vmatrix}
+\right] \neq [0, 0, 0].
+$$
+*Áp dụng số:* Với $A(1, 0, 1)$ và $B(0, 1, 2)$, ta tính được $[u_1, u_2, u_3] = [-1, -2, 1]$, nên đường thẳng $AB$ có phương trình $-x_1 - 2x_2 + x_3 = 0$ (hay $x_1 + 2x_2 - x_3 = 0$).
 </Example>
 
-<Example id="ex-p3-10" title="Thí dụ 2 (định lí Desargues)">
-Trong $\mathbb{P} ^{2}$, nếu hai tam giác ABC và $A'B'C'$ có các đường thẳng nối các đỉnh ứng $AA', BB', CC'$ đồng quy tại một điểm O thì giao điểm của các cặp cạnh tương ứng $AB \cap A'B', BC \cap B'C', CA \cap C'A'$ nằm trên một đường thẳng.
+<Example id="ex-p3-10" title="Thí dụ 2: Chứng minh Định lí Desargues trong P2 bằng phương pháp tọa độ (tr. 168–170)">
+**Đề bài:** Trong mặt phẳng xạ ảnh $\mathcal{P}^2$, chứng minh rằng nếu hai tam giác $ABC$ và $A'B'C'$ (không suy biến, các đỉnh tương ứng phân biệt và khác tâm đồng quy) có các đường thẳng đi qua các đỉnh tương ứng là $AA', BB', CC'$ đồng quy tại một điểm $O$ (không nằm trên các cạnh của hai tam giác), thì giao điểm của các cặp cạnh tương ứng là $P = AB \cap A'B'$, $Q = BC \cap B'C'$, $R = CA \cap C'A'$ sẽ nằm trên cùng một đường thẳng *(Định lí Desargues)*.
 
-*Giải.*
-
-Chọn mục tiêu xạ ảnh \{A, B, C; O\}, ta có
- 
-
+**Lời giải:** Vì ba đỉnh $A, B, C$ không thẳng hàng và điểm đồng quy $O$ không nằm trên các đường thẳng $AB, BC, CA$, bất kì $3$ điểm nào trong $4$ điểm $\{A, B, C; O\}$ cũng độc lập. Ta chọn $\{A, B, C; O\}$ làm mục tiêu xạ ảnh của $\mathcal{P}^2$, khi đó:
 $$
-\begin{cases} A = (1,0,0) \\ B = (0,1,0) \\ C = (0,0,1) \\ O = (1,1,1). \end{cases}
+A = (1, 0, 0), \qquad B = (0, 1, 0), \qquad C = (0, 0, 1), \qquad O = (1, 1, 1).
 $$
-
- 
-
-Điểm $A'$ thẳng hàng với A và O nên $[A'] = \lambda [O] + μ[A] = ( \lambda +μ, \lambda , \lambda )$.
-
-Chọn $\lambda = 1$ và $\lambda +μ = a$, được $A' = (a,1,1)$.
-
-Tương tự $B' = (1,b,1), C' = (1,1,c)$.
-
-Gọi P, Q, R lần lượt là giao điểm $AB \cap A'B', BC \cap B'C', CA \cap C'A'$.
-
-Đường thẳng AB có tọa độ [0,0,1] (phương trình $x_{3} = 0)$, đường thẳng $A'B'$ có tọa độ $[1-b, 1-a, ab-1]$.
-
-Vì $P = AB \cap A'B'$ nên tọa độ P thỏa hệ
- 
-
+Vì điểm $A'$ nằm trên đường thẳng $AO$ ($A' \neq A$, $A' \neq O$), ma trận cột tọa độ của $A'$ là tổ hợp tuyến tính của $[O]$ và $[A]$:
 $$
-\begin{cases} x_{3} = 0 \\ (1-b)x_{1} + (1-a)x_{2} + (ab-1)x_{3} = 0. \end{cases}
+[A'] = \lambda [O] + \mu [A] \implies
+\begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix}
+= \lambda \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}
++ \mu \begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix}
+= \begin{bmatrix} \lambda + \mu \\ \lambda \\ \lambda \end{bmatrix}.
+$$
+Do $A' \neq A$ nên $\lambda \neq 0$; chia cho $\lambda$ (tức chọn $\lambda = 1$) và đặt $a = 1 + \dfrac{\mu}{\lambda}$ ($a \neq 1$ do $A' \neq O$), tọa độ điểm $A'$ có dạng $A' = (a, 1, 1)$. Hoàn toàn tương tự, ta có:
+$$
+A' = (a, 1, 1), \qquad B' = (1, b, 1), \qquad C' = (1, 1, c) \qquad (a \neq 1,\; b \neq 1,\; c \neq 1).
 $$
 
- 
+Áp dụng công thức ở Thí dụ 1 cho cặp đường thẳng $AB$ và $A'B'$:
+- Đường thẳng $AB$ đi qua $(1, 0, 0)$ và $(0, 1, 0)$ có tọa độ:
+  $$
+  \left[\begin{vmatrix} 0 & 0 \\ 1 & 0 \end{vmatrix},\; \begin{vmatrix} 0 & 1 \\ 0 & 0 \end{vmatrix},\; \begin{vmatrix} 1 & 0 \\ 0 & 1 \end{vmatrix}\right] = [0, 0, 1] \implies (AB): x_3 = 0.
+  $$
+- Đường thẳng $A'B'$ đi qua $(a, 1, 1)$ và $(1, b, 1)$ có tọa độ:
+  $$
+  \left[\begin{vmatrix} 1 & 1 \\ b & 1 \end{vmatrix},\; \begin{vmatrix} 1 & a \\ 1 & 1 \end{vmatrix},\; \begin{vmatrix} a & 1 \\ 1 & b \end{vmatrix}\right] = [1 - b,\; 1 - a,\; ab - 1] \implies (A'B'): (1 - b)x_1 + (1 - a)x_2 + (ab - 1)x_3 = 0.
+  $$
 
-Giải hệ được $P = (a-1, 1-b, 0)$.
-
-Tương tự $Q = (0, 1-b, c-1), R = (1-a, 0, c-1)$.
-
-Ba điểm P, Q, R thẳng hàng vì định thức của chúng bằng 0:
- 
-
+Vì $P = AB \cap A'B'$, tọa độ của $P$ thỏa mãn hệ phương trình:
 $$
-(a-1)(1-b)(c-1) + (1-b)(c-1)(1-a) = (1-b)(c-1)[(a-1) + (1-a)] = 0.
+\begin{cases}
+x_3 = 0, \\
+(1 - b)x_1 + (1 - a)x_2 + (ab - 1)x_3 = 0,
+\end{cases}
 $$
+giải hệ ta chọn được tọa độ giao điểm $P = (a - 1,\; 1 - b,\; 0) \neq (0, 0, 0)$. Bằng cách hoán vị vòng quanh hoàn toàn tương tự, tọa độ của $Q = BC \cap B'C'$ và $R = CA \cap C'A'$ là:
+$$
+Q = (0,\; 1 - b,\; c - 1), \qquad R = (1 - a,\; 0,\; c - 1).
+$$
+Xét định thức cấp $3$ lập từ tọa độ của ba giao điểm $P, Q, R$:
+$$
+\begin{vmatrix}
+a - 1 & 1 - b & 0 \\
+0 & 1 - b & c - 1 \\
+1 - a & 0 & c - 1
+\end{vmatrix}
+= (a - 1)(1 - b)(c - 1) + (1 - b)(c - 1)(1 - a) = 0.
+$$
+Định thức bằng $0$ chứng tỏ ba vectơ đại diện của $P, Q, R$ phụ thuộc tuyến tính, tức ba giao điểm $P, Q, R$ thẳng hàng (cùng thuộc một đường thẳng $a$ gọi là *trục Desargues*).
 </Example>
 
-## 5. Vị trí tương đối của các phẳng trong Pn
+## 5. Vị trí tương đối của các phẳng trong $\mathcal{P}^n$
 
-Bài toán xét vị trí tương đối của các m-phẳng trong không gian xạ ảnh đơn giản hơn trong không gian afin hoặc Ơclit: ta chỉ cần xét sự cắt nhau hoặc chéo nhau của các phẳng.
+Bài toán xét vị trí tương đối của các $m$-phẳng trong không gian xạ ảnh đơn giản hơn nhiều so với trong không gian affine hoặc không gian Ơclit (không còn hiện tượng song song): trong $\mathcal{P}^n$, ta chỉ cần xét sự **cắt nhau** hoặc **chéo nhau** của các phẳng mà thôi.
 
-<Definition id="def-p3-11" title="a) Sự cắt nhau và chéo nhau của các phẳng xạ ảnh">
-• Hai phẳng xạ ảnh của $\mathbb{P} ^{n}$ gọi là *cắt nhau* nếu chúng có điểm chung, nghĩa là giao khác rỗng.
+### a) Sự cắt nhau và chéo nhau của các phẳng xạ ảnh
 
-Giao của hai phẳng là một phẳng có số chiều lớn nhất thuộc các phẳng cho trước.
-
-• Hai phẳng xạ ảnh của $\mathbb{P} ^{n}$ gọi là *chéo nhau* nếu chúng không có điểm chung.
+<Definition id="def-p3-11" title="a) Định nghĩa hai phẳng xạ ảnh cắt nhau và chéo nhau">
+- Hai phẳng xạ ảnh của $\mathcal{P}^n$ được gọi là *cắt nhau* nếu chúng có điểm chung, nghĩa là giao của chúng khác rỗng ($P \cap Q \neq \varnothing$). Khi đó giao $P \cap Q$ của hai phẳng là một phẳng xạ ảnh có số chiều lớn nhất đồng thời nằm trong cả hai phẳng cho trước *(vì nếu $P = \pi[P(U)]$ và $Q = \pi[P(W)]$ có điểm chung thì $\dim(U \cap W) \ge 1$, nên $P \cap Q = \pi[P(U \cap W)]$ là một phẳng xạ ảnh chiều $\dim(U \cap W) - 1$)*.
+- Hai phẳng xạ ảnh của $\mathcal{P}^n$ được gọi là *chéo nhau* nếu chúng không có điểm chung ($P \cap Q = \varnothing$, tương ứng với $U \cap W = \{\vec{0}\}$).
 </Definition>
 
-<Example id="ex-p3-12" title="Ví dụ">
-Trong $\mathbb{P} ^{3}$, đường thẳng $x_{1} = x_{2} = 0$ (chứa các điểm $(0,0,x_{3},x_{4}))$ và đường thẳng $x_{3} = x_{4} = 0$ (chứa $(x_{1},x_{2},0,0))$ không có điểm chung (một điểm chung phải có cả bốn tọa độ bằng 0, không phải điểm xạ ảnh), nên chéo nhau.
+<Example id="ex-p3-12" title="Ví dụ hai đường thẳng chéo nhau trong P3 và cắt nhau trong P2">
+**Đề bài:** Xét vị trí tương đối của hai đường thẳng $d_1: x_1 = x_2 = 0$ và $d_2: x_3 = x_4 = 0$ trong $\mathcal{P}^3$, và của hai đường thẳng $\Delta_1: x_1 - 2x_2 + 3x_3 = 0$, $\Delta_2: x_3 = 0$ trong $\mathcal{P}^2$.
 
-Trong $\mathbb{P} ^{2}$, hai đường thẳng phân biệt bất kì luôn có điểm chung: $x_{1} - 2x_{2} + 3x_{3} = 0$ và $x_{3} = 0$ cắt nhau tại (2, 1, 0).
+**Lời giải:**
+- Trong $\mathcal{P}^3$, mọi tọa độ thỏa cả $d_1$ và $d_2$ phải có $x_1 = x_2 = x_3 = x_4 = 0$, không biểu diễn điểm xạ ảnh nào; vậy $d_1 \cap d_2 = \varnothing$, tức $d_1$ và $d_2$ **chéo nhau**.
+- Trong $\mathcal{P}^2$, hệ $x_1 - 2x_2 + 3x_3 = 0,\; x_3 = 0$ cho nghiệm khác không $(2, 1, 0)$, nên $\Delta_1$ và $\Delta_2$ **cắt nhau** tại điểm $I(2, 1, 0)$.
 </Example>
 
-<Definition id="def-p3-13" title="b) Tổng của hai phẳng">
-*Tổng* của hai phẳng là giao của tất cả các phẳng chứa đồng thời cả hai phẳng đó.
+### b) Công thức số chiều của tổng và giao các phẳng xạ ảnh
 
-Do đó tổng của hai phẳng là phẳng có số chiều bé nhất chứa các phẳng cho trước.
+<Definition id="def-p3-13" title="b) Định nghĩa tổng của hai phẳng xạ ảnh">
+*Tổng* của hai phẳng xạ ảnh $P$ và $Q$, kí hiệu $P + Q$, là giao của tất cả các phẳng xạ ảnh chứa đồng thời cả hai phẳng $P$ và $Q$ *(nếu $P$ và $Q$ lần lượt liên kết với hai không gian vectơ con $U$ và $W$ của $V^{n+1}$, thì $P + Q$ chính là phẳng xạ ảnh liên kết với không gian vectơ tổng $U + W$)*. Do đó $P + Q$ là phẳng xạ ảnh có số chiều bé nhất chứa cả $P$ và $Q$.
 
-Khái niệm tổng của hai phẳng khác với tổng hiểu theo nghĩa tập hợp.
-
-Chẳng hạn, tổng của hai đường thẳng xạ ảnh phân biệt cắt nhau là mặt phẳng chứa hai đường thẳng ấy; nếu hai đường thẳng xạ ảnh chéo nhau (không cắt nhau) thì tổng của chúng là không gian xạ ảnh $\mathbb{P} ^{3}$ chứa hai đường thẳng ấy.
+Cần chú ý rằng khái niệm *tổng của hai phẳng* $P + Q$ khác hẳn với hợp tập hợp $P \cup Q$: chẳng hạn, tổng của hai đường thẳng xạ ảnh phân biệt cắt nhau là mặt phẳng xạ ảnh chứa hai đường thẳng ấy; còn nếu hai đường thẳng xạ ảnh chéo nhau (không cắt nhau) thì tổng của chúng là không gian xạ ảnh $3$ chiều $\mathcal{P}^3$ chứa hai đường thẳng ấy.
 </Definition>
 
-<Theorem id="thm-p3-14" title="Công thức số chiều của tổng và giao">
-Để xét vị trí tương đối của hai phẳng xạ ảnh ta dựa vào các không gian vectơ con liên kết với chúng.
-
-Với hai phẳng xạ ảnh P và Q:
-
-• Nếu P và Q cắt nhau:
- 
-
-$$
-dim(P + Q) = dim P + dim Q - dim(P \cap Q).
-$$
-
- 
-
-• Nếu P và Q chéo nhau:
- 
-
-$$
-dim(P + Q) = dim P + dim Q + 1.
-$$
-
- 
-
-Từ định nghĩa về tổng và giao của hai phẳng xạ ảnh, bằng phương pháp quy nạp ta suy ra định nghĩa của tổng và giao một số hữu hạn các phẳng trong $\mathbb{P} ^{n}$.
+<Theorem id="thm-p3-14" title="Định lí công thức số chiều của tổng và giao hai phẳng xạ ảnh">
+Cho hai phẳng xạ ảnh $P$ và $Q$ trong $\mathcal{P}^n$:
+1. **Nếu $P$ và $Q$ cắt nhau ($P \cap Q \neq \varnothing$):**
+   $$
+   \dim(P + Q) = \dim P + \dim Q - \dim(P \cap Q).
+   $$
+2. **Nếu $P$ và $Q$ chéo nhau ($P \cap Q = \varnothing$):**
+   $$
+   \dim(P + Q) = \dim P + \dim Q + 1.
+   $$
 </Theorem>
 
-<Example id="ex-p3-15" title="Ví dụ">
-Trong $\mathbb{P} ^{3}$, hai đường thẳng $x_{3} = x_{4} = 0$ và $x_{1} = x_{4} = 0$ cắt nhau tại điểm $(0,1,0,0)$, nên $dim(P + Q) = 1 + 1 - 0 = 2$: tổng là mặt phẳng $x_{4} = 0$.
-
-Hai đường thẳng $x_{1} = x_{2} = 0$ và $x_{3} = x_{4} = 0$ chéo nhau, nên $dim(P + Q) = 1 + 1 + 1 = 3$: tổng là cả $\mathbb{P} ^{3}$.
-</Example>
-
-<Definition id="def-p3-16" title="c) Hệ siêu phẳng độc lập">
-Trong $\mathbb{P} ^{n}$ với mục tiêu xạ ảnh đã chọn, cho m siêu phẳng có tọa độ $[u_{i1}, u_{i2}, \dots , u_{i,n+1}], i = 1, \dots , m$ và $0 < m \le n+1. m$ siêu phẳng đó gọi là *độc lập* nếu ma trận $[u_{ij}] (i = 1, \dots , m; j = 1, \dots , n+1)$ có hạng bằng m.
-</Definition>
-
-<Theorem id="thm-p3-17" title="d) Định lí">
-Giao của m siêu phẳng độc lập $(0 < m < n)$ là một (n−m)-phẳng.
-
-**Hệ quả.** Phương trình của một m-phẳng trong $\mathbb{P} ^{n}$ có dạng $\sum_{j=1}^{n+1} a_{ij}x_{j} = 0 (i = 1, \dots , n-m)$, tức là giao của $n-m$ siêu phẳng độc lập.
-
-Từ đó giao của n siêu phẳng độc lập là một điểm. Áp dụng vào mặt phẳng xạ ảnh $\mathbb{P} ^{2}$: hai đường thẳng phân biệt luôn luôn cắt nhau.
-</Theorem>
-
-<Proof of="thm-p3-17">
-Xét hệ m phương trình độc lập
- 
-
+<Proof>
+Gọi $U$ và $W$ là hai không gian vectơ con của $V^{n+1}$ lần lượt xác định hai phẳng xạ ảnh $P$ và $Q$. Theo định nghĩa số chiều của phẳng xạ ảnh, ta có $\dim U = \dim P + 1$, $\dim W = \dim Q + 1$ và $\dim(U + W) = \dim(P + Q) + 1$. Áp dụng công thức số chiều Grassmann cho hai không gian vectơ con trong $V^{n+1}$:
 $$
-\sum_{j=1}^{n+1} u_{ij}x_{j} = 0, i = 1, \dots , m.
+\dim(U + W) = \dim U + \dim W - \dim(U \cap W).
 $$
-
- 
-Mỗi phương trình của hệ biểu thị một siêu phẳng, nên một điểm X cùng thuộc m siêu phẳng đó khi và chỉ khi tọa độ $(x_{1}, \dots , x_{n+1})$ của nó là nghiệm của hệ.
-
-Đây là hệ tuyến tính thuần nhất có hạng m nên là phương trình tổng quát của một (n−m)-phẳng.
+- **Nếu $P$ và $Q$ cắt nhau ($P \cap Q \neq \varnothing$):** Không gian giao $U \cap W$ có $\dim(U \cap W) = \dim(P \cap Q) + 1 \ge 1$. Thay vào công thức Grassmann:
+  $$
+  \dim(P + Q) + 1 = (\dim P + 1) + (\dim Q + 1) - \bigl(\dim(P \cap Q) + 1\bigr) \iff \dim(P + Q) = \dim P + \dim Q - \dim(P \cap Q).
+  $$
+- **Nếu $P$ và $Q$ chéo nhau ($P \cap Q = \varnothing$):** Không có không gian con một chiều nào nằm trong $U \cap W$, nghĩa là $U \cap W = \{\vec{0}\}$ nên $\dim(U \cap W) = 0$. Thay vào công thức Grassmann:
+  $$
+  \dim(P + Q) + 1 = (\dim P + 1) + (\dim Q + 1) - 0 \iff \dim(P + Q) = \dim P + \dim Q + 1.
+  $$
+*(Quy ước đặt $\dim \varnothing = -1$ cho phép gộp cả hai trường hợp thành một công thức thống nhất $\dim(P + Q) = \dim P + \dim Q - \dim(P \cap Q)$).*
 </Proof>
 
-<Example id="ex-p3-19" title="Ví dụ">
-Trong $\mathbb{P}^{3} (n = 3)$, hai siêu phẳng $x_{1} = 0$ và $x_{2} = 0$ có ma trận hệ số hạng 2 nên độc lập; giao của chúng là $(n-m) = 3-2 =$ 1-phẳng, gồm các điểm $(0, 0, x_{3}, x_{4})$, tức là một đường thẳng.
+<Remark id="rem-p3-14" title="Chú ý mở rộng cho hữu hạn phẳng (tr. 171)">
+Từ định nghĩa về tổng và giao của hai phẳng xạ ảnh, bằng phương pháp quy nạp ta suy ra được định nghĩa của tổng và giao của một họ hữu hạn các phẳng xạ ảnh bất kì trong $\mathcal{P}^n$.
+</Remark>
 
-Ba siêu phẳng $x_{1} = 0, x_{2} = 0, x_{3} = 0$ độc lập và cắt nhau tại một điểm $(0,0,0,1)$.
+<Example id="ex-p3-15" title="Ví dụ tính số chiều phẳng tổng của hai đường thẳng trong P3">
+**Đề bài:** Trong $\mathcal{P}^3$, tính số chiều và tìm phẳng tổng $P + Q$ trong hai trường hợp:
+1. $P: x_3 = x_4 = 0$ và $Q: x_1 = x_4 = 0$;
+2. $P: x_1 = x_2 = 0$ và $Q: x_3 = x_4 = 0$.
+
+**Lời giải:**
+1. Hai đường thẳng $P$ và $Q$ ($\dim P = \dim Q = 1$) cắt nhau tại điểm duy nhất $A_2(0, 1, 0, 0)$ ($\dim(P \cap Q) = 0$), nên $\dim(P + Q) = 1 + 1 - 0 = 2$: phẳng tổng là mặt phẳng $x_4 = 0$.
+2. Hai đường thẳng $P$ và $Q$ chéo nhau ($P \cap Q = \varnothing$), nên $\dim(P + Q) = 1 + 1 + 1 = 3$: phẳng tổng là toàn bộ không gian $\mathcal{P}^3$.
 </Example>
 
-<Theorem id="thm-p3-20" title="e) Định lí">
-Giao của một siêu phẳng $\mathbb{P} ^{n-1}$ và một m-phẳng $\mathbb{P} ^{m}$ không nằm trong siêu phẳng đó là một (m−1)-phẳng.
+### c) Hệ siêu phẳng độc lập
 
-**Hệ quả.**
+<Definition id="def-p3-16" title="c) Định nghĩa hệ m siêu phẳng độc lập">
+Trong $\mathcal{P}^n$ với mục tiêu xạ ảnh đã chọn, cho $m$ siêu phẳng ($0 < m \le n + 1$) có tọa độ lần lượt là:
+$$
+[u_{i1}, u_{i2}, \dots, u_{i, n+1}] \qquad (i = 1, 2, \dots, m).
+$$
+Hệ gồm $m$ siêu phẳng đó được gọi là *độc lập* nếu tọa độ của chúng lập thành ma trận $[u_{ij}]$ (gồm $m$ hàng, $n + 1$ cột) có hạng bằng $m$.
+</Definition>
 
-• Hai siêu phẳng phân biệt của $\mathbb{P} ^{n}$ luôn cắt nhau theo một (n−2)-phẳng.
+### d) Giao của $m$ siêu phẳng độc lập
 
-• Một siêu phẳng và một đường thẳng không thuộc siêu phẳng đó luôn cắt nhau tại một điểm.
+<Theorem id="thm-p3-17" title="d) Định lí về giao của m siêu phẳng độc lập">
+Trong $\mathcal{P}^n$, giao của $m$ siêu phẳng độc lập với $0 < m < n$ *(và cả khi $m = n$)* là một $(n - m)$-phẳng xạ ảnh.
 </Theorem>
 
-<Proof of="thm-p3-20">
-Giả sử siêu phẳng $\mathbb{P} ^{n-1}$ có phương trình $\sum_{i=1}^{n+1} u_{i}x_{i} = 0$ và m-phẳng $\mathbb{P} ^{m}$ có phương trình $\sum_{j=1}^{n+1} a_{ij}x_{j} = 0, i = 1, \dots , n-m$.
-
-Hệ tìm giao gồm $n-m+1$ phương trình và có hạng $n-m+1$: nếu hạng chỉ là $n-m$ thì mọi điểm của $\mathbb{P} ^{m}$ đều thuộc $\mathbb{P} ^{n-1}$, trái giả thiết.
-
-Vì hạng bằng $n-m+1$ nên hệ xác định một (m−1)-phẳng (vì $n - (n-m+1) = m-1)$.
+<Proof>
+Xét hệ gồm $m$ phương trình tuyến tính thuần nhất biểu thị $m$ siêu phẳng độc lập đã cho ($0 < m \le n$):
+$$
+\begin{cases}
+u_{11} x_1 + u_{12} x_2 + \dots + u_{1, n+1} x_{n+1} = 0, \\
+u_{21} x_1 + u_{22} x_2 + \dots + u_{2, n+1} x_{n+1} = 0, \\
+\;\;\vdots \\
+u_{m1} x_1 + u_{m2} x_2 + \dots + u_{m, n+1} x_{n+1} = 0.
+\end{cases}
+$$
+Mỗi phương trình của hệ biểu thị một siêu phẳng xạ ảnh, do đó một điểm $X(x_1, \dots, x_{n+1}) \in \mathcal{P}^n$ đồng thời thuộc cả $m$ siêu phẳng đó khi và chỉ khi tọa độ $(x_1, \dots, x_{n+1})$ của nó là nghiệm của hệ phương trình trên. Vì $m$ siêu phẳng độc lập nên hệ phương trình tuyến tính thuần nhất này có hạng bằng $m = n - (n - m)$; theo Định lí 2b (ứng với số chiều $k = n - m \ge 0$), đây chính là phương trình tổng quát của một $(n - m)$-phẳng xạ ảnh duy nhất. *(Riêng nếu $m = n + 1$ siêu phẳng độc lập thì ma trận hệ số vuông cấp $n + 1$ có hạng $n + 1$, hệ chỉ có nghiệm tầm thường $(0, \dots, 0)$ nên giao của $n + 1$ siêu phẳng độc lập bằng $\varnothing$)*.
 </Proof>
 
-<Example id="ex-p3-22" title="Ví dụ">
-Trong $\mathbb{P} ^{3}$, siêu phẳng (mặt phẳng) $x_{4} = 0$ và đường thẳng đi qua (1,0,0,1), (0,1,0,2) (không nằm trong mặt phẳng).
+<Corollary id="cor-p3-17" title="Hệ quả (tr. 172)">
+- Phương trình tổng quát $\sum_{j=1}^{n+1} a_{ij} x_j = 0$ ($i = 1, 2, \dots, n - m$) của một $m$-phẳng trong $\mathcal{P}^n$ cho phép xem mỗi $m$-phẳng ($0 \le m < n$) chính là **giao của $n - m$ siêu phẳng độc lập**.
+- Đặc biệt với $m = 0$: **giao của $n$ siêu phẳng độc lập trong $\mathcal{P}^n$ là một điểm duy nhất**. Áp dụng vào mặt phẳng xạ ảnh $\mathcal{P}^2$ ($n = 2$): **hai đường thẳng phân biệt bất kì luôn luôn cắt nhau tại đúng một điểm**.
+</Corollary>
 
-Điểm $t_{1}(1,0,0,1) + t_{2}(0,1,0,2)$ thuộc mặt phẳng khi $x_{4} = t_{1} + 2t_{2} = 0$, chọn $t_{2} = 1, t_{1} = -2$ được $(-2, 1, 0, 0)$.
+<Example id="ex-p3-19" title="Ví dụ giao của các siêu phẳng độc lập trong P3">
+**Đề bài:** Trong $\mathcal{P}^3$, xác định giao của hai siêu phẳng $H_1: x_1 = 0$, $H_2: x_2 = 0$, và giao của ba siêu phẳng $H_1: x_1 = 0$, $H_2: x_2 = 0$, $H_3: x_3 = 0$.
 
-Vậy giao là một điểm, tức $(m-1) =$ 0-phẳng.
+**Lời giải:**
+- Hai siêu phẳng $H_1([1, 0, 0, 0])$ và $H_2([0, 1, 0, 0])$ có ma trận tọa độ hạng $2$ nên độc lập; giao $H_1 \cap H_2$ là một $(3 - 2) = 1$-phẳng (đường thẳng $A_3 A_4$ gồm các điểm $(0, 0, x_3, x_4)$).
+- Ba siêu phẳng $H_1, H_2, H_3$ có ma trận tọa độ hạng $3$ nên độc lập; giao $H_1 \cap H_2 \cap H_3$ là một $(3 - 3) = 0$-phẳng, tức điểm duy nhất $A_4(0, 0, 0, 1)$.
 </Example>
 
-<Example id="ex-p3-23" title="Thí dụ 1">
-Trong $\mathbb{P} ^{2}$ cho hai đường thẳng a, b có phương trình đối với mục tiêu cho trước: 
+### e) Giao của một siêu phẳng và một $m$-phẳng
 
-$$
-(a): a_{1}x_{1} + a_{2}x_{2} + a_{3}x_{3} = 0; (b): b_{1}x_{1} + b_{2}x_{2} + b_{3}x_{3} = 0.
-$$
+<Theorem id="thm-p3-20" title="e) Định lí về giao của một siêu phẳng và một m-phẳng">
+Trong $\mathcal{P}^n$, giao của một siêu phẳng $\mathcal{P}^{n-1}$ và một $m$-phẳng $\mathcal{P}^m$ ($1 \le m < n$) không nằm trong siêu phẳng đó là một $(m - 1)$-phẳng.
+</Theorem>
 
- Tìm tọa độ giao điểm của chúng.
+<Proof>
+Giả sử đối với mục tiêu xạ ảnh đã chọn, siêu phẳng $\mathcal{P}^{n-1}$ có phương trình $\sum_{j=1}^{n+1} u_j x_j = 0$ và $m$-phẳng $\mathcal{P}^m$ có phương trình tổng quát $\sum_{j=1}^{n+1} a_{ij} x_j = 0$ ($i = 1, 2, \dots, n - m$) với hạng của ma trận $(a_{ij})$ bằng $n - m$.
 
-*Giải.*
+Hệ phương trình xác định giao $\mathcal{P}^{n-1} \cap \mathcal{P}^m$ gồm $(n - m) + 1 = n - m + 1$ phương trình tuyến tính thuần nhất (ghép thêm một hàng $(u_1, \dots, u_{n+1})$ vào ma trận hệ số hạng $n - m$ của $\mathcal{P}^m$), nên hạng $r$ của hệ chỉ có thể bằng $n - m$ hoặc $n - m + 1$:
+- Nếu $r = n - m$ thì phương trình $\sum_{j=1}^{n+1} u_j x_j = 0$ là tổ hợp tuyến tính của $n - m$ phương trình của $\mathcal{P}^m$, suy ra mọi điểm của $\mathcal{P}^m$ đều thuộc siêu phẳng $\mathcal{P}^{n-1}$ (tức $\mathcal{P}^m \subset \mathcal{P}^{n-1}$), trái với giả thiết.
+- Vậy hệ phương trình giao bắt buộc phải có hạng $r = n - m + 1$. Theo Định lí 2b, vì $n - (n - m + 1) = m - 1 \ge 0$, hệ xác định duy nhất một **$(m - 1)$-phẳng xạ ảnh**.
+</Proof>
 
-Tọa độ giao điểm thỏa hệ
- 
+<Corollary id="cor-p3-20" title="Hệ quả (tr. 172–173)">
+- Hai siêu phẳng phân biệt của không gian xạ ảnh $\mathcal{P}^n$ ($n \ge 2$) luôn luôn cắt nhau theo một $(n - 2)$-phẳng.
+- Một siêu phẳng và một đường thẳng không nằm trên siêu phẳng đó trong $\mathcal{P}^n$ luôn luôn cắt nhau tại đúng một điểm ($0$-phẳng).
+</Corollary>
 
-$$
-\begin{cases} a_{1}x_{1} + a_{2}x_{2} = -a_{3}x_{3} \\ b_{1}x_{1} + b_{2}x_{2} = -b_{3}x_{3}. \end{cases}
-$$
+<Example id="ex-p3-22" title="Ví dụ tìm giao điểm của đường thẳng và mặt phẳng trong P3">
+**Đề bài:** Trong $\mathcal{P}^3$, tìm giao của siêu phẳng (mặt phẳng) $(P): x_4 = 0$ với đường thẳng $d$ đi qua hai điểm $A(1, 0, 0, 1)$ và $B(0, 1, 0, 2)$.
 
- 
-
-Đây là hệ Crame.
-
-Đặt $D = |a_{1} a_{2}; b_{1} b_{2}|$; khi đó $D_{x_{1}} = |a_{2} a_{3}; b_{2} b_{3}|·x_{3}, D_{x_{2}} = |a_{3} a_{1}; b_{3} b_{1}|·x_{3}$, nên  
-
-$$
-\begin{cases} x_{1} = \frac{D_{x_{1}}}{D} \\ x_{2} = \frac{D_{x_{2}}}{D}. \end{cases}
-$$
-
- Chọn $x_{3} = D = |a_{1} a_{2}; b_{1} b_{2}|$ ta có
- 
-
-$$
-(x_{1}, x_{2}, x_{3}) = ( |a_{2} a_{3}; b_{2} b_{3}|, |a_{3} a_{1}; b_{3} b_{1}|, |a_{1} a_{2}; b_{1} b_{2}| ).
-$$
-
- 
-
-Ví dụ số: $(a): x_{1} + x_{2} + x_{3} = 0$ và $(b): x_{1} - x_{2} + 2x_{3} = 0$, ta có $(a_{1},a_{2},a_{3}) = (1,1,1), (b_{1},b_{2},b_{3}) = (1,-1,2)$, giao điểm $(|1 1; -1 2|, |1 1; 2 1|, |1 1; 1 -1|) = (3, -1, -2)$.
-
-Kiểm tra: $3 - 1 - 2 = 0$ và $3 + 1 - 4 = 0$.
+**Lời giải:** Vì $A \notin (P)$ nên $d$ không nằm trong $(P)$. Mọi điểm trên $d$ có dạng $X(t_1, t_2, 0, t_1 + 2t_2)$ với $(t_1, t_2) \neq (0, 0)$. Thay vào $x_4 = 0$ được $t_1 + 2t_2 = 0 \implies t_1 = -2t_2$. Chọn $t_2 = 1, t_1 = -2$, ta thu được giao điểm duy nhất $I(-2, 1, 0, 0)$.
 </Example>
 
-<Example id="ex-p3-24" title="Thí dụ 2">
-Trong $\mathbb{P} ^{3}$ cho hai đường thẳng d và $d'$ có phương trình đối với mục tiêu cho trước:
- 
+### f, g) Các thí dụ tổng hợp về giao điểm và vị trí chéo nhau
 
+<Example id="ex-p3-23" title="f) Thí dụ 1: Tọa độ giao điểm của hai đường thẳng phân biệt trong P2 (tr. 173)">
+**Đề bài:** Trong $\mathcal{P}^2$ với mục tiêu xạ ảnh cho trước, cho hai đường thẳng phân biệt $(a)$ và $(b)$ có phương trình:
 $$
-(d): a_{1}x_{1} + a_{2}x_{2} + a_{3}x_{3} + a_{4}x_{4} = 0; b_{1}x_{1} + b_{2}x_{2} + b_{3}x_{3} + b_{4}x_{4} = 0.
+(a): a_1 x_1 + a_2 x_2 + a_3 x_3 = 0, \qquad (b): b_1 x_1 + b_2 x_2 + b_3 x_3 = 0.
 $$
+Hãy tìm tọa độ giao điểm của hai đường thẳng đó, rồi áp dụng cho $(a): x_1 + x_2 + x_3 = 0$ và $(b): x_1 - x_2 + 2x_3 = 0$.
 
-  
-
+**Lời giải:** Tọa độ giao điểm $M(x_1, x_2, x_3)$ của $(a)$ và $(b)$ thỏa mãn hệ hai phương trình tuyến tính thuần nhất hạng $2$:
 $$
-(d'): u_{1}x_{1} + u_{2}x_{2} + u_{3}x_{3} + u_{4}x_{4} = 0; v_{1}x_{1} + v_{2}x_{2} + v_{3}x_{3} + v_{4}x_{4} = 0.
+\begin{cases}
+a_1 x_1 + a_2 x_2 = -a_3 x_3, \\
+b_1 x_1 + b_2 x_2 = -b_3 x_3.
+\end{cases}
 $$
+Giả sử định thức $D = \begin{vmatrix} a_1 & a_2 \\ b_1 & b_2 \end{vmatrix} \neq 0$, xem hệ trên là hệ Cramer hai ẩn $x_1, x_2$ theo tham số $x_3$:
+$$
+D_{x_1} = \begin{vmatrix} -a_3 x_3 & a_2 \\ -b_3 x_3 & b_2 \end{vmatrix} = \begin{vmatrix} a_2 & a_3 \\ b_2 & b_3 \end{vmatrix} x_3, \qquad
+D_{x_2} = \begin{vmatrix} a_1 & -a_3 x_3 \\ b_1 & -b_3 x_3 \end{vmatrix} = \begin{vmatrix} a_3 & a_1 \\ b_3 & b_1 \end{vmatrix} x_3,
+$$
+do đó $x_1 = \dfrac{D_{x_1}}{D}$ và $x_2 = \dfrac{D_{x_2}}{D}$. Chọn $x_3 = D = \begin{vmatrix} a_1 & a_2 \\ b_1 & b_2 \end{vmatrix} \neq 0$, ta được tọa độ giao điểm:
+$$
+(x_1, x_2, x_3) = \left(
+\begin{vmatrix} a_2 & a_3 \\ b_2 & b_3 \end{vmatrix},\;
+\begin{vmatrix} a_3 & a_1 \\ b_3 & b_1 \end{vmatrix},\;
+\begin{vmatrix} a_1 & a_2 \\ b_1 & b_2 \end{vmatrix}
+\right).
+$$
+*(Nhận xét: Công thức trên đúng cho **mọi** cặp đường thẳng phân biệt $(a)$ và $(b)$ ngay cả khi $D = 0$, vì ma trận $\begin{bmatrix} a_1 & a_2 & a_3 \\ b_1 & b_2 & b_3 \end{bmatrix}$ có hạng $2$ nên ba định thức con cấp $2$ không đồng thời bằng $0$, và khai triển định thức cấp $3$ có hai hàng trùng nhau cho thấy bộ ba số trên luôn nghiệm đúng cả hai phương trình $(a)$ và $(b)$).*
 
- Tìm điều kiện cần và đủ để d và $d'$ chéo nhau.
-
-*Giải.*
-
-Giao điểm của d và $d'$ (nếu có) là điểm $M(x_{1}, x_{2}, x_{3}, x_{4})$ có tọa độ thỏa hệ bốn phương trình trên.
-
-Đây là hệ tuyến tính thuần nhất, và nghiệm tầm thường $(0,0,0,0)$ không phải là tọa độ của điểm xạ ảnh.
-
-Vậy điều kiện cần và đủ để d và $d'$ chéo nhau là định thức cấp 4 của các hàng $(a_{1},a_{2},a_{3},a_{4}), (b_{1},b_{2},b_{3},b_{4}), (u_{1},u_{2},u_{3},u_{4}), (v_{1},v_{2},v_{3},v_{4})$ khác 0 (lúc đó hệ chỉ có nghiệm tầm thường $(0,0,0,0)$ và $d \cap d' = ∅)$.
-
-Ví dụ số: $d: x_{3} = 0; x_{4} = 0$ (các hàng (0,0,1,0), (0,0,0,1)) và $d': x_{1} = 0; x_{2} = 0$ (các hàng (1,0,0,0), (0,1,0,0)); định thức của bốn hàng này có giá trị tuyệt đối bằng $1 \neq 0$ nên d và $d'$ chéo nhau.
+*Áp dụng số:* Với $[a_1, a_2, a_3] = [1, 1, 1]$ và $[b_1, b_2, b_3] = [1, -1, 2]$, giao điểm có tọa độ là:
+$$
+M = \left(\begin{vmatrix} 1 & 1 \\ -1 & 2 \end{vmatrix},\; \begin{vmatrix} 1 & 1 \\ 2 & 1 \end{vmatrix},\; \begin{vmatrix} 1 & 1 \\ 1 & -1 \end{vmatrix}\right) = (3, -1, -2).
+$$
 </Example>
 
-## Bài tập vận dụng và củng cố
+<Example id="ex-p3-24" title="g) Thí dụ 2: Điều kiện cần và đủ để hai đường thẳng chéo nhau trong P3 (tr. 174)">
+**Đề bài:** Trong không gian xạ ảnh $\mathcal{P}^3$ với một mục tiêu xạ ảnh cho trước, cho hai đường thẳng $(d)$ và $(d')$ lần lượt có phương trình tổng quát:
+$$
+(d): \begin{cases}
+a_1 x_1 + a_2 x_2 + a_3 x_3 + a_4 x_4 = 0, \\
+b_1 x_1 + b_2 x_2 + b_3 x_3 + b_4 x_4 = 0,
+\end{cases}
+\qquad
+(d'): \begin{cases}
+u_1 x_1 + u_2 x_2 + u_3 x_3 + u_4 x_4 = 0, \\
+v_1 x_1 + v_2 x_2 + v_3 x_3 + v_4 x_4 = 0.
+\end{cases}
+$$
+Tìm điều kiện cần và đủ để hai đường thẳng $(d)$ và $(d')$ chéo nhau.
 
-<Exercise id="exr-p3-1" title="Phương trình của đường thẳng qua hai điểm (§3, mục 4)">
-Trong P², viết phương trình đường thẳng đi qua A(1,0,1) và B(0,1,2).
+**Lời giải:** Giao điểm của $(d)$ và $(d')$ (nếu có) là điểm $M(x_1, x_2, x_3, x_4) \in \mathcal{P}^3$ có tọa độ khác $(0, 0, 0, 0)$ thỏa mãn hệ bốn phương trình tuyến tính thuần nhất:
+$$
+\begin{cases}
+a_1 x_1 + a_2 x_2 + a_3 x_3 + a_4 x_4 = 0, \\
+b_1 x_1 + b_2 x_2 + b_3 x_3 + b_4 x_4 = 0, \\
+u_1 x_1 + u_2 x_2 + u_3 x_3 + u_4 x_4 = 0, \\
+v_1 x_1 + v_2 x_2 + v_3 x_3 + v_4 x_4 = 0.
+\end{cases}
+$$
+Vì nghiệm tầm thường $(0, 0, 0, 0)$ của hệ phương trình tuyến tính thuần nhất không phải là tọa độ của bất kì điểm xạ ảnh nào, nên $(d) \cap (d') = \varnothing$ khi và chỉ khi hệ trên chỉ có duy nhất nghiệm tầm thường $(0, 0, 0, 0)$. Vậy điều kiện cần và đủ để hai đường thẳng $(d)$ và $(d')$ chéo nhau là:
+$$
+\begin{vmatrix}
+a_1 & a_2 & a_3 & a_4 \\
+b_1 & b_2 & b_3 & b_4 \\
+u_1 & u_2 & u_3 & u_4 \\
+v_1 & v_2 & v_3 & v_4
+\end{vmatrix} \neq 0.
+$$
+</Example>
 
+## Bài tập
+
+*(Trọn bộ $18$ bài tập thuộc §3 trong cụm bài tập §1, §2, §3 cuối Chương III, trang 264 và 266–268: gồm Bài 3.5–3.7 và Bài 3.13–3.27 — khép kín hoàn toàn $27/27$ bài từ 3.1 đến 3.27 cùng với Bài 3.1 và Bài 3.2).*
+
+<Exercise id="exr-p3-5" title="Bài tập 3.5 (Hệ thức số chiều của tổng và giao hai phẳng xạ ảnh — tr. 264)">
+Trong không gian xạ ảnh $\mathcal{P}^n$ cho hai cái phẳng $P^r$ và $P^s$. Tổng của hai cái phẳng này là một cái phẳng có số chiều bé nhất chứa cả $P^r$ và $P^s$. Giao của hai cái phẳng này là một cái phẳng có số chiều lớn nhất chứa trong $P^r$ và $P^s$. Chứng minh rằng nếu $p$ và $q$ là số chiều của tổng và giao thì:
+
+a) $r + s = p + q$ nếu $P^r$ và $P^s$ có điểm chung;
+
+b) $r + s = p - 1$ nếu $P^r$ và $P^s$ chéo nhau *(đính chính lỗi in sách gốc tr. 264 câu b in dư $+ q$ thành $r + s = p + q - 1$: khi $P^r$ và $P^s$ chéo nhau thì $P^r \cap P^s = \varnothing$ chỉ có số chiều không gian vectơ $\dim(U^{r+1} \cap W^{s+1}) = 0$, nên công thức chính xác theo Định lí Mục 5b là $p = r + s + 1 \iff r + s = p - 1$; còn nếu quy ước $\dim \varnothing = q = -1$ thì đẳng thức thống nhất vẫn là $r + s = p + q$)*.
 
 <Hint>
-Tọa độ đường thẳng là tích có hướng của hai bộ tọa độ.
+Gọi $U^{r+1}$ và $W^{s+1}$ là hai không gian vectơ con của $V^{n+1}$ lần lượt liên kết với $P^r$ và $P^s$. Áp dụng công thức số chiều Grassmann $\dim(U^{r+1} + W^{s+1}) + \dim(U^{r+1} \cap W^{s+1}) = \dim U^{r+1} + \dim W^{s+1}$.
 </Hint>
 
 <Solution>
-[u₁, u₂, u₃] = [|0 1; 1 2|, |1 1; 2 0|, |1 0; 0 1|] = [-1, -2, 1].
+Giả sử trong $\mathcal{P}^n = (X, \pi, V^{n+1})$, hai phẳng $P^r$ (chiều $r$) và $P^s$ (chiều $s$) lần lượt liên kết với hai không gian vectơ con $U^{r+1}$ (chiều $r + 1$) và $W^{s+1}$ (chiều $s + 1$) của $V^{n+1}$:
+$$
+P^r = \pi\bigl[P(U^{r+1})\bigr], \qquad P^s = \pi\bigl[P(W^{s+1})\bigr].
+$$
+Một phẳng xạ ảnh $P^k = \pi\bigl[P(Z^{k+1})\bigr]$ chứa cả $P^r$ và $P^s$ khi và chỉ khi $U^{r+1} \subset Z^{k+1}$ và $W^{s+1} \subset Z^{k+1}$ (theo Bài tập 3.4), tức là $U^{r+1} + W^{s+1} \subset Z^{k+1}$. Do đó phẳng có số chiều bé nhất chứa cả $P^r$ và $P^s$ chính là phẳng tổng $P^p = P^r + P^s = \pi\bigl[P(U^{r+1} + W^{s+1})\bigr]$, có số chiều $p$ thỏa mãn:
+$$
+\dim(U^{r+1} + W^{s+1}) = p + 1.
+$$
+Theo công thức Grassmann về số chiều của tổng và giao hai không gian vectơ con trong $V^{n+1}$:
+$$
+\dim(U^{r+1} + W^{s+1}) + \dim(U^{r+1} \cap W^{s+1}) = \dim U^{r+1} + \dim W^{s+1} = (r + 1) + (s + 1) = r + s + 2. \tag{*}
+$$
 
-Kiểm tra: A cho -1 + 0 + 1 = 0; B cho 0 - 2 + 2 = 0.
+**a) Nếu $P^r$ và $P^s$ có điểm chung ($P^r \cap P^s \neq \varnothing$):**
 
-**Đáp án:** -x₁ - 2x₂ + x₃ = 0
+Khi đó giao $P^r \cap P^s = \pi\bigl[P(U^{r+1} \cap W^{s+1})\bigr]$ khác rỗng nên $U^{r+1} \cap W^{s+1} \neq \{\vec{0}\}$ là không gian vectơ con lớn nhất nằm trong cả $U^{r+1}$ và $W^{s+1}$, xác định phẳng giao $P^q$ có số chiều $q \ge 0$ với $\dim(U^{r+1} \cap W^{s+1}) = q + 1$. Thay vào $(*)$:
+$$
+(p + 1) + (q + 1) = r + s + 2 \iff r + s = p + q.
+$$
+
+**b) Nếu $P^r$ và $P^s$ chéo nhau ($P^r \cap P^s = \varnothing$):**
+
+Khi đó không có không gian vectơ con một chiều nào thuộc cả $U^{r+1}$ và $W^{s+1}$, nghĩa là $U^{r+1} \cap W^{s+1} = \{\vec{0}\}$ có số chiều không gian vectơ bằng $0$. Thay $\dim(U^{r+1} \cap W^{s+1}) = 0$ vào $(*)$:
+$$
+(p + 1) + 0 = r + s + 2 \iff p = r + s + 1 \iff r + s = p - 1
+$$
+*(nếu hiểu kí hiệu $q$ trong bản in gốc chỉ số chiều không gian vectơ giao $q = \dim(U^{r+1} \cap W^{s+1}) = 0$ thì $p + q - 1 = p - 1$; còn nếu quy ước số chiều xạ ảnh của tập rỗng là $q = \dim\varnothing = -1$ thì vẫn có $r + s = p + q$)*.
 </Solution>
 </Exercise>
 
-<Exercise id="exr-p3-2" title="Giao điểm của hai đường thẳng trong P² (§3, thí dụ 1)">
-Tìm giao điểm của hai đường thẳng x₁ + x₂ + x₃ = 0 và x₁ - x₂ + 2x₃ = 0 trong P².
-
+<Exercise id="exr-p3-6" title="Bài tập 3.6 (Điều kiện cần và đủ để hai phẳng xạ ảnh chéo nhau — tr. 264)">
+Tìm điều kiện cần và đủ để hai cái phẳng $P^r$ và $P^s$ của không gian $\mathcal{P}^n$ chéo nhau.
 
 <Hint>
-Giao điểm có tọa độ bằng tích có hướng của hai bộ tọa độ đường thẳng.
+Diễn đạt điều kiện $P^r \cap P^s = \varnothing$ tương đương $U^{r+1} \cap W^{s+1} = \{\vec{0}\}$ dưới ba góc nhìn: không gian vectơ liên kết, hệ điểm độc lập xác định hai phẳng, và hạng của hệ phương trình tổng quát ghép chung.
 </Hint>
 
 <Solution>
-(1,1,1) × (1,-1,2) = (1·2 - 1·(-1), 1·1 - 1·2, 1·(-1) - 1·1) = (3, -1, -2).
+Giả sử trong $\mathcal{P}^n = (X, \pi, V^{n+1})$, hai phẳng $P^r$ và $P^s$ lần lượt liên kết với hai không gian vectơ con $U^{r+1}$ và $W^{s+1}$ của $V^{n+1}$. Hai phẳng $P^r$ và $P^s$ chéo nhau ($P^r \cap P^s = \varnothing$) khi và chỉ khi thỏa mãn một trong các điều kiện cần và đủ tương đương sau đây:
 
-**Đáp án:** (3, -1, -2)
+1. **Điều kiện theo không gian vectơ liên kết và số chiều phẳng tổng:**
+   $$
+   U^{r+1} \cap W^{s+1} = \{\vec{0}\} \iff \dim(U^{r+1} + W^{s+1}) = r + s + 2 \iff \dim(P^r + P^s) = r + s + 1
+   $$
+   *(từ $P^r + P^s \subset \mathcal{P}^n$ suy ra điều kiện cần về số chiều để tồn tại hai phẳng $P^r, P^s$ chéo nhau trong $\mathcal{P}^n$ là $r + s + 1 \le n \iff r + s \le n - 1$)*.
+
+2. **Điều kiện theo hệ điểm xác định (hoặc phương trình tham số):**
+   Giả sử $P^r$ được xác định bởi $r + 1$ điểm độc lập $A_1, \dots, A_{r+1}$ và $P^s$ được xác định bởi $s + 1$ điểm độc lập $B_1, \dots, B_{s+1}$. Khi đó $P^r$ và $P^s$ chéo nhau khi và chỉ khi hợp gồm $r + s + 2$ điểm $\{A_1, \dots, A_{r+1}, B_1, \dots, B_{s+1}\}$ là một **hệ điểm độc lập** trong $\mathcal{P}^n$ — tức ma trận tọa độ kích thước $(r + s + 2) \times (n + 1)$ của $r + s + 2$ điểm đó có **hạng bằng $r + s + 2$**.
+
+3. **Điều kiện theo hệ phương trình tổng quát:**
+   Giả sử đối với một mục tiêu xạ ảnh của $\mathcal{P}^n$, $P^r$ có hệ phương trình tổng quát gồm $n - r$ phương trình tuyến tính thuần nhất độc lập $M[x] = [0]$, và $P^s$ có hệ phương trình tổng quát gồm $n - s$ phương trình tuyến tính thuần nhất độc lập $N[x] = [0]$. Điểm chung của $P^r$ và $P^s$ ứng với nghiệm không tầm thường $[x] \neq [0]$ của hệ ghép $\begin{bmatrix} M \\ N \end{bmatrix}[x] = [0]$ ($2n - r - s$ phương trình, $n + 1$ ẩn). Vậy $P^r$ và $P^s$ chéo nhau khi và chỉ khi hệ ghép chỉ có nghiệm tầm thường, tức là:
+   $$
+   \operatorname{rank}\begin{bmatrix} M \\ N \end{bmatrix} = n + 1.
+   $$
 </Solution>
 </Exercise>
 
-<Exercise id="exr-p3-3" title="Giao của đường thẳng với siêu phẳng trong P³ (§3, mục 5e)">
-Trong P³ cho A(1,0,0,1), B(0,1,0,1) và mặt phẳng  $ alpha$ : x₁ - x₂ + x₃ = 0. Tìm giao điểm của đường thẳng AB với  $ alpha$ .
-
+<Exercise id="exr-p3-7" title="Bài tập 3.7 (Mô tả hình học phẳng tổng qua các đường thẳng nối hai phẳng — tr. 264)">
+Cho hai cái phẳng $P^r$ và $P^s$ của không gian $\mathcal{P}^n$. Chứng minh rằng tập hợp tất cả các điểm nằm trên tất cả các đường thẳng $MN$ với $M \in P^r, N \in P^s$ là tổng của $P^r$ và $P^s$ *(trong trường hợp suy biến $P^r = P^s = \{M_0\}$ chỉ gồm cùng một điểm duy nhất nên không có cặp $M \neq N$, tổng $P^r + P^s$ hiển nhiên chính là $\{M_0\}$)*.
 
 <Hint>
-Điểm của AB:  $ lambda$ A + μB; thế vào phương trình mặt phẳng.
+Kí hiệu $\mathcal{T}$ là hợp của $P^r \cup P^s$ với tất cả các đường thẳng $MN$ ($M \in P^r, N \in P^s, M \neq N$). Chứng minh hai chiều bao hàm $\mathcal{T} \subset P^r + P^s$ (nhờ Bài tập 3.4) và $P^r + P^s \subset \mathcal{T}$ (nhờ phân tích vectơ đại diện $\vec{x} = \vec{u} + \vec{w} \in U^{r+1} + W^{s+1}$).
 </Hint>
 
 <Solution>
- $ lambda$ A + μB = ( $ lambda$ , μ, 0,  $ lambda$  + μ).
+Giả sử $P^r = \pi\bigl[P(U^{r+1})\bigr]$ và $P^s = \pi\bigl[P(W^{s+1})\bigr]$, khi đó phẳng tổng là $P^r + P^s = \pi\bigl[P(U^{r+1} + W^{s+1})\bigr]$. Nếu một trong hai phẳng nằm trọn trong phẳng kia, chẳng hạn $P^r \subset P^s$ (với $\dim P^s \ge 1$), thì $P^r + P^s = P^s$; mặt khác lấy cố định $M \in P^r$, với mọi $X \in P^s \setminus \{M\}$ đường thẳng $MX$ đi qua $M \in P^r$ và $N = X \in P^s$ chứa cả $M$ lẫn $X$, nên hợp mọi đường thẳng $MN$ ($M \in P^r, N \in P^s, M \neq N$) bằng đúng $P^s = P^r + P^s$. Xét trường hợp tổng quát khi có ít nhất một cặp $M \in P^r, N \in P^s$ phân biệt, gọi $\mathcal{T}$ là tập hợp tất cả các điểm thuộc các đường thẳng $MN$ ($M \in P^r, N \in P^s, M \neq N$):
 
-Thế vào  $ alpha$ :  $ lambda$  - μ + 0 = 0 nên  $ lambda$  = μ; chọn  $ lambda$  = μ = 1.
+1. **Chiều $\mathcal{T} \subset P^r + P^s$:**
+   Với mọi $M \in P^r$ và $N \in P^s$ thỏa $M \neq N$, hai điểm phân biệt $M, N$ là $2$ điểm độc lập cùng thuộc phẳng tổng $P^r + P^s$. Theo Bài tập 3.4 (ứng với $1$-phẳng đi qua $2$ điểm độc lập của phẳng $P^r + P^s$), toàn bộ đường thẳng $MN$ nằm trên $P^r + P^s$. Do đó $\mathcal{T} \subset P^r + P^s$.
 
-**Đáp án:** (1, 1, 0, 2)
+2. **Chiều $P^r + P^s \subset \mathcal{T}$:**
+   Lấy một điểm $X \in P^r + P^s$ bất kì, có vectơ đại diện $\vec{x} \in (U^{r+1} + W^{s+1}) \setminus \{\vec{0}\}$. Tồn tại $\vec{u} \in U^{r+1}$ và $\vec{w} \in W^{s+1}$ sao cho $\vec{x} = \vec{u} + \vec{w}$:
+   - Nếu $\vec{u} = \vec{0}$ (hoặc $\vec{w} = \vec{0}$, hoặc $\vec{u}, \vec{w}$ cộng tuyến), thì $\vec{x} \in W^{s+1}$ hoặc $\vec{x} \in U^{r+1}$, nghĩa là $X \in P^r \cup P^s$. Vì tồn tại ít nhất một điểm trong $P^r \cup P^s$ khác $X$ (chẳng hạn nếu $X \in P^r$ và có $N_0 \in P^s \setminus \{X\}$, thì $X$ nằm trên đường thẳng $X N_0$; còn nếu $P^s = \{X\}$ và $\dim P^r \ge 1$, lấy $M_0 \in P^r \setminus \{X\}$ thì $X$ nằm trên đường thẳng $M_0 X$), điểm $X$ luôn thuộc $\mathcal{T}$.
+   - Nếu $\vec{u} \neq \vec{0}$, $\vec{w} \neq \vec{0}$ và hai vectơ $\vec{u}, \vec{w}$ độc lập tuyến tính: đặt $M = \pi\bigl(\operatorname{span}\{\vec{u}\}\bigr) \in P^r$ và $N = \pi\bigl(\operatorname{span}\{\vec{w}\}\bigr) \in P^s$, thì $M \neq N$. Đường thẳng $MN$ liên kết với không gian con hai chiều $\operatorname{span}\{\vec{u}, \vec{w}\}$; vì $\vec{x} = 1 \cdot \vec{u} + 1 \cdot \vec{w} \in \operatorname{span}\{\vec{u}, \vec{w}\}$, điểm $X$ nằm trên đường thẳng $MN$, suy ra $X \in \mathcal{T}$.
+
+Từ (1) và (2) suy ra $\mathcal{T} = P^r + P^s$.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p3-13" title="Bài tập 3.13 (Phương trình tham biến và tổng quát của các phẳng tọa độ trong Pn — tr. 266)">
+Trong $\mathcal{P}^n$ với mục tiêu $\{A_i; E\}$ ($i = 1, 2, \dots, n + 1$) cho trước:
+
+a) Lập phương trình tham biến và phương trình tổng quát của $m$-phẳng đi qua $m + 1$ đỉnh đầu tiên của mục tiêu ($0 \le m < n$).
+
+b) Lập phương trình tham biến và phương trình tổng quát của $m$-phẳng đi qua $m + 1$ đỉnh cuối của mục tiêu ($0 \le m < n$).
+
+c) Lập phương trình tổng quát của siêu phẳng đi qua tất cả các đỉnh của mục tiêu trừ đỉnh thứ $k$ ($1 \le k \le n + 1$).
+
+<Hint>
+Sử dụng tọa độ của các đỉnh mục tiêu $A_1 = (1, 0, \dots, 0), \dots, A_{n+1} = (0, \dots, 0, 1)$ để viết trực tiếp tổ hợp tham số $[x] = \sum t_r [A_{i_r}]$, sau đó khử các tham số $t_r$.
+</Hint>
+
+<Solution>
+Đối với mục tiêu xạ ảnh $\{A_1, A_2, \dots, A_{n+1}; E\}$, đỉnh $A_j$ có tọa độ gồm số $1$ ở vị trí thứ $j$ và $0$ ở tất cả các vị trí còn lại ($j = 1, \dots, n + 1$).
+
+**a) $m$-phẳng đi qua $m + 1$ đỉnh đầu tiên $A_1, A_2, \dots, A_{m+1}$ ($0 \le m < n$):**
+- **Phương trình tham biến:** Từ $[x] = t_1[A_1] + t_2[A_2] + \dots + t_{m+1}[A_{m+1}]$ với $(t_1, \dots, t_{m+1}) \neq (0, \dots, 0)$, ta có:
+  $$
+  \begin{cases}
+  x_1 = t_1, \; x_2 = t_2, \; \dots, \; x_{m+1} = t_{m+1}, \\
+  x_{m+2} = 0, \; x_{m+3} = 0, \; \dots, \; x_{n+1} = 0.
+  \end{cases}
+  $$
+- **Phương trình tổng quát:** Khử $t_1, \dots, t_{m+1}$, ta được hệ $n - m$ phương trình tuyến tính thuần nhất độc lập:
+  $$
+  \begin{cases}
+  x_{m+2} = 0, \\
+  x_{m+3} = 0, \\
+  \;\;\vdots \\
+  x_{n+1} = 0.
+  \end{cases}
+  $$
+
+**b) $m$-phẳng đi qua $m + 1$ đỉnh cuối $A_{n-m+1}, A_{n-m+2}, \dots, A_{n+1}$ ($0 \le m < n$):**
+- **Phương trình tham biến:** Từ $[x] = t_1[A_{n-m+1}] + t_2[A_{n-m+2}] + \dots + t_{m+1}[A_{n+1}]$ với $(t_1, \dots, t_{m+1}) \neq (0, \dots, 0)$, ta có:
+  $$
+  \begin{cases}
+  x_1 = 0, \; x_2 = 0, \; \dots, \; x_{n-m} = 0, \\
+  x_{n-m+1} = t_1, \; x_{n-m+2} = t_2, \; \dots, \; x_{n+1} = t_{m+1}.
+  \end{cases}
+  $$
+- **Phương trình tổng quát:** Gồm $n - m$ phương trình:
+  $$
+  \begin{cases}
+  x_1 = 0, \\
+  x_2 = 0, \\
+  \;\;\vdots \\
+  x_{n-m} = 0.
+  \end{cases}
+  $$
+
+**c) Siêu phẳng đi qua tất cả $n$ đỉnh của mục tiêu trừ đỉnh thứ $k$ ($A_k$, với $1 \le k \le n + 1$):**
+
+Siêu phẳng có phương trình dạng $\sum_{j=1}^{n+1} u_j x_j = 0$. Thay tọa độ của mỗi đỉnh $A_j$ ($j \neq k$) vào phương trình ta được $u_j = 0$ với mọi $j \neq k$; vì các hệ số không đồng thời bằng $0$ nên $u_k \neq 0$. Chia hai vế cho $u_k$, phương trình tổng quát của siêu phẳng là:
+$$
+x_k = 0
+$$
+*(tọa độ siêu phẳng là $[0, \dots, 0, 1, 0, \dots, 0]$ với số $1$ ở vị trí thứ $k$)*.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p3-14" title="Bài tập 3.14 (Các điểm đơn vị trên cạnh và đường thẳng đơn vị của mục tiêu trong P2 — tr. 266)">
+Trong mặt phẳng xạ ảnh $\mathcal{P}^2$ với mục tiêu $\{A_1, A_2, A_3; E\}$ cho trước, gọi $\{i, j, k\}$ là một hoán vị của tập hợp $\{1, 2, 3\}$ và đặt:
+$$
+E_i = A_i E \cap A_j A_k, \qquad E'_i = A_j A_k \cap E_j E_k
+$$
+*(đính chính lỗi in sách gốc tr. 266 in nhầm vế thứ hai thành $E'_i = A_i E \cap E_j E_k$: nếu lấy giao với $A_i E$ thì thu được ba điểm $(2, 1, 1), (1, 2, 1), (1, 1, 2)$ có định thức bằng $4 \neq 0$ nên không thẳng hàng; theo cấu hình chuẩn của đường thẳng đơn vị — đối chiếu với Bài tập 3.22 và 3.25 — $E'_i$ là giao điểm của cặp cạnh tương ứng $A_j A_k$ và $E_j E_k$)*.
+
+a) Tìm tọa độ của các đường thẳng $A_i E$ ($i = 1, 2, 3$).
+
+b) Tìm tọa độ của các điểm $E_i, E'_i$ ($i = 1, 2, 3$).
+
+c) Chứng minh rằng ba điểm $E'_1, E'_2, E'_3$ thẳng hàng. Viết phương trình đường thẳng đi qua ba điểm đó.
+
+<Hint>
+Dùng $A_1(1, 0, 0)$, $A_2(0, 1, 0)$, $A_3(0, 0, 1)$, $E(1, 1, 1)$ để lập tọa độ các đường thẳng $A_i E$, tìm giao điểm với $A_j A_k: x_i = 0$ để được $E_i$, sau đó viết phương trình $E_j E_k$ và cho giao với $x_i = 0$ để tìm $E'_i$.
+</Hint>
+
+<Solution>
+Đối với mục tiêu $\{A_1, A_2, A_3; E\}$, ta có $A_1 = (1, 0, 0)$, $A_2 = (0, 1, 0)$, $A_3 = (0, 0, 1)$ và $E = (1, 1, 1)$.
+
+**a) Tọa độ của các đường thẳng $A_i E$ ($i = 1, 2, 3$):**
+- Đường thẳng $A_1 E$ đi qua $(1, 0, 0)$ và $(1, 1, 1)$ có phương trình $x_2 - x_3 = 0$, tọa độ **$[0, 1, -1]$**.
+- Đường thẳng $A_2 E$ đi qua $(0, 1, 0)$ và $(1, 1, 1)$ có phương trình $-x_1 + x_3 = 0$, tọa độ **$[1, 0, -1]$** (hay $[-1, 0, 1]$).
+- Đường thẳng $A_3 E$ đi qua $(0, 0, 1)$ và $(1, 1, 1)$ có phương trình $x_1 - x_2 = 0$, tọa độ **$[1, -1, 0]$**.
+
+**b) Tọa độ của các điểm $E_i$ và $E'_i$ ($i = 1, 2, 3$):**
+- Giao của $A_i E$ với cạnh $A_j A_k: x_i = 0$ cho:
+  $$
+  E_1 = (0, 1, 1), \qquad E_2 = (1, 0, 1), \qquad E_3 = (1, 1, 0).
+  $$
+- Viết phương trình các đường thẳng $E_j E_k$:
+  - $E_2 E_3$ qua $(1, 0, 1)$ và $(1, 1, 0)$: $-x_1 + x_2 + x_3 = 0$;
+  - $E_3 E_1$ qua $(1, 1, 0)$ và $(0, 1, 1)$: $x_1 - x_2 + x_3 = 0$;
+  - $E_1 E_2$ qua $(0, 1, 1)$ và $(1, 0, 1)$: $x_1 + x_2 - x_3 = 0$.
+- Cho từng đường thẳng $E_j E_k$ giao với cạnh $A_j A_k: x_i = 0$ tương ứng:
+  - $E'_1 = A_2 A_3 \cap E_2 E_3$: hệ $x_1 = 0,\; -x_1 + x_2 + x_3 = 0 \implies$ **$E'_1 = (0, 1, -1)$**;
+  - $E'_2 = A_3 A_1 \cap E_3 E_1$: hệ $x_2 = 0,\; x_1 - x_2 + x_3 = 0 \implies$ **$E'_2 = (1, 0, -1)$**;
+  - $E'_3 = A_1 A_2 \cap E_1 E_2$: hệ $x_3 = 0,\; x_1 + x_2 - x_3 = 0 \implies$ **$E'_3 = (1, -1, 0)$**.
+  *(Phụ chú: nếu tính giao $A_i E \cap E_j E_k$ theo vết in nhầm của sách thì các giao điểm lần lượt là $(2, 1, 1), (1, 2, 1), (1, 1, 2)$, không thẳng hàng).*
+
+**c) Chứng minh $E'_1, E'_2, E'_3$ thẳng hàng và viết phương trình đường thẳng đi qua chúng:**
+
+Thay trực tiếp tọa độ của $E'_1(0, 1, -1)$, $E'_2(1, 0, -1)$ và $E'_3(1, -1, 0)$ vào phương trình tuyến tính thuần nhất:
+$$
+x_1 + x_2 + x_3 = 0,
+$$
+ta thấy cả ba điểm đều nghiệm đúng phương trình ($0 + 1 - 1 = 0$, $1 + 0 - 1 = 0$, $1 - 1 + 0 = 0$). Vậy ba điểm $E'_1, E'_2, E'_3$ thẳng hàng và cùng nằm trên đường thẳng có phương trình **$x_1 + x_2 + x_3 = 0$** (tọa độ $[1, 1, 1]$, gọi là *đường thẳng đơn vị* ứng với mục tiêu $\{A_1, A_2, A_3; E\}$).
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p3-15" title="Bài tập 3.15 (Tọa độ của đường thẳng đi qua hai điểm phân biệt trong P2 — tr. 266)">
+Trong $\mathcal{P}^2$ cho hai điểm $A(a_1, a_2, a_3)$, $B(b_1, b_2, b_3)$ phân biệt. Chứng tỏ rằng tọa độ của đường thẳng $AB$ là:
+$$
+\left[
+\begin{vmatrix} a_2 & a_3 \\ b_2 & b_3 \end{vmatrix},\;
+\begin{vmatrix} a_3 & a_1 \\ b_3 & b_1 \end{vmatrix},\;
+\begin{vmatrix} a_1 & a_2 \\ b_1 & b_2 \end{vmatrix}
+\right].
+$$
+
+<Hint>
+Dùng điều kiện điểm $X(x_1, x_2, x_3) \in AB$ tương đương ba vectơ đại diện $\{\vec{x}, \vec{a}, \vec{b}\}$ phụ thuộc tuyến tính, khai triển định thức cấp $3$ theo hàng đầu và chứng minh ba định thức con cấp $2$ không đồng thời bằng $0$.
+</Hint>
+
+<Solution>
+Gọi $\vec{a} = (a_1, a_2, a_3)$ và $\vec{b} = (b_1, b_2, b_3)$ là hai vectơ đại diện của hai điểm phân biệt $A$ và $B$. Vì $A \neq B$ nên hai vectơ $\vec{a}, \vec{b}$ độc lập tuyến tính, nghĩa là ma trận $M = \begin{bmatrix} a_1 & a_2 & a_3 \\ b_1 & b_2 & b_3 \end{bmatrix}$ có hạng bằng $2$. Do đó ba định thức con cấp $2$ của $M$:
+$$
+u_1 = \begin{vmatrix} a_2 & a_3 \\ b_2 & b_3 \end{vmatrix}, \qquad
+u_2 = \begin{vmatrix} a_3 & a_1 \\ b_3 & b_1 \end{vmatrix} = -\begin{vmatrix} a_1 & a_3 \\ b_1 & b_3 \end{vmatrix}, \qquad
+u_3 = \begin{vmatrix} a_1 & a_2 \\ b_1 & b_2 \end{vmatrix}
+$$
+**không đồng thời bằng $0$**.
+
+Một điểm $X(x_1, x_2, x_3) \in \mathcal{P}^2$ nằm trên đường thẳng $AB$ khi và chỉ khi vectơ đại diện $\vec{x}$ là tổ hợp tuyến tính của $\vec{a}, \vec{b}$, tức hệ ba vectơ $\{\vec{x}, \vec{a}, \vec{b}\}$ phụ thuộc tuyến tính:
+$$
+\begin{vmatrix}
+x_1 & x_2 & x_3 \\
+a_1 & a_2 & a_3 \\
+b_1 & b_2 & b_3
+\end{vmatrix} = 0
+\iff
+\begin{vmatrix} a_2 & a_3 \\ b_2 & b_3 \end{vmatrix} x_1
++ \begin{vmatrix} a_3 & a_1 \\ b_3 & b_1 \end{vmatrix} x_2
++ \begin{vmatrix} a_1 & a_2 \\ b_1 & b_2 \end{vmatrix} x_3 = 0.
+$$
+Theo định nghĩa tọa độ của siêu phẳng trong $\mathcal{P}^2$, đường thẳng $AB$ có tọa độ là $[u_1, u_2, u_3] = \left[\begin{vmatrix} a_2 & a_3 \\ b_2 & b_3 \end{vmatrix},\; \begin{vmatrix} a_3 & a_1 \\ b_3 & b_1 \end{vmatrix},\; \begin{vmatrix} a_1 & a_2 \\ b_1 & b_2 \end{vmatrix}\right]$.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p3-16" title="Bài tập 3.16 (Tọa độ giao điểm của hai đường thẳng phân biệt trong P2 — tr. 266)">
+Trong $\mathcal{P}^2$ cho hai đường thẳng $a$ và $b$ khác nhau có tọa độ là $[a_1, a_2, a_3]$ và $[b_1, b_2, b_3]$. Chứng tỏ rằng hai đường thẳng đó cắt nhau tại một điểm và tọa độ giao điểm là:
+$$
+\left(
+\begin{vmatrix} a_2 & a_3 \\ b_2 & b_3 \end{vmatrix},\;
+\begin{vmatrix} a_3 & a_1 \\ b_3 & b_1 \end{vmatrix},\;
+\begin{vmatrix} a_1 & a_2 \\ b_1 & b_2 \end{vmatrix}
+\right).
+$$
+
+<Hint>
+Sử dụng tính chất ma trận hệ số của hệ hai phương trình $a_1 x_1 + a_2 x_2 + a_3 x_3 = 0$, $b_1 x_1 + b_2 x_2 + b_3 x_3 = 0$ có hạng bằng $2$ (không gian nghiệm có chiều $3 - 2 = 1$), rồi kiểm tra trực tiếp bộ ba định thức cấp $2$ khác $(0, 0, 0)$ và nghiệm đúng cả hai phương trình.
+</Hint>
+
+<Solution>
+Vì hai đường thẳng $a: a_1 x_1 + a_2 x_2 + a_3 x_3 = 0$ và $b: b_1 x_1 + b_2 x_2 + b_3 x_3 = 0$ phân biệt nên hai bộ tọa độ $[a_1, a_2, a_3]$ và $[b_1, b_2, b_3]$ không tỉ lệ với nhau; do đó ma trận $M = \begin{bmatrix} a_1 & a_2 & a_3 \\ b_1 & b_2 & b_3 \end{bmatrix}$ có hạng bằng $2$.
+
+- **Sự tồn tại và tính duy nhất của giao điểm:** Hệ hai phương trình tuyến tính thuần nhất $M[x] = [0]$ với $3$ ẩn $(x_1, x_2, x_3)$ có không gian nghiệm chiều $3 - 2 = 1$ (một không gian vectơ con một chiều duy nhất của $\mathbb{R}^3$), nên xác định **một giao điểm duy nhất** trong $\mathcal{P}^2$.
+- **Xác định tọa độ giao điểm:** Đặt:
+  $$
+  x_1^0 = \begin{vmatrix} a_2 & a_3 \\ b_2 & b_3 \end{vmatrix}, \qquad
+  x_2^0 = \begin{vmatrix} a_3 & a_1 \\ b_3 & b_1 \end{vmatrix}, \qquad
+  x_3^0 = \begin{vmatrix} a_1 & a_2 \\ b_1 & b_2 \end{vmatrix}.
+  $$
+  Vì $\operatorname{rank} M = 2$ nên $(x_1^0, x_2^0, x_3^0) \neq (0, 0, 0)$, xác định một điểm $I(x_1^0, x_2^0, x_3^0) \in \mathcal{P}^2$. Thay vào phương trình của đường thẳng $a$ và của đường thẳng $b$, theo công thức khai triển định thức cấp $3$ có hai hàng trùng nhau:
+  $$
+  a_1 x_1^0 + a_2 x_2^0 + a_3 x_3^0 = \begin{vmatrix} a_1 & a_2 & a_3 \\ a_1 & a_2 & a_3 \\ b_1 & b_2 & b_3 \end{vmatrix} = 0, \qquad
+  b_1 x_1^0 + b_2 x_2^0 + b_3 x_3^0 = \begin{vmatrix} b_1 & b_2 & b_3 \\ a_1 & a_2 & a_3 \\ b_1 & b_2 & b_3 \end{vmatrix} = 0.
+  $$
+  Vậy $I(x_1^0, x_2^0, x_3^0)$ chính là giao điểm duy nhất của hai đường thẳng $a$ và $b$.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p3-17" title="Bài tập 3.17 (Điều kiện cần và đủ để ba điểm thẳng hàng trong P2 — tr. 266–267)">
+Trong $\mathcal{P}^2$ cho ba điểm $A(a_1, a_2, a_3)$, $B(b_1, b_2, b_3)$, $C(c_1, c_2, c_3)$. Chứng minh điều kiện cần và đủ để ba điểm thẳng hàng là:
+$$
+\begin{vmatrix}
+a_1 & a_2 & a_3 \\
+b_1 & b_2 & b_3 \\
+c_1 & c_2 & c_3
+\end{vmatrix} = 0.
+$$
+
+<Hint>
+Ba điểm $A, B, C$ trong $\mathcal{P}^2$ cùng nằm trên một đường thẳng xạ ảnh ($1$-phẳng) khi và chỉ khi ba vectơ đại diện $\vec{a}, \vec{b}, \vec{c} \in V^3$ cùng nằm trong một không gian vectơ con $2$ chiều, tức là phụ thuộc tuyến tính.
+</Hint>
+
+<Solution>
+Gọi $\vec{a}, \vec{b}, \vec{c} \in V^3 \setminus \{\vec{0}\}$ lần lượt là các vectơ đại diện ứng với các bộ tọa độ $(a_1, a_2, a_3)$, $(b_1, b_2, b_3)$, $(c_1, c_2, c_3)$ của ba điểm $A, B, C$:
+- **Điều kiện cần ($\implies$):** Giả sử ba điểm $A, B, C$ thẳng hàng, tức cùng thuộc một đường thẳng xạ ảnh ($1$-phẳng) $\Delta = \pi\bigl[P(V^2)\bigr]$, trong đó $V^2$ là một không gian vectơ con $2$ chiều của $V^3$. Khi đó cả ba vectơ $\vec{a}, \vec{b}, \vec{c}$ đều thuộc không gian $2$ chiều $V^2$, nên hệ $3$ vectơ $\{\vec{a}, \vec{b}, \vec{c}\}$ bắt buộc phụ thuộc tuyến tính; suy ra định thức tọa độ cấp $3$ của chúng bằng $0$.
+- **Điều kiện đủ ($\Longleftarrow$):** Ngược lại, giả sử định thức cấp $3$ bằng $0$, tức hệ $\{\vec{a}, \vec{b}, \vec{c}\}$ phụ thuộc tuyến tính trong $V^3$. Khi đó $\dim\operatorname{span}\{\vec{a}, \vec{b}, \vec{c}\} \le 2$ (và $\ge 1$ do $\vec{a} \neq \vec{0}$):
+  - Nếu $\dim\operatorname{span}\{\vec{a}, \vec{b}, \vec{c}\} = 2$, đặt $V^2 = \operatorname{span}\{\vec{a}, \vec{b}, \vec{c}\}$ thì cả ba điểm $A, B, C$ cùng thuộc đường thẳng xạ ảnh $\Delta = \pi\bigl[P(V^2)\bigr]$.
+  - Nếu $\dim\operatorname{span}\{\vec{a}, \vec{b}, \vec{c}\} = 1$ (ba điểm trùng nhau $A = B = C$), mọi đường thẳng đi qua $A$ đều chứa cả ba điểm.
+
+Vậy ba điểm $A, B, C$ thẳng hàng khi và chỉ khi định thức tọa độ của chúng bằng $0$.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p3-18" title="Bài tập 3.18 (Điều kiện cần và đủ để ba đường thẳng đồng quy trong P2 — tr. 267)">
+Trong $\mathcal{P}^2$ cho ba đường thẳng $a, b, c$ lần lượt có tọa độ $[a_1, a_2, a_3]$, $[b_1, b_2, b_3]$ và $[c_1, c_2, c_3]$. Chứng minh điều kiện cần và đủ để ba đường thẳng $a, b, c$ đồng quy là:
+$$
+\begin{vmatrix}
+a_1 & a_2 & a_3 \\
+b_1 & b_2 & b_3 \\
+c_1 & c_2 & c_3
+\end{vmatrix} = 0.
+$$
+
+<Hint>
+Ba đường thẳng $a, b, c$ đồng quy (có ít nhất một điểm chung $M(x_1, x_2, x_3) \in \mathcal{P}^2$) khi và chỉ khi hệ ba phương trình tuyến tính thuần nhất xác định $a, b, c$ có nghiệm không tầm thường $(x_1, x_2, x_3) \neq (0, 0, 0)$.
+</Hint>
+
+<Solution>
+Phương trình tổng quát của ba đường thẳng $a, b, c$ tạo thành hệ ba phương trình tuyến tính thuần nhất đối với ba ẩn $(x_1, x_2, x_3)$:
+$$
+\begin{cases}
+a_1 x_1 + a_2 x_2 + a_3 x_3 = 0, \\
+b_1 x_1 + b_2 x_2 + b_3 x_3 = 0, \\
+c_1 x_1 + c_2 x_2 + c_3 x_3 = 0.
+\end{cases} \tag{*}
+$$
+Theo định nghĩa, ba đường thẳng $a, b, c$ đồng quy trong $\mathcal{P}^2$ khi và chỉ khi tồn tại ít nhất một điểm $M(x_1, x_2, x_3) \in \mathcal{P}^2$ thuộc cả ba đường thẳng $a, b, c$. Vì tọa độ xạ ảnh của một điểm là một bộ ba số thực không đồng thời bằng $0$, điều này tương đương với việc hệ phương trình tuyến tính thuần nhất $(*)$ có ít nhất một nghiệm không tầm thường $(x_1, x_2, x_3) \neq (0, 0, 0)$. Theo đại số tuyến tính, hệ phương trình tuyến tính thuần nhất cấp $3 \times 3$ có nghiệm không tầm thường khi và chỉ khi định thức ma trận hệ số bằng $0$:
+$$
+\begin{vmatrix}
+a_1 & a_2 & a_3 \\
+b_1 & b_2 & b_3 \\
+c_1 & c_2 & c_3
+\end{vmatrix} = 0.
+$$
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p3-19" title="Bài tập 3.19 (Định lí Pappus trong mặt phẳng xạ ảnh P2 — tr. 267)">
+Chứng minh định lí Pappus: Trong mặt phẳng xạ ảnh $\mathcal{P}^2$ cho ba điểm $A, B, C$ nằm trên đường thẳng $d$ và ba điểm $A', B', C'$ nằm trên đường thẳng $d'$. Chứng minh rằng ba giao điểm $AB' \times A'B$, $AC' \times A'C$ và $BC' \times B'C$ (tức $AB' \cap A'B$, $AC' \cap A'C$ và $BC' \cap B'C$) thẳng hàng *(kí hiệu $AB$ là đường thẳng đi qua hai điểm $A$ và $B$, còn $BC' \times B'C = BC' \cap B'C$ là giao điểm của hai đường thẳng $BC'$ và $B'C$; giả thiết hai đường thẳng $d, d'$ phân biệt và sáu điểm đã cho phân biệt, không trùng với giao điểm $O = d \cap d'$ để các đường thẳng nối đều xác định duy nhất)*.
+
+<Hint>
+Gọi $O = d \cap d'$. Chọn mục tiêu xạ ảnh nhận ba điểm không thẳng hàng $A, A', O$ làm ba đỉnh: $A = (1, 0, 0)$, $A' = (0, 1, 0)$, $O = (0, 0, 1)$. Khi đó $B = (1, 0, b)$, $C = (1, 0, c)$ trên $d: x_2 = 0$ và $B' = (0, 1, b')$, $C' = (0, 1, c')$ trên $d': x_1 = 0$; tính trực tiếp tọa độ ba giao điểm $P, Q, R$ và kiểm tra $[R] = [P] - [Q]$.
+</Hint>
+
+<Solution>
+Gọi $O = d \cap d'$ là giao điểm duy nhất của hai đường thẳng phân biệt $d$ và $d'$. Vì $A \in d \setminus \{O\}$ và $A' \in d' \setminus \{O\}$, ba điểm $A, A', O$ không thẳng hàng; lấy thêm một điểm đơn vị $E$ không nằm trên ba đường thẳng $OA, OA', AA'$ để tạo thành mục tiêu xạ ảnh $\{A, A', O; E\}$ của $\mathcal{P}^2$. Đối với mục tiêu này:
+$$
+A = (1, 0, 0), \qquad A' = (0, 1, 0), \qquad O = (0, 0, 1).
+$$
+- Đường thẳng $d = OA$ có phương trình $x_2 = 0$. Vì $B, C \in d \setminus \{O, A\}$ và $B \neq C$, tọa độ của chúng chuẩn hóa được về dạng:
+  $$
+  B = (1, 0, b), \qquad C = (1, 0, c) \qquad (b \neq 0,\; c \neq 0,\; b \neq c).
+  $$
+- Đường thẳng $d' = OA'$ có phương trình $x_1 = 0$. Tương tự, với $B', C' \in d' \setminus \{O, A'\}$ và $B' \neq C'$:
+  $$
+  B' = (0, 1, b'), \qquad C' = (0, 1, c') \qquad (b' \neq 0,\; c' \neq 0,\; b' \neq c').
+  $$
+
+Bây giờ ta xác định tọa độ của ba giao điểm $P = AB' \cap A'B$, $Q = AC' \cap A'C$ và $R = BC' \cap B'C$:
+1. **Tìm $P = AB' \cap A'B$:**
+   - Đường thẳng $AB'$ đi qua $(1, 0, 0)$ và $(0, 1, b')$ có phương trình $b' x_2 - x_3 = 0$;
+   - Đường thẳng $A'B$ đi qua $(0, 1, 0)$ và $(1, 0, b)$ có phương trình $b x_1 - x_3 = 0$.
+   Giải hệ $x_3 = b x_1 = b' x_2$, ta được đại diện tọa độ:
+   $$
+   P = (b',\; b,\; b b').
+   $$
+2. **Tìm $Q = AC' \cap A'C$:** Thay $(b, b')$ bởi $(c, c')$, ta có ngay:
+   $$
+   Q = (c',\; c,\; c c').
+   $$
+3. **Tìm $R = BC' \cap B'C$:**
+   - Đường thẳng $BC'$ đi qua $B(1, 0, b)$ và $C'(0, 1, c')$ có tọa độ $[-b, -c', 1]$, tức $b x_1 + c' x_2 - x_3 = 0$;
+   - Đường thẳng $B'C$ đi qua $B'(0, 1, b')$ và $C(1, 0, c)$ có tọa độ $[-c, -b', 1]$, tức $c x_1 + b' x_2 - x_3 = 0$.
+   Áp dụng công thức Bài tập 3.16 cho hai đường thẳng $[b, c', -1]$ và $[c, b', -1]$, giao điểm $R$ có đại diện tọa độ là:
+   $$
+   R = \left(
+   \begin{vmatrix} c' & -1 \\ b' & -1 \end{vmatrix},\;
+   \begin{vmatrix} -1 & b \\ -1 & c \end{vmatrix},\;
+   \begin{vmatrix} b & c' \\ c & b' \end{vmatrix}
+   \right)
+   = (b' - c',\; b - c,\; b b' - c c').
+   $$
+
+So sánh ba bộ tọa độ vừa tìm được, ta thấy ngay hệ thức tuyến tính:
+$$
+[R] = \begin{bmatrix} b' - c' \\ b - c \\ b b' - c c' \end{bmatrix}
+= \begin{bmatrix} b' \\ b \\ b b' \end{bmatrix} - \begin{bmatrix} c' \\ c \\ c c' \end{bmatrix}
+= [P] - [Q],
+$$
+tức $[P] - [Q] - [R] = [0]$. Vậy ba vectơ đại diện của $P, Q, R$ phụ thuộc tuyến tính, suy ra ba giao điểm $AB' \cap A'B$, $AC' \cap A'C$ và $BC' \cap B'C$ thẳng hàng.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p3-20" title="Bài tập 3.20 (Ba giao điểm thẳng hàng sinh bởi hai đường thẳng cắt ba cạnh tam giác — tr. 267)">
+Trong $\mathcal{P}^2$ cho tam giác $A_1 A_2 A_3$ và hai đường thẳng $p$ và $q$ phân biệt không đi qua các đỉnh của tam giác đó. Các đường thẳng $p$ và $q$ cắt các cạnh $A_i A_j$ lần lượt tại $P_k$ và $Q_k$ (ở đây $\{i, j, k\}$ là một hoán vị của tập hợp $\{1, 2, 3\}$). Gọi:
+$$
+M_1 = P_2 Q_3 \cap Q_2 P_3, \qquad
+M_2 = P_1 Q_3 \cap Q_1 P_3, \qquad
+M_3 = P_1 Q_2 \cap Q_1 P_2.
+$$
+Chứng minh rằng $M_1, M_2, M_3$ thẳng hàng.
+
+<Hint>
+*Cách 1 (Hình học tổng hợp):* Nhận xét ba điểm $P_1, P_2, P_3$ cùng thuộc đường thẳng $p$ và ba điểm $Q_1, Q_2, Q_3$ cùng thuộc đường thẳng $q$, rồi áp dụng trực tiếp Định lí Pappus (Bài tập 3.19). *Cách 2 (Tọa độ):* Chọn điểm đơn vị $E$ (nhờ Bài tập 3.25) sao cho trong mục tiêu $\{A_1, A_2, A_3; E\}$, $p$ có phương trình $x_1 + x_2 + x_3 = 0$ và $q$ có phương trình $v_1 x_1 + v_2 x_2 + v_3 x_3 = 0$, sau đó chứng minh cả $M_1, M_2, M_3$ cùng thuộc đường thẳng $v_1(v_2 + v_3)x_1 + v_2(v_3 + v_1)x_2 + v_3(v_1 + v_2)x_3 = 0$.
+</Hint>
+
+<Solution>
+**Cách 1 (Áp dụng Định lí Pappus — Bài tập 3.19):**
+
+Theo cách dựng, $P_1 = p \cap A_2 A_3$, $P_2 = p \cap A_3 A_1$, $P_3 = p \cap A_1 A_2$ là ba điểm phân biệt (do $p$ không đi qua $A_1, A_2, A_3$) cùng nằm trên đường thẳng $p$. Hoàn toàn tương tự, $Q_1, Q_2, Q_3$ là ba điểm phân biệt cùng nằm trên đường thẳng $q$ ($q \neq p$).
+
+Áp dụng Định lí Pappus (Bài tập 3.19) cho bộ ba điểm $(P_1, P_2, P_3)$ trên đường thẳng $p$ và bộ ba điểm $(Q_1, Q_2, Q_3)$ trên đường thẳng $q$, ba giao điểm chéo:
+$$
+M_3 = P_1 Q_2 \cap Q_1 P_2, \qquad
+M_2 = P_1 Q_3 \cap Q_1 P_3, \qquad
+M_1 = P_2 Q_3 \cap Q_2 P_3
+$$
+luôn nằm trên cùng một đường thẳng.
+
+**Cách 2 (Chứng minh độc lập bằng phương pháp tọa độ và lập phương trình đường thẳng đi qua $M_1, M_2, M_3$):**
+
+Chọn một mục tiêu xạ ảnh $\{A_1, A_2, A_3; E\}$ nhận $A_1, A_2, A_3$ làm ba đỉnh sao cho đường thẳng $p$ (không đi qua $A_1, A_2, A_3$) là đường thẳng đơn vị có phương trình $x_1 + x_2 + x_3 = 0$ (tồn tại theo Bài tập 3.25), còn đường thẳng $q \neq p$ (cũng không đi qua $A_1, A_2, A_3$) có phương trình $v_1 x_1 + v_2 x_2 + v_3 x_3 = 0$ với $v_1 v_2 v_3 \neq 0$ và $[v_1, v_2, v_3]$ không tỉ lệ với $[1, 1, 1]$.
+
+Giao điểm với ba cạnh $A_2 A_3: x_1 = 0$, $A_3 A_1: x_2 = 0$, $A_1 A_2: x_3 = 0$ lần lượt là:
+$$
+P_1(0, -1, 1), \quad P_2(1, 0, -1), \quad P_3(-1, 1, 0); \qquad
+Q_1(0, -v_3, v_2), \quad Q_2(v_3, 0, -v_1), \quad Q_3(-v_2, v_1, 0).
+$$
+Xác định tọa độ của $M_1 = P_2 Q_3 \cap Q_2 P_3$:
+- Đường thẳng $P_2 Q_3$ qua $(1, 0, -1)$ và $(-v_2, v_1, 0)$ có tọa độ $[v_1, v_2, v_1]$;
+- Đường thẳng $Q_2 P_3$ qua $(v_3, 0, -v_1)$ và $(-1, 1, 0)$ có tọa độ $[v_1, v_1, v_3]$.
+Giao điểm $M_1$ của hai đường thẳng trên có đại diện tọa độ (sau khi chia cho $v_1 \neq 0$) là:
+$$
+M_1 = \bigl(v_2 v_3 - v_1^2,\; v_1(v_1 - v_3),\; v_1(v_1 - v_2)\bigr).
+$$
+Do vai trò đối xứng vòng quanh của các chỉ số $(1, 2, 3)$, ta suy ra ngay:
+$$
+M_2 = \bigl(v_2(v_2 - v_3),\; v_3 v_1 - v_2^2,\; v_2(v_2 - v_1)\bigr), \qquad
+M_3 = \bigl(v_3(v_3 - v_2),\; v_3(v_3 - v_1),\; v_1 v_2 - v_3^2\bigr).
+$$
+Xét đường thẳng $(\Delta)$ có phương trình đối xứng:
+$$
+v_1(v_2 + v_3) x_1 + v_2(v_3 + v_1) x_2 + v_3(v_1 + v_2) x_3 = 0
+$$
+*(ba hệ số không đồng thời bằng $0$, vì nếu $v_1(v_2 + v_3) = v_2(v_3 + v_1) = v_3(v_1 + v_2) = 0$ thì từ $v_1 v_2 v_3 \neq 0$ suy ra $v_2 + v_3 = v_3 + v_1 = v_1 + v_2 = 0 \implies v_1 = v_2 = v_3 = 0$, vô lí)*. Thay tọa độ của $M_1$ vào vế trái của $(\Delta)$, đặt nhân tử chung $v_1$:
+$$
+v_1\bigl[(v_2 + v_3)(v_2 v_3 - v_1^2) + v_2(v_1^2 - v_3^2) + v_3(v_1^2 - v_2^2)\bigr]
+= v_1\bigl[v_2^2 v_3 - v_1^2 v_2 + v_2 v_3^2 - v_1^2 v_3 + v_1^2 v_2 - v_2 v_3^2 + v_1^2 v_3 - v_2^2 v_3\bigr] = 0,
+$$
+nên $M_1 \in (\Delta)$. Nhờ tính đối xứng hoàn toàn của phương trình $(\Delta)$ đối với ba chỉ số $(1, 2, 3)$, ta cũng có $M_2 \in (\Delta)$ và $M_3 \in (\Delta)$. Vậy $M_1, M_2, M_3$ thẳng hàng.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p3-21" title="Bài tập 3.21 (Định lí Desargues thuận và đảo trong mặt phẳng xạ ảnh P2 — tr. 267)">
+Chứng minh định lí Desargues trong mặt phẳng xạ ảnh $\mathcal{P}^2$: Cho hai tam giác $ABC$ và $A'B'C'$. Chứng minh rằng đường thẳng nối ba đỉnh $AA', BB', CC'$ đồng quy khi và chỉ khi các giao điểm $AB \times A'B'$, $BC \times B'C'$, $AC \times A'C'$ thẳng hàng *(trong đó $AB \times A'B'$ kí hiệu giao điểm $AB \cap A'B'$; giả thiết hai tam giác không suy biến và các đường thẳng/giao điểm tương ứng đều phân biệt)*.
+
+<Hint>
+- *Chiều thuận ($\implies$):* Gọi $O$ là điểm đồng quy của $AA', BB', CC'$; chọn $\{A, B, C; O\}$ làm mục tiêu xạ ảnh như ở Mục 4 Thí dụ 2.
+- *Chiều đảo ($\Longleftarrow$):* Gọi $P = AB \cap A'B'$, $Q = BC \cap B'C'$, $R = AC \cap A'C'$ thẳng hàng trên đường thẳng $l$; áp dụng chiều thuận của định lí Desargues cho hai tam giác $\triangle A A' P$ và $\triangle C C' Q$ có các đường nối đỉnh tương ứng đồng quy tại $R$.
+</Hint>
+
+<Solution>
+Đặt $P = AB \cap A'B'$, $Q = BC \cap B'C'$ và $R = AC \cap A'C'$.
+
+**1. Chiều thuận ($\implies$): Nếu $AA', BB', CC'$ đồng quy tại một điểm $O$ thì $P, Q, R$ thẳng hàng.**
+
+Chọn $\{A, B, C; O\}$ làm mục tiêu xạ ảnh của $\mathcal{P}^2$ ($A = (1, 0, 0)$, $B = (0, 1, 0)$, $C = (0, 0, 1)$, $O = (1, 1, 1)$). Vì $A' \in AO$, $B' \in BO$, $C' \in CO$ (và khác $A, B, C, O$), tọa độ của chúng viết được dưới dạng:
+$$
+A' = (a, 1, 1), \qquad B' = (1, b, 1), \qquad C' = (1, 1, c) \qquad (a \neq 1,\; b \neq 1,\; c \neq 1).
+$$
+Phương trình của $AB$ là $x_3 = 0$, còn phương trình của $A'B'$ là $(1 - b)x_1 + (1 - a)x_2 + (ab - 1)x_3 = 0$, cho giao điểm $P = (a - 1,\; 1 - b,\; 0)$. Hoán vị vòng quanh cho $Q = (0,\; 1 - b,\; c - 1)$ và $R = (1 - a,\; 0,\; c - 1)$. Ta có:
+$$
+\begin{vmatrix}
+a - 1 & 1 - b & 0 \\
+0 & 1 - b & c - 1 \\
+1 - a & 0 & c - 1
+\end{vmatrix}
+= (a - 1)(1 - b)(c - 1) + (1 - b)(c - 1)(1 - a) = 0,
+$$
+nên theo Bài tập 3.17, ba điểm $P, Q, R$ thẳng hàng.
+
+**2. Chiều đảo ($\Longleftarrow$): Nếu $P, Q, R$ thẳng hàng thì $AA', BB', CC'$ đồng quy.**
+
+Giả sử $P, Q, R$ thẳng hàng trên một đường thẳng $l$, tức $R \in PQ$. Xét hai tam giác $\triangle A A' P$ và $\triangle C C' Q$:
+- Đường thẳng nối cặp đỉnh thứ nhất $A$ và $C$ là đường thẳng $AC$, đi qua điểm $R = AC \cap A'C'$;
+- Đường thẳng nối cặp đỉnh thứ hai $A'$ và $C'$ là đường thẳng $A'C'$, đi qua điểm $R$;
+- Đường thẳng nối cặp đỉnh thứ ba $P$ và $Q$ là đường thẳng $PQ = l$, cũng đi qua điểm $R$ (theo giả thiết $P, Q, R$ thẳng hàng).
+
+Như vậy hai tam giác $\triangle A A' P$ và $\triangle C C' Q$ có ba đường thẳng nối các đỉnh tương ứng ($AC, A'C', PQ$) đồng quy tại điểm $R$. Áp dụng **chiều thuận** của định lí Desargues vừa chứng minh ở phần (1) cho hai tam giác $\triangle A A' P$ và $\triangle C C' Q$, giao điểm của ba cặp cạnh tương ứng của chúng phải thẳng hàng:
+- Giao điểm của $AP$ (chính là $AB$) và $CQ$ (chính là $BC$) là điểm **$B$**;
+- Giao điểm của $A'P$ (chính là $A'B'$) và $C'Q$ (chính là $B'C'$) là điểm **$B'$**;
+- Giao điểm của cạnh thứ ba $AA'$ và $CC'$ là điểm **$O = AA' \cap CC'$**.
+
+Suy ra ba điểm $B, B', O$ thẳng hàng, nghĩa là đường thẳng $BB'$ đi qua giao điểm $O = AA' \cap CC'$. Vậy ba đường thẳng $AA', BB', CC'$ đồng quy tại $O$.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p3-22" title="Bài tập 3.22 (Ứng dụng Định lí Desargues cho tam giác cevian tâm S — tr. 267)">
+Trong $\mathcal{P}^2$ cho một tam giác $ABC$ và một điểm $S$ (không nằm trên các cạnh của tam giác). Gọi $A', B', C'$ lần lượt là giao điểm của các cặp đường thẳng $AS$ và $BC$, $BS$ và $CA$, $CS$ và $AB$. Chứng minh rằng các điểm $AB \times A'B'$, $BC \times B'C'$, $AC \times A'C'$ thẳng hàng.
+
+<Hint>
+Có thể chứng minh trực tiếp bằng hai cách: (1) áp dụng chiều thuận của Định lí Desargues cho $\triangle ABC$ và $\triangle A'B'C'$ có $AA', BB', CC'$ đồng quy tại $S$; hoặc (2) chọn $\{A, B, C; S\}$ làm mục tiêu xạ ảnh (đưa về chính cấu hình Bài tập 3.14).
+</Hint>
+
+<Solution>
+- **Cách 1 (Dùng Định lí Desargues — Bài tập 3.21):**
+  Vì $S$ không nằm trên các cạnh $BC, CA, AB$, ba giao điểm $A' = AS \cap BC$, $B' = BS \cap CA$, $C' = CS \cap AB$ phân biệt với $A, B, C$ và không thẳng hàng (nếu $A', B', C'$ thẳng hàng trên một đường thẳng $d$ thì $d$ cắt ba cạnh của $\triangle ABC$ tại các chân đường đồng quy qua $S$, điều không thể xảy ra trong $\mathcal{P}^2$ thực như kiểm chứng tọa độ ở Cách 2 dưới đây). Xét hai tam giác $\triangle ABC$ và $\triangle A'B'C'$: ba đường thẳng nối các cặp đỉnh tương ứng là $AA' = AS$, $BB' = BS$ và $CC' = CS$ hiển nhiên đồng quy tại điểm $S$. Theo chiều thuận của Định lí Desargues, ba giao điểm của các cặp cạnh tương ứng là $AB \cap A'B'$, $BC \cap B'C'$ và $AC \cap A'C'$ thẳng hàng.
+
+- **Cách 2 (Dùng phương pháp tọa độ — đối chiếu Bài tập 3.14):**
+  Vì ba đỉnh $A, B, C$ không thẳng hàng và $S$ không thuộc $BC, CA, AB$, hệ bốn điểm $\{A, B, C; S\}$ lập thành một mục tiêu xạ ảnh của $\mathcal{P}^2$ với $A(1, 0, 0)$, $B(0, 1, 0)$, $C(0, 0, 1)$ và $S(1, 1, 1)$. Khi đó:
+  $$
+  A' = AS \cap BC = (0, 1, 1), \qquad B' = BS \cap CA = (1, 0, 1), \qquad C' = CS \cap AB = (1, 1, 0)
+  $$
+  *(có $\det[A', B', C'] = 2 \neq 0$ nên $A'B'C'$ thực sự là một tam giác không suy biến)*. Các cạnh của $\triangle A'B'C'$ là $A'B': x_1 + x_2 - x_3 = 0$, $B'C': -x_1 + x_2 + x_3 = 0$, $C'A': x_1 - x_2 + x_3 = 0$, cắt $AB: x_3 = 0$, $BC: x_1 = 0$, $AC: x_2 = 0$ lần lượt tại:
+  $$
+  M_3 = AB \cap A'B' = (1, -1, 0), \qquad M_1 = BC \cap B'C' = (0, 1, -1), \qquad M_2 = AC \cap A'C' = (1, 0, -1).
+  $$
+  Cả ba điểm này đều nghiệm đúng phương trình đường thẳng đơn vị $x_1 + x_2 + x_3 = 0$, nên chúng thẳng hàng.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p3-23" title="Bài tập 3.23 (Vị trí tương đối và phẳng tổng của hai phẳng tọa độ bù nhau trong Pn — tr. 268)">
+Trong $\mathcal{P}^n$ với mục tiêu xạ ảnh $\{A_i; E\}$ ($i = 1, \dots, n + 1$), cho $P$ là $m$-phẳng đi qua $m + 1$ đỉnh đầu tiên của mục tiêu ($0 \le m < n$) và $Q$ là cái phẳng đi qua các đỉnh còn lại.
+
+a) Lập phương trình tổng quát của $P$ và $Q$.
+
+b) Xét vị trí tương đối của $P$ và $Q$.
+
+c) Tìm số chiều của phẳng tổng $P + Q$.
+
+<Hint>
+Áp dụng kết quả Bài tập 3.13 để viết phương trình tổng quát của $P$ (qua $A_1, \dots, A_{m+1}$) và của $Q$ (qua $n - m$ đỉnh cuối $A_{m+2}, \dots, A_{n+1}$, có số chiều $\dim Q = n - m - 1$), sau đó ghép hai hệ phương trình để tìm $P \cap Q$ và dùng công thức số chiều ở Mục 5b.
+</Hint>
+
+<Solution>
+Tập hợp $n + 1$ đỉnh của mục tiêu $\{A_1, \dots, A_{n+1}; E\}$ được tách thành hai tập con rời nhau: $m + 1$ đỉnh đầu $A_1, \dots, A_{m+1}$ xác định $m$-phẳng $P$ ($\dim P = m$), và $(n + 1) - (m + 1) = n - m$ đỉnh cuối $A_{m+2}, \dots, A_{n+1}$ độc lập xác định $(n - m - 1)$-phẳng $Q$ ($\dim Q = n - m - 1 \ge 0$).
+
+**a) Phương trình tổng quát của $P$ và $Q$:**
+
+Theo Mục 6 (§2) và Bài tập 3.13:
+- Phương trình tổng quát của $m$-phẳng $P$ (gồm $n - m$ phương trình):
+  $$
+  P: \begin{cases}
+  x_{m+2} = 0, \\
+  x_{m+3} = 0, \\
+  \;\;\vdots \\
+  x_{n+1} = 0.
+  \end{cases}
+  $$
+- Phương trình tổng quát của $(n - m - 1)$-phẳng $Q$ (gồm $n - (n - m - 1) = m + 1$ phương trình):
+  $$
+  Q: \begin{cases}
+  x_1 = 0, \\
+  x_2 = 0, \\
+  \;\;\vdots \\
+  x_{m+1} = 0.
+  \end{cases}
+  $$
+
+**b) Vị trí tương đối của $P$ và $Q$:**
+
+Một điểm $X(x_1, \dots, x_{n+1})$ thuộc $P \cap Q$ phải đồng thời thỏa mãn cả hai hệ phương trình trên, dẫn tới $x_1 = x_2 = \dots = x_{n+1} = 0$ (chỉ có nghiệm tầm thường, không phải là tọa độ của điểm xạ ảnh nào). Vậy $P \cap Q = \varnothing$, tức là hai phẳng **$P$ và $Q$ chéo nhau**.
+
+**c) Số chiều của phẳng tổng $P + Q$:**
+
+Vì $P$ và $Q$ chéo nhau nên theo Định lí công thức số chiều ở Mục 5b:
+$$
+\dim(P + Q) = \dim P + \dim Q + 1 = m + (n - m - 1) + 1 = n.
+$$
+Vậy phẳng tổng $P + Q$ có số chiều bằng **$n$** (tức $P + Q = \mathcal{P}^n$).
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p3-24" title="Bài tập 3.24 (Mục tiêu xạ ảnh cảm sinh và tọa độ điểm trên siêu phẳng tọa độ — tr. 268)">
+Trong $\mathcal{P}^n$ ($n \ge 1$) với mục tiêu xạ ảnh $\{A_i; E\}$ ($i = 1, \dots, n + 1$), cho $P$ là siêu phẳng đi qua $n$ đỉnh đầu tiên của mục tiêu và gọi $E'$ là giao điểm của đường thẳng $A_{n+1} E$ với siêu phẳng $P$.
+
+a) Chứng minh rằng $\{A_1, \dots, A_n; E'\}$ là mục tiêu xạ ảnh trong $P$.
+
+b) Chứng minh rằng nếu điểm $X$ thuộc $P$ có tọa độ $(x_1, x_2, \dots, x_n, 0)$ đối với mục tiêu $\{A_i; E\}$ thì điểm đó có tọa độ đối với mục tiêu $\{A_1, \dots, A_n; E'\}$ là $(x_1, x_2, \dots, x_n)$.
+
+<Hint>
+Gọi $\varepsilon = \{\vec{e}_1, \dots, \vec{e}_n, \vec{e}_{n+1}\}$ là cơ sở của $V^{n+1}$ sinh ra mục tiêu $\{A_1, \dots, A_{n+1}; E\}$. Tìm tọa độ của giao điểm $E' = A_{n+1} E \cap P$ với $P: x_{n+1} = 0$ để chỉ ra $\vec{e}' = \vec{e}_1 + \dots + \vec{e}_n$ chính là vectơ đại diện của $E'$ trong không gian vectơ $V^n = \operatorname{span}\{\vec{e}_1, \dots, \vec{e}_n\}$ liên kết với siêu phẳng $P$.
+</Hint>
+
+<Solution>
+Gọi $\varepsilon = \{\vec{e}_1, \vec{e}_2, \dots, \vec{e}_n, \vec{e}_{n+1}\}$ là một cơ sở của $V^{n+1}$ sinh ra mục tiêu xạ ảnh $\{A_1, \dots, A_{n+1}; E\}$ của $\mathcal{P}^n$, nghĩa là $\vec{e}_i$ đại diện cho $A_i$ ($i = 1, \dots, n + 1$) và $\vec{e} = \sum_{i=1}^{n+1} \vec{e}_i$ đại diện cho điểm đơn vị $E(1, 1, \dots, 1, 1)$.
+
+Siêu phẳng $P$ đi qua $n$ đỉnh đầu $A_1, \dots, A_n$ liên kết với không gian vectơ con $n$ chiều $V^n = \operatorname{span}\{\vec{e}_1, \vec{e}_2, \dots, \vec{e}_n\} \subset V^{n+1}$ và có phương trình tổng quát đối với $\{A_i; E\}$ là $x_{n+1} = 0$.
+
+**a) Chứng minh $\{A_1, \dots, A_n; E'\}$ là mục tiêu xạ ảnh trong $P$:**
+
+Vì $A_{n+1}(0, \dots, 0, 1) \notin P$, đường thẳng $A_{n+1} E$ không nằm trên siêu phẳng $P$ nên cắt $P$ tại một điểm duy nhất $E'$. Mọi điểm trên đường thẳng $A_{n+1} E$ có tọa độ tham số $[y] = t_1[E] + t_2[A_{n+1}] = (t_1,\; t_1,\; \dots,\; t_1,\; t_1 + t_2)$. Cho giao với $P: y_{n+1} = 0$, ta được $t_1 + t_2 = 0 \implies t_2 = -t_1$ (với $t_1 \neq 0$). Chọn $t_1 = 1, t_2 = -1$, giao điểm $E'$ có tọa độ đối với $\{A_i; E\}$ là:
+$$
+E' = (1, 1, \dots, 1, 0),
+$$
+tương ứng với vectơ đại diện trong $V^n$:
+$$
+\vec{e}' = \vec{e} - \vec{e}_{n+1} = \vec{e}_1 + \vec{e}_2 + \dots + \vec{e}_n \in V^n.
+$$
+Xét không gian xạ ảnh $(n - 1)$ chiều $P$ liên kết với không gian vectơ $n$ chiều $V^n$: hệ $\varepsilon_P = \{\vec{e}_1, \vec{e}_2, \dots, \vec{e}_n\}$ là một cơ sở của $V^n$, trong đó $\vec{e}_1, \dots, \vec{e}_n$ lần lượt đại diện cho các điểm $A_1, \dots, A_n \in P$ và vectơ tổng $\vec{e}' = \sum_{i=1}^n \vec{e}_i$ đại diện cho điểm $E' \in P$. Theo định nghĩa mục tiêu xạ ảnh (§2, Mục 4), tập hợp $n + 1$ điểm $\{A_1, A_2, \dots, A_n; E'\}$ là một **mục tiêu xạ ảnh của siêu phẳng $P$** (ứng với cơ sở $\varepsilon_P$).
+
+**b) Xác định tọa độ của điểm $X \in P$ đối với $\{A_1, \dots, A_n; E'\}$:**
+
+Giả sử điểm $X \in P$ có tọa độ $(x_1, x_2, \dots, x_n, 0)$ đối với mục tiêu $\{A_1, \dots, A_{n+1}; E\}$ của $\mathcal{P}^n$ (trong đó $x_1, \dots, x_n$ không đồng thời bằng $0$). Khi đó vectơ đại diện của $X$ là:
+$$
+\vec{x} = x_1\vec{e}_1 + x_2\vec{e}_2 + \dots + x_n\vec{e}_n + 0\vec{e}_{n+1} = x_1\vec{e}_1 + x_2\vec{e}_2 + \dots + x_n\vec{e}_n \in V^n.
+$$
+Biểu thức này cho thấy tọa độ của vectơ đại diện $\vec{x}$ đối với cơ sở $\varepsilon_P = \{\vec{e}_1, \dots, \vec{e}_n\}$ của $V^n$ chính là $(x_1, x_2, \dots, x_n)$. Vì mục tiêu $\{A_1, \dots, A_n; E'\}$ trong $P$ được xây dựng ứng với chính cơ sở $\varepsilon_P$ đó, nên điểm $X$ có tọa độ đối với mục tiêu $\{A_1, \dots, A_n; E'\}$ là **$(x_1, x_2, \dots, x_n)$**.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p3-25" title="Bài tập 3.25 (Sự tồn tại điểm đơn vị E ứng với đường thẳng đơn vị cho trước trong P2 — tr. 268)">
+Trong $\mathcal{P}^2$ cho tam giác $A_1 A_2 A_3$ và một đường thẳng $e$ không đi qua các đỉnh của tam giác đó. Chứng minh rằng luôn luôn tồn tại một điểm $E$ sao cho đối với mục tiêu $\{A_1, A_2, A_3; E\}$ đường thẳng $e$ có phương trình $x_1 + x_2 + x_3 = 0$ *(đường thẳng $e$ này được gọi là đường thẳng đơn vị)*.
+
+<Hint>
+Lấy một cơ sở ban đầu $\{\vec{u}_1, \vec{u}_2, \vec{u}_3\}$ của $V^3$ đại diện cho ba đỉnh độc lập $A_1, A_2, A_3$; viết phương trình của $e$ theo cơ sở đó là $c_1 y_1 + c_2 y_2 + c_3 y_3 = 0$, chứng tỏ $c_1, c_2, c_3$ đều khác $0$ (do $A_i \notin e$) rồi đặt cơ sở mới $\vec{e}_i = \dfrac{1}{c_i}\vec{u}_i$ ($i = 1, 2, 3$).
+</Hint>
+
+<Solution>
+Vì $A_1, A_2, A_3$ là ba đỉnh của một tam giác trong $\mathcal{P}^2$ (tức $3$ điểm độc lập), gọi $\vec{u}_1, \vec{u}_2, \vec{u}_3 \in V^3 \setminus \{\vec{0}\}$ lần lượt là ba vectơ đại diện bất kì cho $A_1, A_2, A_3$; khi đó $\varepsilon_0 = \{\vec{u}_1, \vec{u}_2, \vec{u}_3\}$ là một cơ sở của $V^3$.
+
+Ứng với cơ sở $\varepsilon_0$, mỗi điểm $X \in \mathcal{P}^2$ có tọa độ xạ ảnh $(y_1, y_2, y_3)$ với $A_1 = (1, 0, 0)$, $A_2 = (0, 1, 0)$, $A_3 = (0, 0, 1)$, và đường thẳng $e$ có phương trình tổng quát:
+$$
+c_1 y_1 + c_2 y_2 + c_3 y_3 = 0 \qquad \bigl([c_1, c_2, c_3] \neq [0, 0, 0]\bigr). \tag{1}
+$$
+Theo giả thiết, đường thẳng $e$ không đi qua bất kì đỉnh nào trong ba đỉnh $A_1, A_2, A_3$:
+- Vì $A_1(1, 0, 0) \notin e$ nên $c_1 \cdot 1 + 0 + 0 \neq 0 \implies c_1 \neq 0$;
+- Vì $A_2(0, 1, 0) \notin e$ nên $c_2 \neq 0$;
+- Vì $A_3(0, 0, 1) \notin e$ nên $c_3 \neq 0$.
+
+Do $c_1, c_2, c_3$ đều khác $0$, ta định nghĩa ba vectơ mới:
+$$
+\vec{e}_1 = \frac{1}{c_1}\vec{u}_1, \qquad
+\vec{e}_2 = \frac{1}{c_2}\vec{u}_2, \qquad
+\vec{e}_3 = \frac{1}{c_3}\vec{u}_3.
+$$
+Hệ $\varepsilon = \{\vec{e}_1, \vec{e}_2, \vec{e}_3\}$ vẫn là một cơ sở của $V^3$ mà $\vec{e}_1, \vec{e}_2, \vec{e}_3$ lần lượt đại diện cho chính ba đỉnh $A_1, A_2, A_3$. Gọi $E \in \mathcal{P}^2$ là điểm duy nhất nhận vectơ tổng:
+$$
+\vec{e} = \vec{e}_1 + \vec{e}_2 + \vec{e}_3 = \frac{1}{c_1}\vec{u}_1 + \frac{1}{c_2}\vec{u}_2 + \frac{1}{c_3}\vec{u}_3
+$$
+làm vectơ đại diện. Khi đó $\{A_1, A_2, A_3; E\}$ là mục tiêu xạ ảnh của $\mathcal{P}^2$ ứng với cơ sở $\varepsilon$.
+
+Với mọi điểm $X \in \mathcal{P}^2$ có tọa độ $(x_1, x_2, x_3)$ đối với mục tiêu $\{A_1, A_2, A_3; E\}$, vectơ đại diện của nó là:
+$$
+\vec{x} = x_1\vec{e}_1 + x_2\vec{e}_2 + x_3\vec{e}_3 = \frac{x_1}{c_1}\vec{u}_1 + \frac{x_2}{c_2}\vec{u}_2 + \frac{x_3}{c_3}\vec{u}_3,
+$$
+nên liên hệ giữa tọa độ $(y_1, y_2, y_3)$ (ứng với $\varepsilon_0$) và $(x_1, x_2, x_3)$ (ứng với $\{A_1, A_2, A_3; E\}$) là $y_1 = \dfrac{x_1}{c_1}$, $y_2 = \dfrac{x_2}{c_2}$, $y_3 = \dfrac{x_3}{c_3}$. Thay vào phương trình $(1)$ của đường thẳng $e$:
+$$
+c_1 \cdot \frac{x_1}{c_1} + c_2 \cdot \frac{x_2}{c_2} + c_3 \cdot \frac{x_3}{c_3} = 0 \iff x_1 + x_2 + x_3 = 0.
+$$
+Vậy luôn tồn tại điểm $E$ (và hơn nữa điểm $E$ này là **duy nhất**, có tọa độ $\left(\dfrac{1}{c_1}, \dfrac{1}{c_2}, \dfrac{1}{c_3}\right)$ đối với $\varepsilon_0$) sao cho trong mục tiêu $\{A_1, A_2, A_3; E\}$, đường thẳng $e$ có phương trình $x_1 + x_2 + x_3 = 0$.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p3-26" title="Bài tập 3.26 (Phương trình đường thẳng đi qua một điểm và cắt hai đường thẳng chéo nhau trong P3 — tr. 268)">
+Trong $\mathcal{P}^3$ viết phương trình của một đường thẳng đi qua một điểm $M$ đã cho và cắt hai đường thẳng chéo nhau $d_1, d_2$ cho trước không chứa $M$.
+
+<Hint>
+Về mặt hình học, đường thẳng cần tìm $\Delta$ chính là giao tuyến duy nhất của hai mặt phẳng phân biệt $\pi_1 = M + d_1$ và $\pi_2 = M + d_2$. Dùng chùm mặt phẳng chứa $d_i$ để lập ngay phương trình tổng quát tường minh của $\pi_1$ và $\pi_2$ theo tọa độ của $M$.
+</Hint>
+
+<Solution>
+**1. Phân tích hình học và chứng minh sự tồn tại duy nhất:**
+
+Trong $\mathcal{P}^3$, vì $M \notin d_1$ và $M \notin d_2$ nên $M$ chéo nhau với $d_1$ và với $d_2$; theo công thức số chiều ở Mục 5b, các phẳng tổng $\pi_1 = M + d_1$ và $\pi_2 = M + d_2$ đều là các mặt phẳng ($2$-phẳng: $\dim(M + d_i) = 0 + 1 + 1 = 2$).
+- Hai mặt phẳng $\pi_1$ và $\pi_2$ **phân biệt**, vì nếu $\pi_1 \equiv \pi_2$ thì cả hai đường thẳng $d_1$ và $d_2$ cùng nằm trong một mặt phẳng xạ ảnh $2$ chiều nên phải cắt nhau, trái với giả thiết $d_1, d_2$ chéo nhau.
+- Theo Hệ quả Mục 5e, hai mặt phẳng phân biệt $\pi_1$ và $\pi_2$ trong $\mathcal{P}^3$ cắt nhau theo một **đường thẳng duy nhất** $\Delta = \pi_1 \cap \pi_2$.
+- Đường thẳng $\Delta$ đi qua $M$ (do $M \in \pi_1 \cap \pi_2$). Đồng thời, vì $d_2 \not\subset \pi_1$ (nếu $d_2 \subset \pi_1$ thì $d_1, d_2 \subset \pi_1$ sẽ cắt nhau), theo Định lí Mục 5e mặt phẳng $\pi_1$ cắt đường thẳng $d_2$ tại một điểm duy nhất $N_2 = \pi_1 \cap d_2$; do $N_2 \in d_2 \subset \pi_2$ nên $N_2 \in \pi_1 \cap \pi_2 = \Delta$, tức $\Delta$ cắt $d_2$ tại $N_2$. Tương tự $\Delta$ cắt $d_1$ tại $N_1 = \pi_2 \cap d_1$. Ngược lại, mọi đường thẳng đi qua $M$ và cắt cả $d_1, d_2$ đều phải nằm trong $M + d_1 = \pi_1$ và $M + d_2 = \pi_2$ (Bài tập 3.4), nên trùng với $\Delta$.
+
+**2. Lập phương trình tổng quát của đường thẳng $\Delta$:**
+
+Giả sử đối với một mục tiêu xạ ảnh cho trước trong $\mathcal{P}^3$, điểm đã cho là $M(m_1, m_2, m_3, m_4)$, còn hai đường thẳng chéo nhau $d_1, d_2$ có phương trình tổng quát:
+$$
+d_1: \begin{cases}
+F_1(x) = a_1 x_1 + a_2 x_2 + a_3 x_3 + a_4 x_4 = 0, \\
+G_1(x) = b_1 x_1 + b_2 x_2 + b_3 x_3 + b_4 x_4 = 0,
+\end{cases}
+\qquad
+d_2: \begin{cases}
+F_2(x) = u_1 x_1 + u_2 x_2 + u_3 x_3 + u_4 x_4 = 0, \\
+G_2(x) = v_1 x_1 + v_2 x_2 + v_3 x_3 + v_4 x_4 = 0.
+\end{cases}
+$$
+- Vì $M \notin d_1$ nên hai giá trị $F_1(M) = \sum_{j=1}^4 a_j m_j$ và $G_1(M) = \sum_{j=1}^4 b_j m_j$ không đồng thời bằng $0$. Xét phương trình tuyến tính thuần nhất bậc nhất:
+  $$
+  \pi_1:\; G_1(M) F_1(x) - F_1(M) G_1(x) = 0.
+  $$
+  Vì hai mặt phẳng $F_1(x) = 0$ và $G_1(x) = 0$ độc lập và $\bigl(G_1(M), -F_1(M)\bigr) \neq (0, 0)$, vế trái không đồng nhất bằng $0$ nên xác định một mặt phẳng duy nhất đi qua mọi điểm của $d_1$ (nơi $F_1(x) = G_1(x) = 0$) và đi qua $M$ (vì $G_1(M)F_1(M) - F_1(M)G_1(M) = 0$); đó chính là mặt phẳng $\pi_1 = M + d_1$.
+- Hoàn toàn tương tự, vì $M \notin d_2$ nên $\bigl(F_2(M), G_2(M)\bigr) \neq (0, 0)$ và mặt phẳng $\pi_2 = M + d_2$ có phương trình:
+  $$
+  \pi_2:\; G_2(M) F_2(x) - F_2(M) G_2(x) = 0.
+  $$
+
+Vậy phương trình tổng quát của đường thẳng duy nhất $\Delta = \pi_1 \cap \pi_2$ đi qua $M$ và cắt cả hai đường thẳng chéo nhau $d_1, d_2$ là hệ hai phương trình độc lập:
+$$
+\begin{cases}
+G_1(M)\left(\displaystyle\sum_{j=1}^4 a_j x_j\right) - F_1(M)\left(\displaystyle\sum_{j=1}^4 b_j x_j\right) = 0, \\[10pt]
+G_2(M)\left(\displaystyle\sum_{j=1}^4 u_j x_j\right) - F_2(M)\left(\displaystyle\sum_{j=1}^4 v_j x_j\right) = 0.
+\end{cases}
+$$
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p3-27" title="Bài tập 3.27 (Điều kiện cần và đủ để hai đường thẳng chéo nhau trong P3 — tr. 268)">
+Trong $\mathcal{P}^3$ cho hai đường thẳng có phương trình:
+$$
+\begin{cases}
+a_1 x_1 + a_2 x_2 + a_3 x_3 + a_4 x_4 = 0, \\
+b_1 x_1 + b_2 x_2 + b_3 x_3 + b_4 x_4 = 0,
+\end{cases}
+\qquad
+\begin{cases}
+c_1 x_1 + c_2 x_2 + c_3 x_3 + c_4 x_4 = 0, \\
+d_1 x_1 + d_2 x_2 + d_3 x_3 + d_4 x_4 = 0.
+\end{cases}
+$$
+Tìm điều kiện cần và đủ để hai đường thẳng đó chéo nhau.
+
+<Hint>
+Ghép bốn phương trình của hai đường thẳng thành hệ phương trình tuyến tính thuần nhất cấp $4 \times 4$; hai đường thẳng không có điểm chung khi và chỉ khi hệ đó chỉ có duy nhất nghiệm tầm thường $(0, 0, 0, 0)$.
+</Hint>
+
+<Solution>
+Gọi $(d_1)$ và $(d_2)$ lần lượt là hai đường thẳng đã cho trong $\mathcal{P}^3$ (mỗi hệ gồm $2$ phương trình tuyến tính thuần nhất độc lập). Một điểm $X(x_1, x_2, x_3, x_4) \in \mathcal{P}^3$ là điểm chung của $(d_1)$ và $(d_2)$ khi và chỉ khi bộ tọa độ khác không $(x_1, x_2, x_3, x_4) \neq (0, 0, 0, 0)$ của nó nghiệm đúng hệ bốn phương trình tuyến tính thuần nhất:
+$$
+\begin{cases}
+a_1 x_1 + a_2 x_2 + a_3 x_3 + a_4 x_4 = 0, \\
+b_1 x_1 + b_2 x_2 + b_3 x_3 + b_4 x_4 = 0, \\
+c_1 x_1 + c_2 x_2 + c_3 x_3 + c_4 x_4 = 0, \\
+d_1 x_1 + d_2 x_2 + d_3 x_3 + d_4 x_4 = 0.
+\end{cases} \tag{*}
+$$
+Theo định nghĩa, $(d_1)$ và $(d_2)$ chéo nhau khi và chỉ khi $(d_1) \cap (d_2) = \varnothing$, nghĩa là hệ phương trình tuyến tính thuần nhất $(*)$ không có bất kì nghiệm khác không nào (chỉ có duy nhất nghiệm tầm thường $x_1 = x_2 = x_3 = x_4 = 0$). Điều đó tương đương với ma trận vuông cấp $4$ của hệ $(*)$ không suy biến, tức là:
+$$
+\begin{vmatrix}
+a_1 & a_2 & a_3 & a_4 \\
+b_1 & b_2 & b_3 & b_4 \\
+c_1 & c_2 & c_3 & c_4 \\
+d_1 & d_2 & d_3 & d_4
+\end{vmatrix} \neq 0.
+$$
 </Solution>
 </Exercise>
 
 <KeyTakeaways>
-- Mỗi m-phẳng trong không gian xạ ảnh ứng với một không gian con vectơ m+1 chiều của không gian vectơ nền.
-- Siêu phẳng xạ ảnh có phương trình là một phương trình tuyến tính thuần nhất đối với tọa độ xạ ảnh.
+- Trong $\mathcal{P}^n$, mỗi $m$-phẳng ($0 \le m < n$) vừa có phương trình tham số $[x] = \sum_{i=1}^{m+1} t_i [a_i]$ ($\operatorname{rank}[a_{ij}] = m + 1$), vừa có phương trình tổng quát là hệ $n - m$ phương trình tuyến tính thuần nhất độc lập (giao của $n - m$ siêu phẳng độc lập).
+- Mỗi siêu phẳng $\sum_{i=1}^{n+1} u_i x_i = 0$ được xác định hoàn toàn bởi bộ tọa độ thuần nhất $[u_1, \dots, u_{n+1}]$; trong $\mathcal{P}^2$, hai đường thẳng phân biệt luôn cắt nhau tại đúng một điểm.
+- Hai phẳng xạ ảnh $P$ và $Q$ chỉ có hai vị trí tương đối: cắt nhau ($\dim(P + Q) = \dim P + \dim Q - \dim(P \cap Q)$) hoặc chéo nhau ($\dim(P + Q) = \dim P + \dim Q + 1$).
 </KeyTakeaways>
