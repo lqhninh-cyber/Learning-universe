@@ -1,17 +1,23 @@
 ---
 id: ti-so-kep
-title: "Tỉ số Kép và Hàng điểm Điều hòa"
-description: "Tỉ số kép của bốn điểm thẳng hàng, tính bất biến qua phép chiếu xạ ảnh, hàng điểm điều hòa và tứ giác toàn phần."
-estimatedMinutes: 45
+title: 'Tỉ số Kép và Hàng điểm Điều hòa'
+description: 'Tỉ số kép của bốn điểm thẳng hàng, hàng điểm điều hòa, hình bốn cạnh toàn phần, tỉ số kép của chùm bốn siêu phẳng và tọa độ xạ ảnh không thuần nhất.'
+estimatedMinutes: 65
 level: intermediate
-prerequisites: []
+prerequisites:
+  - khong-gian-xa-anh
+  - toa-do-xa-anh-va-muc-tieu-xa-anh
+  - phuong-trinh-cua-m-phang-trong-khong-gian-xa-anh
+  - anh-xa-xa-anh-va-bien-doi-xa-anh
 tags:
-  - "tỉ số kép"
-  - "hàng điểm điều hòa"
-  - "tứ giác toàn phần"
+  - 'tỉ số kép'
+  - 'hàng điểm điều hòa'
+  - 'hình bốn cạnh toàn phần'
+  - 'chùm siêu phẳng'
+  - 'tọa độ không thuần nhất'
 sources:
   - source: gt-hhcc-nmh-2004
-    pages: '201-212'
+    pages: '191-202'
     sections: '§5'
 status: published
 version: 1.0.0
@@ -24,422 +30,808 @@ authoring:
 
 ## 1. Tỉ số kép của 4 điểm thẳng hàng
 
-<Definition id="def-p5-1" title="a) Định nghĩa">
-Trong $\mathbb{P} ^{n}$ với mục tiêu xạ ảnh cho trước, trên một đường thẳng xác định bởi hai điểm phân biệt A, B, lấy các điểm C và D không trùng với A hoặc B.
-
-Gọi $\vec{a}$, $\vec{b}$, $\vec{c}$, $\vec{d}$ là các vectơ đại diện cho A, B, C, D, ta có
- 
-
+<Definition id="def-p5-1" title="a) Định nghĩa tỉ số kép của bốn điểm thẳng hàng">
+Trong <GlossaryTerm termId="khong-gian-xa-anh">không gian xạ ảnh</GlossaryTerm> $\mathcal{P}^n$, với mục tiêu xạ ảnh cho trước, trên một đường thẳng xác định bởi hai điểm phân biệt $A, B$, ta lấy các điểm $C$ và $D$ sao cho không trùng với $A$ hoặc $B$. Gọi $\vec{a}, \vec{b}, \vec{c}, \vec{d}$ là các vectơ lần lượt đại diện cho các điểm $A, B, C, D$, ta có:
 $$
-\vec{c} = \lambda _{1}\vec{a} + μ_{1}\vec{b}; \vec{d} = \lambda _{2}\vec{a} + μ_{2}\vec{b} hay [C] = \lambda _{1}[A] + μ_{1}[B]; [D] = \lambda _{2}[A] + μ_{2}[B].
+\begin{cases}
+\vec{c} = \lambda_1\vec{a} + \mu_1\vec{b}, \\
+\vec{d} = \lambda_2\vec{a} + \mu_2\vec{b}
+\end{cases}
+\qquad \text{hay} \qquad
+\begin{cases}
+[C] = \lambda_1[A] + \mu_1[B], \\
+[D] = \lambda_2[A] + \mu_2[B]
+\end{cases}
 $$
+(trong đó $\lambda_1, \mu_1, \lambda_2, \mu_2$ đều khác $0$ vì $C, D \notin \{A, B\}$).
 
- 
-Khi đó tỉ số $(\frac{μ_{1}}{\lambda _{1}})$ : $(\frac{μ_{2}}{\lambda _{2}})$ gọi là *tỉ số kép của 4 điểm* A, B, C, D lấy theo thứ tự đó, kí hiệu
- 
-
+Khi đó tỉ số $\dfrac{\mu_1}{\lambda_1} : \dfrac{\mu_2}{\lambda_2}$ được gọi là <GlossaryTerm termId="ti-so-kep">*tỉ số kép*</GlossaryTerm> của $4$ điểm $A, B, C, D$ lấy theo thứ tự đó và kí hiệu là:
 $$
-(ABCD) = (\frac{μ_{1}}{\lambda _{1}}) : (\frac{μ_{2}}{\lambda _{2}}).
+(ABCD) = \frac{\mu_1}{\lambda_1} : \frac{\mu_2}{\lambda_2}.
 $$
+Bốn điểm $A, B, C, D$ cùng thuộc một đường thẳng như trên được gọi là một *hàng điểm* và đường thẳng đó gọi là *giá* của hàng điểm.
 
- 
-Bốn điểm A, B, C, D cùng thuộc một đường thẳng như trên gọi là một *hàng điểm*, đường thẳng đó là *giá* của hàng điểm.
-
-Các số $\lambda _{1}, μ_{1}$ có thể thay bằng $k \lambda _{1}, kμ_{1} (k \neq 0)$, các số $\lambda _{2}, μ_{2}$ cũng thế.
+Chú ý rằng các số $\lambda_1$ và $\mu_1$ có thể thay thế bằng các số $k\lambda_1, k\mu_1$ với $k \neq 0$, và các số $\lambda_2, \mu_2$ cũng thế (tỉ số $\dfrac{\mu_1}{\lambda_1} : \dfrac{\mu_2}{\lambda_2}$ không đổi). Hơn nữa, nếu thay vectơ đại diện $\vec{a}, \vec{b}$ bởi $p\vec{a}, q\vec{b}$ ($p, q \neq 0$) thì $\dfrac{\mu_1}{\lambda_1}$ và $\dfrac{\mu_2}{\lambda_2}$ cùng bị nhân bởi $\dfrac{p}{q}$ nên thương của chúng vẫn không đổi.
 </Definition>
 
-<Remark title="Chú ý">
-Nhận xét.
+<Remark id="rem-p5-1" title="Nhận xét: Tính độc lập đối với việc chọn mục tiêu tọa độ (tr. 191–192)">
+Khái niệm tỉ số kép trong định nghĩa nói trên **không phụ thuộc vào việc chọn mục tiêu tọa độ**.
 
-Tỉ số kép không phụ thuộc vào việc chọn mục tiêu tọa độ.
-
-Thật vậy, nếu ma trận chuyển từ mục tiêu cũ sang mục tiêu mới là M thì 
-
+Thực vậy, giả sử ta xét với một mục tiêu xạ ảnh mới mà ma trận biến đổi cột tọa độ không suy biến từ mục tiêu cũ sang mục tiêu mới là $M$; khi đó:
 $$
-\begin{cases} [A'] = M[A] \\ [B'] = M[B] \\ [C'] = M[C] \\ [D'] = M[D]. \end{cases}
+[A'] = M[A], \qquad [B'] = M[B], \qquad [C'] = M[C], \qquad [D'] = M[D].
 $$
-
-Thay vào hệ thức định nghĩa: $[C'] = M[C] = \lambda _{1}M[A] + μ_{1}M[B] = \lambda _{1}[A'] + μ_{1}[B']$ và $[D'] = \lambda _{2}[A'] + μ_{2}[B']$.
-
-Vậy đối với mục tiêu mới $(A'B'C'D') = (\frac{μ_{1}}{\lambda _{1}})$ : $(\frac{μ_{2}}{\lambda _{2}})$, giá trị không đổi.
+Thay vào hệ thức định nghĩa $[C] = \lambda_1[A] + \mu_1[B]$ và $[D] = \lambda_2[A] + \mu_2[B]$, ta có:
+$$
+\begin{aligned}
+[C'] &= M[C] = \lambda_1 M[A] + \mu_1 M[B] = \lambda_1[A'] + \mu_1[B'], \\
+[D'] &= M[D] = \lambda_2 M[A] + \mu_2 M[B] = \lambda_2[A'] + \mu_2[B'].
+\end{aligned}
+$$
+Như vậy đối với mục tiêu mới ta vẫn có $(A'B'C'D') = \dfrac{\mu_1}{\lambda_1} : \dfrac{\mu_2}{\lambda_2}$, nghĩa là giá trị của tỉ số kép không phụ thuộc vào việc chọn mục tiêu tọa độ.
 </Remark>
 
-<Example id="ex-p5-2" title="Ví dụ">
-Trên $\mathbb{P} ^{1}$ lấy $A = (1,0), B = (0,1), C = (1,1), D = (1,2)$.
+<Example id="ex-p5-2" title="Ví dụ tính tỉ số kép của bốn điểm trên đường thẳng xạ ảnh P1">
+**Đề bài:** Trên đường thẳng xạ ảnh $\mathcal{P}^1$, cho bốn điểm $A(1, 0)$, $B(0, 1)$, $C(1, 1)$ và $D(1, 2)$. Tính tỉ số kép $(ABCD)$ và kiểm tra tính bất biến khi đổi vectơ đại diện của $C, D$.
 
-Ta có $C = 1·A + 1·B$ nên $\lambda _{1} = μ_{1} = 1; D = 1·A + 2·B$ nên  
-
+**Lời giải:** Ta biểu diễn $[C]$ và $[D]$ theo $[A], [B]$:
 $$
-\begin{cases} \lambda _{2} = 1 \\ μ_{2} = 2. \end{cases}
+[C] = 1\cdot[A] + 1\cdot[B] \implies \lambda_1 = 1,\; \mu_1 = 1; \qquad [D] = 1\cdot[A] + 2\cdot[B] \implies \lambda_2 = 1,\; \mu_2 = 2.
 $$
-
- Vậy
- 
-
+Vậy:
 $$
-(ABCD) = (\frac{1}{1}) : (\frac{2}{1}) = \frac{1}{2}.
+(ABCD) = \frac{\mu_1}{\lambda_1} : \frac{\mu_2}{\lambda_2} = \frac{1}{1} : \frac{2}{1} = \frac{1}{2}.
 $$
-
- 
-
-Thay (C, D) bằng $(kC, k'D)$ cho cùng kết quả vì chỉ đổi $( \lambda _{1}, μ_{1})$ và $( \lambda _{2}, μ_{2})$ theo hệ số tỉ lệ.
+Nếu thay đại diện $[C], [D]$ bằng $k[C], k'[D]$ ($k, k' \neq 0$) thì $(\lambda_1, \mu_1) \mapsto (k\lambda_1, k\mu_1)$ và $(\lambda_2, \mu_2) \mapsto (k'\lambda_2, k'\mu_2)$, tỉ số $\dfrac{k\mu_1}{k\lambda_1} : \dfrac{k'\mu_2}{k'\lambda_2} = \dfrac{1}{2}$ hoàn toàn không đổi.
 </Example>
 
-<Theorem id="thm-p5-3" title="b) Các tính chất">
-α) Giá trị của tỉ số kép không lệ thuộc việc chọn mục tiêu nên qua một phép biến đổi xạ ảnh, tỉ số kép của bốn điểm thẳng hàng không đổi: nếu *f* biến A, B, C, D thẳng hàng thành $A', B', C', D'$ thì (ABCD) $= (A'B'C'D')$.
-
-Ta nói tỉ số kép là một *bất biến xạ ảnh*.
-
-β) Từ định nghĩa suy ra:
-
-• (ABCD) $=$ (BADC) $=$ (CDAB) $=$ (DCBA);
-
-• $(ABCD) = \dfrac{1}{(BACD)} = \dfrac{1}{(ABDC)}$;
-
-• (ABCD) $= 1 -$ (ACBD) $= 1 -$ (DBCA).
-
-γ) Các trường hợp đặc biệt (mở rộng định nghĩa):
-
-• (ABCC) $= 1 (D ≡ C)$; (AACD) $= 1 (A ≡ B)$;
-
-• (ABAD) $=$ (ABCB) $= 0 (C ≡ A$ hoặc D ≡ B);
-
-• (ABBD) $=$ (ABCA) $= \infty (C ≡ B$ hoặc D ≡ A).
+<Theorem id="thm-p5-3" title="b) Các tính chất của tỉ số kép (tr. 192)">
+Từ định nghĩa và nhận xét ở Mục 1a, tỉ số kép có ba nhóm tính chất cơ bản sau đây:
+- **$\alpha$)** *Tính bất biến xạ ảnh:* Do giá trị của tỉ số kép không lệ thuộc vào việc chọn mục tiêu tọa độ, qua một phép biến đổi xạ ảnh (hoặc ánh xạ xạ ảnh) $f$, tỉ số kép của bốn điểm thẳng hàng không thay đổi. Nếu $f$ biến bốn điểm thẳng hàng $A, B, C, D$ lần lượt thành $A', B', C', D'$ (cũng thẳng hàng) thì:
+  $$
+  (ABCD) = (A'B'C'D').
+  $$
+  Ta nói rằng tỉ số kép là một **bất biến xạ ảnh**.
+- **$\beta$)** *Các hệ thức hoán vị:* Với bốn điểm phân biệt thẳng hàng $A, B, C, D$, ta có:
+  1. $(ABCD) = (BADC) = (CDAB) = (DCBA)$;
+  2. $(ABCD) = \dfrac{1}{(BACD)} = \dfrac{1}{(ABDC)}$;
+  3. $(ABCD) = 1 - (ACBD) = 1 - (DBCA)$.
+- **$\gamma$)** *Các trường hợp đặc biệt (mở rộng định nghĩa):* Khi cho phép hai trong bốn điểm trùng nhau (với ít nhất ba vị trí phân biệt), ta quy ước mở rộng:
+  - $(ABCC) = 1$ (trường hợp $D \equiv C$);
+  - $(AACD) = 1$ (trường hợp $A \equiv B$);
+  - $(ABAD) = (ABCB) = 0$ (trường hợp $C \equiv A$ hoặc $D \equiv B$);
+  - $(ABBD) = (ABCA) = \infty$ (trường hợp $C \equiv B$ hoặc $D \equiv A$).
 </Theorem>
 
-<Example id="ex-p5-4" title="Ví dụ">
-Với (ABCD) $= \frac{1}{2}$ ở ví dụ trên: (BADC) $=$ (CDAB) $=$ (DCBA) $= \frac{1}{2}$; $(BACD) = 2 = \dfrac{1}{(ABCD)}$ và (ABDC) $= 2$; (ACBD) $= \frac{1}{2}$ nên $1 -$ (ACBD) $= \frac{1}{2} =$ (ABCD); (DBCA) cũng cho $1 -$ (DBCA) $= \frac{1}{2}$.
+<Proof of="thm-p5-3">
+- **Chứng minh $\alpha$):** Nếu $f: \mathcal{P}^n \to \mathcal{P}'^n$ được cảm sinh bởi phép đẳng cấu tuyến tính $\varphi$, thì từ $\vec{c} = \lambda_1\vec{a} + \mu_1\vec{b}$ và $\vec{d} = \lambda_2\vec{a} + \mu_2\vec{b}$ suy ra ngay $\varphi(\vec{c}) = \lambda_1\varphi(\vec{a}) + \mu_1\varphi(\vec{b})$ và $\varphi(\vec{d}) = \lambda_2\varphi(\vec{a}) + \mu_2\varphi(\vec{b})$, nên $(A'B'C'D') = \dfrac{\mu_1}{\lambda_1} : \dfrac{\mu_2}{\lambda_2} = (ABCD)$.
+- **Chứng minh $\beta$):** Giả sử $[C] = \lambda_1[A] + \mu_1[B]$ và $[D] = \lambda_2[A] + \mu_2[B]$ với $\Delta = \lambda_1\mu_2 - \lambda_2\mu_1 \neq 0$ (vì $C \neq D$).
+  - Đổi vai trò $A$ và $B$ (hoán đổi $\lambda_i \leftrightarrow \mu_i$) cho $(BACD) = \dfrac{\lambda_1}{\mu_1} : \dfrac{\lambda_2}{\mu_2} = \dfrac{1}{(ABCD)}$; đổi vai trò $C$ và $D$ (hoán đổi chỉ số $1 \leftrightarrow 2$) cho $(ABDC) = \dfrac{\mu_2}{\lambda_2} : \dfrac{\mu_1}{\lambda_1} = \dfrac{1}{(ABCD)}$. Do đó $(BADC) = \dfrac{1}{(ABDC)} = (ABCD)$.
+  - Giải hệ $[C] = \lambda_1[A] + \mu_1[B]$, $[D] = \lambda_2[A] + \mu_2[B]$ theo $[C], [D]$ được:
+    $$
+    [A] = \frac{\mu_2}{\Delta}[C] - \frac{\mu_1}{\Delta}[D], \qquad [B] = -\frac{\lambda_2}{\Delta}[C] + \frac{\lambda_1}{\Delta}[D],
+    $$
+    nên $(CDAB) = \dfrac{-\mu_1}{\mu_2} : \dfrac{\lambda_1}{-\lambda_2} = \dfrac{\mu_1\lambda_2}{\lambda_1\mu_2} = (ABCD)$, và tiếp tục đổi hai cặp được $(DCBA) = (CDAB) = (ABCD)$.
+  - Để tính $(ACBD)$, biểu diễn $[B]$ và $[D]$ theo $[A], [C]$:
+    $$
+    [B] = -\frac{\lambda_1}{\mu_1}[A] + \frac{1}{\mu_1}[C], \qquad [D] = \frac{\lambda_2\mu_1 - \lambda_1\mu_2}{\mu_1}[A] + \frac{\mu_2}{\mu_1}[C].
+    $$
+    Suy ra:
+    $$
+    (ACBD) = \left(-\frac{1}{\lambda_1}\right) : \left(\frac{\mu_2}{\lambda_2\mu_1 - \lambda_1\mu_2}\right) = \frac{\lambda_1\mu_2 - \lambda_2\mu_1}{\lambda_1\mu_2} = 1 - \frac{\lambda_2\mu_1}{\lambda_1\mu_2} = 1 - (ABCD).
+    $$
+    Vậy $(ABCD) = 1 - (ACBD)$, và do $(ACBD) = (DBCA)$ (theo công thức 1), ta cũng có $(ABCD) = 1 - (DBCA)$.
+- **Giải thích $\gamma$):** Các giá trị đặc biệt nhận được trực tiếp từ công thức $\dfrac{\mu_1\lambda_2}{\lambda_1\mu_2}$ khi cho từng hệ số tương ứng bằng $0$ (chẳng hạn $C \equiv A \implies \mu_1 = 0 \implies (ABAD) = 0$; $C \equiv B \implies \lambda_1 = 0 \implies (ABBD) = \infty$; $D \equiv C \implies \mu_1/\lambda_1 = \mu_2/\lambda_2 \implies (ABCC) = 1$; và $(AACD) = (CDAA) = 1$).
+</Proof>
+
+<Example id="ex-p5-4" title="Ví dụ kiểm chứng các hệ thức hoán vị của tỉ số kép trên P1">
+**Đề bài:** Trên $\mathcal{P}^1$, cho bốn điểm $A(1, 0)$, $B(0, 1)$, $C(1, 1)$ và $D(3, 2)$. Tính $(ABCD)$ và kiểm tra trực tiếp các hệ thức $(BACD)$, $(ABDC)$, $(ACBD)$ và $(DBCA)$ trong Định lí Mục 1b.
+
+**Lời giải:** Ta có $[C] = [A] + [B]$ ($\lambda_1 = 1, \mu_1 = 1$) và $[D] = 3[A] + 2[B]$ ($\lambda_2 = 3, \mu_2 = 2$), nên:
+$$
+(ABCD) = \frac{1}{1} : \frac{2}{3} = \frac{3}{2}.
+$$
+- Đổi cặp $(A, B)$ hoặc $(C, D)$: $(BACD) = \dfrac{1}{1} : \dfrac{3}{2} = \dfrac{2}{3} = \dfrac{1}{(ABCD)}$, và $(ABDC) = \dfrac{2}{3} : \dfrac{1}{1} = \dfrac{2}{3}$.
+- Kiểm tra $(ACBD)$: viết $[B] = -[A] + [C]$ và $[D] = [A] + 2[C]$, nên $(ACBD) = \dfrac{1}{-1} : \dfrac{2}{1} = -\dfrac{1}{2}$, đúng bằng $1 - (ABCD) = 1 - \dfrac{3}{2} = -\dfrac{1}{2}$.
+- Kiểm tra $(DBCA)$: theo tính chất 1, $(DBCA) = (ACBD) = -\dfrac{1}{2}$, nên $1 - (DBCA) = \dfrac{3}{2} = (ABCD)$.
 </Example>
 
-<Definition id="def-p5-5" title="c) Hàng điểm điều hòa">
-Nếu (ABCD) $= -1$ thì ta nói cặp điểm C, D *chia điều hòa* cặp điểm A, B.
+<Definition id="def-p5-5" title="c) Hàng điểm điều hòa (tr. 193)">
+Nếu tỉ số kép $(ABCD) = -1$ thì ta nói rằng cặp điểm $C, D$ *chia điều hòa* cặp điểm $A, B$.
 
-Vì (ABCD) $=$ (CDAB) nên khi đó (CDAB) $= -1$, tức cặp A, B cũng chia điều hòa cặp C, D.
-
-Ta gọi cặp điểm A, B và cặp điểm C, D *liên hiệp điều hòa* với nhau; bốn điểm A, B, C, D làm thành một *hàng điểm điều hòa*.
+Vì $(ABCD) = (CDAB)$ nên khi đó ta cũng có $(CDAB) = -1$, và như vậy cặp điểm $A, B$ cũng chia điều hòa cặp điểm $C, D$. Ta gọi cặp điểm $A, B$ và cặp điểm $C, D$ *liên hiệp điều hòa với nhau*, hay bốn điểm $A, B, C, D$ làm thành một *hàng điểm điều hòa*.
 </Definition>
 
-<Example id="ex-p5-6" title="Ví dụ">
-$A = (1,0), B = (0,1), C = (1,1), D = (1,-1)$ trên $\mathbb{P}^{1}: C = 1·A + 1·B, D = 1·A - 1·B$ nên (ABCD) $= (\frac{1}{1})$ : 
+<Example id="ex-p5-6" title="Ví dụ kiểm tra hàng điểm điều hòa trên P1">
+**Đề bài:** Trên $\mathcal{P}^1$, kiểm tra xem bốn điểm $A(1, 0)$, $B(0, 1)$, $C(1, 1)$ và $D(1, -1)$ có lập thành một hàng điểm điều hòa hay không.
 
+**Lời giải:** Vì $[C] = 1\cdot[A] + 1\cdot[B]$ ($\lambda_1 = 1, \mu_1 = 1$) và $[D] = 1\cdot[A] + (-1)\cdot[B]$ ($\lambda_2 = 1, \mu_2 = -1$), ta có:
 $$
-(\frac{-1}{1}) = -1.
+(ABCD) = \frac{1}{1} : \frac{-1}{1} = -1.
 $$
-
- Vậy C, D chia điều hòa A, B.
+Vậy cặp điểm $C, D$ chia điều hòa cặp điểm $A, B$, và bốn điểm $A, B, C, D$ lập thành một hàng điểm điều hòa.
 </Example>
 
-<Definition id="def-p5-7" title="d) Hình bốn cạnh toàn phần — α) Định nghĩa">
-Trong $\mathbb{P} ^{2}$, tập hợp gồm 4 đường thẳng trong đó không có 3 đường nào đồng quy gọi là một *hình bốn cạnh toàn phần*.
+### d) Hình bốn cạnh toàn phần
 
-Mỗi đường thẳng là một *cạnh* (4 cạnh).
-
-Mỗi giao điểm của hai cạnh là một *đỉnh* (6 đỉnh).
-
-Hai đỉnh không thuộc cùng một cạnh gọi là *hai đỉnh đối diện* (3 cặp đỉnh đối diện).
-
-Mỗi đường thẳng nối hai đỉnh đối diện là một *đường chéo* (3 đường chéo).
-
-Mỗi giao điểm của hai đường chéo là một *điểm chéo* (3 điểm chéo).
+<Definition id="def-p5-7" title="Định nghĩa hình bốn cạnh toàn phần (tr. 193)">
+Trong mặt phẳng xạ ảnh $\mathcal{P}^2$, một tập hợp gồm $4$ đường thẳng trong đó không có $3$ đường nào đồng quy được gọi là một *hình bốn cạnh toàn phần*.
+- Mỗi đường thẳng trong $4$ đường thẳng đó là một *cạnh* ($4$ cạnh).
+- Mỗi giao điểm của hai cạnh là một *đỉnh* ($\binom{4}{2} = 6$ đỉnh).
+- Hai đỉnh không thuộc cùng một cạnh gọi là *hai đỉnh đối diện* ($3$ cặp đỉnh đối diện).
+- Mỗi đường thẳng nối hai đỉnh đối diện là một *đường chéo* ($3$ đường chéo).
+- Mỗi giao điểm của hai đường chéo là một *điểm chéo* ($3$ điểm chéo).
 </Definition>
 
-<Theorem id="thm-p5-8" title="β) Định lí">
+<Theorem id="thm-p5-8" title="Định lí về tính điều hòa của hình bốn cạnh toàn phần (tr. 193–194)">
 Trong một hình bốn cạnh toàn phần, trên mỗi đường chéo, hai đỉnh đối diện và hai điểm chéo liên hiệp điều hòa với nhau.
 </Theorem>
 
 <Proof of="thm-p5-8">
-Cho hình bốn cạnh toàn phần $AA'BB'CC'$ có các đường chéo $AA', BB', CC'$.
+Cho hình bốn cạnh toàn phần có $6$ đỉnh chia thành $3$ cặp đỉnh đối diện $A, A'$; $B, B'$; $C, C'$ (kí hiệu $AA'BB'CC'$) và $3$ đường chéo tương ứng là $AA', BB', CC'$; gọi $3$ điểm chéo là $D = AA' \cap BB'$, $E = CC' \cap AA'$ và $F = CC' \cap BB'$ (Hình 32, tr. 193). Trên đường chéo $CC'$ ta cần chứng minh $(CC'EF) = -1$.
 
-Trên đường chéo $CC'$ cần chứng minh $(CC'EF) = -1$.
-
-Chọn ${A, B', B; A'}$ làm mục tiêu xạ ảnh, tức $A = (1,0,0), B' = (0,1,0), B = (0,0,1), A' = (1,1,1)$.
-
-Ta có $C = AB \cap A'B' = (1,0,1)$ và $C' = AB' \cap A'B = (1,1,0)$.
-
-Do đó đường thẳng $CC'$ có tọa độ $[-1,1,1]$ và $AA'$ có tọa độ $[0,-1,1]$, nên $E = CC' \cap AA' = (2,1,1)$; đường thẳng $BB'$ có tọa độ $[-1,0,0]$ nên $F = CC' \cap BB' = (0,1,-1)$.
-
-Để tính $(CC'EF)$ đặt $[E] = \lambda _{1}[C] + μ_{1}[C']$ và $[F] = \lambda _{2}[C] + μ_{2}[C']$:
- 
-
+Vì không có $3$ cạnh nào đồng quy nên trong $4$ đỉnh $A, B', B, A'$ bất kì $3$ điểm nào cũng không thẳng hàng. Ta chọn $\{A, B', B; A'\}$ làm mục tiêu xạ ảnh của $\mathcal{P}^2$, tức là:
 $$
-(2,1,1) = \lambda _{1}(1,0,1) + μ_{1}(1,1,0) \implies \lambda _{1} = 1, μ_{1} = 1; (0,1,-1) = \lambda _{2}(1,0,1) + μ_{2}(1,1,0) \implies \lambda _{2} = -1, μ_{2} = 1.
+A(1, 0, 0), \qquad B'(0, 1, 0), \qquad B(0, 0, 1), \qquad A'(1, 1, 1).
+$$
+Tìm tọa độ hai đỉnh đối diện còn lại $C$ và $C'$:
+- Đường thẳng $AB$ đi qua $A(1, 0, 0), B(0, 0, 1)$ có phương trình $x_2 = 0$; đường thẳng $A'B'$ đi qua $A'(1, 1, 1), B'(0, 1, 0)$ có phương trình $x_1 - x_3 = 0$. Do đó:
+  $$
+  C = AB \cap A'B' \implies C = (1, 0, 1).
+  $$
+- Đường thẳng $AB'$ đi qua $A(1, 0, 0), B'(0, 1, 0)$ có phương trình $x_3 = 0$; đường thẳng $A'B$ đi qua $A'(1, 1, 1), B(0, 0, 1)$ có phương trình $x_1 - x_2 = 0$. Do đó:
+  $$
+  C' = AB' \cap A'B \implies C' = (1, 1, 0).
+  $$
+
+Lập tọa độ các đường chéo $CC', AA', BB'$ và tìm các điểm chéo $E, F$:
+- $CC'$ đi qua $C(1, 0, 1)$ và $C'(1, 1, 0)$ có tọa độ $[-1, 1, 1]$ (tức $-x_1 + x_2 + x_3 = 0$);
+- $AA'$ đi qua $A(1, 0, 0)$ và $A'(1, 1, 1)$ có tọa độ $[0, -1, 1]$ (tức $-x_2 + x_3 = 0$);
+- $BB'$ đi qua $B(0, 0, 1)$ và $B'(0, 1, 0)$ có tọa độ $[-1, 0, 0]$ (tức $-x_1 = 0$).
+
+Do đó:
+$$
+\begin{cases}
+CC' = [-1, 1, 1], \\
+AA' = [0, -1, 1]
+\end{cases}
+\implies E = CC' \cap AA' = (2, 1, 1),
+$$
+$$
+\begin{cases}
+CC' = [-1, 1, 1], \\
+BB' = [-1, 0, 0]
+\end{cases}
+\implies F = CC' \cap BB' = (0, 1, -1).
 $$
 
- 
-Vậy $(CC'EF) = (\frac{μ_{1}}{\lambda _{1}})$ : $(\frac{μ_{2}}{\lambda _{2}}) = (\frac{1}{1})$ : $(\frac{1}{-1}) = -1$.
-
-Tính tương tự được $(BB'DF) = -1$ và $(AA'DE) = -1$.
+Để tính tỉ số kép $(CC'EF)$, ta giả sử $[E] = \lambda_1[C] + \mu_1[C']$ và $[F] = \lambda_2[C] + \mu_2[C']$. Thay tọa độ của $C, C', E, F$ vào hai hệ thức trên, ta có:
+$$
+\begin{bmatrix} 2 \\ 1 \\ 1 \end{bmatrix} = \lambda_1 \begin{bmatrix} 1 \\ 0 \\ 1 \end{bmatrix} + \mu_1 \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix} \implies \lambda_1 = 1,\; \mu_1 = 1,
+$$
+$$
+\begin{bmatrix} 0 \\ 1 \\ -1 \end{bmatrix} = \lambda_2 \begin{bmatrix} 1 \\ 0 \\ 1 \end{bmatrix} + \mu_2 \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix} \implies \lambda_2 = -1,\; \mu_2 = 1.
+$$
+Vậy:
+$$
+(CC'EF) = \frac{\mu_1}{\lambda_1} : \frac{\mu_2}{\lambda_2} = \frac{1}{1} : \frac{1}{-1} = -1.
+$$
+Thực hiện phép tính hoàn toàn tương tự cho hai đường chéo còn lại $BB'$ và $AA'$, ta cũng thu được:
+$$
+(BB'DF) = -1, \qquad (AA'DE) = -1.
+$$
 </Proof>
 
-<Example id="ex-p5-10" title="Ví dụ">
-Trong hình trên, $D = AA' \cap BB'$ có tọa độ $(0,1,1)$ (vì $AA'$ là $x_{3} = x_{2}$ và $BB'$ là $x_{1} = 0)$.
+<Example id="ex-p5-10" title="Ví dụ kiểm tra trực tiếp hai hàng điểm điều hòa trên BB' và AA'">
+**Đề bài:** Trong hệ mục tiêu xạ ảnh $\{A, B', B; A'\}$ của chứng minh Định lí trên, hãy tìm tọa độ điểm chéo $D = AA' \cap BB'$ và kiểm tra trực tiếp hai đẳng thức $(BB'DF) = -1$ và $(AA'DE) = -1$.
 
-Với $B = (0,0,1), B' = (0,1,0): D = 1·B + 1·B'$ và $F = (0,1,-1) = -1·B + 1·B'$ nên $(BB'DF) = (\frac{1}{1})$ : $(\frac{1}{-1}) = -1$, đúng như định lí.
+**Lời giải:** Vì $AA'$ có phương trình $-x_2 + x_3 = 0$ và $BB'$ có phương trình $x_1 = 0$, giao điểm $D = AA' \cap BB'$ có tọa độ $(0, 1, 1)$.
+- Trên đường chéo $BB'$ với $B(0, 0, 1)$ và $B'(0, 1, 0)$: ta có $[D] = (0, 1, 1) = 1\cdot[B] + 1\cdot[B']$ và $[F] = (0, 1, -1) = (-1)\cdot[B] + 1\cdot[B']$, nên $(BB'DF) = \dfrac{1}{1} : \dfrac{1}{-1} = -1$.
+- Trên đường chéo $AA'$ với $A(1, 0, 0)$ và $A'(1, 1, 1)$: ta có $[D] = (0, 1, 1) = (-1)\cdot[A] + 1\cdot[A']$ và $[E] = (2, 1, 1) = 1\cdot[A] + 1\cdot[A']$, nên $(AA'DE) = \dfrac{1}{-1} : \dfrac{1}{1} = -1$.
 </Example>
 
 ## 2. Tỉ số kép của bốn siêu phẳng thuộc một chùm
 
-<Definition id="def-p5-11" title="a) Định nghĩa chùm siêu phẳng">
-Trong $\mathbb{P} ^{n}$, tập hợp các siêu phẳng cùng đi qua một (n−2)-phẳng gọi là một *chùm siêu phẳng*, và (n−2)-phẳng đó là *giá* của chùm.
+<Definition id="def-p5-11" title="a) Định nghĩa chùm siêu phẳng (tr. 195)">
+Trong không gian xạ ảnh $\mathcal{P}^n$, tập hợp các siêu phẳng cùng đi qua một $(n - 2)$-phẳng được gọi là một *chùm siêu phẳng* và $(n - 2)$-phẳng đó là *giá* của chùm. Một chùm siêu phẳng được xác định bởi hai siêu phẳng phân biệt của chùm.
 
-Một chùm được xác định bởi hai siêu phẳng phân biệt của chùm.
-
-Gọi P, Q là hai siêu phẳng phân biệt của chùm với tọa độ $P = [p_{1}, \dots , p_{n+1}], Q = [q_{1}, \dots , q_{n+1}]$ đối với mục tiêu cho trước.
-
-Khi đó giá của chùm có phương trình
- 
-
+Gọi $P$ và $Q$ là hai siêu phẳng phân biệt nào đó của chùm và có tọa độ đối với một mục tiêu xạ ảnh cho trước lần lượt là:
 $$
-\begin{cases} p_{1}x_{1} + \dots + p_{n+1}x_{n+1} = 0 \\ q_{1}x_{1} + \dots + q_{n+1}x_{n+1} = 0. \end{cases}
+P = [p_1, p_2, \dots, p_{n+1}], \qquad Q = [q_1, q_2, \dots, q_{n+1}].
 $$
-
- 
-Nếu một siêu phẳng $R = [r_{1}, \dots , r_{n+1}]$ của chùm thì vì R đi qua $P \cap Q$ nên $r_{i} = \lambda p_{i} + μq_{i} (i = 1, \dots , n+1)$ với $( \lambda , μ) \neq (0,0)$.
-
-Mỗi cặp $( \lambda , μ) \neq (0,0)$ xác định một siêu phẳng của chùm, và (λ, μ), (kλ, kμ) xác định cùng một siêu phẳng.
-
-Viết [P], [Q], [R] là cột tọa độ của P, Q, R thì $[R] = \lambda [P] + μ[Q]$.
+Khi đó giá của chùm (tức giao $P \cap Q$) có phương trình:
+$$
+\begin{cases}
+p_1 x_1 + p_2 x_2 + \dots + p_{n+1} x_{n+1} = 0, \\
+q_1 x_1 + q_2 x_2 + \dots + q_{n+1} x_{n+1} = 0.
+\end{cases}
+$$
+Nếu $R = [r_1, r_2, \dots, r_{n+1}]$ là một siêu phẳng của chùm (có phương trình $r_1 x_1 + r_2 x_2 + \dots + r_{n+1} x_{n+1} = 0$), thì vì $R$ đi qua $P \cap Q$ nên tồn tại cặp số $(\lambda, \mu) \neq (0, 0)$ sao cho:
+$$
+r_i = \lambda p_i + \mu q_i \qquad (i = 1, 2, \dots, n + 1).
+$$
+Như vậy mỗi cặp số $(\lambda, \mu) \neq (0, 0)$ xác định một siêu phẳng của chùm, và hai cặp $(\lambda, \mu)$, $(k\lambda, k\mu)$ với $k \neq 0$ cùng xác định một siêu phẳng của chùm. Kí hiệu $[P], [Q], [R]$ lần lượt là ma trận cột tọa độ của các siêu phẳng $P, Q, R$, ta viết gọn:
+$$
+[R] = \lambda[P] + \mu[Q].
+$$
 </Definition>
 
-<Definition id="def-p5-12" title="b) Tỉ số kép của bốn siêu phẳng">
-Cho chùm xác định bởi P, Q; R và S là hai siêu phẳng của chùm: $[R] = \lambda _{1}[P] + μ_{1}[Q]$ và $[S] = \lambda _{2}[P] + μ_{2}[Q]$.
-
-Khi đó tỉ số $(\frac{μ_{1}}{\lambda _{1}})$ : $(\frac{μ_{2}}{\lambda _{2}})$ là *tỉ số kép của 4 siêu phẳng* P, Q, R, S lấy theo thứ tự đó:
- 
-
+<Definition id="def-p5-12" title="b) Tỉ số kép của chùm bốn siêu phẳng (tr. 195–196)">
+Trong không gian xạ ảnh $\mathcal{P}^n$ với mục tiêu tọa độ cho trước, cho một chùm siêu phẳng xác định bởi hai siêu phẳng phân biệt $P$ và $Q$. Giả sử $R$ và $S$ là hai siêu phẳng của chùm (khác $P$ và $Q$) được xác định bởi các hệ thức:
 $$
-(PQRS) = (\frac{μ_{1}}{\lambda _{1}}) : (\frac{μ_{2}}{\lambda _{2}}).
+\begin{cases}
+[R] = \lambda_1[P] + \mu_1[Q], \\
+[S] = \lambda_2[P] + \mu_2[Q].
+\end{cases}
 $$
-
- 
-Tỉ số kép của 4 siêu phẳng thuộc một chùm có các tính chất giống tỉ số kép của bốn điểm thẳng hàng.
-
-Nếu (PQRS) $= -1$ thì bốn siêu phẳng P, Q, R, S làm thành một *chùm điều hòa*.
+Khi đó tỉ số $\dfrac{\mu_1}{\lambda_1} : \dfrac{\mu_2}{\lambda_2}$ được gọi là *tỉ số kép của $4$ siêu phẳng* $P, Q, R, S$ của chùm lấy theo thứ tự đó và kí hiệu:
+$$
+(PQRS) = \frac{\mu_1}{\lambda_1} : \frac{\mu_2}{\lambda_2}.
+$$
 </Definition>
 
-<Theorem id="thm-p5-13" title="c) Định lí">
-Trong $\mathbb{P} ^{n}$, cho một chùm bốn siêu phẳng P, Q, R, S và một đường thẳng d không cắt giá của chùm.
+<Remark id="rem-p5-12" title="Chú ý về tính chất và chùm điều hòa (tr. 196)">
+- **$\alpha$)** Tỉ số kép của $4$ siêu phẳng thuộc một chùm có đầy đủ các tính chất (độc lập với mục tiêu tọa độ, bất biến xạ ảnh, các hệ thức hoán vị và các trường hợp đặc biệt) giống như tỉ số kép của bốn điểm thẳng hàng.
+- **$\beta$)** Nếu $(PQRS) = -1$ thì ta nói rằng bốn siêu phẳng $P, Q, R, S$ làm thành một *chùm điều hòa*.
+</Remark>
 
-Nếu A, B, C, D lần lượt là giao điểm của d với P, Q, R, S thì
- 
-
+<Theorem id="thm-p5-13" title="c) Định lí liên hệ tỉ số kép của chùm siêu phẳng và hàng điểm cắt (tr. 196–197)">
+Trong $\mathcal{P}^n$, cho một chùm bốn siêu phẳng $P, Q, R, S$ và một đường thẳng $d$ không cắt giá của chùm. Nếu $A, B, C, D$ lần lượt là giao điểm của $d$ với $P, Q, R, S$ thì:
 $$
 (PQRS) = (ABCD).
 $$
 </Theorem>
 
 <Proof of="thm-p5-13">
-Chọn mục tiêu xạ ảnh \{A$_{i}$; E\} sao cho $A_{1} = A, A_{2} = B$ còn $A_{3}, \dots , A_{n+1}$ thuộc giá của chùm.
+Ta chọn mục tiêu xạ ảnh $\{A_i; E\}$ sao cho $A_1 \equiv A$, $A_2 \equiv B$, còn $n - 1$ đỉnh $A_3, A_4, \dots, A_{n+1}$ là $n - 1$ điểm độc lập thuộc giá của chùm (Hình 33, tr. 196; điều này chọn được vì đường thẳng $d = AB$ không cắt giá $(n - 2)$-phẳng của chùm nên hệ $\{A_1, A_2, A_3, \dots, A_{n+1}\}$ độc lập).
 
-Khi đó siêu phẳng P đi qua mọi đỉnh của mục tiêu trừ $A_{2}$ nên P có phương trình $x_{2} = 0$ và tọa độ $[0,1,0, \dots ,0]$; tương tự Q có phương trình $x_{1} = 0$ và tọa độ $[1,0, \dots ,0]$.
+Khi đó siêu phẳng $P$ đi qua tất cả các đỉnh của mục tiêu trừ đỉnh $A_2$, nên $P$ có phương trình $x_2 = 0$ và có tọa độ $P = [0, 1, 0, \dots, 0]$. Lập luận tương tự, siêu phẳng $Q$ đi qua mọi đỉnh của mục tiêu trừ đỉnh $A_1$, nên $Q$ có phương trình $x_1 = 0$ và có tọa độ $Q = [1, 0, 0, \dots, 0]$.
 
-Giả sử R có $[R] = \lambda _{1}[P] + μ_{1}[Q]$, tức $R = [μ_{1}, \lambda _{1}, 0, \dots , 0]$ và có phương trình $μ_{1}x_{1} + \lambda _{1}x_{2} = 0$.
-
-Đường thẳng AB có phương trình tham số $[X] = t_{1}[A] + t_{2}[B]$, tức $X = (t_{1}, t_{2}, 0, \dots , 0)$.
-
-Điểm $C \in AB \cap R$ thỏa $μ_{1}t_{1} + \lambda _{1}t_{2} = 0$, chọn $t_{1} = - \lambda _{1}, t_{2} = μ_{1}: C = (- \lambda _{1}, μ_{1}, 0, \dots , 0)$, tức $[C] = - \lambda _{1}[A] + μ_{1}[B] (1)$.
-
-Với $D \in AB \cap S, [S] = \lambda _{2}[P] + μ_{2}[Q]$, tương tự $[D] = - \lambda _{2}[A] + μ_{2}[B] (2)$.
-
-Từ $(1)$ và $(2)$:
- 
-
+Giả sử $R$ là một siêu phẳng của chùm $(P, Q)$ xác định bởi cặp số $(\lambda_1, \mu_1)$ *(đính chính sách gốc tr. 197 in nhầm thứ tự cặp số thành $(\mu_1, \lambda_1)$)*, nghĩa là:
 $$
-(ABCD) = (\frac{μ_{1}}{- \lambda _{1}}) : (\frac{μ_{2}}{- \lambda _{2}}) = (\frac{μ_{1}}{\lambda _{1}}) : (\frac{μ_{2}}{\lambda _{2}}) = (PQRS).
+[R] = \lambda_1[P] + \mu_1[Q].
+$$
+Do đó $R = [\mu_1, \lambda_1, 0, \dots, 0]$ và $R$ có phương trình:
+$$
+\mu_1 x_1 + \lambda_1 x_2 = 0.
+$$
+
+Bây giờ ta xét tọa độ giao điểm $C$ của đường thẳng $d = AB$ với siêu phẳng $R$ của chùm $(P, Q)$. Đường thẳng $AB$ có phương trình tham số $[X] = t_1[A] + t_2[B]$, tức là $X = (t_1, t_2, 0, \dots, 0)$. Muốn cho điểm $C$ thuộc đường thẳng $AB$ đồng thời thuộc siêu phẳng $R$ thì tọa độ của $C$ phải thỏa mãn phương trình của $R$, nghĩa là:
+$$
+\mu_1 t_1 + \lambda_1 t_2 = 0.
+$$
+Ta có thể chọn $t_1 = -\lambda_1,\; t_2 = \mu_1$. Do đó giao điểm $C$ có tọa độ $C = (-\lambda_1, \mu_1, 0, \dots, 0)$, tức là:
+$$
+C \in AB \cap R \iff [C] = -\lambda_1[A] + \mu_1[B]. \tag{1}
+$$
+
+Gọi $D \in AB \cap S$. Chứng minh tương tự như đối với $C$, với giả thiết $[S] = \lambda_2[P] + \mu_2[Q]$, ta có:
+$$
+[D] = -\lambda_2[A] + \mu_2[B]. \tag{2}
+$$
+
+Từ $(1)$ và $(2)$ suy ra:
+$$
+(ABCD) = \frac{\mu_1}{-\lambda_1} : \frac{\mu_2}{-\lambda_2} = \frac{\mu_1}{\lambda_1} : \frac{\mu_2}{\lambda_2} = (PQRS).
 $$
 </Proof>
 
-<Example id="ex-p5-15" title="Ví dụ">
-Trong $\mathbb{P} ^{2}$, chùm đường thẳng qua điểm $(0,0,1)$: 
-
+<Example id="ex-p5-15" title="Ví dụ kiểm chứng định lí cắt chùm đường thẳng trong P2">
+**Đề bài:** Trong $\mathcal{P}^2$, xét chùm bốn đường thẳng cùng đi qua điểm $O(0, 0, 1)$:
 $$
-\begin{cases} P: x_{1} = 0 \\ Q: x_{2} = 0 \\ R: x_{1} + x_{2} = 0 \\ S: x_{1} - x_{2} = 0. \end{cases}
+P: x_1 = 0, \qquad Q: x_2 = 0, \qquad R: x_1 + x_2 = 0, \qquad S: x_1 - x_2 = 0.
 $$
+Tính tỉ số kép $(PQRS)$, tìm bốn giao điểm $A, B, C, D$ của chùm với đường thẳng $d: x_3 = 0$ (không đi qua $O$) và kiểm tra $(ABCD) = (PQRS)$.
 
- Tọa độ $P = [1,0,0], Q = [0,1,0], R = [1,1,0] = 1·P + 1·Q, S = [1,-1,0] = 1·P - 1·Q$, nên (PQRS) $= (\frac{1}{1})$ : $(\frac{-1}{1}) = -1$ (chùm điều hòa).
-
-Đường thẳng $d: x_{3} = 0$ không đi qua $(0,0,1)$ cắt P, Q, R, S tại $A = (0,1,0), B = (1,0,0), C = (1,-1,0), D = (1,1,0)$.
-
-$C = -1·A + 1·B$ và $D = 1·A + 1·B$, nên (ABCD) $= (\frac{1}{-1})$ : $(\frac{1}{1}) = -1 =$ (PQRS).
+**Lời giải:**
+- Tọa độ bốn đường thẳng là $P = [1, 0, 0]$, $Q = [0, 1, 0]$, $R = [1, 1, 0] = 1\cdot[P] + 1\cdot[Q]$ và $S = [1, -1, 0] = 1\cdot[P] - 1\cdot[Q]$. Vậy:
+  $$
+  (PQRS) = \frac{1}{1} : \frac{-1}{1} = -1
+  $$
+  (bốn đường thẳng lập thành một chùm điều hòa).
+- Giao của $d: x_3 = 0$ lần lượt với $P, Q, R, S$ là $A(0, 1, 0)$, $B(1, 0, 0)$, $C(1, -1, 0)$ và $D(1, 1, 0)$. Ta có $[C] = (-1)\cdot[A] + 1\cdot[B]$ và $[D] = 1\cdot[A] + 1\cdot[B]$, suy ra:
+  $$
+  (ABCD) = \frac{1}{-1} : \frac{1}{1} = -1 = (PQRS).
+  $$
 </Example>
 
-<Definition id="def-p5-16" title="Ứng dụng">
-Trong $\mathbb{P} ^{2}$ bằng phương pháp cắt và chiếu có thể chuyển tỉ số kép của một chùm bốn đường thẳng sang một chùm bốn đường thẳng khác, hoặc chuyển tỉ số kép của một hàng bốn điểm sang một hàng bốn điểm khác: (abcd) $=$ (ABCD) $= (a'b'c'd')$ và (ABCD) $=$ (abcd) $= (A'B'C'D')$.
-</Definition>
+<Remark id="rem-p5-16" title="Ứng dụng: phương pháp cắt và chiếu trong P2 (tr. 198)">
+Trong mặt phẳng xạ ảnh $\mathcal{P}^2$, bằng phương pháp *cắt* (cắt một chùm đường thẳng bởi một đường thẳng không qua tâm chùm) và *chiếu* (chiếu một hàng điểm từ một tâm ngoài giá hàng điểm), ta có thể:
+- Chuyển tỉ số kép của một chùm bốn đường thẳng $(a, b, c, d)$ (tâm $O$) sang một chùm bốn đường thẳng khác $(a', b', c', d')$ (tâm $O'$) thông qua hàng bốn giao điểm $(A, B, C, D)$ trên một đường thẳng cắt chung (Hình 34, tr. 198):
+  $$
+  (abcd) = (ABCD) = (a'b'c'd').
+  $$
+- Chuyển tỉ số kép của một hàng bốn điểm $(A, B, C, D)$ sang một hàng bốn điểm khác $(A', B', C', D')$ thông qua chùm đường thẳng $(a, b, c, d)$ nối từ một tâm chiếu $O$:
+  $$
+  (ABCD) = (abcd) = (A'B'C'D').
+  $$
+</Remark>
 
 ## 3. Tọa độ xạ ảnh không thuần nhất
 
-<Definition id="def-p5-17" title="a) Trên đường thẳng xạ ảnh — α) Định nghĩa">
-Trên đường thẳng xạ ảnh $\mathbb{P} ^{1}$ với mục tiêu xạ ảnh ${A_{1}, A_{2}; E}$ đã chọn, một điểm $X \neq A_{1}$ có tọa độ xạ ảnh $(x_{1}, x_{2})$.
+### a) Trên đường thẳng xạ ảnh $\mathcal{P}^1$
 
-Khi đó tỉ số $\frac{x_{1}}{x_{2}}$ gọi là *tọa độ xạ ảnh không thuần nhất* của điểm X đối với mục tiêu xạ ảnh đã cho; mục tiêu có $A_{1} = (1,0), A_{2} = (0,1), E = (1,1)$.
+<Definition id="def-p5-17" title="Định nghĩa tọa độ xạ ảnh không thuần nhất trên P1 (tr. 198)">
+Trên đường thẳng xạ ảnh $\mathcal{P}^1$ với mục tiêu xạ ảnh $\{A_1, A_2; E\}$ đã chọn ($A_1(1, 0)$, $A_2(0, 1)$, $E(1, 1)$, Hình 35), một điểm $X \neq A_1$ có <GlossaryTerm termId="toa-do-xa-anh">tọa độ xạ ảnh</GlossaryTerm> là $(x_1, x_2)$ (do đó $x_2 \neq 0$). Khi đó tỉ số $\dfrac{x_1}{x_2}$ được gọi là *tọa độ xạ ảnh không thuần nhất* của điểm $X$ đối với mục tiêu xạ ảnh cho trước.
 </Definition>
 
-<Theorem id="thm-p5-18" title="β) Tính chất">
-Tọa độ xạ ảnh không thuần nhất của một điểm X trên đường thẳng xạ ảnh đối với mục tiêu ${A_{1}, A_{2}; E}$ bằng tỉ số kép $(A_{1}A_{2}EX)$.
+<Theorem id="thm-p5-18" title="Tính chất biểu diễn bằng tỉ số kép trên P1 (tr. 199)">
+Tọa độ xạ ảnh không thuần nhất của một điểm $X$ trên đường thẳng xạ ảnh $\mathcal{P}^1$ đối với mục tiêu xạ ảnh $\{A_1, A_2; E\}$ bằng tỉ số kép $(A_1 A_2 E X)$:
+$$
+(A_1 A_2 E X) = \frac{x_1}{x_2}.
+$$
 </Theorem>
 
 <Proof of="thm-p5-18">
-Để tính $(A_{1}A_{2}EX)$, giả sử $[E] = \lambda _{1}[A_{1}] + μ_{1}[A_{2}]$ và $[X] = \lambda _{2}[A_{1}] + μ_{2}[A_{2}]$.
-
-Thay tọa độ của $A_{1}, A_{2}, E, X$:
- 
-
+Để tính tỉ số kép $(A_1 A_2 E X)$, ta giả sử:
 $$
-(1,1) = \lambda _{1}(1,0) + μ_{1}(0,1) \implies \lambda _{1} = 1, μ_{1} = 1; (x_{1}, x_{2}) = \lambda _{2}(1,0) + μ_{2}(0,1) \implies \lambda _{2} = x_{1}, μ_{2} = x_{2}.
+\begin{cases}
+[E] = \lambda_1[A_1] + \mu_1[A_2], \\
+[X] = \lambda_2[A_1] + \mu_2[A_2].
+\end{cases}
 $$
-
- 
-Vậy $(A_{1}A_{2}EX) = (\frac{1}{1})$ : $(\frac{x_{2}}{x_{1}}) = \frac{x_{1}}{x_{2}}$.
+Thay tọa độ của các điểm $A_1(1, 0)$, $A_2(0, 1)$, $E(1, 1)$ và $X(x_1, x_2)$ vào các biểu thức trên, ta có:
+$$
+\begin{bmatrix} 1 \\ 1 \end{bmatrix} = \lambda_1 \begin{bmatrix} 1 \\ 0 \end{bmatrix} + \mu_1 \begin{bmatrix} 0 \\ 1 \end{bmatrix} \implies \lambda_1 = 1,\; \mu_1 = 1,
+$$
+$$
+\begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \lambda_2 \begin{bmatrix} 1 \\ 0 \end{bmatrix} + \mu_2 \begin{bmatrix} 0 \\ 1 \end{bmatrix} \implies \lambda_2 = x_1,\; \mu_2 = x_2.
+$$
+Vậy (với $x_1, x_2 \neq 0$):
+$$
+(A_1 A_2 E X) = \frac{1}{1} : \frac{x_2}{x_1} = \frac{x_1}{x_2}.
+$$
+*(Nếu $X \equiv A_2$, tức $x_1 = 0, x_2 \neq 0$, thì theo quy ước mở rộng Mục 1b ($\gamma$) ta vẫn có $(A_1 A_2 E A_2) = 0 = \dfrac{0}{x_2}$; nếu $X \equiv A_1$, tức $x_2 = 0$, ta có $(A_1 A_2 E A_1) = \infty$.)*
 </Proof>
 
-<Remark title="Chú ý">
-Nhận xét.
-
-Trên đường thẳng xạ ảnh, nếu biết tọa độ xạ ảnh của điểm X là $(x_{1}, x_{2})$ với $x_{2} \neq 0$ thì tọa độ không thuần nhất của X là $\frac{x_{1}}{x_{2}}$.
-
-Ngược lại, nếu biết tọa độ không thuần nhất của một điểm là m thì tọa độ xạ ảnh của nó là (m, 1).
-
-Đặc biệt, với tọa độ xạ ảnh là cặp $(x_{1}, 0)$ ta quy ước tọa độ không thuần nhất là $\infty$ (vô tận) và ngược lại.
+<Remark id="rem-p5-18" title="Nhận xét về quy đổi tọa độ trên P1 (tr. 199)">
+Trên đường thẳng xạ ảnh $\mathcal{P}^1$:
+- Nếu biết tọa độ xạ ảnh thuần nhất của một điểm $X$ là $(x_1, x_2)$ với $x_2 \neq 0$, thì tọa độ xạ ảnh không thuần nhất của điểm đó là $\dfrac{x_1}{x_2}$.
+- Ngược lại, nếu biết tọa độ xạ ảnh không thuần nhất của một điểm là $m \in \mathbb{R}$, thì tọa độ xạ ảnh thuần nhất của điểm đó là $(m, 1)$.
+- Đặc biệt, với tọa độ xạ ảnh là cặp số $(x_1, 0)$ ($x_1 \neq 0$, tức điểm $A_1$), ta quy ước lấy tọa độ không thuần nhất của điểm đó là $\infty$ (*vô tận*) và ngược lại.
 </Remark>
 
-<Example id="ex-p5-20" title="Ví dụ">
-Trên $\mathbb{P} ^{1}$ với mục tiêu ${A_{1} = (1,0), A_{2} = (0,1); E = (1,1)}$, điểm $X = (3,2)$ có tọa độ không thuần nhất $\frac{3}{2}$.
+<Example id="ex-p5-20" title="Ví dụ quy đổi tọa độ xạ ảnh và tọa độ không thuần nhất trên P1">
+**Đề bài:** Trên $\mathcal{P}^1$ với mục tiêu xạ ảnh $\{A_1, A_2; E\}$, hãy:
+1. Tìm tọa độ không thuần nhất của điểm $X(3, 2)$ và kiểm chứng bằng tỉ số kép $(A_1 A_2 E X)$.
+2. Tìm tọa độ xạ ảnh thuần nhất của điểm $Y$ có tọa độ không thuần nhất bằng $5$, và xác định tọa độ không thuần nhất của điểm $Z(4, 0)$.
 
-Kiểm tra bằng tỉ số kép: $E = 1·A_{1} + 1·A_{2}$ và $X = 3·A_{1} + 2·A_{2}$ nên $(A_{1}A_{2}EX) = (\frac{1}{1})$ : 
-
-$$
-(\frac{2}{3}) = \frac{3}{2}.
-$$
-
- Điểm có tọa độ không thuần nhất $m = 5$ có tọa độ xạ ảnh $(5,1)$; điểm $(4,0) = 4A_{1}$ có tọa độ không thuần nhất $\infty$.
+**Lời giải:**
+1. Điểm $X(3, 2)$ có $x_2 = 2 \neq 0$ nên tọa độ không thuần nhất là $\dfrac{3}{2}$. Kiểm tra bằng tỉ số kép: $[E] = 1\cdot[A_1] + 1\cdot[A_2]$ và $[X] = 3\cdot[A_1] + 2\cdot[A_2]$, nên $(A_1 A_2 E X) = \dfrac{1}{1} : \dfrac{2}{3} = \dfrac{3}{2}$.
+2. Điểm $Y$ có tọa độ không thuần nhất $m = 5$ nên tọa độ xạ ảnh thuần nhất là $(5, 1)$. Điểm $Z(4, 0) \equiv A_1$ có $x_2 = 0$ nên tọa độ không thuần nhất quy ước là $\infty$.
 </Example>
 
-<Definition id="def-p5-21" title="b) Trong không gian xạ ảnh Pn — α) Định nghĩa">
-Trong $\mathbb{P} ^{n}$, với mục tiêu xạ ảnh \{A$_{i}$; E\} cho trước, cho điểm X có tọa độ xạ ảnh $(x_{1}, x_{2}, \dots , x_{n+1})$ với $x_{n+1} \neq 0$.
+### b) Trong không gian xạ ảnh $\mathcal{P}^n$
 
-Khi đó bộ n số thực có thứ tự $(X_{1}, X_{2}, \dots , X_{n})$, trong đó $X_{i} = \frac{x_{i}}{x_{n+1}} (i = 1, 2, \dots , n)$, gọi là *tọa độ xạ ảnh không thuần nhất* của điểm X đối với mục tiêu đã cho.
+<Definition id="def-p5-21" title="Định nghĩa tọa độ xạ ảnh không thuần nhất trong Pn (tr. 199–200)">
+Trong không gian xạ ảnh $\mathcal{P}^n$, với mục tiêu xạ ảnh $\{A_i; E\}$ cho trước, cho một điểm $X$ có tọa độ xạ ảnh $(x_1, x_2, \dots, x_{n+1})$ trong đó $x_{n+1} \neq 0$. Khi đó bộ $n$ số thực có thứ tự $(X_1, X_2, \dots, X_n)$, với:
+$$
+X_i = \frac{x_i}{x_{n+1}} \qquad (i = 1, 2, \dots, n),
+$$
+được gọi là *tọa độ xạ ảnh không thuần nhất* của điểm $X$ đối với mục tiêu xạ ảnh đã cho.
 </Definition>
 
-<Theorem id="thm-p5-22" title="β) Tính chất">
-Trong $\mathbb{P} ^{n}$ cho mục tiêu \{A$_{i}$; E\}.
-
-Xét đường thẳng A$_{i}$A$_{n+1}$ và chùm siêu phẳng P, Q, R, S có giá là (n−2)-phẳng xác định bởi $n-1$ đỉnh còn lại của mục tiêu và lần lượt đi qua các điểm A$_{i}$, A$_{n+1}$, E, X.
-
-Gọi E$_{i}$ và X$_{i}$ lần lượt là giao điểm của đường thẳng A$_{i}$A$_{n+1}$ với R và S.
-
-Khi đó
- 
-
+<Theorem id="thm-p5-22" title="Tính chất ý nghĩa hình học bằng tỉ số kép trong Pn (tr. 200–202)">
+Trong không gian xạ ảnh $\mathcal{P}^n$, cho mục tiêu xạ ảnh $\{A_i; E\}$. Với mỗi $i \in \{1, 2, \dots, n\}$, ta xét đường thẳng $A_i A_{n+1}$ và chùm bốn siêu phẳng $P, Q, R, S$ có giá là $(n - 2)$-phẳng xác định bởi $n - 1$ đỉnh còn lại của mục tiêu (các đỉnh $A_j$ với $j \neq i, n + 1$), lần lượt đi qua các điểm $A_i, A_{n+1}, E, X$ (trong đó $x_{n+1} \neq 0$). Gọi $E_i$ và $X_i$ lần lượt là giao điểm của đường thẳng $A_i A_{n+1}$ với các siêu phẳng $R$ và $S$. Khi đó ta có:
 $$
-(A_{i}A_{n+1}E_{i}X_{i}) = \frac{x_{i}}{x_{n+1}}.
+(A_i A_{n+1} E_i X_i) = \frac{x_i}{x_{n+1}}.
 $$
 </Theorem>
 
 <Proof of="thm-p5-22">
-Siêu phẳng P không đi qua A$_{n+1}$ nên có phương trình $x_{n+1} = 0$, tức $P = [0, \dots ,0,1]$.
+Siêu phẳng $P$ đi qua $n - 1$ đỉnh của giá và đỉnh $A_i$ nên không đi qua đỉnh $A_{n+1}$; do đó $P$ có phương trình $x_{n+1} = 0$, nghĩa là tọa độ siêu phẳng $P = [0, \dots, 0, 1]$. Siêu phẳng $Q$ đi qua $n - 1$ đỉnh của giá và đỉnh $A_{n+1}$ nên không đi qua đỉnh $A_i$; do đó $Q$ có phương trình $x_i = 0$, nghĩa là $Q = [0, \dots, 0, 1, 0, \dots, 0]$ (số $1$ ở vị trí thứ $i$, Hình 36, tr. 200–201).
 
-Siêu phẳng Q không đi qua A$_{i}$ nên có phương trình $x_{i} = 0$, tức $Q = [0, \dots ,0,1,0, \dots ,0]$ (số 1 ở cột thứ i).
-
-Mọi siêu phẳng T của chùm (P, Q) có $[T] = \lambda [P] + μ[Q]$, tức $T = (0, \dots , 0, μ, 0, \dots , 0, \lambda )$ và có phương trình $μx_{i} + \lambda x_{n+1} = 0$.
-
-• R là siêu phẳng của chùm đi qua $E(1,1, \dots ,1)$ nên $μ + \lambda = 0$; chọn $μ = 1, \lambda = -1: [R] = -[P] + [Q]$.
-
-• S là siêu phẳng của chùm đi qua $X(x_{1}, \dots , x_{n+1})$ nên $μx_{i} + \lambda x_{n+1} = 0$; chọn $μ = x_{n+1}, \lambda = -x_{i}: [S] = -x_{i}[P] + x_{n+1}[Q]$.
-
-Do đó (PQRS) $= (\frac{1}{-1})$ : $(\frac{x_{n+1}}{-x_{i}}) = \frac{x_{i}}{x_{n+1}}$.
-
-Mặt khác (PQRS) $=$ (A$_{i}$A$_{n+1}$E$_{i}$X$_{i}$), nên (A$_{i}$A$_{n+1}$E$_{i}$X$_{i}$) $= \frac{x_{i}}{x_{n+1}}$.
-
-Đẳng thức này chứng tỏ trên đường thẳng A$_{i}$A$_{n+1}$ tọa độ xạ ảnh không thuần nhất của X$_{i}$ đối với mục tiêu \{A$_{i}$, A$_{n+1}$; E$_{i}$\} là $\frac{x_{i}}{x_{n+1}}$.
-
-Vậy nếu điểm $X \in \mathbb{P}^{n}$ có tọa độ xạ ảnh $(x_{1}, \dots , x_{n+1})$ với $x_{n+1} \neq 0$ thì tọa độ xạ ảnh không thuần nhất của nó là bộ n số
- 
-
+Mọi siêu phẳng $T$ của chùm $(P, Q)$ được biểu thị bởi hệ thức:
 $$
-(\frac{x_{1}}{x_{n+1}}, \frac{x_{2}}{x_{n+1}}, \dots , \frac{x_{n}}{x_{n+1}}) = (X_{1}, X_{2}, \dots , X_{n}), X_{i} = \frac{x_{i}}{x_{n+1}}.
+[T] = \lambda[P] + \mu[Q].
+$$
+Do đó $T = [0, \dots, 0, \mu, 0, \dots, 0, \lambda]$ *(sách gốc tr. 200 in ngoặc tròn $(0, \dots, \mu, \dots, \lambda)$)*, và phương trình của $T$ là:
+$$
+\mu x_i + \lambda x_{n+1} = 0.
 $$
 
- 
-Ngược lại, nếu biết tọa độ không thuần nhất $(X_{1}, X_{2}, \dots , X_{n})$ của một điểm thì tọa độ xạ ảnh của nó là $(X_{1}, X_{2}, \dots , X_{n}, 1)$.
+- Vì $R$ là siêu phẳng của chùm $(P, Q)$ đi qua điểm đơn vị $E(1, 1, \dots, 1)$ nên $\mu + \lambda = 0$. Ta có thể chọn $\mu = 1$ và $\lambda = -1$, suy ra:
+  $$
+  [R] = -[P] + [Q].
+  $$
+- Còn $S$ là siêu phẳng của chùm $(P, Q)$ đi qua điểm $X(x_1, x_2, \dots, x_{n+1})$ nên $\mu x_i + \lambda x_{n+1} = 0$. Ta có thể chọn $\mu = x_{n+1}$ và $\lambda = -x_i$, suy ra:
+  $$
+  [S] = -x_i[P] + x_{n+1}[Q].
+  $$
+
+Do đó (với $x_i \neq 0$):
+$$
+(PQRS) = \frac{1}{-1} : \frac{x_{n+1}}{-x_i} = \frac{x_i}{x_{n+1}}
+$$
+*(khi $x_i = 0$ thì $S \equiv Q$ nên theo quy ước mở rộng $(PQRS) = (PQRQ) = 0 = \dfrac{0}{x_{n+1}}$, công thức vẫn đúng)*. Mặt khác, đường thẳng $A_i A_{n+1}$ không cắt giá của chùm $(P, Q)$ và lần lượt cắt $P, Q, R, S$ tại $A_i, A_{n+1}, E_i, X_i$, nên theo Định lí Mục 2c:
+$$
+(A_i A_{n+1} E_i X_i) = (PQRS) = \frac{x_i}{x_{n+1}}.
+$$
+
+Đẳng thức trên chứng tỏ rằng trên đường thẳng $A_i A_{n+1}$, tọa độ xạ ảnh không thuần nhất của điểm $X_i$ đối với mục tiêu $\{A_i, A_{n+1}; E_i\}$ chính là $\dfrac{x_i}{x_{n+1}}$.
+
+Như vậy, đối với một mục tiêu xạ ảnh cho trước, nếu một điểm $X \in \mathcal{P}^n$ có tọa độ xạ ảnh $(x_1, x_2, \dots, x_{n+1})$ với $x_{n+1} \neq 0$, thì tọa độ xạ ảnh không thuần nhất của nó là bộ $n$ số thực có thứ tự:
+$$
+\left(\frac{x_1}{x_{n+1}},\; \frac{x_2}{x_{n+1}},\; \dots,\; \frac{x_n}{x_{n+1}}\right) = (X_1, X_2, \dots, X_n), \qquad X_i = \frac{x_i}{x_{n+1}} \quad (i = 1, 2, \dots, n).
+$$
+Ngược lại, nếu biết tọa độ xạ ảnh không thuần nhất của một điểm $X$ là $(X_1, X_2, \dots, X_n)$, thì ta suy ra ngay tọa độ xạ ảnh thuần nhất của điểm đó là $(X_1, X_2, \dots, X_n, 1)$.
 </Proof>
 
-<Remark title="Chú ý">
-Chú ý.
-
-Các điểm có tọa độ xạ ảnh $(x_{1}, \dots , x_{n+1})$ với $x_{n+1} = 0$ đều không xác định được tọa độ xạ ảnh không thuần nhất, vì khi đó ta có bộ n số $\infty$ và một bộ như thế ứng với tất cả các điểm X của siêu phẳng có phương trình $x_{n+1} = 0$ chứa các đỉnh $A_{1}, A_{2}, \dots , A_{n}$.
+<Remark id="rem-p5-22" title="Chú ý về siêu phẳng không xác định tọa độ không thuần nhất (tr. 202)">
+Các điểm có tọa độ xạ ảnh $(x_1, x_2, \dots, x_{n+1})$ với $x_{n+1} = 0$ đều **không xác định được tọa độ xạ ảnh không thuần nhất**, vì khi đó ta có một bộ $n$ số $\infty$ và một bộ như thế sẽ ứng với tất cả các điểm $X$ của siêu phẳng có phương trình $x_{n+1} = 0$ chứa các đỉnh $A_1, A_2, \dots, A_n$.
 </Remark>
 
-<Example id="ex-p5-24" title="Ví dụ">
-Trong $\mathbb{P} ^{2}$ với mục tiêu ${A_{1}, A_{2}, A_{3}; E}$, điểm $X = (4,6,2)$ có $x_{3} = 2 \neq 0$ nên tọa độ không thuần nhất là $(X_{1}, X_{2}) = (\frac{4}{2}, \frac{6}{2}) = (2, 3)$.
+<Example id="ex-p5-24" title="Ví dụ tính tọa độ không thuần nhất và kiểm tra tỉ số kép trong P2">
+**Đề bài:** Trong mặt phẳng xạ ảnh $\mathcal{P}^2$ với mục tiêu xạ ảnh $\{A_1, A_2, A_3; E\}$, cho điểm $X(4, 6, 2)$ và điểm $Y(1, 2, 0)$.
+1. Tìm tọa độ xạ ảnh không thuần nhất $(X_1, X_2)$ của $X$ và giải thích trường hợp của $Y$.
+2. Xác định các giao điểm $E_1, X_1$ trên đường thẳng $A_1 A_3$ như trong Định lí Mục 3b và kiểm tra trực tiếp $(A_1 A_3 E_1 X_1) = X_1$.
 
-Ngược lại điểm có tọa độ không thuần nhất $(2,3)$ có tọa độ xạ ảnh $(2,3,1)$ (cũng là $(4,6,2)$ vì cùng tỉ lệ).
-
-Kiểm tra bằng tỉ số kép trên đường thẳng $A_{1}A_{3}$ (phương trình $x_{2} = 0): E_{1} = (1,0,1) = 1·A_{1} + 1·A_{3}$ và $X_{1} = (4,0,2) = 4A_{1} + 2A_{3}$ (hình chiếu của X lên $A_{1}A_{3})$ nên $(A_{1}A_{3}E_{1}X_{1}) = (\frac{1}{1})$ : 
-
-$$
-(\frac{2}{4}) = 2 = \frac{x_{1}}{x_{3}}.
-$$
-
- Điểm $(1,2,0)$ có $x_{3} = 0$, ta không gán cho nó tọa độ không thuần nhất hữu hạn (nó thuộc đường thẳng $x_{3} = 0$ chứa $A_{1}, A_{2})$.
+**Lời giải:**
+1. Điểm $X(4, 6, 2)$ có $x_3 = 2 \neq 0$ nên tọa độ không thuần nhất là $(X_1, X_2) = \left(\dfrac{4}{2}, \dfrac{6}{2}\right) = (2, 3)$ (tương ứng ngược lại tọa độ thuần nhất $(2, 3, 1) \equiv (4, 6, 2)$). Điểm $Y(1, 2, 0)$ có $x_3 = 0$ (nằm trên đường thẳng $A_1 A_2: x_3 = 0$) nên không xác định được tọa độ không thuần nhất hữu hạn.
+2. Trong $\mathcal{P}^2$, giá của chùm đối với $i = 1$ là điểm $A_2(0, 1, 0)$; đường thẳng $A_1 A_3$ có phương trình $x_2 = 0$. Đường thẳng $R = A_2 E$ ($x_1 - x_3 = 0$) cắt $A_1 A_3$ tại $E_1(1, 0, 1) = 1\cdot[A_1] + 1\cdot[A_3]$, còn đường thẳng $S = A_2 X$ ($2x_1 - 4x_3 = 0$) cắt $A_1 A_3$ tại $X_1(4, 0, 2) = 4\cdot[A_1] + 2\cdot[A_3]$. Suy ra:
+   $$
+   (A_1 A_3 E_1 X_1) = \frac{1}{1} : \frac{2}{4} = 2 = \frac{4}{2} = X_1.
+   $$
 </Example>
 
-## Bài tập vận dụng và củng cố
+## Bài tập (§5 — tr. 271–272)
 
-<Exercise id="exr-p5-1" title="Tỉ số kép của 4 điểm thẳng hàng (§5, mục 1)">
-Trên P¹ cho A(1,0), B(0,1), C(1,1), D(1,2). Tính (ABCD).
+<Exercise id="exr-p5-3-42" title="Bài 3.42 — Tính tỉ số kép và tìm điểm chia điều hòa trong P2 (tr. 271)">
+Trong $\mathcal{P}^2$ với mục tiêu xạ ảnh cho trước, cho ba điểm $A(1, 2, 0)$, $B(2, 1, 1)$, $C(5, 4, 2)$.
 
+a) Tính tỉ số kép $(ABCD)$ biết rằng điểm $D$ có tọa độ là $(4, 5, 1)$.
+
+b) Tìm tọa độ điểm $M$ sao cho $(ABCM) = -1$.
 
 <Hint>
-Viết C =  $ lambda$ ₁A + μ₁B, D =  $ lambda$ ₂A + μ₂B thì (ABCD) = (μ₁/ $ lambda$ ₁) : (μ₂/ $ lambda$ ₂).
+Biểu diễn $[C], [D], [M]$ dưới dạng tổ hợp tuyến tính $\lambda[A] + \mu[B]$ của $[A]$ và $[B]$, sau đó áp dụng trực tiếp công thức $(ABCD) = \dfrac{\mu_1}{\lambda_1} : \dfrac{\mu_2}{\lambda_2}$.
 </Hint>
 
 <Solution>
-C = 1·A + 1·B và D = 1·A + 2·B.
+Trước hết ta kiểm tra $C$ thuộc đường thẳng $AB$ bằng cách tìm $\lambda_1, \mu_1$ sao cho $[C] = \lambda_1[A] + \mu_1[B]$:
+$$
+\begin{cases}
+\lambda_1 + 2\mu_1 = 5, \\
+2\lambda_1 + \mu_1 = 4, \\
+\mu_1 = 2
+\end{cases}
+\iff \lambda_1 = 1,\; \mu_1 = 2.
+$$
+Vậy $[C] = [A] + 2[B]$ và $\dfrac{\mu_1}{\lambda_1} = 2$.
 
-(ABCD) = (1/1) : (2/1).
+**a)** Biểu diễn $[D] = \lambda_2[A] + \mu_2[B]$:
+$$
+\begin{cases}
+\lambda_2 + 2\mu_2 = 4, \\
+2\lambda_2 + \mu_2 = 5, \\
+\mu_2 = 1
+\end{cases}
+\iff \lambda_2 = 2,\; \mu_2 = 1.
+$$
+Vậy $D$ thuộc đường thẳng $AB$ với $[D] = 2[A] + [B]$, $\dfrac{\mu_2}{\lambda_2} = \dfrac{1}{2}$, và:
+$$
+(ABCD) = \frac{\mu_1}{\lambda_1} : \frac{\mu_2}{\lambda_2} = \frac{2}{1} : \frac{1}{2} = 4.
+$$
 
-**Đáp án:** 1/2
+**b)** Điểm $M$ nằm trên đường thẳng $AB$ nên $[M] = \lambda[A] + \mu[B]$. Điều kiện $(ABCM) = -1$ tương đương với:
+$$
+\frac{\mu_1}{\lambda_1} : \frac{\mu}{\lambda} = -1 \iff 2 : \frac{\mu}{\lambda} = -1 \iff \frac{\mu}{\lambda} = -2.
+$$
+Chọn $\lambda = 1$, $\mu = -2$, ta nhận được:
+$$
+[M] = [A] - 2[B] = (1, 2, 0) - 2(2, 1, 1) = (-3, 0, -2) \equiv (3, 0, 2).
+$$
+
+**Đáp án:** a) $(ABCD) = 4$; b) $M(3, 0, 2)$.
 </Solution>
 </Exercise>
 
-<Exercise id="exr-p5-2" title="Hàng điểm điều hòa (§5, mục 1c)">
-Trên P¹ cho A(1,0), B(0,1), C(1,1). Tìm điểm D sao cho (ABCD) = -1.
+<Exercise id="exr-p5-3-43" title="Bài 3.43 — Dựng điểm liên hiệp điều hòa chỉ bằng đường thẳng trong P2 (tr. 271)">
+Trong $\mathcal{P}^2$, cho ba điểm $A, B, C$ phân biệt cùng thuộc một đường thẳng. Bằng cách dựng các đường thẳng hãy dựng điểm $D$ sao cho:
 
+a) $(ABCD) = -1$;
+
+b) $(ABDC) = -1$.
 
 <Hint>
-Đặt D =  $ lambda$ ₂A + μ₂B; ở đây μ₁/ $ lambda$ ₁ = 1.
+Sử dụng Định lí về hình bốn cạnh toàn phần (Mục 1d): dựng một hình bốn cạnh toàn phần nhận $A, B$ làm một cặp đỉnh đối diện và $C$ làm một trong hai điểm chéo trên đường chéo $AB$. Với câu b), lưu ý hệ thức $(ABDC) = \dfrac{1}{(ABCD)}$.
 </Hint>
 
 <Solution>
-(1/1) : (μ₂/ $ lambda$ ₂) = -1 nên μ₂/ $ lambda$ ₂ = -1.
+**a) Cách dựng điểm $D$ thỏa mãn $(ABCD) = -1$:**
 
-Chọn  $ lambda$ ₂ = 1, μ₂ = -1: D = A - B.
+1. Chọn một điểm $P$ tùy ý nằm ngoài đường thẳng $AB$; nối các đường thẳng $PA, PB, PC$.
+2. Trên đường thẳng $PA$, chọn một điểm $Q$ khác $P$ và khác $A$. Nối $QB$ cắt đường thẳng $PC$ tại điểm $R$ (vì $Q \neq P, A$ và $C \neq A, B$ nên $R$ khác $P, C$ và không nằm trên $AB$).
+3. Nối $AR$ cắt đường thẳng $PB$ tại điểm $S$.
+4. Nối $QS$ cắt đường thẳng $AB$ tại điểm $D$ cần dựng.
 
-**Đáp án:** D(1, -1)
+**Chứng minh tính đúng đắn:** Xét hình bốn cạnh toàn phần tạo bởi bốn đường thẳng $PA, PB, BQ, AS$ (không có $3$ đường nào đồng quy):
+- Sáu đỉnh chia thành $3$ cặp đỉnh đối diện: $(P, R)$, $(Q, S)$ và $(A, B)$;
+- Ba đường chéo tương ứng là $PR$ (chính là $PC$), $QS$ và $AB$;
+- Trên đường chéo $AB$, hai đỉnh đối diện là $A, B$ và hai điểm chéo là $C = PC \cap AB$ và $D = QS \cap AB$.
+
+Theo Định lí về hình bốn cạnh toàn phần (Mục 1d), trên đường chéo $AB$ hai đỉnh đối diện và hai điểm chéo liên hiệp điều hòa với nhau, tức $(ABCD) = -1$. Hơn nữa, vì tỉ số kép xác định duy nhất điểm thứ tư khi biết ba điểm phân biệt $A, B, C$, điểm $D$ không phụ thuộc vào cách chọn $P, Q$.
+
+**b) Dựng điểm $D$ thỏa mãn $(ABDC) = -1$:**
+
+Theo Tính chất 1b ($\beta$) của tỉ số kép, ta có:
+$$
+(ABDC) = \frac{1}{(ABCD)}.
+$$
+Do đó $(ABDC) = -1 \iff (ABCD) = -1$. Vậy điểm $D$ cần dựng ở câu b) **hoàn toàn trùng với điểm $D$ đã dựng ở câu a)** (cách dựng giống hệt câu a).
 </Solution>
 </Exercise>
 
-<Exercise id="exr-p5-3" title="Tỉ số kép của chùm đường thẳng và bất biến khi cắt chùm (§5, mục 2)">
-Trong P² cho chùm bốn đường thẳng a: x₁ = 0, b: x₂ = 0, c: x₁ + x₂ = 0, d: x₁ + 2x₂ = 0. Tính (abcd), rồi cắt chùm bởi đường thẳng ℓ: x₁ + x₂ - x₃ = 0 và kiểm tra tỉ số kép của bốn giao điểm.
-
+<Exercise id="exr-p5-3-44" title="Bài 3.44 — Tập các giá trị tỉ số kép từ 24 hoán vị của bốn điểm thẳng hàng (tr. 272)">
+Cho bốn điểm $A, B, C, D$ thuộc một đường thẳng xạ ảnh. Cho biết $(ABCD) = \lambda$, hãy tìm ra tất cả các tỉ số kép có giá trị khác nhau có thể thành lập từ hệ bốn điểm đó.
 
 <Hint>
-(abcd) = (μ₁/ $ lambda$ ₁) : (μ₂/ $ lambda$ ₂) với [c] =  $ lambda$ ₁[a] + μ₁[b], [d] =  $ lambda$ ₂[a] + μ₂[b].
+Có $4! = 24$ hoán vị của bốn điểm $A, B, C, D$. Áp dụng các hệ thức hoán vị ở Mục 1b ($\beta$) để chia $24$ hoán vị thành $6$ nhóm (mỗi nhóm $4$ hoán vị có cùng tỉ số kép), rồi biện luận các giá trị đặc biệt của $\lambda$ làm một số giá trị trong $6$ biểu thức đó trùng nhau.
 </Hint>
 
 <Solution>
-[c] = [1,1,0] = 1·[a] + 1·[b]; [d] = [1,2,0] = 1·[a] + 2·[b]. Vậy (abcd) = (1/1) : (2/1) = 1/2.
+Giả sử bốn điểm $A, B, C, D$ đôi một phân biệt (nên $\lambda \notin \{0, 1, \infty\}$). Từ bốn điểm $A, B, C, D$ ta lập được $4! = 24$ thứ tự (hoán vị). Theo Tính chất 1b ($\beta$), mỗi tỉ số kép đều giữ nguyên giá trị dưới nhóm $4$ phép hoán vị chẵn cặp (nhóm Klein $V_4$), nên $24$ hoán vị chia thành $6$ lớp tương đương, mỗi lớp gồm $4$ hoán vị cho cùng một giá trị:
 
-Giao với ℓ: A = (0,1,1), B = (1,0,1), C = (1,-1,0), D = (-2,1,-1).
+1. $\lambda$:
+   $$
+   (ABCD) = (BADC) = (CDAB) = (DCBA) = \lambda.
+   $$
+2. $\dfrac{1}{\lambda}$:
+   $$
+   (BACD) = (ABDC) = (DCAB) = (CDBA) = \frac{1}{\lambda}.
+   $$
+3. $1 - \lambda$:
+   $$
+   (ACBD) = (BDAC) = (CADB) = (DBCA) = 1 - \lambda.
+   $$
+4. $\dfrac{1}{1 - \lambda}$ *(nghịch đảo của lớp 3)*:
+   $$
+   (CABD) = (ACDB) = (BDCA) = (DBAC) = \frac{1}{1 - \lambda}.
+   $$
+5. $\dfrac{\lambda - 1}{\lambda}$ *(lấy $1$ trừ giá trị của lớp 2: $1 - \dfrac{1}{\lambda} = \dfrac{\lambda - 1}{\lambda}$)*:
+   $$
+   (BCAD) = (ADBC) = (CBDA) = (DACB) = \frac{\lambda - 1}{\lambda}.
+   $$
+6. $\dfrac{\lambda}{\lambda - 1}$ *(nghịch đảo của lớp 5)*:
+   $$
+   (CBAD) = (DABC) = (BCDA) = (ADCB) = \frac{\lambda}{\lambda - 1}.
+   $$
 
-C = -1·A + 1·B, D = 1·A - 2·B nên (ABCD) = (1/(-1)) : (-2/1) = 1/2: bằng (abcd).
+**Biện luận số lượng giá trị khác nhau (với $\lambda \in \mathbb{R} \setminus \{0, 1\}$):**
+- Hai trong $6$ giá trị trên bằng nhau khi và chỉ khi $\lambda$ là nghiệm của một trong các phương trình:
+  - $\lambda = \dfrac{1}{\lambda} \iff \lambda = -1$ (loại $\lambda = 1$);
+  - $\lambda = 1 - \lambda \iff \lambda = \dfrac{1}{2}$;
+  - $\lambda = \dfrac{\lambda}{\lambda - 1} \iff \lambda = 2$ (loại $\lambda = 0$);
+  - $\lambda = \dfrac{1}{1 - \lambda} \iff \lambda^2 - \lambda + 1 = 0$ (vô nghiệm thực; trong $\mathbb{C}$ có $2$ nghiệm phức $\lambda = \dfrac{1 \pm i\sqrt{3}}{2}$, khi đó chỉ còn $2$ giá trị phân biệt).
+- Khi $\lambda \in \left\{-1,\; \dfrac{1}{2},\; 2\right\}$ (tức bốn điểm lập thành **hàng điểm điều hòa** theo một thứ tự nào đó), $6$ biểu thức trên chỉ nhận **đúng $3$ giá trị phân biệt** là $\left\{-1,\; \dfrac{1}{2},\; 2\right\}$ (mỗi giá trị ứng với $8$ hoán vị).
+- Khi $\lambda \in \mathbb{R} \setminus \left\{-1,\; 0,\; \dfrac{1}{2},\; 1,\; 2\right\}$, tất cả **$6$ giá trị**
+  $$
+  \lambda, \qquad \frac{1}{\lambda}, \qquad 1 - \lambda, \qquad \frac{1}{1 - \lambda}, \qquad \frac{\lambda - 1}{\lambda}, \qquad \frac{\lambda}{\lambda - 1}
+  $$
+  đều đôi một khác nhau.
+</Solution>
+</Exercise>
 
-**Đáp án:** (abcd) = 1/2, và bốn giao điểm cũng có tỉ số kép 1/2
+<Exercise id="exr-p5-3-45" title="Bài 3.45 — Đẳng thức tích ba tỉ số kép của năm điểm thẳng hàng (tr. 272)">
+Cho $5$ điểm $A, B, C, D, E$ phân biệt thuộc đường thẳng xạ ảnh. Chứng minh rằng:
+$$
+(ABCD)\cdot(ABDE)\cdot(ABEC) = 1.
+$$
+
+<Hint>
+Biểu diễn $[C], [D], [E]$ theo $[A]$ và $[B]$, rồi thay công thức định nghĩa của ba tỉ số kép vào vế trái.
+</Hint>
+
+<Solution>
+Vì $A, B$ phân biệt và $C, D, E$ cùng nằm trên đường thẳng $AB$ và khác $A, B$, ta có thể biểu diễn duy nhất (sai khác nhân tử khác $0$):
+$$
+[C] = \lambda_1[A] + \mu_1[B], \qquad [D] = \lambda_2[A] + \mu_2[B], \qquad [E] = \lambda_3[A] + \mu_3[B],
+$$
+trong đó tất cả các hệ số $\lambda_1, \mu_1, \lambda_2, \mu_2, \lambda_3, \mu_3$ đều khác $0$.
+
+Đặt $t_1 = \dfrac{\mu_1}{\lambda_1} \neq 0$, $t_2 = \dfrac{\mu_2}{\lambda_2} \neq 0$ và $t_3 = \dfrac{\mu_3}{\lambda_3} \neq 0$. Theo định nghĩa tỉ số kép:
+$$
+(ABCD) = \frac{t_1}{t_2}, \qquad (ABDE) = \frac{t_2}{t_3}, \qquad (ABEC) = \frac{t_3}{t_1}.
+$$
+Nhân vế theo vế ba đẳng thức trên, ta được:
+$$
+(ABCD)\cdot(ABDE)\cdot(ABEC) = \frac{t_1}{t_2} \cdot \frac{t_2}{t_3} \cdot \frac{t_3}{t_1} = 1.
+$$
+Điều phải chứng minh.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p5-3-46" title="Bài 3.46 — Quỹ tích điểm tạo tỉ số kép không đổi trên cát tuyến quay quanh điểm cố định (tr. 272)">
+Trong $\mathcal{P}^2$, cho hai đường thẳng $a, b$ phân biệt cắt nhau tại $O$ và một điểm $M$ không thuộc hai đường thẳng đó. Một đường thẳng $d$ đi qua $M$ lần lượt cắt $a, b$ tại $U$ và $V$. Trên $d$ ta lấy một điểm $N$ không trùng với $M, U, V$ và giả sử ta có $(MNUV) = k$. Tìm quỹ tích những điểm $N$ khi $d$ thay đổi nhưng luôn luôn đi qua điểm $M$ cho trước.
+
+<Hint>
+Chiếu hàng điểm $(M, N, U, V)$ từ tâm $O$ để chuyển sang chùm bốn đường thẳng $(OM, ON, a, b)$ theo Định lí Mục 2c.
+</Hint>
+
+<Solution>
+Vì $M \notin a \cup b$, $N \notin \{M, U, V\}$ và $U \neq V$ (tức $d \neq OM$, nên $d$ không đi qua $O$), giá trị $k$ phải thỏa mãn $k \notin \{0, 1, \infty\}$.
+
+Xét chùm đường thẳng đỉnh $O$ gồm ba đường thẳng cố định đôi một phân biệt $m = OM$, $a, b$ và đường thẳng di động $n = ON$.
+
+**1. Phần thuận:** Đường thẳng $d$ không đi qua tâm $O$ và cắt bốn đường thẳng $m, n, a, b$ lần lượt tại $M, N, U, V$. Theo Định lí Mục 2c:
+$$
+(mnab) = (MNUV) = k.
+$$
+Trong chùm đỉnh $O$, khi ba đường thẳng $m, a, b$ cố định phân biệt và số $k \notin \{0, 1, \infty\}$ cho trước, tồn tại **duy nhất** một đường thẳng cố định $c$ đi qua $O$ (khác $m, a, b$) thỏa mãn $(mcab) = k$ *(thật vậy, nếu viết $[a] = \lambda_1[m] + \mu_1[c]$ và $[b] = \lambda_2[m] + \mu_2[c]$, hay tương đương đặt $c$ bởi $[c] = \lambda[a] + \mu[b]$, phương trình $(mcab) = k$ xác định duy nhất tỉ số $\mu/\lambda$)*. Suy ra $n \equiv c$, nên $N \in c$. Hơn nữa $N \neq O$ vì đường thẳng $d \neq OM$ không đi qua $O$.
+
+**2. Phần đảo:** Lấy bất kì điểm $N \in c \setminus \{O\}$. Vì $c \neq OM$ nên $N \notin OM$, do đó đường thẳng $d = MN$ xác định duy nhất và không đi qua $O$. Đường thẳng $d$ cắt hai đường thẳng $a, b$ tại hai điểm phân biệt $U, V$ (đều khác $M, N$ vì $c$ khác $m, a, b$). Áp dụng lại Định lí Mục 2c cho chùm $(m, c, a, b)$ bị cắt bởi $d$, ta thu được:
+$$
+(MNUV) = (mcab) = k.
+$$
+
+**Kết luận:** Quỹ tích các điểm $N$ là **đường thẳng cố định $c$ đi qua $O$ bỏ đi điểm $O$**, trong đó $c$ là đường thẳng duy nhất của chùm đỉnh $O$ thỏa mãn $(OM, c, a, b) = k$.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p5-3-47" title="Bài 3.47 — Quỹ tích giao điểm hai đường chéo AB' và A'B (tr. 272)">
+Trong $\mathcal{P}^2$, cho hai đường thẳng $a, b$ phân biệt cắt nhau tại $O$ và một điểm $M$ không thuộc hai đường thẳng đó. Qua $M$ có hai đường thẳng $m, m'$ thay đổi. Đường thẳng $m$ cắt $a, b$ lần lượt tại $A$ và $B$, còn đường thẳng $m'$ cắt $a, b$ lần lượt tại $A'$ và $B'$. Tìm quỹ tích điểm $N = AB' \cap A'B$.
+
+<Hint>
+Xét hình bốn cạnh toàn phần tạo bởi bốn đường thẳng $m, m', AB', A'B$, xác định ba đường chéo của nó, rồi áp dụng Định lí Mục 1d và kết quả Bài 3.46 với $k = -1$.
+</Hint>
+
+<Solution>
+Để giao điểm $N = AB' \cap A'B$ xác định duy nhất và không suy biến, hai đường thẳng $m, m'$ qua $M$ phải phân biệt và khác $OM$ (khi đó $A, A', O$ phân biệt trên $a$ và $B, B', O$ phân biệt trên $b$).
+
+**1. Phần thuận:** Xét hình bốn cạnh toàn phần tạo bởi $4$ đường thẳng $m = AB$, $m' = A'B'$, $AB'$ và $A'B$ (không có $3$ đường nào đồng quy):
+- Sáu đỉnh của hình bốn cạnh toàn phần này chia thành $3$ cặp đỉnh đối diện:
+  - $(M, N)$ với $M = m \cap m'$, $N = AB' \cap A'B$;
+  - $(A, A')$ với $A = m \cap AB'$, $A' = m' \cap A'B$;
+  - $(B, B')$ với $B = m \cap A'B$, $B' = m' \cap AB'$.
+- Ba đường chéo tương ứng là $MN$, $AA' \equiv a$ và $BB' \equiv b$.
+- Gọi $U = MN \cap a$ và $V = MN \cap b$ là hai điểm chéo nằm trên đường chéo $MN$.
+
+Theo Định lí về hình bốn cạnh toàn phần (Mục 1d), trên đường chéo $MN$ ta có:
+$$
+(MNUV) = -1.
+$$
+Áp dụng trực tiếp kết quả Bài 3.46 với $k = -1$ (tức chiếu từ tâm $O$: $(OM, ON, a, b) = (MNUV) = -1$), ta suy ra $N$ luôn nằm trên đường thẳng cố định $c$ đi qua $O$ thỏa mãn $(OM, c, a, b) = -1$ (tức đường thẳng $c$ liên hiệp điều hòa với $OM$ đối với hai đường thẳng $a, b$). Ngoài ra $N \neq O$ (vì nếu $N = O$ thì $A, B', O$ thẳng hàng, mâu thuẫn với $A \in a \setminus \{O\}$ và $B' \in b \setminus \{O\}$).
+
+**2. Phần đảo:** Lấy bất kì điểm $N \in c \setminus \{O\}$. Chọn một đường thẳng $m$ tùy ý qua $M$ sao cho $m \neq OM$ và $m \neq MN$; gọi $A = m \cap a$ và $B = m \cap b$ (khi đó $A, B \neq O$ và $N \notin AB$). Nối đường thẳng $AN$ cắt $b$ tại $B'$ (vì $N \notin a$ và $A \neq O$ nên $B' \neq O$, và vì $N \notin AB$ nên $B' \neq B$). Nối $m' = MB'$ cắt $a$ tại $A'$ (thì $m' \neq m$ và $m' \neq OM$).
+
+Đặt $N_1 = AB' \cap A'B$. Theo phần thuận, $N_1 \in c$, đồng thời $N_1 \in AB'$. Vì $AB' \neq c$ (do $A \in a \setminus \{O\}$ nên $A \notin c$), giao điểm $AB' \cap c$ là duy nhất, suy ra $N_1 = N$.
+
+**Kết luận:** Quỹ tích điểm $N = AB' \cap A'B$ là **đường thẳng cố định $c$ đi qua $O$ bỏ đi điểm $O$**, trong đó $c$ là đường thẳng liên hiệp điều hòa với $OM$ đối với hai đường thẳng $a$ và $b$, tức $(OM, c, a, b) = -1$.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p5-3-48" title="Bài 3.48 — Định lí Menelaus và Định lí Ceva dạng xạ ảnh (tr. 272)">
+Trong mặt phẳng xạ ảnh cho tam giác $A_1 A_2 A_3$ và một đường thẳng $d$ không đi qua các đỉnh của tam giác đó. Gọi $K_1, K_2, K_3$ lần lượt là giao điểm của $d$ với các đường thẳng $A_2 A_3$, $A_3 A_1$, $A_1 A_2$. Giả sử $L_1, L_2, L_3$ là ba điểm lần lượt nằm trên ba đường thẳng $A_2 A_3$, $A_3 A_1$, $A_1 A_2$ (không trùng với các đỉnh tam giác). Chứng minh rằng:
+
+a) Ba điểm $L_1, L_2, L_3$ thẳng hàng khi và chỉ khi:
+$$
+(A_2 A_3 K_1 L_1)\cdot(A_3 A_1 K_2 L_2)\cdot(A_1 A_2 K_3 L_3) = 1.
+$$
+
+b) Ba đường thẳng $A_1 L_1, A_2 L_2, A_3 L_3$ đồng quy khi và chỉ khi:
+$$
+(A_2 A_3 K_1 L_1)\cdot(A_3 A_1 K_2 L_2)\cdot(A_1 A_2 K_3 L_3) = -1.
+$$
+
+<Hint>
+Chọn một mục tiêu xạ ảnh $\{A_1, A_2, A_3; E\}$ nhận ba đỉnh tam giác làm ba đỉnh mục tiêu. Viết phương trình đường thẳng $d: u_1 x_1 + u_2 x_2 + u_3 x_3 = 0$ ($u_1 u_2 u_3 \neq 0$), tính trực tiếp tích ba tỉ số kép rồi so sánh với điều kiện thẳng hàng của $L_1, L_2, L_3$ và điều kiện đồng quy của $A_1 L_1, A_2 L_2, A_3 L_3$.
+</Hint>
+
+<Solution>
+Chọn trong $\mathcal{P}^2$ một mục tiêu xạ ảnh $\{A_1, A_2, A_3; E\}$, khi đó $A_1(1, 0, 0)$, $A_2(0, 1, 0)$, $A_3(0, 0, 1)$.
+
+Giả sử đường thẳng $d$ có phương trình $u_1 x_1 + u_2 x_2 + u_3 x_3 = 0$. Vì $d$ không đi qua $A_1, A_2, A_3$ nên $u_1 \neq 0,\; u_2 \neq 0,\; u_3 \neq 0$. Ta tìm được tọa độ các giao điểm $K_1, K_2, K_3$:
+- $K_1 = d \cap A_2 A_3$ ($x_1 = 0$): $u_2 x_2 + u_3 x_3 = 0 \implies K_1(0, u_3, -u_2)$, tức $[K_1] = u_3[A_2] - u_2[A_3]$;
+- $K_2 = d \cap A_3 A_1$ ($x_2 = 0$): $u_3 x_3 + u_1 x_1 = 0 \implies K_2(-u_3, 0, u_1)$, tức $[K_2] = u_1[A_3] - u_3[A_1]$;
+- $K_3 = d \cap A_1 A_2$ ($x_3 = 0$): $u_1 x_1 + u_2 x_2 = 0 \implies K_3(u_2, -u_1, 0)$, tức $[K_3] = u_2[A_1] - u_1[A_2]$.
+
+Vì $L_1 \in A_2 A_3$, $L_2 \in A_3 A_1$, $L_3 \in A_1 A_2$ không trùng với các đỉnh tam giác, tọa độ của chúng có dạng:
+$$
+L_1(0, \alpha_2, \alpha_3), \qquad L_2(\beta_1, 0, \beta_3), \qquad L_3(\gamma_1, \gamma_2, 0),
+$$
+với $\alpha_2, \alpha_3, \beta_1, \beta_3, \gamma_1, \gamma_2$ đều khác $0$, nghĩa là:
+$$
+[L_1] = \alpha_2[A_2] + \alpha_3[A_3], \qquad [L_2] = \beta_3[A_3] + \beta_1[A_1], \qquad [L_3] = \gamma_1[A_1] + \gamma_2[A_2].
+$$
+
+Tính ba tỉ số kép theo định nghĩa:
+$$
+(A_2 A_3 K_1 L_1) = \frac{-u_2}{u_3} : \frac{\alpha_3}{\alpha_2} = -\frac{u_2\alpha_2}{u_3\alpha_3},
+$$
+$$
+(A_3 A_1 K_2 L_2) = \frac{-u_3}{u_1} : \frac{\beta_1}{\beta_3} = -\frac{u_3\beta_3}{u_1\beta_1},
+$$
+$$
+(A_1 A_2 K_3 L_3) = \frac{-u_1}{u_2} : \frac{\gamma_2}{\gamma_1} = -\frac{u_1\gamma_1}{u_2\gamma_2}.
+$$
+Nhân ba tỉ số kép lại, các hệ số $u_1, u_2, u_3$ triệt tiêu hoàn toàn:
+$$
+P = (A_2 A_3 K_1 L_1)\cdot(A_3 A_1 K_2 L_2)\cdot(A_1 A_2 K_3 L_3) = -\frac{\alpha_2\beta_3\gamma_1}{\alpha_3\beta_1\gamma_2}. \tag{*}
+$$
+
+**a)** Ba điểm $L_1(0, \alpha_2, \alpha_3)$, $L_2(\beta_1, 0, \beta_3)$, $L_3(\gamma_1, \gamma_2, 0)$ thẳng hàng khi và chỉ khi định thức lập từ tọa độ của chúng bằng $0$:
+$$
+\begin{vmatrix}
+0 & \alpha_2 & \alpha_3 \\
+\beta_1 & 0 & \beta_3 \\
+\gamma_1 & \gamma_2 & 0
+\end{vmatrix} = 0
+\iff \alpha_2\beta_3\gamma_1 + \alpha_3\beta_1\gamma_2 = 0
+\iff -\frac{\alpha_2\beta_3\gamma_1}{\alpha_3\beta_1\gamma_2} = 1.
+$$
+Kết hợp với $(*)$, điều kiện cần và đủ để $L_1, L_2, L_3$ thẳng hàng là:
+$$
+(A_2 A_3 K_1 L_1)\cdot(A_3 A_1 K_2 L_2)\cdot(A_1 A_2 K_3 L_3) = 1.
+$$
+
+**b)** Phương trình và tọa độ của ba đường thẳng $A_1 L_1$, $A_2 L_2$, $A_3 L_3$ lần lượt là:
+- $A_1 L_1: \alpha_3 x_2 - \alpha_2 x_3 = 0 \implies [0, \alpha_3, -\alpha_2]$;
+- $A_2 L_2: -\beta_3 x_1 + \beta_1 x_3 = 0 \implies [-\beta_3, 0, \beta_1]$;
+- $A_3 L_3: \gamma_2 x_1 - \gamma_1 x_2 = 0 \implies [\gamma_2, -\gamma_1, 0]$.
+
+Ba đường thẳng này đồng quy khi và chỉ khi định thức lập từ tọa độ của chúng bằng $0$:
+$$
+\begin{vmatrix}
+0 & \alpha_3 & -\alpha_2 \\
+-\beta_3 & 0 & \beta_1 \\
+\gamma_2 & -\gamma_1 & 0
+\end{vmatrix} = 0
+\iff \alpha_3\beta_1\gamma_2 - \alpha_2\beta_3\gamma_1 = 0
+\iff -\frac{\alpha_2\beta_3\gamma_1}{\alpha_3\beta_1\gamma_2} = -1.
+$$
+Kết hợp với $(*)$, điều kiện cần và đủ để ba đường thẳng $A_1 L_1, A_2 L_2, A_3 L_3$ đồng quy là:
+$$
+(A_2 A_3 K_1 L_1)\cdot(A_3 A_1 K_2 L_2)\cdot(A_1 A_2 K_3 L_3) = -1.
+$$
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p5-3-49" title="Bài 3.49 — Công thức tỉ số kép theo tọa độ không thuần nhất trên P1 (tr. 272)">
+Trên đường thẳng xạ ảnh cho một mục tiêu xạ ảnh và bốn điểm $A, B, C, D$ có tọa độ xạ ảnh không thuần nhất lần lượt là $a, b, c, d$. Chứng minh rằng:
+$$
+(ABCD) = \frac{c - a}{c - b} : \frac{d - a}{d - b}.
+$$
+
+<Hint>
+Chuyển tọa độ không thuần nhất $a, b, c, d$ về tọa độ xạ ảnh thuần nhất $A(a, 1), B(b, 1), C(c, 1), D(d, 1)$ theo Nhận xét Mục 3a, rồi giải hệ tìm $\lambda_1, \mu_1, \lambda_2, \mu_2$.
+</Hint>
+
+<Solution>
+Giả sử $a, b, c, d \in \mathbb{R}$ với $a \neq b$ và $c, d \notin \{a, b\}$. Theo Nhận xét Mục 3a, tọa độ xạ ảnh thuần nhất của bốn điểm $A, B, C, D$ đối với mục tiêu đã cho lần lượt là:
+$$
+A(a, 1), \qquad B(b, 1), \qquad C(c, 1), \qquad D(d, 1).
+$$
+
+Biểu diễn $[C] = \lambda_1[A] + \mu_1[B]$:
+$$
+\begin{cases}
+\lambda_1 a + \mu_1 b = c, \\
+\lambda_1 + \mu_1 = 1
+\end{cases}
+\implies \lambda_1(a - b) = c - b \implies \lambda_1 = \frac{c - b}{a - b}, \qquad \mu_1 = 1 - \lambda_1 = \frac{a - c}{a - b} = -\frac{c - a}{a - b}.
+$$
+Suy ra:
+$$
+\frac{\mu_1}{\lambda_1} = -\frac{c - a}{c - b}.
+$$
+
+Hoàn toàn tương tự, với $[D] = \lambda_2[A] + \mu_2[B]$ ta giải được:
+$$
+\lambda_2 = \frac{d - b}{a - b}, \qquad \mu_2 = -\frac{d - a}{a - b} \implies \frac{\mu_2}{\lambda_2} = -\frac{d - a}{d - b}.
+$$
+
+Do đó, theo định nghĩa tỉ số kép:
+$$
+(ABCD) = \frac{\mu_1}{\lambda_1} : \frac{\mu_2}{\lambda_2} = \left(-\frac{c - a}{c - b}\right) : \left(-\frac{d - a}{d - b}\right) = \frac{c - a}{c - b} : \frac{d - a}{d - b}.
+$$
+
+*(Ghi chú mở rộng: Nếu một trong bốn điểm trùng với đỉnh $A_1(1, 0)$ — tức có tọa độ không thuần nhất bằng $\infty$, chẳng hạn $a = \infty$ thì $A(1, 0)$, ta có $[C] = (c - b)[A] + 1\cdot[B]$ và $[D] = (d - b)[A] + 1\cdot[B]$, nên $(ABCD) = \dfrac{1}{c - b} : \dfrac{1}{d - b} = \dfrac{d - b}{c - b}$, đúng bằng giới hạn của $\dfrac{c - a}{c - b} : \dfrac{d - a}{d - b}$ khi $a \to \infty$.)*
 </Solution>
 </Exercise>
 
 <KeyTakeaways>
-- Tỉ số kép là bất biến cơ bản quan trọng nhất của hình học xạ ảnh.
-- Hàng điểm điều hòa xuất hiện tự nhiên từ các đường chéo của tứ giác toàn phần.
+- Tỉ số kép $(ABCD) = \dfrac{\mu_1}{\lambda_1} : \dfrac{\mu_2}{\lambda_2}$ không phụ thuộc mục tiêu tọa độ và là **bất biến xạ ảnh** cơ bản bậc nhất của hình học xạ ảnh.
+- Bốn điểm thẳng hàng lập thành *hàng điểm điều hòa* khi $(ABCD) = -1$; trên mỗi đường chéo của *hình bốn cạnh toàn phần*, hai đỉnh đối diện và hai điểm chéo luôn liên hiệp điều hòa với nhau.
+- Định lí cắt chùm $(PQRS) = (ABCD)$ cho phép chuyển đổi linh hoạt giữa hàng điểm và chùm siêu phẳng bằng phương pháp cắt và chiếu.
+- Tọa độ xạ ảnh không thuần nhất $X_i = \dfrac{x_i}{x_{n+1}}$ ($x_{n+1} \neq 0$) mang ý nghĩa xạ ảnh trực tiếp là tỉ số kép $(A_i A_{n+1} E_i X_i)$, đặt nền tảng cho mô hình xạ ảnh của không gian affine ở §6.
 </KeyTakeaways>

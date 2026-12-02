@@ -2,7 +2,7 @@
   "stats": {
     "totalLessons": 122,
     "totalTerms": 67,
-    "totalBacklinks": 529,
+    "totalBacklinks": 530,
     "termsWithBacklinks": 67,
     "lessonsWithBacklinks": 116
   },
@@ -2287,6 +2287,14 @@
         "count": 1
       },
       {
+        "lessonId": "ti-so-kep",
+        "lessonCode": "HHAVE 3.5",
+        "lessonTitle": "Tỉ số Kép và Hàng điểm Điều hòa",
+        "subjectId": "hinh-hoc-affine",
+        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/ti-so-kep",
+        "count": 1
+      },
+      {
         "lessonId": "mo-hinh-xa-anh-cua-khong-gian-euclide",
         "lessonCode": "HHAVE 3.11",
         "lessonTitle": "Mô hình Xạ ảnh của Không gian Ơclit",
@@ -2435,6 +2443,14 @@
         "count": 37
       },
       {
+        "lessonId": "ti-so-kep",
+        "lessonCode": "HHAVE 3.5",
+        "lessonTitle": "Tỉ số Kép và Hàng điểm Điều hòa",
+        "subjectId": "hinh-hoc-affine",
+        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/ti-so-kep",
+        "count": 37
+      },
+      {
         "lessonId": "goc-trong-khong-gian-euclide",
         "lessonCode": "HHAVE 2.5",
         "lessonTitle": "Góc trong Không gian Ơclit",
@@ -2449,14 +2465,6 @@
         "subjectId": "hinh-hoc-affine",
         "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/nguyen-tac-doi-ngau-trong-khong-gian-xa-anh",
         "count": 24
-      },
-      {
-        "lessonId": "ti-so-kep",
-        "lessonCode": "HHAVE 3.5",
-        "lessonTitle": "Tỉ số Kép và Hàng điểm Điều hòa",
-        "subjectId": "hinh-hoc-affine",
-        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/ti-so-kep",
-        "count": 23
       },
       {
         "lessonId": "khong-gian-xa-anh",
@@ -3077,6 +3085,14 @@
         "count": 8
       },
       {
+        "lessonId": "ti-so-kep",
+        "lessonCode": "HHAVE 3.5",
+        "lessonTitle": "Tỉ số Kép và Hàng điểm Điều hòa",
+        "subjectId": "hinh-hoc-affine",
+        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/ti-so-kep",
+        "count": 6
+      },
+      {
         "lessonId": "anh-xa-xa-anh-va-bien-doi-xa-anh",
         "lessonCode": "HHAVE 3.4",
         "lessonTitle": "Ánh xạ Xạ ảnh và Biến đổi Xạ ảnh",
@@ -3107,14 +3123,6 @@
         "subjectId": "hinh-hoc-affine",
         "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/mo-hinh-xa-anh-cua-khong-gian-euclide",
         "count": 2
-      },
-      {
-        "lessonId": "ti-so-kep",
-        "lessonCode": "HHAVE 3.5",
-        "lessonTitle": "Tỉ số Kép và Hàng điểm Điều hòa",
-        "subjectId": "hinh-hoc-affine",
-        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/ti-so-kep",
-        "count": 1
       }
     ],
     "toa-do-xa-anh": [
@@ -3132,7 +3140,7 @@
         "lessonTitle": "Tỉ số Kép và Hàng điểm Điều hòa",
         "subjectId": "hinh-hoc-affine",
         "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/ti-so-kep",
-        "count": 17
+        "count": 30
       },
       {
         "lessonId": "mo-hinh-xa-anh-cua-khong-gian-afin",
@@ -3182,7 +3190,7 @@
         "lessonTitle": "Tỉ số Kép và Hàng điểm Điều hòa",
         "subjectId": "hinh-hoc-affine",
         "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/ti-so-kep",
-        "count": 33
+        "count": 67
       },
       {
         "lessonId": "mot-so-dinh-li-quan-trong-trong-mat-phang-xa-anh",
@@ -4847,7 +4855,8 @@
       "ti-so-kep",
       "sieu-phang",
       "toa-do-xa-anh",
-      "khong-gian-xa-anh"
+      "khong-gian-xa-anh",
+      "khong-gian-afin"
     ],
     "mo-hinh-xa-anh-cua-khong-gian-afin": [
       "sieu-phang",
