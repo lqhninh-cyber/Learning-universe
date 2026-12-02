@@ -2167,6 +2167,14 @@
         "count": 30
       },
       {
+        "lessonId": "mo-hinh-xa-anh-cua-khong-gian-afin",
+        "lessonCode": "HHAVE 3.6",
+        "lessonTitle": "Mô hình Xạ ảnh của Không gian Affine",
+        "subjectId": "hinh-hoc-affine",
+        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/mo-hinh-xa-anh-cua-khong-gian-afin",
+        "count": 22
+      },
+      {
         "lessonId": "anh-xa-afin-va-phep-bien-doi-afin",
         "lessonCode": "HHAVE 1.6",
         "lessonTitle": "Ánh xạ Affine và Phép Biến đổi Affine",
@@ -2197,14 +2205,6 @@
         "subjectId": "hinh-hoc-affine",
         "href": "/mon-hoc/hinh-hoc-affine/khong-gian-affine/nhom-cac-phep-bien-doi-afin-va-hinh-hoc-afin",
         "count": 15
-      },
-      {
-        "lessonId": "mo-hinh-xa-anh-cua-khong-gian-afin",
-        "lessonCode": "HHAVE 3.6",
-        "lessonTitle": "Mô hình Xạ ảnh của Không gian Affine",
-        "subjectId": "hinh-hoc-affine",
-        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/mo-hinh-xa-anh-cua-khong-gian-afin",
-        "count": 13
       },
       {
         "lessonId": "khong-gian-euclide",
@@ -2313,6 +2313,14 @@
         "count": 24
       },
       {
+        "lessonId": "mo-hinh-xa-anh-cua-khong-gian-afin",
+        "lessonCode": "HHAVE 3.6",
+        "lessonTitle": "Mô hình Xạ ảnh của Không gian Affine",
+        "subjectId": "hinh-hoc-affine",
+        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/mo-hinh-xa-anh-cua-khong-gian-afin",
+        "count": 15
+      },
+      {
         "lessonId": "anh-xa-afin-va-phep-bien-doi-afin",
         "lessonCode": "HHAVE 1.6",
         "lessonTitle": "Ánh xạ Affine và Phép Biến đổi Affine",
@@ -2327,14 +2335,6 @@
         "subjectId": "hinh-hoc-affine",
         "href": "/mon-hoc/hinh-hoc-affine/khong-gian-affine/cac-sieu-mat-bac-hai-trong-khong-gian-afin",
         "count": 11
-      },
-      {
-        "lessonId": "mo-hinh-xa-anh-cua-khong-gian-afin",
-        "lessonCode": "HHAVE 3.6",
-        "lessonTitle": "Mô hình Xạ ảnh của Không gian Affine",
-        "subjectId": "hinh-hoc-affine",
-        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/mo-hinh-xa-anh-cua-khong-gian-afin",
-        "count": 7
       },
       {
         "lessonId": "nhom-cac-phep-bien-doi-afin-va-hinh-hoc-afin",
@@ -2451,6 +2451,14 @@
         "count": 37
       },
       {
+        "lessonId": "mo-hinh-xa-anh-cua-khong-gian-afin",
+        "lessonCode": "HHAVE 3.6",
+        "lessonTitle": "Mô hình Xạ ảnh của Không gian Affine",
+        "subjectId": "hinh-hoc-affine",
+        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/mo-hinh-xa-anh-cua-khong-gian-afin",
+        "count": 27
+      },
+      {
         "lessonId": "goc-trong-khong-gian-euclide",
         "lessonCode": "HHAVE 2.5",
         "lessonTitle": "Góc trong Không gian Ơclit",
@@ -2473,14 +2481,6 @@
         "subjectId": "hinh-hoc-affine",
         "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/khong-gian-xa-anh",
         "count": 20
-      },
-      {
-        "lessonId": "mo-hinh-xa-anh-cua-khong-gian-afin",
-        "lessonCode": "HHAVE 3.6",
-        "lessonTitle": "Mô hình Xạ ảnh của Không gian Affine",
-        "subjectId": "hinh-hoc-affine",
-        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/mo-hinh-xa-anh-cua-khong-gian-afin",
-        "count": 19
       },
       {
         "lessonId": "sieu-mat-bac-hai-trong-khong-gian-euclide",
@@ -2739,20 +2739,20 @@
         "count": 14
       },
       {
+        "lessonId": "mo-hinh-xa-anh-cua-khong-gian-afin",
+        "lessonCode": "HHAVE 3.6",
+        "lessonTitle": "Mô hình Xạ ảnh của Không gian Affine",
+        "subjectId": "hinh-hoc-affine",
+        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/mo-hinh-xa-anh-cua-khong-gian-afin",
+        "count": 12
+      },
+      {
         "lessonId": "cac-sieu-mat-bac-hai-trong-khong-gian-afin",
         "lessonCode": "HHAVE 1.8",
         "lessonTitle": "Các Siêu mặt Bậc hai trong Không gian Affine",
         "subjectId": "hinh-hoc-affine",
         "href": "/mon-hoc/hinh-hoc-affine/khong-gian-affine/cac-sieu-mat-bac-hai-trong-khong-gian-afin",
         "count": 11
-      },
-      {
-        "lessonId": "mo-hinh-xa-anh-cua-khong-gian-afin",
-        "lessonCode": "HHAVE 3.6",
-        "lessonTitle": "Mô hình Xạ ảnh của Không gian Affine",
-        "subjectId": "hinh-hoc-affine",
-        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/mo-hinh-xa-anh-cua-khong-gian-afin",
-        "count": 7
       },
       {
         "lessonId": "anh-xa-dang-cu-va-phep-bien-doi-dang-cu",
@@ -3061,6 +3061,14 @@
         "count": 36
       },
       {
+        "lessonId": "mo-hinh-xa-anh-cua-khong-gian-afin",
+        "lessonCode": "HHAVE 3.6",
+        "lessonTitle": "Mô hình Xạ ảnh của Không gian Affine",
+        "subjectId": "hinh-hoc-affine",
+        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/mo-hinh-xa-anh-cua-khong-gian-afin",
+        "count": 14
+      },
+      {
         "lessonId": "phuong-trinh-cua-m-phang-trong-khong-gian-xa-anh",
         "lessonCode": "HHAVE 3.3",
         "lessonTitle": "Phương trình của m-Phẳng trong Không gian Xạ ảnh",
@@ -3098,14 +3106,6 @@
         "lessonTitle": "Ánh xạ Xạ ảnh và Biến đổi Xạ ảnh",
         "subjectId": "hinh-hoc-affine",
         "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/anh-xa-xa-anh-va-bien-doi-xa-anh",
-        "count": 5
-      },
-      {
-        "lessonId": "mo-hinh-xa-anh-cua-khong-gian-afin",
-        "lessonCode": "HHAVE 3.6",
-        "lessonTitle": "Mô hình Xạ ảnh của Không gian Affine",
-        "subjectId": "hinh-hoc-affine",
-        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/mo-hinh-xa-anh-cua-khong-gian-afin",
         "count": 5
       },
       {
@@ -3148,7 +3148,7 @@
         "lessonTitle": "Mô hình Xạ ảnh của Không gian Affine",
         "subjectId": "hinh-hoc-affine",
         "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/mo-hinh-xa-anh-cua-khong-gian-afin",
-        "count": 7
+        "count": 20
       },
       {
         "lessonId": "phuong-trinh-cua-m-phang-trong-khong-gian-xa-anh",
@@ -3193,20 +3193,20 @@
         "count": 67
       },
       {
+        "lessonId": "mo-hinh-xa-anh-cua-khong-gian-afin",
+        "lessonCode": "HHAVE 3.6",
+        "lessonTitle": "Mô hình Xạ ảnh của Không gian Affine",
+        "subjectId": "hinh-hoc-affine",
+        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/mo-hinh-xa-anh-cua-khong-gian-afin",
+        "count": 16
+      },
+      {
         "lessonId": "mot-so-dinh-li-quan-trong-trong-mat-phang-xa-anh",
         "lessonCode": "HHAVE 3.10",
         "lessonTitle": "Một số Định lí Quan trọng trong Mặt phẳng Xạ ảnh P2",
         "subjectId": "hinh-hoc-affine",
         "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/mot-so-dinh-li-quan-trong-trong-mat-phang-xa-anh",
         "count": 8
-      },
-      {
-        "lessonId": "mo-hinh-xa-anh-cua-khong-gian-afin",
-        "lessonCode": "HHAVE 3.6",
-        "lessonTitle": "Mô hình Xạ ảnh của Không gian Affine",
-        "subjectId": "hinh-hoc-affine",
-        "href": "/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/mo-hinh-xa-anh-cua-khong-gian-afin",
-        "count": 4
       },
       {
         "lessonId": "mo-hinh-xa-anh-cua-khong-gian-euclide",
@@ -4861,11 +4861,11 @@
     "mo-hinh-xa-anh-cua-khong-gian-afin": [
       "sieu-phang",
       "khong-gian-afin",
-      "muc-tieu-afin",
-      "phep-bien-doi-afin",
       "toa-do-xa-anh",
+      "ti-so-kep",
+      "muc-tieu-afin",
       "khong-gian-xa-anh",
-      "ti-so-kep"
+      "phep-bien-doi-afin"
     ],
     "nguyen-tac-doi-ngau-trong-khong-gian-xa-anh": [
       "sieu-phang",

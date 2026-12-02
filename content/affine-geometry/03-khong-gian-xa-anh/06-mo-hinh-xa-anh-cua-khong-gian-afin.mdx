@@ -1,17 +1,24 @@
 ---
 id: mo-hinh-xa-anh-cua-khong-gian-afin
-title: "Mô hình Xạ ảnh của Không gian Affine"
-description: "Phần bù xạ ảnh, siêu phẳng vô tận, tọa độ không thuần nhất và nhúng không gian affine vào xạ ảnh."
-estimatedMinutes: 45
+title: 'Mô hình Xạ ảnh của Không gian Affine'
+description: 'Xây dựng mô hình không gian affine từ phần bù của siêu phẳng vô tận trong không gian xạ ảnh, mục tiêu affine sinh bởi mục tiêu xạ ảnh, phẳng song song, phép biến đổi affine, liên hệ tỉ số kép với tỉ số đơn và các ứng dụng qua lại giữa hình học affine và xạ ảnh.'
+estimatedMinutes: 65
 level: intermediate
-prerequisites: []
+prerequisites:
+  - khong-gian-xa-anh
+  - toa-do-xa-anh-va-muc-tieu-xa-anh
+  - phuong-trinh-cua-m-phang-trong-khong-gian-xa-anh
+  - anh-xa-xa-anh-va-bien-doi-xa-anh
+  - ti-so-kep
 tags:
-  - "phần bù xạ ảnh"
-  - "siêu phẳng vô tận"
-  - "nhúng affine"
+  - 'phần bù xạ ảnh'
+  - 'siêu phẳng vô tận'
+  - 'điểm vô tận'
+  - 'nhúng affine'
+  - 'tỉ số đơn'
 sources:
   - source: gt-hhcc-nmh-2004
-    pages: '213-220'
+    pages: '202-216'
     sections: '§6'
 status: published
 version: 1.0.0
@@ -22,405 +29,844 @@ authoring:
   draftedAt: '2026-11-03'
 ---
 
-## 1. Xây dựng mô hình của An từ Pn
+## 1. Xây dựng mô hình của $\mathcal{A}^n$ từ $\mathcal{P}^n$
 
-Xuất phát từ không gian afin $\mathcal{A} ^{n}$, ta đã biết cách xây dựng mô hình của $\mathbb{P} ^{n}$ bằng cách thêm vào $\mathcal{A} ^{n}$ những điểm vô tận.
+Xuất phát từ <GlossaryTerm termId="khong-gian-afin">không gian afin</GlossaryTerm> $\mathcal{A}^n$, ta đã biết cách xây dựng mô hình của <GlossaryTerm termId="khong-gian-xa-anh">không gian xạ ảnh</GlossaryTerm> $\mathcal{P}^n$ bằng cách thêm vào $\mathcal{A}^n$ những điểm vô tận. Bây giờ ngược lại, từ không gian xạ ảnh $\mathcal{P}^n$, ta hãy bỏ bớt đi một số điểm nào đó để xây dựng mô hình của không gian afin.
 
-Bây giờ ngược lại, từ $\mathbb{P} ^{n}$ ta bỏ bớt đi một số điểm để xây dựng mô hình của không gian afin.
+Ta hãy chọn trong $\mathcal{P}^n$ một <GlossaryTerm termId="sieu-phang">siêu phẳng</GlossaryTerm> $\mathcal{P}^{n-1}$ nào đó và gọi:
+$$
+\mathcal{A}^n = \mathcal{P}^n \setminus \mathcal{P}^{n-1}
+$$
+là tập hợp những điểm của $\mathcal{P}^n$ mà không thuộc $\mathcal{P}^{n-1}$.
 
-Chọn trong $\mathbb{P} ^{n}$ một siêu phẳng $\mathbb{P} ^{n-1}$ nào đó và gọi $\mathcal{A}^{n} = \mathbb{P}^{n} \ \mathbb{P}^{n-1}$ là tập hợp những điểm của $\mathbb{P} ^{n}$ không thuộc $\mathbb{P} ^{n-1}$.
-
-<Theorem id="thm-p6-1" title="Định lí">
-$\mathcal{A}^{n} = \mathbb{P}^{n} \ \mathbb{P}^{n-1}$ là một không gian afin n chiều.
+<Theorem id="thm-p6-1" title="Định lí xây dựng không gian afin từ không gian xạ ảnh (tr. 202–203)">
+Tập hợp $\mathcal{A}^n = \mathcal{P}^n \setminus \mathcal{P}^{n-1}$ (phần bù của một siêu phẳng $\mathcal{P}^{n-1}$ cố định trong không gian xạ ảnh $\mathcal{P}^n$) là một không gian afin $n$ chiều.
 </Theorem>
 
 <Proof of="thm-p6-1">
-Chọn mục tiêu xạ ảnh \{A$_{i}$; E\} của $\mathbb{P} ^{n}$ sao cho các đỉnh $A_{1}, A_{2}, \dots , A_{n}$ thuộc $\mathbb{P} ^{n-1}$, do đó đỉnh A$_{n+1}$ không thuộc $\mathbb{P} ^{n-1}$.
+Ta chọn mục tiêu xạ ảnh $\{A_i; E\}$ của $\mathcal{P}^n$ sao cho các đỉnh $A_1, A_2, \dots, A_n$ thuộc $\mathcal{P}^{n-1}$, và do đó đỉnh $A_{n+1}$ không thuộc $\mathcal{P}^{n-1}$. Đối với mục tiêu đã chọn, siêu phẳng $\mathcal{P}^{n-1}$ có phương trình $x_{n+1} = 0$.
 
-Đối với mục tiêu này siêu phẳng $\mathbb{P} ^{n-1}$ có phương trình $x_{n+1} = 0$.
+Bởi vậy mọi điểm $X$ thuộc $\mathcal{A}^n$ sẽ có <GlossaryTerm termId="toa-do-xa-anh">tọa độ xạ ảnh</GlossaryTerm> là $(x_1, x_2, \dots, x_{n+1})$ trong đó $x_{n+1} \neq 0$, và có tọa độ xạ ảnh không thuần nhất là $(X_1, X_2, \dots, X_n)$ trong đó:
+$$
+X_i = \frac{x_i}{x_{n+1}} \qquad (i = 1, 2, \dots, n)
+$$
+*(đính chính sách gốc tr. 203 in nhầm chỉ số tử số thành $X_i = \dfrac{x_j}{x_{n+1}}$)*. Như vậy có tương ứng $1$–$1$ giữa tập hợp các điểm của $\mathcal{A}^n$ và tập hợp các bộ $n$ số thực có thứ tự $(X_1, X_2, \dots, X_n)$.
 
-Mọi điểm X thuộc $\mathcal{A} ^{n}$ có tọa độ xạ ảnh $(x_{1}, \dots , x_{n+1})$ với $x_{n+1} \neq 0$ và có tọa độ xạ ảnh không thuần nhất $(X_{1}, \dots , X_{n}), X_{i} = \frac{x_{i}}{x_{n+1}}$.
+Bây giờ, với hai điểm $X, Y$ của $\mathcal{A}^n$ mà tọa độ xạ ảnh không thuần nhất lần lượt là $(X_1, X_2, \dots, X_n)$ và $(Y_1, Y_2, \dots, Y_n)$, ta cho ứng với một vectơ của không gian vectơ $V^n$ (liên kết với cơ sở đã chọn) có tọa độ là:
+$$
+\overrightarrow{XY} = (Y_1 - X_1,\; Y_2 - X_2,\; \dots,\; Y_n - X_n).
+$$
+Ta dễ dàng thấy sự tương ứng này thỏa mãn hai tiên đề của không gian afin:
+1. Với mỗi điểm $X(X_1, \dots, X_n) \in \mathcal{A}^n$ và mỗi vectơ $\vec{u} = (u_1, \dots, u_n) \in V^n$, tồn tại duy nhất điểm $Y \in \mathcal{A}^n$ có tọa độ không thuần nhất $(X_1 + u_1, \dots, X_n + u_n)$ (ứng với điểm xạ ảnh $(X_1 + u_1, \dots, X_n + u_n, 1) \notin \mathcal{P}^{n-1}$) sao cho $\overrightarrow{XY} = \vec{u}$.
+2. Với mọi bộ ba điểm $X, Y, Z \in \mathcal{A}^n$, ta có hệ thức Chasles $\overrightarrow{XY} + \overrightarrow{YZ} = \overrightarrow{XZ}$ vì $(Y_i - X_i) + (Z_i - Y_i) = Z_i - X_i$ với mọi $i = 1, 2, \dots, n$.
 
-Vậy có tương ứng 1–1 giữa các điểm của $\mathcal{A} ^{n}$ và các bộ n số thực có thứ tự $(X_{1}, \dots , X_{n})$.
-
-Với hai điểm X, Y của $\mathcal{A} ^{n}$ có tọa độ không thuần nhất $(X_{1}, \dots , X_{n})$ và $(Y_{1}, \dots , Y_{n})$, cho ứng với một vectơ của không gian vectơ $V ^{n}$ có tọa độ $(Y_{1} - X_{1}, \dots , Y_{n} - X_{n})$.
-
-Dễ thấy sự tương ứng này thỏa hai tiên đề của không gian afin.
-
-Vậy $\mathcal{A} ^{n}$ là không gian afin n chiều.
+Vậy $\mathcal{A}^n = \mathcal{P}^n \setminus \mathcal{P}^{n-1}$ là một không gian afin $n$ chiều.
 </Proof>
 
-<Example id="ex-p6-3" title="Ví dụ">
-Trong $\mathbb{P} ^{2}$ chọn $\mathbb{P}^{1}: x_{3} = 0$ làm đường thẳng bị bỏ.
+<Example id="ex-p6-3" title="Ví dụ xác định điểm và vectơ trong mô hình afin A2 = P2 \ P1">
+**Đề bài:** Trong mặt phẳng xạ ảnh $\mathcal{P}^2$, chọn đường thẳng $\mathcal{P}^1: x_3 = 0$ làm đường thẳng bị bỏ đi để lập mô hình mặt phẳng afin $\mathcal{A}^2 = \mathcal{P}^2 \setminus \mathcal{P}^1$. Cho các điểm xạ ảnh $X(4, 6, 2)$, $Y(10, 14, 2)$, $U(1, 2, 0)$ và $V(2, 4, 0)$. Xác định những điểm nào thuộc $\mathcal{A}^2$, tìm tọa độ không thuần nhất của chúng và tính tọa độ vectơ $\overrightarrow{XY}$.
 
-Điểm $X = (4,6,2)$ có $x_{3} \neq 0$ nên thuộc $\mathcal{A} ^{2}$ với tọa độ $(X_{1}, X_{2}) = (2, 3)$.
-
-Điểm $Y = (10,14,2)$ có tọa độ (5, 7).
-
-Vectơ $\vect{XY}$ có tọa độ $(5-2, 7-3) = (3, 4)$.
-
-Hai điểm $(1,2,0)$ và $(2,4,0)$ thuộc $\mathbb{P} ^{1}$ nên bị loại khỏi $\mathcal{A} ^{2}$.
+**Lời giải:**
+- Điểm $X(4, 6, 2)$ có $x_3 = 2 \neq 0$ nên $X \in \mathcal{A}^2$, với tọa độ không thuần nhất $(X_1, X_2) = \left(\dfrac{4}{2}, \dfrac{6}{2}\right) = (2, 3)$.
+- Điểm $Y(10, 14, 2)$ có $x_3 = 2 \neq 0$ nên $Y \in \mathcal{A}^2$, với tọa độ không thuần nhất $(Y_1, Y_2) = \left(\dfrac{10}{2}, \dfrac{14}{2}\right) = (5, 7)$.
+- Vectơ $\overrightarrow{XY}$ trong không gian vectơ nền $V^2$ có tọa độ:
+  $$
+  \overrightarrow{XY} = (5 - 2,\; 7 - 3) = (3, 4).
+  $$
+- Hai điểm $U(1, 2, 0)$ và $V(2, 4, 0)$ (thực chất là cùng một điểm xạ ảnh vì $(2, 4, 0) = 2(1, 2, 0)$) đều có $x_3 = 0$ nên nằm trên $\mathcal{P}^1$ và bị loại khỏi $\mathcal{A}^2$.
 </Example>
 
 ## 2. Một số thể hiện trên mô hình
 
-<Definition id="def-p6-4" title="a) Tọa độ afin và mục tiêu afin">
-Xét mục tiêu xạ ảnh \{A$_{i}$; E\} của $\mathbb{P} ^{n}$.
+### a) Tọa độ afin và mục tiêu afin
 
-Gọi E$_{i}$ là giao điểm của đường thẳng A$_{i}$A$_{n+1}$ với siêu phẳng chứa các đỉnh $A_{j} (j \neq i, n+1)$ còn lại và điểm E; X$_{i}$ là giao điểm của đường thẳng đó với siêu phẳng chứa các A$_{j}$ còn lại và điểm X.
+<Definition id="def-p6-4" title="Mục tiêu afin sinh bởi mục tiêu xạ ảnh (tr. 203–204)">
+Ta xét mục tiêu xạ ảnh $\{A_i; E\}$ của không gian xạ ảnh $\mathcal{P}^n$ (trong đó $A_1, A_2, \dots, A_n \in \mathcal{P}^{n-1}$ và $A_{n+1} \notin \mathcal{P}^{n-1}$). Gọi $E_i$ là giao điểm của đường thẳng $A_i A_{n+1}$ với siêu phẳng chứa các đỉnh $A_j$ ($j \neq i, n + 1$) còn lại của mục tiêu và điểm $E$; còn $X_i$ là giao điểm của đường thẳng đó với siêu phẳng chứa các đỉnh $A_j$ ($j \neq i, n + 1$) còn lại và điểm $X \in \mathcal{A}^n$ *(đính chính sách gốc tr. 203 in nhầm "các đỉnh $A_i$ còn lại" thành $A_j$ với $j \neq i, n + 1$)*.
 
-Ta có các tỉ số kép
- 
-
+Theo ý nghĩa hình học của tọa độ không thuần nhất (§5, Mục 3b), ta có các <GlossaryTerm termId="ti-so-kep">tỉ số kép</GlossaryTerm> (Hình 37, tr. 203):
 $$
-(A_{i}A_{n+1}E_{i}X_{i}) = \frac{x_{i}}{x_{n+1}} = X_{i} và (A_{i}A_{n+1}E_{i}E_{i}) = 1.
+(A_i A_{n+1} E_i X_i) = \frac{x_i}{x_{n+1}} = X_i \qquad \text{và} \qquad (A_i A_{n+1} E_i E_i) = 1.
 $$
-
- 
-Do đó các điểm E$_{i}$ có tọa độ xạ ảnh $E_{1} = (1,0, \dots ,0,1), E_{2} = (0,1,0, \dots ,0,1), \dots , E_{n} = (0, \dots ,0,1,1)$, tức tọa độ không thuần nhất $E_{1} = (1,0, \dots ,0), E_{2} = (0,1,0, \dots ,0), \dots , E_{n} = (0, \dots ,0,1)$.
-
-Điểm $A_{n+1} = (0,0, \dots ,0,1)$ có tọa độ không thuần nhất $(0,0, \dots ,0)$.
-
-Theo cách đặt tương ứng khi xây dựng mô hình:
- 
-
+Do đó các điểm $E_i$ ($i = 1, 2, \dots, n$) có tọa độ xạ ảnh là:
 $$
-\vect{A_{n+1}E_{1}} = (1,0, \dots ,0) = \vect{e_{1}}; \vect{A_{n+1}E_{2}} = (0,1,0, \dots ,0) = \vect{e_{2}}; \dots ; \vect{A_{n+1}E_{n}} = (0, \dots ,0,1) = \vect{e_{n}}.
+E_i = (0, \dots, 0, 1, 0, \dots, 0, 1) \qquad (\text{con số } 1 \text{ thứ nhất ở cột thứ } i),
 $$
+tức là:
+$$
+E_1 = (1, 0, \dots, 0, 1), \qquad E_2 = (0, 1, 0, \dots, 0, 1), \qquad \dots, \qquad E_n = (0, \dots, 0, 1, 1).
+$$
+Ta suy ra tọa độ xạ ảnh không thuần nhất của các điểm đó là:
+$$
+E_1 = (1, 0, \dots, 0), \qquad E_2 = (0, 1, 0, \dots, 0), \qquad \dots, \qquad E_n = (0, \dots, 0, 1).
+$$
+Điểm $A_{n+1}(0, 0, \dots, 0, 1)$ có tọa độ xạ ảnh không thuần nhất là $A_{n+1} = (0, 0, \dots, 0)$.
 
- 
-Các vectơ $\vect{A_{n+1}E_{i}}$ chính là các vectơ cơ sở $\vect{e_{i}}$ của $V ^{n}$, nên có thể dùng bộ điểm ${A_{n+1}; E_{1}, E_{2}, \dots , E_{n}}$ làm *mục tiêu afin* của $\mathcal{A}^{n} = \mathbb{P}^{n} \ \mathbb{P}^{n-1}$; mục tiêu afin này gọi là được sinh ra bởi mục tiêu xạ ảnh \{A$_{i}$; E\} đã cho.
-
-Nếu $X \in \mathcal{A}^{n}$ có tọa độ không thuần nhất $(X_{1}, \dots , X_{n})$ thì $\vect{A_{n+1}X} = (X_{1} - 0, \dots , X_{n} - 0) = (X_{1}, \dots , X_{n})$.
+Do cách đặt tương ứng khi xây dựng mô hình, ta có:
+$$
+\begin{aligned}
+\overrightarrow{A_{n+1}E_1} &= (1, 0, \dots, 0) = \vec{e}_1, \\
+\overrightarrow{A_{n+1}E_2} &= (0, 1, 0, \dots, 0) = \vec{e}_2, \\
+&\;\;\vdots \\
+\overrightarrow{A_{n+1}E_n} &= (0, \dots, 0, 1) = \vec{e}_n.
+\end{aligned}
+$$
+Các vectơ $\overrightarrow{A_{n+1}E_i}$ chính là các vectơ cơ sở $\vec{e}_i$ trong không gian vectơ $V^n$. Do đó ta có thể dùng bộ điểm $\{A_{n+1}; E_1, E_2, \dots, E_n\}$ làm <GlossaryTerm termId="muc-tieu-afin">*mục tiêu afin*</GlossaryTerm> của không gian afin $\mathcal{A}^n = \mathcal{P}^n \setminus \mathcal{P}^{n-1}$. Mục tiêu afin này gọi là *được sinh ra bởi mục tiêu xạ ảnh $\{A_i; E\}$* đã cho.
 </Definition>
 
-<Theorem id="thm-p6-5" title="Kết luận">
-Tọa độ xạ ảnh không thuần nhất của một điểm X thuộc $\mathcal{A} ^{n}$ đối với mục tiêu xạ ảnh \{A$_{i}$; E\} chính là tọa độ afin của X đối với mục tiêu afin ${A_{n+1}; E_{i}} (i = 1, \dots , n)$; mục tiêu afin này được sinh ra bởi mục tiêu xạ ảnh đã cho.
+Nếu một điểm $X \in \mathcal{A}^n = \mathcal{P}^n \setminus \mathcal{P}^{n-1}$ có tọa độ xạ ảnh không thuần nhất là $(X_1, X_2, \dots, X_n)$ thì vectơ $\overrightarrow{A_{n+1}X}$ có tọa độ là:
+$$
+\overrightarrow{A_{n+1}X} = (X_1 - 0,\; X_2 - 0,\; \dots,\; X_n - 0) = (X_1, X_2, \dots, X_n).
+$$
+Điều đó chứng tỏ rằng $(X_1, X_2, \dots, X_n)$ chính là tọa độ afin của điểm $X$ đối với mục tiêu afin $\{A_{n+1}; E_i\}$ ($i = 1, 2, \dots, n$).
+
+<Theorem id="thm-p6-5" title="Kết luận về tọa độ afin và mục tiêu afin (tr. 205)">
+Tọa độ xạ ảnh không thuần nhất của một điểm $X$ thuộc $\mathcal{A}^n$ đối với mục tiêu xạ ảnh $\{A_i; E\}$ chính là tọa độ afin của điểm $X$ đó đối với mục tiêu afin $\{A_{n+1}; E_i\}$ ($i = 1, 2, \dots, n$), còn mục tiêu afin $\{A_{n+1}; E_i\}$ gọi là được sinh ra bởi mục tiêu xạ ảnh $\{A_i; E\}$ cho trước.
 </Theorem>
 
-<Example id="ex-p6-6" title="Ví dụ">
-Trong mặt phẳng afin $\mathcal{A}^{2} = \mathbb{P}^{2} \ \mathbb{P}^{1}$, mục tiêu afin ${A_{3}; E_{1}, E_{2}}$ được sinh ra bởi mục tiêu xạ ảnh ${A_{1}, A_{2}, A_{3}; E}$, với $A_{3} = (0,0,1), E_{1} = (1,0,1), E_{2} = (0,1,1)$.
+<Example id="ex-p6-6" title="Thí dụ minh họa mục tiêu afin trong mặt phẳng A2 = P2 \ P1 (tr. 205)">
+Trong mặt phẳng afin $\mathcal{A}^2 = \mathcal{P}^2 \setminus \mathcal{P}^1$, mục tiêu afin $\{A_3; E_1, E_2\}$ được sinh ra bởi mục tiêu xạ ảnh $\{A_1, A_2, A_3; E\}$, trong đó $A_3(0, 0, 1)$, $E_1(1, 0, 1)$, $E_2(0, 1, 1)$. Đường thẳng $\mathcal{P}^1 = A_1 A_2$ là đường thẳng vô tận có phương trình $x_3 = 0$ nên không có trong mặt phẳng afin. Các đường thẳng đồng quy tại $A_1$ hoặc tại $A_2$ (nằm trên $\mathcal{P}^1$) trở thành những đường thẳng song song với nhau trong mặt phẳng afin (Hình 38, tr. 205).
 
-Đường thẳng $\mathbb{P}^{1} = A_{1}A_{2}$ có phương trình $x_{3} = 0$ là đường thẳng vô tận, nên không có trong mặt phẳng afin; các đường thẳng đồng quy tại $A_{1}$ hoặc $A_{2}$ (nằm trên $\mathbb{P} ^{1}$) trở thành những đường thẳng song song với nhau trong mặt phẳng afin.
-
-Với $X = (4,6,2): \vect{A_{3}X} = (\frac{4}{2}, \frac{6}{2}) = (2,3) = 2\vect{e_{1}} + 3\vect{e_{2}}$, vì $\vect{A_{3}E_{1}} = (1,0) = \vect{e_{1}}$ và $\vect{A_{3}E_{2}} = (0,1) = \vect{e_{2}}$.
+Cụ thể, với điểm $X(4, 6, 2) \in \mathcal{A}^2$, tọa độ không thuần nhất là $(2, 3)$ và ta có biểu diễn vectơ theo mục tiêu afin $\{A_3; E_1, E_2\}$:
+$$
+\overrightarrow{A_3 X} = \left(\frac{4}{2}, \frac{6}{2}\right) = (2, 3) = 2\overrightarrow{A_3 E_1} + 3\overrightarrow{A_3 E_2} = 2\vec{e}_1 + 3\vec{e}_2.
+$$
 </Example>
 
-<Definition id="def-p6-7" title="b) Các m-phẳng afin">
-Xét một m-phẳng $\mathbb{P} ^{m}$ của $\mathbb{P} ^{n}$ không nằm trong siêu phẳng $\mathbb{P} ^{n-1}$.
+### b) Các $m$-phẳng afin
 
-Đối với mục tiêu xạ ảnh đã chọn sao cho $\mathbb{P} ^{n-1}$ có phương trình $x_{n+1} = 0, \mathbb{P}^{m}$ có phương trình $\sum_{j=1}^{n+1} a_{ij}x_{j} = 0 (i = 1, \dots , n-m)$, với [a$_{ij}$] có hạng $n-m$.
-
-Gọi $\mathcal{A} ^{m}$ là tập các điểm của $\mathbb{P} ^{m}$ không thuộc $\mathbb{P} ^{n-1}$, tức $\mathcal{A}^{m} = \mathbb{P}^{m} \cap \mathcal{A}^{n}$.
-
-Mỗi điểm $X \in \mathcal{A}^{m}$ có tọa độ không thuần nhất $(X_{1}, \dots , X_{n}), X_{i} = \frac{x_{i}}{x_{n+1}}$, và $X \in \mathcal{A}^{m} \iff \sum_{j=1}^{n+1} a_{ij}x_{j} = 0$ với $x_{n+1} \neq 0$.
-
-Chia hai vế cho x$_{n+1}$:
- 
-
+<Definition id="def-p6-7" title="Xây dựng m-phẳng afin từ m-phẳng xạ ảnh (tr. 205–206)">
+Ta hãy xét một $m$-phẳng $\mathcal{P}^m$ nào đó của $\mathcal{P}^n$ mà không nằm trong siêu phẳng $\mathcal{P}^{n-1}$. Giả sử đối với mục tiêu xạ ảnh $\{A_i; E\}$ đã chọn sao cho $\mathcal{P}^{n-1}$ có phương trình $x_{n+1} = 0$, khi đó $\mathcal{P}^m$ có phương trình tổng quát:
 $$
-\sum_{j=1}^{n} a_{ij}X_{j} + a_{i,n+1} = 0, i = 1, \dots , n-m.
+\sum_{j=1}^{n+1} a_{ij} x_j = 0 \qquad (i = 1, 2, \dots, n - m),
+$$
+trong đó ma trận hệ số $[a_{ij}]$ ($n - m$ hàng, $n + 1$ cột) có hạng bằng $n - m$.
+
+Gọi $\mathcal{A}^m$ là tập hợp những điểm $X$ thuộc $\mathcal{P}^m$ mà không thuộc $\mathcal{P}^{n-1}$ (Hình 39, tr. 206), có nghĩa là:
+$$
+\mathcal{A}^m = \mathcal{P}^m \cap \mathcal{A}^n = \mathcal{P}^m \setminus \mathcal{P}^{n-1} \qquad (\text{với } \mathcal{A}^n = \mathcal{P}^n \setminus \mathcal{P}^{n-1}).
+$$
+Khi đó mỗi điểm $X \in \mathcal{A}^m$ có tọa độ xạ ảnh không thuần nhất là $(X_1, X_2, \dots, X_n)$ với $X_i = \dfrac{x_i}{x_{n+1}}$, và:
+$$
+X(x_1, x_2, \dots, x_{n+1}) \in \mathcal{A}^m \iff \sum_{j=1}^{n+1} a_{ij} x_j = 0 \quad (i = 1, 2, \dots, n - m) \;\text{ với }\; x_{n+1} \neq 0.
+$$
+Chia hai vế của phương trình $m$-phẳng cho $x_{n+1} \neq 0$, ta thu được hệ phương trình theo tọa độ afin:
+$$
+\sum_{j=1}^{n} a_{ij} X_j + a_{i,n+1} = 0 \qquad (i = 1, 2, \dots, n - m).
 $$
 </Definition>
 
-<Theorem id="thm-p6-8" title="Định lí">
-Hệ trên có ma trận hệ số $[a_{ij}] (i = 1..n-m; j = 1..n)$ hạng $n-m$, nên là phương trình của một m-phẳng afin.
+<Theorem id="thm-p6-8" title="Định lí đặc trưng m-phẳng afin trong mô hình xạ ảnh (tr. 206–207)">
+Hệ phương trình
+$$
+\sum_{j=1}^{n} a_{ij} X_j + a_{i,n+1} = 0 \qquad (i = 1, 2, \dots, n - m)
+$$
+có ma trận hệ số $[a_{ij}]$ ($1 \le i \le n - m$, $1 \le j \le n$) có hạng bằng $n - m$, nên là phương trình của một $m$-phẳng afin.
 
-Vậy mỗi m-phẳng afin $\mathcal{A} ^{m}$ chính là một m-phẳng xạ ảnh $\mathbb{P} ^{m}$ (không thuộc $\mathbb{P} ^{n-1}$) sau khi bỏ đi những điểm nằm trên siêu phẳng $\mathbb{P} ^{n-1}$.
+Vậy mỗi $m$-phẳng afin $\mathcal{A}^m$ chính là một $m$-phẳng xạ ảnh $\mathcal{P}^m$ (không thuộc $\mathcal{P}^{n-1}$) sau khi bỏ đi những điểm nằm trên siêu phẳng $\mathcal{P}^{n-1}$.
 </Theorem>
 
 <Proof of="thm-p6-8">
-Xét hệ gồm $n-m$ phương trình trên và phương trình $x_{n+1} = 0$.
+Ta cần chứng tỏ ma trận hệ số con $[a_{ij}]$ ($i = 1, \dots, n - m$; $j = 1, \dots, n$) của hệ phương trình trên có hạng bằng $n - m$. Thật vậy, ta hãy xét hệ phương trình thuần nhất sau đây (xác định giao $\mathcal{P}^m \cap \mathcal{P}^{n-1}$):
+$$
+\begin{cases}
+\displaystyle\sum_{j=1}^{n+1} a_{ij} x_j = 0 & (i = 1, 2, \dots, n - m), \\[6pt]
+x_{n+1} = 0.
+\end{cases}
+$$
+Vì $\mathcal{P}^m$ không thuộc $\mathcal{P}^{n-1}$ nên $\mathcal{P}^m \cap \mathcal{P}^{n-1}$ là một $(m - 1)$-phẳng xạ ảnh (hoặc rỗng khi $m = 0$), tức phương trình $x_{n+1} = 0$ độc lập tuyến tính với $n - m$ phương trình đầu; do đó hệ này có hạng bằng $n - m + 1$.
 
-Vì $\mathbb{P} ^{m}$ không thuộc $\mathbb{P} ^{n-1}$ nên hệ này có hạng $n-m+1$.
+Gọi $A$ là ma trận của hệ phương trình trên, ta có $\operatorname{rank}(A) = n - m + 1$ với:
+$$
+A = \left[\begin{array}{cccc|c}
+a_{11} & a_{12} & \dots & a_{1n} & a_{1,n+1} \\
+a_{21} & a_{22} & \dots & a_{2n} & a_{2,n+1} \\
+\vdots & \vdots & \ddots & \vdots & \vdots \\
+a_{n-m,1} & a_{n-m,2} & \dots & a_{n-m,n} & a_{n-m,n+1} \\
+\hline
+0 & 0 & \dots & 0 & 1
+\end{array}\right].
+$$
+Nếu ma trận con $[a_{ij}]$ ($n - m$ hàng đầu, $n$ cột đầu) có hạng nhỏ hơn $n - m$ thì sau khi khử cột cuối nhờ hàng cuối $(0, 0, \dots, 0, 1)$, ma trận $A$ sẽ có hạng nhỏ hơn $(n - m) + 1 = n - m + 1$, là điều vô lí.
 
-Ma trận của hệ gồm $n-m$ hàng $(a_{i1}, \dots , a_{in} | a_{i,n+1})$ và hàng cuối $(0, \dots , 0 | 1)$.
-
-Nếu $[a_{ij}] (n-m$ hàng, n cột) có hạng nhỏ hơn $n-m$ thì ma trận này có hạng nhỏ hơn $n-m+1$, vô lí.
-
-Vậy [a$_{ij}$] có hạng $n-m$.
+Vậy ma trận $[a_{ij}]$ ($1 \le i \le n - m$, $1 \le j \le n$) có hạng bằng $n - m$. Do đó hệ phương trình $\sum_{j=1}^{n} a_{ij} X_j + a_{i,n+1} = 0$ ($i = 1, 2, \dots, n - m$) là phương trình của một $m$-phẳng afin trong $\mathcal{A}^n$.
 </Proof>
 
-<Example id="ex-p6-10" title="Ví dụ">
-Trong $\mathbb{P}^{2} (n = 2, m = 1)$ đường thẳng $x_{1} + x_{2} - 2x_{3} = 0$ không thuộc $\mathbb{P}^{1}: x_{3} = 0$.
+<Example id="ex-p6-10" title="Ví dụ chuyển phương trình đường thẳng xạ ảnh sang đường thẳng afin trong P2">
+**Đề bài:** Trong $\mathcal{P}^2$ ($n = 2$), chọn đường thẳng vô tận $\mathcal{P}^1: x_3 = 0$ và xét đường thẳng xạ ảnh ($1$-phẳng, $m = 1$) có phương trình $x_1 + x_2 - 2x_3 = 0$. Viết phương trình của đường thẳng afin tương ứng trong $\mathcal{A}^2 = \mathcal{P}^2 \setminus \mathcal{P}^1$, kiểm tra hạng ma trận hệ số và xác định điểm bị bỏ đi.
 
-Chia cho $x_{3}$ ta được $X_{1} + X_{2} - 2 = 0$, một đường thẳng của $\mathcal{A} ^{2}$; ma trận hệ số (1, 1) có hạng $1 = n-m$.
-
-Điểm $(1,-1,0)$ của đường thẳng này nằm trên $\mathbb{P} ^{1}$ nên bị bỏ đi khỏi đường thẳng afin.
+**Lời giải:**
+- Đường thẳng $x_1 + x_2 - 2x_3 = 0$ không trùng với $\mathcal{P}^1: x_3 = 0$. Với $x_3 \neq 0$, chia hai vế cho $x_3$ ta được phương trình đường thẳng afin trong $\mathcal{A}^2$:
+  $$
+  X_1 + X_2 - 2 = 0.
+  $$
+- Ma trận hệ số của biến afin là $\begin{bmatrix} 1 & 1 \end{bmatrix}$, có hạng bằng $1 = n - m$.
+- Giao của đường thẳng xạ ảnh với $\mathcal{P}^1: x_3 = 0$ là nghiệm của hệ $x_1 + x_2 = 0, x_3 = 0$, tức điểm vô tận duy nhất $(1, -1, 0)$ bị bỏ đi khỏi đường thẳng afin.
 </Example>
 
-<Theorem id="thm-p6-11" title="c) Sự cùng phương của các phẳng afin">
-Trong $\mathbb{P} ^{n}$ cho hai phẳng phân biệt $\mathbb{P} ^{r}$ và $\mathbb{P}^{s} (r \ge s)$ đều không thuộc $\mathbb{P} ^{n-1}$, có giao $\mathbb{P}^{r} \cap \mathbb{P}^{s} = \mathbf{Q}^{s-1}$ là phẳng (s−1)-chiều thuộc $\mathbb{P} ^{n-1}$.
+### c) Sự cùng phương của các phẳng afin
 
-Khi đó $\mathbb{P} ^{r}$ \ $\mathbb{P} ^{n-1}$ và $\mathbb{P} ^{s}$ \ $\mathbb{P} ^{n-1}$ là hai phẳng afin song song.
+<Theorem id="thm-p6-11" title="Định lí về sự cùng phương và song song của hai phẳng afin (tr. 207–208)">
+Trong $\mathcal{P}^n$, cho hai phẳng phân biệt $\mathcal{P}^r$ và $\mathcal{P}^s$ ($r \ge s$) đều không thuộc $\mathcal{P}^{n-1}$, nhưng có giao là một phẳng $(s - 1)$ chiều thuộc $\mathcal{P}^{n-1}$ (vì $\mathcal{P}^{n-1} \cap \mathcal{P}^s = \mathcal{P}^{s-1}$):
+$$
+\mathcal{P}^r \cap \mathcal{P}^s = \mathcal{Q}^{s-1} \subset \mathcal{P}^{n-1}.
+$$
+Khi đó $\mathcal{A}^r = \mathcal{P}^r \setminus \mathcal{P}^{n-1}$ và $\mathcal{A}^s = \mathcal{P}^s \setminus \mathcal{P}^{n-1}$ là hai phẳng afin song song.
 </Theorem>
 
 <Proof of="thm-p6-11">
-Đối với mục tiêu đã chọn giả sử $(\mathbb{P}^{r}): \sum_{j=1}^{n+1} a_{ij}x_{j} = 0 (i = 1, \dots , n-r)$ và $(\mathbb{P}^{s}): \sum_{j=1}^{n+1} b_{ij}x_{j} = 0 (i = 1, \dots , n-s)$.
+Đối với mục tiêu xạ ảnh $\{A_i; E\}$ đã chọn (với $\mathcal{P}^{n-1}: x_{n+1} = 0$), giả sử $\mathcal{P}^r$ và $\mathcal{P}^s$ có phương trình:
+$$
+(\mathcal{P}^r): \sum_{j=1}^{n+1} a_{ij} x_j = 0 \quad (i = 1, 2, \dots, n - r),
+\qquad
+(\mathcal{P}^s): \sum_{j=1}^{n+1} b_{ij} x_j = 0 \quad (i = 1, 2, \dots, n - s).
+$$
+Khi đó theo giả thiết ta có $\mathcal{Q}^{s-1} = \mathcal{P}^r \cap \mathcal{P}^s \cap \mathcal{P}^{n-1}$, nên phương trình của $\mathcal{Q}^{s-1}$ là hệ:
+$$
+(\mathcal{Q}^{s-1}):
+\begin{cases}
+\displaystyle\sum_{j=1}^{n+1} a_{ij} x_j = 0 & (i = 1, 2, \dots, n - r), \\[8pt]
+\displaystyle\sum_{j=1}^{n+1} b_{ij} x_j = 0 & (i = 1, 2, \dots, n - s), \\[8pt]
+x_{n+1} = 0.
+\end{cases}
+$$
+Hệ này gồm có $2n - (r + s) + 1$ phương trình, nhưng vì $\dim \mathcal{Q}^{s-1} = s - 1$ nên trong hệ trên chỉ có $n - (s - 1) = n - s + 1$ phương trình độc lập. Mặt khác, vì $\mathcal{P}^s \not\subset \mathcal{P}^{n-1}$ nên $n - s + 1$ phương trình cuối của hệ (gồm $n - s$ phương trình của $\mathcal{P}^s$ và phương trình $x_{n+1} = 0$) đã độc lập tuyến tính với nhau. Do đó ta có thể lấy $n - s + 1$ phương trình cuối của hệ trên làm phương trình của $\mathcal{Q}^{s-1}$.
 
-Vì $\mathbf{Q}^{s-1} = \mathbb{P}^{r} \cap \mathbb{P}^{s} \cap \mathbb{P}^{n-1}$, phương trình của **Q**$^{s-1}$ gồm cả hai hệ trên và $x_{n+1} = 0$.
+Như vậy mỗi vế trái của $n - r$ phương trình đầu được biểu thị tuyến tính qua các vế trái của $n - s + 1$ phương trình cuối.
 
-Hệ này gồm $2n - (r+s) + 1$ phương trình nhưng vì $dim \mathbf{Q} = s-1$ nên chỉ có $n - (s-1) = n-s+1$ phương trình độc lập; có thể lấy $n-s+1$ phương trình cuối làm phương trình của **Q**$^{s-1}$.
-
-Vậy mỗi hệ số a$_{ij}$ ở vế trái của $n-r$ phương trình đầu biểu thị tuyến tính qua các hệ số vế trái của $n-s+1$ phương trình cuối.
-
-Gọi $\mathcal{A} ^{r}$, $\mathcal{A} ^{s}$ là hai phẳng afin sinh ra bởi $\mathbb{P} ^{r}$, $\mathbb{P} ^{s}$; phương trình của chúng đối với mục tiêu afin là $(\mathcal{A}^{r}): \sum_{j=1}^{n} a_{ij}X_{j} + a_{i,n+1} = 0 (i = 1, \dots , n-r)$ và $(\mathcal{A}^{s}): \sum_{j=1}^{n} b_{ij}X_{j} + b_{i,n+1} = 0 (i = 1, \dots , n-s)$.
-
-Vì $a_{ij} = k_{i1}b_{1j} + k_{i2}b_{2j} + \dots + k_{i,n-s}b_{n-s,j} (i = 1, \dots , n-r; j = 1, \dots , n)$, phương $V ^{s}$ của $\mathcal{A} ^{s}$ nằm trong phương $V ^{r}$ của $\mathcal{A} ^{r}$, tức $\mathcal{A} ^{s}$ cùng phương với $\mathcal{A} ^{r}$; hai phẳng đó phân biệt nên $\mathcal{A} ^{s}$ song song với $\mathcal{A} ^{r}$.
+Bây giờ gọi $\mathcal{A}^r$ và $\mathcal{A}^s$ là hai phẳng afin được sinh ra bởi hai phẳng xạ ảnh $\mathcal{P}^r$ và $\mathcal{P}^s$; khi đó phương trình của chúng đối với mục tiêu afin lần lượt là:
+$$
+(\mathcal{A}^r): \sum_{j=1}^{n} a_{ij} X_j + a_{i,n+1} = 0 \quad (i = 1, 2, \dots, n - r),
+\qquad
+(\mathcal{A}^s): \sum_{j=1}^{n} b_{ij} X_j + b_{i,n+1} = 0 \quad (i = 1, 2, \dots, n - s).
+$$
+Do hệ số của các biến $x_1, \dots, x_n$ trong phương trình $x_{n+1} = 0$ đều bằng $0$, mỗi hệ số $a_{ij}$ ($j = 1, 2, \dots, n$) ở vế trái của $n - r$ phương trình đầu được biểu thị tuyến tính qua các hệ số $b_{kj}$ tương ứng của $n - s$ phương trình sau, nghĩa là tồn tại các số $k_{i1}, k_{i2}, \dots, k_{i,n-s}$ sao cho:
+$$
+a_{ij} = k_{i1} b_{1j} + k_{i2} b_{2j} + \dots + k_{i,n-s} b_{n-s,j} \qquad (i = 1, 2, \dots, n - r;\; j = 1, 2, \dots, n).
+$$
+Suy ra mọi nghiệm $(v_1, \dots, v_n)$ của hệ thuần nhất $\sum_{j=1}^n b_{kj} v_j = 0$ ($k = 1, \dots, n - s$) cũng là nghiệm của $\sum_{j=1}^n a_{ij} v_j = 0$ ($i = 1, \dots, n - r$). Do đó $\mathcal{A}^s$ cùng phương với $\mathcal{A}^r$ (nghĩa là $V^s \subset V^r$), và vì $\mathcal{A}^r \cap \mathcal{A}^s = (\mathcal{P}^r \cap \mathcal{P}^s) \setminus \mathcal{P}^{n-1} = \varnothing$ (chúng là hai phẳng phân biệt không có điểm chung hữu hạn), nên $\mathcal{A}^s$ song song với $\mathcal{A}^r$.
 </Proof>
 
-<Remark title="Chú ý">
-Chú ý.
-
-Ta thường gọi các điểm của siêu phẳng $\mathbb{P} ^{n-1}$ là các *điểm vô tận*.
-
-Do đó nếu hai phẳng $\mathbb{P} ^{r}$ và $\mathbb{P} ^{s}$ có giao là phẳng **Q** chứa toàn điểm vô tận $(\mathbf{Q} \subset \mathbb{P}^{n-1})$ thì ta nói $\mathcal{A} ^{s}$ song song với $\mathcal{A} ^{r}$.
+<Remark id="rem-p6-11" title="Chú ý về điểm vô tận và sự song song (tr. 208)">
+Ta thường gọi các điểm của siêu phẳng $\mathcal{P}^{n-1}$ là các *điểm vô tận* (và gọi $\mathcal{P}^{n-1}$ là *siêu phẳng vô tận*). Do đó nếu hai phẳng phân biệt $\mathcal{P}^r$ và $\mathcal{P}^s$ ($r \ge s$) có giao là $(s - 1)$-phẳng $\mathcal{Q}$ chứa toàn điểm vô tận, nghĩa là $\mathcal{Q} \subset \mathcal{P}^{n-1}$, thì ta nói rằng phẳng afin $\mathcal{A}^s$ song song với phẳng afin $\mathcal{A}^r$.
 </Remark>
 
-<Example id="ex-p6-13" title="Thí dụ">
-Trong $\mathcal{A}^{2} = \mathbb{P}^{2} \ \mathbb{P}^{1}$, hai đường thẳng a, b song song với nhau nghĩa là hai đường thẳng đó cắt nhau tại một điểm nằm trên $\mathbb{P} ^{1}$.
+<Example id="ex-p6-13" title="Thí dụ về đường thẳng song song và hình bình hành trong A2 = P2 \ P1 (tr. 208–209)">
+**Đề bài:**
+1. Diễn tả điều kiện song song của hai đường thẳng và khái niệm hình bình hành trong mô hình mặt phẳng afin $\mathcal{A}^2 = \mathcal{P}^2 \setminus \mathcal{P}^1$.
+2. Trong $\mathcal{P}^2$ với đường thẳng vô tận $\mathcal{P}^1: x_3 = 0$, xét hai đường thẳng xạ ảnh $d_1: x_1 + x_2 - 2x_3 = 0$ và $d_2: x_1 + x_2 + 3x_3 = 0$. Tìm giao điểm của $d_1, d_2$ trong $\mathcal{P}^2$ và kiểm chứng vị trí tương đối của chúng trong $\mathcal{A}^2$.
 
-Một hình tứ giác ABCD có $AB \cap DC$ và $AD \cap BC$ thuộc $\mathbb{P} ^{1}$ thì tứ giác đó biểu thị cho hình bình hành ABCD trong mặt phẳng afin $(H.40)$.
-
-Ví dụ số: $x_{1} + x_{2} - 2x_{3} = 0$ và $x_{1} + x_{2} + 3x_{3} = 0$ cắt nhau tại điểm $(1,-1,0)$ (thuộc $\mathbb{P} ^{1}$: 
-
-$$
-x_{3} = 0).
-$$
-
- Trong $\mathcal{A} ^{2}$ chúng là $X_{1} + X_{2} = 2$ và $X_{1} + X_{2} = -3$: hai đường thẳng song song.
+**Lời giải:**
+1. Trong $\mathcal{A}^2 = \mathcal{P}^2 \setminus \mathcal{P}^1$, hai đường thẳng $a, b$ song song với nhau nghĩa là hai đường thẳng xạ ảnh tương ứng cắt nhau tại một điểm nằm trên đường thẳng vô tận $\mathcal{P}^1$. Do đó một hình tứ giác $ABCD$ có $AB \cap DC \in \mathcal{P}^1$ và $AD \cap BC \in \mathcal{P}^1$ thì tứ giác đó biểu thị cho một *hình bình hành* $ABCD$ trong mặt phẳng afin (Hình 40, tr. 209).
+2. Giải hệ phương trình $d_1 \cap d_2$:
+   $$
+   \begin{cases}
+   x_1 + x_2 - 2x_3 = 0, \\
+   x_1 + x_2 + 3x_3 = 0
+   \end{cases}
+   \implies 5x_3 = 0 \implies x_3 = 0,\; x_1 + x_2 = 0.
+   $$
+   Vậy giao điểm là $(1, -1, 0) \in \mathcal{P}^1$ (điểm vô tận). Khi chuyển sang tọa độ afin trong $\mathcal{A}^2$ (chia cho $x_3 \neq 0$), hai đường thẳng trở thành $X_1 + X_2 = 2$ và $X_1 + X_2 = -3$, đúng là hai đường thẳng song song.
 </Example>
 
-<Theorem id="thm-p6-14" title="d) Phép biến đổi afin">
-Trong tập hợp tất cả các phép biến đổi xạ ảnh của $\mathbb{P} ^{n}$ xét những phép biến siêu phẳng $\mathbb{P} ^{n-1}$ thành chính nó.
+### d) Phép biến đổi afin
 
-Mỗi phép như vậy biến điểm có tọa độ xạ ảnh $(x_{1}, \dots , x_{n+1})$ thành điểm có tọa độ $(x'_{1}, \dots , x'_{n+1})$ sao cho nếu $x_{n+1} = 0$ thì $x'_{n+1} = 0$ và nếu $x_{n+1} \neq 0$ thì $x'_{n+1} \neq 0$.
-
-Muốn vậy, phương trình của phép biến đổi xạ ảnh cần có phương trình $x'_{n+1} = x_{n+1}$.
-
-Do đó phương trình có dạng
- 
-
-$$
-x'_{i} = \sum_{j=1}^{n+1} a_{ij}x_{j} (i = 1, \dots , n); x'_{n+1} = x_{n+1},
-$$
-
- 
-trong đó ma trận A của phép biến đổi xạ ảnh là ma trận vuông cấp $n+1$ không suy biến có hàng cuối $(0, 0, \dots , 0, 1)$.
-
-**Kết luận.** Mỗi phép biến đổi xạ ảnh của $\mathbb{P} ^{n}$ biến $\mathbb{P} ^{n-1}$ thành chính nó sinh ra trên $\mathcal{A} ^{n}$ một phép biến đổi afin.
-
-Ngược lại, mỗi phép biến đổi afin của $\mathcal{A} ^{n}$ đều có thể xem như được sinh ra bởi một phép biến đổi xạ ảnh của $\mathbb{P} ^{n}$ biến siêu phẳng $\mathbb{P} ^{n-1}$ thành chính nó.
+<Theorem id="thm-p6-14" title="Định lí đặc trưng phép biến đổi afin trong mô hình xạ ảnh (tr. 209–211)">
+Trong tập hợp tất cả các phép biến đổi xạ ảnh của $\mathcal{P}^n$, xét những phép biến đổi biến siêu phẳng vô tận $\mathcal{P}^{n-1}$ ($x_{n+1} = 0$) thành chính nó. Khi đó:
+1. Mỗi phép biến đổi xạ ảnh như vậy có dạng phương trình chuẩn hóa:
+   $$
+   \begin{cases}
+   x'_i = \displaystyle\sum_{j=1}^{n+1} a_{ij} x_j & (i = 1, 2, \dots, n), \\[8pt]
+   x'_{n+1} = x_{n+1},
+   \end{cases}
+   $$
+   với ma trận vuông cấp $n + 1$ không suy biến:
+   $$
+   A = \begin{bmatrix}
+   a_{11} & a_{12} & \dots & a_{1,n+1} \\
+   a_{21} & a_{22} & \dots & a_{2,n+1} \\
+   \vdots & \vdots & \ddots & \vdots \\
+   a_{n1} & a_{n2} & \dots & a_{n,n+1} \\
+   0 & 0 & \dots & 1
+   \end{bmatrix}.
+   $$
+2. **Kết luận:** Mỗi phép biến đổi xạ ảnh của $\mathcal{P}^n$ biến $\mathcal{P}^{n-1}$ thành chính nó sẽ sinh ra trên $\mathcal{A}^n = \mathcal{P}^n \setminus \mathcal{P}^{n-1}$ một <GlossaryTerm termId="phep-bien-doi-afin">phép biến đổi afin</GlossaryTerm>. Ngược lại, mỗi phép biến đổi afin của không gian afin $\mathcal{A}^n$ đều có thể xem như được sinh ra bởi một phép biến đổi xạ ảnh duy nhất của $\mathcal{P}^n$ biến siêu phẳng $\mathcal{P}^{n-1}$ thành chính nó.
 </Theorem>
 
 <Proof of="thm-p6-14">
-Lấy điểm $X \in \mathcal{A}^{n}$ có tọa độ xạ ảnh $(x_{1}, \dots , x_{n+1})$ với $x_{n+1} \neq 0$.
+**1. Chiều thuận:** Một phép biến đổi xạ ảnh của $\mathcal{P}^n$ biến siêu phẳng $\mathcal{P}^{n-1}$ ($x_{n+1} = 0$) thành chính nó sẽ biến mỗi điểm có tọa độ xạ ảnh $(x_1, x_2, \dots, x_{n+1})$ thành điểm có tọa độ xạ ảnh $(x'_1, x'_2, \dots, x'_{n+1})$ sao cho nếu $x_{n+1} = 0$ thì $x'_{n+1} = 0$, và nếu $x_{n+1} \neq 0$ thì $x'_{n+1} \neq 0$.
 
-Qua phép biến đổi xạ ảnh trên, X biến thành $X'$ có tọa độ $(x'_{1}, \dots , x'_{n+1})$ với $x'_{n+1} \neq 0$.
+Muốn vậy, trong phương trình $x'_{n+1} = \sum_{j=1}^{n+1} a_{n+1,j} x_j$, ta phải có $a_{n+1,1} = a_{n+1,2} = \dots = a_{n+1,n} = 0$ và $a_{n+1,n+1} \neq 0$. Chia tất cả các phần tử của ma trận cho số khác không $a_{n+1,n+1}$ (không làm thay đổi phép biến đổi xạ ảnh), ta đưa phương trình cuối về $x'_{n+1} = x_{n+1}$, thu được ma trận $A$ không suy biến cấp $n + 1$ có hàng cuối là $(0, 0, \dots, 0, 1)$.
 
-Chuyển sang tọa độ afin ta có
- 
-
+Lấy một điểm $X \in \mathcal{A}^n$ có tọa độ xạ ảnh $(x_1, x_2, \dots, x_{n+1})$ với $x_{n+1} \neq 0$. Qua phép biến đổi xạ ảnh nói trên, điểm $X$ biến thành điểm $X'$ có tọa độ xạ ảnh $(x'_1, x'_2, \dots, x'_{n+1})$ với $x'_{n+1} = x_{n+1} \neq 0$. Chuyển tọa độ xạ ảnh của $X$ và $X'$ sang tọa độ afin ($X_j = \dfrac{x_j}{x_{n+1}}$, $X'_i = \dfrac{x'_i}{x'_{n+1}}$), ta có phép biến đổi:
 $$
-X'_{1} = a_{11}X_{1} + a_{12}X_{2} + \dots + a_{1n}X_{n} + a_{1,n+1}; X'_{2} = a_{21}X_{1} + a_{22}X_{2} + \dots + a_{2n}X_{n} + a_{2,n+1}; \dots ; X'_{n} = a_{n1}X_{1} + a_{n2}X_{2} + \dots + a_{nn}X_{n} + a_{n,n+1},
+\begin{cases}
+X'_1 = a_{11} X_1 + a_{12} X_2 + \dots + a_{1n} X_n + a_{1,n+1}, \\
+X'_2 = a_{21} X_1 + a_{22} X_2 + \dots + a_{2n} X_n + a_{2,n+1}, \\
+\;\;\vdots \\
+X'_n = a_{n1} X_1 + a_{n2} X_2 + \dots + a_{nn} X_n + a_{n,n+1},
+\end{cases}
 $$
+trong đó ma trận $A' = [a_{ij}]$ ($i, j = 1, 2, \dots, n$) là ma trận vuông cấp $n$ không suy biến (vì khai triển theo hàng cuối ta có $\det A = \det A' \neq 0$). Như vậy ta được một phép biến đổi afin trên $\mathcal{A}^n$.
 
- 
-với $A' = [a_{ij}] (i, j = 1, \dots , n)$ là ma trận vuông cấp n không suy biến (vì $det A = det A')$, nên đây là phép biến đổi afin.
-
-Ngược lại, từ một phép biến đổi afin, chuyển từ tọa độ afin sang tọa độ xạ ảnh ta có n phương trình đầu của phép biến đổi xạ ảnh với điều kiện $x_{n+1} \neq 0$; thêm phương trình $x'_{n+1} = x_{n+1}$ và cho phép x$_{n+1}$ bằng 0, ta được phương trình của phép biến đổi xạ ảnh sinh ra phép biến đổi afin đó; phép này biến $\mathbb{P} ^{n-1}$ thành chính nó.
+**2. Chiều đảo:** Ngược lại, nếu ta có một phép biến đổi afin của $\mathcal{A}^n$ với hệ phương trình trên ($\det A' \neq 0$), thì bằng cách thay $X_j = \dfrac{x_j}{x_{n+1}}$, $X'_i = \dfrac{x'_i}{x'_{n+1}}$ (chuyển từ tọa độ afin sang tọa độ xạ ảnh với $x'_{n+1} = x_{n+1} \neq 0$), ta thu được $n$ phương trình đầu $x'_i = \sum_{j=1}^{n+1} a_{ij} x_j$ với điều kiện $x_{n+1} \neq 0$. Thêm vào $n$ phương trình đó phương trình $x'_{n+1} = x_{n+1}$ và cho phép $x_{n+1}$ có thể bằng $0$, ta được phương trình của một phép biến đổi xạ ảnh (có ma trận $A$ không suy biến vì $\det A = \det A' \neq 0$) sinh ra phép biến đổi afin nói trên. Hiển nhiên phép biến đổi xạ ảnh này biến $\mathcal{P}^{n-1}$ ($x_{n+1} = 0$) thành chính nó.
 </Proof>
 
-<Example id="ex-p6-16" title="Ví dụ">
-Trong $\mathbb{P} ^{2}$ lấy $x'_{1} = x_{1} + 2x_{2} + 3x_{3}; x'_{2} = x_{2} + 4x_{3}; x'_{3} = x_{3}, ma$ trận có hàng cuối $(0,0,1)$ và định thức $1 \neq 0$.
-
-Trên $\mathcal{A} ^{2}$ (x$_{3}$ ≠ 0) chia cho x$_{3}$ ta được phép biến đổi afin 
-
+<Example id="ex-p6-16" title="Ví dụ tìm phép biến đổi afin sinh bởi phép biến đổi xạ ảnh bảo toàn đường thẳng vô tận">
+**Đề bài:** Trong $\mathcal{P}^2$ với đường thẳng vô tận $\mathcal{P}^1: x_3 = 0$, xét phép biến đổi xạ ảnh $f$ cho bởi:
 $$
-\begin{cases} X'_{1} = X_{1} + 2X_{2} + 3 \\ X'_{2} = X_{2} + 4. \end{cases}
+\begin{cases}
+x'_1 = x_1 + 2x_2 + 3x_3, \\
+x'_2 = x_2 + 4x_3, \\
+x'_3 = x_3.
+\end{cases}
 $$
+1. Chứng tỏ $f$ bảo toàn $\mathcal{P}^1$ và viết phương trình phép biến đổi afin tương ứng trên $\mathcal{A}^2 = \mathcal{P}^2 \setminus \mathcal{P}^1$.
+2. Tính ảnh của điểm hữu hạn $X(1, 1, 1)$ và điểm vô tận $U(0, 1, 0)$ qua $f$.
 
-Điểm $X = (1,1,1)$ biến thành $(6,5,1)$ tức $X' = (6,5)$: đúng $1 + 2 + 3 = 6$ và $1 + 4 = 5$.
-
-Điểm vô tận $(0,1,0)$ biến thành $(2,1,0)$, vẫn là điểm vô tận.
+**Lời giải:**
+1. Ma trận của $f$ là
+   $$
+   A = \begin{bmatrix} 1 & 2 & 3 \\ 0 & 1 & 4 \\ 0 & 0 & 1 \end{bmatrix},
+   $$
+   có $\det A = 1 \neq 0$ và hàng cuối $(0, 0, 1)$, nên $x'_3 = x_3$ và $f(\mathcal{P}^1) = \mathcal{P}^1$. Trên $\mathcal{A}^2$ ($x_3 \neq 0$), chia hai phương trình đầu cho $x_3$ ta được phép biến đổi afin:
+   $$
+   \begin{cases}
+   X'_1 = X_1 + 2X_2 + 3, \\
+   X'_2 = X_2 + 4.
+   \end{cases}
+   $$
+2. Ảnh của $X(1, 1, 1)$ là $X'(1 + 2 + 3,\; 1 + 4,\; 1) = (6, 5, 1)$, tương ứng với điểm afin $X'(6, 5)$ (khớp $X'_1 = 1 + 2\cdot 1 + 3 = 6$ và $X'_2 = 1 + 4 = 5$). Ảnh của điểm vô tận $U(0, 1, 0)$ là $U'(2, 1, 0)$, có $x'_3 = 0$ nên vẫn là điểm vô tận thuộc $\mathcal{P}^1$.
 </Example>
 
-<Definition id="def-p6-17" title="e) Tỉ số kép — α)">
-Giả sử A, B, C, D là bốn điểm phân biệt nằm trên một đường thẳng xạ ảnh l của $\mathbb{P} ^{n}$ nhưng không điểm nào thuộc siêu phẳng $\mathbb{P} ^{n-1}$.
+### e) Tỉ số kép
 
-Chọn mục tiêu xạ ảnh \{A$_{i}$; E\} sao cho $A_{n+1} = A, A_{1} = l \cap \mathbb{P}^{n-1}$.
+<Definition id="def-p6-17" title="Chọn mục tiêu đặc biệt cho bốn điểm hữu hạn thẳng hàng (tr. 211)">
+**$\alpha$)** Giả sử $A, B, C, D$ là bốn điểm phân biệt nằm trên một đường thẳng xạ ảnh $l$ của $\mathcal{P}^n$ nhưng không có điểm nào trong bốn điểm thuộc siêu phẳng vô tận $\mathcal{P}^{n-1}$ (Hình 41, tr. 211).
 
-Khi đó các điểm B, C, D có tọa độ biểu thị tuyến tính qua tọa độ của A$_{n+1}$ và $A_{1}: A = (0, \dots , 0, 1), B = (b, 0, \dots , 0, 1), C = (c, 0, \dots , 0, 1), D = (d, 0, \dots , 0, 1)$ (vì $(b_{1}, \dots , b_{n+1}) = \lambda (0, \dots , 0, 1) + μ(1, 0, \dots , 0) = (μ, 0, \dots , 0, \lambda ) ~ (b, 0, \dots , 0, 1)$ với $b = \frac{μ}{\lambda})$.
+Ta chọn mục tiêu xạ ảnh $\{A_i; E\}$ sao cho $A_1, A_2, \dots, A_n \in \mathcal{P}^{n-1}$ với $A_1 = l \cap \mathcal{P}^{n-1}$ và đỉnh $A_{n+1} \equiv A$. Khi đó các điểm $B, C, D$ có tọa độ biểu thị tuyến tính qua tọa độ của $A_{n+1}(0, 0, \dots, 0, 1)$ và $A_1(1, 0, \dots, 0, 0)$. Cụ thể, với điểm $B(b_1, b_2, \dots, b_{n+1})$ (có $b_{n+1} \neq 0$ vì $B \notin \mathcal{P}^{n-1}$), tồn tại $\lambda, \mu \in \mathbb{R}$ ($\lambda \neq 0$) sao cho:
+$$
+\begin{bmatrix} b_1 \\ b_2 \\ \vdots \\ b_n \\ b_{n+1} \end{bmatrix}
+= \lambda \begin{bmatrix} 0 \\ 0 \\ \vdots \\ 0 \\ 1 \end{bmatrix}
++ \mu \begin{bmatrix} 1 \\ 0 \\ \vdots \\ 0 \\ 0 \end{bmatrix}
+= \begin{bmatrix} \mu \\ 0 \\ \vdots \\ 0 \\ \lambda \end{bmatrix}
+\equiv \begin{bmatrix} \dfrac{\mu}{\lambda} \\ 0 \\ \vdots \\ 0 \\ 1 \end{bmatrix}
+= \begin{bmatrix} b \\ 0 \\ \vdots \\ 0 \\ 1 \end{bmatrix}
+\qquad \left(b = \frac{\mu}{\lambda} \neq 0\right).
+$$
+Tương tự cho hai điểm $C$ và $D$, ta có tọa độ xạ ảnh của bốn điểm:
+$$
+A(0, 0, \dots, 0, 1), \qquad B(b, 0, \dots, 0, 1), \qquad C(c, 0, \dots, 0, 1), \qquad D(d, 0, \dots, 0, 1).
+$$
 </Definition>
 
-<Theorem id="thm-p6-18" title="Công thức">
-Với các điểm trên:
- 
-
+<Theorem id="thm-p6-18" title="Công thức liên hệ tỉ số kép với tỉ số đơn trong không gian afin (tr. 211–212)">
+Với bốn điểm phân biệt $A, B, C, D$ thẳng hàng và không thuộc siêu phẳng vô tận $\mathcal{P}^{n-1}$ như trên, ta có:
 $$
-(ABCD) = (\frac{c}{b-c}) : (\frac{d}{b-d}) = \frac{CAB}{DAB}.
+(ABCD) = \frac{c}{b - c} : \frac{d}{b - d} = \frac{(CAB)}{(DAB)},
 $$
+trong đó $(CAB)$ và $(DAB)$ là các tỉ số đơn của ba điểm thẳng hàng trong không gian afin $\mathcal{A}^n = \mathcal{P}^n \setminus \mathcal{P}^{n-1}$ (với quy ước $(CAB) = k \iff \overrightarrow{CA} = k\overrightarrow{CB}$). Như vậy tỉ số kép $(ABCD)$ của bốn điểm $A, B, C, D$ bằng tỉ số của hai tỉ số đơn $(CAB)$ và $(DAB)$.
 </Theorem>
 
 <Proof of="thm-p6-18">
-$[C] = \lambda _{1}[A] + μ_{1}[B]$ và $[D] = \lambda _{2}[A] + μ_{2}[B]$ với $[C] = (\frac{b-c}{b})[A] + (\frac{c}{b})[B]$ và $[D] = (\frac{b-d}{b})[A] + (\frac{d}{b})[B]$; do đó (ABCD) $= (\frac{μ_{1}}{\lambda _{1}})$ : $(\frac{μ_{2}}{\lambda _{2}}) = (\frac{c}{b-c})$ : $(\frac{d}{b-d})$.
+Để tính tỉ số kép $(ABCD)$, ta biểu diễn $[C] = \lambda_1[A] + \mu_1[B]$ và $[D] = \lambda_2[A] + \mu_2[B]$ để áp dụng công thức $(ABCD) = \dfrac{\mu_1}{\lambda_1} : \dfrac{\mu_2}{\lambda_2}$. Thay tọa độ của $A(0, \dots, 0, 1)$, $B(b, 0, \dots, 0, 1)$, $C(c, 0, \dots, 0, 1)$ và $D(d, 0, \dots, 0, 1)$ vào, ta giải được:
+$$
+\begin{cases}
+\mu_1 b = c, \\
+\lambda_1 + \mu_1 = 1
+\end{cases}
+\implies \mu_1 = \frac{c}{b},\; \lambda_1 = \frac{b - c}{b}
+\implies [C] = \frac{b - c}{b}[A] + \frac{c}{b}[B],
+$$
+và tương tự:
+$$
+[D] = \frac{b - d}{b}[A] + \frac{d}{b}[B].
+$$
+Do đó:
+$$
+(ABCD) = \frac{\mu_1}{\lambda_1} : \frac{\mu_2}{\lambda_2} = \frac{c}{b - c} : \frac{d}{b - d}.
+$$
 
-Chuyển sang tọa độ afin: $A = (0, \dots ,0), B = (b,0, \dots ,0), C = (c,0, \dots ,0), D = (d,0, \dots ,0)$, nên $\vect{CA} = (-c,0, \dots ,0), \vect{DA} = (-d,0, \dots ,0), \vect{CB} = (b-c,0, \dots ,0), \vect{DB} = (b-d,0, \dots ,0)$.
-
-Vậy (CAB) $= \frac{-c}{b-c}$, (DAB) $= \frac{-d}{b-d}$ và $(ABCD) = \dfrac{(CAB)}{(DAB)}$: tỉ số kép bằng tỉ số của hai tỉ số đơn.
+Bây giờ chuyển tọa độ xạ ảnh của các điểm $A, B, C, D$ sang tọa độ afin đối với mục tiêu afin sinh ra $\{A_{n+1}; E_i\}$:
+$$
+A(0, 0, \dots, 0), \qquad B(b, 0, \dots, 0), \qquad C(c, 0, \dots, 0), \qquad D(d, 0, \dots, 0).
+$$
+Từ đó ta tính được tọa độ của các vectơ sau đây:
+$$
+\begin{aligned}
+\overrightarrow{CA} &= (-c, 0, \dots, 0), & \overrightarrow{DA} &= (-d, 0, \dots, 0), \\
+\overrightarrow{CB} &= (b - c, 0, \dots, 0), & \overrightarrow{DB} &= (b - d, 0, \dots, 0).
+\end{aligned}
+$$
+Do đó hai tỉ số đơn là:
+$$
+(CAB) = -\frac{c}{b - c} \qquad \text{và} \qquad (DAB) = -\frac{d}{b - d},
+$$
+suy ra:
+$$
+(ABCD) = \frac{c}{b - c} : \frac{d}{b - d} = \left(-\frac{c}{b - c}\right) : \left(-\frac{d}{b - d}\right) = \frac{(CAB)}{(DAB)}.
+$$
 </Proof>
 
-<Example id="ex-p6-20" title="Ví dụ">
-Trên một đường thẳng của $\mathcal{A} ^{n}$ lấy A (tọa độ $0), B (b = 2), C (c = 1), D (d = 4)$.
+<Example id="ex-p6-20" title="Ví dụ kiểm chứng công thức tỉ số kép bằng thương hai tỉ số đơn">
+**Đề bài:** Trên một đường thẳng trong $\mathcal{A}^n$ (ứng với trục tọa độ thứ nhất $A_{n+1}E_1$), cho bốn điểm $A, B, C, D$ có hoành độ afin lần lượt là $0, 2, 1, 4$. Tính tỉ số kép $(ABCD)$ bằng công thức tọa độ và kiểm tra lại thông qua hai tỉ số đơn $(CAB), (DAB)$.
 
-Khi đó (ABCD) $= (\frac{1}{2-1})$ : 
-
-$$
-(\frac{4}{2-4}) = 1 : (-2) = \frac{-1}{2}.
-$$
-
- Kiểm tra: (CAB) $= \frac{-1}{2-1} = -1$, (DAB) $= \frac{-4}{2-4} = 2$ và $\dfrac{(CAB)}{(DAB)} = \frac{-1}{2}$.
+**Lời giải:**
+- Thay $b = 2$, $c = 1$, $d = 4$ vào công thức $(ABCD) = \dfrac{c}{b - c} : \dfrac{d}{b - d}$, ta được:
+  $$
+  (ABCD) = \frac{1}{2 - 1} : \frac{4}{2 - 4} = 1 : (-2) = -\frac{1}{2}.
+  $$
+- Kiểm tra qua tỉ số đơn:
+  $$
+  (CAB) = -\frac{c}{b - c} = -\frac{1}{2 - 1} = -1, \qquad (DAB) = -\frac{d}{b - d} = -\frac{4}{2 - 4} = 2.
+  $$
+  Suy ra $\dfrac{(CAB)}{(DAB)} = \dfrac{-1}{2} = -\dfrac{1}{2} = (ABCD)$.
 </Example>
 
-<Theorem id="thm-p6-21" title="β) Điểm vô tận">
-Nếu một trong bốn điểm là điểm vô tận, chẳng hạn $D \in \mathbb{P}^{n-1}$ thì $D ≡ A_{1}$ và $[D] = -[A] + [B]$, nên (ABCD) $= (\frac{c}{b-c})$ : $(\frac{1}{-1}) = \frac{-c}{b-c} =$ (CAB).
-
-Vậy
- 
-
+<Theorem id="thm-p6-21" title="Trường hợp một trong bốn điểm là điểm vô tận (tr. 212–213)">
+**$\beta$)** Nếu có một trong bốn điểm $A, B, C, D$ là điểm vô tận, thí dụ điểm $D$ thuộc siêu phẳng vô tận $\mathcal{P}^{n-1}$ (khi đó ta kí hiệu $D \equiv D_\infty$), thì:
 $$
-(ABCD_{\infty}) = (CAB).
+(ABCD_\infty) = (CAB).
 $$
-
- 
-Đặc biệt, nếu (ABCD$_{\infty}$) $= -1 (D$ vô tận) thì C là trung điểm của đoạn AB:
- 
-
+Đặc biệt, nếu $(ABCD_\infty) = -1$ (tức $C$ và điểm vô tận $D_\infty$ liên hiệp điều hòa với hai điểm $A, B$) thì $C$ là **trung điểm** của đoạn thẳng $AB$:
 $$
-(ABCD_{\infty}) = (CAB) = -1.
+(ABCD_\infty) = (CAB) = -1.
 $$
 </Theorem>
 
-<Remark title="Chú ý">
-Chú ý.
+<Proof of="thm-p6-21">
+Giữ nguyên cách chọn mục tiêu xạ ảnh ở Mục 2e ($\alpha$) với $A_{n+1} \equiv A(0, \dots, 0, 1)$, $B(b, 0, \dots, 0, 1)$, $C(c, 0, \dots, 0, 1)$ và $A_1 = l \cap \mathcal{P}^{n-1}(1, 0, \dots, 0, 0)$.
 
-Tỉ số đơn của ba điểm thẳng hàng không phải là khái niệm của hình học xạ ảnh, nên trung điểm của một đoạn thẳng cũng không phải khái niệm có trong không gian xạ ảnh.
+Vì $D \in l \cap \mathcal{P}^{n-1}$ nên $D \equiv A_1$. Xét hiệu $-[A] + [B] = (b, 0, \dots, 0, 0) = b[A_1]$ (với $b \neq 0$), nên trong tọa độ thuần nhất ta có thể viết đại diện của $D$ là:
+$$
+[D] = -[A] + [B] \qquad (\lambda_2 = -1,\; \mu_2 = 1).
+$$
+Kết hợp với $[C] = \dfrac{b - c}{b}[A] + \dfrac{c}{b}[B]$ ($\dfrac{\mu_1}{\lambda_1} = \dfrac{c}{b - c}$), ta thu được:
+$$
+(ABCD_\infty) = \frac{c}{b - c} : \frac{1}{-1} = -\frac{c}{b - c} = (CAB).
+$$
+Đặc biệt, khi $(ABCD_\infty) = -1$ thì $(CAB) = -1 \iff \overrightarrow{CA} = -\overrightarrow{CB}$, nghĩa là $C$ là trung điểm của đoạn thẳng $AB$.
+</Proof>
+
+<Remark id="rem-p6-21" title="Chú ý về khái niệm tỉ số đơn và trung điểm trong hình học xạ ảnh (tr. 213)">
+Tỉ số đơn của ba điểm thẳng hàng không phải là một khái niệm của hình học xạ ảnh (vì nó phụ thuộc vào việc cố định điểm vô tận $D_\infty$ trên đường thẳng), và do đó trung điểm của một đoạn thẳng cũng không phải là một khái niệm có trong không gian xạ ảnh.
 </Remark>
 
-<Example id="ex-p6-22" title="Ví dụ">
-Trong $\mathcal{A} ^{2}$ lấy A, B và trung điểm C của AB; D là điểm vô tận của đường thẳng AB.
+<Example id="ex-p6-22" title="Ví dụ liên hệ hàng điểm điều hòa và trung điểm trong mặt phẳng afin">
+**Đề bài:** Trong mặt phẳng afin $\mathcal{A}^2$ (nhúng vào $\mathcal{P}^2$ bằng cách bổ sung đường thẳng vô tận), cho hai điểm phân biệt $A, B$ và gọi $D_\infty$ là điểm vô tận của đường thẳng $AB$.
+1. Nếu $C$ là trung điểm của đoạn $AB$, tính tỉ số kép $(ABCD_\infty)$.
+2. Nếu điểm $C$ trên đường thẳng $AB$ thỏa mãn $\overrightarrow{CA} = -2\overrightarrow{CB}$, tính tỉ số kép $(ABCD_\infty)$.
 
-Khi đó (CAB) $= -1$ (vì $\vect{CA} = -\vect{CB})$, nên (ABCD$_{\infty}$) $= -1$: bốn điểm A, B, C, D$_{\infty}$ làm thành hàng điểm điều hòa.
-
-Nếu C chia AB theo tỉ số (CAB) $= -2 (\vect{CA} = -2\vect{CB})$ thì (ABCD$_{\infty}$) $= -2$.
+**Lời giải:**
+1. Vì $C$ là trung điểm của đoạn $AB$ nên $\overrightarrow{CA} = -\overrightarrow{CB}$, suy ra $(CAB) = -1$. Theo Định lí Mục 2e ($\beta$), ta có $(ABCD_\infty) = (CAB) = -1$, tức bốn điểm $A, B, C, D_\infty$ làm thành một hàng điểm điều hòa.
+2. Khi $\overrightarrow{CA} = -2\overrightarrow{CB}$ thì $(CAB) = -2$, do đó $(ABCD_\infty) = (CAB) = -2$.
 </Example>
 
 ## 3. Vài áp dụng của mô hình
 
-<Definition id="def-p6-23" title="a) Dùng hình học afin để nghiên cứu hình học xạ ảnh">
-Ta có thể chứng minh một số định lí của hình học xạ ảnh hoặc giải một số bài toán xạ ảnh bằng cách dựa vào những kết quả đã biết của hình học afin: sau khi chọn khéo siêu phẳng vô tận $\mathbb{P} ^{n-1}$, ta chuyển một bài toán xạ ảnh thành một bài toán afin mà cách giải dễ thực hiện hơn.
+### a) Dùng hình học afin để nghiên cứu hình học xạ ảnh
+
+<Definition id="def-p6-23" title="Phương pháp chuyển bài toán xạ ảnh về bài toán afin (tr. 213)">
+Ta có thể chứng minh một số định lí của hình học xạ ảnh hoặc giải một số bài toán của hình học xạ ảnh bằng cách dựa vào những kết quả đã biết của hình học afin. Sau khi chọn siêu phẳng vô tận $\mathcal{P}^{n-1}$ một cách khôn khéo, ta có thể chuyển một bài toán xạ ảnh thành một bài toán afin mà cách giải dễ thực hiện hơn.
 </Definition>
 
-<Example id="ex-p6-24" title="Thí dụ">
-Chứng minh: trong một hình bốn cạnh toàn phần, trên mỗi đường chéo hai đỉnh đối diện và hai điểm chéo liên hiệp điều hòa với nhau.
+<Example id="ex-p6-24" title="Thí dụ dùng mô hình afin chứng minh tính chất điều hòa của hình bốn cạnh toàn phần (tr. 213–214)">
+**Đề bài:** Chứng minh rằng trong một hình bốn cạnh toàn phần của mặt phẳng xạ ảnh $\mathcal{P}^2$, trên mỗi đường chéo hai đỉnh đối diện và hai điểm chéo liên hiệp điều hòa với nhau.
 
-Trước đây ta đã giải bài toán này bằng công cụ xạ ảnh; bây giờ dùng mô hình afin.
+**Lời giải:** Trước đây (§5, Mục 1d) ta đã giải bài toán này bằng công cụ tọa độ xạ ảnh; bây giờ ta hãy dùng mô hình afin của không gian xạ ảnh để giải bài toán này.
 
-Chọn siêu phẳng vô tận $\mathbb{P} ^{n-1}$ đi qua hai điểm $C, C'$ và không đi qua một đỉnh nào khác của hình bốn cạnh toàn phần $AA'BB'CC'$.
+Gọi ba cặp đỉnh đối diện của hình bốn cạnh toàn phần là $(A, A')$, $(B, B')$ và $(C, C')$, các điểm chéo là $D = AA' \cap BB'$, $E = AA' \cap CC'$ và $F = BB' \cap CC'$.
 
-Khi đó hai đường thẳng AB và $A'B'$ song song nhau, hai đường thẳng $AB'$ và $A'B$ cũng song song nhau, nên tứ giác ABA′B′ là một hình bình hành của $\mathcal{A} ^{2}$.
+Chọn đường thẳng vô tận $\mathcal{P}^1$ (hay trong $\mathcal{P}^n$, chọn siêu phẳng vô tận $\mathcal{P}^{n-1}$) đi qua hai đỉnh đối diện $C, C'$ và không đi qua một đỉnh nào khác nữa của hình bốn cạnh toàn phần (tức chọn đường thẳng chéo $CC'$ làm đường thẳng vô tận, Hình 42, tr. 214).
 
-Theo hình học afin, điểm chéo D là trung điểm của $AA'$ và $BB'$.
+Khi đó trong mặt phẳng afin $\mathcal{A}^2 = \mathcal{P}^2 \setminus CC'$:
+- Hai đường thẳng $AB$ và $A'B'$ cắt nhau tại điểm vô tận $C \in CC'$ nên $AB \parallel A'B'$.
+- Hai đường thẳng $AB'$ và $A'B$ cắt nhau tại điểm vô tận $C' \in CC'$ nên $AB' \parallel A'B$.
 
-Vì vậy điểm D cùng với điểm vô tận E của $AA'$ liên hiệp điều hòa với hai điểm $A, A'$; trên đường chéo $BB'$, điểm D cùng với điểm vô tận F liên hiệp điều hòa với hai điểm $B, B'$.
+Suy ra tứ giác $ABA'B'$ là một hình bình hành của mặt phẳng afin $\mathcal{A}^2$. Theo kết quả quen thuộc của hình học afin, giao điểm hai đường chéo $D = AA' \cap BB'$ là trung điểm của cả hai đoạn $AA'$ và $BB'$.
 
-Do đó
- 
-
+Mặt khác, hai điểm chéo $E = AA' \cap CC'$ và $F = BB' \cap CC'$ lần lượt là điểm vô tận $E_\infty$ của đường thẳng $AA'$ và điểm vô tận $F_\infty$ của đường thẳng $BB'$. Theo Định lí Mục 2e ($\beta$), trên đường chéo $AA'$ điểm $D$ cùng với điểm vô tận $E_\infty$ liên hiệp điều hòa với $A, A'$; trên đường chéo $BB'$ điểm $D$ cùng với điểm vô tận $F_\infty$ liên hiệp điều hòa với $B, B'$:
 $$
-(AA'DE_{\infty}) = (DAA') = -1; (BB'DF_{\infty}) = (DBB') = -1.
+(AA'DE_\infty) = (DAA') = -1, \qquad (BB'DF_\infty) = (DBB') = -1.
 $$
-
- 
-
-Đó là điều phải chứng minh.
+Đổi vai trò cặp đỉnh đối diện $(C, C')$ bằng $(A, A')$ (chọn $AA'$ làm đường thẳng vô tận), ta cũng thu được $(CC'EF) = -1$. Đó là điều phải chứng minh.
 </Example>
 
-<Definition id="def-p6-25" title="b) Dùng hình học xạ ảnh để nghiên cứu hình học afin">
-Ta có thể chứng minh một số định lí của hình học afin hoặc giải một số bài toán afin bằng cách dựa vào những kết quả đã biết của hình học xạ ảnh.
+### b) Dùng hình học xạ ảnh để nghiên cứu hình học afin
+
+<Definition id="def-p6-25" title="Phương pháp chuyển bài toán afin về bài toán xạ ảnh (tr. 214)">
+Ngược lại, ta có thể chứng minh một số định lí của hình học afin hoặc giải một số bài toán của hình học afin bằng cách bổ sung siêu phẳng vô tận để đưa về không gian xạ ảnh, rồi vận dụng những kết quả đã biết của hình học xạ ảnh.
 </Definition>
 
-<Example id="ex-p6-26" title="Thí dụ">
-Cho hình bình hành ABCD.
+<Example id="ex-p6-26" title="Thí dụ dùng định lí Pappus giải bài toán thẳng hàng trong hình bình hành afin (tr. 214–215)">
+**Đề bài:** Trong mặt phẳng afin, cho hình bình hành $ABCD$. Một đường thẳng song song với cạnh $AB$ cắt các cạnh $AD, BC$ lần lượt tại $E$ và $F$. Một đường thẳng khác song song với cạnh $AD$ cắt các cạnh $AB, DC$ lần lượt tại $G$ và $H$. Gọi $P = BE \cap DG$ và $Q = EF \cap GH$. Chứng minh rằng ba điểm $P, Q, C$ thẳng hàng.
 
-Một đường thẳng song song với cạnh AB cắt các cạnh AD, BC lần lượt tại E và F.
+**Lời giải:** Ta hãy bổ sung các điểm vô tận (đường thẳng vô tận) vào mặt phẳng afin chứa hình bình hành $ABCD$ để thu được mặt phẳng xạ ảnh $\mathcal{P}^2$ (Hình 43, tr. 215):
+- Vì $AB \parallel EF \parallel DC$, ba đường thẳng $AB, EF, DC$ đồng quy tại một điểm vô tận $M_\infty$.
+- Vì $AD \parallel GH \parallel BC$, ba đường thẳng $AD, GH, BC$ đồng quy tại một điểm vô tận $N_\infty$.
 
-Một đường thẳng khác song song với cạnh AD cắt các cạnh AB, DC lần lượt tại G và H.
+Khi đó trên mặt phẳng xạ ảnh $\mathcal{P}^2$, bài toán đã cho chuyển thành bài toán xạ ảnh sau đây: *Cho ba điểm $G, B, M_\infty$ thuộc một đường thẳng (đường thẳng $AB$) và ba điểm $E, D, N_\infty$ thuộc một đường thẳng khác (đường thẳng $AD$). Gọi $P = EB \cap DG$, $Q = EM_\infty \cap N_\infty G$ (chính là $EF \cap GH$) và $R = DM_\infty \cap N_\infty B$ (chính là $DC \cap BC = C$). Chứng minh ba điểm $P, Q, R$ thẳng hàng.*
 
-Gọi $P = BE \cap DG, Q = EF \cap GH$.
-
-Chứng minh ba điểm P, Q, C thẳng hàng.
-
-*Giải.*
-
-Bổ sung các điểm vô tận vào mặt phẳng afin chứa ABCD: các đường thẳng AB, EF, DC đồng quy tại điểm M vô tận, và AD, GH, BC đồng quy tại điểm N vô tận.
-
-Sau khi thêm đường thẳng vô tận ta có mặt phẳng xạ ảnh và bài toán: *cho ba điểm G, B, M thuộc một đường thẳng và ba điểm E, D, N thuộc một đường thẳng khác; gọi $P = EB \cap DG, Q = EM \cap NG, R = DM \cap NB$; chứng minh ba điểm P, Q, R thẳng hàng.* Áp dụng định lí Pappus ta có ngay kết quả cần chứng minh (R chính là điểm C).
+Áp dụng định lí Pappus cho hai bộ ba điểm thẳng hàng $(G, B, M_\infty)$ và $(E, D, N_\infty)$, ta có ngay ba điểm $P, Q, C$ thẳng hàng.
 </Example>
 
-<Definition id="def-p6-27" title="c) Sáng tạo các bài toán mới">
-α) Từ một bài toán xạ ảnh, bằng cách chọn các siêu phẳng khác nhau đóng vai trò siêu phẳng vô tận, ta có nhiều bài toán afin khác nhau mà kết quả suy ra từ kết quả đã biết trong không gian xạ ảnh.
+### c) Sáng tạo các bài toán mới
 
-β) Từ một bài toán afin ta suy ra một bài toán xạ ảnh bằng cách bổ sung các điểm vô tận thuộc một siêu phẳng vô tận; kết quả suy ra từ bài toán afin cho trước.
+<Definition id="def-p6-27" title="Ba con đường sáng tạo bài toán mới nhờ mô hình xạ ảnh (tr. 215–216)">
+- **$\alpha$)** Từ một bài toán xạ ảnh trong không gian xạ ảnh, bằng cách chọn các siêu phẳng khác nhau đóng vai trò siêu phẳng vô tận, ta có thể thu được nhiều bài toán afin khác nhau mà các kết quả đều suy ra từ kết quả đã biết trong không gian xạ ảnh.
+- **$\beta$)** Từ một bài toán afin, ta có thể suy ra một bài toán xạ ảnh bằng cách bổ sung thêm vào không gian afin này những điểm vô tận thuộc một siêu phẳng vô tận; khi đó ta có một bài toán của không gian xạ ảnh mà các kết quả có thể suy ra từ bài toán afin cho trước.
+- **$\gamma$)** Từ một bài toán afin, ta có thể suy ra nhiều bài toán afin khác bằng cách kết hợp cả hai cách làm trên đây (bổ sung siêu phẳng vô tận để đưa lên xạ ảnh, sau đó chọn một siêu phẳng khác làm siêu phẳng vô tận mới).
 
-γ) Từ một bài toán afin có thể suy ra nhiều bài toán afin khác bằng cách kết hợp hai cách trên.
-
-Thông qua mô hình xạ ảnh của không gian afin, giữa không gian afin và không gian xạ ảnh có sự liên quan rất mật thiết; giữa hình học afin và hình học xạ ảnh có nhiều mối liên hệ sẽ được tìm hiểu thêm ở các phần sau.
+Thông qua mô hình xạ ảnh của không gian afin, ta thấy giữa không gian afin và không gian xạ ảnh có một sự liên quan rất mật thiết; do đó giữa hình học afin và hình học xạ ảnh có nhiều mối liên hệ sẽ được tiếp tục tìm hiểu thêm trong các phần sau.
 </Definition>
 
-<Example id="ex-p6-28" title="Ví dụ">
-Định lí xạ ảnh "hai đường thẳng phân biệt trong $\mathbb{P} ^{2}$ luôn cắt nhau" cho các bài toán afin khác nhau tùy cách chọn đường thẳng vô tận. Hai đường thẳng $x_{2} = 0$ và $x_{2} + x_{3} = 0$ cắt nhau tại điểm $(1, 0, 0)$. Nếu chọn đường thẳng vô tận là $x_{3} = 0$ thì điểm đó thuộc đường thẳng vô tận, nên trong $\mathcal{A} ^{2}$ hai đường thẳng $X_{2} = 0$ và $X_{2} = -1$ song song. Nếu chọn đường thẳng vô tận là $x_{1} = 0$ thì $(1, 0, 0)$ là điểm thông thường, nên trong mặt phẳng afin mới hai đường thẳng đó cắt nhau.
+<Example id="ex-p6-28" title="Ví dụ minh họa cùng một cấu hình xạ ảnh cho hai bài toán afin khác nhau">
+**Đề bài:** Trong $\mathcal{P}^2$, xét hai đường thẳng $d_1: x_2 = 0$ và $d_2: x_2 + x_3 = 0$. Tìm giao điểm của $d_1, d_2$ trong $\mathcal{P}^2$ và xét vị trí tương đối của chúng trong hai mô hình mặt phẳng afin khác nhau khi lần lượt chọn đường thẳng vô tận là $\Delta_1: x_3 = 0$ và $\Delta_2: x_1 = 0$.
+
+**Lời giải:**
+- Trong $\mathcal{P}^2$, hệ $x_2 = 0, x_2 + x_3 = 0$ cho giao điểm duy nhất $K(1, 0, 0)$.
+- Nếu chọn $\Delta_1: x_3 = 0$ làm đường thẳng vô tận thì $K(1, 0, 0) \in \Delta_1$ là điểm vô tận; trong mặt phẳng afin $\mathcal{A}^2_1 = \mathcal{P}^2 \setminus \Delta_1$, hai đường thẳng có phương trình $X_2 = 0$ và $X_2 + 1 = 0$ (hai đường thẳng song song).
+- Nếu chọn $\Delta_2: x_1 = 0$ làm đường thẳng vô tận thì $K(1, 0, 0) \notin \Delta_2$ là điểm hữu hạn; trong mặt phẳng afin $\mathcal{A}^2_2 = \mathcal{P}^2 \setminus \Delta_2$ (với tọa độ không thuần nhất $Y_1 = \dfrac{x_2}{x_1}, Y_2 = \dfrac{x_3}{x_1}$), hai đường thẳng có phương trình $Y_1 = 0$ và $Y_1 + Y_2 = 0$, cắt nhau tại gốc $(0, 0)$.
 </Example>
 
-## Bài tập vận dụng và củng cố
+## Bài tập (§6 — tr. 273–274)
 
-<Exercise id="exr-p6-1" title="Mô hình afin của không gian xạ ảnh (§6)">
-Trong P², lấy x₃ = 0 làm đường thẳng vô tận. Conic x₂² - x₁x₃ = 0 trở thành đường gì trong mặt phẳng afin? Tìm các điểm vô tận của nó.
-
+<Exercise id="exr-p6-3-50" title="Bài 3.50 — Chứng minh định lí Pappus bằng mô hình xạ ảnh của không gian afin (tr. 273)">
+Chứng minh định lí Pappus bằng cách dùng mô hình xạ ảnh của không gian afin.
 
 <Hint>
-Chia hai vế cho x₃². Giao với x₃ = 0 cho các điểm vô tận.
+Phát biểu định lí Pappus cho hai bộ ba điểm $A_1, A_2, A_3 \in d_1$ và $B_1, B_2, B_3 \in d_2$ (khác $O = d_1 \cap d_2$) với $P = A_1 B_2 \cap A_2 B_1$, $Q = A_1 B_3 \cap A_3 B_1$, $R = A_2 B_3 \cap A_3 B_2$. Chọn đường thẳng $PQ$ làm đường thẳng vô tận để chuyển sang mặt phẳng afin $\mathcal{A}^2 = \mathcal{P}^2 \setminus PQ$, rồi xét hai trường hợp $O \notin PQ$ và $O \in PQ$.
 </Hint>
 
 <Solution>
-Chia cho x₃²: X₂² - X₁ = 0.
+**Phát biểu định lí Pappus trong $\mathcal{P}^2$:** Cho hai đường thẳng phân biệt $d_1, d_2$ cắt nhau tại $O$. Trên $d_1$ lấy ba điểm phân biệt $A_1, A_2, A_3$ và trên $d_2$ lấy ba điểm phân biệt $B_1, B_2, B_3$ sao cho cả sáu điểm đều khác $O$. Đặt:
+$$
+P = A_1 B_2 \cap A_2 B_1, \qquad Q = A_1 B_3 \cap A_3 B_1, \qquad R = A_2 B_3 \cap A_3 B_2.
+$$
+Chứng minh rằng ba điểm $P, Q, R$ thẳng hàng.
 
-Giao với x₃ = 0: x₂² = 0, chỉ một điểm vô tận (1,0,0).
+**Chứng minh:**
+Nếu $P = Q$ thì $P, Q, R$ hiển nhiên thẳng hàng. Giả sử $P \neq Q$, ta chọn đường thẳng $d_\infty = PQ$ làm đường thẳng vô tận để chuyển sang mặt phẳng afin $\mathcal{A}^2 = \mathcal{P}^2 \setminus PQ$.
 
-**Đáp án:** Parabol X₂² = X₁ với một điểm vô tận (1,0,0) (conic tiếp xúc với đường thẳng vô tận)
+Trước hết ta kiểm tra rằng không có điểm nào trong sáu điểm $A_1, A_2, A_3, B_1, B_2, B_3$ thuộc đường thẳng $PQ$:
+- Nếu $A_1 \in PQ$ thì vì $A_1 \neq P$ (do $A_1 \notin A_2 B_1$) và $A_1 \neq Q$ (do $A_1 \notin A_3 B_1$), ta có $PQ = A_1 P = A_1 B_2$ và $PQ = A_1 Q = A_1 B_3$, suy ra $B_2, B_3 \in PQ \implies PQ = d_2 \implies A_1 \in d_2$, mâu thuẫn vì $A_1 \neq O$.
+- Hoàn toàn tương tự $B_1 \notin PQ$.
+- Nếu $A_2 \in PQ$ thì vì $P \in A_2 B_1$ và $A_2 \neq P$, ta có $PQ = A_2 P = A_2 B_1 \implies B_1 \in PQ$, mâu thuẫn. Tương tự $B_2, A_3, B_3 \notin PQ$.
+
+Vậy cả sáu điểm $A_1, A_2, A_3, B_1, B_2, B_3$ đều là điểm hữu hạn trong $\mathcal{A}^2$. Vì $P = A_1 B_2 \cap A_2 B_1 \in d_\infty$ và $Q = A_1 B_3 \cap A_3 B_1 \in d_\infty$, trong $\mathcal{A}^2$ ta có:
+$$
+A_1 B_2 \parallel A_2 B_1 \qquad \text{và} \qquad A_1 B_3 \parallel A_3 B_1.
+$$
+Ta cần chứng minh $R = A_2 B_3 \cap A_3 B_2 \in d_\infty$, tức là $A_2 B_3 \parallel A_3 B_2$. Xét hai trường hợp đối với giao điểm $O = d_1 \cap d_2$:
+
+1. **Trường hợp 1 ($O \notin PQ$):** $O$ là điểm hữu hạn trong $\mathcal{A}^2$. Chọn hai vectơ chỉ phương khác không $\vec{u}$ của $d_1$ và $\vec{v}$ của $d_2$, ta viết được:
+   $$
+   \overrightarrow{OA_i} = a_i \vec{u}, \qquad \overrightarrow{OB_j} = b_j \vec{v} \qquad (a_i, b_j \in \mathbb{R} \setminus \{0\};\; i, j = 1, 2, 3).
+   $$
+   - Điều kiện $A_1 B_2 \parallel A_2 B_1$ tương đương hai vectơ $\overrightarrow{A_1 B_2} = -a_1\vec{u} + b_2\vec{v}$ và $\overrightarrow{A_2 B_1} = -a_2\vec{u} + b_1\vec{v}$ cùng phương, tức:
+     $$
+     \frac{-a_1}{-a_2} = \frac{b_2}{b_1} \iff a_1 b_1 = a_2 b_2.
+     $$
+   - Tương tự, $A_1 B_3 \parallel A_3 B_1 \iff a_1 b_1 = a_3 b_3$.
+   - Suy ra $a_2 b_2 = a_3 b_3 \iff \dfrac{-a_2}{-a_3} = \dfrac{b_3}{b_2}$, nên $\overrightarrow{A_2 B_3} = -a_2\vec{u} + b_3\vec{v}$ và $\overrightarrow{A_3 B_2} = -a_3\vec{u} + b_2\vec{v}$ cùng phương, hay $A_2 B_3 \parallel A_3 B_2$.
+
+2. **Trường hợp 2 ($O \in PQ$):** $O$ là điểm vô tận nên trong $\mathcal{A}^2$ ta có $d_1 \parallel d_2$.
+   - Vì $A_1 A_2 \parallel B_1 B_2$ và $A_1 B_2 \parallel A_2 B_1$, tứ giác $A_1 A_2 B_1 B_2$ là hình bình hành nên $\overrightarrow{A_1 A_2} = \overrightarrow{B_2 B_1} = -\overrightarrow{B_1 B_2}$.
+   - Tương tự, từ $A_1 A_3 \parallel B_1 B_3$ và $A_1 B_3 \parallel A_3 B_1$, ta có $\overrightarrow{A_1 A_3} = -\overrightarrow{B_1 B_3}$.
+   - Trừ vế theo vế hai đẳng thức trên:
+     $$
+     \overrightarrow{A_2 A_3} = \overrightarrow{A_1 A_3} - \overrightarrow{A_1 A_2} = -(\overrightarrow{B_1 B_3} - \overrightarrow{B_1 B_2}) = -\overrightarrow{B_2 B_3} = \overrightarrow{B_3 B_2}.
+     $$
+     Suy ra tứ giác $A_2 A_3 B_2 B_3$ là hình bình hành, do đó $A_2 B_3 \parallel A_3 B_2$.
+
+Trong cả hai trường hợp, $A_2 B_3 \parallel A_3 B_2$ trong $\mathcal{A}^2$, nghĩa là $R = A_2 B_3 \cap A_3 B_2 \in d_\infty = PQ$. Vậy ba điểm $P, Q, R$ thẳng hàng.
 </Solution>
 </Exercise>
 
-<Exercise id="exr-p6-2" title="Mô hình afin: song song và điểm vô tận (§6, mục 2c)">
-Trong P² cho hai đường thẳng x₁ - x₂ = 0 và x₁ - x₂ + 2x₃ = 0. Tìm giao điểm của chúng. Khi chọn x₃ = 0 làm đường thẳng vô tận, chúng là hai đường nào trong mặt phẳng afin? Nếu chọn x₁ = 0 làm đường thẳng vô tận thì sao?
-
+<Exercise id="exr-p6-3-51" title="Bài 3.51 — Chứng minh định lí Desargues bằng mô hình xạ ảnh của không gian afin (tr. 273)">
+Chứng minh định lí Desargues bằng cách dùng mô hình xạ ảnh của không gian afin.
 
 <Hint>
-Hai đường thẳng của mặt phẳng afin song song khi giao điểm của chúng thuộc đường thẳng vô tận.
+Phát biểu định lí Desargues (cả chiều thuận và chiều đảo) cho hai tam giác $ABC$ và $A'B'C'$ trong $\mathcal{P}^2$ với $P = BC \cap B'C'$, $Q = CA \cap C'A'$, $R = AB \cap A'B'$. Chọn $d_\infty = PQ$ làm đường thẳng vô tận, rồi dùng phép vị tự tâm $O$ (khi $O$ hữu hạn) và phép tịnh tiến / hình bình hành (khi $O$ vô tận).
 </Hint>
 
 <Solution>
-Giao: x₁ = x₂ và x₃ = 0, tức (1,1,0).
+**Phát biểu định lí Desargues trong $\mathcal{P}^2$:** Cho hai tam giác không suy biến $ABC$ và $A'B'C'$ có các đỉnh tương ứng đôi một phân biệt ($A \neq A', B \neq B', C \neq C'$), các đường thẳng $AA', BB', CC'$ đôi một phân biệt và các cặp cạnh tương ứng đôi một phân biệt. Đặt:
+$$
+P = BC \cap B'C', \qquad Q = CA \cap C'A', \qquad R = AB \cap A'B'.
+$$
+Chứng minh rằng ba đường thẳng $AA', BB', CC'$ đồng quy khi và chỉ khi ba điểm $P, Q, R$ thẳng hàng.
 
-Với x₃ = 0 làm đường vô tận: giao điểm thuộc đường vô tận nên song song (X₁ - X₂ = 0 và X₁ - X₂ + 2 = 0).
+**1. Chiều thuận ($AA', BB', CC'$ đồng quy tại $O \implies P, Q, R$ thẳng hàng):**
+Nếu $P = Q$ thì $P, Q, R$ hiển nhiên thẳng hàng. Giả sử $P \neq Q$, chọn đường thẳng $d_\infty = PQ$ làm đường thẳng vô tận để chuyển sang mặt phẳng afin $\mathcal{A}^2 = \mathcal{P}^2 \setminus PQ$ *(do các đường thẳng $AA', BB', CC'$ đôi một phân biệt và đồng quy tại $O$, không có đỉnh nào của hai tam giác nằm trên $PQ$, vì nếu chẳng hạn $C \in PQ$ thì hoặc $C = P \in B'C'$ hoặc $C = Q \in C'A'$, dẫn đến $O \in CC'$ trùng với một cạnh, làm hai đường trong $AA', BB', CC'$ trùng nhau hoặc một tam giác suy biến)*.
 
-Với x₁ = 0 làm đường vô tận: (1,1,0) có x₁  $ neq$  0 là điểm thông thường nên hai đường cắt nhau.
+Khi đó cả sáu đỉnh $A, B, C, A', B', C'$ đều là điểm hữu hạn, và vì $P, Q \in d_\infty$ nên trong $\mathcal{A}^2$ ta có:
+$$
+BC \parallel B'C' \qquad \text{và} \qquad CA \parallel C'A'.
+$$
+Ta cần chứng minh $AB \parallel A'B'$ (suy ra $R = AB \cap A'B' \in d_\infty = PQ$). Xét hai trường hợp:
+- **Trường hợp 1 ($O \notin PQ$):** $O$ là điểm hữu hạn trong $\mathcal{A}^2$. Vì $O, C, C'$ thẳng hàng và $O \notin \{C, C'\}$, tồn tại số thực $k \neq 0$ sao cho $\overrightarrow{OC'} = k\overrightarrow{OC}$. Xét phép vị tự tâm $O$ tỉ số $k$:
+  - Phép vị tự này biến $C$ thành $C'$, nên biến đường thẳng $CB$ thành đường thẳng qua $C'$ song song với $CB$ — chính là $C'B'$; đồng thời biến đường thẳng $OB$ thành chính nó. Do đó nó biến giao điểm $B = CB \cap OB$ thành $B' = C'B' \cap OB$, tức $\overrightarrow{OB'} = k\overrightarrow{OB}$.
+  - Hoàn toàn tương tự, từ $CA \parallel C'A'$ và $A' \in OA$, ta có $\overrightarrow{OA'} = k\overrightarrow{OA}$.
+  - Suy ra:
+    $$
+    \overrightarrow{A'B'} = \overrightarrow{OB'} - \overrightarrow{OA'} = k(\overrightarrow{OB} - \overrightarrow{OA}) = k\overrightarrow{AB} \implies AB \parallel A'B'.
+    $$
+- **Trường hợp 2 ($O \in PQ$):** $O$ là điểm vô tận nên $AA' \parallel BB' \parallel CC'$ trong $\mathcal{A}^2$.
+  - Vì $BC \parallel B'C'$ và $BB' \parallel CC'$, tứ giác $BCC'B'$ là hình bình hành nên $\overrightarrow{BB'} = \overrightarrow{CC'}$.
+  - Vì $CA \parallel C'A'$ và $CC' \parallel AA'$, tứ giác $CAA'C'$ là hình bình hành nên $\overrightarrow{AA'} = \overrightarrow{CC'}$.
+  - Suy ra $\overrightarrow{AA'} = \overrightarrow{BB'}$, nên tứ giác $ABB'A'$ là hình bình hành, do đó $AB \parallel A'B'$.
 
-**Đáp án:** Giao (1,1,0). Với x₃ = 0: hai đường thẳng song song; với x₁ = 0: hai đường thẳng cắt nhau.
+Trong cả hai trường hợp ta đều có $AB \parallel A'B'$, tức $R \in d_\infty = PQ$. Vậy $P, Q, R$ thẳng hàng.
+
+**2. Chiều đảo ($P, Q, R$ thẳng hàng $\implies AA', BB', CC'$ đồng quy):**
+Chọn đường thẳng $d_\infty$ đi qua $P, Q, R$ làm đường thẳng vô tận (với các đỉnh là điểm hữu hạn; nếu có đỉnh nằm trên $d_\infty$ ta có thể đổi tên hay quy về trường hợp suy biến tầm thường). Trong mặt phẳng afin $\mathcal{A}^2 = \mathcal{P}^2 \setminus d_\infty$, ta có:
+$$
+BC \parallel B'C', \qquad CA \parallel C'A', \qquad AB \parallel A'B'.
+$$
+Xét vị trí tương đối của hai đường thẳng $AA'$ và $BB'$ trong $\mathcal{A}^2$:
+- **Nếu $AA' \parallel BB'$:** Tứ giác $ABB'A'$ là hình bình hành (vì $AB \parallel A'B'$ và $AA' \parallel BB'$), nên $\overrightarrow{AA'} = \overrightarrow{BB'}$. Phép tịnh tiến theo vectơ $\vec{t} = \overrightarrow{AA'}$ biến $A \mapsto A'$, $B \mapsto B'$, do đó biến đường thẳng $AC$ thành đường thẳng qua $A'$ song song $AC$ (chính là $A'C'$) và biến đường thẳng $BC$ thành đường thẳng qua $B'$ song song $BC$ (chính là $B'C'$). Suy ra nó biến giao điểm $C = AC \cap BC$ thành $C' = A'C' \cap B'C'$, tức $\overrightarrow{CC'} = \vec{t} = \overrightarrow{AA'}$. Vậy $AA' \parallel BB' \parallel CC'$ trong $\mathcal{A}^2$, nghĩa là trong $\mathcal{P}^2$ ba đường thẳng này đồng quy tại một điểm vô tận trên $d_\infty$.
+- **Nếu $AA'$ cắt $BB'$ tại một điểm hữu hạn $O$:** Vì $AB \parallel A'B'$ và $O \in AA' \cap BB'$, tồn tại phép vị tự tâm $O$ tỉ số $k \neq 0$ biến $A \mapsto A'$ và $B \mapsto B'$. Phép vị tự này biến $AC$ thành đường thẳng qua $A'$ song song $AC$ (chính là $A'C'$) và biến $BC$ thành đường thẳng qua $B'$ song song $BC$ (chính là $B'C'$), nên biến giao điểm $C = AC \cap BC$ thành $C' = A'C' \cap B'C'$. Vậy $O, C, C'$ thẳng hàng, tức ba đường thẳng $AA', BB', CC'$ đồng quy tại $O$.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p6-3-52" title="Bài 3.52 — Định lí Menelaus trong mặt phẳng afin qua mô hình xạ ảnh (tr. 273)">
+Trong mặt phẳng afin cho ba điểm $L_1, L_2, L_3$ lần lượt nằm trên ba cạnh $A_2 A_3$, $A_3 A_1$, $A_1 A_2$ của một tam giác $A_1 A_2 A_3$ cho trước (khác các đỉnh tam giác). Chứng minh rằng điều kiện cần và đủ để $L_1, L_2, L_3$ thẳng hàng là:
+$$
+(L_1 A_2 A_3)\cdot(L_2 A_3 A_1)\cdot(L_3 A_1 A_2) = 1.
+$$
+
+<Hint>
+Bổ sung đường thẳng vô tận $d_\infty$ vào mặt phẳng afin $\mathcal{A}^2$ để tạo thành $\mathcal{P}^2$, gọi $K_1, K_2, K_3$ là các điểm vô tận của ba đường thẳng cạnh $A_2 A_3, A_3 A_1, A_1 A_2$, rồi áp dụng Định lí Mục 2e ($\beta$) và Định lí Menelaus xạ ảnh (Bài 3.48a, §5).
+</Hint>
+
+<Solution>
+Bổ sung đường thẳng vô tận $d_\infty$ vào mặt phẳng afin $\mathcal{A}^2$ để thu được mặt phẳng xạ ảnh $\mathcal{P}^2$ (sao cho $\mathcal{A}^2 = \mathcal{P}^2 \setminus d_\infty$). Vì $A_1, A_2, A_3$ là ba điểm hữu hạn nên đường thẳng $d_\infty$ không đi qua các đỉnh của tam giác $A_1 A_2 A_3$.
+
+Gọi $K_1, K_2, K_3$ lần lượt là giao điểm của $d_\infty$ với ba đường thẳng xạ ảnh $A_2 A_3$, $A_3 A_1$, $A_1 A_2$ (tức $K_1, K_2, K_3$ là các điểm vô tận của ba cạnh tam giác).
+
+Theo Định lí Mục 2e ($\beta$) về tỉ số kép có một điểm vô tận, ta có:
+$$
+(A_2 A_3 L_1 K_1) = (L_1 A_2 A_3), \qquad (A_3 A_1 L_2 K_2) = (L_2 A_3 A_1), \qquad (A_1 A_2 L_3 K_3) = (L_3 A_1 A_2).
+$$
+Mặt khác, theo tính chất hoán vị của tỉ số kép (§5, Mục 1b), ta có $(ABDC) = \dfrac{1}{(ABCD)}$, nên:
+$$
+(A_2 A_3 K_1 L_1) = \frac{1}{(L_1 A_2 A_3)}, \qquad (A_3 A_1 K_2 L_2) = \frac{1}{(L_2 A_3 A_1)}, \qquad (A_1 A_2 K_3 L_3) = \frac{1}{(L_3 A_1 A_2)}.
+$$
+
+Theo kết quả Định lí Menelaus dạng xạ ảnh đã chứng minh ở **Bài 3.48a (§5)**, điều kiện cần và đủ để ba điểm $L_1, L_2, L_3$ thẳng hàng là:
+$$
+(A_2 A_3 K_1 L_1)\cdot(A_3 A_1 K_2 L_2)\cdot(A_1 A_2 K_3 L_3) = 1.
+$$
+Thay các biểu thức tỉ số đơn ở trên vào, điều kiện này tương đương với:
+$$
+\frac{1}{(L_1 A_2 A_3)\cdot(L_2 A_3 A_1)\cdot(L_3 A_1 A_2)} = 1 \iff (L_1 A_2 A_3)\cdot(L_2 A_3 A_1)\cdot(L_3 A_1 A_2) = 1.
+$$
+Điều phải chứng minh.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p6-3-53" title="Bài 3.53 — Định lí Ceva trong mặt phẳng afin qua mô hình xạ ảnh (tr. 273)">
+Trong mặt phẳng afin cho ba điểm $L_1, L_2, L_3$ lần lượt nằm trên ba cạnh $A_2 A_3$, $A_3 A_1$, $A_1 A_2$ của một tam giác $A_1 A_2 A_3$ cho trước (khác các đỉnh tam giác). Chứng minh rằng điều kiện cần và đủ để $A_1 L_1, A_2 L_2, A_3 L_3$ đồng quy (hoặc đôi một song song) là:
+$$
+(L_1 A_2 A_3)\cdot(L_2 A_3 A_1)\cdot(L_3 A_1 A_2) = -1.
+$$
+
+<Hint>
+Thực hiện hoàn toàn tương tự Bài 3.52 bằng cách bổ sung đường thẳng vô tận $d_\infty$ và áp dụng Định lí Ceva xạ ảnh (Bài 3.48b, §5). Lưu ý rằng trong $\mathcal{P}^2$, sự đồng quy của ba đường thẳng bao hàm cả trường hợp chúng đôi một song song trong $\mathcal{A}^2$ (đồng quy tại một điểm vô tận).
+</Hint>
+
+<Solution>
+Bổ sung đường thẳng vô tận $d_\infty$ vào mặt phẳng afin $\mathcal{A}^2$ để thu được mặt phẳng xạ ảnh $\mathcal{P}^2$. Gọi $K_1, K_2, K_3$ lần lượt là giao điểm của $d_\infty$ với các đường thẳng $A_2 A_3$, $A_3 A_1$, $A_1 A_2$.
+
+Tương tự Bài 3.52, theo Định lí Mục 2e ($\beta$) và tính chất hoán vị tỉ số kép, ta có:
+$$
+(A_2 A_3 K_1 L_1) = \frac{1}{(L_1 A_2 A_3)}, \qquad (A_3 A_1 K_2 L_2) = \frac{1}{(L_2 A_3 A_1)}, \qquad (A_1 A_2 K_3 L_3) = \frac{1}{(L_3 A_1 A_2)}.
+$$
+
+Theo kết quả Định lí Ceva dạng xạ ảnh đã chứng minh ở **Bài 3.48b (§5)**, ba đường thẳng $A_1 L_1, A_2 L_2, A_3 L_3$ đồng quy trong $\mathcal{P}^2$ (tức là trong mặt phẳng afin $\mathcal{A}^2$, chúng hoặc đồng quy tại một điểm hữu hạn, hoặc đôi một song song — đồng quy tại một điểm thuộc $d_\infty$) khi và chỉ khi:
+$$
+(A_2 A_3 K_1 L_1)\cdot(A_3 A_1 K_2 L_2)\cdot(A_1 A_2 K_3 L_3) = -1.
+$$
+Thay các biểu thức ở trên vào, điều kiện này tương đương với:
+$$
+\frac{1}{(L_1 A_2 A_3)\cdot(L_2 A_3 A_1)\cdot(L_3 A_1 A_2)} = -1 \iff (L_1 A_2 A_3)\cdot(L_2 A_3 A_1)\cdot(L_3 A_1 A_2) = -1.
+$$
+Điều phải chứng minh.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p6-3-54" title="Bài 3.54 — Dựng trung điểm và đường thẳng song song chỉ bằng thước kẻ (tr. 273)">
+Trong mặt phẳng afin cho hai đường thẳng $a$ và $b$ song song với nhau. Ta lấy hai điểm $A$ và $B$ trên đường thẳng $a$ và một điểm $P$ không thuộc $a$.
+
+a) Bằng cách chỉ dùng thước, hãy dựng trung điểm $I$ của đoạn $AB$.
+
+b) Cũng chỉ dùng thước, hãy dựng một đường thẳng qua $P$ và song song với $a$.
+
+<Hint>
+Trong mô hình xạ ảnh $\mathcal{P}^2 = \mathcal{A}^2 \cup d_\infty$, vì $a \parallel b$ nên điểm vô tận $D_\infty = a \cap b$ đã xác định sẵn. Sử dụng Định lí về hình bốn cạnh toàn phần và đặc trưng trung điểm $(ABID_\infty) = -1$ cho cả hai câu a) và b).
+</Hint>
+
+<Solution>
+Bổ sung đường thẳng vô tận $d_\infty$ để xem mặt phẳng afin $\mathcal{A}^2$ là phần bù $\mathcal{P}^2 \setminus d_\infty$. Vì $a \parallel b$, hai đường thẳng $a$ và $b$ cắt nhau tại điểm vô tận $D_\infty = a \cap b \in d_\infty$.
+
+**a) Dựng trung điểm $I$ của đoạn $AB$ chỉ bằng thước:**
+
+*Cách dựng:*
+1. Chọn một điểm $S$ tùy ý nằm ngoài cả hai đường thẳng $a$ và $b$ *(nếu $P \notin b$ thì có thể chọn ngay $S \equiv P$)*.
+2. Dùng thước kẻ đường thẳng $SA$ cắt $b$ tại $M$, và đường thẳng $SB$ cắt $b$ tại $N$ (vì $S \notin a \cup b$ và $a \parallel b$ nên $M, N$ là hai điểm hữu hạn phân biệt trên $b$).
+3. Dùng thước kẻ hai đường thẳng $AN$ và $BM$; chúng cắt nhau tại điểm hữu hạn $K$ (vì $ABNM$ là hình thang có hai cạnh bên $AM, BN$ cắt nhau tại $S$, không phải hình bình hành).
+4. Dùng thước kẻ đường thẳng $SK$ cắt đường thẳng $a = AB$ tại điểm $I$. Điểm $I$ chính là trung điểm của đoạn $AB$.
+
+*Chứng minh:* Xét hình bốn cạnh toàn phần trong $\mathcal{P}^2$ tạo bởi bốn đường thẳng $SA, SB, AN, BM$:
+- Sáu đỉnh chia thành $3$ cặp đỉnh đối diện: $(A, B)$, $(M, N)$ và $(S, K)$;
+- Ba đường chéo là $AB$ ($= a$), $MN$ ($= b$) và $SK$;
+- Trên đường chéo $AB$, hai điểm chéo là $D_\infty = AB \cap MN$ và $I = AB \cap SK$.
+
+Theo Định lí về hình bốn cạnh toàn phần (§5, Mục 1d), ta có $(ABID_\infty) = -1$. Theo Định lí Mục 2e ($\beta$), suy ra $(IAB) = -1$, tức $I$ là trung điểm của đoạn $AB$.
+
+**b) Dựng đường thẳng qua $P$ và song song với $a$ chỉ bằng thước:**
+
+Nếu $P \in b$ thì đường thẳng cần dựng chính là đường thẳng $b$. Giả sử $P \notin a \cup b$. Sau khi đã dựng được trung điểm $I$ của đoạn $AB$ ở câu a), ta thực hiện như sau:
+
+*Cách dựng:*
+1. Kẻ đường thẳng $PA$ và trên tia $AP$ chọn một điểm $T$ sao cho $P$ nằm giữa $A$ và $T$ (tức $T$ nằm ngoài đoạn $AP$, về phía $P$).
+2. Kẻ các đường thẳng $PB$ và $TI$; chúng cắt nhau tại một điểm hữu hạn $R$ (vì $P$ nằm giữa $A, T$ và $I$ nằm giữa $A, B$, nên đoạn $PB$ cắt tia $TI$ bên trong tam giác $TAB$).
+3. Kẻ đường thẳng $AR$ cắt đường thẳng $TB$ tại điểm $S$.
+4. Kẻ đường thẳng $PS$. Đây chính là đường thẳng đi qua $P$ và song song với $a$.
+
+*Chứng minh:* Xét hình bốn cạnh toàn phần trong $\mathcal{P}^2$ tạo bởi bốn đường thẳng $TA, TB, PB, AR$:
+- Sáu đỉnh chia thành $3$ cặp đỉnh đối diện: $(A, B)$, $(T, R)$ và $(P, S)$;
+- Ba đường chéo là $AB$ ($= a$), $TR$ ($= TI$) và $PS$;
+- Trên đường chéo $AB$, hai điểm chéo là $I = TR \cap AB$ và $D = PS \cap AB$.
+
+Theo Định lí về hình bốn cạnh toàn phần, ta có $(ABID) = -1$. Mặt khác, vì $I$ là trung điểm của $AB$ nên $(ABID_\infty) = -1$. Do điểm liên hiệp điều hòa thứ tư là duy nhất, ta suy ra $D \equiv D_\infty$, nghĩa là $PS$ cắt $a$ tại điểm vô tận $D_\infty$, hay $PS \parallel a$.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p6-3-55" title="Bài 3.55 — Tứ giác toàn phần, liên hiệp điều hòa và trọng tâm trong mô hình afin (tr. 273–274)">
+Trong mặt phẳng xạ ảnh cho bốn điểm $A, B, C, D$ *(kí hiệu lần lượt là $A_1, A_2, A_3, A_4$ để thống nhất với chỉ số trong đề bài gốc)* trong đó không có ba điểm nào thẳng hàng và một đường thẳng $d$ không đi qua các điểm đó. Gọi $B_{ij} = d \cap A_i A_j$ với $i, j = 1, 2, 3, 4$ và $i \neq j$. Gọi $C_{ij}$ là điểm liên hiệp điều hòa với $B_{ij}$ đối với $A_i$ và $A_j$.
+
+a) Chứng minh rằng $C_{12}, C_{14}, B_{24}$ thẳng hàng. Bằng cách chứng minh tương tự, hãy chỉ ra các bộ ba điểm thẳng hàng khác.
+
+b) Chứng minh ba đường thẳng $C_{12} C_{34}$, $C_{13} C_{24}$, $C_{14} C_{23}$ đồng quy.
+
+<Hint>
+Chọn chính đường thẳng $d$ làm đường thẳng vô tận $d_\infty$ để chuyển sang mặt phẳng afin $\mathcal{A}^2 = \mathcal{P}^2 \setminus d$. Khi đó mỗi điểm $B_{ij}$ là điểm vô tận của đường thẳng $A_i A_j$, và $C_{ij}$ chính là trung điểm của đoạn $A_i A_j$.
+</Hint>
+
+<Solution>
+Chọn đường thẳng $d$ làm đường thẳng vô tận $d_\infty$ để chuyển sang mặt phẳng afin $\mathcal{A}^2 = \mathcal{P}^2 \setminus d$. Vì $d$ không đi qua $A_1, A_2, A_3, A_4$, cả bốn điểm này đều là các điểm hữu hạn của $\mathcal{A}^2$ (không có $3$ điểm nào thẳng hàng).
+
+Với mọi cặp chỉ số $i \neq j$ thuộc $\{1, 2, 3, 4\}$ (lưu ý $B_{ij} = B_{ji}$ và $C_{ij} = C_{ji}$):
+- $B_{ij} = d \cap A_i A_j$ chính là điểm vô tận của đường thẳng $A_i A_j$;
+- $C_{ij}$ liên hiệp điều hòa với $B_{ij}$ đối với $A_i, A_j$, tức $(A_i A_j C_{ij} B_{ij}) = -1$. Theo Định lí Mục 2e ($\beta$), **$C_{ij}$ chính là trung điểm của đoạn thẳng $A_i A_j$** trong mặt phẳng afin $\mathcal{A}^2$.
+
+**a)** Xét tam giác $A_1 A_2 A_4$ trong $\mathcal{A}^2$. Vì $C_{12}$ là trung điểm $A_1 A_2$ và $C_{14}$ là trung điểm $A_1 A_4$, đoạn $C_{12} C_{14}$ là đường trung bình của tam giác $A_1 A_2 A_4$, do đó $C_{12} C_{14} \parallel A_2 A_4$.
+
+Quay lại mặt phẳng xạ ảnh $\mathcal{P}^2$, hai đường thẳng song song $C_{12} C_{14}$ và $A_2 A_4$ cắt nhau tại điểm vô tận của đường thẳng $A_2 A_4$, chính là $B_{24} = d \cap A_2 A_4$. Vậy ba điểm $C_{12}, C_{14}, B_{24}$ thẳng hàng.
+
+**Các bộ ba điểm thẳng hàng tương tự:** Ứng với mỗi đỉnh $A_i$ ($i \in \{1, 2, 3, 4\}$) và mỗi cặp hai đỉnh khác $A_j, A_k$ ($j < k$, $j, k \neq i$), đường trung bình $C_{ij} C_{ik}$ song song với $A_j A_k$ nên đi qua $B_{jk}$. Tổng cộng có $4 \times \binom{3}{2} = 12$ bộ ba điểm thẳng hàng:
+- Ứng với đỉnh $A_1$: $(C_{12}, C_{13}, B_{23})$, $(C_{12}, C_{14}, B_{24})$, $(C_{13}, C_{14}, B_{34})$;
+- Ứng với đỉnh $A_2$: $(C_{12}, C_{23}, B_{13})$, $(C_{12}, C_{24}, B_{14})$, $(C_{23}, C_{24}, B_{34})$;
+- Ứng với đỉnh $A_3$: $(C_{13}, C_{23}, B_{12})$, $(C_{13}, C_{34}, B_{14})$, $(C_{23}, C_{34}, B_{24})$;
+- Ứng với đỉnh $A_4$: $(C_{14}, C_{24}, B_{12})$, $(C_{14}, C_{34}, B_{13})$, $(C_{24}, C_{34}, B_{23})$.
+
+**b)** Trong mặt phẳng afin $\mathcal{A}^2$ (với một gốc tọa độ tùy ý $O$), xét trọng tâm $G$ của hệ bốn điểm $A_1, A_2, A_3, A_4$:
+$$
+\overrightarrow{OG} = \frac{1}{4}\left(\overrightarrow{OA_1} + \overrightarrow{OA_2} + \overrightarrow{OA_3} + \overrightarrow{OA_4}\right).
+$$
+Vì $C_{12}$ là trung điểm $A_1 A_2$ và $C_{34}$ là trung điểm $A_3 A_4$, ta có:
+$$
+\frac{1}{2}\left(\overrightarrow{OC_{12}} + \overrightarrow{OC_{34}}\right)
+= \frac{1}{2}\left(\frac{\overrightarrow{OA_1} + \overrightarrow{OA_2}}{2} + \frac{\overrightarrow{OA_3} + \overrightarrow{OA_4}}{2}\right)
+= \frac{1}{4}\left(\overrightarrow{OA_1} + \overrightarrow{OA_2} + \overrightarrow{OA_3} + \overrightarrow{OA_4}\right)
+= \overrightarrow{OG}.
+$$
+Suy ra $G$ là trung điểm của đoạn $C_{12} C_{34}$ (nên $G \in C_{12} C_{34}$).
+
+Hoàn toàn tương tự, $G$ cũng là trung điểm của hai đoạn $C_{13} C_{24}$ và $C_{14} C_{23}$. Do đó (khi các cặp trung điểm đối diện phân biệt để các đường thẳng xác định) ba đường thẳng $C_{12} C_{34}$, $C_{13} C_{24}$, $C_{14} C_{23}$ đồng quy tại trọng tâm $G$ của hệ bốn điểm $\{A_1, A_2, A_3, A_4\}$.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p6-3-56" title="Bài 3.56 — Ứng dụng định lí Desargues cho hình thang nội tiếp hình bình hành (tr. 274)">
+Trong mặt phẳng afin cho hình bình hành $ABCD$. Từ một điểm $M$ tùy ý trên cạnh $AB$ ta dựng đường thẳng $a$ cắt cạnh $BC$ tại $N$ và từ một điểm $Q$ tùy ý trên cạnh $AD$ ta dựng đường thẳng $b$ song song với $a$ cắt cạnh $CD$ tại $P$. Các đường thẳng $MP, NQ$ của hình thang $MNPQ$ cắt nhau tại $O$. Chứng minh rằng ba điểm $O, B, D$ thẳng hàng.
+
+<Hint>
+Bổ sung đường thẳng vô tận $d_\infty$ để chuyển sang $\mathcal{P}^2$, rồi xét hai tam giác $BMN$ và $DPQ$ và áp dụng Định lí Desargues đảo (Bài 3.51).
+</Hint>
+
+<Solution>
+Bổ sung đường thẳng vô tận $d_\infty$ vào mặt phẳng afin $\mathcal{A}^2$ để thu được mặt phẳng xạ ảnh $\mathcal{P}^2$. Xét hai tam giác $BMN$ và $DPQ$ trong $\mathcal{P}^2$ (các điểm $M \in AB$, $N \in BC$, $Q \in AD$, $P \in CD$ sao cho $MNPQ$ là hình thang không suy biến có $MN \parallel QP$):
+- Cạnh $BM$ (chính là đường thẳng $AB$) song song với cạnh $DP$ (đường thẳng $CD$), nên giao điểm $U_\infty = BM \cap DP$ thuộc đường thẳng vô tận $d_\infty$.
+- Cạnh $BN$ (đường thẳng $BC$) song song với cạnh $DQ$ (đường thẳng $AD$), nên giao điểm $V_\infty = BN \cap DQ$ thuộc đường thẳng vô tận $d_\infty$.
+- Cạnh $MN$ (đường thẳng $a$) song song với cạnh $PQ$ (đường thẳng $b$), nên giao điểm $W_\infty = MN \cap PQ$ thuộc đường thẳng vô tận $d_\infty$.
+
+Như vậy ba giao điểm $U_\infty, V_\infty, W_\infty$ của ba cặp cạnh tương ứng của hai tam giác $BMN$ và $DPQ$ cùng nằm trên đường thẳng vô tận $d_\infty$, tức là chúng thẳng hàng.
+
+Theo **Định lí Desargues đảo** (đã chứng minh ở Bài 3.51), ba đường thẳng nối các cặp đỉnh tương ứng là $BD$, $MP$ và $NQ$ đồng quy trong $\mathcal{P}^2$. Vì theo giả thiết $MP$ và $NQ$ cắt nhau tại điểm hữu hạn $O$, đường thẳng $BD$ bắt buộc phải đi qua $O$. Vậy ba điểm $O, B, D$ thẳng hàng.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p6-3-57" title="Bài 3.57 — Ứng dụng định lí Pappus cho ba điểm đối xứng qua trung điểm (tr. 274)">
+Trong mặt phẳng afin cho tam giác $A_1 A_2 A_3$. Một đường thẳng $d$ không đi qua các đỉnh của tam giác đó cắt các đường thẳng $A_2 A_3$, $A_3 A_1$, $A_1 A_2$ lần lượt tại $P_1, P_2, P_3$. Ta gọi $B_1$ là điểm đối xứng của $A_1$ qua trung điểm của đoạn $P_2 P_3$, $B_2$ là điểm đối xứng của $A_2$ qua trung điểm của đoạn $P_3 P_1$ và $B_3$ là điểm đối xứng của $A_3$ qua trung điểm của đoạn $P_1 P_2$. Chứng minh rằng ba điểm $B_1, B_2, B_3$ thẳng hàng.
+
+<Hint>
+Chú ý rằng $B_1$ là điểm đối xứng của $A_1$ qua trung điểm $P_2 P_3$ nghĩa là $A_1 P_2 B_1 P_3$ là hình bình hành, nên $P_2 B_1 \parallel A_1 A_2$ và $P_3 B_1 \parallel A_3 A_1$. Bổ sung đường thẳng vô tận $d_\infty$, gọi $K_1, K_2, K_3$ là điểm vô tận của ba cạnh $A_2 A_3, A_3 A_1, A_1 A_2$, rồi áp dụng trực tiếp Định lí Pappus cho hai bộ ba điểm $(P_1, P_2, P_3) \subset d$ và $(K_1, K_2, K_3) \subset d_\infty$.
+</Hint>
+
+<Solution>
+Bổ sung đường thẳng vô tận $d_\infty$ vào mặt phẳng afin $\mathcal{A}^2$ để thu được mặt phẳng xạ ảnh $\mathcal{P}^2$. Gọi $K_1, K_2, K_3 \in d_\infty$ lần lượt là điểm vô tận của ba đường thẳng chứa ba cạnh tam giác $A_2 A_3$, $A_3 A_1$, $A_1 A_2$. Vì $A_1 A_2 A_3$ là một tam giác nên $K_1, K_2, K_3$ là ba điểm phân biệt trên $d_\infty$.
+
+Mặt khác, vì đường thẳng $d$ cắt cả ba đường thẳng cạnh của tam giác tại ba điểm hữu hạn $P_1, P_2, P_3$ và không đi qua các đỉnh $A_1, A_2, A_3$, nên $P_1, P_2, P_3$ là ba điểm phân biệt trên $d$, và cả sáu điểm $P_1, P_2, P_3, K_1, K_2, K_3$ đều khác giao điểm $O = d \cap d_\infty$ (vì $d$ không song song với cạnh nào của tam giác).
+
+Xét tính chất của các điểm $B_1, B_2, B_3$:
+- Vì $B_1$ là điểm đối xứng của $A_1$ qua trung điểm của đoạn $P_2 P_3$, hai đoạn $A_1 B_1$ và $P_2 P_3$ cắt nhau tại trung điểm mỗi đường, do đó tứ giác $A_1 P_2 B_1 P_3$ là hình bình hành. Suy ra:
+  - $P_2 B_1 \parallel A_1 P_3 \equiv A_1 A_2 \implies B_1$ nằm trên đường thẳng $P_2 K_3$;
+  - $P_3 B_1 \parallel A_1 P_2 \equiv A_3 A_1 \implies B_1$ nằm trên đường thẳng $P_3 K_2$.
+  Vậy:
+  $$
+  B_1 = P_2 K_3 \cap P_3 K_2.
+  $$
+- Hoàn toàn tương tự, từ hai hình bình hành $A_2 P_3 B_2 P_1$ và $A_3 P_1 B_3 P_2$, ta thu được:
+  $$
+  B_2 = P_3 K_1 \cap P_1 K_3, \qquad B_3 = P_1 K_2 \cap P_2 K_1.
+  $$
+
+Trong mặt phẳng xạ ảnh $\mathcal{P}^2$, xét hai đường thẳng phân biệt $d$ và $d_\infty$ lần lượt chứa hai bộ ba điểm phân biệt $(P_1, P_2, P_3)$ và $(K_1, K_2, K_3)$ (đều khác $d \cap d_\infty$). Theo **Định lí Pappus** (Bài 3.50), ba giao điểm chéo:
+$$
+B_3 = P_1 K_2 \cap P_2 K_1, \qquad B_2 = P_1 K_3 \cap P_3 K_1, \qquad B_1 = P_2 K_3 \cap P_3 K_2
+$$
+thẳng hàng. Vậy ba điểm $B_1, B_2, B_3$ thẳng hàng.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p6-3-58" title="Bài 3.58 — Ứng dụng định lí Desargues cho hình thang và các đường thẳng song song qua đỉnh (tr. 274)">
+Trong mặt phẳng afin cho hình thang $A_1 A_2 B_1 B_2$ với hai đáy là $A_1 A_2$ và $B_1 B_2$. Qua các đỉnh $A_1$ và $B_1$ ta vẽ các đường thẳng song song $a_1$ và $b_1$, qua các đỉnh $A_2$ và $B_2$ ta vẽ các đường thẳng song song $a_2$ và $b_2$ sao cho $a_1$ và $a_2$ không song song. Chứng minh rằng ba điểm $A_1 B_1 \cap A_2 B_2$, $a_1 \cap a_2$ và $b_1 \cap b_2$ thẳng hàng.
+
+<Hint>
+Đặt $A_3 = a_1 \cap a_2$ và $B_3 = b_1 \cap b_2$. Bổ sung đường thẳng vô tận $d_\infty$ để đưa về $\mathcal{P}^2$, rồi áp dụng Định lí Desargues đảo cho hai tam giác $A_1 A_2 A_3$ và $B_1 B_2 B_3$.
+</Hint>
+
+<Solution>
+Vì $a_1 \nparallel a_2$, mà $b_1 \parallel a_1$ và $b_2 \parallel a_2$, nên $b_1 \nparallel b_2$. Do đó hai giao điểm hữu hạn $A_3 = a_1 \cap a_2$ và $B_3 = b_1 \cap b_2$ đều xác định duy nhất.
+
+Xét trường hợp suy biến nhẹ trước: nếu $a_1 \equiv A_1 A_2$ thì vì $b_1 \parallel a_1$ và $B_1 B_2 \parallel A_1 A_2$ ta có $b_1 \equiv B_1 B_2$, khi đó $A_3 \equiv A_2$ và $B_3 \equiv B_2$, nên ba điểm $A_1 B_1 \cap A_2 B_2$, $A_2$, $B_2$ hiển nhiên cùng thuộc đường thẳng $A_2 B_2$. Tương tự nếu $a_2 \equiv A_1 A_2$ thì $A_3 \equiv A_1$, $B_3 \equiv B_1$ và ba điểm cùng thuộc đường thẳng $A_1 B_1$.
+
+Bây giờ giả sử $a_1, a_2$ đều không trùng với $A_1 A_2$ (do đó $A_1 A_2 A_3$ và $B_1 B_2 B_3$ là hai tam giác không suy biến). Bổ sung đường thẳng vô tận $d_\infty$ vào mặt phẳng afin $\mathcal{A}^2$ để thu được mặt phẳng xạ ảnh $\mathcal{P}^2$. Xét hai tam giác $A_1 A_2 A_3$ và $B_1 B_2 B_3$ trong $\mathcal{P}^2$:
+- Cạnh $A_1 A_2$ song song với cạnh $B_1 B_2$ (hai đáy của hình thang), nên giao điểm $U_\infty = A_1 A_2 \cap B_1 B_2 \in d_\infty$;
+- Cạnh $A_1 A_3$ (chính là $a_1$) song song với cạnh $B_1 B_3$ (chính là $b_1$), nên giao điểm $V_\infty = A_1 A_3 \cap B_1 B_3 \in d_\infty$;
+- Cạnh $A_2 A_3$ (chính là $a_2$) song song với cạnh $B_2 B_3$ (chính là $b_2$), nên giao điểm $W_\infty = A_2 A_3 \cap B_2 B_3 \in d_\infty$.
+
+Như vậy ba giao điểm $U_\infty, V_\infty, W_\infty$ của ba cặp cạnh tương ứng cùng nằm trên đường thẳng vô tận $d_\infty$, tức là chúng thẳng hàng. Theo **Định lí Desargues đảo** (Bài 3.51), ba đường thẳng nối các cặp đỉnh tương ứng là $A_1 B_1$, $A_2 B_2$ và $A_3 B_3$ đồng quy trong $\mathcal{P}^2$.
+
+Gọi $O = A_1 B_1 \cap A_2 B_2$ *(nếu hai đường thẳng $A_1 B_1, A_2 B_2$ không song song thì $O$ là điểm hữu hạn; còn trong trường hợp hình bình hành $A_1 B_1 \parallel A_2 B_2$ thì $O$ là điểm vô tận chung và kết luận hiểu theo nghĩa $A_3 B_3 \parallel A_1 B_1 \parallel A_2 B_2$)*. Do $A_1 B_1, A_2 B_2, A_3 B_3$ đồng quy tại $O$, đường thẳng $A_3 B_3$ đi qua $O$. Vậy ba điểm $A_1 B_1 \cap A_2 B_2$, $a_1 \cap a_2$ và $b_1 \cap b_2$ thẳng hàng.
 </Solution>
 </Exercise>
 
 <KeyTakeaways>
-- Không gian affine có thể xem như phần bù của một siêu phẳng (siêu phẳng vô tận) trong không gian xạ ảnh.
-- Các đường thẳng song song trong không gian affine sẽ cắt nhau tại một điểm thuộc siêu phẳng vô tận.
+- Phần bù $\mathcal{A}^n = \mathcal{P}^n \setminus \mathcal{P}^{n-1}$ của một siêu phẳng vô tận $\mathcal{P}^{n-1}$ ($x_{n+1} = 0$) trong không gian xạ ảnh $\mathcal{P}^n$ là một mô hình chuẩn của không gian afin $n$ chiều.
+- Mục tiêu xạ ảnh $\{A_i; E\}$ (với $A_1, \dots, A_n \in \mathcal{P}^{n-1}$) sinh ra mục tiêu afin $\{A_{n+1}; E_1, \dots, E_n\}$, trong đó tọa độ afin trùng khít với tọa độ xạ ảnh không thuần nhất $X_i = \dfrac{x_i}{x_{n+1}}$.
+- Hai phẳng afin song song tương ứng với hai phẳng xạ ảnh có giao chứa toàn điểm vô tận ($\mathcal{Q}^{s-1} \subset \mathcal{P}^{n-1}$); nhóm các phép biến đổi afin của $\mathcal{A}^n$ chính là nhóm con các phép biến đổi xạ ảnh của $\mathcal{P}^n$ bảo toàn siêu phẳng vô tận $\mathcal{P}^{n-1}$.
+- Tỉ số kép của bốn điểm hữu hạn bằng thương hai tỉ số đơn $(ABCD) = \dfrac{(CAB)}{(DAB)}$; khi $D$ là điểm vô tận thì $(ABCD_\infty) = (CAB)$, và đặc biệt $C$ là trung điểm $AB \iff (ABCD_\infty) = -1$.
+- Nhờ chuyển đổi linh hoạt giữa $\mathcal{A}^n$ và $\mathcal{P}^n$, ta có thể dùng hình học afin để chứng minh các định lí xạ ảnh kinh điển (hình bốn cạnh toàn phần, Pappus, Desargues) và ngược lại dùng hình học xạ ảnh để giải gọn các bài toán thẳng hàng, đồng quy, dựng hình bằng thước trong $\mathcal{A}^2$.
 </KeyTakeaways>
