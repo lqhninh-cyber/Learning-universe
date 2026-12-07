@@ -1,8 +1,8 @@
 ---
 id: mot-so-dinh-li-quan-trong-trong-mat-phang-xa-anh
 title: 'Một số Định lí Quan trọng trong Mặt phẳng Xạ ảnh P2'
-description: 'Ánh xạ xạ ảnh và phép phối cảnh giữa các hàng điểm và chùm đường thẳng, định lí Steiner thuận – đảo, sự xác định duy nhất conic qua 5 yếu tố, định lí Pascal và định lí Brianchon.'
-estimatedMinutes: 65
+description: 'Ánh xạ xạ ảnh và phép phối cảnh giữa các hàng điểm và chùm đường thẳng, định lí Steiner thuận – đảo và đối ngẫu, sự xác định duy nhất conic qua 5 yếu tố, định lí Pascal và định lí Brianchon cùng các trường hợp suy biến.'
+estimatedMinutes: 70
 level: advanced
 prerequisites:
   - khong-gian-xa-anh
@@ -13,10 +13,11 @@ prerequisites:
   - sieu-mat-bac-hai-trong-khong-gian-xa-anh
   - cuc-va-sieu-phang-doi-cuc
 tags:
+  - 'ánh xạ xạ ảnh một chiều'
+  - 'phép phối cảnh'
   - 'định lí Steiner'
   - 'định lí Pascal'
   - 'định lí Brianchon'
-  - 'phép phối cảnh'
 sources:
   - source: gt-hhcc-nmh-2004
     pages: '243-255'
@@ -30,41 +31,56 @@ authoring:
   draftedAt: '2026-11-03'
 ---
 
-## 1. Ánh xạ xạ ảnh giữa các hình một chiều
+## 1. Ánh xạ xạ ảnh
 
-<Definition id="def-p10-1" title="a) Ánh xạ xạ ảnh giữa hai hàng điểm và hai chùm đường thẳng">
-Trong mặt phẳng xạ ảnh $\mathcal{P}^2$, ánh xạ $f$ biến mỗi điểm của đường thẳng $m$ thành một điểm của đường thẳng $m'$, hoặc biến mỗi đường thẳng của chùm tâm $S$ thành một đường thẳng của chùm tâm $S'$, được gọi là *ánh xạ xạ ảnh* nếu nó bảo tồn <GlossaryTerm termId="ti-so-kep">tỉ số kép</GlossaryTerm> của mọi bộ $4$ điểm thuộc hàng, hoặc bảo tồn tỉ số kép của mọi bộ $4$ đường thẳng thuộc chùm.
+<Definition id="def-p10-1" title="a) Ánh xạ xạ ảnh giữa hai hàng điểm và hai chùm đường thẳng (tr. 243–244)">
+Trong mặt phẳng xạ ảnh $\mathcal{P}^2$, ánh xạ $f$ biến mỗi điểm của đường thẳng $m$ thành một điểm của đường thẳng $m'$, hoặc biến mỗi đường thẳng của chùm tâm $S$ thành một đường thẳng của chùm tâm $S'$, được gọi là *ánh xạ xạ ảnh* nếu nó bảo tồn <GlossaryTerm termId="ti-so-kep">tỉ số kép</GlossaryTerm> của $4$ điểm thuộc hàng hoặc bảo tồn tỉ số kép của $4$ đường thẳng thuộc chùm.
 
-Khi đó ta nói có một *liên hệ xạ ảnh* giữa hai hàng điểm hoặc giữa hai chùm đường thẳng, kí hiệu:
+Khi đó ta nói có một *liên hệ xạ ảnh* giữa hai hàng điểm hoặc giữa hai chùm đường thẳng. Ta kí hiệu sự liên hệ xạ ảnh giữa hai hàng điểm $m$ và $m'$ (Hình 49, tr. 244) là:
 $$
-\{A, B, C, \dots\} \barwedge \{A', B', C', \dots\} \quad (\text{hay } \{m\} \barwedge \{m'\});
-\qquad
-\{a, b, c, \dots\} \barwedge \{a', b', c', \dots\} \quad (\text{hay } \{S\} \barwedge \{S'\}).
+\{A, B, C, \dots\} \barwedge \{A', B', C', \dots\} \qquad \text{hoặc} \qquad \{m\} \barwedge \{m'\}.
 $$
-Ánh xạ xạ ảnh ở đây chính là phép đẳng cấu xạ ảnh giữa hai hàng điểm hoặc giữa hai chùm đường thẳng.
+Tương tự ta kí hiệu sự liên hệ xạ ảnh giữa hai chùm tâm $S$ và tâm $S'$ (Hình 50, tr. 244) là:
+$$
+\{a, b, c, \dots\} \barwedge \{a', b', c', \dots\} \qquad \text{hoặc} \qquad \{S\} \barwedge \{S'\}.
+$$
+
+**Chú ý (tr. 244):** Ánh xạ xạ ảnh ở đây chính là phép đẳng cấu xạ ảnh giữa hai hàng điểm hoặc giữa hai chùm đường thẳng.
 </Definition>
 
-<Theorem id="thm-p10-2" title="b) Sự xác định duy nhất ánh xạ xạ ảnh trên hàng điểm và chùm đường thẳng trong P2">
-Nếu cho ba điểm phân biệt $A, B, C$ thuộc đường thẳng $m$ và ba điểm phân biệt $A', B', C'$ thuộc đường thẳng $m'$, thì có một ánh xạ xạ ảnh duy nhất $f: \{m\} \to \{m'\}$ sao cho $f(A) = A'$, $f(B) = B'$, $f(C) = C'$.
+<Theorem id="thm-p10-2" title="b) Sự xác định ánh xạ xạ ảnh trong P2 (tr. 244–245)">
+Nếu cho ba điểm phân biệt $A, B, C$ thuộc đường thẳng $m$ và ba điểm phân biệt $A', B', C'$ thuộc đường thẳng $m'$ thì khi đó có **một phép ánh xạ xạ ảnh duy nhất** $f: \{m\} \to \{m'\}$ sao cho:
+$$
+f(A) = A', \qquad f(B) = B', \qquad f(C) = C'.
+$$
+
+**Định lí đối ngẫu (tr. 245):** Cho ba đường thẳng phân biệt $a, b, c$ thuộc chùm tâm $S$ và ba đường thẳng phân biệt $a', b', c'$ thuộc chùm tâm $S'$ thì khi đó có **một phép đẳng cấu xạ ảnh duy nhất** $f: \{S\} \to \{S'\}$ sao cho $f(a) = a'$, $f(b) = b'$, $f(c) = c'$.
 </Theorem>
 
 <Proof of="thm-p10-2">
-Trên $m$ chọn mục tiêu xạ ảnh $\{A, B; C\}$ và trên $m'$ chọn mục tiêu xạ ảnh $\{A', B'; C'\}$. Khi đó tồn tại duy nhất phép đẳng cấu xạ ảnh $f: \{m\} \to \{m'\}$ thỏa mãn $f(A) = A', f(B) = B', f(C) = C'$; nếu $M' = f(M)$ thì $(ABCM) = (A'B'C'M')$, và phương trình của $f$ đối với cặp mục tiêu trên là $x'_1 = x_1,\; x'_2 = x_2$.
+Nếu trên đường thẳng $m$ ta chọn mục tiêu xạ ảnh $\{A, B; C\}$ và trên đường thẳng $m'$ ta chọn mục tiêu xạ ảnh $\{A', B'; C'\}$, thì tồn tại một phép đẳng cấu xạ ảnh $f: \{m\} \to \{m'\}$ duy nhất sao cho $f(A) = A'$, $f(B) = B'$, $f(C) = C'$. Khi đó nếu $M' = f(M)$ thì $(ABCM) = (A'B'C'M')$, và phương trình của phép đẳng cấu xạ ảnh $f$ đối với cặp mục tiêu trên là:
+$$
+\begin{cases}
+x'_1 = x_1, \\
+x'_2 = x_2,
+\end{cases}
+$$
+trong đó $(x_1, x_2)$ là tọa độ xạ ảnh của điểm $M \in m$ đối với mục tiêu $\{A, B; C\}$, còn $(x'_1, x'_2)$ là tọa độ xạ ảnh của điểm $M' \in m'$ đối với mục tiêu $\{A', B'; C'\}$.
 
-Đối với hai mục tiêu xạ ảnh tùy ý trên $m$ và $m'$, phương trình của $f$ có dạng phân tuyến tính thuần nhất:
+Nếu chọn mục tiêu xạ ảnh tùy ý trên $m$ và $m'$ thì phương trình của phép đẳng cấu xạ ảnh nói chung có dạng (sai khác một nhân tử tỉ lệ $\rho \neq 0$):
 $$
 \begin{cases}
 \rho x'_1 = a_{11} x_1 + a_{12} x_2, \\
-\rho x'_2 = a_{21} x_1 + a_{22} x_2
+\rho x'_2 = a_{21} x_1 + a_{22} x_2,
 \end{cases}
-\qquad (a_{11} a_{22} - a_{12} a_{21} \neq 0,\; \rho \neq 0),
+\qquad \text{trong đó } \begin{vmatrix} a_{11} & a_{12} \\ a_{21} & a_{22} \end{vmatrix} \neq 0.
 $$
-hay chuyển sang tọa độ không thuần nhất $X = \dfrac{x_1}{x_2}$, $X' = \dfrac{x'_1}{x'_2}$:
+Nếu dùng tọa độ không thuần nhất trên đường thẳng, tức là đặt $X = \dfrac{x_1}{x_2}$ và $X' = \dfrac{x'_1}{x'_2}$, thì phương trình trên trở thành *(đính chính sách gốc tr. 245 in nhầm mẫu số thành $x_{21} X + a_{22}$)*:
 $$
 X' = \frac{a_{11} X + a_{12}}{a_{21} X + a_{22}} \qquad (a_{11} a_{22} - a_{12} a_{21} \neq 0).
 $$
 
-**Định lí đối ngẫu:** Cho ba đường thẳng phân biệt $a, b, c$ thuộc chùm tâm $S$ và ba đường thẳng phân biệt $a', b', c'$ thuộc chùm tâm $S'$, thì tồn tại duy nhất phép đẳng cấu xạ ảnh $f: \{S\} \to \{S'\}$ sao cho $f(a) = a', f(b) = b', f(c) = c'$ (và $(abcm) = (a'b'c'm')$ với mọi $m$ thuộc chùm $S$, $m' = f(m)$).
+**Chú ý về định lí đối ngẫu (tr. 245):** Ta không cần chứng minh lại định lí đối ngẫu vì dựa vào <GlossaryTerm termId="nguyen-tac-doi-ngau">nguyên tắc đối ngẫu</GlossaryTerm> ta khẳng định ngay sự đúng đắn của nó. Trong định lí đối ngẫu, nếu $m$ là đường thẳng bất kì của chùm tâm $S$ và $m' = f(m)$ thuộc chùm tâm $S'$ thì ta vẫn có $(abcm) = (a'b'c'm')$.
 </Proof>
 
 <Example id="ex-p10-4" title="Ví dụ kiểm tra tính bảo tồn tỉ số kép của phép biến đổi phân tuyến tính">
@@ -78,22 +94,34 @@ $$
 
 ## 2. Phép phối cảnh
 
-<Definition id="def-p10-5" title="a) Định nghĩa phép phối cảnh giữa hai hàng điểm và hai chùm đường thẳng">
-- Một ánh xạ xạ ảnh giữa hai hàng điểm phân biệt gọi là *phép phối cảnh* (hay phép chiếu xuyên tâm) nếu các đường thẳng nối các cặp điểm tương ứng luôn đi qua một điểm cố định $O$ (gọi là *tâm phối cảnh*).
-- Một ánh xạ xạ ảnh giữa hai chùm đường thẳng có tâm phân biệt gọi là *phép phối cảnh* nếu giao điểm của các cặp đường thẳng tương ứng luôn nằm trên một đường thẳng cố định $t$ (gọi là *trục phối cảnh*).
+<Definition id="def-p10-5" title="a) Định nghĩa phép phối cảnh giữa hai hàng điểm và hai chùm đường thẳng (tr. 245–246)">
+- Một ánh xạ xạ ảnh giữa hai hàng điểm phân biệt gọi là *phép phối cảnh* (hay *phép chiếu xuyên tâm*) nếu các đường thẳng nối các cặp điểm tương ứng luôn luôn đi qua một điểm $O$ cố định. Ta gọi $O$ là *tâm phối cảnh*.
+- Một ánh xạ xạ ảnh giữa hai chùm đường thẳng có tâm phân biệt gọi là *phép phối cảnh* nếu giao điểm của các cặp đường thẳng tương ứng luôn luôn nằm trên một đường thẳng $t$ cố định. Ta gọi $t$ là *trục phối cảnh*.
 
-Ta kí hiệu sự liên hệ phối cảnh giữa hai hàng điểm là $\{A, B, C, \dots\} \overset{\wedge}{=} \{A', B', C', \dots\}$ (hay $\{m\} \overset{\wedge}{=} \{m'\}$), và giữa hai chùm đường thẳng là $\{a, b, c, \dots\} \overset{\wedge}{=} \{a', b', c', \dots\}$ (hay $\{S\} \overset{\wedge}{=} \{S'\}$).
+Ta kí hiệu sự liên hệ phối cảnh giữa hai hàng điểm (Hình 51, tr. 246) hoặc giữa hai chùm đường thẳng (Hình 52, tr. 246) như sau:
+$$
+\{A, B, C, \dots\} \overset{=}{\wedge} \{A', B', C', \dots\} \quad (\text{hoặc } \{m\} \overset{=}{\wedge} \{m'\});
+\qquad
+\{a, b, c, \dots\} \overset{=}{\wedge} \{a', b', c', \dots\} \quad (\text{hoặc } \{S\} \overset{=}{\wedge} \{S'\}).
+$$
 </Definition>
 
-<Theorem id="thm-p10-6" title="b) Định lí đặc trưng phép phối cảnh (Định lí tự ứng)">
-Điều kiện cần và đủ để ánh xạ xạ ảnh $f: \{m\} \to \{m'\}$ giữa hai hàng điểm phân biệt là một phép phối cảnh là giao điểm $O = m \cap m'$ của hai giá tự ứng, nghĩa là $f(O) = O$.
+<Theorem id="thm-p10-6" title="b) Định lí đặc trưng phép phối cảnh và định lí đối ngẫu (tr. 246–247)">
+**Định lí:** Điều kiện cần và đủ để phép ánh xạ xạ ảnh $f: \{m\} \to \{m'\}$ giữa hai hàng điểm phân biệt trở thành phép phối cảnh là giao điểm $O = m \cap m'$ của hai giá tự ứng, nghĩa là $f(O) = O$.
+
+**c) Định lí đối ngẫu (Hình 54, tr. 247):** Điều kiện cần và đủ để ánh xạ xạ ảnh $f: \{S\} \to \{S'\}$ giữa hai chùm đường thẳng có tâm phân biệt trở thành phép phối cảnh là đường thẳng nối hai tâm tự ứng:
+$$
+f: \{S\} \to \{S'\} \text{ là phép phối cảnh} \iff f(SS') = SS'.
+$$
 </Theorem>
 
 <Proof of="thm-p10-6">
-- **Chiều thuận:** Nếu $f$ là phép phối cảnh (chiếu từ tâm $S \notin m \cup m'$) thì đường thẳng $SO$ cắt $m'$ tại chính $O = m \cap m'$, nên $f(O) = O$ (tự ứng).
-- **Chiều đảo:** Giả sử ánh xạ xạ ảnh $f: \{m\} \to \{m'\}$ có $f(O) = O$. Trên $m$ lấy hai điểm $A, B$ sao cho $O, A, B$ đôi một phân biệt; đặt $A' = f(A)$ và $B' = f(B)$ thì $O, A', B'$ cũng đôi một phân biệt trên $m'$. Gọi $S = AA' \cap BB'$ ($S \notin m \cup m'$). Phép chiếu xuyên tâm $g: \{m\} \to \{m'\}$ từ tâm $S$ là một ánh xạ xạ ảnh thỏa mãn $g(O) = O, g(A) = A', g(B) = B'$. Theo Định lí Mục 1b, ánh xạ xạ ảnh hoàn toàn xác định duy nhất bởi ba cặp điểm tương ứng nên $f \equiv g$, tức $f$ là phép phối cảnh tâm $S$.
+- **Chiều thuận:** Nếu $f$ là phép phối cảnh (tức là phép chiếu xuyên tâm từ một tâm chiếu $S \notin m \cup m'$) thì đường thẳng $SO$ cắt cả $m$ và $m'$ tại chính $O = m \cap m'$, nên rõ ràng điểm $O$ là điểm tự ứng: $f(O) = O$ (Hình 53, tr. 246).
+- **Chiều đảo:** Ngược lại, giả sử ánh xạ xạ ảnh $f: \{m\} \to \{m'\}$ có điểm $O = m \cap m'$ tự ứng ($f(O) = O$). Trên đường thẳng $m$, ta lấy hai điểm $A, B$ sao cho ba điểm $O, A, B$ đôi một phân biệt. Gọi $A' = f(A)$, $B' = f(B)$; vì $f$ là song ánh và $f(O) = O$, ba điểm $O, A', B'$ cũng đôi một phân biệt trên $m'$.
 
-**c) Định lí đối ngẫu:** Điều kiện cần và đủ để ánh xạ xạ ảnh $f: \{S\} \to \{S'\}$ giữa hai chùm đường thẳng có tâm phân biệt là phép phối cảnh là đường thẳng nối hai tâm tự ứng, tức $f(SS') = SS'$.
+  Theo Định lí Mục 1b, ánh xạ xạ ảnh $f$ hoàn toàn được xác định duy nhất bởi hai bộ ba điểm $(O, A, B)$ và $(O, A', B')$. Gọi $S = AA' \cap BB'$ ($S \notin m \cup m'$). Phép chiếu xuyên tâm $g: \{m\} \to \{m'\}$ với tâm chiếu $S$ là một ánh xạ xạ ảnh thỏa mãn $g(O) = O$, $g(A) = A'$, $g(B) = B'$. Do tính duy nhất, ta có $f \equiv g$, nên $f$ là phép chiếu xuyên tâm với tâm chiếu $S$. Vậy $f$ là phép phối cảnh giữa hai hàng điểm $m$ và $m'$.
+
+*(Định lí đối ngẫu ở câu c suy trực tiếp từ Định lí câu b theo nguyên tắc đối ngẫu trong $\mathcal{P}^2$.)*
 </Proof>
 
 <Example id="ex-p10-8" title="Ví dụ kiểm tra điểm tự ứng của phép phối cảnh trong P2">
@@ -104,60 +132,104 @@ Ta kí hiệu sự liên hệ phối cảnh giữa hai hàng điểm là $\{A, B
 
 ## 3. Định lí Steiner
 
-<Theorem id="thm-p10-9" title="a) Định lí Steiner thuận">
-Trong $\mathcal{P}^2$, nếu ánh xạ xạ ảnh $f: \{A_1\} \to \{A_2\}$ giữa hai chùm đường thẳng có tâm phân biệt $A_1, A_2$ **không phải** là phép phối cảnh, thì tập hợp giao điểm của các cặp đường thẳng tương ứng làm thành một đường conic thực không suy biến (đi qua $A_1$ và $A_2$).
+<Theorem id="thm-p10-9" title="a) Định lí Steiner thuận (tr. 247–248)">
+Nếu ánh xạ xạ ảnh $f: \{A_1\} \to \{A_2\}$ giữa hai chùm đường thẳng có tâm phân biệt $A_1$ và $A_2$ **không phải** là một phép phối cảnh thì giao điểm của các cặp đường thẳng tương ứng nằm trên một đường conic thực không suy biến (đi qua $A_1, A_2$).
 </Theorem>
 
 <Proof of="thm-p10-9">
-Đặt $g_3 = A_1 A_2$. Vì $f$ không phải là phép phối cảnh nên theo Định lí Mục 2c ta có $f(g_3) \neq g_3$; đặt $g_1 = f(g_3)$ (đi qua $A_2$) và $g_2 = f^{-1}(g_3)$ (đi qua $A_1$). Khi đó $g_1, g_2, g_3$ không đồng quy và đôi một phân biệt; đặt $A_3 = g_1 \cap g_2$.
+Xét ánh xạ xạ ảnh $f: \{A_1\} \to \{A_2\}$ giữa hai chùm tâm $A_1$ và $A_2$ (Hình 55, tr. 247). Gọi đường thẳng $g_3 = A_1 A_2$. Vì $f$ không phải là phép phối cảnh nên theo Định lí Mục 2c ta có $f(g_3) \neq g_3$; đặt:
+$$
+g_1 = f(g_3) \in \{A_2\} \qquad \text{và} \qquad g_2 = f^{-1}(g_3) \in \{A_1\} \quad (\text{tức } f(g_2) = g_3).
+$$
+Khi đó $g_1, g_2, g_3$ là ba đường thẳng đôi một phân biệt và không đồng quy (vì $g_1 \neq g_3$ qua $A_2$, $g_2 \neq g_3$ qua $A_1$). Gọi $A_3 = g_1 \cap g_2$.
 
-Lấy cố định một đường thẳng $e \in \{A_1\} \setminus \{g_2, g_3\}$, đặt $e' = f(e)$ và $E = e \cap e'$ (khi đó không có $3$ điểm nào trong $\{A_1, A_2, A_3, E\}$ thẳng hàng). Với đường thẳng tùy ý $m \in \{A_1\}$ và $m' = f(m)$, đặt $M = m \cap m'$. Do $f$ bảo tồn tỉ số kép:
+Lấy một đường thẳng cố định $e$ thuộc chùm tâm $A_1$ mà không trùng với $g_2$ và $g_3$; đặt $e' = f(e)$ thuộc chùm tâm $A_2$ (khi đó $e' \notin \{g_1, g_3\}$). Với một đường thẳng $m$ bất kì thuộc chùm tâm $A_1$, đặt $m' = f(m)$ thuộc chùm tâm $A_2$. Vì $f$ là ánh xạ xạ ảnh (bảo tồn tỉ số kép) nên ta có:
 $$
 (g_3, g_2, e, m) = (g_1, g_3, e', m').
 $$
-Đặt $E_2 = e \cap g_1,\; M_2 = m \cap g_1$ (cắt chùm $\{A_1\}$ bởi $g_1 = A_2 A_3$) và $E_1 = e' \cap g_2,\; M_1 = m' \cap g_2$ (cắt chùm $\{A_2\}$ bởi $g_2 = A_3 A_1$), ta suy ra:
+Gọi các giao điểm *(đính chính sách gốc tr. 248 in nhầm $M_2 = g_1 \cap m'$ thành $M_2 = g_1 \cap m$ theo đúng Hình 55 tr. 247)*:
+$$
+E = e \cap e', \qquad M = m \cap m', \qquad E_1 = g_2 \cap e', \qquad E_2 = g_1 \cap e, \qquad M_1 = g_2 \cap m', \qquad M_2 = g_1 \cap m.
+$$
+Cắt chùm $\{A_1\}$ bởi đường thẳng $g_1 = A_2 A_3$ và cắt chùm $\{A_2\}$ bởi đường thẳng $g_2 = A_3 A_1$, từ đẳng thức tỉ số kép trên ta suy ra:
 $$
 (A_2 A_3 E_2 M_2) = (A_3 A_1 E_1 M_1).
 $$
-Chọn $\{A_1, A_2, A_3; E\}$ làm mục tiêu xạ ảnh và gọi $(x_1, x_2, x_3)$ là tọa độ của $M$. Theo ý nghĩa tỉ số kép của tọa độ (§5, Mục 3b), ta có $(A_2 A_3 E_2 M_2) = \dfrac{x_2}{x_3}$ và $(A_3 A_1 E_1 M_1) = \dfrac{x_3}{x_1}$, nên $\dfrac{x_2}{x_3} = \dfrac{x_3}{x_1}$, tức là:
+Vì không có ba điểm nào trong bốn điểm $A_1, A_2, A_3, E$ thẳng hàng, ta chọn $\{A_1, A_2, A_3; E\}$ làm mục tiêu xạ ảnh của $\mathcal{P}^2$. Gọi $(x_1, x_2, x_3)$ là tọa độ xạ ảnh của điểm $M$ đối với mục tiêu vừa chọn. Theo ý nghĩa hình học của tỉ số kép trong mục tiêu xạ ảnh (§5, Mục 3b), với mọi điểm $M \notin \{A_1, A_2\}$ ta có:
 $$
-x_3^2 - x_1 x_2 = 0.
+(A_2 A_3 E_2 M_2) = \frac{x_2}{x_3} \qquad \text{và} \qquad (A_3 A_1 E_1 M_1) = \frac{x_3}{x_1},
 $$
-Đây là phương trình của một đường conic thực không suy biến đi qua $A_1, A_2, E$ và nhận $g_2, g_1$ làm các tiếp tuyến tại $A_1, A_2$.
+nên suy ra:
+$$
+\frac{x_2}{x_3} = \frac{x_3}{x_1} \iff x_3^2 - x_1 x_2 = 0.
+$$
+*(Kiểm tra tại $m = g_2 \implies m' = g_3$ cho giao điểm $A_1(1, 0, 0)$ và tại $m = g_3 \implies m' = g_1$ cho giao điểm $A_2(0, 1, 0)$, cả hai đều thỏa phương trình này.)*
+
+Đây là phương trình của một đường conic thực không suy biến ($\det A = -\dfrac{1}{4} \neq 0$). Conic này đi qua điểm $E(1, 1, 1)$, đồng thời tiếp xúc với các đường thẳng $g_2: x_2 = 0$ tại $A_1(1, 0, 0)$ và $g_1: x_1 = 0$ tại $A_2(0, 1, 0)$.
 </Proof>
 
 <Example id="ex-p10-11" title="Ví dụ kiểm tra hệ thức tỉ số kép trong chứng minh định lí Steiner">
 **Đề bài:** Trong $\mathcal{P}^2$ với mục tiêu $\{A_1, A_2, A_3; E\}$, xét conic $(S): x_3^2 - x_1 x_2 = 0$ và điểm $M(4, 1, 2)$. Kiểm tra $A_1, A_2, E, M \in (S)$ và tính hai tỉ số $\dfrac{x_2}{x_3}$, $\dfrac{x_3}{x_1}$ tại $M$.
 
-**Lời giải:** Thay trực tiếp tọa độ $A_1(1, 0, 0)$, $A_2(0, 1, 0)$, $E(1, 1, 1)$ và $M(4, 1, 2)$ ($2^2 - 4\cdot 1 = 0$) đều thỏa mãn $x_3^2 - x_1 x_2 = 0$. Tại $M(4, 1, 2)$, ta có $\dfrac{x_2}{x_3} = \dfrac{1}{2}$ và $\dfrac{x_3}{x_1} = \dfrac{2}{4} = \dfrac{1}{2}$, đúng bằng nhau như trong chứng minh Định lí Steiner thuận.
+**Lời giải:** Thay trực tiếp tọa độ $A_1(1, 0, 0)$, $A_2(0, 1, 0)$, $E(1, 1, 1)$ và $M(4, 1, 2)$ ($2^2 - 4 \cdot 1 = 0$) đều thỏa mãn $x_3^2 - x_1 x_2 = 0$. Tại $M(4, 1, 2)$, ta có $\dfrac{x_2}{x_3} = \dfrac{1}{2}$ và $\dfrac{x_3}{x_1} = \dfrac{2}{4} = \dfrac{1}{2}$, đúng bằng nhau như trong chứng minh Định lí Steiner thuận.
 </Example>
 
-<Theorem id="thm-p10-12" title="b) Định lí Steiner đảo và cặp định lí đối ngẫu">
-Nếu $A_1, A_2$ là hai điểm cố định phân biệt trên một đường conic thực không suy biến $(S)$ và $M$ là điểm thay đổi trên $(S)$ *(với quy ước khi $M \equiv A_1$ thì $A_1 M$ là tiếp tuyến của $(S)$ tại $A_1$, và tương tự tại $A_2$)*, thì ánh xạ $f: \{A_1\} \to \{A_2\}$ biến $A_1 M \mapsto A_2 M$ là một ánh xạ xạ ảnh nhưng không phải là phép phối cảnh.
+<Theorem id="thm-p10-12" title="b) Định lí Steiner đảo và cặp định lí đối ngẫu (tr. 248–250)">
+**Định lí đảo:** Nếu $A_1, A_2$ là hai điểm cố định phân biệt của một đường conic không suy biến $(S)$ và $M$ là một điểm thay đổi trên $(S)$ *(với quy ước khi $M \equiv A_1$ thì $A_1 M$ là tiếp tuyến của $(S)$ tại $A_1$, và tương tự tại $A_2$)*, thì ánh xạ $f: \{A_1\} \to \{A_2\}$ giữa hai chùm sao cho $f(A_1 M) = A_2 M$ là một ánh xạ xạ ảnh nhưng không phải là phép phối cảnh.
+
+**Định lí thuận đối ngẫu (tr. 249):** Nếu $f: \{m_1\} \to \{m_2\}$ là ánh xạ xạ ảnh giữa hai hàng điểm có giá là hai đường thẳng phân biệt $m_1, m_2$ nhưng không phải là phép phối cảnh thì các đường thẳng nối các cặp điểm tương ứng sẽ tiếp xúc với một đường conic xác định.
+
+**Định lí đảo đối ngẫu (tr. 249–250):** Nếu $m_1$ và $m_2$ là hai tiếp tuyến khác nhau của một đường conic và $m$ là một tiếp tuyến thay đổi của nó thì phép ánh xạ $f: \{m_1\} \to \{m_2\}$ biến giao điểm của $m_1$ và $m$ thành giao điểm của $m_2$ và $m$ là một ánh xạ xạ ảnh nhưng không phải là phép phối cảnh.
 </Theorem>
 
 <Proof of="thm-p10-12">
-Đặt $g_3 = A_1 A_2$, gọi $g_1, g_2$ lần lượt là các tiếp tuyến của $(S)$ tại $A_2, A_1$ và đặt $A_3 = g_1 \cap g_2$. Lấy cố định một điểm $E \in (S) \setminus \{A_1, A_2\}$ và chọn $\{A_1, A_2, A_3; E\}$ làm mục tiêu xạ ảnh. Vì $(S)$ đi qua $A_1(1, 0, 0), A_2(0, 1, 0), E(1, 1, 1)$ và tiếp xúc với $g_2: x_2 = 0$ tại $A_1$, với $g_1: x_1 = 0$ tại $A_2$, phương trình của $(S)$ chính là $x_3^2 - x_1 x_2 = 0$.
+Gọi $g_3$ là đường thẳng $A_1 A_2$ và $g_1, g_2$ lần lượt là các tiếp tuyến của $(S)$ tại $A_2$ và $A_1$. Gọi $A_3 = g_1 \cap g_2$. Lấy một điểm $E$ cố định trên $(S)$ mà không trùng với $A_1$ và $A_2$. Gọi $E_2 = A_1 E \cap A_2 A_3$ và $E_1 = A_2 E \cap A_1 A_3$ (Hình 56, tr. 249).
 
-Với mọi $M(x_1, x_2, x_3) \in (S) \setminus \{A_1, A_2\}$, đặt $M_2 = A_1 M \cap A_2 A_3$, $M_1 = A_2 M \cap A_1 A_3$ (và tương tự $E_2, E_1$ cho $E$). Từ $x_3^2 = x_1 x_2$ suy ra $(A_2 A_3 E_2 M_2) = \dfrac{x_2}{x_3} = \dfrac{x_3}{x_1} = (A_3 A_1 E_1 M_1)$, hay $(g_3, g_2, A_1 E, A_1 M) = (g_1, g_3, A_2 E, A_2 M)$. Vậy $f$ bảo tồn tỉ số kép và có $f(g_3) = g_1 \neq g_3$, tức $f$ là ánh xạ xạ ảnh không phải phối cảnh.
+Với một điểm $M \in (S)$ khác với $A_1, A_2$, ta gọi *(đính chính sách gốc tr. 248 in nhầm $M_1 = A_2 M \cap A_2 A_3$ thành $M_1 = A_2 M \cap A_1 A_3$ theo đúng Hình 56 tr. 249)*:
+$$
+M_2 = A_1 M \cap A_2 A_3 \qquad \text{và} \qquad M_1 = A_2 M \cap A_1 A_3.
+$$
+Chọn $\{A_1, A_2, A_3; E\}$ làm mục tiêu xạ ảnh. Xét phương trình tổng quát của $(S)$: $\sum_{i,j=1}^3 a_{ij} x_i x_j = 0$:
+- Vì $A_1(1, 0, 0) \in (S)$ và $A_2(0, 1, 0) \in (S)$ nên $a_{11} = a_{22} = 0$;
+- Tiếp tuyến tại $A_1(1, 0, 0)$ là $a_{12} x_2 + a_{13} x_3 = 0$ phải trùng với $g_2 = A_1 A_3: x_2 = 0$, nên $a_{13} = 0$ (và $a_{12} \neq 0$);
+- Tiếp tuyến tại $A_2(0, 1, 0)$ là $a_{12} x_1 + a_{23} x_3 = 0$ phải trùng với $g_1 = A_2 A_3: x_1 = 0$, nên $a_{23} = 0$;
+- Vì $E(1, 1, 1) \in (S)$ nên $2a_{12} + a_{33} = 0 \implies 2a_{12} = -a_{33} \neq 0$.
 
-**Cặp định lí Steiner đối ngẫu:**
-- *Định lí thuận đối ngẫu:* Nếu $f: \{m_1\} \to \{m_2\}$ là ánh xạ xạ ảnh giữa hai hàng điểm phân biệt nhưng không phải phép phối cảnh, thì các đường thẳng nối các cặp điểm tương ứng luôn tiếp xúc với một đường conic xác định.
-- *Định lí đảo đối ngẫu:* Nếu $m_1, m_2$ là hai tiếp tuyến cố định phân biệt của một conic $(S)$ và $m$ là tiếp tuyến thay đổi của $(S)$, thì ánh xạ $f: \{m_1\} \to \{m_2\}$ biến $m_1 \cap m \mapsto m_2 \cap m$ là một ánh xạ xạ ảnh không phải phối cảnh.
+Do đó phương trình của $(S)$ đối với mục tiêu $\{A_1, A_2, A_3; E\}$ là:
+$$
+x_3^2 - x_1 x_2 = 0.
+$$
+Từ đó với mọi $M(x_1, x_2, x_3) \in (S) \setminus \{A_1, A_2\}$, ta suy ra:
+$$
+\frac{x_2}{x_3} = \frac{x_3}{x_1}.
+$$
+Mặt khác $\dfrac{x_2}{x_3} = (A_2 A_3 E_2 M_2)$ và $\dfrac{x_3}{x_1} = (A_3 A_1 E_1 M_1)$, do đó:
+$$
+(A_2 A_3 E_2 M_2) = (A_3 A_1 E_1 M_1) \iff (A_1 A_2,\; A_1 A_3,\; A_1 E_2,\; A_1 M_2) = (A_2 A_3,\; A_2 A_1,\; A_2 E_1,\; A_2 M_1).
+$$
+Như vậy ánh xạ $f: \{A_1\} \to \{A_2\}$ bảo tồn tỉ số kép, trong đó đường thẳng nối hai tâm là $A_1 A_2$ biến thành $A_2 A_3 \neq A_1 A_2$ (không tự ứng). Vậy $f$ là ánh xạ xạ ảnh mà không phải là phép phối cảnh. *(Hai định lí đối ngẫu suy trực tiếp từ nguyên tắc đối ngẫu trong $\mathcal{P}^2$.)*
 </Proof>
 
 ## 4. Vấn đề xác định một conic
 
-<Theorem id="thm-p10-14" title="a) Định lí xác định duy nhất conic qua 5 điểm">
-Trong $\mathcal{P}^2$, cho $5$ điểm $A, B, C, D, E$ trong đó không có ba điểm nào thẳng hàng. Khi đó bao giờ cũng có **một đường conic duy nhất** đi qua $5$ điểm đó.
+<Theorem id="thm-p10-14" title="a) Định lí xác định duy nhất conic qua 5 điểm (tr. 250)">
+Cho $5$ điểm $A, B, C, D, E$ trong $\mathcal{P}^2$ trong đó không có ba điểm nào thẳng hàng. Khi đó bao giờ cũng có **một đường conic duy nhất** đi qua $5$ điểm đó.
 </Theorem>
 
 <Proof of="thm-p10-14">
-Theo Định lí Mục 1b, giữa hai chùm tâm $A$ và $B$ tồn tại duy nhất ánh xạ xạ ảnh $f: \{A\} \to \{B\}$ thỏa mãn $f(AC) = BC$, $f(AD) = BD$, $f(AE) = BE$. Vì không có $3$ điểm nào thẳng hàng nên $f(AB) \neq AB$, tức $f$ không phải là phép phối cảnh. Theo Định lí Steiner thuận, quỹ tích giao điểm các cặp đường thẳng tương ứng là một đường conic $(S)$ đi qua cả $5$ điểm $A, B, C, D, E$; tính duy nhất của $(S)$ suy trực tiếp từ Định lí Steiner đảo và tính duy nhất của $f$.
+Ta xét hai chùm đường thẳng tâm $A$ và tâm $B$ cùng ánh xạ xạ ảnh $f: \{A\} \to \{B\}$ sao cho:
+$$
+f(AC) = BC, \qquad f(AD) = BD, \qquad f(AE) = BE.
+$$
+Theo Định lí Mục 1b, ánh xạ xạ ảnh $f$ như vậy được hoàn toàn xác định duy nhất. Hơn nữa, vì không có ba điểm nào trong $A, B, C, D, E$ thẳng hàng nên ba giao điểm $C, D, E$ không thẳng hàng, do đó $f$ không phải là phép phối cảnh (Hình 57, tr. 250).
+
+Theo Định lí Steiner thuận, tập hợp giao điểm của các cặp đường thẳng tương ứng là một đường conic không suy biến $(S)$, và $(S)$ đi qua cả $5$ điểm $A, B, C, D, E$ đã cho.
+
+Nếu $(S')$ là một đường conic bất kì đi qua $A, B, C, D, E$ thì theo Định lí Steiner đảo, ánh xạ xạ ảnh $g: \{A\} \to \{B\}$ sinh bởi $(S')$ cũng thỏa $g(AC) = BC, g(AD) = BD, g(AE) = BE$, nên $g \equiv f$ và do đó $(S') \equiv (S)$. Vậy sự duy nhất của $(S)$ được suy ra từ sự duy nhất của ánh xạ $f$.
 </Proof>
 
-<Theorem id="thm-p10-16" title="b) Định lí đối ngẫu xác định conic tiếp xúc 5 đường thẳng">
-Trong $\mathcal{P}^2$, cho $5$ đường thẳng $a, b, c, d, e$ trong đó không có ba đường nào đồng quy. Khi đó bao giờ cũng có **một đường conic duy nhất** tiếp xúc với cả $5$ đường thẳng đó.
+<Theorem id="thm-p10-16" title="b) Định lí đối ngẫu xác định conic tiếp xúc 5 đường thẳng (tr. 250)">
+Cho $5$ đường thẳng $a, b, c, d, e$ trong $\mathcal{P}^2$ trong đó không có ba đường nào đồng quy. Khi đó bao giờ cũng có **một đường conic duy nhất** tiếp xúc với $5$ đường thẳng đó.
 </Theorem>
 
 <Example id="ex-p10-17" title="Ví dụ tìm phương trình conic duy nhất đi qua 5 điểm trong P2">
@@ -166,20 +238,26 @@ Trong $\mathcal{P}^2$, cho $5$ đường thẳng $a, b, c, d, e$ trong đó khô
 **Lời giải:** Phương trình tổng quát của conic đi qua $(1, 0, 0)$ và $(0, 1, 0)$ có $a_{11} = a_{22} = 0$, dạng $a_{33} x_3^2 + 2a_{12} x_1 x_2 + 2a_{13} x_1 x_3 + 2a_{23} x_2 x_3 = 0$. Thay ba điểm còn lại $(1, 1, 1), (4, 1, 2), (1, 4, 2)$ vào cho hệ hạng $3$, giải được $a_{13} = a_{23} = 0$ và $2a_{12} = -a_{33}$, thu được conic duy nhất $x_3^2 - x_1 x_2 = 0$.
 </Example>
 
-<Definition id="def-p10-18" title="c) Các trường hợp đặc biệt thay điểm bằng tiếp tuyến">
-Khi cho hai điểm tiến tới trùng nhau (thay cặp điểm bằng một điểm cùng tiếp tuyến tại đó), ta có các mệnh đề xác định duy nhất conic:
-- Cho $4$ điểm $A, B, C, D$ (không có $3$ điểm thẳng hàng) và đường thẳng $a$ đi qua $A$ (không qua $B, C, D$): có duy nhất một conic đi qua $A, B, C, D$ và tiếp xúc với $a$ tại $A$.
-- Cho $4$ đường thẳng $a, b, c, d$ (không có $3$ đường đồng quy) và điểm $A \in a$ (không thuộc $b, c, d$): có duy nhất một conic tiếp xúc với $a, b, c, d$ và nhận $A$ làm tiếp điểm trên $a$.
-- Cho $3$ điểm $A, B, C$ không thẳng hàng, đường thẳng $a$ qua $A$ (không qua $B, C$) và đường thẳng $b$ qua $B$ (không qua $A, C$): có duy nhất một conic đi qua $C$, tiếp xúc với $a$ tại $A$ và tiếp xúc với $b$ tại $B$.
-- Cho $3$ đường thẳng $a, b, c$ không đồng quy, điểm $A \in a \setminus (b \cup c)$ và điểm $B \in b \setminus (a \cup c)$: có duy nhất một conic tiếp xúc với $c$, tiếp xúc với $a$ tại $A$ và tiếp xúc với $b$ tại $B$.
+<Definition id="def-p10-18" title="c) Các trường hợp đặc biệt (tr. 250–251)">
+Nếu ta thay điều kiện đường conic đi qua một cặp điểm bằng điều kiện conic đó tiếp xúc với một đường thẳng tại một điểm, ta có các trường hợp đặc biệt sau đây:
+- Cho $4$ điểm $A, B, C, D$ trong đó không có ba điểm nào thẳng hàng và một đường thẳng $a$ đi qua điểm $A$ nhưng không đi qua các điểm còn lại. Khi đó có **một conic duy nhất** đi qua $A, B, C, D$ và tiếp xúc với $a$ tại $A$.
+- Cho $4$ đường thẳng $a, b, c, d$ trong đó không có ba đường nào đồng quy và một điểm $A$ thuộc $a$ nhưng không thuộc các đường thẳng còn lại. Khi đó có **một conic duy nhất** tiếp xúc với $a, b, c, d$ và đi qua $A$ (tức tiếp xúc với $a$ tại $A$).
+- Cho ba điểm $A, B, C$ không thẳng hàng, đường thẳng $a$ đi qua $A$ nhưng không đi qua $B$ và $C$, đường thẳng $b$ đi qua $B$ nhưng không đi qua $A$ và $C$. Khi đó có **một conic duy nhất** đi qua $C$, tiếp xúc với $a$ tại $A$ và tiếp xúc với $b$ tại $B$.
+- Cho ba đường thẳng $a, b, c$ không đồng quy, điểm $A$ thuộc đường thẳng $a$ nhưng không thuộc $b$ và $c$, điểm $B$ thuộc đường thẳng $b$ nhưng không thuộc $a$ và $c$. Khi đó có **một đường conic duy nhất** tiếp xúc với $c$, tiếp xúc với $a$ tại $A$ và tiếp xúc với $b$ tại $B$.
 </Definition>
 
 ## 5. Định lí Pascal (Paxcan)
 
-<Definition id="def-p10-19" title="a) Định nghĩa lục giác và cặp đỉnh, cạnh đối diện trong P2">
-Trong $\mathcal{P}^2$, hình gồm $6$ đỉnh có thứ tự $A_1, A_2, A_3, A_4, A_5, A_6$ (không có $3$ đỉnh thẳng hàng) và $6$ cạnh $a_i = A_i A_{i+1}$ ($i = 1, \dots, 6$, quy ước $A_7 \equiv A_1$) được gọi là *hình lục giác* $A_1 A_2 A_3 A_4 A_5 A_6$.
-- Ba cặp *đỉnh đối diện* là $(A_1, A_4)$, $(A_2, A_5)$ và $(A_3, A_6)$.
-- Ba cặp *cạnh đối diện* là $(a_1, a_4) = (A_1 A_2, A_4 A_5)$, $(a_2, a_5) = (A_2 A_3, A_5 A_6)$ và $(a_3, a_6) = (A_3 A_4, A_6 A_1)$.
+<Definition id="def-p10-19" title="a) Định nghĩa hình lục giác trong P2 (tr. 251–252)">
+Trong mặt phẳng xạ ảnh $\mathcal{P}^2$, tập hợp $6$ điểm và $6$ đường thẳng sao cho mỗi điểm là giao của hai đường thẳng, mỗi đường thẳng đi qua hai và chỉ hai điểm, gọi là một *hình lục giác*. Các điểm đã cho gọi là *đỉnh* và các đường thẳng đã cho gọi là *cạnh* của hình lục giác (Hình 58, tr. 251).
+
+Ta sắp xếp các đỉnh và các cạnh của lục giác theo một thứ tự chu trình:
+$$
+A_1,\; a_1,\; A_2,\; a_2,\; A_3,\; a_3,\; A_4,\; a_4,\; A_5,\; a_5,\; A_6,\; a_6
+$$
+($A_i$ là đỉnh và $a_i$ là cạnh) sao cho cạnh $a_i$ đi qua hai đỉnh $A_i$ và $A_{i+1}$ (quy ước đỉnh $A_7 \equiv A_1$), và do đó hai cạnh $a_i$ và $a_{i+1}$ đi qua đỉnh $A_{i+1}$ (quy ước $a_7 \equiv a_1$). Khi đó:
+- Các cặp đỉnh $(A_1, A_4)$, $(A_2, A_5)$, $(A_3, A_6)$ gọi là các *cặp đỉnh đối diện*.
+- Các cặp cạnh $(a_1, a_4) = (A_1 A_2, A_4 A_5)$, $(a_2, a_5) = (A_2 A_3, A_5 A_6)$, $(a_3, a_6) = (A_3 A_4, A_6 A_1)$ gọi là các *cặp cạnh đối diện*.
 </Definition>
 
 <Example id="ex-p10-20" title="Ví dụ xác định các cặp cạnh đối diện của lục giác theo thứ tự đỉnh">
@@ -191,34 +269,45 @@ P = A_3 A_4 \cap A_6 A_1, \qquad Q = A_1 A_2 \cap A_4 A_5, \qquad R = A_2 A_3 \c
 $$
 </Example>
 
-<Theorem id="thm-p10-21" title="b) Định lí Pascal">
-Điều kiện cần và đủ để một lục giác $A_1 A_2 A_3 A_4 A_5 A_6$ (không có $3$ đỉnh nào thẳng hàng) nội tiếp trong một đường conic không suy biến là ba giao điểm của ba cặp cạnh đối diện thẳng hàng (đường thẳng chứa ba giao điểm đó gọi là *đường thẳng Pascal*).
+<Theorem id="thm-p10-21" title="b) Định lí Pascal (tr. 252–253)">
+Điều kiện cần và đủ để một lục giác $A_1 A_2 A_3 A_4 A_5 A_6$ (không có $3$ đỉnh nào thẳng hàng) nội tiếp trong một conic (các đỉnh của nó thuộc conic không suy biến) là giao điểm của các cặp cạnh đối diện nằm trên một đường thẳng (đường thẳng này gọi là *đường thẳng Pascal*).
 </Theorem>
 
 <Proof of="thm-p10-21">
-- **Chiều thuận:** Giả sử lục giác $A_1 A_2 A_3 A_4 A_5 A_6$ nội tiếp trong conic $(S)$. Theo Định lí Steiner đảo, hai chùm tâm $A_1$ và $A_5$ có liên hệ xạ ảnh:
+- **Chiều thuận:** Giả sử lục giác $A_1 A_2 A_3 A_4 A_5 A_6$ nội tiếp trong một conic $(S)$. Theo Định lí Steiner đảo, hai chùm tâm $A_1$ và tâm $A_5$ có liên hệ xạ ảnh với nhau, nghĩa là:
   $$
   \{A_1 A_2,\; A_1 A_3,\; A_1 A_4,\; A_1 A_6\} \barwedge \{A_5 A_2,\; A_5 A_3,\; A_5 A_4,\; A_5 A_6\}.
   $$
-  Cắt chùm $\{A_1\}$ bởi đường thẳng $A_3 A_4$ và cắt chùm $\{A_5\}$ bởi đường thẳng $A_2 A_3$. Đặt:
+  Cắt chùm tâm $A_1$ bởi đường thẳng $A_3 A_4$ và cắt chùm tâm $A_5$ bởi đường thẳng $A_2 A_3$. Gọi các giao điểm (Hình 59, tr. 252):
   $$
-  B = A_3 A_4 \cap A_1 A_2, \quad P = A_3 A_4 \cap A_1 A_6, \quad Q = A_1 A_2 \cap A_4 A_5, \quad R = A_2 A_3 \cap A_5 A_6, \quad C = A_2 A_3 \cap A_5 A_4.
+  B = A_3 A_4 \cap A_1 A_2, \qquad P = A_3 A_4 \cap A_1 A_6, \qquad Q = A_1 A_2 \cap A_4 A_5, \qquad R = A_2 A_3 \cap A_5 A_6, \qquad C = A_2 A_3 \cap A_5 A_4.
   $$
-  Ta thu được liên hệ xạ ảnh giữa hai hàng điểm trên $A_3 A_4$ và $A_2 A_3$:
+  Giữa hai hàng điểm nằm trên các đường thẳng $A_3 A_4$ và $A_2 A_3$, ta có liên hệ xạ ảnh:
   $$
   \{B, A_3, A_4, P\} \barwedge \{A_2, A_3, C, R\}.
   $$
-  Vì giao điểm $A_3 = A_3 A_4 \cap A_2 A_3$ tự ứng nên theo Định lí Mục 2b, đây là một **phép phối cảnh**. Tâm phối cảnh là giao điểm $B A_2 \cap A_4 C = A_1 A_2 \cap A_4 A_5 = Q$. Do đó đường thẳng $PR$ nối cặp điểm tương ứng thứ tư cũng đi qua tâm phối cảnh $Q$, nghĩa là $P, Q, R$ thẳng hàng.
-- **Chiều đảo:** Giả sử $P, Q, R$ thẳng hàng. Gọi $(S')$ là conic duy nhất đi qua $5$ điểm $A_1, A_2, A_3, A_4, A_5$ (Định lí Mục 4a) và gọi $A'_6$ là giao điểm thứ hai của đường thẳng $A_1 A_6$ với $(S')$. Áp dụng chiều thuận cho lục giác $A_1 A_2 A_3 A_4 A_5 A'_6$ nội tiếp $(S')$, ba điểm $P = A_3 A_4 \cap A_1 A_6$, $Q = A_1 A_2 \cap A_4 A_5$ và $R' = A_2 A_3 \cap A_5 A'_6$ thẳng hàng, nên $R' = PQ \cap A_2 A_3 = R$. Suy ra $A'_6 = A_1 P \cap A_5 R = A_6$, tức $A_6 \in (S')$.
+  Liên hệ xạ ảnh giữa hai hàng điểm này có điểm $A_3 = A_3 A_4 \cap A_2 A_3$ là giao của hai giá tự ứng, nên theo Định lí Mục 2b đó là **phép phối cảnh**:
+  $$
+  \{B, A_3, A_4, P\} \overset{=}{\wedge} \{A_2, A_3, C, R\}.
+  $$
+  Ta có $A_2 B \cap C A_4 = A_1 A_2 \cap A_4 A_5 = Q$, nên $Q$ là tâm phối cảnh. Vậy đường thẳng $PR$ nối cặp điểm tương ứng thứ tư phải đi qua tâm phối cảnh $Q$, nghĩa là ba điểm $P, Q, R$ thẳng hàng.
+
+- **Chiều đảo:** Ngược lại, giả sử lục giác $A_1 A_2 A_3 A_4 A_5 A_6$ (không có ba đỉnh nào thẳng hàng) có giao điểm của các cặp cạnh đối diện là $P, Q, R$ thẳng hàng. Gọi $(S')$ là conic duy nhất xác định bởi $5$ điểm $A_1, A_2, A_3, A_4, A_5$ (Định lí Mục 4a) và giả sử conic $(S')$ cắt đường thẳng $A_1 A_6$ tại điểm thứ hai $A'_6$. Cần chứng minh $A'_6 \equiv A_6$.
+
+  Theo phần thuận của Định lí Pascal, vì lục giác $A_1 A_2 A_3 A_4 A_5 A'_6$ nội tiếp conic $(S')$ nên đường thẳng $PQ$ chính là đường thẳng Pascal của lục giác đó (vì $P = A_3 A_4 \cap A_1 A'_6 = A_3 A_4 \cap A_1 A_6$ và $Q = A_1 A_2 \cap A_4 A_5$). Do đó giao điểm thứ ba $R' = A_2 A_3 \cap A_5 A'_6$ nằm trên $PQ$, tức:
+  $$
+  R' = PQ \cap A_2 A_3 = R.
+  $$
+  Suy ra $A'_6 = A_1 P \cap A_5 R' = A_1 P \cap A_5 R = A_6$. Vậy $A'_6$ trùng với $A_6$, tức $A_6 \in (S')$.
 </Proof>
 
-<Remark id="rem-p10-22" title="Chú ý: Định lí Pappus là trường hợp suy biến của định lí Pascal">
-Khi đường bậc hai suy biến thành cặp đường thẳng phân biệt (chứa xen kẽ các đỉnh chẵn và lẻ của lục giác), mệnh đề thẳng hàng của ba giao điểm cạnh đối diện chính là **định lí Pappus**.
+<Remark id="rem-p10-22" title="Chú ý: Định lí Pappus là trường hợp đặc biệt của định lí Pascal (tr. 253)">
+Nếu đường bậc hai suy biến thành hai đường thẳng phân biệt (chứa xen kẽ hai bộ ba đỉnh $(A_1, A_3, A_5)$ và $(A_2, A_4, A_6)$ của lục giác) thì ta có **định lí Pappus**. Vậy định lí Pappus là một trường hợp đặc biệt của định lí Pascal (Hình 60, tr. 253).
 </Remark>
 
 <Example id="ex-p10-23" title="Ví dụ kiểm chứng bằng tọa độ cho định lí Pascal và định lí Pappus">
 **Đề bài:**
-1. Trên conic $x_3^2 = x_1 x_2$ (tham số hóa $(t^2, 1, t)$), xét lục giác nội tiếp ứng với $t = 1, 2, 3, -1, -2, 0$, tức $A_1(1, 1, 1)$, $A_2(4, 1, 2)$, $A_3(9, 1, 3)$, $A_4(1, 1, -1)$, $A_5(4, 1, -2)$, $A_6(0, 1, 0)$. Tính tọa độ $P = A_3 A_4 \cap A_6 A_1$, $Q = A_1 A_2 \cap A_4 A_5$, $R = A_2 A_3 \cap A_5 A_6$ và kiểm tra ba điểm thẳng hàng.
+1. Trên conic $x_3^2 = x_1 x_2$ (tham số hóa $(t^2, 1, t)$), xét lục giác nội tiếp ứng với $t = 1, 2, 3, -1, -2, 0$, tức $A_1(1, 1, 1)$, $A_2(4, 1, 2)$, $A_3(9, 1, 3)$, $A_4(1, 1, -1)$, $A_5(4, 1, -2)$, $A_6(0, 1, 0)$. Tính tọa độ $P = A_3 A_4 \cap A_6 A_1$, $Q = A_1 A_2 \cap A_4 A_5$, $R = A_2 A_3 \cap A_5 A_6$, kiểm tra ba điểm thẳng hàng và viết phương trình đường thẳng Pascal.
 2. Trong mặt phẳng afin, lấy $A_1(0, 0), A_3(1, 0), A_5(3, 0)$ trên $y = 0$ và $A_2(1, 2), A_4(2, 2), A_6(4, 2)$ trên $y = 2$. Tìm $P, Q, R$ và kiểm tra tính thẳng hàng.
 
 **Lời giải:**
@@ -226,31 +315,40 @@ Khi đường bậc hai suy biến thành cặp đường thẳng phân biệt (
    $$
    3(6 - 0) + 1(-12 - 0) + 3(-14 + 12) = 18 - 12 - 6 = 0,
    $$
-   nên $P, Q, R$ thẳng hàng trên đường thẳng Pascal $x_1 + 2x_2 - x_3 = 0$.
+   nên $P, Q, R$ thẳng hàng trên đường thẳng Pascal $3x_1 + 6x_2 - x_3 = 0$ (kiểm tra: $P: 9 - 6 - 3 = 0$; $Q: -6 + 6 - 0 = 0$; $R: -36 + 42 - 6 = 0$).
 2. Trong trường hợp suy biến (Pappus), tính giao các đường thẳng afin cho $P\left(\dfrac{4}{3}, \dfrac{2}{3}\right)$, $Q\left(\dfrac{3}{2}, 3\right)$ và $R(1, -4)$; cả hai vectơ $\overrightarrow{RP} = \left(\dfrac{1}{3}, \dfrac{14}{3}\right)$ và $\overrightarrow{RQ} = \left(\dfrac{1}{2}, 7\right)$ đều cùng hệ số góc bằng $14$, nên $P, Q, R$ thẳng hàng.
 </Example>
 
-<Definition id="def-p10-24" title="c) Các trường hợp suy biến đỉnh trùng của định lí Pascal">
-Ta có thể xem ngũ giác, tứ giác hoặc tam giác nội tiếp một conic là trường hợp giới hạn của lục giác nội tiếp khi có $1, 2$ hoặc $3$ cặp đỉnh kề nhau trùng nhau; khi đó "cạnh" nối cặp đỉnh trùng nhau được thay bằng **tiếp tuyến của conic tại đỉnh đó**, và định lí Pascal vẫn hoàn toàn nghiệm đúng.
+<Definition id="def-p10-24" title="c) Các trường hợp đặc biệt của định lí Pascal (tr. 253)">
+Ta có thể xem ngũ giác, tứ giác, tam giác nội tiếp một conic là các trường hợp đặc biệt của lục giác khi một cặp đỉnh, hai cặp đỉnh hay ba cặp đỉnh kề nhau trùng nhau (Hình 61a, b, c, tr. 253):
+- **Ngũ giác nội tiếp (Hình 61a):** $1$ cặp đỉnh trùng nhau (ví dụ $A_2 \equiv A_3$); cạnh $A_2 A_3$ thay bằng tiếp tuyến của conic tại đỉnh đó.
+- **Tứ giác nội tiếp (Hình 61b):** $2$ cặp đỉnh trùng nhau (ví dụ $A_1 \equiv A_2$ và $A_5 \equiv A_6$); hai cạnh tương ứng thay bằng hai tiếp tuyến tại các đỉnh trùng nhau.
+- **Tam giác nội tiếp (Hình 61c):** $3$ cặp đỉnh trùng nhau ($A_1 \equiv A_2$, $A_3 \equiv A_4$, $A_5 \equiv A_6$); ba cạnh tương ứng thay bằng ba tiếp tuyến tại ba đỉnh tam giác.
+
+Khi quy ước cạnh chứa cặp đỉnh trùng nhau là **tiếp tuyến của conic tại điểm đó**, định lí Pascal vẫn hoàn toàn nghiệm đúng trong tất cả các trường hợp đặc biệt này.
 </Definition>
 
 <Example id="ex-p10-25" title="Ví dụ áp dụng định lí Pascal suy biến cho tam giác nội tiếp conic">
-**Đề bài:** Cho tam giác $A B C$ nội tiếp một đường conic $(S)$, và gọi $t_A, t_B, t_C$ lần lượt là các tiếp tuyến của $(S)$ tại $A, B, C$. Chứng minh ba giao điểm $P = t_A \cap BC$, $Q = t_B \cap CA$, $R = t_C \cap AB$ thẳng hàng.
+**Đề bài:** Cho tam giác $ABC$ nội tiếp một đường conic $(S)$, và gọi $t_A, t_B, t_C$ lần lượt là các tiếp tuyến của $(S)$ tại $A, B, C$. Chứng minh ba giao điểm $P = t_A \cap BC$, $Q = t_B \cap CA$, $R = t_C \cap AB$ thẳng hàng.
 
-**Lời giải:** Xem tam giác $ABC$ như lục giác suy biến $A A B B C C$ nội tiếp $(S)$ với ba cặp đỉnh trùng $(A, A), (B, B), (C, C)$. Sáu cạnh lần lượt là $t_A, AB, t_B, BC, t_C, CA$; ba cặp cạnh đối diện là $(t_A, BC)$, $(AB, t_C)$ và $(t_B, CA)$. Theo định lí Pascal suy biến, ba giao điểm $P, R, Q$ thẳng hàng.
+**Lời giải:** Xem tam giác $ABC$ như lục giác suy biến $AABBCC$ nội tiếp $(S)$ với ba cặp đỉnh trùng $(A, A), (B, B), (C, C)$. Sáu cạnh lần lượt là $t_A, AB, t_B, BC, t_C, CA$; ba cặp cạnh đối diện là $(t_A, BC)$, $(AB, t_C)$ và $(t_B, CA)$. Theo định lí Pascal suy biến, ba giao điểm $P, R, Q$ thẳng hàng.
 </Example>
 
 ## 6. Định lí Brianchon (Briăng-sông)
 
-<Theorem id="thm-p10-26" title="a) Định lí Brianchon">
-Điều kiện cần và đủ để một lục giác ngoại tiếp một đường conic không suy biến (cả $6$ cạnh đều tiếp xúc với conic) là ba đường thẳng nối ba cặp đỉnh đối diện đồng quy tại một điểm (gọi là *điểm Brianchon*).
+<Theorem id="thm-p10-26" title="a) Định lí Brianchon (tr. 254)">
+Điều kiện cần và đủ để một lục giác ngoại tiếp một đường conic không suy biến (có cả $6$ cạnh tiếp xúc với conic) là ba đường thẳng nối các cặp đỉnh đối diện đồng quy tại một điểm (gọi là *điểm Brianchon*, Hình 62, tr. 254).
 
-**Chú ý:** Định lí Brianchon chính là <GlossaryTerm termId="nguyen-tac-doi-ngau">định lí đối ngẫu</GlossaryTerm> của định lí Pascal trong $\mathcal{P}^2$.
+**Chú ý (tr. 254):** Định lí Brianchon là <GlossaryTerm termId="nguyen-tac-doi-ngau">định lí đối ngẫu</GlossaryTerm> của định lí Pascal trong $\mathcal{P}^2$.
 </Theorem>
 
-<Definition id="def-p10-27" title="b) Các trường hợp đặc biệt của định lí Brianchon">
-Tương tự định lí Pascal, ngũ giác, tứ giác hoặc tam giác ngoại tiếp một conic được xem là trường hợp suy biến của lục giác ngoại tiếp khi có $1, 2$ hoặc $3$ cặp cạnh kề nhau trùng nhau; giao điểm của cặp cạnh trùng nhau khi đó chính là **tiếp điểm** của conic trên cạnh ấy.
+<Definition id="def-p10-27" title="b) Các trường hợp đặc biệt của định lí Brianchon (tr. 254)">
+Tương tự như đối với định lí Pascal, ta có thể xem ngũ giác, tứ giác, tam giác ngoại tiếp conic là những trường hợp đặc biệt của lục giác khi có một cặp cạnh, hai cặp cạnh hay ba cặp cạnh kề nhau trùng nhau (Hình 63a, b, c, tr. 254). Khi đó ta xem đỉnh là giao của cặp cạnh trùng nhau chính là **tiếp điểm của conic với cạnh đó**, và định lí Brianchon vẫn hoàn toàn nghiệm đúng.
 </Definition>
+
+<Remark id="rem-p10-27b" title="Chú ý về phạm vi áp dụng của định lí Pascal và định lí Brianchon (tr. 255)">
+Định lí Pascal và định lí Brianchon có thể được áp dụng đối với các đường bậc hai trong mặt phẳng afin (như elip, hypebol, parabol) và trong mặt phẳng Ơclit (như đường tròn).
+</Remark>
 
 <Example id="ex-p10-28" title="Ví dụ kiểm chứng định lí Brianchon suy biến cho tam giác ngoại tiếp đường tròn">
 **Đề bài:** Trong mặt phẳng tọa độ, xét tam giác vuông $ABC$ với $A(0, 0), B(4, 0), C(0, 3)$ ngoại tiếp đường tròn nội tiếp $(I)$ tâm $I(1, 1)$ bán kính $r = 1$. Xác định các tiếp điểm $D, E, F$ trên $BC, CA, AB$ và kiểm tra trực tiếp ba đường thẳng $AD, BE, CF$ đồng quy.
@@ -258,60 +356,712 @@ Tương tự định lí Pascal, ngũ giác, tứ giác hoặc tam giác ngoại
 **Lời giải:**
 - Đường tròn $(x - 1)^2 + (y - 1)^2 = 1$ tiếp xúc với $AB$ ($y = 0$) tại $F(1, 0)$, với $CA$ ($x = 0$) tại $E(0, 1)$, và với $BC$ ($3x + 4y - 12 = 0$) tại $D\left(\dfrac{8}{5}, \dfrac{9}{5}\right)$.
 - Phương trình ba đường nối đỉnh với tiếp điểm đối diện là $AD: y = \dfrac{9}{8}x$, $CF: y = 3 - 3x$ và $BE: y = 1 - \dfrac{1}{4}x$.
-- Giải $AD \cap CF$ cho $\dfrac{9}{8}x = 3 - 3x \iff x = \dfrac{8}{11},\; y = \dfrac{9}{11}$; thay vào phương trình $BE$ thấy $1 - \dfrac{1}{4}\cdot\dfrac{8}{11} = \dfrac{9}{11}$ nghiệm đúng. Vậy ba đường đồng quy tại điểm Brianchon $\left(\dfrac{8}{11}, \dfrac{9}{11}\right)$ (điểm Gergonne của tam giác).
+- Giải $AD \cap CF$ cho $\dfrac{9}{8}x = 3 - 3x \iff x = \dfrac{8}{11},\; y = \dfrac{9}{11}$; thay vào phương trình $BE$ thấy $1 - \dfrac{1}{4} \cdot \dfrac{8}{11} = \dfrac{9}{11}$ nghiệm đúng. Vậy ba đường đồng quy tại điểm Brianchon $\left(\dfrac{8}{11}, \dfrac{9}{11}\right)$ (điểm Gergonne của tam giác).
 </Example>
 
-## Bài tập vận dụng và củng cố
+## Bài tập vận dụng và củng cố (§10, tr. 277–280)
 
-<Exercise id="exr-p10-1" title="Xác định một conic và các trường hợp đặc biệt (§10, mục 4)">
-Trong $\mathcal{P}^2$, cho $4$ điểm $A, B, C, D$ không có ba điểm nào thẳng hàng và một đường thẳng $a$ đi qua $A$ nhưng không đi qua $B, C, D$. Có bao nhiêu đường conic đi qua $A, B, C, D$ và tiếp xúc với $a$ tại $A$?
+<Exercise id="exr-p10-3-75" title="Bài 3.75 — Tập hợp đỉnh thứ ba của tam giác biến thiên (Định lí Maclaurin–Braikenridge, tr. 277)">
+Trong $\mathcal{P}^2$ một tam giác $ABC$ có hai điểm $A$ và $B$ chạy trên hai đường thẳng $a, b$ cố định và ba cạnh $BC, CA, AB$ lần lượt đi qua ba điểm cố định $\alpha, \beta, \gamma$. Tìm tập hợp điểm $C$. Xét trường hợp đặc biệt khi $\alpha, \beta, \gamma$ thẳng hàng.
 
 <Hint>
-Điều kiện tiếp xúc với đường thẳng $a$ tại $A$ đóng vai trò thay thế cho điểm thứ năm trong Định lí xác định conic.
+Xét tích các phép phối cảnh đưa chùm tâm $\beta$ (các đường $CA = \beta A$) lên hàng $a$ ($A$), qua tâm chiếu $\gamma$ sang hàng $b$ ($B$), rồi sang chùm tâm $\alpha$ (các đường $CB = \alpha B$). Áp dụng Định lí đặc trưng phép phối cảnh (Mục 2c) và Định lí Steiner thuận (Mục 3a) cho ánh xạ xạ ảnh $f: \{\beta\} \to \{\alpha\}$ vừa lập.
 </Hint>
 
 <Solution>
-Theo trường hợp đặc biệt thứ nhất của Định lí xác định conic (§10, Mục 4c), có **duy nhất một** đường conic đi qua $A, B, C, D$ và tiếp xúc với $a$ tại $A$.
+Giả thiết cấu hình không suy biến: hai đường thẳng $a, b$ phân biệt cắt nhau tại $I = a \cap b$, ba điểm $\alpha, \beta, \gamma$ đôi một phân biệt và không nằm trên $a \cup b$.
 
-**Đáp án:** Có duy nhất một conic.
+Khi điểm $A$ thay đổi trên đường thẳng $a$:
+1. Đường thẳng $\beta A$ (tức cạnh $CA$) chạy trong chùm tâm $\beta$, cho phép phối cảnh giữa chùm $\{\beta\}$ và hàng $\{a\}$:
+   $$
+   h_1: \{\beta\} \overset{=}{\wedge} \{a\}, \qquad \beta A \mapsto A = \beta A \cap a.
+   $$
+2. Vì cạnh $AB$ luôn đi qua điểm cố định $\gamma$, điểm $B = \gamma A \cap b$ tương ứng với $A$ qua phép phối cảnh (phép chiếu xuyên tâm $\gamma$):
+   $$
+   g: \{a\} \overset{=}{\wedge} \{b\}, \qquad A \mapsto B = \gamma A \cap b.
+   $$
+3. Đường thẳng $\alpha B$ (tức cạnh $CB$) chạy trong chùm tâm $\alpha$, cho phép phối cảnh giữa hàng $\{b\}$ và chùm $\{\alpha\}$:
+   $$
+   h_2: \{b\} \overset{=}{\wedge} \{\alpha\}, \qquad B \mapsto \alpha B.
+   $$
+
+Hợp thành $f = h_2 \circ g \circ h_1: \{\beta\} \to \{\alpha\}$ là một **ánh xạ xạ ảnh** giữa hai chùm đường thẳng có tâm phân biệt $\beta$ và $\alpha$, biến đường thẳng $CA = \beta A$ thành đường thẳng $CB = \alpha B$. Điểm $C = \beta A \cap \alpha B$ chính là giao điểm của các cặp đường thẳng tương ứng qua $f$.
+
+Để phân loại tập hợp điểm $C$, ta kiểm tra xem đường thẳng nối hai tâm $\beta\alpha$ có tự ứng qua $f$ hay không (Định lí Mục 2c):
+- Đường thẳng $\beta\alpha \in \{\beta\}$ cắt $a$ tại $A_0 = \alpha\beta \cap a$.
+- Ảnh qua $g$ là $B_0 = \gamma A_0 \cap b$, do đó $f(\alpha\beta) = \alpha B_0$.
+- Ta có $f(\alpha\beta) = \alpha\beta \iff B_0 \in \alpha\beta$.
+
+Ta xét hai trường hợp:
+
+1. **Trường hợp tổng quát ($\alpha, \beta, \gamma$ không thẳng hàng):**
+   Vì $\gamma \notin \alpha\beta$, đường thẳng $\gamma A_0$ phân biệt với $\alpha\beta$, nên $B_0 = \gamma A_0 \cap b$ chỉ thuộc $\alpha\beta$ khi và chỉ khi $B_0 = A_0 = a \cap b = I$, tức là $I \in \alpha\beta$.
+   - Nếu $I = a \cap b \notin \alpha\beta$: ta có $B_0 \notin \alpha\beta \implies f(\alpha\beta) \neq \alpha\beta$, nên $f$ **không phải là phép phối cảnh**. Theo **Định lí Steiner thuận** (Mục 3a), tập hợp điểm $C$ là **một đường conic thực không suy biến** (đi qua $5$ điểm cố định là $\alpha$, $\beta$, $I = a \cap b$, $a \cap \alpha\gamma$ và $b \cap \beta\gamma$).
+   - *(Nếu $I = a \cap b \in \alpha\beta$: đường thẳng $\alpha\beta$ tự ứng qua $f$, nên $f$ là phép phối cảnh và $C$ chạy trên một đường thẳng cố định đi qua $I$.)*
+
+2. **Trường hợp đặc biệt ($\alpha, \beta, \gamma$ thẳng hàng):**
+   Gọi $l$ là đường thẳng chung chứa $\alpha, \beta, \gamma$ (nên $l = \alpha\beta$). Khi đó $A_0 = l \cap a$, và vì $\gamma \in l$ nên đường thẳng $\gamma A_0$ trùng với chính đường thẳng $l$. Suy ra $B_0 = l \cap b \in l = \alpha\beta$, do đó $f(\alpha\beta) = \alpha B_0 = l = \alpha\beta$ (đường thẳng nối hai tâm tự ứng).
+
+   Theo **Định lí Mục 2c**, $f$ là một **phép phối cảnh**. Vậy khi $\alpha, \beta, \gamma$ thẳng hàng, tập hợp điểm $C$ là **một đường thẳng cố định** (chính là trục phối cảnh của $f$, đi qua $I = a \cap b$).
 </Solution>
 </Exercise>
 
-<Exercise id="exr-p10-2" title="Ánh xạ xạ ảnh giữa hai hàng điểm bảo tồn tỉ số kép (§10, mục 1)">
-Trên một đường thẳng với tọa độ không thuần nhất $X$, xét ánh xạ $X' = \dfrac{X + 1}{X + 2}$. Hỏi đây có phải là ánh xạ xạ ảnh không? Tính tỉ số kép của $(0, 1, 2, 3)$ và của bốn điểm ảnh tương ứng.
+<Exercise id="exr-p10-3-76" title="Bài 3.76 — Tập hợp giao điểm AM cap BN và AN cap BM khi MN quay quanh điểm cố định P (tr. 277–278)">
+Trong $\mathcal{P}^2$ cho conic $(S)$, hai điểm $A, B$ thuộc $(S)$ và một điểm $P$ không thuộc $(S)$. Vẽ qua $P$ một đường thẳng $d$ thay đổi cắt $(S)$ tại $M$ và $N$. Tìm tập hợp giao điểm của các cặp đường thẳng $AM$ và $BN$, $AN$ và $BM$.
 
 <Hint>
-Ánh xạ phân tuyến tính $X' = \dfrac{a_{11}X + a_{12}}{a_{21}X + a_{22}}$ là ánh xạ xạ ảnh khi $a_{11}a_{22} - a_{12}a_{21} \neq 0$; tỉ số kép tính bởi $(ABCD) = \dfrac{c - a}{c - b} : \dfrac{d - a}{d - b}$.
+Xét ánh xạ xạ ảnh $f: \{A\} \to \{B\}$ gửi $AM \mapsto BN$ (thông qua Định lí Steiner đảo và phép đối hợp $M \mapsto N$ tâm $P$ trên $(S)$). Kiểm tra điều kiện tự ứng $f(AB) = AB$ để tách rõ hai trường hợp $P \in AB$ (quỹ tích là đường đối cực của $P$ theo Bài 3.69) và $P \notin AB$ (quỹ tích là một đường conic theo Định lí Steiner thuận).
 </Hint>
 
 <Solution>
-Định thức $\begin{vmatrix} 1 & 1 \\ 1 & 2 \end{vmatrix} = 1 \neq 0$ nên đây là một ánh xạ xạ ảnh.
-- Tỉ số kép của $(0, 1, 2, 3)$ bằng $\dfrac{2}{1} : \dfrac{3}{2} = \dfrac{4}{3}$.
-- Bốn điểm ảnh là $\dfrac{1}{2}, \dfrac{2}{3}, \dfrac{3}{4}, \dfrac{4}{5}$, có tỉ số kép $\dfrac{1/4}{1/12} : \dfrac{3/10}{2/15} = 3 : \dfrac{9}{4} = \dfrac{4}{3}$.
+Gọi $X = AM \cap BN$ và $Y = AN \cap BM$. Do vai trò của hai giao điểm $M, N$ là hoàn toàn đối xứng (hoán vị $M \leftrightarrow N$ đổi $X \leftrightarrow Y$), nên giao điểm $X$ và giao điểm $Y$ chạy trên cùng một tập hợp hình học.
 
-**Đáp án:** Là ánh xạ xạ ảnh; cả hai tỉ số kép đều bằng $\dfrac{4}{3}$.
+**Bước 1 — Thiết lập ánh xạ xạ ảnh $f: \{A\} \to \{B\}$:**
+Xét phép biến đổi $\sigma: (S) \to (S)$ gán mỗi điểm $M \in (S)$ với giao điểm thứ hai $N = PM \cap (S)$ (nếu $PM$ là tiếp tuyến của $(S)$ tại $T$ thì $\sigma(T) = T$). Phép chiếu xuyên tâm $P$ trên conic $(S)$ là một phép biến đổi xạ ảnh (cụ thể, nếu $p$ là đường đối cực của $P$ đối với $(S)$, phép thấu xạ đối hợp tâm $P$, trục $p$ bảo toàn $(S)$ theo Bài 3.71 và thu hẹp trên $(S)$ chính là ánh xạ $M \mapsto N$, nên $\sigma$ bảo tồn tỉ số kép trên $(S)$).
+
+Kết hợp với **Định lí Steiner đảo** (Mục 3b), ta thu được dãy liên hệ xạ ảnh:
+$$
+\{A\} \barwedge (S) \barwedge (S) \barwedge \{B\}, \qquad AM \longmapsto M \longmapsto N = \sigma(M) \longmapsto BN.
+$$
+Hợp thành $f: \{A\} \to \{B\}$ ($f(AM) = BN$) là một **ánh xạ xạ ảnh** giữa hai chùm tâm $A$ và tâm $B$, và $X = AM \cap BN$ là giao điểm của cặp đường thẳng tương ứng qua $f$.
+
+**Bước 2 — Kiểm tra điều kiện tự ứng $f(AB) = AB$ (Định lí Mục 2c):**
+Đường thẳng $AB \in \{A\}$ ứng với điểm $M = B \in (S)$. Đường thẳng $PB$ cắt $(S)$ tại điểm thứ hai $N_B = \sigma(B)$ (với quy ước $N_B = B$ nếu $PB$ là tiếp tuyến của $(S)$ tại $B$). Khi đó:
+$$
+f(AB) = B N_B = PB.
+$$
+Do đó $f(AB) = AB \iff PB \equiv AB \iff P \in AB$.
+
+Ta có hai trường hợp:
+
+1. **Trường hợp $P \in AB$:**
+   Đường thẳng nối hai tâm $AB$ tự ứng qua $f$, nên $f$ là **phép phối cảnh**; do đó $X$ và $Y$ cùng chạy trên một đường thẳng cố định (trục phối cảnh). Hơn nữa, xét hình bốn đỉnh toàn phần $AMBN$ nội tiếp $(S)$: ba điểm chéo của nó là $P = AB \cap MN$, $X = AM \cap BN$ và $Y = AN \cap BM$. Theo **Bài 3.69 (§9)**, tam giác $PXY$ tự đối cực đối với $(S)$, nên đường thẳng $XY$ chính là **đường đối cực $p$ của điểm $P$ đối với $(S)$**. Vậy tập hợp các giao điểm $X, Y$ là đường đối cực $p$ của $P$ đối với $(S)$ (phần ứng với các cát tuyến $d$ cắt thực $(S)$).
+
+2. **Trường hợp $P \notin AB$:**
+   Ta có $f(AB) = PB \neq AB$, nên $f$ **không phải là phép phối cảnh**. Theo **Định lí Steiner thuận** (Mục 3a), tập hợp giao điểm $X = AM \cap BN$ (và cũng là tập hợp $Y = AN \cap BM$) là **một đường conic thực không suy biến $(S')$** đi qua $A$ và $B$ (cùng với hai tiếp điểm của các tiếp tuyến kẻ từ $P$ tới $(S)$ nếu $P$ nằm ngoài $(S)$).
 </Solution>
 </Exercise>
 
-<Exercise id="exr-p10-3" title="Định lí Pascal: kiểm tra bằng số (§10, mục 5)">
-Conic $(S): x_3^2 = x_1 x_2$ có các điểm tham số $(t^2, 1, t)$. Cho lục giác $A_1(1, 1, 1)$, $A_2(4, 1, 2)$, $A_3(9, 1, 3)$, $A_4(1, 1, -1)$, $A_5(4, 1, -2)$, $A_6(0, 1, 0)$ nội tiếp $(S)$. Tính $P = A_3 A_4 \cap A_6 A_1$, $Q = A_1 A_2 \cap A_4 A_5$, $R = A_2 A_3 \cap A_5 A_6$ và kiểm tra tính thẳng hàng của $P, Q, R$.
+<Exercise id="exr-p10-3-77" title="Bài 3.77 — Tập hợp giao điểm I = AN cap BM khi X chạy trên đường thẳng d không cắt conic (tr. 278)">
+Trong $\mathcal{P}^2$ cho conic $(S)$ và một đường thẳng $d$ không có điểm chung với $(S)$. Trên $(S)$ ta lấy hai điểm cố định $A, B$. Gọi $X$ là một điểm biến thiên trên đường thẳng $d$. Gọi $M$ và $N$ lần lượt là giao điểm thứ hai của các đường thẳng $AX$ và $BX$ với $(S)$. Tìm tập hợp giao điểm $I$ của $AN$ và $BM$.
 
 <Hint>
-Dùng tích có hướng để tìm tọa độ đường thẳng qua hai điểm và giao điểm của hai đường thẳng; ba điểm thẳng hàng khi định thức tọa độ của chúng bằng $0$.
+Lập chuỗi ánh xạ xạ ảnh $f: \{A\} \to \{B\}$ biến $AN \mapsto BM$ qua $AN \mapsto N \mapsto BN (= BX) \mapsto X \mapsto AX (= AM) \mapsto M \mapsto BM$. Kiểm tra khi nào $f(AB) = AB$ bằng cách xét điểm cực $T = t_A \cap t_B$ của đường thẳng $AB$ đối với $(S)$ có thuộc đường thẳng $d$ hay không.
 </Hint>
 
 <Solution>
-Tính bằng tích có hướng thu được $P(3, -1, 3)$, $Q(-2, 1, 0)$, $R(-12, 7, 6)$. Định thức ba hàng của $P, Q, R$ là:
+Gọi $t_A, t_B$ lần lượt là các tiếp tuyến của $(S)$ tại $A$ và $B$, và gọi $T = t_A \cap t_B$ là **điểm cực** của đường thẳng $AB$ đối với $(S)$. Vì $d$ không có điểm chung với $(S)$, mọi điểm $X \in d$ đều không nằm trên $(S)$, nên $M = AX \cap (S)$ (khác $A$, quy ước $M = A$ khi $AX = t_A$) và $N = BX \cap (S)$ (khác $B$, quy ước $N = B$ khi $BX = t_B$) luôn hoàn toàn xác định.
+
+**Bước 1 — Thiết lập ánh xạ xạ ảnh $f: \{A\} \to \{B\}$:**
+Xét chuỗi tương ứng từ chùm tâm $A$ sang chùm tâm $B$:
+- Theo **Định lí Steiner đảo** (Mục 3b), $AN \mapsto N \mapsto BN$ là ánh xạ xạ ảnh $\{A\} \to \{B\}$;
+- Phép cắt bởi đường thẳng $d$ là phép phối cảnh $\{B\} \overset{=}{\wedge} \{d\}$: $BN (= BX) \mapsto X = BN \cap d$;
+- Phép chiếu từ $A$ lên $d$ là phép phối cảnh $\{d\} \overset{=}{\wedge} \{A\}$: $X \mapsto AX (= AM)$;
+- Theo **Định lí Steiner đảo**, $AM \mapsto M \mapsto BM$ là ánh xạ xạ ảnh $\{A\} \to \{B\}$.
+
+Hợp thành các ánh xạ xạ ảnh trên cho ta một **ánh xạ xạ ảnh** $f: \{A\} \to \{B\}$ thỏa mãn $f(AN) = BM$. Giao điểm $I = AN \cap BM$ chính là giao điểm của cặp đường thẳng tương ứng qua $f$.
+
+**Bước 2 — Kiểm tra điều kiện tự ứng $f(AB) = AB$ (Định lí Mục 2c):**
+Khi $AN$ trùng với đường thẳng $AB$, điểm $N$ trùng với $B$, do đó đường thẳng $BN$ trở thành tiếp tuyến $t_B$ của $(S)$ tại $B$. Tiếp tuyến $t_B$ cắt $d$ tại $X_0 = t_B \cap d$, đường thẳng $AX_0$ cắt $(S)$ tại điểm thứ hai $M_0$, và ta có $f(AB) = BM_0$.
+
+Ta có:
 $$
-3(6 - 0) + 1(-12 - 0) + 3(-14 + 12) = 18 - 12 - 6 = 0.
+f(AB) = AB \iff BM_0 \equiv AB \iff M_0 = A \iff AX_0 \equiv t_A \iff X_0 = t_A \cap t_B = T \iff T \in d.
+$$
+(Lưu ý rằng theo Định lí Mục 8 (§9), điều kiện $T \in d$ tương đương với việc đường thẳng $AB$ đi qua điểm cực $D$ của đường thẳng $d$ đối với $(S)$.)
+
+Ta thu được hai trường hợp:
+
+1. **Trường hợp $T \notin d$ (tức $AB$ không đi qua điểm cực $D$ của $d$):**
+   Khi đó $f(AB) \neq AB$, nên $f$ **không phải là phép phối cảnh**. Theo **Định lí Steiner thuận** (Mục 3a), tập hợp điểm $I = AN \cap BM$ là **một đường conic thực không suy biến $(S')$** (đi qua $A$, $B$, $T = t_A \cap t_B$ và điểm cực $D$ của $d$ đối với $(S)$). *(Kiểm tra: khi $X = AB \cap d$ thì $M = B, N = A \implies AN = t_A, BM = t_B \implies I = T$.)*
+
+2. **Trường hợp $T \in d$ (tức $AB$ đi qua điểm cực $D$ của $d$):**
+   Khi đó $f(AB) = AB$ tự ứng, nên $f$ là **phép phối cảnh**, và tập hợp điểm $I$ nằm trên một đường thẳng cố định. Hơn nữa, xét hình bốn đỉnh toàn phần $ABMN$ nội tiếp $(S)$: ba điểm chéo của nó là $X = AM \cap BN$, $I = AN \cap BM$ và $J = AB \cap MN$. Theo **Bài 3.69 (§9)**, đường thẳng $XI$ là đường đối cực của $J \in AB$, nên $XI$ phải đi qua điểm cực $T$ của $AB$. Vì cả $X$ và $T$ đều thuộc $d$ (với $X \neq T$), đường thẳng $XI$ trùng với đường thẳng $d$, suy ra $I \in d$. Vậy tập hợp điểm $I$ chính là **đường thẳng $d$**.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p10-3-78" title="Bài 3.78 — Tám đỉnh của hai hình bốn đỉnh toàn phần có chung ba điểm chéo (tr. 278)">
+Chứng minh rằng nếu hai hình bốn đỉnh toàn phần có chung ba điểm chéo thì tám đỉnh của chúng nằm trên một đường cong bậc hai.
+
+<Hint>
+Chọn ba điểm chéo chung làm ba đỉnh $A_1, A_2, A_3$ của mục tiêu xạ ảnh $\{A_1, A_2, A_3; E\}$, và chọn một đỉnh của hình bốn đỉnh toàn phần thứ nhất làm điểm đơn vị $E(1, 1, 1)$. Xác định tọa độ của cả $8$ đỉnh theo mục tiêu này rồi lập một phương trình đường bậc hai dạng chéo $\lambda_1 x_1^2 + \lambda_2 x_2^2 + \lambda_3 x_3^2 = 0$.
+</Hint>
+
+<Solution>
+Gọi $A_1, A_2, A_3$ là ba điểm chéo chung của hai hình bốn đỉnh toàn phần phân biệt $P_1 P_2 P_3 P_4$ và $Q_1 Q_2 Q_3 Q_4$ trong $\mathcal{P}^2$. Vì ba điểm chéo của một hình bốn đỉnh toàn phần không thẳng hàng và không có ba điểm nào trong $\{A_1, A_2, A_3, P_1\}$ thẳng hàng, ta chọn $\{A_1, A_2, A_3; E\}$ với $E \equiv P_1$ làm mục tiêu xạ ảnh của $\mathcal{P}^2$.
+
+**Bước 1 — Xác định tọa độ bốn đỉnh $P_1, P_2, P_3, P_4$:**
+Đối với mục tiêu vừa chọn, ta có $A_1(1, 0, 0)$, $A_2(0, 1, 0)$, $A_3(0, 0, 1)$ và $P_1(1, 1, 1)$. Không mất tính tổng quát, đánh số các đỉnh sao cho:
+$$
+A_1 = P_1 P_2 \cap P_3 P_4, \qquad A_2 = P_1 P_3 \cap P_2 P_4, \qquad A_3 = P_1 P_4 \cap P_2 P_3.
+$$
+- Vì $P_2 \in A_1 P_1$ (mà $P_2 \neq A_1, P_1$) nên $P_2$ có dạng $(u, 1, 1)$ với $u \neq 1$.
+- Vì $P_3 \in A_2 P_1$ nên $P_3$ có dạng $(1, v, 1)$ với $v \neq 1$.
+- Vì $P_4 \in A_3 P_1$ nên $P_4$ có dạng $(1, 1, w)$ với $w \neq 1$.
+- Mặt khác $P_2, P_3, A_3$ thẳng hàng $\iff \det\begin{bmatrix} u & 1 & 1 \\ 1 & v & 1 \\ 0 & 0 & 1 \end{bmatrix} = 0 \iff uv = 1$.
+- Tương tự $P_3, P_4, A_1$ thẳng hàng $\iff vw = 1$, và $P_4, P_2, A_2$ thẳng hàng $\iff wu = 1$.
+
+Nhân ba đẳng thức trên được $(uvw)^2 = 1 \implies uvw = \pm 1$. Nếu $uvw = 1$ thì từ $uv = 1$ suy ra $w = 1$ (vô lí, vì $P_4 \neq P_1$). Do đó $uvw = -1$, suy ra $u = v = w = -1$. Vậy bốn đỉnh của hình bốn đỉnh toàn phần thứ nhất có tọa độ là:
+$$
+P_1(1, 1, 1), \qquad P_2(-1, 1, 1), \qquad P_3(1, -1, 1), \qquad P_4(1, 1, -1).
 $$
 
-**Đáp án:** $P, Q, R$ thẳng hàng (định thức bằng $0$), đúng với định lí Pascal.
+**Bước 2 — Xác định tọa độ bốn đỉnh $Q_1, Q_2, Q_3, Q_4$:**
+Gọi $Q_1(a, b, c)$ là một đỉnh của hình bốn đỉnh toàn phần thứ hai. Vì $Q_1$ không nằm trên ba cạnh của tam giác điểm chéo $A_1 A_2 A_3$ nên $a \neq 0, b \neq 0, c \neq 0$. Dùng phép đổi tỉ lệ tọa độ $(x_1, x_2, x_3) \mapsto (a x_1, b x_2, c x_3)$ (cố định $A_1, A_2, A_3$ và đưa $P_1$ tới $Q_1$), lập luận y hệt Bước 1 cho tọa độ bốn đỉnh của hình bốn đỉnh toàn phần thứ hai là:
+$$
+Q_1(a, b, c), \qquad Q_2(-a, b, c), \qquad Q_3(a, -b, c), \qquad Q_4(a, b, -c).
+$$
+
+**Bước 3 — Xây dựng đường cong bậc hai đi qua cả $8$ đỉnh:**
+Xét đường cong bậc hai $(S)$ có phương trình dạng:
+$$
+\lambda_1 x_1^2 + \lambda_2 x_2^2 + \lambda_3 x_3^2 = 0.
+$$
+Vì vế trái chỉ phụ thuộc vào $x_1^2, x_2^2, x_3^2$, cả bốn điểm $P_1, P_2, P_3, P_4$ đều thuộc $(S)$ khi và chỉ khi:
+$$
+\lambda_1 + \lambda_2 + \lambda_3 = 0,
+$$
+và cả bốn điểm $Q_1, Q_2, Q_3, Q_4$ đều thuộc $(S)$ khi và chỉ khi:
+$$
+a^2 \lambda_1 + b^2 \lambda_2 + c^2 \lambda_3 = 0.
+$$
+Hệ hai phương trình tuyến tính thuần nhất với ba ẩn $(\lambda_1, \lambda_2, \lambda_3)$ này luôn có nghiệm không tầm thường:
+$$
+\lambda_1 = b^2 - c^2, \qquad \lambda_2 = c^2 - a^2, \qquad \lambda_3 = a^2 - b^2
+$$
+(vì hai hình bốn đỉnh phân biệt nên bộ $(a^2, b^2, c^2)$ không tỉ lệ với $(1, 1, 1)$, do đó $\lambda_1, \lambda_2, \lambda_3$ không đồng thời bằng $0$).
+
+Vậy cả tám đỉnh $P_1, P_2, P_3, P_4, Q_1, Q_2, Q_3, Q_4$ cùng nằm trên đường cong bậc hai:
+$$
+(b^2 - c^2)x_1^2 + (c^2 - a^2)x_2^2 + (a^2 - b^2)x_3^2 = 0
+$$
+*(đây là conic thực không suy biến nếu $a^2, b^2, c^2$ đôi một phân biệt, hoặc cặp đường thẳng thực phân biệt nếu có đúng hai trong ba số $a^2, b^2, c^2$ bằng nhau)*.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p10-3-79" title="Bài 3.79 — Hai tam giác cùng nội tiếp một conic thì cùng ngoại tiếp một conic (tr. 278)">
+Chứng minh rằng nếu hai tam giác cùng nội tiếp một conic thì chúng cùng ngoại tiếp một conic nào đó.
+
+<Hint>
+Gọi hai tam giác là $A_1 A_2 A_3$ và $B_1 B_2 B_3$ cùng nội tiếp conic $(S)$. Áp dụng Định lí Steiner đảo (Mục 3b) cho hai chùm tâm $A_1$ và tâm $B_1$, cắt chùm $\{A_1\}$ bởi cạnh $B_2 B_3$ và cắt chùm $\{B_1\}$ bởi cạnh $A_2 A_3$, rồi áp dụng Định lí Steiner thuận đối ngẫu cho hai hàng điểm vừa thu được.
+</Hint>
+
+<Solution>
+Giả sử hai tam giác $A_1 A_2 A_3$ và $B_1 B_2 B_3$ cùng nội tiếp đường conic không suy biến $(S)$ với $6$ đỉnh đôi một phân biệt (khi đó $6$ cạnh $A_1 A_2, A_2 A_3, A_3 A_1, B_1 B_2, B_2 B_3, B_3 B_1$ đôi một phân biệt; *trường hợp có đỉnh trùng nhau là suy biến mà kết luận vẫn đúng theo giới hạn hoặc cặp điểm suy biến*).
+
+Xét hai chùm đường thẳng tâm $A_1$ và tâm $B_1$. Vì $6$ điểm $A_1, A_2, A_3, B_1, B_2, B_3$ đều nằm trên conic không suy biến $(S)$, theo **Định lí Steiner đảo** (Mục 3b), giữa hai chùm $\{A_1\}$ và $\{B_1\}$ có ánh xạ xạ ảnh $g: \{A_1\} \to \{B_1\}$ biến $A_1 M \mapsto B_1 M$ với mọi $M \in (S)$. Đặc biệt:
+$$
+\{A_1 A_2,\; A_1 A_3,\; A_1 B_2,\; A_1 B_3\} \barwedge \{B_1 A_2,\; B_1 A_3,\; B_1 B_2,\; B_1 B_3\}.
+$$
+Bây giờ ta cắt chùm tâm $A_1$ bởi đường thẳng $B_2 B_3$ và cắt chùm tâm $B_1$ bởi đường thẳng $A_2 A_3$. Đặt các giao điểm:
+$$
+P = A_1 A_2 \cap B_2 B_3, \qquad Q = A_1 A_3 \cap B_2 B_3, \qquad R = B_1 B_2 \cap A_2 A_3, \qquad T = B_1 B_3 \cap A_2 A_3.
+$$
+- Các đường thẳng $A_1 A_2, A_1 A_3, A_1 B_2, A_1 B_3$ lần lượt cắt $B_2 B_3$ tại $P, Q, B_2, B_3$.
+- Các đường thẳng $B_1 A_2, B_1 A_3, B_1 B_2, B_1 B_3$ lần lượt cắt $A_2 A_3$ tại $A_2, A_3, R, T$.
+
+Do phép cắt bởi một đường thẳng bảo tồn tỉ số kép, giữa hai hàng điểm nằm trên hai đường thẳng phân biệt $m_1 = B_2 B_3$ và $m_2 = A_2 A_3$, ta thu được một **ánh xạ xạ ảnh** $f: \{B_2 B_3\} \to \{A_2 A_3\}$ sao cho:
+$$
+f(P) = A_2, \qquad f(Q) = A_3, \qquad f(B_2) = R, \qquad f(B_3) = T,
+$$
+nghĩa là:
+$$
+\{P, Q, B_2, B_3\} \barwedge \{A_2, A_3, R, T\}.
+$$
+
+Ta xét bốn đường thẳng nối các cặp điểm tương ứng qua $f$:
+$$
+P A_2 \equiv A_1 A_2, \qquad Q A_3 \equiv A_1 A_3, \qquad B_2 R \equiv B_1 B_2, \qquad B_3 T \equiv B_1 B_3.
+$$
+Nhận xét rằng $f$ **không phải là phép phối cảnh**: nếu $f$ là phép phối cảnh thì bốn đường thẳng nối các cặp điểm tương ứng $A_1 A_2, A_1 A_3, B_1 B_2, B_1 B_3$ phải đồng quy tại tâm phối cảnh, nhưng $A_1 A_2 \cap A_1 A_3 = A_1$ còn $B_1 B_2 \cap B_1 B_3 = B_1$ với $A_1 \neq B_1$, vô lí.
+
+Theo **Định lí Steiner thuận đối ngẫu** (Mục 3b, tr. 249), tất cả các đường thẳng nối các cặp điểm tương ứng qua $f$ — trong đó có bốn cạnh $A_1 A_2, A_1 A_3, B_1 B_2, B_1 B_3$ — cùng với chính hai đường thẳng mang hai hàng điểm $m_1 = B_2 B_3$ và $m_2 = A_2 A_3$ đều tiếp xúc với **một đường conic không suy biến $(S')$** (đối ngẫu của việc đường conic Steiner thuận đi qua hai tâm chùm $A_1, A_2$ là đường conic Steiner đối ngẫu tiếp xúc với hai giá hàng điểm $m_1, m_2$).
+
+Vậy cả sáu cạnh của hai tam giác $A_1 A_2 A_3$ và $B_1 B_2 B_3$ đều tiếp xúc với conic $(S')$, tức hai tam giác cùng ngoại tiếp conic $(S')$.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p10-3-80" title="Bài 3.80 — Quan hệ cực – đối cực giữa đường thẳng Pascal và điểm Brianchon (tr. 278)">
+Trong $\mathcal{P}^2$ cho hình lục giác $A_1 A_2 A_3 A_4 A_5 A_6$ nội tiếp một conic $(S)$. Gọi $B_i$ là giao điểm của hai tiếp tuyến của $(S)$ tại $A_i$ và $A_{i+1}$ (xem $A_7 = A_1$). Như vậy ta được hình lục giác $B_1 B_2 B_3 B_4 B_5 B_6$ ngoại tiếp $(S)$. Chứng minh rằng đường thẳng Pascal của lục giác thứ nhất là đường đối cực của điểm Brianchon của lục giác thứ hai.
+
+<Hint>
+Gọi $t_i$ là tiếp tuyến của $(S)$ tại $A_i$. Theo Định lí thuận nghịch về cực – đối cực (§9, Mục 8), giao điểm $B_i = t_i \cap t_{i+1}$ chính là cực điểm của cạnh $A_i A_{i+1}$. Từ đó chứng tỏ ba đường chéo lớn $B_1 B_4, B_2 B_5, B_3 B_6$ chính là ba đường đối cực của ba điểm Pascal $Q, R, P$.
+</Hint>
+
+<Solution>
+Đường conic $(S)$ không suy biến (vì có lục giác nội tiếp và $6$ tiếp tuyến phân biệt $t_1, \dots, t_6$ tại $A_1, \dots, A_6$).
+
+Với mọi $i = 1, 2, \dots, 6$ (quy ước $A_7 \equiv A_1$, $t_7 \equiv t_1$):
+- Tiếp tuyến $t_i$ của $(S)$ tại $A_i$ chính là **đường đối cực** của $A_i$ đối với $(S)$ (§9, Mục 9).
+- Vì điểm $B_i = t_i \cap t_{i+1}$ nằm trên đường đối cực của $A_i$ và trên đường đối cực của $A_{i+1}$, theo **Định lí thuận nghịch Mục 8 (§9)**, đường đối cực của $B_i$ đi qua cả $A_i$ và $A_{i+1}$. Do đó **$B_i$ là điểm cực của cạnh $a_i = A_i A_{i+1}$** đối với $(S)$.
+
+Xét ba giao điểm của ba cặp cạnh đối diện của lục giác nội tiếp $A_1 A_2 A_3 A_4 A_5 A_6$:
+$$
+Q = A_1 A_2 \cap A_4 A_5 = a_1 \cap a_4, \qquad R = A_2 A_3 \cap A_5 A_6 = a_2 \cap a_5, \qquad P = A_3 A_4 \cap A_6 A_1 = a_3 \cap a_6.
+$$
+Áp dụng lại **Định lí thuận nghịch Mục 8 (§9)** cho từng cặp đỉnh đối diện của lục giác ngoại tiếp $B_1 B_2 B_3 B_4 B_5 B_6$:
+- Vì $Q \in a_1$ (đối cực của $B_1$) và $Q \in a_4$ (đối cực của $B_4$), đường đối cực của điểm $Q$ đi qua cả $B_1$ và $B_4$, tức đường đối cực của $Q$ chính là **đường thẳng $B_1 B_4$**.
+- Tương tự, đường đối cực của điểm $R$ là **đường thẳng $B_2 B_5$**, và đường đối cực của điểm $P$ là **đường thẳng $B_3 B_6$**.
+
+Theo Định lí Brianchon, ba đường thẳng $B_1 B_4$, $B_2 B_5$, $B_3 B_6$ đồng quy tại **điểm Brianchon $I$** của lục giác ngoại tiếp $B_1 B_2 B_3 B_4 B_5 B_6$.
+
+Vì $I$ thuộc các đường đối cực $B_1 B_4, B_2 B_5, B_3 B_6$ của ba điểm $Q, R, P$, nên một lần nữa theo Định lí thuận nghịch Mục 8 (§9), **đường đối cực của điểm $I$** đối với $(S)$ phải đi qua cả ba điểm $Q, R, P$. Mà đường thẳng đi qua ba điểm thẳng hàng $P, Q, R$ chính là **đường thẳng Pascal** của lục giác nội tiếp $A_1 A_2 A_3 A_4 A_5 A_6$.
+
+Vậy đường thẳng Pascal của lục giác $A_1 A_2 A_3 A_4 A_5 A_6$ chính là đường đối cực của điểm Brianchon của lục giác $B_1 B_2 B_3 B_4 B_5 B_6$ đối với $(S)$.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p10-3-81" title="Bài 3.81 — Ứng dụng định lí Pascal suy biến cho họ conic đi qua bốn điểm cố định (tr. 278)">
+Trong mặt phẳng xạ ảnh cho bốn điểm $A, B, C, D$ trong đó không có ba điểm nào thẳng hàng. $(S)$ là một conic biến thiên đi qua bốn điểm đó. Tiếp tuyến của $(S)$ tại $B$ và $C$ lần lượt cắt $AC$ và $BD$ tại $B'$ và $C'$. Gọi $M$ là giao điểm của $BB'$ và $CC'$. Chứng minh rằng đường thẳng $B' C'$ luôn luôn đi qua một điểm cố định và điểm $M$ chạy trên một đường thẳng cố định.
+
+<Hint>
+Gọi ba điểm chéo cố định của hình bốn đỉnh toàn phần $ABCD$ là $P = AB \cap CD$, $Q = AC \cap BD$ và $R = AD \cap BC$. Áp dụng Định lí Pascal suy biến (Mục 5c) cho hai lục giác nội tiếp suy biến (có hai cặp đỉnh trùng $B, B$ và $C, C$) là $ABBDCC$ và $ACCBBD$.
+</Hint>
+
+<Solution>
+Vì bốn điểm $A, B, C, D$ cố định (không có ba điểm nào thẳng hàng), ba điểm chéo của hình bốn đỉnh toàn phần $ABCD$ sau đây là các **điểm cố định**:
+$$
+P = AB \cap CD, \qquad Q = AC \cap BD, \qquad R = AD \cap BC.
+$$
+Gọi $t_B$ (chính là đường thẳng $BB'$) và $t_C$ (chính là đường thẳng $CC'$) lần lượt là tiếp tuyến của conic $(S)$ tại $B$ và $C$.
+
+**1. Chứng minh đường thẳng $B' C'$ luôn đi qua điểm cố định $R = AD \cap BC$:**
+Xét lục giác suy biến $A, C, C, B, B, D$ nội tiếp conic $(S)$ (gồm hai cặp đỉnh trùng $(C, C)$ và $(B, B)$). Theo thứ tự chu trình, sáu cạnh của lục giác này là:
+$$
+c_1 = AC, \qquad c_2 = t_C, \qquad c_3 = CB, \qquad c_4 = t_B, \qquad c_5 = BD, \qquad c_6 = DA.
+$$
+Giao điểm của ba cặp cạnh đối diện lần lượt là:
+- $c_1 \cap c_4 = AC \cap t_B = B'$;
+- $c_2 \cap c_5 = t_C \cap BD = C'$;
+- $c_3 \cap c_6 = BC \cap AD = R$.
+
+Theo **Định lí Pascal suy biến** (Mục 5c), ba điểm $B', C', R$ thẳng hàng. Vậy đường thẳng $B' C'$ luôn đi qua điểm cố định $R = AD \cap BC$.
+
+**2. Chứng minh điểm $M = BB' \cap CC'$ chạy trên đường thẳng cố định $PQ$:**
+Xét lục giác suy biến $A, B, B, D, C, C$ nội tiếp conic $(S)$ (cũng gồm hai cặp đỉnh trùng $(B, B)$ và $(C, C)$). Sáu cạnh theo thứ tự chu trình là:
+$$
+e_1 = AB, \qquad e_2 = t_B, \qquad e_3 = BD, \qquad e_4 = DC, \qquad e_5 = t_C, \qquad e_6 = CA.
+$$
+Giao điểm của ba cặp cạnh đối diện lần lượt là:
+- $e_1 \cap e_4 = AB \cap CD = P$;
+- $e_2 \cap e_5 = t_B \cap t_C = BB' \cap CC' = M$;
+- $e_3 \cap e_6 = BD \cap AC = Q$.
+
+Theo **Định lí Pascal suy biến** (Mục 5c), ba điểm $P, M, Q$ thẳng hàng. Vậy điểm $M$ luôn chạy trên đường thẳng cố định $PQ$ (nối hai điểm chéo $P = AB \cap CD$ và $Q = AC \cap BD$).
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p10-3-82" title="Bài 3.82 — Thẳng hàng trên tam giác ngoại tiếp conic (tr. 278)">
+Trong mặt phẳng xạ ảnh cho tam giác $ABC$ và conic $(S)$ tiếp xúc với $BC, CA, AB$ lần lượt tại $A', B', C'$. Chứng minh rằng các giao điểm $P = BC \cap B' C'$, $Q = CA \cap C' A'$, $R = AB \cap A' B'$ thẳng hàng.
+
+<Hint>
+Xem tam giác $A' B' C'$ nội tiếp conic $(S)$ như lục giác suy biến $A' A' B' B' C' C'$ với các tiếp tuyến tại $A', B', C'$ chính là $BC, CA, AB$, rồi áp dụng trực tiếp Định lí Pascal suy biến (Mục 5c) — hoặc kết hợp Định lí Brianchon suy biến và Định lí Desargues.
+</Hint>
+
+<Solution>
+**Cách 1 (Định lí Pascal suy biến):**
+Tam giác $A' B' C'$ nội tiếp trong đường conic $(S)$, và các cạnh $BC, CA, AB$ lần lượt là các tiếp tuyến $t_{A'}, t_{B'}, t_{C'}$ của $(S)$ tại $A', B', C'$.
+
+Xét lục giác suy biến $A', A', B', B', C', C'$ nội tiếp conic $(S)$ (có ba cặp đỉnh trùng $(A', A')$, $(B', B')$, $(C', C')$). Theo thứ tự chu trình, sáu cạnh của lục giác này là:
+$$
+a_1 = t_{A'} = BC, \qquad a_2 = A' B', \qquad a_3 = t_{B'} = CA, \qquad a_4 = B' C', \qquad a_5 = t_{C'} = AB, \qquad a_6 = C' A'.
+$$
+Giao điểm của ba cặp cạnh đối diện là:
+- $a_1 \cap a_4 = BC \cap B' C' = P$;
+- $a_2 \cap a_5 = A' B' \cap AB = R$;
+- $a_3 \cap a_6 = CA \cap C' A' = Q$.
+
+Theo **Định lí Pascal suy biến** (Mục 5c, Hình 61c), ba điểm $P, Q, R$ thẳng hàng.
+
+*(Cách 2 — Brianchon kết hợp Desargues: Tam giác $ABC$ ngoại tiếp conic $(S)$ tại $A', B', C'$, nên theo Định lí Brianchon suy biến (Mục 6b, Hình 63c), ba đường thẳng $AA', BB', CC'$ nối các cặp đỉnh tương ứng của hai tam giác $ABC$ và $A' B' C'$ đồng quy. Áp dụng Định lí Desargues cho hai tam giác $ABC$ và $A' B' C'$, ta suy ra ba giao điểm của ba cặp cạnh tương ứng là $P = BC \cap B' C'$, $Q = CA \cap C' A'$, $R = AB \cap A' B'$ thẳng hàng.)*
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p10-3-83" title="Bài 3.83 — Tính thẳng hàng và điểm cố định của đường thẳng A''B''C'' (tr. 278–279)">
+Trong mặt phẳng xạ ảnh cho ba điểm $A, B, C$ nằm trên conic $(S)$ và $K$ là điểm không thuộc $(S)$. Các đường thẳng $KA, KB, KC$ lại cắt $(S)$ tại $A', B', C'$. Gọi $P$ là một điểm biến thiên trên $(S)$. Các đường thẳng $PA, PB, PC$ lần lượt cắt $B' C', C' A', A' B'$ tại $A'', B'', C''$. Chứng minh rằng ba điểm $A'', B'', C''$ cùng nằm trên một đường thẳng *(đính chính sách gốc tr. 279 in dư từ "cố định" thành "một đường thẳng cố định")* và đường thẳng này luôn luôn đi qua một điểm cố định.
+
+<Hint>
+Áp dụng Định lí Pascal (Mục 5b) cho hai lục giác nội tiếp conic $(S)$ là $PAA'C'B'B$ và $PBB'A'C'C$ để chứng tỏ đồng thời $A'', B'', K$ thẳng hàng và $B'', C'', K$ thẳng hàng.
+</Hint>
+
+<Solution>
+Xét điểm $P \in (S)$ khác $A, B, C, A', B', C'$ (trường hợp $P$ trùng với một trong sáu điểm đó được hiểu theo giới hạn tiếp tuyến). Ta chứng minh bốn điểm $A'', B'', C''$ và điểm cố định $K$ cùng nằm trên một đường thẳng:
+
+**Bước 1 — Chứng minh $A'', B'', K$ thẳng hàng:**
+Xét lục giác $P, A, A', C', B', B$ gồm $6$ đỉnh cùng nằm trên đường conic $(S)$. Sáu cạnh theo thứ tự chu trình là:
+$$
+e_1 = PA, \qquad e_2 = AA', \qquad e_3 = A' C', \qquad e_4 = C' B', \qquad e_5 = B' B, \qquad e_6 = BP.
+$$
+Giao điểm của ba cặp cạnh đối diện lần lượt là:
+- $e_1 \cap e_4 = PA \cap B' C' = A''$;
+- $e_2 \cap e_5 = AA' \cap BB' = K$;
+- $e_3 \cap e_6 = C' A' \cap PB = B''$.
+
+Theo **Định lí Pascal** (Mục 5b), ba điểm $A'', B'', K$ thẳng hàng.
+
+**Bước 2 — Chứng minh $B'', C'', K$ thẳng hàng (và $C'', A'', K$ thẳng hàng):**
+Xét lục giác $P, B, B', A', C', C$ nội tiếp đường conic $(S)$, có sáu cạnh theo thứ tự chu trình:
+$$
+f_1 = PB, \qquad f_2 = BB', \qquad f_3 = B' A', \qquad f_4 = A' C', \qquad f_5 = C' C, \qquad f_6 = CP.
+$$
+Giao điểm của ba cặp cạnh đối diện lần lượt là:
+- $f_1 \cap f_4 = PB \cap C' A' = B''$;
+- $f_2 \cap f_5 = BB' \cap CC' = K$;
+- $f_3 \cap f_6 = A' B' \cap PC = C''$.
+
+Theo **Định lí Pascal**, ba điểm $B'', C'', K$ thẳng hàng.
+
+*(Nếu xảy ra vị trí đặc biệt $B'' = K$, ta áp dụng hoàn toàn tương tự Định lí Pascal cho lục giác thứ ba $P, C, C', B', A', A$ nội tiếp $(S)$ để có $C'', A'', K$ thẳng hàng — và vì $K$ chỉ nằm trên tối đa một cạnh của tam giác $A' B' C'$ nên trong ba điểm $A'', B'', C''$ luôn có ít nhất hai điểm khác $K$.)*
+
+**Kết luận:** Khi $P$ thay đổi trên $(S)$, ba điểm $A'', B'', C''$ luôn cùng nằm trên một đường thẳng (thay đổi theo $P$), và đường thẳng này luôn đi qua **điểm cố định $K$**.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p10-3-84" title="Bài 3.84 — Họ conic nội tiếp một tứ giác cố định (tr. 279)">
+Trong $\mathcal{P}^2$ cho một tứ giác $ABCD$ và một conic $(S)$ thay đổi nhưng luôn luôn tiếp xúc với các cạnh $AB, BC, CD, DA$ của tứ giác lần lượt tại $P, Q, R, S$ *(lưu ý phân biệt đường conic $(S)$ với tiếp điểm $S \in DA$)*.
+
+a) Chứng minh các đường thẳng $PR$ và $QS$ cùng đi qua một điểm cố định.
+
+b) Tìm tập hợp giao điểm của $AQ$ và $BS$.
+
+<Hint>
+Ở câu a), áp dụng Định lí Brianchon suy biến (Mục 6b, Hình 63b) cho hai lục giác ngoại tiếp có hai cặp cạnh trùng trên $(AB, CD)$ và trên $(BC, DA)$ để chứng tỏ $PR, QS$ đều đi qua điểm cố định $O = AC \cap BD$. Ở câu b), dùng kết quả câu a) lập ánh xạ xạ ảnh $f: \{A\} \to \{B\}$ gửi $AQ \mapsto BS$ qua phép chiếu xuyên tâm $O$ từ $BC$ sang $DA$, rồi áp dụng Định lí Steiner thuận (Mục 3a).
+</Hint>
+
+<Solution>
+Tứ giác $ABCD$ cố định (không có ba đỉnh nào thẳng hàng) có bốn cạnh $AB, BC, CD, DA$ tiếp xúc với conic biến thiên $(S)$ tại $P \in AB$, $Q \in BC$, $R \in CD$, $S \in DA$. Gọi $O = AC \cap BD$ là giao điểm cố định của hai đường chéo của tứ giác $ABCD$.
+
+**a) Chứng minh $PR$ và $QS$ cùng đi qua điểm cố định $O = AC \cap BD$:**
+- Xét tứ giác $ABCD$ như lục giác suy biến ngoại tiếp conic $(S)$ có hai cặp cạnh trùng trên $AB$ (tiếp điểm $P$) và trên $CD$ (tiếp điểm $R$). Sáu đỉnh theo thứ tự chu trình là $A, P, B, C, R, D$. Ba đường thẳng nối ba cặp đỉnh đối diện là $AC$, $PR$ và $BD$. Theo **Định lí Brianchon suy biến** (Mục 6b, Hình 63b), ba đường thẳng $AC, BD, PR$ đồng quy, tức là $PR$ đi qua điểm cố định $O = AC \cap BD$.
+- Hoàn toàn tương tự, xét lục giác suy biến ngoại tiếp conic $(S)$ có hai cặp cạnh trùng trên $BC$ (tiếp điểm $Q$) và trên $DA$ (tiếp điểm $S$), với sáu đỉnh theo thứ tự chu trình là $B, Q, C, D, S, A$. Ba đường thẳng nối ba cặp đỉnh đối diện là $BD$, $QS$ và $AC$. Theo **Định lí Brianchon suy biến**, ba đường thẳng $BD, AC, QS$ đồng quy, tức là $QS$ cũng đi qua điểm cố định $O = AC \cap BD$.
+
+Vậy cả hai đường thẳng $PR$ và $QS$ cùng đi qua điểm cố định $O = AC \cap BD$.
+
+**b) Tìm tập hợp giao điểm $I = AQ \cap BS$:**
+Theo câu a), khi conic $(S)$ thay đổi, đường thẳng $QS$ luôn đi qua điểm cố định $O = AC \cap BD$. Do đó tiếp điểm $Q \in BC$ và tiếp điểm $S \in DA$ tương ứng với nhau qua phép phối cảnh (phép chiếu xuyên tâm $O$):
+$$
+g: \{BC\} \overset{=}{\wedge} \{DA\}, \qquad Q \longmapsto S = OQ \cap DA.
+$$
+Kết hợp với hai phép phối cảnh $h_1: \{A\} \overset{=}{\wedge} \{BC\}$ ($AQ \mapsto Q$) và $h_2: \{DA\} \overset{=}{\wedge} \{B\}$ ($S \mapsto BS$), ta thu được một **ánh xạ xạ ảnh** giữa hai chùm tâm $A$ và tâm $B$:
+$$
+f = h_2 \circ g \circ h_1: \{A\} \to \{B\}, \qquad f(AQ) = BS.
+$$
+Giao điểm $I = AQ \cap BS$ chính là giao điểm của cặp đường thẳng tương ứng qua $f$.
+
+Kiểm tra tính tự ứng của đường thẳng nối hai tâm $AB$ (Định lí Mục 2c):
+- Đường thẳng $AB \in \{A\}$ cắt $BC$ tại $Q_0 = AB \cap BC = B$.
+- Đường thẳng $OQ_0 = OB = BD$ cắt $DA$ tại $S_0 = BD \cap DA = D$.
+- Suy ra $f(AB) = BS_0 = BD \neq AB$ (tương tự, $f^{-1}(AB) = AC \neq AB$).
+
+Vì $f(AB) \neq AB$, ánh xạ $f$ **không phải là phép phối cảnh**. Theo **Định lí Steiner thuận** (Mục 3a), tập hợp giao điểm $I = AQ \cap BS$ là **một đường conic thực không suy biến $(S')$** xác định duy nhất: đi qua $A$, $B$ và giao điểm $F = BC \cap DA$, đồng thời tiếp xúc với $AC$ tại $A$ và tiếp xúc với $BD$ tại $B$ *(trừ một số vị trí suy biến của conic $(S)$ khi các tiếp điểm trùng với đỉnh tứ giác)*.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p10-3-85" title="Bài 3.85 — Thẳng hàng từ conic ngoại tiếp tam giác mục tiêu và điểm đơn vị E (tr. 279)">
+Trong $\mathcal{P}^2$ cho một conic $(S)$ đi qua ba điểm $A_1, A_2, A_3$ của mục tiêu xạ ảnh $\{A_1, A_2, A_3; E\}$. Các đường thẳng $A_i E$ lại cắt $(S)$ tại $A'_i$ ($i = 1, 2, 3$). Các tiếp tuyến của $(S)$ tại $A'_1, A'_2, A'_3$ cắt các đường thẳng $A_2 A_3, A_3 A_1, A_1 A_2$ lần lượt tại $\alpha, \beta, \gamma$. Chứng minh rằng $\alpha, \beta, \gamma$ thẳng hàng.
+
+<Hint>
+Viết phương trình tổng quát của conic không suy biến $(S)$ đi qua ba đỉnh mục tiêu $A_1(1, 0, 0)$, $A_2(0, 1, 0)$, $A_3(0, 0, 1)$ dưới dạng $c_1 x_2 x_3 + c_2 x_3 x_1 + c_3 x_1 x_2 = 0$ ($c_1 c_2 c_3 \neq 0$). Tìm tọa độ $A'_1, A'_2, A'_3$, viết phương trình ba tiếp tuyến tại đó và giao với $x_1 = 0$, $x_2 = 0$, $x_3 = 0$ để tìm trực tiếp tọa độ $\alpha, \beta, \gamma$.
+</Hint>
+
+<Solution>
+Đối với mục tiêu xạ ảnh $\{A_1, A_2, A_3; E\}$, ta có $A_1(1, 0, 0)$, $A_2(0, 1, 0)$, $A_3(0, 0, 1)$ và $E(1, 1, 1)$.
+
+**Bước 1 — Phương trình conic $(S)$ và tọa độ các điểm $A'_1, A'_2, A'_3$:**
+Vì $(S)$ là conic không suy biến đi qua cả ba đỉnh $A_1, A_2, A_3$, các hệ số $a_{11} = a_{22} = a_{33} = 0$, nên phương trình của $(S)$ có dạng:
+$$
+c_1 x_2 x_3 + c_2 x_3 x_1 + c_3 x_1 x_2 = 0 \qquad (c_1, c_2, c_3 \neq 0),
+$$
+với ma trận đối xứng (nhân hệ số $2$ không đổi phương trình):
+$$
+A = \begin{bmatrix}
+0 & c_3 & c_2 \\
+c_3 & 0 & c_1 \\
+c_2 & c_1 & 0
+\end{bmatrix}, \qquad \det A = 2 c_1 c_2 c_3 \neq 0.
+$$
+Đường thẳng $A_1 E$ có phương trình $x_2 = x_3$. Thay $x_3 = x_2$ vào phương trình của $(S)$:
+$$
+c_1 x_2^2 + (c_2 + c_3) x_1 x_2 = 0 \iff x_2\left[c_1 x_2 + (c_2 + c_3) x_1\right] = 0.
+$$
+Nghiệm $x_2 = 0$ ứng với đỉnh $A_1(1, 0, 0)$; nghiệm thứ hai cho tọa độ của $A'_1$ là:
+$$
+A'_1\big(-c_1,\; c_2 + c_3,\; c_2 + c_3\big)
+$$
+*(lưu ý: nếu $c_2 + c_3 = 0$ thì đường thẳng $A_1 E$ tiếp xúc với $(S)$ tại $A_1$, nên $A'_1 \equiv A_1(1, 0, 0)$)*.
+
+Hoán vị vòng quanh các chỉ số $1 \to 2 \to 3 \to 1$, ta thu được:
+$$
+A'_2\big(c_3 + c_1,\; -c_2,\; c_3 + c_1\big), \qquad A'_3\big(c_1 + c_2,\; c_1 + c_2,\; -c_3\big).
+$$
+
+**Bước 2 — Phương trình tiếp tuyến tại $A'_1, A'_2, A'_3$ và tọa độ $\alpha, \beta, \gamma$:**
+Tiếp tuyến $t_1$ của $(S)$ tại $A'_1(-c_1, c_2 + c_3, c_2 + c_3)$ có phương trình $[a'_1]^* A [x] = 0$:
+- Hệ số của $x_1$: $c_3(c_2 + c_3) + c_2(c_2 + c_3) = (c_2 + c_3)^2$;
+- Hệ số của $x_2$: $c_3(-c_1) + c_1(c_2 + c_3) = c_1 c_2$;
+- Hệ số của $x_3$: $c_2(-c_1) + c_1(c_2 + c_3) = c_1 c_3$.
+
+Do đó tiếp tuyến $t_1$ có phương trình:
+$$
+(c_2 + c_3)^2 x_1 + c_1 c_2 x_2 + c_1 c_3 x_3 = 0.
+$$
+Giao điểm $\alpha = t_1 \cap A_2 A_3$ (với $A_2 A_3: x_1 = 0$) thỏa mãn $c_1(c_2 x_2 + c_3 x_3) = 0 \iff c_2 x_2 + c_3 x_3 = 0$ (do $c_1 \neq 0$), suy ra:
+$$
+\alpha\big(0,\; c_3,\; -c_2\big).
+$$
+*(Trong trường hợp đặc biệt $c_2 + c_3 = 0$, tiếp tuyến tại $A'_1 \equiv A_1(1, 0, 0)$ là $c_3 x_2 + c_2 x_3 = 0$, mà $c_3 = -c_2$ nên phương trình đó vẫn tương đương $c_2 x_2 + c_3 x_3 = 0$ và vẫn cho $\alpha(0, c_3, -c_2)$.)*
+
+Hoán vị vòng quanh chỉ số, ta có tọa độ của $\beta = t_2 \cap A_3 A_1$ và $\gamma = t_3 \cap A_1 A_2$:
+$$
+\beta\big(-c_3,\; 0,\; c_1\big), \qquad \gamma\big(c_2,\; -c_1,\; 0\big).
+$$
+
+**Bước 3 — Kiểm tra tính thẳng hàng của $\alpha, \beta, \gamma$:**
+Thay trực tiếp tọa độ của cả ba điểm $\alpha, \beta, \gamma$ vào phương trình đường thẳng $c_1 x_1 + c_2 x_2 + c_3 x_3 = 0$:
+- Với $\alpha(0, c_3, -c_2)$: $c_1 \cdot 0 + c_2 c_3 + c_3(-c_2) = 0$;
+- Với $\beta(-c_3, 0, c_1)$: $c_1(-c_3) + c_2 \cdot 0 + c_3 c_1 = 0$;
+- Với $\gamma(c_2, -c_1, 0)$: $c_1 c_2 + c_2(-c_1) + c_3 \cdot 0 = 0$.
+
+Vậy ba điểm $\alpha, \beta, \gamma$ cùng nằm trên đường thẳng $c_1 x_1 + c_2 x_2 + c_3 x_3 = 0$, tức là chúng thẳng hàng.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p10-3-86" title="Bài 3.86 — Dựng tiếp tuyến và giao điểm thứ hai của đường thẳng với conic xác định bởi 5 điểm (tr. 279)">
+Cho một conic $(S)$ xác định bởi $5$ điểm *(gọi là $A, B, C, D, E$)* trong đó không có ba điểm nào thẳng hàng.
+
+a) Hãy dựng tiếp tuyến của conic tại điểm $A$.
+
+b) Cho $d$ là đường thẳng đi qua $A$. Hãy dựng giao điểm còn lại của $d$ với $(S)$.
+
+<Hint>
+Chỉ cần dùng thước thẳng kết hợp với Định lí Pascal (Mục 5b và Mục 5c): ở câu a) xét lục giác suy biến $AABCDE$ nội tiếp $(S)$ với cạnh $AA$ là tiếp tuyến $t_A$; ở câu b) xét lục giác nội tiếp $AFBCDE$ với $F$ là giao điểm thứ hai của $d$ với $(S)$.
+</Hint>
+
+<Solution>
+Gọi $5$ điểm xác định duy nhất conic $(S)$ là $A, B, C, D, E$ (không có ba điểm nào thẳng hàng). Cả hai bài toán đều dựng được chỉ bằng thước thẳng nhờ Định lí Pascal:
+
+**a) Dựng tiếp tuyến $t_A$ của $(S)$ tại điểm $A$:**
+- *Phân tích:* Xét lục giác suy biến $A, A, B, C, D, E$ nội tiếp $(S)$ (có một cặp đỉnh trùng $(A, A)$, cạnh $AA$ là tiếp tuyến $t_A$ cần dựng). Sáu cạnh theo thứ tự chu trình là $t_A, AB, BC, CD, DE, EA$. Ba cặp cạnh đối diện và các giao điểm của chúng là:
+  $$
+  P = t_A \cap CD, \qquad Q = AB \cap DE, \qquad R = BC \cap EA.
+  $$
+  Theo **Định lí Pascal suy biến** (Mục 5c, Hình 61a), ba điểm $P, Q, R$ thẳng hàng, do đó $P = QR \cap CD$ và tiếp tuyến cần dựng là đường thẳng $AP$.
+- *Cách dựng:*
+  1. Dựng hai giao điểm $Q = AB \cap DE$ và $R = BC \cap EA$ (phân biệt vì không có ba điểm nào trong $A, B, C, D, E$ thẳng hàng).
+  2. Vẽ đường thẳng Pascal $QR$, cắt đường thẳng $CD$ tại $P = QR \cap CD$.
+  3. Vẽ đường thẳng $AP$: đó chính là tiếp tuyến $t_A$ của $(S)$ tại $A$.
+- *Chứng minh:* Nếu $t_A$ là tiếp tuyến thực sự của $(S)$ tại $A$ thì theo chiều thuận Định lí Pascal suy biến, $t_A \cap CD$ phải nằm trên đường thẳng $QR$, nên trùng với $P = QR \cap CD$, do đó $t_A \equiv AP$ (vì $A \notin CD$ nên $P \neq A$).
+
+**b) Dựng giao điểm thứ hai $F$ của đường thẳng $d$ (đi qua $A$) với $(S)$:**
+*(Nếu $d$ trùng với tiếp tuyến $t_A$ đã dựng ở câu a thì giao điểm còn lại trùng với chính $A$. Ta xét $d \neq t_A$.)*
+- *Phân tích:* Gọi $F \neq A$ là giao điểm thứ hai của $d$ với $(S)$. Xét lục giác $A, F, B, C, D, E$ nội tiếp $(S)$, có sáu cạnh theo thứ tự chu trình là $AF (= d), FB, BC, CD, DE, EA$. Ba giao điểm của ba cặp cạnh đối diện là:
+  $$
+  P = d \cap CD, \qquad Q = FB \cap DE, \qquad R = BC \cap EA.
+  $$
+  Theo **Định lí Pascal** (Mục 5b), ba điểm $P, Q, R$ thẳng hàng, suy ra $Q = PR \cap DE$, và do đó $F = BQ \cap d$.
+- *Cách dựng:*
+  1. Dựng hai giao điểm $P = d \cap CD$ và $R = BC \cap EA$.
+  2. Vẽ đường thẳng Pascal $PR$, cắt đường thẳng $DE$ tại $Q = PR \cap DE$.
+  3. Vẽ đường thẳng $BQ$, cắt đường thẳng $d$ tại $F = BQ \cap d$: đó là giao điểm còn lại của $d$ với $(S)$.
+- *Chứng minh:* Với điểm $F$ vừa dựng (nếu $F \neq A, B, C, D, E$), ba giao điểm cặp cạnh đối diện của lục giác $AFBCDE$ là $P, Q, R$ thẳng hàng theo cách dựng. Theo **chiều đảo Định lí Pascal** (Mục 5b), điểm $F$ nằm trên conic duy nhất đi qua $5$ điểm $A, B, C, D, E$, tức $F \in (S) \cap d$. *(Nếu $d$ đi qua một trong các điểm $B, C, D, E$, chẳng hạn $B \in d$, thì giao điểm thứ hai chính là $B$ mà không cần dựng thêm.)*
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p10-3-87" title="Bài 3.87 — Sự đồng quy của ba đường thẳng Pascal (Điểm Steiner, tr. 279)">
+Trong $\mathcal{P}^2$ cho một conic $(S)$ và sáu điểm $A, B, C, D, E, F$ thuộc $(S)$. Chứng minh rằng ba đường thẳng Pascal của ba hình lục giác $ABCDEF$, $ADCFEB$, $AFCBED$ đồng quy tại một điểm.
+
+<Hint>
+Viết tường minh ba bộ điểm Pascal của ba lục giác $ABCDEF$, $ADCFEB$, $AFCBED$ trên các đường thẳng Pascal $p_1, p_2, p_3$. Chọn hai tam giác $X_1 Y_1 Z_1$ (tạo bởi ba cạnh $AB, CF, DE$) và $X_2 Y_2 Z_2$ (tạo bởi ba cạnh $EF, AD, BC$) sao cho ba đường thẳng nối ba cặp đỉnh tương ứng chính là $p_1, p_2, p_3$, rồi dùng Định lí Pascal cho lục giác thứ tư $ABCFED$ kết hợp với Định lí Desargues đảo.
+</Hint>
+
+<Solution>
+Xét ba hình lục giác nội tiếp conic $(S)$ cùng ba đường thẳng Pascal $p_1, p_2, p_3$ của chúng:
+
+1. **Lục giác $H_1 = ABCDEF$** (các cạnh $AB, BC, CD, DE, EF, FA$):
+   ba điểm Pascal thẳng hàng trên đường thẳng $p_1$ là:
+   $$
+   P_1 = AB \cap DE, \qquad Q_1 = BC \cap EF, \qquad R_1 = CD \cap FA.
+   $$
+2. **Lục giác $H_2 = ADCFEB$** (các cạnh $AD, DC, CF, FE, EB, BA$):
+   ba điểm Pascal thẳng hàng trên đường thẳng $p_2$ là:
+   $$
+   P_2 = AD \cap EF, \qquad Q_2 = CD \cap BE, \qquad R_2 = CF \cap AB.
+   $$
+3. **Lục giác $H_3 = AFCBED$** (các cạnh $AF, FC, CB, BE, ED, DA$):
+   ba điểm Pascal thẳng hàng trên đường thẳng $p_3$ là:
+   $$
+   P_3 = AF \cap BE, \qquad Q_3 = CF \cap DE, \qquad R_3 = BC \cap AD.
+   $$
+
+Bây giờ ta xét hai tam giác $\Delta_1 = X_1 Y_1 Z_1$ và $\Delta_2 = X_2 Y_2 Z_2$ có các đỉnh được chọn từ các điểm Pascal trên như sau:
+- **Tam giác $\Delta_1 = X_1 Y_1 Z_1$** tạo bởi ba đường thẳng cạnh $AB, CF, DE$:
+  $$
+  X_1 = P_1 = AB \cap DE, \qquad Y_1 = R_2 = AB \cap CF, \qquad Z_1 = Q_3 = DE \cap CF,
+  $$
+  nên ba cạnh của $\Delta_1$ là $X_1 Y_1 = AB$, $Y_1 Z_1 = CF$, $Z_1 X_1 = DE$.
+- **Tam giác $\Delta_2 = X_2 Y_2 Z_2$** tạo bởi ba đường thẳng cạnh $EF, AD, BC$:
+  $$
+  X_2 = Q_1 = EF \cap BC, \qquad Y_2 = P_2 = EF \cap AD, \qquad Z_2 = R_3 = BC \cap AD,
+  $$
+  nên ba cạnh của $\Delta_2$ là $X_2 Y_2 = EF$, $Y_2 Z_2 = AD$, $Z_2 X_2 = BC$.
+
+Kiểm tra ba đường thẳng nối ba cặp đỉnh tương ứng của hai tam giác $\Delta_1$ và $\Delta_2$:
+- $X_1 X_2 = P_1 Q_1 = p_1$;
+- $Y_1 Y_2 = R_2 P_2 = p_2$;
+- $Z_1 Z_2 = Q_3 R_3 = p_3$.
+
+Mặt khác, xét ba giao điểm của ba cặp cạnh tương ứng của hai tam giác $\Delta_1$ và $\Delta_2$:
+$$
+U = X_1 Y_1 \cap X_2 Y_2 = AB \cap EF, \qquad V = Y_1 Z_1 \cap Y_2 Z_2 = CF \cap AD, \qquad W = Z_1 X_1 \cap Z_2 X_2 = DE \cap BC.
+$$
+Xét hình lục giác thứ tư $H_4 = ABCFED$ nội tiếp conic $(S)$ (sáu cạnh theo thứ tự chu trình là $AB, BC, CF, FE, ED, DA$). Ba cặp cạnh đối diện của $H_4$ chính là $(AB, EF)$, $(BC, DE)$ và $(CF, AD)$, có ba giao điểm lần lượt là $U, W, V$. Theo **Định lí Pascal** (Mục 5b) cho lục giác $ABCFED$, ba điểm $U, V, W$ **thẳng hàng**.
+
+Áp dụng **Định lí Desargues đảo** cho hai tam giác $\Delta_1 = X_1 Y_1 Z_1$ và $\Delta_2 = X_2 Y_2 Z_2$: vì ba giao điểm $U, V, W$ của ba cặp cạnh tương ứng thẳng hàng, nên ba đường thẳng nối ba cặp đỉnh tương ứng là $X_1 X_2 = p_1$, $Y_1 Y_2 = p_2$ và $Z_1 Z_2 = p_3$ **đồng quy tại một điểm** *(gọi là điểm Steiner của cấu hình $6$ điểm trên conic)*.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p10-3-88" title="Bài 3.88 — Parabol biến thiên nội tiếp tam giác cố định (tr. 279)">
+Trong mặt phẳng afin cho tam giác $ABC$ cố định. Một parabol biến thiên tiếp xúc với $BC, CA, AB$ theo thứ tự tại $A', B', C'$. Chứng minh rằng mỗi một trong ba đường thẳng $B' C'$, $C' A'$, $A' B'$ đều đi qua một điểm cố định.
+
+<Hint>
+Bổ sung đường thẳng vô tận $d_\infty$ vào $\mathcal{A}^2$ để chuyển sang $\mathcal{P}^2$. Vì parabol tiếp xúc với $d_\infty$, bốn đường thẳng $CA, BC, AB, d_\infty$ tạo thành một tứ giác ngoại tiếp conic; áp dụng Định lí Brianchon suy biến (Mục 6b, hoặc Bài 3.84a) để chứng minh $B' C'$ luôn đi qua đỉnh thứ tư của hình bình hành $AB A_0 C$.
+</Hint>
+
+<Solution>
+Bổ sung đường thẳng vô tận $d_\infty$ vào mặt phẳng afin $\mathcal{A}^2$ để thu được mặt phẳng xạ ảnh $\mathcal{P}^2$. Gọi các điểm vô tận cố định của ba đường thẳng chứa ba cạnh tam giác $ABC$ là:
+$$
+I_1 = BC \cap d_\infty, \qquad I_2 = CA \cap d_\infty, \qquad I_3 = AB \cap d_\infty.
+$$
+Theo §8 (Mục 4c), mỗi parabol $(S)$ trong $\mathcal{A}^2$ là một đường conic thực không suy biến trong $\mathcal{P}^2$ tiếp xúc với đường thẳng vô tận $d_\infty$. Do đó bốn đường thẳng $CA, BC, AB, d_\infty$ đều là tiếp tuyến của $(S)$.
+
+**Chứng minh $B' C'$ đi qua một điểm cố định:**
+Xét tứ giác ngoại tiếp $(S)$ có bốn cạnh theo thứ tự chu trình là $CA$ (tiếp điểm $B'$), $BC$, $AB$ (tiếp điểm $C'$) và $d_\infty$. Bốn đỉnh của tứ giác này lần lượt là:
+$$
+CA \cap BC = C, \qquad BC \cap AB = B, \qquad AB \cap d_\infty = I_3, \qquad d_\infty \cap CA = I_2.
+$$
+Xem tứ giác này là lục giác ngoại tiếp suy biến có hai cặp cạnh trùng trên $CA$ (đỉnh trùng $B'$) và trên $AB$ (đỉnh trùng $C'$), với sáu đỉnh theo thứ tự chu trình là:
+$$
+C,\; B,\; C',\; I_3,\; I_2,\; B'.
+$$
+Ba đường thẳng nối ba cặp đỉnh đối diện là $C I_3$, $B I_2$ và $B' C'$. Theo **Định lí Brianchon suy biến** (Mục 6b, Hình 63b — cũng là kết quả Bài 3.84a), ba đường thẳng $C I_3$, $B I_2$ và $B' C'$ đồng quy tại giao điểm:
+$$
+A_0 = C I_3 \cap B I_2.
+$$
+Trong mặt phẳng afin $\mathcal{A}^2$:
+- Đường thẳng $C I_3$ đi qua $C$ và song song với $AB$;
+- Đường thẳng $B I_2$ đi qua $B$ và song song với $CA$.
+
+Do đó $A_0$ chính là **đỉnh thứ tư của hình bình hành $AB A_0 C$** (điểm đối xứng của $A$ qua trung điểm cạnh $BC$) — là một điểm hoàn toàn **cố định**! Vậy đường thẳng $B' C'$ luôn đi qua điểm cố định $A_0$.
+
+Hoàn toàn tương tự bằng cách hoán vị vòng quanh $A, B, C$:
+- Đường thẳng $C' A'$ luôn đi qua điểm cố định $B_0 = A I_1 \cap C I_3$ (đỉnh thứ tư của hình bình hành $BC B_0 A$);
+- Đường thẳng $A' B'$ luôn đi qua điểm cố định $C_0 = B I_2 \cap A I_1$ (đỉnh thứ tư của hình bình hành $CA C_0 B$).
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p10-3-89" title="Bài 3.89 — Hình bình hành có cạnh song song tiệm cận của hypebol (tr. 279)">
+Trong mặt phẳng afin cho hình bình hành $ABCD$ có các cạnh song song với các đường tiệm cận của một hypebol cho trước và có hai đỉnh đối diện $A, C$ nằm trên hypebol. Chứng minh rằng hai đỉnh còn lại của hình bình hành thẳng hàng với tâm $O$ của hypebol.
+
+<Hint>
+Bổ sung đường thẳng vô tận $d_\infty$ để đưa về $\mathcal{P}^2$. Gọi $U_\infty, V_\infty$ là hai điểm vô tận của hypebol (hai tiếp tuyến tại đó là hai đường tiệm cận cắt nhau tại $O$). Áp dụng Định lí Pascal suy biến (Mục 5c) cho lục giác nội tiếp suy biến $A, U_\infty, U_\infty, C, V_\infty, V_\infty$.
+</Hint>
+
+<Solution>
+Bổ sung đường thẳng vô tận $d_\infty$ vào mặt phẳng afin $\mathcal{A}^2$ để thu được mặt phẳng xạ ảnh $\mathcal{P}^2$.
+
+Theo §8 (Mục 4c), hypebol $(S)$ là một đường conic thực không suy biến trong $\mathcal{P}^2$ cắt đường thẳng vô tận $d_\infty$ tại hai điểm thực phân biệt $U_\infty, V_\infty$; hai đường tiệm cận $t_1, t_2$ của $(S)$ chính là hai tiếp tuyến của $(S)$ tại $U_\infty$ và $V_\infty$, và chúng cắt nhau tại tâm $O = t_1 \cap t_2$ của hypebol.
+
+Vì hình bình hành $ABCD$ có các cạnh song song với hai đường tiệm cận $t_1, t_2$, không mất tính tổng quát giả sử $AB, CD \parallel t_1$ (tức cả $AB$ và $CD$ đều đi qua $U_\infty$) và $AD, BC \parallel t_2$ (tức cả $AD$ và $BC$ đều đi qua $V_\infty$). Khi đó trong $\mathcal{P}^2$, các cạnh của hình bình hành được viết thành:
+$$
+AB \equiv A U_\infty, \qquad CD \equiv C U_\infty, \qquad BC \equiv C V_\infty, \qquad AD \equiv A V_\infty.
+$$
+Xét lục giác suy biến $A, U_\infty, U_\infty, C, V_\infty, V_\infty$ nội tiếp conic $(S)$ (gồm hai cặp đỉnh trùng $(U_\infty, U_\infty)$ và $(V_\infty, V_\infty)$, mà các cạnh tại cặp đỉnh trùng là hai tiếp tuyến $t_1, t_2$). Sáu cạnh theo thứ tự chu trình là:
+$$
+e_1 = A U_\infty \;(= AB), \quad e_2 = t_1, \quad e_3 = U_\infty C \;(= CD), \quad e_4 = C V_\infty \;(= BC), \quad e_5 = t_2, \quad e_6 = V_\infty A \;(= AD).
+$$
+Giao điểm của ba cặp cạnh đối diện lần lượt là:
+- $e_1 \cap e_4 = AB \cap BC = B$;
+- $e_2 \cap e_5 = t_1 \cap t_2 = O$;
+- $e_3 \cap e_6 = CD \cap AD = D$.
+
+Theo **Định lí Pascal suy biến** (Mục 5c, Hình 61b), ba điểm $B, O, D$ thẳng hàng. Vậy hai đỉnh còn lại $B, D$ của hình bình hành thẳng hàng với tâm $O$ của hypebol.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p10-3-90" title="Bài 3.90 — Tiếp điểm của tiếp tuyến hypebol là trung điểm đoạn chắn giữa hai tiệm cận (tr. 280)">
+Trong mặt phẳng afin, một tiếp tuyến bất kì tiếp xúc với một hypebol cho trước tại điểm $C$ và cắt hai đường tiệm cận tại $A$ và $B$. Chứng minh rằng $C$ là trung điểm của đoạn $AB$.
+
+<Hint>
+Bổ sung đường thẳng vô tận $d_\infty$ để đưa về $\mathcal{P}^2$. Gọi $O$ là tâm hypebol và $U_\infty, V_\infty$ là hai tiếp điểm của hai tiệm cận $OA, OB$ trên $d_\infty$. Áp dụng Định lí Brianchon suy biến cho tam giác $OAB$ ngoại tiếp hypebol tại $U_\infty, V_\infty, C$, kết hợp tính chất điều hòa của hình bốn đỉnh toàn phần để suy ra $(ABCD_\infty) = -1$ với $D_\infty = AB \cap d_\infty$.
+</Hint>
+
+<Solution>
+Bổ sung đường thẳng vô tận $d_\infty$ vào mặt phẳng afin $\mathcal{A}^2$ để thu được mặt phẳng xạ ảnh $\mathcal{P}^2$.
+
+Gọi $O$ là tâm của hypebol $(S)$ (giao điểm của hai đường tiệm cận $OA$ và $OB$). Trong $\mathcal{P}^2$, hai đường tiệm cận $OA, OB$ tiếp xúc với conic $(S)$ lần lượt tại hai điểm vô tận phân biệt $U_\infty \in OA \cap d_\infty$ và $V_\infty \in OB \cap d_\infty$ (do đó $U_\infty V_\infty \equiv d_\infty$). Gọi $D_\infty = AB \cap d_\infty$ là điểm vô tận của đường thẳng $AB$.
+
+Tam giác $OAB$ ngoại tiếp đường conic $(S)$ lần lượt tại ba tiếp điểm $U_\infty \in OA$, $V_\infty \in OB$ và $C \in AB$. Theo **Định lí Brianchon suy biến** (Mục 6b, Hình 63c), ba đường thẳng nối mỗi đỉnh với tiếp điểm trên cạnh đối diện đồng quy tại một điểm $K$:
+$$
+K = OC \cap A V_\infty \cap B U_\infty.
+$$
+Xét hình bốn đỉnh toàn phần $O, K, A, B$ trong $\mathcal{P}^2$:
+- Hai cặp cạnh đối diện cắt nhau tại hai điểm chéo $OA \cap BK = U_\infty$ và $OB \cap AK = V_\infty$, nên đường chéo nối hai điểm chéo này chính là đường thẳng $U_\infty V_\infty = d_\infty$;
+- Đường chéo $d_\infty$ cắt cạnh $AB$ tại $D_\infty = AB \cap d_\infty$;
+- Cạnh $OK$ cắt cạnh $AB$ tại $C = OK \cap AB$.
+
+Theo tính chất điều hòa của hình bốn đỉnh toàn phần (§7, Mục 5b / §6), hai đỉnh $A, B$ liên hiệp điều hòa với hai điểm $C$ và $D_\infty$:
+$$
+(ABCD_\infty) = -1.
+$$
+Vì $D_\infty$ là điểm vô tận của đường thẳng $AB$, theo Định lí liên hệ tỉ số kép và tỉ số đơn (§6, Mục 2e $\beta$), ta suy ra:
+$$
+(CAB) = (ABCD_\infty) = -1 \implies \overrightarrow{CA} = -\overrightarrow{CB}.
+$$
+Vậy $C$ là trung điểm của đoạn thẳng $AB$ trong mặt phẳng afin $\mathcal{A}^2$.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p10-3-91" title="Bài 3.91 — Hai tiếp tuyến của hypebol cắt hai đường tiệm cận (tr. 280)">
+Trong mặt phẳng afin cho một hypebol $(S)$ có tâm $O$ và hai đường tiệm cận là $a$ và $b$. Gọi $M$ và $N$ là hai điểm bất kì trên $(S)$. Tiếp tuyến của $(S)$ tại $M$ và tại $N$ lần lượt cắt $a$ và $b$ tại các cặp điểm $A, B$ và $C, D$. Chứng minh $AD \parallel BC$.
+
+<Hint>
+Bổ sung đường thẳng vô tận $d_\infty$ để đưa về $\mathcal{P}^2$. Gọi $U_\infty \in a$ và $V_\infty \in b$ là hai tiếp điểm vô tận của hai tiệm cận với $(S)$. Áp dụng Định lí Brianchon suy biến (Mục 6b) cho lục giác ngoại tiếp $(S)$ có hai cặp cạnh trùng trên $a, b$ và sáu đỉnh theo thứ tự $U_\infty, A, B, V_\infty, D, C$.
+</Hint>
+
+<Solution>
+Bổ sung đường thẳng vô tận $d_\infty$ vào mặt phẳng afin $\mathcal{A}^2$ để thu được mặt phẳng xạ ảnh $\mathcal{P}^2$.
+
+Trong $\mathcal{P}^2$, hypebol $(S)$ là đường conic thực không suy biến tiếp xúc với hai đường tiệm cận $a, b$ tại hai điểm vô tận phân biệt $U_\infty = a \cap d_\infty$ và $V_\infty = b \cap d_\infty$ (do đó đường thẳng $U_\infty V_\infty \equiv d_\infty$).
+
+Gọi $t_M = AB$ và $t_N = CD$ lần lượt là hai tiếp tuyến của $(S)$ tại $M$ và $N$ (với $A = t_M \cap a$, $B = t_M \cap b$, $C = t_N \cap a$, $D = t_N \cap b$).
+
+Xét lục giác suy biến ngoại tiếp conic $(S)$ gồm sáu cạnh theo thứ tự chu trình:
+$$
+a,\; a,\; t_M,\; b,\; b,\; t_N
+$$
+(trong đó cặp cạnh trùng $(a, a)$ có giao điểm là tiếp điểm $U_\infty$, và cặp cạnh trùng $(b, b)$ có giao điểm là tiếp điểm $V_\infty$). Sáu đỉnh của lục giác suy biến này theo đúng thứ tự chu trình là:
+- $a \cap a = U_\infty$;
+- $a \cap t_M = A$;
+- $t_M \cap b = B$;
+- $b \cap b = V_\infty$;
+- $b \cap t_N = D$;
+- $t_N \cap a = C$.
+
+Ba đường thẳng nối ba cặp đỉnh đối diện của lục giác $U_\infty A B V_\infty D C$ là:
+$$
+U_\infty V_\infty \;(= d_\infty), \qquad AD, \qquad BC.
+$$
+Theo **Định lí Brianchon suy biến** (Mục 6b, Hình 63b), ba đường thẳng $d_\infty$, $AD$ và $BC$ **đồng quy** tại một điểm (chính là giao điểm $AD \cap BC \in d_\infty$).
+
+Vì hai đường thẳng $AD$ và $BC$ cắt nhau tại một điểm vô tận thuộc $d_\infty$, trong mặt phẳng afin $\mathcal{A}^2$ chúng song song với nhau:
+$$
+AD \parallel BC.
+$$
 </Solution>
 </Exercise>
 
 <KeyTakeaways>
 - Ánh xạ xạ ảnh giữa hai hàng điểm (hoặc hai chùm đường thẳng) trong $\mathcal{P}^2$ được xác định duy nhất bởi $3$ cặp phần tử tương ứng, và là phép phối cảnh khi và chỉ khi phần tử chung của hai giá (hoặc đường nối hai tâm) tự ứng.
-- Định lí Steiner cho phép sinh ra conic từ hai chùm đường thẳng (hoặc hai hàng điểm) liên hệ xạ ảnh không phối cảnh, dẫn tới sự tồn tại duy nhất conic qua $5$ điểm (không có $3$ điểm thẳng hàng) hoặc tiếp xúc $5$ đường thẳng (không có $3$ đường đồng quy).
-- Định lí Pascal (ba giao điểm cạnh đối của lục giác nội tiếp conic thẳng hàng) và định lí đối ngẫu Brianchon (ba đường nối đỉnh đối của lục giác ngoại tiếp conic đồng quy) là hai trụ cột kinh điển của hình học xạ ảnh phẳng.
+- Định lí Steiner thuận – đảo và cặp định lí đối ngẫu cho phép sinh ra conic từ hai chùm đường thẳng (hoặc hai hàng điểm) liên hệ xạ ảnh không phối cảnh, dẫn tới sự tồn tại duy nhất conic qua $5$ điểm (không có $3$ điểm thẳng hàng) hoặc tiếp xúc $5$ đường thẳng (không có $3$ đường đồng quy) cùng các trường hợp thay bằng tiếp tuyến.
+- Định lí Pascal (ba giao điểm cạnh đối của lục giác nội tiếp conic thẳng hàng) và định lí đối ngẫu Brianchon (ba đường nối đỉnh đối của lục giác ngoại tiếp conic đồng quy) còn đúng cho mọi trường hợp suy biến (ngũ giác, tứ giác, tam giác) và áp dụng được cho elip, hypebol, parabol, đường tròn.
 </KeyTakeaways>

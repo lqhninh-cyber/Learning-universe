@@ -1,8 +1,8 @@
 ---
 id: mo-hinh-xa-anh-cua-khong-gian-euclide
 title: 'Mô hình Xạ ảnh của Không gian Ơclit'
-description: 'Xây dựng mô hình xạ ảnh của không gian Ơclit, cái tuyệt đối trên siêu phẳng vô tận, biểu diễn sự vuông góc, siêu cầu, phép đồng dạng, phân cấp nhóm Klein và hai điểm cyclic trong mặt phẳng Ơclit.'
-estimatedMinutes: 55
+description: 'Xây dựng mô hình xạ ảnh của không gian Ơclit, cái tuyệt đối trên siêu phẳng vô tận, biểu diễn sự vuông góc, siêu cầu, phép đồng dạng, phân cấp nhóm biến đổi theo Chương trình Erlangen và hai điểm cyclic trong mặt phẳng Ơclit.'
+estimatedMinutes: 60
 level: advanced
 prerequisites:
   - khong-gian-euclide
@@ -16,6 +16,7 @@ tags:
   - 'mô hình xạ ảnh Ơclit'
   - 'cái tuyệt đối'
   - 'điểm cyclic'
+  - 'phép đồng dạng'
   - 'chương trình Erlangen'
 sources:
   - source: gt-hhcc-nmh-2004
@@ -30,26 +31,29 @@ authoring:
   draftedAt: '2026-11-03'
 ---
 
-<Remark id="rem-p11-0" title="Chú ý mở đầu (tiếp nối cuối §10)">
-Định lí Pascal và định lí Brianchon hoàn toàn áp dụng được đối với các đường bậc hai trong mặt phẳng afin (elip, hypebol, parabol) và trong mặt phẳng Ơclit (đường tròn) bằng cách nhúng chúng vào mặt phẳng xạ ảnh $\mathcal{P}^2$.
-</Remark>
-
 ## 1. Xây dựng mô hình
 
-<Definition id="def-p11-1" title="Xây dựng mô hình xạ ảnh của không gian Ơclit En">
-Nếu chọn trong <GlossaryTerm termId="khong-gian-xa-anh">không gian xạ ảnh</GlossaryTerm> $\mathcal{P}^n$ một <GlossaryTerm termId="sieu-phang">siêu phẳng</GlossaryTerm> $\mathcal{P}^{n-1}$ làm siêu phẳng vô tận, ta thu được không gian afin $n$ chiều $\mathcal{A}^n = \mathcal{P}^n \setminus \mathcal{P}^{n-1}$. Khi định nghĩa thêm tích vô hướng cho hai vectơ bất kì trong không gian vectơ liên kết với $\mathcal{A}^n$, ta làm cho $\mathcal{A}^n$ trở thành <GlossaryTerm termId="khong-gian-euclide">không gian Ơclit</GlossaryTerm> $n$ chiều $\mathcal{E}^n$; mô hình đó gọi là *mô hình xạ ảnh của không gian Ơclit*.
+<Definition id="def-p11-1" title="Xây dựng mô hình xạ ảnh của không gian Ơclit En (tr. 255–256)">
+Nếu ta chọn trong <GlossaryTerm termId="khong-gian-xa-anh">không gian xạ ảnh</GlossaryTerm> $n$ chiều $\mathcal{P}^n$ một <GlossaryTerm termId="sieu-phang">siêu phẳng</GlossaryTerm> $\mathcal{P}^{n-1}$ làm siêu phẳng vô tận, ta được một không gian afin $n$ chiều $\mathcal{A}^n = \mathcal{P}^n \setminus \mathcal{P}^{n-1}$. Bây giờ ta định nghĩa tích vô hướng cho hai vectơ bất kì trong không gian vectơ liên kết với không gian afin $\mathcal{A}^n$, ta sẽ làm cho $\mathcal{A}^n$ trở thành <GlossaryTerm termId="khong-gian-euclide">không gian Ơclit</GlossaryTerm> $n$ chiều $\mathcal{E}^n$. Mô hình đó gọi là *mô hình xạ ảnh của không gian Ơclit*.
 
-Chọn trong $\mathcal{E}^n$ một <GlossaryTerm termId="muc-tieu-truc-chuan">mục tiêu trực chuẩn</GlossaryTerm> $\{A_{n+1}; E_i\}$ ($i = 1, \dots, n$), tức là:
+Ta chọn trong không gian $\mathcal{E}^n$ một <GlossaryTerm termId="muc-tieu-truc-chuan">mục tiêu trực chuẩn</GlossaryTerm> $\{A_{n+1}; E_i\}$ ($i = 1, 2, \dots, n$), tức là:
 $$
-\overrightarrow{A_{n+1}E_i} \cdot \overrightarrow{A_{n+1}E_j} = \delta_{ij} =
+\overrightarrow{A_{n+1} E_i} \cdot \overrightarrow{A_{n+1} E_j} = \delta_{ij} =
 \begin{cases}
 0 & \text{khi } i \neq j, \\
-1 & \text{khi } i = j.
+1 & \text{khi } i = j
 \end{cases}
+\qquad (i, j = 1, 2, \dots, n).
 $$
-Gọi $\{A_i; E\}$ là *mục tiêu xạ ảnh sinh ra* mục tiêu trực chuẩn đó: $A_i$ là giao điểm của đường thẳng $A_{n+1} E_i$ với $\mathcal{P}^{n-1}$ ($i = 1, \dots, n$) và $E \in \mathcal{E}^n$ có tọa độ trực chuẩn $(1, 1, \dots, 1)$ (tức $\overrightarrow{A_{n+1}E} = \sum_{i=1}^n \overrightarrow{A_{n+1}E_i}$).
-
-Nếu điểm $X \in \mathcal{E}^n$ có tọa độ trực chuẩn $(X_1, \dots, X_n)$ thì đối với mục tiêu xạ ảnh $\{A_i; E\}$ nó có tọa độ $(x_1, \dots, x_{n+1})$ với $x_{n+1} \neq 0$ và $X_i = \dfrac{x_i}{x_{n+1}}$ ($i = 1, \dots, n$). Hai vectơ $\vec{u} = (u_1, \dots, u_n)$ và $\vec{v} = (v_1, \dots, v_n)$ đối với mục tiêu trực chuẩn này có tích vô hướng:
+Gọi $\{A_i; E\}$ là *mục tiêu xạ ảnh sinh ra* mục tiêu trực chuẩn $\{A_{n+1}; E_i\}$. Điều đó có nghĩa là $A_i$ là giao điểm của đường thẳng $A_{n+1} E_i$ với siêu phẳng vô tận $\mathcal{P}^{n-1}$ ($i = 1, 2, \dots, n$), còn $E$ là điểm của $\mathcal{E}^n$ có tọa độ trực chuẩn là $(1, 1, \dots, 1)$, tức là:
+$$
+\overrightarrow{A_{n+1} E} = \sum_{i=1}^n \overrightarrow{A_{n+1} E_i}.
+$$
+Nếu một điểm $X \in \mathcal{E}^n$ có tọa độ đối với mục tiêu trực chuẩn $\{A_{n+1}; E_i\}$ là $(X_1, X_2, \dots, X_n)$ thì nó có tọa độ đối với mục tiêu xạ ảnh $\{A_i; E\}$ là $(x_1, x_2, \dots, x_{n+1})$ với $x_{n+1} \neq 0$ và:
+$$
+X_i = \frac{x_i}{x_{n+1}} \qquad (i = 1, 2, \dots, n).
+$$
+Đối với mục tiêu trực chuẩn đã chọn, hai vectơ $\vec{u} = (u_1, u_2, \dots, u_n)$ và $\vec{v} = (v_1, v_2, \dots, v_n)$ *(đính chính sách gốc tr. 256 in nhầm chỉ số cuối thành $v_{n+1}$)* có tích vô hướng là:
 $$
 \vec{u} \cdot \vec{v} = \sum_{i=1}^n u_i v_i = [u]^* [v].
 $$
@@ -58,22 +62,22 @@ $$
 <Example id="ex-p11-2" title="Ví dụ tọa độ xạ ảnh và kiểm tra trực giao trong mô hình của E2">
 **Đề bài:** Trong mô hình xạ ảnh $\mathcal{P}^2$ của mặt phẳng Ơclit $\mathcal{E}^2$, viết tọa độ xạ ảnh của điểm $M$ có tọa độ trực chuẩn $(3, 4)$ và kiểm tra tính vuông góc của hai vectơ $\vec{u} = (3, 4)$, $\vec{v} = (4, -3)$.
 
-**Lời giải:** Điểm $M$ có tọa độ trực chuẩn $(3, 4)$ ứng với tọa độ xạ ảnh thuần nhất $(3, 4, 1)$ (hay $(6, 8, 2)$). Hai vectơ $\vec{u} = (3, 4)$ và $\vec{v} = (4, -3)$ có tích vô hướng $\vec{u} \cdot \vec{v} = 3\cdot 4 + 4\cdot(-3) = 0$, nên $\vec{u} \perp \vec{v}$.
+**Lời giải:** Điểm $M$ có tọa độ trực chuẩn $(3, 4)$ ứng với tọa độ xạ ảnh thuần nhất $(3, 4, 1)$ (hay $(6, 8, 2)$). Hai vectơ $\vec{u} = (3, 4)$ và $\vec{v} = (4, -3)$ có tích vô hướng $\vec{u} \cdot \vec{v} = 3 \cdot 4 + 4 \cdot (-3) = 0$, nên $\vec{u} \perp \vec{v}$.
 </Example>
 
 ## 2. Cái tuyệt đối của không gian xạ ảnh $\mathcal{P}^n$
 
-<Definition id="def-p11-3" title="Định nghĩa cái tuyệt đối trên siêu phẳng vô tận">
-Trong $\mathcal{P}^n$ với mục tiêu xạ ảnh $\{A_i; E\}$ đã chọn và siêu phẳng vô tận $\mathcal{P}^{n-1}: x_{n+1} = 0$, gọi $E' = A_{n+1} E \cap \mathcal{P}^{n-1}$ để lập mục tiêu xạ ảnh $\{A_1, \dots, A_n; E'\}$ trên $\mathcal{P}^{n-1}$.
+<Definition id="def-p11-3" title="Định nghĩa cái tuyệt đối trên siêu phẳng vô tận (tr. 256)">
+Trong $\mathcal{P}^n$ với mục tiêu xạ ảnh $\{A_i; E\}$, ta chọn siêu phẳng vô tận $\mathcal{P}^{n-1}$ có phương trình $x_{n+1} = 0$. Trong siêu phẳng $\mathcal{P}^{n-1}$, ta lấy mục tiêu $\{A_1, A_2, \dots, A_n; E'\}$, trong đó $E'$ là giao điểm của đường thẳng $A_{n+1} E$ với siêu phẳng $\mathcal{P}^{n-1}$.
 
-Siêu mặt trái xoan ảo $T$ nằm trong $\mathcal{P}^{n-1}$ (trong không gian xạ ảnh phức mở rộng) có phương trình đối với mục tiêu $\{A_1, \dots, A_n; E'\}$ là:
+Xét siêu mặt trái xoan không (siêu mặt bậc hai ảo) $T$ trong $\mathcal{P}^{n-1}$ có phương trình đối với mục tiêu $\{A_1, A_2, \dots, A_n; E'\}$ là:
 $$
 \begin{cases}
 [x]^* [x] = \displaystyle\sum_{i=1}^n x_i^2 = 0, \\
-x_{n+1} = 0
+x_{n+1} = 0.
 \end{cases}
 $$
-được gọi là *cái tuyệt đối* của mô hình xạ ảnh không gian Ơclit $\mathcal{E}^n$.
+Siêu mặt trái xoan không $T$ được gọi là *cái tuyệt đối* của mô hình xạ ảnh không gian Ơclit $\mathcal{E}^n$ (hay cái tuyệt đối của không gian xạ ảnh $\mathcal{P}^n$ gắn với cấu trúc Ơclit đã chọn).
 </Definition>
 
 <Example id="ex-p11-4" title="Ví dụ xác định cái tuyệt đối trong P2 và P3">
@@ -81,23 +85,25 @@ $$
 
 **Lời giải:**
 - Trong $\mathcal{P}^2$ (đường thẳng vô tận $x_3 = 0$), cái tuyệt đối $T$ xác định bởi $x_1^2 + x_2^2 = 0,\; x_3 = 0$, gồm hai điểm ảo liên hợp $I(1, i, 0)$ và $J(1, -i, 0)$.
-- Trong $\mathcal{P}^3$ (mặt phẳng vô tận $x_4 = 0$), cái tuyệt đối $T$ xác định bởi $x_1^2 + x_2^2 + x_3^2 = 0,\; x_4 = 0$, là một đường conic ảo trên mặt phẳng vô tận.
+- Trong $\mathcal{P}^3$ (mặt phẳng vô tận $x_4 = 0$), cái tuyệt đối $T$ xác định bởi $x_1^2 + x_2^2 + x_3^2 = 0,\; x_4 = 0$, là một đường conic ảo (đường trái xoan không) trên mặt phẳng vô tận.
 </Example>
 
 ## 3. Vài khái niệm cơ bản của hình học Ơclit thể hiện trên mô hình
 
-<Theorem id="thm-p11-5" title="a) Sự vuông góc của hai đường thẳng">
+<Theorem id="thm-p11-5" title="a) Sự vuông góc của hai đường thẳng (tr. 256–257)">
 Điều kiện cần và đủ để hai đường thẳng $d$ và $d'$ trong $\mathcal{E}^n$ vuông góc với nhau là hai điểm vô tận của chúng liên hợp với nhau đối với cái tuyệt đối $T$.
 </Theorem>
 
 <Proof of="thm-p11-5">
-Qua gốc $A_{n+1}$ của mục tiêu trực chuẩn, dựng hai đường thẳng $d_1 \parallel d$ và $d'_1 \parallel d'$, rồi lấy trên $d_1, d'_1$ các điểm $X(X_1, \dots, X_n)$ và $X'(X'_1, \dots, X'_n)$ khác $A_{n+1}$. Hai điểm vô tận của $d_1, d'_1$ (cũng là điểm vô tận của $d, d'$) có tọa độ xạ ảnh trên $\mathcal{P}^{n-1}: x_{n+1} = 0$ là:
+Qua gốc $A_{n+1}$ của mục tiêu trực chuẩn $\{A_{n+1}; E_i\}$, ta dựng hai đường thẳng $d_1$ và $d'_1$ lần lượt song song với $d$ và $d'$. Trên $d_1$ và $d'_1$ ta lần lượt lấy hai điểm $X$ và $X'$ khác $A_{n+1}$ có tọa độ trực chuẩn là $(X_1, X_2, \dots, X_n)$ và $(X'_1, X'_2, \dots, X'_n)$.
+
+Gọi $A_\infty$ và $A'_\infty$ lần lượt là hai điểm vô tận của $d_1$ và $d'_1$ (cũng là hai điểm vô tận của $d$ và $d'$, Hình 64, tr. 257). Khi đó đối với mục tiêu xạ ảnh $\{A_i; E\}$ (với $\mathcal{P}^{n-1}: x_{n+1} = 0$), tọa độ xạ ảnh của $A_\infty$ và $A'_\infty$ là:
 $$
-A_\infty(X_1, \dots, X_n, 0), \qquad A'_\infty(X'_1, \dots, X'_n, 0).
+A_\infty = (X_1, X_2, \dots, X_n, 0), \qquad A'_\infty = (X'_1, X'_2, \dots, X'_n, 0).
 $$
-Ta có:
+Điều kiện cần và đủ để $d \perp d'$ (tức $d_1 \perp d'_1$) là:
 $$
-d \perp d' \iff d_1 \perp d'_1 \iff \overrightarrow{A_{n+1}X} \cdot \overrightarrow{A_{n+1}X'} = 0 \iff \sum_{i=1}^n X_i X'_i = 0.
+\overrightarrow{A_{n+1} X} \cdot \overrightarrow{A_{n+1} X'} = 0 \iff \sum_{i=1}^n X_i X'_i = 0.
 $$
 Trong $\mathcal{P}^{n-1}$, đẳng thức $\sum_{i=1}^n X_i X'_i = 0$ chính là điều kiện cần và đủ để hai điểm $A_\infty$ và $A'_\infty$ liên hợp với nhau đối với cái tuyệt đối $T: \sum_{i=1}^n x_i^2 = 0$.
 </Proof>
@@ -106,24 +112,53 @@ Trong $\mathcal{P}^{n-1}$, đẳng thức $\sum_{i=1}^n X_i X'_i = 0$ chính là
 **Đề bài:** Trong $\mathcal{E}^2$, xét cặp đường thẳng có phương $(1, 2)$ và $(2, -1)$, cùng cặp đường thẳng có phương $(1, 2)$ và $(1, 1)$. Kiểm tra sự vuông góc thông qua cái tuyệt đối $T$ và tính tỉ số kép $(UVIJ)$ đối với cặp thứ nhất (với $I(1, i, 0), J(1, -i, 0)$).
 
 **Lời giải:**
-- Cặp thứ nhất có hai điểm vô tận $U(1, 2, 0)$ và $V(2, -1, 0)$ thỏa $1\cdot 2 + 2\cdot(-1) = 0$, nên liên hợp đối với $T$ và vuông góc nhau. Trên đường thẳng vô tận $x_3 = 0$, tọa độ không thuần nhất $\dfrac{x_1}{x_2}$ của $U, V, I, J$ lần lượt là $\dfrac{1}{2}, -2, -i, i$, cho tỉ số kép:
+- Cặp thứ nhất có hai điểm vô tận $U(1, 2, 0)$ và $V(2, -1, 0)$ thỏa $1 \cdot 2 + 2 \cdot (-1) = 0$, nên liên hợp đối với $T$ và vuông góc nhau. Trên đường thẳng vô tận $x_3 = 0$, tọa độ không thuần nhất $\dfrac{x_1}{x_2}$ của $U, V, I, J$ lần lượt là $\dfrac{1}{2}, -2, -i, i$, cho tỉ số kép:
   $$
   (UVIJ) = \frac{-i - \frac{1}{2}}{-i + 2} : \frac{i - \frac{1}{2}}{i + 2} = \frac{-2i - 1}{-2i + 4} : \frac{2i - 1}{2i + 4} = \left(-\frac{1}{2}\right) : \left(\frac{1}{2}\right) = -1.
   $$
-- Cặp thứ hai có $U(1, 2, 0)$ và $W(1, 1, 0)$ cho $1\cdot 1 + 2\cdot 1 = 3 \neq 0$, nên không vuông góc.
+- Cặp thứ hai có $U(1, 2, 0)$ và $W(1, 1, 0)$ cho $1 \cdot 1 + 2 \cdot 1 = 3 \neq 0$, nên không vuông góc.
 </Example>
 
-<Theorem id="thm-p11-8" title="b) Đặc trưng xạ ảnh của siêu cầu">
-Một siêu mặt bậc hai trong $\mathcal{E}^n$ là một siêu cầu khi và chỉ khi phần mở rộng xạ ảnh của nó cắt siêu phẳng vô tận $\mathcal{P}^{n-1}$ theo đúng cái tuyệt đối $T$.
+<Theorem id="thm-p11-8" title="b) Đặc trưng xạ ảnh của siêu cầu (tr. 257–259)">
+Mỗi siêu mặt bậc hai trong không gian Ơclit $\mathcal{E}^n$ là một siêu cầu khi và chỉ khi phần mở rộng xạ ảnh của nó cắt siêu phẳng vô tận $\mathcal{P}^{n-1}$ theo đúng cái tuyệt đối $T$.
 </Theorem>
 
 <Proof of="thm-p11-8">
-- **Chiều thuận:** Một siêu cầu trong $\mathcal{E}^n$ có tâm $(X_1^0, \dots, X_n^0)$ và bán kính $R$ có phương trình $\sum_{i=1}^n (X_i - X_i^0)^2 = R^2 \quad (1)$. Chuyển sang tọa độ xạ ảnh $X_i = \dfrac{x_i}{x_{n+1}}$:
+- **Chiều thuận:** Mỗi siêu cầu trong $\mathcal{E}^n$ có phương trình đối với mục tiêu trực chuẩn $\{A_{n+1}; E_i\}$ là:
   $$
-  \sum_{i=1}^n (x_i - X_i^0 x_{n+1})^2 = R^2 x_{n+1}^2. \tag{2}
+  \sum_{i=1}^n (X_i - X_i^0)^2 = R^2, \tag{1}
   $$
-  Cho $x_{n+1} = 0$, giao với $\mathcal{P}^{n-1}$ có phương trình $\sum_{i=1}^n x_i^2 = 0$, chính là cái tuyệt đối $T$.
-- **Chiều đảo:** Giả sử siêu mặt bậc hai $(S)$ trong $\mathcal{E}^n$ có phương trình $\sum_{i,j=1}^n a_{ij} X_i X_j + 2\sum_{i=1}^n a_{i,n+1} X_i + a_{n+1,n+1} = 0 \quad (4)$, ứng với phương trình xạ ảnh $\sum_{i,j=1}^{n+1} a_{ij} x_i x_j = 0$. Giao của nó với $x_{n+1} = 0$ là $\sum_{i,j=1}^n a_{ij} x_i x_j = 0$. Để giao này trùng với $T: \sum_{i=1}^n x_i^2 = 0$, phải tồn tại $k \neq 0$ sao cho $a_{ij} = k\delta_{ij}$ ($1 \le i, j \le n$); khi đó $(4)$ trở thành $k\sum_{i=1}^n X_i^2 + 2\sum_{i=1}^n a_{i,n+1} X_i + a_{n+1,n+1} = 0$, là phương trình của một siêu cầu (thực, điểm hoặc ảo).
+  trong đó $(X_1^0, X_2^0, \dots, X_n^0)$ là tọa độ của tâm siêu cầu (ứng với tọa độ xạ ảnh $(x_1^0, x_2^0, \dots, x_{n+1}^0)$ với $x_{n+1}^0 \neq 0$) và $R$ là bán kính của siêu cầu. Chuyển sang tọa độ xạ ảnh $X_i = \dfrac{x_i}{x_{n+1}}$ và $X_i^0 = \dfrac{x_i^0}{x_{n+1}^0}$, ta đưa phương trình siêu cầu về dạng:
+  $$
+  \sum_{i=1}^n \left(\frac{x_i}{x_{n+1}} - \frac{x_i^0}{x_{n+1}^0}\right)^2 = R^2, \tag{2}
+  $$
+  hay quy đồng mẫu số:
+  $$
+  \sum_{i=1}^n (x_{n+1}^0 x_i - x_i^0 x_{n+1})^2 = R^2 (x_{n+1}^0)^2 x_{n+1}^2. \tag{3}
+  $$
+  Để tìm giao của siêu cầu với siêu phẳng vô tận $x_{n+1} = 0$, ta thay $x_{n+1} = 0$ vào $(3)$:
+  $$
+  \sum_{i=1}^n (x_{n+1}^0)^2 x_i^2 = 0 \iff \sum_{i=1}^n x_i^2 = 0 \qquad (\text{vì } x_{n+1}^0 \neq 0).
+  $$
+  Đó chính là phương trình của cái tuyệt đối $T$. Vậy mọi siêu cầu của $\mathcal{E}^n$ đều cắt siêu phẳng vô tận theo cái tuyệt đối $T$.
+
+- **Chiều đảo:** Ngược lại, giả sử $(S)$ là một siêu mặt bậc hai của $\mathcal{E}^n$ có phương trình đối với mục tiêu trực chuẩn $\{A_{n+1}; E_i\}$ là:
+  $$
+  \sum_{i,j=1}^n a_{ij} X_i X_j + 2\sum_{i=1}^n a_{i,n+1} X_i + a_{n+1,n+1} = 0. \tag{4}
+  $$
+  Chuyển sang tọa độ xạ ảnh ta có phương trình thuần nhất:
+  $$
+  \sum_{i,j=1}^{n+1} a_{ij} x_i x_j = 0. \tag{4'}
+  $$
+  Giao của siêu mặt $(4')$ với siêu phẳng vô tận $x_{n+1} = 0$ là:
+  $$
+  \sum_{i,j=1}^n a_{ij} x_i x_j = 0. \tag{5}
+  $$
+  Vì giao đó trùng với cái tuyệt đối $T: \sum_{i=1}^n x_i^2 = 0$ nên $a_{ij} = k\delta_{ij}$ với $k \neq 0$ ($1 \le i, j \le n$). Khi đó phương trình $(4)$ trở thành:
+  $$
+  k \sum_{i=1}^n X_i^2 + 2\sum_{i=1}^n a_{i,n+1} X_i + a_{n+1,n+1} = 0. \tag{6}
+  $$
+  Phương trình $(6)$ chính là phương trình của một siêu cầu (có thể là siêu cầu thực, siêu cầu điểm hoặc siêu cầu ảo). Định lí được chứng minh.
 </Proof>
 
 <Example id="ex-p11-10" title="Ví dụ phân biệt đường tròn và elip bằng giao với đường thẳng vô tận">
@@ -134,24 +169,52 @@ Một siêu mặt bậc hai trong $\mathcal{E}^n$ là một siêu cầu khi và 
 - Elip $x_1^2 + 4x_2^2 - x_3^2 = 0$ giao với $x_3 = 0$ cho $x_1^2 + 4x_2^2 = 0$, gồm hai điểm $(2, \pm i, 0) \neq (1, \pm i, 0)$ (khác $T$), nên không phải là đường tròn.
 </Example>
 
-<Theorem id="thm-p11-11" title="c) Đặc trưng xạ ảnh của phép đồng dạng">
-Một phép biến đổi của không gian Ơclit $\mathcal{E}^n$ là phép đồng dạng khi và chỉ khi nó được sinh ra bởi một phép biến đổi xạ ảnh của $\mathcal{P}^n$ giữ nguyên siêu phẳng vô tận $\mathcal{P}^{n-1}$ đồng thời biến cái tuyệt đối $T$ thành chính nó.
+<Theorem id="thm-p11-11" title="c) Đặc trưng xạ ảnh của phép đồng dạng (tr. 259–260)">
+Mỗi phép biến đổi afin của không gian Ơclit $\mathcal{E}^n$ là một phép đồng dạng khi và chỉ khi nó được sinh ra bởi một phép biến đổi xạ ảnh của $\mathcal{P}^n$ giữ nguyên siêu phẳng vô tận $\mathcal{P}^{n-1}$ và giữ nguyên cái tuyệt đối $T$.
 </Theorem>
 
 <Proof of="thm-p11-11">
-Đối với mục tiêu trực chuẩn, mỗi phép biến đổi afin của $\mathcal{E}^n$ có phương trình $X'_i = \sum_{j=1}^n b_{ij} X_j + b_{i,n+1}$ ($\det B \neq 0$ với $B = [b_{ij}]$), được sinh ra bởi phép biến đổi xạ ảnh bảo toàn $\mathcal{P}^{n-1}: x_{n+1} = 0$:
+Đối với mục tiêu trực chuẩn đã chọn, mỗi phép biến đổi afin của $\mathcal{E}^n$ có phương trình *(đính chính sách gốc tr. 259 ở $(7)$ in nhầm cận trên tổng thành $n + 1$)*:
+$$
+X'_i = \sum_{j=1}^n b_{ij} X_j + b_{i,n+1} \qquad (i = 1, 2, \dots, n), \tag{7}
+$$
+trong đó ma trận $B = [b_{ij}]_{1 \le i,j \le n}$ không suy biến ($\det B \neq 0$). Theo §6, phép biến đổi afin $(7)$ được sinh ra bởi phép biến đổi xạ ảnh bảo toàn siêu phẳng vô tận $\mathcal{P}^{n-1}: x_{n+1} = 0$:
 $$
 \begin{cases}
-x'_i = \displaystyle\sum_{j=1}^{n+1} b_{ij} x_j & (i = 1, \dots, n), \\[6pt]
+x'_i = \displaystyle\sum_{j=1}^{n+1} b_{ij} x_j & (i = 1, 2, \dots, n), \\[6pt]
 x'_{n+1} = x_{n+1}.
-\end{cases}
+\end{cases} \tag{8}
 $$
-Trên siêu phẳng vô tận $\mathcal{P}^{n-1}$ ($x_{n+1} = 0$), phép biến đổi thu hẹp có phương trình $[x'] = B[x] \iff [x] = B^{-1}[x']$, nên phương trình của $T: [x]^* [x] = 0$ chuyển thành:
+Phép biến đổi $(8)$ sinh ra trên siêu phẳng vô tận $\mathcal{P}^{n-1}$ ($x_{n+1} = 0$) phép biến đổi:
 $$
-[x']^* (B^{-1})^* B^{-1} [x'] = 0 \iff [x']^* (B B^*)^{-1} [x'] = 0.
+x'_i = \sum_{j=1}^n b_{ij} x_j \qquad (i = 1, 2, \dots, n), \tag{9}
 $$
-- Nếu phép biến đổi trên $\mathcal{E}^n$ là phép đồng dạng thì $B B^* = k I_n$ ($k > 0$), nên phương trình ảnh trở thành $\dfrac{1}{k} [x']^* [x'] = 0 \iff [x']^* [x'] = 0$, tức $T$ biến thành chính nó.
-- Ngược lại, nếu $T$ biến thành chính nó thì dạng toàn phương $[x']^* (B B^*)^{-1} [x']$ phải tỉ lệ với $[x']^* [x']$, tức $(B B^*)^{-1} = \lambda I_n \iff B B^* = \dfrac{1}{\lambda} I_n$ (với $\dfrac{1}{\lambda} > 0$ do $B$ thực không suy biến), suy ra phép biến đổi afin đã cho là một phép đồng dạng.
+hay viết dưới dạng ma trận cột trong $\mathcal{P}^{n-1}$:
+$$
+[x'] = B [x]. \tag{10}
+$$
+Ta suy ra:
+$$
+[x] = B^{-1} [x']. \tag{11}
+$$
+Do đó dạng toàn phương của cái tuyệt đối $T$ biến đổi như sau:
+$$
+[x]^* [x] = [x']^* (B^{-1})^* B^{-1} [x'] = [x']^* (B B^*)^{-1} [x']. \tag{12}
+$$
+- **Chiều thuận:** Nếu phép biến đổi afin $(7)$ là phép đồng dạng thì $B B^* = k I_n$ với $k > 0$ ($k \neq 0$). Khi đó phép biến đổi $(9)$ (hay $(10)$) biến mỗi điểm $(x_1, x_2, \dots, x_n)$ của cái tuyệt đối $T$ thành điểm $(x'_1, x'_2, \dots, x'_n)$ thỏa mãn:
+  $$
+  [x']^* (B B^*)^{-1} [x'] = 0, \tag{13}
+  $$
+  hay $\dfrac{1}{k} [x']^* [x'] = 0$, tương đương:
+  $$
+  [x']^* [x'] = 0, \tag{14}
+  $$
+  nghĩa là $(x'_1, x'_2, \dots, x'_n) \in T$. Vậy $T$ biến thành chính nó.
+- **Chiều đảo:** Ngược lại, nếu phép biến đổi $(9)$ biến $T$ thành chính nó thì phương trình $(13)$ phải trùng với phương trình $(14)$, nên tồn tại hằng số $k \neq 0$ sao cho:
+  $$
+  (B B^*)^{-1} = k I_n \iff B B^* = \frac{1}{k} I_n
+  $$
+  (vì $B$ là ma trận thực không suy biến nên $B B^*$ xác định dương, kéo theo $\dfrac{1}{k} > 0$). Điều đó chứng tỏ phép biến đổi $(7)$ là một phép đồng dạng của $\mathcal{E}^n$.
 </Proof>
 
 <Example id="ex-p11-13" title="Ví dụ kiểm tra phép đồng dạng và phép trượt đối với cái tuyệt đối T">
@@ -164,19 +227,23 @@ $$
 
 ## 4. Các nhóm con của nhóm các phép biến đổi xạ ảnh
 
-<Definition id="def-p11-14" title="Tháp phân cấp nhóm biến đổi và các nền hình học theo chương trình Erlangen">
-Gọi $\mathcal{K}^n$ là nhóm các phép biến đổi xạ ảnh của $\mathcal{P}^n$:
-- Các phép thuộc $\mathcal{K}^n$ giữ nguyên siêu phẳng vô tận $\mathcal{P}^{n-1}$ lập thành nhóm con đẳng cấu với nhóm afin của $\mathcal{A}^n = \mathcal{P}^n \setminus \mathcal{P}^{n-1}$.
-- Các phép thuộc $\mathcal{K}^n$ giữ nguyên cả $\mathcal{P}^{n-1}$ lẫn cái tuyệt đối $T$ lập thành nhóm con đẳng cấu với nhóm các phép đồng dạng của $\mathcal{E}^n$ (và nhóm con nhỏ hơn nữa với $\det B = \pm 1, B B^* = I_n$ là nhóm các phép dời hình / đẳng cự).
+<Definition id="def-p11-14" title="Tháp phân cấp nhóm biến đổi và các nền hình học theo Chương trình Erlangen (tr. 260–261)">
+Gọi $\mathcal{K}^n$ là nhóm các phép biến đổi xạ ảnh của $\mathcal{P}^n$, và khi đó hình học xạ ảnh là hình học của nhóm $\mathcal{K}^n$:
+- Nếu trong $\mathcal{P}^n$ chọn một siêu phẳng $\mathcal{P}^{n-1}$ làm siêu phẳng vô tận thì các phép biến đổi xạ ảnh giữ nguyên $\mathcal{P}^{n-1}$ làm thành một nhóm con của $\mathcal{K}^n$, đẳng cấu với nhóm các phép biến đổi afin của không gian afin $\mathcal{A}^n = \mathcal{P}^n \setminus \mathcal{P}^{n-1}$.
+- Nếu xét tập hợp các phép biến đổi xạ ảnh giữ nguyên cả $\mathcal{P}^{n-1}$ lẫn cái tuyệt đối $T$ thì tập hợp đó làm thành một nhóm con đẳng cấu với nhóm các phép đồng dạng của $\mathcal{E}^n$ (và thu hẹp thêm điều kiện $B B^* = I_n$ cho nhóm con các phép dời hình / đẳng cự).
 
-Ta có dây chuyền bao hàm các nhóm biến đổi và bao hàm ngược chiều của các nền hình học tương ứng:
+Tóm lại ta có dây chuyền bao hàm các nhóm biến đổi và bao hàm ngược chiều của các nền hình học tương ứng:
 $$
-\text{nhóm xạ ảnh} \supset \text{nhóm afin} \supset \text{nhóm đồng dạng} \supset \text{nhóm dời hình},
+\text{nhóm xạ ảnh} \supset \text{nhóm afin} \supset \text{nhóm đồng dạng} \supset \text{nhóm dời},
 $$
 $$
 \text{hình học xạ ảnh} \subset \text{hình học afin} \subset \text{hình học đồng dạng} \subset \text{hình học Ơclit}.
 $$
 </Definition>
+
+<Remark id="rem-p11-14" title="Ý nghĩa sư phạm của quan điểm nhóm (tr. 261)">
+Việc nghiên cứu hình học theo quan điểm nhóm (Chương trình Erlangen) giúp thấy rõ mối liên quan hữu cơ giữa các nền hình học xạ ảnh, afin và Ơclit, đồng thời hiểu sâu nội dung và cấu trúc của chương trình hình học phổ thông nhờ các công cụ đại số chính xác.
+</Remark>
 
 <Example id="ex-p11-15" title="Ví dụ phân loại phép quay và phép giãn một chiều trong tháp nhóm Klein">
 **Đề bài:** Trong $\mathcal{E}^2$, xếp phép quay $90^\circ$ ($X'_1 = -X_2,\; X'_2 = X_1$) và phép giãn trục hoành ($X'_1 = 2X_1,\; X'_2 = X_2$) vào đúng bậc trong dây chuyền nhóm ở Mục 4.
@@ -186,21 +253,34 @@ $$
 
 ## 5. Mô hình xạ ảnh của mặt phẳng Ơclit $\mathcal{E}^2$
 
-<Definition id="def-p11-16" title="a) Hai điểm cyclic trên đường thẳng vô tận">
-Trong $\mathcal{P}^2$, chọn đường thẳng vô tận $\Delta: x_3 = 0$ (đi qua $A_1, A_2$ của mục tiêu xạ ảnh sinh ra mục tiêu trực chuẩn của $\mathcal{E}^2$). Cái tuyệt đối $T$ trên $\Delta$ gồm hai điểm ảo liên hợp thỏa mãn hệ $x_1^2 + x_2^2 = 0,\; x_3 = 0$:
+<Definition id="def-p11-16" title="a) Hai điểm cyclic trên đường thẳng vô tận (tr. 261)">
+Trong mặt phẳng xạ ảnh $\mathcal{P}^2$, chọn một đường thẳng $\Delta$ làm đường thẳng vô tận và chọn mục tiêu xạ ảnh $\{A_1, A_2, A_3; E\}$ sinh ra mục tiêu trực chuẩn của $\mathcal{E}^2$ sao cho $\Delta$ có phương trình $x_3 = 0$ (đi qua $A_1, A_2$, Hình 65, tr. 261).
+
+Cái tuyệt đối $T$ trên $\Delta$ là cặp điểm ảo liên hợp $I, J$ thỏa mãn hệ phương trình:
 $$
-I(1, i, 0), \qquad J(1, -i, 0),
+\begin{cases}
+x_1^2 + x_2^2 + x_3^2 = 0, \\
+x_3 = 0
+\end{cases}
+\iff
+\begin{cases}
+x_1^2 + x_2^2 = 0, \\
+x_3 = 0.
+\end{cases}
 $$
-được gọi là *hai điểm cyclic* (điểm vòng) của mô hình mặt phẳng Ơclit.
+Ta có $I(1, i, 0)$ và $J(1, -i, 0)$, được gọi là *hai điểm cyclic* (hay *hai viên điểm*) của mô hình mặt phẳng Ơclit.
 </Definition>
 
-<Theorem id="thm-p11-17" title="b) Biểu diễn các khái niệm của E2 qua đường thẳng vô tận và hai điểm cyclic">
+<Theorem id="thm-p11-17" title="b) Diễn tả một số khái niệm của mặt phẳng Ơclit E2 trên mô hình xạ ảnh (tr. 261–263)">
 Trong mô hình xạ ảnh của $\mathcal{E}^2$ với đường thẳng vô tận $\Delta$ và hai điểm cyclic $I, J \in \Delta$:
-- **Hai đường thẳng vuông góc:** Hai đường thẳng $a, b$ có các điểm vô tận $U, V \in \Delta$ vuông góc với nhau khi và chỉ khi $(UVIJ) = -1$.
-- **Đường tròn:** Là đường conic thực không suy biến $(S)$ cắt $\Delta$ tại đúng hai điểm cyclic $I, J$.
-- **Đường hypebol vuông:** Là đường conic thực $(S)$ cắt $\Delta$ tại hai điểm thực $M, N$ sao cho $(MNIJ) = -1$; hai tiếp tuyến của $(S)$ tại $M, N$ là hai tiệm cận vuông góc và cắt nhau tại tâm $O$.
-- **Đường parabol:** Là đường conic thực $(S)$ tiếp xúc với $\Delta$ tại một điểm $U$. Nếu $T_0 \in \Delta$ thỏa $(UT_0 IJ) = -1$ thì đường đối cực $UM$ của $T_0$ đối với $(S)$ là trục đối xứng (với $M \in (S) \setminus \{U\}$ là đỉnh parabol, tiếp tuyến $MT_0 \perp MU$); giao của các tiếp tuyến kẻ từ $I, J$ xác định tiêu điểm thực $F$, và đường đối cực của $F$ là đường chuẩn $d$ đi qua $T_0$.
-- **Đường elip:** Là đường conic thực $(S)$ không có điểm thực chung với $\Delta$; đối cực của mỗi điểm trên $\Delta$ đi qua tâm $O$ (đường kính), nên $\Delta$ chính là đường đối cực của tâm $O$ đối với $(S)$.
+- **Hai đường thẳng vuông góc (Hình 66, tr. 261–262):** Hai đường thẳng $a, b$ có hai phương xác định lần lượt bởi hai điểm vô tận $U, V \in \Delta$ biểu thị cho hai đường thẳng vuông góc với nhau khi và chỉ khi:
+  $$
+  (UVIJ) = -1.
+  $$
+- **Đường tròn (Hình 67, tr. 262):** Là đường trái xoan (conic thực không suy biến) $(S)$ cắt đường thẳng vô tận $\Delta$ tại đúng hai điểm cyclic $I, J$.
+- **Đường hypebol vuông (Hình 68, tr. 262):** Là đường trái xoan $(S)$ cắt $\Delta$ tại hai điểm thực $M, N$ sao cho $(MNIJ) = -1$. Các tiếp tuyến của $(S)$ tại $M, N$ là các đường tiệm cận của hypebol và cắt nhau tại tâm $O$ của hypebol.
+- **Đường parabol (Hình 69, tr. 262–263):** Là đường trái xoan $(S)$ tiếp xúc với đường thẳng vô tận $\Delta$ tại một điểm $U$. Gọi $T_0 \in \Delta$ là điểm sao cho $(UT_0 IJ) = -1$ và gọi $UM$ là đường đối cực của $T_0$ đối với $(S)$ (cắt $(S)$ tại đỉnh $M \neq U$). Khi đó $UM$ là trục đối xứng của parabol (với tiếp tuyến $MT_0 \perp MU$ vì $(UT_0 IJ) = -1$), các đường thẳng qua $U$ biểu thị các đường thẳng song song với trục $MU$; các tiếp tuyến xuất phát từ $I$ và $J$ cắt nhau tại tiêu điểm thực $F$, và đường đối cực của $F$ đối với $(S)$ là đường thẳng $d$ đi qua $T_0$ biểu thị cho đường chuẩn của parabol.
+- **Đường elip (Hình 70, tr. 263):** Là đường trái xoan $(S)$ không cắt đường thẳng vô tận $\Delta$ tại điểm thực nào. Từ một điểm $M \in \Delta$, dựng hai tiếp tuyến tiếp xúc với $(S)$ tại $A$ và $B$, ta có đường thẳng $AB$ là một đường kính của elip; tương tự từ điểm $N \neq M$ trên $\Delta$ dựng được một đường kính khác là $CD$. Điểm $O = AB \cap CD$ biểu thị cho tâm của elip; như vậy đường thẳng vô tận $\Delta$ là đường đối cực của tâm $O$ đối với $(S)$.
 </Theorem>
 
 <Example id="ex-p11-18" title="Ví dụ kiểm chứng hypebol vuông, parabol và elip trong mô hình xạ ảnh của E2">
@@ -215,41 +295,110 @@ Trong mô hình xạ ảnh của $\mathcal{E}^2$ với đường thẳng vô t�
    (MNIJ) = \frac{-i - 1}{-i + 1} : \frac{i - 1}{i + 1} = (-i) : i = -1,
    $$
    xác nhận hai tiệm cận vuông góc.
-2. **Parabol** $x_2^2 - x_1 x_3 = 0$ tiếp xúc $\Delta$ tại $U(1, 0, 0)$. Điểm $T_0(0, 1, 0) \in \Delta$ liên hợp với $U$ đối với cái tuyệt đối ($1\cdot 0 + 0\cdot 1 = 0 \iff (UT_0 IJ) = -1$); đường đối cực của $T_0$ đối với parabol là $x_2 = 0$ (trục đối xứng, cắt parabol tại đỉnh $M(0, 0, 1)$). Tiêu điểm $F\left(\dfrac{1}{4}, 0\right) \equiv (1, 0, 4)$ có đường đối cực $-\dfrac{1}{2}(4x_1 + x_3) = 0 \iff X_1 = -\dfrac{1}{4}$ (đường chuẩn đi qua $T_0$).
+2. **Parabol** $x_2^2 - x_1 x_3 = 0$ tiếp xúc $\Delta$ tại $U(1, 0, 0)$. Điểm $T_0(0, 1, 0) \in \Delta$ liên hợp với $U$ đối với cái tuyệt đối ($1 \cdot 0 + 0 \cdot 1 = 0 \iff (UT_0 IJ) = -1$); đường đối cực của $T_0$ đối với parabol là $x_2 = 0$ (trục đối xứng, cắt parabol tại đỉnh $M(0, 0, 1)$). Hai tiếp tuyến không trùng $\Delta$ kẻ từ $I(1, i, 0)$ và $J(1, -i, 0)$ có phương trình $-4x_1 \mp 4i x_2 + x_3 = 0$, cắt nhau tại tiêu điểm thực $F(1, 0, 4) \equiv \left(\dfrac{1}{4}, 0\right)$; đường đối cực của $F$ là $4x_1 + x_3 = 0 \iff X_1 = -\dfrac{1}{4}$ (đường chuẩn đi qua $T_0$).
 3. **Elip** $x_1^2 + 4x_2^2 - x_3^2 = 0$ không cắt $\Delta$ tại điểm thực nào. Đối cực của $M_1(1, 0, 0) \in \Delta$ là $x_1 = 0$ và đối cực của $M_2(0, 1, 0) \in \Delta$ là $x_2 = 0$; hai đường kính cắt nhau tại tâm $O(0, 0, 1)$, và đối cực của $O$ là $x_3 = 0$ (chính là $\Delta$).
 </Example>
 
-## Bài tập vận dụng và củng cố
+## Bài tập vận dụng và củng cố (§11, tr. 280)
 
-<Exercise id="exr-p11-1" title="Vuông góc và cái tuyệt đối (§11, mục 3a)">
-Trong mô hình xạ ảnh của $\mathcal{E}^2$, hai đường thẳng có phương $(1, 3)$ và $(3, -1)$ có vuông góc với nhau không? Giải thích thông qua cái tuyệt đối $T$.
+<Exercise id="exr-p11-3-92" title="Bài 3.92 — Hai đường thẳng và hai đường phân giác làm thành một chùm điều hòa (tr. 280)">
+Chứng minh rằng trong mặt phẳng Ơclit hai đường phân giác của góc hợp thành bởi hai đường thẳng $a, b$ cùng với $a, b$ làm thành một chùm điều hòa.
 
 <Hint>
-Hai đường thẳng vuông góc khi và chỉ khi hai điểm vô tận của chúng trên $x_3 = 0$ liên hợp với nhau đối với cái tuyệt đối $T: x_1^2 + x_2^2 = 0$.
+Gọi $O = a \cap b$ và gọi $c, d$ là hai đường phân giác vuông góc của góc hợp bởi $a$ và $b$. Chọn mục tiêu trực chuẩn gốc $O$ có hai trục tọa độ là chính $c$ và $d$ (hoặc dùng phép đối xứng trực giao qua $c$ kết hợp với tính bảo toàn tỉ số kép), rồi tính tỉ số kép của bốn giao điểm trên đường thẳng vô tận $\Delta: x_3 = 0$.
 </Hint>
 
 <Solution>
-Hai điểm vô tận tương ứng trên $x_3 = 0$ là $U(1, 3, 0)$ và $V(3, -1, 0)$. Điều kiện liên hợp đối với $T: x_1^2 + x_2^2 = 0$ là $1\cdot 3 + 3\cdot(-1) = 0$ (đúng).
+Giả sử $a$ và $b$ là hai đường thẳng phân biệt cắt nhau tại $O$ trong mặt phẳng Ơclit $\mathcal{E}^2$, và gọi $c, d$ là hai đường phân giác (trong và ngoài) của góc hợp bởi $a$ và $b$. Ta đã biết hai đường phân giác $c$ và $d$ vuông góc với nhau tại $O$.
 
-**Đáp án:** Có vuông góc, vì hai điểm vô tận của chúng liên hợp đối với cái tuyệt đối $T$.
+**Cách 1 (Giải tích trong mô hình xạ ảnh của $\mathcal{E}^2$):**
+Chọn mục tiêu trực chuẩn $\{O; E_1, E_2\}$ trong $\mathcal{E}^2$ có gốc $O$ và hai trục tọa độ lần lượt trùng với hai đường phân giác vuông góc $c$ (phương trình $X_2 = 0$) và $d$ (phương trình $X_1 = 0$). Xét mục tiêu xạ ảnh sinh ra $\{A_1, A_2, A_3; E\}$ với $A_3 \equiv O$ và đường thẳng vô tận $\Delta: x_3 = 0$.
+
+Vì $c$ và $d$ là hai đường phân giác của góc hợp bởi $a$ và $b$, nên $a$ và $b$ đối xứng với nhau qua hai trục tọa độ $c$ và $d$; do đó chúng có hệ số góc đối nhau $k$ và $-k$ ($k \in \mathbb{R} \setminus \{0\}$). Phương trình thuần nhất của bốn đường thẳng thuộc chùm tâm $O$ là:
+$$
+a: k x_1 - x_2 = 0, \qquad b: k x_1 + x_2 = 0, \qquad c: x_2 = 0, \qquad d: x_1 = 0.
+$$
+Cắt chùm bốn đường thẳng $\{a, b, c, d\}$ bởi đường thẳng vô tận $\Delta: x_3 = 0$, ta thu được bốn điểm vô tận:
+$$
+A_\infty(1, k, 0), \qquad B_\infty(1, -k, 0), \qquad C_\infty(1, 0, 0), \qquad D_\infty(0, 1, 0).
+$$
+Biểu diễn tọa độ của $A_\infty, B_\infty$ qua hai điểm cơ sở $C_\infty, D_\infty$ trên $\Delta$:
+$$
+[A_\infty] = [C_\infty] + k [D_\infty], \qquad [B_\infty] = [C_\infty] - k [D_\infty].
+$$
+Theo công thức tỉ số kép, ta có:
+$$
+(abcd) = (A_\infty B_\infty C_\infty D_\infty) = (C_\infty D_\infty A_\infty B_\infty) = \frac{k}{-k} = -1.
+$$
+Vậy hai đường phân giác $c, d$ cùng với hai đường thẳng $a, b$ làm thành một **chùm điều hòa**.
+
+*(Cách 2 — Quan điểm nhóm biến đổi: Phép đối xứng trực giao $s_c$ qua đường phân giác $c$ là một phép dời hình của $\mathcal{E}^2$, do đó là một phép biến đổi xạ ảnh trong mô hình $\mathcal{P}^2$ bảo tồn tỉ số kép. Mặt khác $s_c(a) = b$, $s_c(b) = a$, $s_c(c) = c$ và $s_c(d) = d$ (vì $d \perp c$). Suy ra $(abcd) = (s_c(a)\,s_c(b)\,s_c(c)\,s_c(d)) = (bacd) = \dfrac{1}{(abcd)}$, nên $(abcd)^2 = 1$. Vì $a, b, c, d$ đôi một phân biệt nên $(abcd) \neq 1$, dẫn tới $(abcd) = -1$.)*
 </Solution>
 </Exercise>
 
-<Exercise id="exr-p11-2" title="Đường tròn và cái tuyệt đối (§11, mục 3b)">
-Tìm số thực $k$ để đường bậc hai $x_1^2 + k x_2^2 - x_3^2 = 0$ biểu diễn một đường tròn trong mô hình xạ ảnh của $\mathcal{E}^2$.
+<Exercise id="exr-p11-3-93" title="Bài 3.93 — Diễn tả các hình phẳng Ơclit trong mô hình xạ ảnh của E2 (tr. 280)">
+Hãy diễn tả các khái niệm sau đây trong mô hình xạ ảnh của mặt phẳng Ơclit $\mathcal{E}^2$:
+
+a) Hình chữ nhật.
+
+b) Hình vuông.
+
+c) Hình tam giác cân.
+
+d) Đường tròn cùng với đường kính và tâm của đường tròn đó.
+
+e) Đường elip cùng với tâm và hai trục của elip đó.
 
 <Hint>
-Một đường bậc hai là đường tròn khi và chỉ khi giao của nó với đường thẳng vô tận $x_3 = 0$ trùng với cái tuyệt đối $T: x_1^2 + x_2^2 = 0$.
+Trong mô hình xạ ảnh $(\mathcal{P}^2, \Delta, I, J)$ với đường thẳng vô tận $\Delta$ và hai điểm cyclic $I, J \in \Delta$, hãy quy toàn bộ các tính chất Ơclit về: song song $\leftrightarrow$ giao điểm nằm trên $\Delta$; trung điểm $M$ của $BC$ $\leftrightarrow (BCMU) = -1$ với $U = BC \cap \Delta$; vuông góc $\leftrightarrow (UVIJ) = -1$; tâm và đường kính conic $\leftrightarrow$ cực và đối cực đối với $(S)$.
 </Hint>
 
 <Solution>
-Cho $x_3 = 0$, giao của đường bậc hai với đường thẳng vô tận có phương trình $x_1^2 + k x_2^2 = 0$. Phương trình này xác định cùng tập điểm với cái tuyệt đối $T: x_1^2 + x_2^2 = 0$ khi và chỉ khi $k = 1$.
+Xét mô hình xạ ảnh của mặt phẳng Ơclit $\mathcal{E}^2 = \mathcal{P}^2 \setminus \Delta$, trong đó $\Delta$ là đường thẳng vô tận cố định và $I, J \in \Delta$ là hai điểm cyclic (cái tuyệt đối $T = \{I, J\}$). Mọi điểm thuộc $\mathcal{E}^2$ đều không nằm trên $\Delta$.
 
-**Đáp án:** $k = 1$.
+**a) Hình chữ nhật $ABCD$:**
+Là một tứ giác có bốn đỉnh $A, B, C, D \notin \Delta$ (không có ba đỉnh nào thẳng hàng) thỏa mãn:
+1. Hai cặp cạnh đối diện cắt nhau tại hai điểm $U = AB \cap CD$ và $V = AD \cap BC$ đều nằm trên đường thẳng vô tận $\Delta$ (biểu thị $AB \parallel CD$ và $AD \parallel BC$);
+2. Hai điểm vô tận $U, V \in \Delta$ liên hiệp điều hòa với hai điểm cyclic $I, J$, tức là:
+   $$
+   (UVIJ) = -1
+   $$
+   (biểu thị các cặp cạnh kề vuông góc nhau).
+
+**b) Hình vuông $ABCD$:**
+Là một hình chữ nhật $ABCD$ (gồm $4$ đỉnh $A, B, C, D \notin \Delta$ với $U = AB \cap CD \in \Delta$, $V = AD \cap BC \in \Delta$ thỏa $(UVIJ) = -1$) có thêm điều kiện hai giao điểm của hai đường chéo với đường thẳng vô tận là $P = AC \cap \Delta$ và $Q = BD \cap \Delta$ cũng liên hiệp điều hòa với hai điểm cyclic $I, J$:
+$$
+(PQIJ) = -1
+$$
+(biểu thị hai đường chéo $AC$ và $BD$ vuông góc với nhau).
+
+**c) Hình tam giác cân $ABC$ (cân tại đỉnh $A$):**
+Là một tam giác có ba đỉnh $A, B, C \notin \Delta$ không thẳng hàng thỏa mãn:
+1. Gọi $U = BC \cap \Delta$ là giao điểm của cạnh đáy $BC$ với đường thẳng vô tận $\Delta$, và gọi $M \in BC$ là điểm liên hiệp điều hòa với $U$ đối với hai đỉnh $B, C$, tức là $(BCMU) = -1$ (biểu thị $M$ là trung điểm của đoạn $BC$);
+2. Gọi $V = AM \cap \Delta$ là giao điểm của đường trung tuyến $AM$ với đường thẳng vô tận $\Delta$; khi đó $U$ và $V$ liên hiệp điều hòa với hai điểm cyclic $I, J$:
+   $$
+   (UVIJ) = -1
+   $$
+   (biểu thị đường trung tuyến $AM$ vuông góc với cạnh đáy $BC$, tức tam giác $ABC$ cân tại $A$).
+
+**d) Đường tròn cùng với đường kính và tâm của đường tròn đó:**
+- **Đường tròn:** Là một đường conic thực không suy biến (đường trái xoan) $(S)$ trong $\mathcal{P}^2$ đi qua đúng hai điểm cyclic $I$ và $J$ trên đường thẳng vô tận $\Delta$ (tức $(S) \cap \Delta = \{I, J\}$).
+- **Đường kính:** Là **đường đối cực** đối với $(S)$ của một điểm thực tùy ý $M \in \Delta$ (cụ thể, nếu từ $M \in \Delta$ kẻ hai tiếp tuyến tới $(S)$ tại hai tiếp điểm $A, B$ thì đường thẳng $AB$ là một đường kính của đường tròn).
+- **Tâm của đường tròn:** Là **điểm cực $O$** của đường thẳng vô tận $\Delta$ đối với $(S)$ (cũng chính là giao điểm $O = AB \cap CD$ của hai đường kính phân biệt bất kì của $(S)$).
+
+**e) Đường elip cùng với tâm và hai trục của elip đó:**
+- **Đường elip:** Là một đường conic thực không suy biến (đường trái xoan) $(S)$ trong $\mathcal{P}^2$ không cắt đường thẳng vô tận $\Delta$ tại điểm thực nào (và không đi qua cặp điểm cyclic $I, J$ nếu là elip không phải đường tròn).
+- **Tâm của elip:** Là **điểm cực $O$** của đường thẳng vô tận $\Delta$ đối với $(S)$ (giao điểm của hai đường kính phân biệt — tức đường đối cực của hai điểm thực phân biệt $M, N \in \Delta$).
+- **Hai trục của elip:** Trên đường thẳng vô tận $\Delta$, xét cặp điểm thực $U, V \in \Delta$ đồng thời thỏa mãn hai điều kiện liên hợp:
+  1. $U$ và $V$ **liên hợp với nhau đối với elip $(S)$** (nghĩa là $V$ thuộc đường đối cực của $U$ đối với $(S)$ — hai phương đường kính liên hợp);
+  2. $U$ và $V$ **liên hợp điều hòa với hai điểm cyclic $I, J$**, tức $(UVIJ) = -1$ (hai phương vuông góc nhau).
+
+  *(Với elip khác đường tròn, cặp điểm $\{U, V\} \subset \Delta$ như thế là duy nhất.)* Khi đó hai đường thẳng **$OU$ và $OV$** (lần lượt là đường đối cực của $V$ và đường đối cực của $U$ đối với $(S)$, tạo cùng $\Delta$ thành tam giác tự đối cực $OUV$ đối với $(S)$) biểu thị cho **hai trục đối xứng của elip**.
 </Solution>
 </Exercise>
 
 <KeyTakeaways>
-- Hình học Ơclit $n$ chiều $\mathcal{E}^n$ được nhúng trọn vẹn vào không gian xạ ảnh $\mathcal{P}^n$ khi cố định siêu phẳng vô tận $\mathcal{P}^{n-1}$ và cái tuyệt đối $T: \sum_{i=1}^n x_i^2 = 0,\; x_{n+1} = 0$.
-- Mọi tính chất Ơclit và đồng dạng (sự vuông góc, siêu cầu, phép đồng dạng, tiêu điểm và đường chuẩn conic) đều quy về các quan hệ xạ ảnh bất biến đối với cặp $(\mathcal{P}^{n-1}, T)$, khép lại tháp phân cấp Chương trình Erlangen: $\text{Hình học xạ ảnh} \subset \text{Hình học afin} \subset \text{Hình học đồng dạng} \subset \text{Hình học Ơclit}$.
+- Không gian Ơclit $\mathcal{E}^n$ được mô hình hóa trong không gian xạ ảnh $\mathcal{P}^n$ bằng cách cố định siêu phẳng vô tận $\mathcal{P}^{n-1}$ ($x_{n+1} = 0$) và siêu mặt trái xoan không $T: \sum_{i=1}^n x_i^2 = 0,\; x_{n+1} = 0$ gọi là cái tuyệt đối (trong $\mathcal{P}^2$ suy về cặp điểm cyclic $I(1, i, 0), J(1, -i, 0)$).
+- Sự vuông góc ($A_\infty, A'_\infty$ liên hợp đối với $T$, hay $(UVIJ) = -1$ trong $\mathcal{E}^2$), siêu cầu (cắt $\mathcal{P}^{n-1}$ theo đúng $T$), và phép đồng dạng (phép biến đổi xạ ảnh giữ nguyên $\mathcal{P}^{n-1}$ và $T$) hoàn tất tháp phân cấp nhóm Chương trình Erlangen: $\text{Hình học xạ ảnh} \subset \text{Hình học afin} \subset \text{Hình học đồng dạng} \subset \text{Hình học Ơclit}$.
+- Các hình Ơclit cổ điển (hình chữ nhật, hình vuông, tam giác cân, đường tròn, hypebol vuông, parabol, elip cùng tâm, đường kính, trục, tiêu điểm và đường chuẩn) đều diễn tả được trọn vẹn bằng ngôn ngữ xạ ảnh qua $\Delta$, hai điểm cyclic $I, J$, tỉ số kép điều hòa và quan hệ cực – đối cực.
 </KeyTakeaways>

@@ -1,8 +1,8 @@
 ---
 id: sieu-mat-bac-hai-trong-khong-gian-xa-anh
 title: 'Siêu mặt Bậc hai trong Không gian Xạ ảnh'
-description: 'Định nghĩa siêu mặt bậc hai xạ ảnh, phương trình chuẩn tắc, phân loại xạ ảnh các siêu mặt không suy biến và siêu nón, cùng mối liên hệ với siêu mặt bậc hai và đường conic trong mô hình affine.'
-estimatedMinutes: 60
+description: 'Định nghĩa siêu mặt bậc hai xạ ảnh, phương trình chuẩn tắc, phân loại xạ ảnh các siêu mặt không suy biến và siêu nón trên P1, P2, P3, cùng mối liên hệ với siêu mặt bậc hai và đường conic trong mô hình affine.'
+estimatedMinutes: 65
 level: advanced
 prerequisites:
   - khong-gian-xa-anh
@@ -14,6 +14,7 @@ tags:
   - 'siêu mặt bậc hai'
   - 'phân loại xạ ảnh'
   - 'dạng toàn phương thuần nhất'
+  - 'siêu nón'
   - 'đường conic'
 sources:
   - source: gt-hhcc-nmh-2004
@@ -30,25 +31,38 @@ authoring:
 
 ## 1. Định nghĩa
 
-<Definition id="def-p8-1" title="Định nghĩa siêu mặt bậc hai trong Pn">
-Trong <GlossaryTerm termId="khong-gian-xa-anh">không gian xạ ảnh</GlossaryTerm> $\mathcal{P}^n$ với một mục tiêu xạ ảnh đã chọn, tập hợp tất cả những điểm $X$ có tọa độ $(x_1, x_2, \dots, x_{n+1})$ thỏa mãn một phương trình bậc hai thuần nhất dạng:
+<Definition id="def-p8-1" title="Định nghĩa siêu mặt bậc hai trong Pn (tr. 222)">
+Trong <GlossaryTerm termId="khong-gian-xa-anh">không gian xạ ảnh</GlossaryTerm> $\mathcal{P}^n$ với một mục tiêu xạ ảnh đã chọn, tập hợp tất cả những điểm $X$ mà <GlossaryTerm termId="toa-do-xa-anh">tọa độ</GlossaryTerm> $(x_1, x_2, \dots, x_{n+1})$ của chúng thỏa mãn một phương trình bậc hai thuần nhất có dạng:
 $$
 f(x_1, x_2, \dots, x_{n+1}) = \sum_{i,j=1}^{n+1} a_{ij} x_i x_j = 0, \tag{1}
 $$
-với $a_{ij} = a_{ji}$ và các hệ số $a_{ij}$ không đồng thời bằng $0$, được gọi là một <GlossaryTerm termId="sieu-mat-bac-hai">*siêu mặt bậc hai*</GlossaryTerm> của $\mathcal{P}^n$.
+với các hệ số $a_{ij} = a_{ji}$ và các $a_{ij}$ không đồng thời bằng $0$, được gọi là một <GlossaryTerm termId="sieu-mat-bac-hai">*siêu mặt bậc hai*</GlossaryTerm> của $\mathcal{P}^n$.
 
-Vế phải của $(1)$ là một dạng toàn phương có ma trận đối xứng $A = [a_{ij}]$, nên phương trình $(1)$ viết dưới dạng ma trận là:
+Vế phải của hàm $f$ trong $(1)$ là một dạng toàn phương với ma trận đối xứng $A = [a_{ij}]$:
+$$
+A = \begin{bmatrix}
+a_{11} & a_{12} & \dots & a_{1,n+1} \\
+a_{21} & a_{22} & \dots & a_{2,n+1} \\
+\vdots & \vdots & \ddots & \vdots \\
+a_{n+1,1} & a_{n+1,2} & \dots & a_{n+1,n+1}
+\end{bmatrix},
+$$
+nên phương trình $(1)$ có thể viết dưới dạng ma trận như sau:
 $$
 [x]^* A [x] = 0, \tag{2}
 $$
-trong đó $[x]$ là ma trận cột tọa độ của điểm $X$ và $[x]^*$ là chuyển vị của $[x]$.
-- Ma trận $A$ gọi là *ma trận của siêu mặt bậc hai* ($A = A^*$ và $\operatorname{rank} A \ge 1$).
-- Nếu $\operatorname{rank} A = n + 1$ ($\det A \neq 0$) thì siêu mặt bậc hai gọi là *không suy biến*; nếu $\operatorname{rank} A < n + 1$ ($\det A = 0$) thì gọi là *suy biến*.
-- Siêu mặt bậc hai của $\mathcal{P}^2$ gọi là *đường bậc hai*, của $\mathcal{P}^3$ gọi là *mặt bậc hai*.
+trong đó $[x]$ là ma trận cột tọa độ của điểm $X$ và $[x]^*$ là ma trận chuyển vị của $[x]$.
+- Ta gọi ma trận $A$ là *ma trận của siêu mặt bậc hai* đã cho; ta có $A = A^*$ và $\operatorname{rank} A \ge 1$.
+- Nếu hạng của ma trận $A$ bằng $n + 1$, nghĩa là $\det A \neq 0$, ta nói siêu mặt bậc hai đó *không suy biến*; nếu ma trận $A$ có hạng bé hơn $n + 1$, nghĩa là $\det A = 0$, ta nói siêu mặt bậc hai đó *suy biến*.
+- Siêu mặt bậc hai của $\mathcal{P}^2$ gọi là *đường bậc hai* và siêu mặt bậc hai của $\mathcal{P}^3$ gọi là *mặt bậc hai*.
 </Definition>
 
-<Remark id="rem-p8-1" title="Chú ý về tính bất biến xạ ảnh của siêu mặt bậc hai">
-Định nghĩa trên không phụ thuộc vào việc chọn mục tiêu tọa độ. Thật vậy, nếu dùng phép đổi tọa độ (hoặc phép biến đổi xạ ảnh) $[x] = B[x']$ với $B$ vuông cấp $n + 1$ không suy biến, thì $(2)$ trở thành $(B[x'])^* A B[x'] = 0 \iff [x']^* (B^* A B) [x'] = 0$, trong đó $A' = B^* A B$ vẫn đối xứng và có cùng hạng với $A$. Do đó *siêu mặt bậc hai*, cũng như tính *suy biến* hay *không suy biến*, đều là những **khái niệm xạ ảnh**.
+<Remark id="rem-p8-1" title="Chú ý về tính bất biến xạ ảnh của siêu mặt bậc hai (tr. 223)">
+Định nghĩa của siêu mặt bậc hai không phụ thuộc vào việc chọn mục tiêu tọa độ. Nếu ta dùng phép biến đổi tọa độ $[x] = B[x']$, trong đó $B$ là ma trận vuông cấp $n + 1$ không suy biến, thì siêu mặt bậc hai $(2)$ sẽ có phương trình mới là:
+$$
+(B[x'])^* A B[x'] = 0 \iff [x']^* B^* A B [x'] = 0
+$$
+*(đính chính sách gốc tr. 223 in thiếu dấu phẩy ở nhân tử cuối thành $[x']^* B^* A B [x] = 0$)*, trong đó ma trận $A' = B^* A B$ vẫn đối xứng và có cùng hạng với ma trận $A$. Từ đó ta suy ra qua một phép biến đổi xạ ảnh, một siêu mặt bậc hai của $\mathcal{P}^n$ có ảnh là một siêu mặt bậc hai; nói cách khác *siêu mặt bậc hai* là một khái niệm xạ ảnh. Hơn nữa nếu $A$ không suy biến thì $B^* A B$ cũng không suy biến, nên khái niệm *"suy biến"* hay *"không suy biến"* của một siêu mặt bậc hai cũng là những **khái niệm xạ ảnh**.
 </Remark>
 
 <Example id="ex-p8-2" title="Ví dụ xét tính suy biến và phép đổi tọa độ của đường bậc hai trong P2">
@@ -62,18 +76,28 @@ trong đó $[x]$ là ma trận cột tọa độ của điểm $X$ và $[x]^*$ l
 
 ## 2. Phương trình chuẩn tắc của một siêu mặt bậc hai
 
-<Theorem id="thm-p8-3" title="Định lí đưa phương trình siêu mặt bậc hai về dạng chuẩn tắc">
-Với mọi siêu mặt bậc hai $(S)$ của $\mathcal{P}^n$, luôn tìm được một mục tiêu tọa độ xạ ảnh sao cho đối với mục tiêu đó $(S)$ có phương trình chuẩn tắc:
+<Theorem id="thm-p8-3" title="Định lí đưa phương trình siêu mặt bậc hai về dạng chuẩn tắc (tr. 223–224)">
+Với mọi siêu mặt bậc hai $(S)$ của $\mathcal{P}^n$, ta luôn luôn có thể tìm được một mục tiêu tọa độ xạ ảnh sao cho đối với mục tiêu đó phương trình $(S)$ có dạng chuẩn tắc:
 $$
 x_1^2 + x_2^2 + \dots + x_k^2 - x_{k+1}^2 - \dots - x_r^2 = 0, \tag{3}
 $$
-trong đó $1 \le r \le n + 1$ và $k \ge \dfrac{r}{2}$ *(luôn giả sử được số hệ số dương không ít hơn số hệ số âm, vì nếu ngược lại chỉ cần nhân hai vế của phương trình với $-1$)*. Cặp số $(k, r)$ là duy nhất đối với mỗi siêu mặt bậc hai.
+trong đó $1 \le r \le n + 1$ và $k \ge \dfrac{r}{2}$ *(ta luôn có thể giả sử $k \ge \dfrac{r}{2}$, tức là số các hệ số dương lớn hơn hay bằng số các hệ số âm, bởi vì nếu xảy ra trường hợp ngược lại ta chỉ cần nhân hai vế của phương trình $(3)$ với $-1$)*. Cặp số $(k, r)$ được xác định duy nhất đối với mỗi siêu mặt bậc hai $(S)$.
 </Theorem>
 
 <Proof of="thm-p8-3">
-Giả sử $(S)$ có phương trình $\sum_{i,j=1}^{n+1} a_{ij} x_i x_j = 0$ đối với mục tiêu cho trước. Theo lí thuyết dạng toàn phương thực (luật quán tính Sylvester), luôn tồn tại phép biến đổi tuyến tính không suy biến $[x'] = B[x]$ đưa dạng toàn phương vế trái về dạng chính tắc $(x'_1)^2 + \dots + (x'_k)^2 - (x'_{k+1})^2 - \dots - (x'_r)^2$ (nhân hai vế của phương trình $= 0$ với $-1$ nếu cần để đảm bảo $k \ge r - k \iff k \ge \dfrac{r}{2}$).
+Giả sử siêu mặt bậc hai $(S)$ có phương trình đối với mục tiêu cho trước là:
+$$
+\sum_{i,j=1}^{n+1} a_{ij} x_i x_j = 0.
+$$
+Vế trái của phương trình trên *(đính chính sách gốc tr. 224 in nhầm "Vế phải")* là một dạng toàn phương $P(x)$. Theo lí thuyết dạng toàn phương thực (định lí đưa dạng toàn phương về dạng chính tắc và luật quán tính Sylvester), luôn tồn tại một phép biến đổi tuyến tính không suy biến $[x'] = B[x]$ sao cho dạng toàn phương $P(x)$ biến thành dạng toàn phương chuẩn tắc:
+$$
+P(x) = x_1'^2 + x_2'^2 + \dots + x_k'^2 - x_{k+1}'^2 - \dots - x_r'^2
+$$
+(nhân hai vế của phương trình $P(x) = 0$ với $-1$ nếu cần để bảo đảm $k \ge r - k \iff k \ge \dfrac{r}{2}$).
 
-Mỗi phép biến đổi tọa độ tuyến tính không suy biến tương ứng với một mục tiêu xạ ảnh mới của $\mathcal{P}^n$, và theo luật quán tính Sylvester, hạng $r$ cùng cặp chỉ số quán tính $\{k, r - k\}$ hoàn toàn bất biến, nên cặp $(k, r)$ (với $\dfrac{r}{2} \le k \le r$) được xác định duy nhất.
+Ta xem mỗi phép biến đổi tuyến tính không suy biến cũng là một phép biến đổi tọa độ xạ ảnh xác định bởi hai mục tiêu xạ ảnh. Do đó đối với mục tiêu xạ ảnh mới, phương trình của siêu mặt bậc hai $(S)$ có dạng chuẩn tắc $(3)$.
+
+Một phương trình chuẩn tắc như thế được xác định hoàn toàn bởi cặp số $(k, r)$, trong đó $k$ là số các hệ số dương và $r$ là tổng số các hệ số khác $0$ (với $\dfrac{r}{2} \le k \le r$). Theo luật quán tính Sylvester, cặp $(k, r)$ là bất biến đối với phép đổi tọa độ không suy biến, nên mỗi siêu mặt bậc hai $(S)$ chỉ có một phương trình chuẩn tắc hoàn toàn xác định.
 </Proof>
 
 <Example id="ex-p8-5" title="Ví dụ đưa phương trình đường bậc hai về dạng chuẩn tắc">
@@ -88,17 +112,17 @@ $$
 
 ## 3. Sự phân loại xạ ảnh các siêu mặt bậc hai
 
-<Definition id="def-p8-6" title="a) Định nghĩa hai siêu mặt bậc hai cùng loại">
-Hai siêu mặt bậc hai trong $\mathcal{P}^n$ gọi là *cùng thuộc một loại* nếu chúng có phương trình chuẩn tắc giống nhau, nghĩa là cặp số $(k, r)$ của hai phương trình chuẩn tắc trùng nhau.
+<Definition id="def-p8-6" title="a) Định nghĩa hai siêu mặt bậc hai cùng loại (tr. 224)">
+Hai siêu mặt bậc hai trong $\mathcal{P}^n$ gọi là *cùng thuộc một loại* nếu chúng có phương trình chuẩn tắc giống nhau, nghĩa là cặp số $(k, r)$ của các phương trình chuẩn tắc của hai siêu mặt bậc hai đó trùng nhau.
 </Definition>
 
-<Theorem id="thm-p8-7" title="b) Định lí tương đương xạ ảnh của hai siêu mặt bậc hai">
+<Theorem id="thm-p8-7" title="b) Định lí tương đương xạ ảnh của hai siêu mặt bậc hai (tr. 224–225)">
 Điều kiện cần và đủ để hai siêu mặt bậc hai $(S_1)$ và $(S_2)$ trong $\mathcal{P}^n$ tương đương xạ ảnh với nhau là chúng thuộc cùng một loại.
 </Theorem>
 
 <Proof of="thm-p8-7">
-- **Chiều thuận:** Giả sử tồn tại phép biến đổi xạ ảnh $f$ sao cho $f(S_1) = S_2$. Chọn mục tiêu xạ ảnh $\{A_i; E\}$ sao cho phương trình của $(S_1)$ có dạng chuẩn tắc, và gọi $\{A'_i; E'\} = f(\{A_i; E\})$ là mục tiêu ảnh. Khi đó phương trình của $(S_2)$ đối với $\{A'_i; E'\}$ giống hệt phương trình của $(S_1)$ đối với $\{A_i; E\}$, nên $(S_1)$ và $(S_2)$ có cùng cặp $(k, r)$ (cùng loại).
-- **Chiều đảo:** Ngược lại, giả sử $(S_1)$ đối với $\{A_i; E\}$ và $(S_2)$ đối với $\{A'_i; E'\}$ có cùng phương trình chuẩn tắc. Gọi $f$ là phép biến đổi xạ ảnh duy nhất biến mục tiêu $\{A_i; E\}$ thành $\{A'_i; E'\}$. Khi đó ảnh $f(S_1)$ có phương trình đối với $\{A'_i; E'\}$ trùng với phương trình chuẩn tắc của $(S_1)$ đối với $\{A_i; E\}$, tức trùng với phương trình của $(S_2)$ đối với $\{A'_i; E'\}$. Vậy $f(S_1) = S_2$.
+- **Chiều thuận:** Giả sử hai siêu mặt bậc hai $(S_1)$ và $(S_2)$ tương đương xạ ảnh, nghĩa là có một phép biến đổi xạ ảnh $f$ sao cho $f(S_1) = S_2$. Ta chọn mục tiêu xạ ảnh $\{A_i; E\}$ sao cho đối với mục tiêu đó phương trình của $(S_1)$ có dạng chuẩn tắc. Gọi $\{A'_i; E'\}$ là ảnh của mục tiêu nói trên qua phép biến đổi xạ ảnh $f$. Khi đó phương trình của $(S_2)$ đối với mục tiêu ảnh $\{A'_i; E'\}$ hoàn toàn giống như phương trình của $(S_1)$ đối với mục tiêu $\{A_i; E\}$. Vậy $(S_1)$ và $(S_2)$ thuộc cùng một loại.
+- **Chiều đảo:** Ngược lại, giả sử siêu mặt bậc hai $(S_1)$ đối với mục tiêu $\{A_i; E\}$ và siêu mặt bậc hai $(S_2)$ đối với mục tiêu $\{A'_i; E'\}$ có phương trình chuẩn tắc hoàn toàn giống nhau (nghĩa là thuộc cùng một loại). Gọi $f$ là phép biến đổi xạ ảnh duy nhất xác định bởi hai mục tiêu xạ ảnh nói trên, biến $\{A_i; E\}$ thành $\{A'_i; E'\}$. Khi đó $(S_1)$ sẽ biến thành $(S'_1) = f(S_1)$, và $(S'_1)$ có phương trình đối với mục tiêu $\{A'_i; E'\}$ giống hệt phương trình của $(S_1)$ đối với mục tiêu $\{A_i; E\}$, tức là giống như phương trình của $(S_2)$ đối với mục tiêu $\{A'_i; E'\}$. Vậy $(S'_1)$ trùng với $(S_2)$, hay $f(S_1) = S_2$, nghĩa là $(S_1)$ và $(S_2)$ tương đương xạ ảnh.
 </Proof>
 
 <Example id="ex-p8-9" title="Ví dụ xét tính tương đương xạ ảnh giữa các đường bậc hai trong P2">
@@ -107,43 +131,76 @@ Hai siêu mặt bậc hai trong $\mathcal{P}^n$ gọi là *cùng thuộc một l
 **Lời giải:** Theo Ví dụ Mục 2, cả $(S_1)$ và $(S_2)$ đều có cùng cặp chỉ số chuẩn tắc $(k, r) = (2, 3)$, nên $(S_1)$ và $(S_2)$ tương đương xạ ảnh với nhau (đều là các conic thực không suy biến). Ngược lại, $(S_3)$ có $(k, r) = (3, 3) \neq (2, 3)$ (không chứa điểm thực nào) nên không tương đương xạ ảnh với $(S_1)$ và $(S_2)$.
 </Example>
 
-<Definition id="def-p8-10" title="c) Phân loại tổng quát theo cặp chỉ số (k, r)">
-Dựa vào phương trình chuẩn tắc, tập hợp các siêu mặt bậc hai $(S)$ trong $\mathcal{P}^n$ được chia thành các *loại $(k, r)$*:
+<Definition id="def-p8-10" title="c) Phân loại tổng quát theo cặp chỉ số (k, r) (tr. 225–226)">
+Dựa vào phương trình chuẩn tắc của siêu mặt bậc hai, ta phân loại tập hợp tất cả các siêu mặt bậc hai $(S)$ trong $\mathcal{P}^n$ theo cặp số $(k, r)$; mỗi loại đặc trưng bởi cặp số $(k, r)$ gọi là *loại $(k, r)$*:
 
 - **$\alpha$) Loại không suy biến ($r = n + 1$):**
-  - *Loại $(n + 1, n + 1)$:* $x_1^2 + x_2^2 + \dots + x_{n+1}^2 = 0 \quad (4)$, gọi là *siêu mặt trái xoan ảo* (hay *trái xoan không*, không chứa điểm thực nào).
-  - *Loại $(n, n + 1)$:* $x_1^2 + \dots + x_n^2 - x_{n+1}^2 = 0 \quad (5)$, gọi là *siêu mặt trái xoan*.
-  - *Loại $(k, n + 1)$ với $\dfrac{n + 1}{2} \le k \le n - 1$:* $x_1^2 + \dots + x_k^2 - x_{k+1}^2 - \dots - x_{n+1}^2 = 0 \quad (6)$, gọi là *siêu mặt kẻ* (chỉ xuất hiện khi $n \ge 3$). Đặt $m = n + 1 - k \le k$, phương trình viết lại dưới dạng:
+  - *Loại $(n + 1, n + 1)$:*
     $$
-    (x_1 - x_{k+1})(x_1 + x_{k+1}) + \dots + (x_m - x_{n+1})(x_m + x_{n+1}) + x_{m+1}^2 + \dots + x_k^2 = 0,
+    x_1^2 + x_2^2 + \dots + x_{n+1}^2 = 0. \tag{4}
     $$
-    từ đó lập được các họ $(n - k)$-phẳng nằm hoàn toàn trên siêu mặt, gọi là các *$(n - k)$-phẳng sinh* của siêu mặt kẻ.
+    Loại này gọi là *siêu mặt trái xoan không* (hay *siêu mặt trái xoan ảo*) vì nó không chứa điểm thực nào.
+  - *Loại $(n, n + 1)$:*
+    $$
+    x_1^2 + x_2^2 + \dots + x_n^2 - x_{n+1}^2 = 0. \tag{5}
+    $$
+    Loại này gọi là *siêu mặt trái xoan*.
+  - *Loại $(k, n + 1)$ với $\dfrac{n + 1}{2} \le k \le n - 1$:*
+    $$
+    x_1^2 + x_2^2 + \dots + x_k^2 - x_{k+1}^2 - \dots - x_{n+1}^2 = 0. \tag{6}
+    $$
+    Ta gọi loại này là *siêu mặt kẻ*. Vì $\dfrac{n + 1}{2} \le k \le n - 1$ nên ta suy ra $n \ge 3$ (với $n < 3$ không có các siêu mặt kẻ). Đặt $m = n + 1 - k \le k$, phương trình $(6)$ tương đương với:
+    $$
+    (x_1 - x_{k+1})(x_1 + x_{k+1}) + \dots + (x_m - x_{n+1})(x_m + x_{n+1}) + x_{m+1}^2 + \dots + x_k^2 = 0.
+    $$
+    Từ phương trình này ta có thể lập được các họ $(n - k)$-phẳng nằm hoàn toàn trên siêu mặt kẻ, gọi là các *$(n - k)$-phẳng sinh* của mặt kẻ đã cho (bằng cách lập các hệ $k$ phương trình bậc nhất độc lập, mỗi hệ xác định một $(n - k)$-phẳng sinh).
 
-- **$\beta$) Loại suy biến ($1 \le r < n + 1$, $\dfrac{r}{2} \le k \le r$):**
+- **$\beta$) Loại suy biến $(k, r)$ với $1 \le r < n + 1$ và $\dfrac{r}{2} \le k \le r$:**
   $$
-  x_1^2 + \dots + x_k^2 - x_{k+1}^2 - \dots - x_r^2 = 0, \tag{7}
+  x_1^2 + x_2^2 + \dots + x_k^2 - x_{k+1}^2 - x_{k+2}^2 - \dots - x_r^2 = 0. \tag{7}
   $$
-  gọi là *siêu nón*. Vì $\det A = 0$, hệ $A[x] = [0]$ xác định một $(n - r)$-phẳng $Q: x_1 = x_2 = \dots = x_r = 0$ nằm hoàn toàn trên siêu nón ($0 \le \dim Q \le n - 1$).
+  Ta gọi loại này là *siêu nón*. Trong trường hợp này vì $\det A = 0$ nên ma trận $A$ của siêu mặt bậc hai suy biến; khi đó hệ phương trình tuyến tính thuần nhất $A[x] = [0]$ có nghiệm không tầm thường, xác định một $(n - r)$-phẳng $Q$ nằm hoàn toàn trên siêu nón (vì $A[x] = [0] \implies [x]^* A[x] = 0$), có hệ phương trình:
+  $$
+  x_i = 0 \qquad \text{với } i = 1, 2, \dots, r.
+  $$
+  Số chiều lớn nhất của $Q$ là $n - 1$ (khi $r = 1$) và số chiều bé nhất của $Q$ là $0$, tức $Q$ là một điểm (khi $r = n$).
 </Definition>
 
-<Theorem id="thm-p8-11" title="Tính chất đường sinh và đỉnh của siêu nón">
-Nếu $M$ là một điểm của siêu nón không nằm trên $Q$ thì đường thẳng nối $M$ với một điểm $X$ tùy ý của $Q$ nằm hoàn toàn trên siêu nón; $(n - r)$-phẳng $Q$ được gọi là *đỉnh* của siêu nón. Đặc biệt khi $k = r$ ($x_1^2 + \dots + x_r^2 = 0$), tập điểm thực của siêu nón chỉ gồm đỉnh $Q$ và ta gọi đó là *siêu nón ảo*.
+<Theorem id="thm-p8-11" title="Tính chất đường sinh và đỉnh của siêu nón (tr. 226–227)">
+Nếu $M$ là một điểm của siêu nón không nằm trên $(n - r)$-phẳng $Q$ thì đường thẳng nối $M$ với một điểm $X$ tùy ý của $Q$ đều nằm hoàn toàn trên siêu nón. Vì lí do đó, người ta nói siêu nón có *đỉnh* là $(n - r)$-phẳng $Q$.
+
+Nếu $k = r$, nghĩa là $(S)$ có phương trình $x_1^2 + x_2^2 + \dots + x_r^2 = 0$, ta có *siêu nón ảo* (tập điểm thực của siêu nón chỉ gồm đỉnh $Q$).
 </Theorem>
 
 <Proof of="thm-p8-11">
-Xét siêu nón có phương trình chuẩn tắc $x_1^2 + \dots + x_k^2 - x_{k+1}^2 - \dots - x_r^2 = 0$. Vì $M(m_1, \dots, m_{n+1})$ thuộc siêu nón nên:
+Giả sử siêu nón có phương trình chuẩn tắc:
 $$
-\sum_{i=1}^k m_i^2 - \sum_{i=k+1}^r m_i^2 = 0, \tag{8}
+x_1^2 + x_2^2 + \dots + x_k^2 - x_{k+1}^2 - x_{k+2}^2 - \dots - x_r^2 = 0 \qquad \left(r \ge k \ge \frac{r}{2},\; r < n + 1\right).
 $$
-còn $X(x_1, \dots, x_{n+1}) \in Q$ nên:
+Vì $M(m_1, m_2, \dots, m_{n+1})$ thuộc siêu nón nên:
+$$
+\sum_{i=1}^k m_i^2 - \sum_{i=k+1}^r m_i^2 = 0. \tag{8}
+$$
+Vì $X(x_1, x_2, \dots, x_{n+1})$ thuộc $(n - r)$-phẳng $Q$ nên:
 $$
 x_1 = x_2 = \dots = x_r = 0. \tag{9}
 $$
-Mọi điểm trên đường thẳng $MX$ có tọa độ $\xi_i = \lambda m_i + \mu x_i$ ($i = 1, \dots, n + 1$) với $(\lambda, \mu) \neq (0, 0)$. Với mọi $i \le r$, theo $(9)$ ta có $\xi_i = \lambda m_i$, do đó:
+Mọi điểm của đường thẳng $MX$ có tọa độ $(\xi_1, \xi_2, \dots, \xi_{n+1})$ mà:
 $$
-\sum_{i=1}^k \xi_i^2 - \sum_{i=k+1}^r \xi_i^2 = \lambda^2\left(\sum_{i=1}^k m_i^2 - \sum_{i=k+1}^r m_i^2\right) = 0
+\xi_i = \lambda m_i + \mu x_i \qquad (i = 1, 2, \dots, n + 1),
 $$
-theo $(8)$. Vậy toàn bộ đường thẳng $MX$ nằm trên siêu nón.
+trong đó $\lambda, \mu$ không đồng thời bằng $0$. Khai triển vế trái phương trình siêu nón tại điểm $(\xi_1, \dots, \xi_{n+1})$ *(đính chính sách gốc tr. 227 dòng đầu khai triển in nhầm dấu trừ thành $(\lambda m_i - \mu x_i)^2$ thay cho $(\lambda m_i + \mu x_i)^2$)*, ta có:
+$$
+\begin{aligned}
+\sum_{i=1}^k \xi_i^2 - \sum_{i=k+1}^r \xi_i^2
+&= \sum_{i=1}^k (\lambda m_i + \mu x_i)^2 - \sum_{i=k+1}^r (\lambda m_i + \mu x_i)^2 \\
+&= \lambda^2 \left[\sum_{i=1}^k m_i^2 - \sum_{i=k+1}^r m_i^2\right]
+ + \mu^2 \left[\sum_{i=1}^k x_i^2 - \sum_{i=k+1}^r x_i^2\right]
+ + 2\lambda\mu \left[\sum_{i=1}^k m_i x_i - \sum_{i=k+1}^r m_i x_i\right] \\
+&= 0 \qquad (\text{theo } (8) \text{ và } (9)).
+\end{aligned}
+$$
+Vậy mọi điểm $(\xi_1, \xi_2, \dots, \xi_{n+1})$ đều nằm trên siêu nón, và do đó đường thẳng $MX$ nằm hoàn toàn trên siêu nón.
 </Proof>
 
 <Example id="ex-p8-13" title="Ví dụ xác định đỉnh và đường sinh của mặt nón bậc hai trong P3">
@@ -152,28 +209,37 @@ theo $(8)$. Vậy toàn bộ đường thẳng $MX$ nằm trên siêu nón.
 **Lời giải:** Mặt $(S)$ có $(k, r) = (2, 3)$ với $r = 3 < 4$, nên là một siêu nón (mặt nón bậc hai) có đỉnh là $0$-phẳng $Q: x_1 = x_2 = x_3 = 0$, tức điểm $Q(0, 0, 0, 1)$. Điểm $M(1, 0, 1, 0)$ thỏa $1^2 + 0^2 - 1^2 = 0$ nên $M \in (S) \setminus \{Q\}$; mọi điểm trên đường thẳng $MQ$ có dạng $(\lambda, 0, \lambda, \mu)$ đều nghiệm đúng $\lambda^2 + 0^2 - \lambda^2 = 0$, tức nằm trên $(S)$.
 </Example>
 
-<Definition id="def-p8-14" title="Thí dụ phân loại cụ thể trên P1, P2 và P3">
-- **1) Trên $\mathcal{P}^1$ ($3$ loại):**
-  - $x_1^2 + x_2^2 = 0$: cặp điểm ảo liên hợp;
-  - $x_1^2 - x_2^2 = 0$: cặp điểm thực phân biệt;
-  - $x_1^2 = 0$: cặp điểm thực trùng nhau.
-- **2) Trong $\mathcal{P}^2$ ($5$ loại):**
-  - $x_1^2 + x_2^2 + x_3^2 = 0$: đường trái xoan ảo (không có điểm thực);
-  - $x_1^2 + x_2^2 - x_3^2 = 0$: đường conic (đường trái xoan thực);
-  - $x_1^2 + x_2^2 = 0$: cặp đường thẳng ảo liên hợp $[i, 1, 0]$ và $[-i, 1, 0]$ (cắt nhau tại một điểm thực duy nhất $(0, 0, 1)$);
-  - $x_1^2 - x_2^2 = 0$: cặp đường thẳng thực phân biệt $[1, 1, 0]$ và $[1, -1, 0]$;
-  - $x_1^2 = 0$: cặp đường thẳng thực trùng nhau $[1, 0, 0]$.
-- **3) Trong $\mathcal{P}^3$ ($8$ loại):**
-  - $x_1^2 + x_2^2 + x_3^2 + x_4^2 = 0$: mặt trái xoan ảo;
+<Definition id="def-p8-14" title="Thí dụ phân loại cụ thể trên P1, P2 và P3 (tr. 227–229)">
+Mục $\gamma$) trình bày bảng phân loại cụ thể cho $n = 1, 2, 3$:
+- **$1^\circ$) Trên $\mathcal{P}^1$ ($3$ loại):**
+  - $x_1^2 + x_2^2 = 0$: $2$ điểm ảo liên hợp;
+  - $x_1^2 - x_2^2 = 0$: $2$ điểm thực phân biệt;
+  - $x_1^2 = 0$: $2$ điểm thực trùng nhau.
+
+- **$2^\circ$) Trong $\mathcal{P}^2$ ($5$ loại):**
+  - $x_1^2 + x_2^2 + x_3^2 = 0$: đường trái xoan không (vì không chứa điểm thực nào);
+  - $x_1^2 + x_2^2 - x_3^2 = 0$: đường conic hay đường trái xoan *(đính chính sách gốc tr. 228 in thiếu mũ $2$ thành $x_1^2 + x_2^2 - x_3 = 0$)*;
+  - $x_1^2 + x_2^2 = 0$: cặp đường thẳng ảo liên hợp có tọa độ $[i, 1, 0]$ và $[-i, 1, 0]$ (cắt nhau tại một điểm thực duy nhất $(0, 0, 1)$);
+  - $x_1^2 - x_2^2 = 0$: cặp đường thẳng thực phân biệt có tọa độ $[1, 1, 0]$ và $[-1, 1, 0]$;
+  - $x_1^2 = 0$: cặp đường thẳng trùng nhau có tọa độ $[1, 0, 0]$.
+
+- **$3^\circ$) Trong $\mathcal{P}^3$ ($8$ loại):**
+  - $x_1^2 + x_2^2 + x_3^2 + x_4^2 = 0$: mặt trái xoan không;
   - $x_1^2 + x_2^2 + x_3^2 - x_4^2 = 0$: mặt trái xoan;
-  - $x_1^2 + x_2^2 - x_3^2 - x_4^2 = 0$: *mặt kẻ bậc hai*, chứa hai họ đường sinh thẳng ứng với mọi $(\lambda, \mu) \neq (0, 0)$:
+  - $x_1^2 + x_2^2 - x_3^2 - x_4^2 = 0$: *mặt kẻ bậc hai*; mặt loại này chứa $2$ họ đường thẳng:
     $$
-    (d): \begin{cases} \lambda(x_1 + x_3) = \mu(x_4 + x_2), \\ \mu(x_1 - x_3) = \lambda(x_4 - x_2), \end{cases} \tag{10}
+    (d): \begin{cases}
+    \lambda(x_1 + x_3) = \mu(x_4 + x_2), \\
+    \mu(x_1 - x_3) = \lambda(x_4 - x_2),
+    \end{cases} \tag{10}
     $$
     $$
-    (d'): \begin{cases} \lambda(x_1 + x_3) = \mu(x_4 - x_2), \\ \mu(x_1 - x_3) = \lambda(x_4 + x_2), \end{cases} \tag{11}
+    (d'): \begin{cases}
+    \lambda(x_1 + x_3) = \mu(x_4 - x_2), \\
+    \mu(x_1 - x_3) = \lambda(x_4 + x_2).
+    \end{cases} \tag{11}
     $$
-    qua mỗi điểm của mặt có đúng một đường thẳng thuộc họ $(10)$ và một đường thẳng thuộc họ $(11)$;
+    Với mọi cặp $\lambda, \mu$ không đồng thời bằng $0$, hệ $(10)$ và $(11)$ cho ta hai đường thẳng nằm trên mặt kẻ bậc hai nói trên. Qua mỗi điểm của mặt kẻ đó có một đường thẳng của họ $(10)$ và một đường thẳng của họ $(11)$. Bởi vậy có thể xem hai họ đường thẳng $(10)$ và $(11)$ sinh ra mặt kẻ bậc hai; ta gọi đó là *hai họ đường sinh thẳng* của mặt kẻ bậc hai.
   - $x_1^2 + x_2^2 + x_3^2 = 0$: mặt nón ảo;
   - $x_1^2 + x_2^2 - x_3^2 = 0$: mặt nón bậc hai;
   - $x_1^2 + x_2^2 = 0$: cặp mặt phẳng ảo liên hợp;
@@ -191,24 +257,26 @@ theo $(8)$. Vậy toàn bộ đường thẳng $MX$ nằm trên siêu nón.
 
 ## 4. Siêu mặt bậc hai trong không gian afin $\mathcal{A}^n = \mathcal{P}^n \setminus \mathcal{P}^{n-1}$
 
-<Theorem id="thm-p8-16" title="a) Định lí liên hệ siêu mặt bậc hai xạ ảnh và siêu mặt bậc hai afin">
-Trong $\mathcal{P}^n$ với mục tiêu xạ ảnh cho trước, cho siêu mặt bậc hai $(S): \sum_{i,j=1}^{n+1} a_{ij} x_i x_j = 0$ (không chứa trọn siêu phẳng vô tận $\mathcal{P}^{n-1}: x_{n+1} = 0$). Khi đó tập các điểm của $(S)$ nằm trong $\mathcal{A}^n = \mathcal{P}^n \setminus \mathcal{P}^{n-1}$ ($x_{n+1} \neq 0$) có phương trình theo tọa độ afin $X_i = \dfrac{x_i}{x_{n+1}}$ (chia hai vế cho $x_{n+1}^2$) là:
+<Theorem id="thm-p8-16" title="a) Liên hệ siêu mặt bậc hai xạ ảnh và siêu mặt bậc hai afin (tr. 229)">
+Trong $\mathcal{P}^n$ đối với mục tiêu xạ ảnh cho trước, cho siêu mặt bậc hai $(S): \sum_{i,j=1}^{n+1} a_{ij} x_i x_j = 0$ và <GlossaryTerm termId="sieu-phang">siêu phẳng</GlossaryTerm> vô tận $\mathcal{P}^{n-1}: x_{n+1} = 0$. Xét tập hợp các điểm của $(S)$ nằm trong <GlossaryTerm termId="khong-gian-afin">không gian afin</GlossaryTerm> $\mathcal{A}^n = \mathcal{P}^n \setminus \mathcal{P}^{n-1}$ (tức $x_{n+1} \neq 0$). Chia hai vế của phương trình $(S)$ cho $x_{n+1}^2$ *(đính chính sách gốc tr. 229 in gọn là "chia hai vế cho $x_{n+1}$" và in nhầm $X_{i,j} = \dfrac{x_{i,j}}{x_{n+1}}$ thành $X_i = \dfrac{x_i}{x_{n+1}}$)*, ta viết được phương trình theo tọa độ afin (tọa độ xạ ảnh không thuần nhất) $X_i = \dfrac{x_i}{x_{n+1}}$ ($i = 1, 2, \dots, n$) là:
 $$
 \sum_{i,j=1}^n a_{ij} X_i X_j + 2\sum_{i=1}^n a_{i,n+1} X_i + a_{n+1,n+1} = 0.
 $$
-Vậy mỗi siêu mặt bậc hai của $\mathcal{A}^n$ chính là một siêu mặt bậc hai trong $\mathcal{P}^n$ sau khi bỏ đi những điểm thuộc siêu phẳng vô tận $\mathcal{P}^{n-1}$ (nếu có).
+Đó chính là phương trình tổng quát của siêu mặt bậc hai trong không gian afin $\mathcal{A}^n$ (khi $(S)$ không chứa trọn $\mathcal{P}^{n-1}$). Vậy: *Mỗi siêu mặt bậc hai của không gian afin $\mathcal{A}^n$ chính là một siêu mặt bậc hai trong không gian xạ ảnh $\mathcal{P}^n$ sau khi bỏ đi những điểm thuộc siêu phẳng $\mathcal{P}^{n-1}$ (nếu có).*
 </Theorem>
 
 <Example id="ex-p8-17" title="Ví dụ chuyển phương trình đường bậc hai xạ ảnh sang mặt phẳng afin">
 **Đề bài:** Trong $\mathcal{P}^2$ với đường thẳng vô tận $\mathcal{P}^1: x_3 = 0$, tìm phương trình afin và các điểm vô tận thực của hai đường bậc hai $(C_1): x_2^2 - x_1 x_3 = 0$ và $(C_2): x_1^2 + x_2^2 - x_3^2 = 0$.
 
 **Lời giải:**
-- Với $(C_1): x_2^2 - x_1 x_3 = 0$, chia cho $x_3^2 \neq 0$ được parabol $X_2^2 - X_1 = 0$ trong $\mathcal{A}^2$; cho $x_3 = 0$ được $x_2^2 = 0$, tức có duy nhất một điểm vô tận thực $(1, 0, 0)$.
-- Với $(C_2): x_1^2 + x_2^2 - x_3^2 = 0$, chia cho $x_3^2 \neq 0$ được elip $X_1^2 + X_2^2 = 1$; cho $x_3 = 0$ được $x_1^2 + x_2^2 = 0$, nên không có điểm vô tận thực nào.
+- Với $(C_1): x_2^2 - x_1 x_3 = 0$, chia hai vế cho $x_3^2 \neq 0$ được parabol $X_2^2 - X_1 = 0$ trong $\mathcal{A}^2$; cho $x_3 = 0$ được $x_2^2 = 0$, tức có duy nhất một điểm vô tận thực $(1, 0, 0)$.
+- Với $(C_2): x_1^2 + x_2^2 - x_3^2 = 0$, chia hai vế cho $x_3^2 \neq 0$ được elip $X_1^2 + X_2^2 = 1$; cho $x_3 = 0$ được $x_1^2 + x_2^2 = 0$, nên không có điểm vô tận thực nào.
 </Example>
 
-<Theorem id="thm-p8-18" title="b) Định lí về phương tiệm cận và giao với siêu phẳng vô tận">
-Trong không gian afin $\mathcal{A}^n = \mathcal{P}^n \setminus \mathcal{P}^{n-1}$, phương tiệm cận (phương vô tận) của siêu mặt bậc hai $(S)$ là phương của vectơ $\vec{c} = (c_1, \dots, c_n) \neq \vec{0}$ thỏa mãn $\sum_{i,j=1}^n a_{ij} c_i c_j = 0$. Hệ điều kiện giao của $(S)$ với siêu phẳng vô tận $\mathcal{P}^{n-1}: x_{n+1} = 0$ trong $\mathcal{P}^n$ là:
+<Theorem id="thm-p8-18" title="b) Phương tiệm cận và giao với siêu phẳng vô tận (tr. 230)">
+Trong không gian afin $\mathcal{A}^n$, phương tiệm cận (hay phương vô tận) của một siêu mặt bậc hai $(S)$ là phương của vectơ $\vec{c} = (c_1, c_2, \dots, c_n) \neq \vec{0}$ thỏa mãn $\sum_{i,j=1}^n a_{ij} c_i c_j = 0$.
+
+Trong $\mathcal{P}^n$, các điểm vô tận của $(S)$ là các điểm thuộc $\mathcal{P}^{n-1}: x_{n+1} = 0$, nên được xác định bởi hệ phương trình:
 $$
 \begin{cases}
 \displaystyle\sum_{i,j=1}^{n+1} a_{ij} x_i x_j = 0, \\
@@ -217,10 +285,11 @@ x_{n+1} = 0
 \iff
 \begin{cases}
 \displaystyle\sum_{i,j=1}^n a_{ij} x_i x_j = 0, \\
-x_{n+1} = 0.
+x_{n+1} = 0
 \end{cases}
+\implies \sum_{i,j=1}^n a_{ij} c_i c_j = 0.
 $$
-Vậy *các phương tiệm cận của siêu mặt bậc hai trong $\mathcal{A}^n$ chính là các điểm giao của siêu mặt bậc hai tương ứng trong $\mathcal{P}^n$ với siêu phẳng vô tận $\mathcal{P}^{n-1}$*.
+Vậy *phương tiệm cận của siêu mặt bậc hai trong $\mathcal{A}^n$ chính là giao điểm của siêu mặt bậc hai trong $\mathcal{P}^n$ với siêu phẳng vô tận $\mathcal{P}^{n-1}$*.
 </Theorem>
 
 <Example id="ex-p8-19" title="Ví dụ tìm phương tiệm cận của hypebol và parabol qua điểm vô tận">
@@ -231,18 +300,58 @@ Vậy *các phương tiệm cận của siêu mặt bậc hai trong $\mathcal{A}
 - Giao của $(P)$ với $x_3 = 0$ cho $x_2^2 = 0$, chỉ có một điểm vô tận $(1, 0, 0)$; vậy parabol $X_2^2 = X_1$ chỉ có duy nhất một phương tiệm cận $(1, 0)$.
 </Example>
 
-<Definition id="def-p8-20" title="c) Ba loại đường conic trong mô hình mặt phẳng afin A2 = P2 \ P1">
-Trong $\mathcal{P}^2$ với mục tiêu $\{A_1, A_2, A_3; E\}$, xét cùng một đường conic thực không suy biến $(S): x_1^2 + x_2^2 - x_3^2 = 0$ dưới các cách chọn đường thẳng vô tận khác nhau:
-- **Elip:** Chọn đường thẳng vô tận $x_3 = 0$ (không cắt conic vì hệ $x_1^2 + x_2^2 = 0, x_3 = 0$ vô nghiệm thực); chia cho $x_3^2$ được *elip* $X_1^2 + X_2^2 - 1 = 0$.
-- **Hypebol:** Hoán vị các đỉnh mục tiêu đưa phương trình về $x_1^2 - x_2^2 + x_3^2 = 0$; đường thẳng vô tận $x_3 = 0$ cắt conic tại hai điểm thực $(1, 1, 0)$ và $(1, -1, 0)$, phần còn lại có phương trình afin $X_1^2 - X_2^2 + 1 = 0$ là *hypebol*.
-- **Parabol:** Đổi tọa độ $x_1 = x'_1,\; x_2 = \dfrac{1}{2}(x'_2 - x'_3),\; x_3 = \dfrac{1}{2}(x'_2 + x'_3)$ đưa conic về $(x'_1)^2 - x'_2 x'_3 = 0$; đường thẳng vô tận $x'_3 = 0$ tiếp xúc với conic tại điểm duy nhất $(0, 1, 0)$, phần còn lại có phương trình afin $X_1^2 - X_2 = 0$ là *parabol*.
+<Definition id="def-p8-20" title="c) Đường conic trong mô hình A2 = P2 \ P1 (tr. 230–231)">
+Trong mặt phẳng xạ ảnh $\mathcal{P}^2$ với mục tiêu xạ ảnh $\{A_1, A_2, A_3; E\}$, xét đường conic $(S)$ có phương trình:
+$$
+x_1^2 + x_2^2 - x_3^2 = 0.
+$$
+- **Đường elip:** Xét mặt phẳng afin $\mathcal{A}^2$ sinh ra sau khi bỏ đi đường thẳng vô tận $x_3 = 0$. Chuyển sang tọa độ afin $X_i = \dfrac{x_i}{x_3}$ ($i = 1, 2$) bằng cách chia hai vế cho $x_3^2$, ta có phương trình *đường elip* trong $\mathcal{A}^2$:
+  $$
+  X_1^2 + X_2^2 - 1 = 0.
+  $$
+  Trong trường hợp này đường conic không cắt đường thẳng vô tận $x_3 = 0$ tại điểm thực nào vì hệ:
+  $$
+  \begin{cases}
+  x_1^2 + x_2^2 - x_3^2 = 0, \\
+  x_3 = 0
+  \end{cases}
+  $$
+  vô nghiệm thực không tầm thường *(đính chính sách gốc tr. 231 in thiếu bình phương ở $x_3^2$ thành $x_1^2 + x_2^2 - x_3 = 0$)*.
+
+- **Đường hypebol:** Bằng cách hoán vị các đỉnh của mục tiêu tọa độ, ta đưa phương trình conic $(S)$ về dạng:
+  $$
+  x_1^2 - x_2^2 + x_3^2 = 0.
+  $$
+  Khi đó đường thẳng vô tận $x_3 = 0$ cắt conic tại hai điểm thực phân biệt $(1, 1, 0)$ và $(1, -1, 0)$. Những điểm còn lại của đường trái xoan có phương trình đối với tọa độ afin ($X_i = \dfrac{x_i}{x_3}$, $i = 1, 2$) là:
+  $$
+  X_1^2 - X_2^2 + 1 = 0.
+  $$
+  Đó chính là một *hypebol*.
+
+- **Đường parabol:** Bằng phép biến đổi tọa độ không suy biến:
+  $$
+  \begin{cases}
+  x_1 = x'_1, \\
+  x_2 = \dfrac{1}{2}(x'_2 - x'_3), \\
+  x_3 = \dfrac{1}{2}(x'_2 + x'_3),
+  \end{cases}
+  $$
+  phương trình conic $x_1^2 + x_2^2 - x_3^2 = 0$ trở thành:
+  $$
+  x_1'^2 + \left[\frac{1}{2}(x'_2 - x'_3)\right]^2 - \left[\frac{1}{2}(x'_2 + x'_3)\right]^2 = x_1'^2 - x'_2 x'_3 = 0.
+  $$
+  Chọn $x'_3 = 0$ làm đường thẳng vô tận, ta thấy đường conic tiếp xúc với đường thẳng $x'_3 = 0$ tại điểm duy nhất $(0, 1, 0)$. Những điểm còn lại của conic có phương trình đối với tọa độ afin ($X_i = \dfrac{x'_i}{x'_3}$, $i = 1, 2$) là:
+  $$
+  X_1^2 - X_2 = 0.
+  $$
+  Đó chính là một *parabol*.
 </Definition>
 
-<Theorem id="thm-p8-21" title="Kết luận phân loại afin của đường conic theo giao với đường thẳng vô tận">
-Trong mặt phẳng afin $\mathcal{A}^2 = \mathcal{P}^2 \setminus \mathcal{P}^1$, một đường conic thực không suy biến $(S)$ trở thành:
-- **Elip** nếu $(S)$ không cắt đường thẳng vô tận $\mathcal{P}^1$ tại điểm thực nào (cắt tại hai điểm ảo liên hợp); đường nối hai tiếp điểm của cặp tiếp tuyến kẻ từ một điểm trên $\mathcal{P}^1$ là một đường kính, và giao của hai đường kính là tâm của elip.
-- **Hypebol** nếu $(S)$ cắt $\mathcal{P}^1$ tại hai điểm thực phân biệt; hai tiếp tuyến của $(S)$ tại hai điểm vô tận đó là hai đường tiệm cận và cắt nhau tại tâm $O$ của hypebol.
-- **Parabol** nếu $(S)$ tiếp xúc với $\mathcal{P}^1$ tại một điểm thực duy nhất; mọi đường thẳng song song với phương trục của parabol đều đi qua điểm vô tận này.
+<Theorem id="thm-p8-21" title="Kết luận phân loại afin của đường conic theo giao với đường thẳng vô tận (tr. 232)">
+Trong mặt phẳng afin $\mathcal{A}^2 = \mathcal{P}^2 \setminus \mathcal{P}^1$, một đường conic thực không suy biến $(S)$ phân thành ba loại tùy theo tương giao với đường thẳng vô tận $\mathcal{P}^1$:
+- **Đường elip (Hình 44, tr. 232):** Nếu conic không cắt đường thẳng vô tận (hay cắt tại hai điểm ảo liên hợp) ta có đường elip. Hai tiếp tuyến vẽ từ một điểm trên đường thẳng vô tận tiếp xúc với elip tại hai điểm; đường thẳng nối hai tiếp điểm này biểu thị một đường kính của elip. Nếu vẽ hai đường kính của elip ta sẽ xác định được tâm của elip.
+- **Đường hypebol (Hình 45, tr. 232):** Nếu conic cắt đường thẳng vô tận tại hai điểm thực phân biệt ta có đường hypebol. Hai tiếp tuyến của conic tại hai giao điểm là hai tiệm cận của hypebol; giao điểm của hai đường tiệm cận đó chính là tâm $O$ của hypebol.
+- **Đường parabol (Hình 46, tr. 232):** Nếu conic tiếp xúc với đường thẳng vô tận thì đường conic chỉ có một phương vô tận; đó là đường parabol. Các đường thẳng song song với trục của parabol đều đồng quy tại điểm vô tận này.
 </Theorem>
 
 <Example id="ex-p8-22" title="Ví dụ cùng một conic xạ ảnh sinh ra elip, hypebol và parabol">
@@ -254,28 +363,183 @@ Trong mặt phẳng afin $\mathcal{A}^2 = \mathcal{P}^2 \setminus \mathcal{P}^1$
 - **(c) Đường vô tận $x_1 - x_3 = 0$:** Thay $x_1 = x_3$ vào $(S)$ được $x_2^2 = 0$, chỉ có một điểm chung kép $(1, 0, 1)$ (tiếp xúc), nên ta được **parabol**.
 </Example>
 
-## Bài tập vận dụng và củng cố
+## Bài tập vận dụng và củng cố (§8, tr. 275 và tr. 277)
 
-<Exercise id="exr-p8-1" title="Phân loại xạ ảnh siêu mặt bậc hai (§8, mục 3)">
-Xác định cặp chỉ số chuẩn tắc $(k, r)$ và gọi tên loại của:
+<Exercise id="exr-p8-3-63" title="Bài 3.63 — Xác định loại của các đường bậc hai trong mặt phẳng xạ ảnh (tr. 275)">
+Xác định loại của các đường bậc hai sau đây trong mặt phẳng xạ ảnh $\mathcal{P}^2$:
 
-a) $x_1 x_2 - x_3^2 = 0$ trong $\mathcal{P}^2$;
+a) $4x_1^2 + x_2^2 + 5x_3^2 + 4x_1 x_2 - 12x_1 x_3 - 6x_2 x_3 = 0$;
 
-b) $x_1^2 + x_2^2 - x_3^2 - x_4^2 = 0$ trong $\mathcal{P}^3$.
+b) $2x_1^2 + x_2^2 - x_3^2 + 3x_1 x_2 - x_1 x_3 + 2x_2 x_3 = 0$;
+
+c) $x_1^2 + 4x_2^2 + x_3^2 - 4x_1 x_2 + 2x_1 x_3 - 4x_2 x_3 = 0$;
+
+d) $5x_1^2 + x_2^2 + x_3^2 + 2x_1 x_2 - 4x_1 x_3 = 0$;
+
+e) $2x_1^2 - x_2^2 + 2x_3^2 + x_1 x_2 + 5x_1 x_3 - x_2 x_3 = 0$.
 
 <Hint>
-Đưa dạng toàn phương về dạng chuẩn tắc với $k \ge \dfrac{r}{2}$, trong đó $k$ là số hệ số dương và $r$ là tổng số hệ số khác $0$.
+Sử dụng phương pháp nhóm bình phương Lagrange để đưa vế trái (dạng toàn phương thực theo $x_1, x_2, x_3$) về dạng chuẩn tắc $y_1^2 + \dots + y_k^2 - y_{k+1}^2 - \dots - y_r^2 = 0$ với $k \ge \dfrac{r}{2}$, rồi đối chiếu cặp chỉ số $(k, r)$ với bảng $5$ loại đường bậc hai trong $\mathcal{P}^2$ ở Mục 3$\gamma$.
 </Hint>
 
 <Solution>
-- **a)** Đặt $x_1 = u + v,\; x_2 = u - v$ được $u^2 - v^2 - x_3^2 = 0$; nhân hai vế với $-1$ thu được dạng chuẩn tắc với $(k, r) = (2, 3)$: đường conic thực không suy biến (đường trái xoan).
-- **b)** Phương trình đã ở dạng chuẩn tắc với $(k, r) = (2, 4)$ ($r = n + 1 = 4$ và $k = 2 \le n - 1$): mặt kẻ bậc hai.
+Ta đưa từng dạng toàn phương về dạng chuẩn tắc bằng phép biến đổi tuyến tính không suy biến (phương pháp Lagrange) để xác định cặp chỉ số $(k, r)$ với $k \ge \dfrac{r}{2}$:
 
-**Đáp án:** a) $(2, 3)$ — đường conic thực không suy biến; b) $(2, 4)$ — mặt kẻ bậc hai.
+**a)** $f(x) = 4x_1^2 + x_2^2 + 5x_3^2 + 4x_1 x_2 - 12x_1 x_3 - 6x_2 x_3$:
+$$
+\begin{aligned}
+f(x) &= (4x_1^2 + 4x_1 x_2 - 12x_1 x_3) + x_2^2 - 6x_2 x_3 + 5x_3^2 \\
+&= (2x_1 + x_2 - 3x_3)^2 - (x_2 - 3x_3)^2 + x_2^2 - 6x_2 x_3 + 5x_3^2 \\
+&= (2x_1 + x_2 - 3x_3)^2 - (x_2^2 - 6x_2 x_3 + 9x_3^2) + x_2^2 - 6x_2 x_3 + 5x_3^2 \\
+&= (2x_1 + x_2 - 3x_3)^2 - (2x_3)^2.
+\end{aligned}
+$$
+Đặt $y_1 = 2x_1 + x_2 - 3x_3$, $y_2 = 2x_3$, $y_3 = x_2$ (định thức ma trận đổi biến bằng $-4 \neq 0$), phương trình chuẩn tắc là $y_1^2 - y_2^2 = 0$, ứng với $(k, r) = (1, 2)$.
+- **Kết luận:** **Cặp đường thẳng thực phân biệt** (cụ thể $f(x) = (2x_1 + x_2 - x_3)(2x_1 + x_2 - 5x_3) = 0$).
+
+**b)** $f(x) = 2x_1^2 + x_2^2 - x_3^2 + 3x_1 x_2 - x_1 x_3 + 2x_2 x_3$:
+Nhóm các số hạng chứa $x_2$:
+$$
+\begin{aligned}
+f(x) &= x_2^2 + x_2(3x_1 + 2x_3) + 2x_1^2 - x_1 x_3 - x_3^2 \\
+&= \left(x_2 + \frac{3}{2}x_1 + x_3\right)^2 - \left(\frac{9}{4}x_1^2 + 3x_1 x_3 + x_3^2\right) + 2x_1^2 - x_1 x_3 - x_3^2 \\
+&= \left(x_2 + \frac{3}{2}x_1 + x_3\right)^2 - \frac{1}{4}x_1^2 - 4x_1 x_3 - 2x_3^2 \\
+&= \left(x_2 + \frac{3}{2}x_1 + x_3\right)^2 - \frac{1}{4}(x_1 + 8x_3)^2 + 16x_3^2 - 2x_3^2 \\
+&= \left(x_2 + \frac{3}{2}x_1 + x_3\right)^2 + 14x_3^2 - \frac{1}{4}(x_1 + 8x_3)^2.
+\end{aligned}
+$$
+Đặt $y_1 = x_2 + \dfrac{3}{2}x_1 + x_3$, $y_2 = \sqrt{14}\,x_3$, $y_3 = \dfrac{1}{2}(x_1 + 8x_3)$ (phép biến đổi tuyến tính không suy biến vì hệ số độc lập theo $x_2, x_3, x_1$), phương trình chuẩn tắc là $y_1^2 + y_2^2 - y_3^2 = 0$, ứng với $(k, r) = (2, 3)$ ($\det A = -\dfrac{7}{2} \neq 0$).
+- **Kết luận:** **Đường conic thực không suy biến** (đường trái xoan).
+
+**c)** $f(x) = x_1^2 + 4x_2^2 + x_3^2 - 4x_1 x_2 + 2x_1 x_3 - 4x_2 x_3$:
+$$
+f(x) = (x_1 - 2x_2 + x_3)^2 = 0.
+$$
+Đặt $y_1 = x_1 - 2x_2 + x_3$, $y_2 = x_2$, $y_3 = x_3$ (không suy biến), phương trình chuẩn tắc là $y_1^2 = 0$, ứng với $(k, r) = (1, 1)$.
+- **Kết luận:** **Cặp đường thẳng thực trùng nhau** (đường thẳng $x_1 - 2x_2 + x_3 = 0$ bội hai).
+
+**d)** $f(x) = 5x_1^2 + x_2^2 + x_3^2 + 2x_1 x_2 - 4x_1 x_3$:
+$$
+\begin{aligned}
+f(x) &= (x_2^2 + 2x_1 x_2 + x_1^2) + (x_3^2 - 4x_1 x_3 + 4x_1^2) \\
+&= (x_1 + x_2)^2 + (-2x_1 + x_3)^2 = 0.
+\end{aligned}
+$$
+Đặt $y_1 = x_1 + x_2$, $y_2 = -2x_1 + x_3$, $y_3 = x_1$ (định thức bằng $1 \neq 0$), phương trình chuẩn tắc là $y_1^2 + y_2^2 = 0$, ứng với $(k, r) = (2, 2)$.
+- **Kết luận:** **Cặp đường thẳng ảo liên hợp** (giao nhau tại một điểm thực duy nhất $(1, -1, 2)$).
+
+**e)** $f(x) = 2x_1^2 - x_2^2 + 2x_3^2 + x_1 x_2 + 5x_1 x_3 - x_2 x_3$:
+Nhóm các số hạng chứa $x_2$:
+$$
+\begin{aligned}
+f(x) &= -\left[x_2^2 - x_2(x_1 - x_3)\right] + 2x_1^2 + 5x_1 x_3 + 2x_3^2 \\
+&= -\left(x_2 - \frac{1}{2}x_1 + \frac{1}{2}x_3\right)^2 + \frac{1}{4}(x_1 - x_3)^2 + 2x_1^2 + 5x_1 x_3 + 2x_3^2 \\
+&= -\left(x_2 - \frac{1}{2}x_1 + \frac{1}{2}x_3\right)^2 + \frac{9}{4}(x_1 + x_3)^2.
+\end{aligned}
+$$
+Đặt $y_1 = \dfrac{3}{2}(x_1 + x_3)$, $y_2 = x_2 - \dfrac{1}{2}x_1 + \dfrac{1}{2}x_3$, $y_3 = x_1$ (không suy biến), phương trình chuẩn tắc là $y_1^2 - y_2^2 = 0$, ứng với $(k, r) = (1, 2)$.
+- **Kết luận:** **Cặp đường thẳng thực phân biệt** (cụ thể $f(x) = (2x_1 - x_2 + x_3)(x_1 + x_2 + 2x_3) = 0$).
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p8-3-64" title="Bài 3.64 — Tìm giao điểm của đường bậc hai với các đường thẳng (tr. 275)">
+Tìm giao điểm của đường bậc hai:
+$$
+2x_1^2 + x_2^2 - x_3^2 + 3x_1 x_2 - x_1 x_3 + 2x_2 x_3 = 0
+$$
+với các đường thẳng sau đây:
+
+a) $x_1 - 2x_2 + x_3 = 0$;
+
+b) $\begin{cases} x_1 = 5m - n, \\ x_2 = -3m, \\ x_3 = -2m + n. \end{cases}$
+
+<Hint>
+Ở câu a), rút $x_1 = 2x_2 - x_3$ rồi thay vào phương trình đường bậc hai để thu được phương trình bậc hai thuần nhất theo hai biến $(x_2, x_3)$. Ở câu b), thay trực tiếp biểu thức tham số $(x_1, x_2, x_3)$ theo $(m, n)$ vào phương trình đường bậc hai để tìm tỉ số $m : n$.
+</Hint>
+
+<Solution>
+**a)** Từ phương trình đường thẳng $x_1 - 2x_2 + x_3 = 0$, ta rút $x_1 = 2x_2 - x_3$ và thay vào phương trình đường bậc hai:
+$$
+2(2x_2 - x_3)^2 + x_2^2 - x_3^2 + 3(2x_2 - x_3)x_2 - (2x_2 - x_3)x_3 + 2x_2 x_3 = 0.
+$$
+Khai triển từng hạng tử:
+$$
+\begin{aligned}
+&(8x_2^2 - 8x_2 x_3 + 2x_3^2) + x_2^2 - x_3^2 + (6x_2^2 - 3x_2 x_3) - (2x_2 x_3 - x_3^2) + 2x_2 x_3 = 0 \\
+&\iff (8 + 1 + 6)x_2^2 + (-8 - 3 - 2 + 2)x_2 x_3 + (2 - 1 + 1)x_3^2 = 0 \\
+&\iff 15x_2^2 - 11x_2 x_3 + 2x_3^2 = 0 \\
+&\iff (3x_2 - x_3)(5x_2 - 2x_3) = 0.
+\end{aligned}
+$$
+- Với $3x_2 - x_3 = 0 \implies x_3 = 3x_2$. Chọn $x_2 = 1 \implies x_3 = 3$, suy ra $x_1 = 2(1) - 3 = -1$, ta được giao điểm $P_1(-1, 1, 3)$.
+- Với $5x_2 - 2x_3 = 0 \implies 2x_3 = 5x_2$. Chọn $x_2 = 2 \implies x_3 = 5$, suy ra $x_1 = 2(2) - 5 = -1$, ta được giao điểm $P_2(-1, 2, 5)$.
+
+**b)** Thay $x_1 = 5m - n$, $x_2 = -3m$, $x_3 = -2m + n$ vào phương trình đường bậc hai:
+$$
+2(5m - n)^2 + (-3m)^2 - (-2m + n)^2 + 3(5m - n)(-3m) - (5m - n)(-2m + n) + 2(-3m)(-2m + n) = 0.
+$$
+Khai triển từng hạng tử theo $m^2, mn, n^2$:
+- Hệ số của $m^2$: $2(25) + 9 - 4 + 3(-15) - (-10) + 2(6) = 50 + 9 - 4 - 45 + 10 + 12 = 32$.
+- Hệ số của $mn$: $2(-10) + 0 - (-4) + 3(3) - (7) + 2(-3) = -20 + 4 + 9 - 7 - 6 = -20$.
+- Hệ số của $n^2$: $2(1) + 0 - 1 + 0 - (-1) + 0 = 2$.
+
+Vậy ta được phương trình thuần nhất theo $(m, n)$:
+$$
+32m^2 - 20mn + 2n^2 = 0 \iff 16m^2 - 10mn + n^2 = 0 \iff (2m - n)(8m - n) = 0.
+$$
+- Với $n = 2m$, chọn $m = 1, n = 2$: $(x_1, x_2, x_3) = (3, -3, 0)$, rút gọn được giao điểm $Q_1(1, -1, 0)$.
+- Với $n = 8m$, chọn $m = 1, n = 8$: $(x_1, x_2, x_3) = (-3, -3, 6)$, rút gọn (chia cho $-3$) được giao điểm $Q_2(1, 1, -2)$.
+
+**Đáp án:**
+- a) Hai giao điểm là $(-1, 1, 3)$ và $(-1, 2, 5)$.
+- b) Hai giao điểm là $(1, -1, 0)$ và $(1, 1, -2)$.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p8-3-72" title="Bài 3.72 — Giao của siêu mặt bậc hai với siêu phẳng đi qua n đỉnh của mục tiêu (tr. 277)">
+Trong $\mathcal{P}^n$ với mục tiêu xạ ảnh $\{A_i; E\}$ cho trước, tìm giao của một siêu mặt bậc hai $(S)$ với siêu phẳng $R$ đi qua $n$ đỉnh $A_1, A_2, \dots, A_n$ của mục tiêu đã cho.
+
+<Hint>
+Viết phương trình siêu phẳng $R$ đi qua $n$ đỉnh $A_1, \dots, A_n$ trong mục tiêu $\{A_i; E\}$, rồi kết hợp với phương trình tổng quát $\sum_{i,j=1}^{n+1} a_{ij} x_i x_j = 0$ của $(S)$ và biện luận theo các hệ số $a_{ij}$ ($1 \le i, j \le n$).
+</Hint>
+
+<Solution>
+Đối với mục tiêu xạ ảnh $\{A_i; E\}$ đã cho ($i = 1, 2, \dots, n + 1$), siêu phẳng $R$ đi qua $n$ đỉnh $A_1, A_2, \dots, A_n$ có phương trình là:
+$$
+x_{n+1} = 0.
+$$
+Giả sử siêu mặt bậc hai $(S)$ trong $\mathcal{P}^n$ có phương trình tổng quát:
+$$
+\sum_{i,j=1}^{n+1} a_{ij} x_i x_j = 0 \qquad (a_{ij} = a_{ji},\; \text{các } a_{ij} \text{ không đồng thời bằng } 0).
+$$
+Giao $(S) \cap R$ là tập hợp tất cả các điểm $X(x_1, x_2, \dots, x_{n+1}) \in \mathcal{P}^n$ thỏa mãn hệ phương trình:
+$$
+\begin{cases}
+\displaystyle\sum_{i,j=1}^{n+1} a_{ij} x_i x_j = 0, \\
+x_{n+1} = 0
+\end{cases}
+\iff
+\begin{cases}
+\displaystyle\sum_{i,j=1}^{n} a_{ij} x_i x_j = 0, \\
+x_{n+1} = 0.
+\end{cases}
+$$
+Ta biện luận hai trường hợp:
+
+1. **Các hệ số $a_{ij}$ ($1 \le i, j \le n$) không đồng thời bằng $0$:**
+   Trong siêu phẳng $R \cong \mathcal{P}^{n-1}$ (với mục tiêu xạ ảnh cảm sinh bởi $n$ đỉnh $A_1, \dots, A_n$ và điểm đơn vị chiếu từ $E$, có tọa độ thuần nhất $(x_1, x_2, \dots, x_n)$), phương trình bậc hai thuần nhất $\sum_{i,j=1}^n a_{ij} x_i x_j = 0$ xác định một **siêu mặt bậc hai trong siêu phẳng $R$** (tức một siêu mặt bậc hai của không gian xạ ảnh $(n - 1)$ chiều $R$; chẳng hạn khi $n = 2$ là cặp điểm trên đường thẳng $A_1 A_2$, khi $n = 3$ là đường bậc hai trong mặt phẳng $A_1 A_2 A_3$). *(Nếu xem $R$ là siêu phẳng vô tận tạo mô hình afin $\mathcal{A}^n = \mathcal{P}^n \setminus R$, tập giao này biểu diễn chính các phương tiệm cận của siêu mặt bậc hai afin tương ứng theo Mục 4b.)*
+
+2. **Tất cả các hệ số $a_{ij} = 0$ với mọi $1 \le i, j \le n$:**
+   Khi đó phương trình của $(S)$ tách thành:
+   $$
+   x_{n+1} \left(2\sum_{i=1}^n a_{i,n+1} x_i + a_{n+1,n+1} x_{n+1}\right) = 0,
+   $$
+   nên $(S)$ là siêu mặt bậc hai suy biến gồm siêu phẳng $R: x_{n+1} = 0$ (hợp với một siêu phẳng khác hoặc bội hai của chính $R$). Do đó giao $(S) \cap R = R$ (toàn bộ siêu phẳng $R$ nằm trong $(S)$).
 </Solution>
 </Exercise>
 
 <KeyTakeaways>
-- Siêu mặt bậc hai xạ ảnh $[x]^* A [x] = 0$ được phân loại tương đương xạ ảnh hoàn toàn bởi cặp chỉ số chuẩn tắc $(k, r)$ với $1 \le r \le n + 1$ và $\dfrac{r}{2} \le k \le r$.
-- Ba loại đường conic afin (elip, hypebol, parabol) thực chất chỉ là cùng một đường conic thực không suy biến trong $\mathcal{P}^2$ xét tương đối với đường thẳng vô tận (không cắt thực, cắt tại hai điểm thực phân biệt, hoặc tiếp xúc).
+- Siêu mặt bậc hai $[x]^* A [x] = 0$ ($A = A^*$, $\operatorname{rank} A \ge 1$) và tính suy biến ($\det A = 0$) hay không suy biến ($\det A \neq 0$) là những khái niệm bất biến xạ ảnh.
+- Mọi siêu mặt bậc hai trong $\mathcal{P}^n$ đều đưa được về phương trình chuẩn tắc $x_1^2 + \dots + x_k^2 - x_{k+1}^2 - \dots - x_r^2 = 0$ ($1 \le r \le n + 1$, $k \ge \dfrac{r}{2}$); hai siêu mặt bậc hai tương đương xạ ảnh khi và chỉ khi có cùng cặp chỉ số $(k, r)$ (tạo nên $3$ loại trên $\mathcal{P}^1$, $5$ loại trong $\mathcal{P}^2$, $8$ loại trong $\mathcal{P}^3$).
+- Trong mô hình afin $\mathcal{A}^n = \mathcal{P}^n \setminus \mathcal{P}^{n-1}$, phương tiệm cận của siêu mặt bậc hai chính là giao điểm của nó với siêu phẳng vô tận $\mathcal{P}^{n-1}$; đặc biệt elip, hypebol và parabol trong $\mathcal{A}^2$ là ba vị trí tương đối khác nhau của cùng một đường conic thực không suy biến đối với đường thẳng vô tận.
 </KeyTakeaways>

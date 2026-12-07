@@ -1,8 +1,8 @@
 ---
 id: cuc-va-sieu-phang-doi-cuc
 title: 'Cực và Siêu phẳng Đối cực đối với Siêu mặt Bậc hai'
-description: 'Điểm cực và siêu phẳng đối cực, giao của đường thẳng với siêu mặt bậc hai, tính liên hợp điều hòa, siêu phẳng tiếp xúc và siêu mặt lớp hai.'
-estimatedMinutes: 60
+description: 'Điểm cực, siêu phẳng đối cực, điểm đặc biệt, tính bất biến xạ ảnh, giao của đường thẳng với siêu mặt bậc hai, hàng điểm điều hòa, điểm liên hợp, siêu phẳng tiếp xúc và siêu mặt lớp hai.'
+estimatedMinutes: 75
 level: advanced
 prerequisites:
   - khong-gian-xa-anh
@@ -12,8 +12,9 @@ prerequisites:
   - sieu-mat-bac-hai-trong-khong-gian-xa-anh
 tags:
   - 'cực và đối cực'
-  - 'siêu phẳng tiếp xúc'
+  - 'điểm đặc biệt'
   - 'liên hợp'
+  - 'siêu phẳng tiếp xúc'
   - 'siêu mặt lớp hai'
 sources:
   - source: gt-hhcc-nmh-2004
@@ -30,76 +31,138 @@ authoring:
 
 ## 1. Định nghĩa
 
-<Definition id="def-p9-1" title="Định nghĩa điểm cực, siêu phẳng đối cực và điểm đặc biệt">
-Trong <GlossaryTerm termId="khong-gian-xa-anh">không gian xạ ảnh</GlossaryTerm> $\mathcal{P}^n$ với mục tiêu xạ ảnh cho trước, cho <GlossaryTerm termId="sieu-mat-bac-hai">siêu mặt bậc hai</GlossaryTerm> $(S): [x]^* A [x] = \sum_{i,j=1}^{n+1} a_{ij} x_i x_j = 0 \quad (1)$ và một điểm $U$ có tọa độ $(u_1, u_2, \dots, u_{n+1})$. Xét phương trình:
+<Definition id="def-p9-1" title="Định nghĩa điểm cực, siêu phẳng đối cực và điểm đặc biệt (tr. 233–234)">
+Trong <GlossaryTerm termId="khong-gian-xa-anh">không gian xạ ảnh</GlossaryTerm> $\mathcal{P}^n$ với mục tiêu xạ ảnh cho trước, cho <GlossaryTerm termId="sieu-mat-bac-hai">siêu mặt bậc hai</GlossaryTerm> $(S)$ có phương trình:
+$$
+[x]^* A [x] = \sum_{i,j=1}^{n+1} a_{ij} x_i x_j = 0 \tag{1}
+$$
+và một điểm $U$ có tọa độ $(u_1, u_2, \dots, u_{n+1})$. Ta xét phương trình:
 $$
 [u]^* A [x] = \sum_{i,j=1}^{n+1} a_{ij} u_i x_j = 0. \tag{2}
 $$
-- Nếu $n + 1$ hệ số $\sum_{i=1}^{n+1} a_{ij} u_i$ ($j = 1, 2, \dots, n + 1$) không đồng thời bằng $0$ thì $(2)$ là phương trình của một <GlossaryTerm termId="sieu-phang">siêu phẳng</GlossaryTerm> $P$. Khi đó $P$ được gọi là <GlossaryTerm termId="cuc-va-doi-cuc">*siêu phẳng đối cực*</GlossaryTerm> của điểm $U$ đối với $(S)$, còn điểm $U$ gọi là *điểm cực* (*cực điểm*) của siêu phẳng $P$ đối với $(S)$.
-- Nếu cả $n + 1$ hệ số đó đều bằng $0$ thì $U$ được gọi là *điểm đặc biệt* của $(S)$; khi đó điểm $U$ không có siêu phẳng đối cực.
+Nếu $n + 1$ hệ số $\sum_{i=1}^{n+1} a_{ij} u_i$ ($j = 1, 2, \dots, n + 1$) không đồng thời bằng $0$ thì phương trình $(2)$ là phương trình của một <GlossaryTerm termId="sieu-phang">siêu phẳng</GlossaryTerm> $P$. Khi đó $P$ gọi là <GlossaryTerm termId="cuc-va-doi-cuc">*siêu phẳng đối cực*</GlossaryTerm> của điểm $U$ đối với siêu mặt bậc hai $(S)$, còn điểm $U$ gọi là *điểm cực* hay *cực điểm* của siêu phẳng $P$ đối với siêu mặt bậc hai $(S)$.
 </Definition>
 
-<Example id="ex-p9-2" title="Thí dụ tìm đường đối cực của một điểm đối với đường bậc hai trong P2">
-**Đề bài:** Trong $\mathcal{P}^2$, cho đường bậc hai $(S): 2x_1^2 + x_2^2 - 2x_3^2 - 6x_1 x_2 + 4x_2 x_3 = 0$ và điểm $U(2, -1, 5)$. Hãy viết phương trình đường đối cực của $U$ đối với $(S)$, đồng thời tìm đường đối cực của $U_0(1, 0, 1)$ đối với conic $x_1^2 + x_2^2 - x_3^2 = 0$.
+<Example id="ex-p9-2" title="Thí dụ tìm đường đối cực của một điểm đối với đường bậc hai trong P2 (tr. 233–234)">
+**Đề bài:** Cho đường bậc hai $(S)$ trong $\mathcal{P}^2$ đối với một mục tiêu cho trước có phương trình:
+$$
+2x_1^2 + x_2^2 - 2x_3^2 - 6x_1 x_2 + 4x_2 x_3 = 0
+$$
+và điểm $U$ có tọa độ $(2, -1, 5)$. Hãy tìm siêu phẳng đối cực (đường đối cực) của điểm $U$ đối với đường bậc hai $(S)$ đã cho.
 
 **Lời giải:**
-- Viết $(S)$ dưới dạng ma trận $[x]^* A [x] = 0$ với ma trận đối xứng:
-  $$
-  A = \begin{bmatrix} 2 & -3 & 0 \\ -3 & 1 & 2 \\ 0 & 2 & -2 \end{bmatrix}.
-  $$
-  Với $U(2, -1, 5)$, ta tính $[u]^* A = \begin{bmatrix} 2 & -1 & 5 \end{bmatrix} A = \begin{bmatrix} 4 + 3 + 0 & -6 - 1 + 10 & 0 - 2 - 10 \end{bmatrix} = \begin{bmatrix} 7 & 3 & -12 \end{bmatrix}$. Vậy đường đối cực của $U$ đối với $(S)$ có phương trình:
-  $$
-  7x_1 + 3x_2 - 12x_3 = 0.
-  $$
-- Với conic $x_1^2 + x_2^2 - x_3^2 = 0$ ($A_0 = \operatorname{diag}(1, 1, -1)$), điểm $U_0(1, 0, 1)$ nằm trên conic và có đường đối cực $x_1 - x_3 = 0$ (chính là tiếp tuyến tại $U_0$).
+Ta viết phương trình của đường bậc hai $(S)$ dưới dạng ma trận $[x]^* A [x] = 0$ như sau:
+$$
+\begin{bmatrix} x_1 & x_2 & x_3 \end{bmatrix}
+\begin{bmatrix}
+2 & -3 & 0 \\
+-3 & 1 & 2 \\
+0 & 2 & -2
+\end{bmatrix}
+\begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} = 0.
+$$
+Do đó đường đối cực của $U(2, -1, 5)$ có phương trình dạng $[u]^* A [x] = 0$:
+$$
+\begin{bmatrix} 2 & -1 & 5 \end{bmatrix}
+\begin{bmatrix}
+2 & -3 & 0 \\
+-3 & 1 & 2 \\
+0 & 2 & -2
+\end{bmatrix}
+\begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} = 0
+\iff
+\begin{bmatrix} 7 & 3 & -12 \end{bmatrix}
+\begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} = 0,
+$$
+hay:
+$$
+7x_1 + 3x_2 - 12x_3 = 0.
+$$
 </Example>
+
+<Remark id="rem-p9-1" title="Chú ý về điểm đặc biệt của siêu mặt bậc hai (tr. 234)">
+Nếu $n + 1$ hệ số $\sum_{i=1}^{n+1} a_{ij} u_i$ với $j = 1, 2, \dots, n + 1$ đều bằng $0$ thì điểm $U$ được gọi là *điểm đặc biệt* của siêu mặt bậc hai $(S)$. Như vậy sẽ không có siêu phẳng đối cực đối với điểm đặc biệt của $(S)$ vì không tồn tại phương trình của siêu phẳng đó.
+</Remark>
 
 ## 2. Tính chất của điểm đặc biệt và siêu phẳng đối cực
 
-<Theorem id="thm-p9-3" title="Tính chất về điểm đặc biệt và sự tồn tại siêu phẳng đối cực">
-- **a)** Nếu $U(u_1, \dots, u_{n+1})$ là điểm đặc biệt của $(S)$ thì $(S)$ suy biến và $U \in (S)$.
-- **b)** Nếu $(S)$ không suy biến thì mọi điểm của $\mathcal{P}^n$ đều có một siêu phẳng đối cực duy nhất đối với $(S)$.
+<Theorem id="thm-p9-3" title="Tính chất về điểm đặc biệt và sự tồn tại siêu phẳng đối cực (tr. 234–235)">
+- **a)** Nếu $U = (u_1, u_2, \dots, u_{n+1})$ là điểm đặc biệt của $(S)$ thì $(S)$ suy biến và điểm $U \in (S)$.
+- **b)** Nếu siêu mặt bậc hai $(S)$ không suy biến thì bất kì một điểm nào của không gian $\mathcal{P}^n$ cũng có một siêu phẳng đối cực duy nhất đối với $(S)$.
 </Theorem>
 
 <Proof of="thm-p9-3">
-- **a)** Vì $U$ là điểm đặc biệt của $(S)$ nên $\sum_{i=1}^{n+1} a_{ij} u_i = 0$ với mọi $j = 1, \dots, n + 1$. Do các $u_i$ không đồng thời bằng $0$, hệ phương trình tuyến tính thuần nhất này có nghiệm không tầm thường, suy ra $\det[a_{ij}] = 0$, tức $(S)$ suy biến. Mặt khác, nhân phương trình thứ $j$ với $u_j$ rồi cộng theo $j$ ta được $\sum_{i,j=1}^{n+1} a_{ij} u_i u_j = 0$, nghĩa là $U \in (S)$.
-- **b)** Suy trực tiếp từ câu a): nếu $(S)$ không suy biến ($\det A \neq 0$) thì $(S)$ không có điểm đặc biệt nào, nên với mọi điểm $U \in \mathcal{P}^n$, phương trình $(2)$ có hệ số không đồng thời bằng $0$ và xác định duy nhất một siêu phẳng đối cực.
+- **a)** Vì $U(u_1, u_2, \dots, u_{n+1})$ là điểm đặc biệt của $(S)$ nên ta có $\sum_{i=1}^{n+1} a_{ij} u_i = 0$ với mọi $j = 1, 2, \dots, n + 1$. Vì các tọa độ $u_i$ không đồng thời bằng $0$ nên hệ phương trình tuyến tính thuần nhất:
+  $$
+  \sum_{i=1}^{n+1} a_{ij} u_i = 0 \qquad (j = 1, 2, \dots, n + 1)
+  $$
+  có nghiệm không tầm thường, tức là $\det [a_{ij}] = 0$. Do đó siêu mặt bậc hai $(S)$ suy biến.
+
+  Mặt khác, nếu ta nhân phương trình thứ $1$, thứ $2$, $\dots$, thứ $n + 1$ của hệ phương trình trên lần lượt với $u_1, u_2, \dots, u_{n+1}$ rồi cộng các kết quả lại ta có:
+  $$
+  \sum_{i,j=1}^{n+1} a_{ij} u_i u_j = 0.
+  $$
+  Điều này chứng tỏ điểm $U = (u_1, u_2, \dots, u_{n+1})$ thuộc siêu mặt bậc hai $(S)$.
+
+- **b)** Từ kết luận câu a), nếu $(S)$ không suy biến ($\det [a_{ij}] \neq 0$) thì $(S)$ không có điểm đặc biệt nào; do đó với mọi điểm $U \in \mathcal{P}^n$, $n + 1$ hệ số của phương trình $(2)$ không đồng thời bằng $0$ và xác định một siêu phẳng đối cực duy nhất đối với $(S)$.
 </Proof>
 
 <Example id="ex-p9-5" title="Ví dụ tìm điểm đặc biệt của đường bậc hai suy biến">
-**Đề bài:** Trong $\mathcal{P}^2$, tìm điểm đặc biệt của đường bậc hai $(S): x_1^2 - x_2^2 = 0$ và kiểm chứng Tính chất 2a.
+**Đề bài:** Trong $\mathcal{P}^2$, tìm điểm đặc biệt của đường bậc hai $(S): x_1^2 - x_2^2 = 0$ và kiểm chứng Tính chất Mục 2a.
 
 **Lời giải:** Đường bậc hai $(S)$ có ma trận $A = \operatorname{diag}(1, -1, 0)$ với $\det A = 0$ (suy biến). Giải hệ $A[u] = [0]$ được $u_1 = u_2 = 0$, tức điểm đặc biệt duy nhất là $U(0, 0, 1)$ (giao điểm của hai đường thẳng $x_1 - x_2 = 0$ và $x_1 + x_2 = 0$); điểm $U(0, 0, 1)$ thỏa $0^2 - 0^2 = 0$ nên $U \in (S)$.
 </Example>
 
 ## 3. Sự tồn tại duy nhất điểm cực
 
-<Theorem id="thm-p9-6" title="Định lí về điểm cực của một siêu phẳng">
+<Theorem id="thm-p9-6" title="Định lí về điểm cực của một siêu phẳng (tr. 235)">
 Nếu $(S)$ là một siêu mặt bậc hai không suy biến thì bất kì siêu phẳng nào của $\mathcal{P}^n$ cũng có một điểm cực duy nhất đối với $(S)$.
 </Theorem>
 
 <Proof of="thm-p9-6">
-Giả sử $(S): \sum_{i,j=1}^{n+1} a_{ij} x_i x_j = 0$ với $\det[a_{ij}] \neq 0$ và cho siêu phẳng $P: \sum_{j=1}^{n+1} c_j x_j = 0 \quad (3)$. Điểm $U(u_1, \dots, u_{n+1})$ là điểm cực của $P$ khi và chỉ khi phương trình siêu phẳng đối cực $\sum_{i,j=1}^{n+1} a_{ij} u_i x_j = 0 \quad (4)$ xác định cùng siêu phẳng với $(3)$, tức tồn tại $\rho \neq 0$ sao cho (chuẩn hóa đại diện $\rho = 1$):
+Giả sử siêu mặt bậc hai $(S)$ có phương trình $\sum_{i,j=1}^{n+1} a_{ij} x_i x_j = 0$ với $\det [a_{ij}] \neq 0$, và siêu phẳng $P$ có phương trình:
+$$
+\sum_{j=1}^{n+1} c_j x_j = 0. \tag{3}
+$$
+Nếu $U(u_1, u_2, \dots, u_{n+1})$ là điểm cực của siêu phẳng $P$ nói trên đối với siêu mặt bậc hai $(S)$ thì phương trình siêu phẳng đối cực của $U$ (phải trùng với $P$) là:
+$$
+\sum_{i,j=1}^{n+1} a_{ij} u_i x_j = 0. \tag{4}
+$$
+Từ $(3)$ và $(4)$ (chọn đại diện tọa độ thuần nhất với hệ số tỉ lệ bằng $1$), ta suy ra hệ phương trình:
 $$
 \sum_{i=1}^{n+1} a_{ij} u_i = c_j \qquad (j = 1, 2, \dots, n + 1).
 $$
-Đây là hệ $n + 1$ phương trình tuyến tính với $\det[a_{ij}] \neq 0$, trong đó các $c_j$ không đồng thời bằng $0$, nên có nghiệm duy nhất $(u_1, \dots, u_{n+1}) \neq (0, \dots, 0)$ (sai khác hệ số tỉ lệ $\rho \neq 0$). Vậy $P$ có một điểm cực $U$ duy nhất.
+Đây là một hệ $n + 1$ phương trình tuyến tính không thuần nhất *(đính chính sách gốc tr. 235 in nhầm "hệ $n$ phương trình" thành "hệ $n + 1$ phương trình" và "$c_{ij}$" thành "$c_j$")* có định thức $\det [a_{ij}] \neq 0$, nên có nghiệm duy nhất $(u_1, u_2, \dots, u_{n+1}) \neq (0, 0, \dots, 0)$ (vì theo giả thiết các hệ số $c_j$ không đồng thời bằng $0$; thay tỉ lệ của $(c_j)$ chỉ nhân nghiệm $(u_i)$ cùng hệ số tỉ lệ nên vẫn xác định cùng một điểm xạ ảnh). Vậy $P$ có một điểm cực $U(u_i)$ duy nhất đối với $(S)$.
 </Proof>
 
 <Example id="ex-p9-8" title="Ví dụ tìm điểm cực của đường thẳng đối với conic trong P2">
 **Đề bài:** Trong $\mathcal{P}^2$, cho conic $(S): x_1^2 + x_2^2 - x_3^2 = 0$ và đường thẳng $P: x_1 + 2x_2 - 3x_3 = 0$. Tìm tọa độ điểm cực $U$ của $P$ đối với $(S)$.
 
-**Lời giải:** Conic $(S)$ có ma trận $A = \operatorname{diag}(1, 1, -1)$ và $P$ có tọa độ $[c] = [1, 2, -3]$. Giải hệ $A[u] = [c]$ được $(u_1, u_2, -u_3) = (1, 2, -3) \implies U(1, 2, 3)$. Kiểm tra lại: đối cực của $U(1, 2, 3)$ là $1\cdot x_1 + 2\cdot x_2 - 3\cdot x_3 = 0$, trùng với $P$.
+**Lời giải:** Conic $(S)$ có ma trận $A = \operatorname{diag}(1, 1, -1)$ và $P$ có tọa độ $[c] = [1, 2, -3]$. Giải hệ $A[u] = [c]$ được $(u_1, u_2, -u_3) = (1, 2, -3) \implies U(1, 2, 3)$. Kiểm tra lại: đối cực của $U(1, 2, 3)$ là $1 \cdot x_1 + 2 \cdot x_2 - 3 \cdot x_3 = 0$, trùng với $P$.
 </Example>
 
 ## 4. Tính bất biến xạ ảnh của cực và đối cực
 
-<Theorem id="thm-p9-9" title="Định lí về tính xạ ảnh của điểm cực và siêu phẳng đối cực">
-Các khái niệm *"điểm cực"* và *"siêu phẳng đối cực"* đều là những khái niệm xạ ảnh.
+<Theorem id="thm-p9-9" title="Định lí về tính xạ ảnh của điểm cực và siêu phẳng đối cực (tr. 236)">
+Các khái niệm *"điểm cực"* và *"siêu phẳng đối cực"* trong định nghĩa nêu ở trên đều là các khái niệm xạ ảnh.
 </Theorem>
 
 <Proof of="thm-p9-9">
-Cho $(S): [x]^* A [x] = 0$ ($\det A \neq 0$) và điểm $U$ có cột tọa độ $[u]$; siêu phẳng đối cực của $U$ có phương trình $[u]^* A [x] = 0$. Dưới phép biến đổi xạ ảnh (hoặc đổi mục tiêu) $[x] = B[x']$ ($\det B \neq 0$), $(S)$ có phương trình mới $[x']^* (B^* A B) [x'] = 0$, điểm $U$ có $[u] = B[u']$, và phương trình $[u]^* A [x] = 0$ chuyển thành $(B[u'])^* A (B[x']) = 0 \iff [u']^* (B^* A B) [x'] = 0$. Đó chính là phương trình siêu phẳng đối cực của $U'$ đối với phương trình mới của $(S)$.
+Cho siêu mặt bậc hai $(S)$ có phương trình:
+$$
+\sum_{i,j=1}^{n+1} a_{ij} x_i x_j = 0 \qquad \text{hay} \qquad [x]^* A [x] = 0 \quad (\text{với } \det [a_{ij}] \neq 0)
+$$
+và điểm $U$ có tọa độ $(u_1, u_2, \dots, u_{n+1})$. Khi đó siêu phẳng đối cực của điểm $U$ có phương trình $[u]^* A [x] = 0$.
+
+Với phép biến đổi xạ ảnh $f$ có phương trình $[x] = B[x']$ ($\det B \neq 0$), ta có $f(S) = S'$ và $(S')$ có phương trình:
+$$
+[x']^* B^* A B [x'] = 0.
+$$
+Còn điểm $U$ biến thành điểm $f(U) = U'$ với $[u] = B[u']$, và siêu phẳng đối cực của $U$ biến thành:
+$$
+(B[u'])^* A (B[x']) = 0 \iff [u']^* B^* A B [x'] = 0.
+$$
+Ta thấy đó chính là phương trình siêu phẳng đối cực của điểm $U'$ đối với siêu mặt bậc hai $(S')$ (và lập luận giữ nguyên nếu $(S)$ suy biến với $U$ không đặc biệt). Vậy các khái niệm điểm cực và siêu phẳng đối cực là bất biến xạ ảnh.
 </Proof>
 
 <Example id="ex-p9-11" title="Ví dụ kiểm tra tính bất biến xạ ảnh của đường đối cực">
@@ -110,17 +173,43 @@ Cho $(S): [x]^* A [x] = 0$ ($\det A \neq 0$) và điểm $U$ có cột tọa đ�
 
 ## 5. Giao điểm của một siêu mặt bậc hai với một đường thẳng
 
-<Theorem id="thm-p9-12" title="Phương trình và biện luận giao điểm của đường thẳng với siêu mặt bậc hai">
-Trong $\mathcal{P}^n$ ($n \ge 1$) với mục tiêu xạ ảnh cho trước, cho siêu mặt bậc hai $(S): [x]^* A [x] = 0$ và đường thẳng $UV$ xác định bởi hai điểm phân biệt $U(u_i), V(v_i)$ có phương trình tham số $x_i = \lambda u_i + \mu v_i$ ($i = 1, \dots, n + 1$). Tọa độ tham số $(\lambda, \mu) \neq (0, 0)$ của giao điểm $UV \cap (S)$ nghiệm đúng phương trình bậc hai thuần nhất:
+<Theorem id="thm-p9-12" title="Phương trình và biện luận giao điểm của đường thẳng với siêu mặt bậc hai (tr. 236–238)">
+Trong $\mathcal{P}^n$ ($n > 1$) với mục tiêu xạ ảnh cho trước, cho siêu mặt bậc hai $(S): [x]^* A [x] = \sum_{i,j=1}^{n+1} a_{ij} x_i x_j = 0$ và đường thẳng xác định bởi hai điểm phân biệt $U(u_i)$ và $V(v_i)$ có phương trình tham số:
 $$
-P\lambda^2 + 2Q\lambda\mu + R\mu^2 = 0, \tag{5'}
+x_i = \lambda u_i + \mu v_i \qquad (i = 1, 2, \dots, n + 1).
 $$
-trong đó $P = [u]^* A [u]$, $Q = [u]^* A [v]$ và $R = [v]^* A [v]$. Ta có ba trường hợp:
+Để tìm giao điểm của đường thẳng $UV$ và siêu mặt bậc hai $(S)$, ta giải phương trình:
+$$
+\sum_{i,j=1}^{n+1} a_{ij} (\lambda u_i + \mu v_i)(\lambda u_j + \mu v_j) = 0 \tag{5}
+$$
+$$
+\implies P\lambda^2 + 2Q\lambda\mu + R\mu^2 = 0, \tag{5'}
+$$
+trong đó:
+$$
+P = [u]^* A [u] = \sum_{i,j=1}^{n+1} a_{ij} u_i u_j, \qquad
+Q = [u]^* A [v] = \sum_{i,j=1}^{n+1} a_{ij} u_i v_j, \qquad
+R = [v]^* A [v] = \sum_{i,j=1}^{n+1} a_{ij} v_i v_j.
+$$
+Mỗi cặp số $(\lambda, \mu) \neq (0, 0)$ nghiệm đúng $(5')$ cho một giao điểm. Ta xét ba trường hợp:
+
 - **a) Trường hợp $Q^2 - PR \neq 0$:**
-  - Nếu $P \neq 0$ thì $\mu \neq 0$; chia cho $\mu^2$ được $P\left(\dfrac{\lambda}{\mu}\right)^2 + 2Q\left(\dfrac{\lambda}{\mu}\right) + R = 0$ có biệt thức $\Delta' = Q^2 - PR \neq 0$, cho hai giao điểm phân biệt (hai điểm thực phân biệt nếu $Q^2 - PR > 0$, hoặc hai điểm ảo liên hợp nếu $Q^2 - PR < 0$).
-  - Nếu $P = 0$ ($U \in (S)$) thì $Q \neq 0$, phương trình $(5')$ viết thành $(2Q\lambda + R\mu)\mu = 0$, cho nghiệm $\mu = 0$ (ứng với điểm $U$) và nghiệm thứ hai $\dfrac{\lambda}{\mu} = -\dfrac{R}{2Q}$ (giao điểm thực thứ hai phân biệt với $U$).
-- **b) Trường hợp $Q^2 - PR = 0$ (với $P, Q, R$ không đồng thời bằng $0$):** Phương trình $(5')$ có một nghiệm tỉ lệ kép duy nhất; đường thẳng $UV$ và $(S)$ có một giao điểm kép duy nhất và ta nói $UV$ *tiếp xúc* với $(S)$.
-- **c) Trường hợp $P = Q = R = 0$:** Mọi cặp $(\lambda, \mu) \neq (0, 0)$ đều nghiệm đúng $(5')$, nên toàn bộ đường thẳng $UV$ nằm trên $(S)$; ta gọi $UV$ là một *đường sinh thẳng* của $(S)$.
+  - $1^\circ$) Giả sử $P \neq 0$: khi đó nếu $\mu = 0$ thì $P\lambda^2 = 0 \implies \lambda = 0$, trái điều kiện $(\lambda, \mu) \neq (0, 0)$, nên $\mu \neq 0$. Chia hai vế của $(5')$ cho $\mu^2$ ta có:
+    $$
+    P\left(\frac{\lambda}{\mu}\right)^2 + 2Q\left(\frac{\lambda}{\mu}\right) + R = 0.
+    $$
+    Vì biệt thức rút gọn $\Delta' = Q^2 - PR \neq 0$, phương trình bậc hai theo $\dfrac{\lambda}{\mu}$ có hai nghiệm phân biệt: hai giao điểm thực phân biệt nếu $Q^2 - PR > 0$, hoặc hai giao điểm ảo liên hợp nếu $Q^2 - PR < 0$.
+  - $2^\circ$) Nếu $P = 0$ (tức $[u]^* A [u] = 0$, điểm $U \in (S)$): vì $Q^2 - PR \neq 0$ và $P = 0$ nên $Q \neq 0$, và $(5')$ viết thành:
+    $$
+    2Q\lambda\mu + R\mu^2 = 0 \iff (2Q\lambda + R\mu)\mu = 0.
+    $$
+    Ta có một nghiệm là $(\lambda, 0)$ ứng với điểm $U$ ($\mu = 0$); với $\mu \neq 0$, phương trình $2Q\dfrac{\lambda}{\mu} + R = 0$ luôn cho duy nhất một nghiệm là giao điểm thực thứ hai khác với $U$.
+
+  *Tóm lại:* Nếu $Q^2 - PR \neq 0$ thì đường thẳng $UV$ cắt siêu mặt bậc hai $(S)$ tại hai điểm thực phân biệt hoặc hai điểm ảo liên hợp.
+
+- **b) Trường hợp $Q^2 - PR = 0$ (với $P, Q, R$ không đồng thời bằng $0$):** Phương trình $(5')$ có duy nhất một nghiệm tỉ lệ kép, nên đường thẳng $UV$ và siêu mặt bậc hai $(S)$ có một giao điểm kép duy nhất. Ta nói đường thẳng $UV$ *tiếp xúc* với siêu mặt bậc hai $(S)$.
+
+- **c) Trường hợp $P = Q = R = 0$:** Mọi cặp $(\lambda, \mu) \neq (0, 0)$ đều nghiệm đúng $(5')$, nên toàn bộ đường thẳng $UV$ thuộc siêu mặt bậc hai $(S)$. Ta nói đường thẳng $UV$ là một *đường sinh* của siêu mặt bậc hai $(S)$.
 </Theorem>
 
 <Example id="ex-p9-13" title="Ví dụ biện luận ba vị trí tương đối giữa đường thẳng và siêu mặt bậc hai">
@@ -137,7 +226,7 @@ trong đó $P = [u]^* A [u]$, $Q = [u]^* A [v]$ và $R = [v]^* A [v]$. Ta có ba
 
 ## 6. Tính chất điều hòa của cực và đối cực
 
-<Theorem id="thm-p9-14" title="Định lí hàng điểm điều hòa trên cát tuyến qua điểm cực">
+<Theorem id="thm-p9-14" title="Định lí hàng điểm điều hòa trên cát tuyến qua điểm cực (tr. 238–240)">
 Nếu một điểm $U$ không thuộc siêu mặt bậc hai $(S)$ và một đường thẳng đi qua $U$ cắt siêu phẳng đối cực của $U$ tại $V$, đồng thời cắt $(S)$ tại hai điểm phân biệt $M, N$ (thực hoặc ảo liên hợp), thì:
 $$
 (UVMN) = -1.
@@ -145,25 +234,37 @@ $$
 </Theorem>
 
 <Proof of="thm-p9-14">
-Giả sử $(S): [x]^* A [x] = 0$, $U(u_i)$, $V(v_i)$. Giao điểm $M, N$ của $UV$ với $(S)$ được xác định bởi $(5'): P\lambda^2 + 2Q\lambda\mu + R\mu^2 = 0$.
-- Vì $U \notin (S)$ nên $P = [u]^* A [u] \neq 0$.
-- Vì $V$ thuộc siêu phẳng đối cực của $U$ nên $Q = [u]^* A [v] = 0$.
-- Vì $UV$ cắt $(S)$ tại hai điểm phân biệt nên $Q^2 - PR \neq 0 \implies R \neq 0$.
+Giả sử đối với mục tiêu xạ ảnh đã chọn trong $\mathcal{P}^n$, siêu mặt bậc hai $(S)$ có phương trình $[x]^* A [x] = 0$, và hai điểm $U, V$ lần lượt có tọa độ $U = (u_1, u_2, \dots, u_{n+1})$, $V = (v_1, v_2, \dots, v_{n+1})$ (Hình 47, tr. 239).
 
-Phương trình $(5')$ rút gọn thành $P\lambda^2 + R\mu^2 = 0 \iff \lambda^2 = -\dfrac{R}{P}\mu^2$. Chọn $\mu_1 = \mu_2 = 1$, hai nghiệm đối nhau $\lambda_1 = \sqrt{-\dfrac{R}{P}}$ và $\lambda_2 = -\sqrt{-\dfrac{R}{P}}$ xác định hai giao điểm $[M] = \lambda_1[U] + \mu_1[V]$ và $[N] = \lambda_2[U] + \mu_2[V]$. Suy ra <GlossaryTerm termId="ti-so-kep">tỉ số kép</GlossaryTerm>:
+Giao điểm $M, N$ của đường thẳng $UV$ với siêu mặt bậc hai $(S)$ được xác định bởi phương trình $(5')$:
 $$
-(UVMN) = \frac{\mu_1}{\lambda_1} : \frac{\mu_2}{\lambda_2} = \frac{1}{\lambda_1} : \frac{1}{-\lambda_1} = -1.
+P\lambda^2 + 2Q\lambda\mu + R\mu^2 = 0.
+$$
+- Vì điểm $U$ không thuộc $(S)$ nên $P = [u]^* A [u] \neq 0$.
+- Vì điểm $V$ thuộc siêu phẳng đối cực của $U$ đối với $(S)$ nên $Q = [u]^* A [v] = 0$.
+
+Khi đó phương trình tìm giao điểm của đường thẳng $UV$ với $(S)$ rút gọn thành:
+$$
+P\lambda^2 + R\mu^2 = 0.
+$$
+Theo giả thiết đường thẳng $UV$ cắt $(S)$ tại hai điểm phân biệt $M, N$ nên $Q^2 - PR \neq 0$, mà $P \neq 0$ và $Q = 0$, suy ra $R \neq 0$. Do đó $\lambda^2 = -\dfrac{R}{P}\mu^2$, cho ta hai nghiệm tỉ lệ:
+- Với $\mu_1 = 1$, ta có $\lambda_1 = \sqrt{-\dfrac{R}{P}}$ cho điểm $M$;
+- Với $\mu_2 = 1$, ta có $\lambda_2 = -\sqrt{-\dfrac{R}{P}}$ cho điểm $N$.
+
+Hai điểm $M, N$ có tọa độ thỏa mãn hệ thức $[M] = \lambda_1 [U] + \mu_1 [V]$ và $[N] = \lambda_2 [U] + \mu_2 [V]$. Do đó <GlossaryTerm termId="ti-so-kep">tỉ số kép</GlossaryTerm>:
+$$
+(UVMN) = \frac{\mu_1}{\lambda_1} : \frac{\mu_2}{\lambda_2} = \frac{\lambda_2}{\lambda_1} = -1.
 $$
 </Proof>
 
-<Remark id="rem-p9-15" title="Chú ý: Cách dựng đường đối cực bằng tiếp tuyến trong P2">
-Nếu $Q^2 - PR = 0$ (mà $Q = 0, P \neq 0$) thì $R = 0$, khi đó ba điểm $M, N, V$ trùng nhau tại tiếp điểm của tiếp tuyến kẻ từ $U$ tới $(S)$. Do đó trong $\mathcal{P}^2$, để dựng đường đối cực của điểm $U$ nằm ngoài conic $(S)$ (khi kẻ được hai tiếp tuyến thực $UT, UT'$ tại các tiếp điểm $T, T'$), đường đối cực của $U$ chính là đường thẳng nối hai tiếp điểm $T T'$.
+<Remark id="rem-p9-15" title="Chú ý: Cách dựng đường đối cực bằng tiếp tuyến trong P2 (tr. 240)">
+Nếu $Q^2 - PR = 0$ (mà $P \neq 0, Q = 0$) ta suy ra $R = 0$, khi đó $\lambda_1 = \lambda_2 = 0$ và ba điểm $M, N, V$ trùng nhau. Áp dụng kết quả này, muốn vẽ đường đối cực của một điểm $U$ (nằm ngoài conic $(S)$ trong $\mathcal{P}^2$) đối với một đường bậc hai $(S)$, ta vẽ hai tiếp tuyến $UT$ và $UT'$ từ $U$ tới $(S)$; đường đối cực của điểm $U$ đối với $(S)$ chính là đường thẳng $TT'$ nối hai tiếp điểm (Hình 48, tr. 240).
 </Remark>
 
 <Example id="ex-p9-16" title="Ví dụ kiểm tra hàng điểm điều hòa trên cát tuyến qua điểm cực">
 **Đề bài:** Trong $\mathcal{P}^2$, cho conic $(S): x_1^2 + x_2^2 - x_3^2 = 0$, điểm $U(0, 0, 1) \notin (S)$ và cát tuyến $d: x_1 = 0$ đi qua $U$. Tìm giao điểm $V$ của $d$ với đường đối cực của $U$, hai giao điểm $M, N = d \cap (S)$ và tính tỉ số kép $(UVMN)$.
 
-**Lời giải:** Đường đối cực của $U(0, 0, 1)$ là $x_3 = 0$, cắt $d: x_1 = 0$ tại $V(0, 1, 0)$. Giao của $d: x_1 = 0$ với $(S)$ cho $x_2^2 - x_3^2 = 0$, tức hai điểm $M(0, 1, 1)$ và $N(0, 1, -1)$. Vì $[M] = 1\cdot[U] + 1\cdot[V]$ và $[N] = (-1)\cdot[U] + 1\cdot[V]$, ta có:
+**Lời giải:** Đường đối cực của $U(0, 0, 1)$ là $x_3 = 0$, cắt $d: x_1 = 0$ tại $V(0, 1, 0)$. Giao của $d: x_1 = 0$ với $(S)$ cho $x_2^2 - x_3^2 = 0$, tức hai điểm $M(0, 1, 1)$ và $N(0, 1, -1)$. Vì $[M] = 1 \cdot [U] + 1 \cdot [V]$ và $[N] = (-1) \cdot [U] + 1 \cdot [V]$, ta có:
 $$
 (UVMN) = \frac{1}{1} : \frac{1}{-1} = -1.
 $$
@@ -171,32 +272,41 @@ $$
 
 ## 7. Hai điểm liên hợp đối với siêu mặt bậc hai
 
-<Definition id="def-p9-17" title="Định nghĩa hai điểm liên hợp">
-Hai điểm $U(u_i)$ và $V(v_i)$ trong $\mathcal{P}^n$ được gọi là *liên hợp với nhau* đối với siêu mặt bậc hai $(S): [x]^* A [x] = 0$ nếu:
+<Definition id="def-p9-17" title="Định nghĩa hai điểm liên hợp (tr. 240)">
+Hai điểm $U, V$ thỏa mãn điều kiện $(UVMN) = -1$ như ở Định lí Mục 6 gọi là *liên hợp với nhau* đối với siêu mặt bậc hai $(S)$.
+
+Do đó ta có thể nói: *siêu phẳng đối cực của một điểm $U \notin (S)$ đối với siêu mặt bậc hai $(S)$ là tập hợp tất cả những điểm $V$ liên hợp của $U$ đối với $(S)$*. Tổng quát (kể cả khi $U$ hoặc $V$ thuộc $(S)$), hai điểm $U(u_i)$ và $V(v_i)$ liên hợp với nhau đối với $(S): [x]^* A [x] = 0$ khi và chỉ khi:
 $$
-[u]^* A [v] = 0
+[u]^* A [v] = 0.
 $$
-*(khi $U \notin (S)$ và đường thẳng $UV$ cắt $(S)$ tại hai điểm phân biệt $M, N$, điều kiện này tương đương với $(UVMN) = -1$ theo Định lí Mục 6)*. Như vậy, siêu phẳng đối cực của một điểm $U$ không đặc biệt chính là tập hợp tất cả các điểm $V$ liên hợp với $U$ đối với $(S)$.
 </Definition>
 
 <Example id="ex-p9-18" title="Ví dụ xét tính liên hợp của các cặp điểm đối với conic">
 **Đề bài:** Đối với conic $(S): x_1^2 + x_2^2 - x_3^2 = 0$ trong $\mathcal{P}^2$, xét xem các cặp điểm sau có liên hợp với nhau không: (a) $U(0, 0, 1)$ và $V(0, 1, 0)$; (b) $U(0, 0, 1)$ và $W(0, 1, 1)$.
 
 **Lời giải:** Với $A = \operatorname{diag}(1, 1, -1)$:
-- **(a)** $[u]^* A [v] = 0\cdot 0 + 0\cdot 1 - 1\cdot 0 = 0$, nên $U$ và $V$ liên hợp với nhau.
-- **(b)** $[u]^* A [w] = 0\cdot 0 + 0\cdot 1 - 1\cdot 1 = -1 \neq 0$, nên $U$ và $W$ không liên hợp với nhau.
+- **(a)** $[u]^* A [v] = 0 \cdot 0 + 0 \cdot 1 - 1 \cdot 0 = 0$, nên $U$ và $V$ liên hợp với nhau.
+- **(b)** $[u]^* A [w] = 0 \cdot 0 + 0 \cdot 1 - 1 \cdot 1 = -1 \neq 0$, nên $U$ và $W$ không liên hợp với nhau.
 </Example>
 
 ## 8. Định lí thuận nghịch về sự liên thuộc đối cực
 
-<Theorem id="thm-p9-19" title="Định lí đối xứng của quan hệ cực – đối cực">
-Nếu điểm $V$ nằm trên siêu phẳng đối cực của điểm $U$ đối với siêu mặt bậc hai $(S)$, thì điểm $U$ cũng nằm trên siêu phẳng đối cực của điểm $V$ đối với $(S)$ (giả thiết $U, V$ không đặc biệt).
+<Theorem id="thm-p9-19" title="Định lí đối xứng của quan hệ cực – đối cực (tr. 241)">
+Nếu điểm $V$ nằm trên siêu phẳng đối cực của điểm $U$ đối với siêu mặt bậc hai $(S)$ thì điểm $U$ nằm trên siêu phẳng đối cực của điểm $V$ đối với $(S)$ (giả thiết $U, V$ không đặc biệt).
 </Theorem>
 
 <Proof of="thm-p9-19">
-Giả sử $(S): [x]^* A [x] = 0$ với $A^* = A$. Điểm $V$ nằm trên siêu phẳng đối cực của $U$ khi và chỉ khi $[u]^* A [v] = 0$. Lấy chuyển vị hai vế (của ma trận cấp $1 \times 1$) và dùng $A^* = A$, ta được $[v]^* A^* [u] = [v]^* A [u] = 0$, nghĩa là điểm $U$ nằm trên siêu phẳng đối cực của điểm $V$ đối với $(S)$.
+Giả sử đối với mục tiêu đã cho của $\mathcal{P}^n$, siêu mặt bậc hai $(S)$ có phương trình $[x]^* A [x] = 0$ (với $A^* = A$). Điều kiện để điểm $V$ nằm trên siêu phẳng đối cực của $U$ là:
+$$
+[u]^* A [v] = 0.
+$$
+Lấy chuyển vị hai vế (là ma trận cấp $1 \times 1$), ta suy ra:
+$$
+[v]^* A^* [u] = 0 \iff [v]^* A [u] = 0 \qquad (\text{vì } A^* = A).
+$$
+Đẳng thức trên chứng tỏ điểm $U$ nằm trên siêu phẳng đối cực của điểm $V$ đối với $(S)$.
 
-**Áp dụng trong $\mathcal{P}^2$:** Ba điểm $A, B, C$ thẳng hàng khi và chỉ khi ba đường đối cực của chúng đối với một conic không suy biến đồng quy.
+**Áp dụng (tr. 241):** Người ta áp dụng định lí này trong $\mathcal{P}^2$ để chứng minh ba điểm $A, B, C$ thẳng hàng khi biết ba đường đối cực của chúng đối với một đường bậc hai (không suy biến) đồng quy và ngược lại.
 </Proof>
 
 <Example id="ex-p9-21" title="Ví dụ kiểm tra định lí thuận nghịch cực – đối cực trong P2">
@@ -207,14 +317,15 @@ Giả sử $(S): [x]^* A [x] = 0$ với $A^* = A$. Điểm $V$ nằm trên siêu
 
 ## 9. Siêu phẳng tiếp xúc và $r$-phẳng tiếp xúc
 
-<Definition id="def-p9-22" title="Định nghĩa siêu phẳng tiếp xúc, r-phẳng tiếp xúc và tiếp tuyến">
-Nếu điểm $U$ nằm trên siêu mặt bậc hai $(S)$ nhưng không phải là điểm đặc biệt của $(S)$, thì siêu phẳng đối cực $[u]^* A [x] = 0$ của $U$ đi qua chính $U$ (vì $[u]^* A [u] = 0$) và được gọi là *siêu phẳng tiếp xúc* của $(S)$ tại $U$.
-- Mọi $r$-phẳng ($1 \le r \le n - 1$) đi qua $U$ và nằm trong siêu phẳng tiếp xúc tại $U$ gọi là *$r$-phẳng tiếp xúc* của $(S)$ tại $U$.
-- Đặc biệt với $r = 1$, đường thẳng tiếp xúc với $(S)$ tại $U$ gọi là *tiếp tuyến* của $(S)$ tại $U$.
+<Definition id="def-p9-22" title="Định nghĩa siêu phẳng tiếp xúc, r-phẳng tiếp xúc và tiếp tuyến (tr. 241)">
+Nếu điểm $U$ nằm trên siêu mặt bậc hai $(S)$ nhưng không phải là điểm đặc biệt của $(S)$ thì siêu phẳng đối cực của điểm $U$ là *siêu phẳng tiếp xúc* của $(S)$ tại $U$. Thật vậy, vì siêu phẳng đối cực của điểm $U$ đối với $(S)$ có phương trình $[u]^* A [x] = 0$ nên khi $U \in (S)$ ta có $[u]^* A [u] = 0$; điều đó chứng tỏ $U$ nằm trên siêu phẳng đối cực của chính nó.
+
+- Mọi $r$-phẳng ($1 \le r \le n - 1$) đi qua $U$ và nằm trong siêu phẳng tiếp xúc tại $U$ được gọi là *$r$-phẳng tiếp xúc* của $(S)$ tại $U$.
+- Đường thẳng tiếp xúc với $(S)$ tại $U$ ($r = 1$) gọi là *tiếp tuyến* của $(S)$ tại $U$.
 </Definition>
 
-<Remark id="rem-p9-22" title="Chú ý về điểm đặc biệt">
-Các điểm đặc biệt của siêu mặt bậc hai suy biến $(S)$ không có siêu phẳng đối cực nên không xác định $r$-phẳng tiếp xúc tại đó.
+<Remark id="rem-p9-22" title="Chú ý về điểm đặc biệt (tr. 242)">
+Các điểm đặc biệt của siêu mặt bậc hai $(S)$ không có siêu phẳng đối cực, nên không có các $r$-phẳng tiếp xúc.
 </Remark>
 
 <Example id="ex-p9-23" title="Ví dụ viết phương trình tiếp tuyến tại một điểm thuộc conic">
@@ -225,29 +336,43 @@ Các điểm đặc biệt của siêu mặt bậc hai suy biến $(S)$ không c
 
 ## 10. Siêu mặt lớp hai
 
-<Definition id="def-p9-24" title="a) Định nghĩa siêu mặt lớp hai">
-Trong $\mathcal{P}^n$ với mục tiêu xạ ảnh đã chọn, tập hợp các siêu phẳng có tọa độ $[u_1, \dots, u_{n+1}]$ thỏa mãn phương trình bậc hai thuần nhất:
+<Definition id="def-p9-24" title="a) Định nghĩa siêu mặt lớp hai (tr. 242)">
+Trong $\mathcal{P}^n$ với mục tiêu xạ ảnh đã chọn, tập hợp các siêu phẳng có tọa độ $[u_1, u_2, \dots, u_{n+1}]$ thỏa mãn phương trình bậc hai thuần nhất:
 $$
-[u]^* B [u] = \sum_{i,j=1}^{n+1} b_{ij} u_i u_j = 0,
+[u]^* A [u] = 0 \qquad \text{hoặc} \qquad \sum_{i,j=1}^{n+1} a_{ij} u_i u_j = 0,
 $$
-với $b_{ij} = b_{ji}$ không đồng thời bằng $0$, được gọi là một *siêu mặt lớp hai* (không suy biến nếu $\det B \neq 0$, suy biến nếu $\det B = 0$). Siêu mặt lớp hai là khái niệm đối ngẫu của siêu mặt bậc hai.
+trong đó $a_{ij} = a_{ji}$ và các $a_{ij}$ không đồng thời bằng $0$, tạo nên một *siêu mặt lớp hai*. Nếu ma trận $A = [a_{ij}]$ không suy biến ta có *siêu mặt lớp hai không suy biến*, và ngược lại nếu $A$ suy biến ta có *siêu mặt lớp hai suy biến*.
+
+**Chú ý (tr. 242):** Siêu mặt lớp hai là khái niệm đối ngẫu của siêu mặt bậc hai.
 </Definition>
 
-<Theorem id="thm-p9-25" title="b) Định lí phương trình lớp hai của họ siêu phẳng tiếp xúc">
-Tập hợp tất cả các siêu phẳng tiếp xúc với một siêu mặt bậc hai không suy biến $(S): [x]^* A [x] = 0$ làm thành một siêu mặt lớp hai không suy biến có phương trình:
+<Theorem id="thm-p9-25" title="b) Định lí phương trình lớp hai của họ siêu phẳng tiếp xúc (tr. 242–243)">
+Tập hợp tất cả các siêu phẳng tiếp xúc với siêu mặt bậc hai không suy biến $[x]^* A [x] = 0$ là một siêu mặt lớp hai không suy biến có phương trình:
 $$
 [u]^* A^{-1} [u] = 0.
 $$
 
-**Hệ quả:** Mọi siêu mặt lớp hai không suy biến $[u]^* B [u] = 0$ đều là tập hợp các siêu phẳng tiếp xúc của siêu mặt bậc hai không suy biến $[x]^* B^{-1} [x] = 0$.
+**Hệ quả (tr. 243):** Mỗi siêu mặt lớp hai không suy biến có phương trình $[u]^* A [u] = 0$ đều có thể xem là tập hợp tất cả các siêu phẳng tiếp xúc của siêu mặt bậc hai không suy biến $[x]^* A^{-1} [x] = 0$.
 </Theorem>
 
 <Proof of="thm-p9-25">
-- **Chiều thuận:** Giả sử siêu phẳng $[u]^* [x] = 0$ tiếp xúc với $(S)$ tại tiếp điểm $M$ có cột tọa độ $[a]$ thỏa $[a]^* A [a] = 0$. Phương trình siêu phẳng tiếp xúc tại $M$ là $[a]^* A [x] = 0$, nên (sau khi chuẩn hóa hệ số tỉ lệ) $[u]^* = [a]^* A \iff [u] = A[a]$ (do $A^* = A$). Thay vào vế trái phương trình lớp hai:
+- **Chiều thuận:** Giả sử siêu phẳng $[u]^* [x] = 0$ tiếp xúc với siêu mặt bậc hai $[x]^* A [x] = 0$; ta cần chứng minh siêu phẳng đó thuộc siêu mặt lớp hai $[u]^* A^{-1} [u] = 0$.
+
+  Gọi $M(a_1, a_2, \dots, a_{n+1})$ là tiếp điểm của siêu phẳng nói trên với siêu mặt bậc hai (nên $[a]^* A [a] = 0$); siêu phẳng tiếp xúc với siêu mặt bậc hai tại $M$ có phương trình $[a]^* A [x] = 0$. Chọn đại diện tọa độ sao cho $[u]^* = [a]^* A$, ta suy ra $[u] = A^* [a] = A [a]$ (vì $A^* = A$). Do đó:
   $$
-  [u]^* A^{-1} [u] = ([a]^* A) A^{-1} (A[a]) = [a]^* A [a] = 0.
+  [u]^* A^{-1} [u] = ([a]^* A) A^{-1} (A [a]) = [a]^* A [a] = 0.
   $$
-- **Chiều đảo:** Giả sử siêu phẳng $P$ có tọa độ $[u] \neq [0]$ thỏa $[u]^* A^{-1} [u] = 0$. Đặt $[a] = A^{-1}[u] \neq [0]$ (xác định điểm $M$ có cột tọa độ $[a]$), suy ra $A[a] = [u]$ và $[a]^* A = [u]^*$. Khi đó $[a]^* A [a] = [u]^* A^{-1} [u] = 0$ nên $M \in (S)$, và siêu phẳng đối cực của $M$ là $[a]^* A [x] = [u]^* [x] = 0$, tức $P$ chính là siêu phẳng tiếp xúc của $(S)$ tại $M$.
+  Điều đó chứng tỏ siêu phẳng $[u]^* [x] = 0$ thuộc siêu mặt lớp hai $[u]^* A^{-1} [u] = 0$.
+
+- **Chiều đảo:** Ngược lại, giả sử siêu phẳng $[u]^* [x] = 0$ thuộc siêu mặt lớp hai $[u]^* A^{-1} [u] = 0$. Ta lấy điểm $M(a_1, a_2, \dots, a_{n+1})$ sao cho $[a] = A^{-1} [u]$ (khác $[0]$ vì $\det A \neq 0$ và $[u] \neq [0]$). Ta suy ra $A[a] = A A^{-1} [u] = [u]$, hay $[a]^* A = [u]^*$. Thay vào phương trình siêu mặt lớp hai $[u]^* A^{-1} [u] = 0$, ta có:
+  $$
+  [a]^* A A^{-1} A [a] = 0 \iff [a]^* A [a] = 0.
+  $$
+  Điều đó chứng tỏ điểm $M(a_1, a_2, \dots, a_{n+1})$ thuộc siêu mặt bậc hai $[x]^* A [x] = 0$. Khi đó siêu phẳng đối cực (cũng là siêu phẳng tiếp xúc) của điểm $M$ đối với siêu mặt bậc hai là:
+  $$
+  [a]^* A [x] = 0 \iff [u]^* A^{-1} A [x] = 0 \iff [u]^* [x] = 0
+  $$
+  (và $M$ nằm trên siêu phẳng này vì $[u]^* [a] = [u]^* A^{-1} [u] = 0$). Tóm lại $[u]^* [x] = 0$ chính là siêu phẳng tiếp xúc của siêu mặt bậc hai $[x]^* A [x] = 0$ tại $M$.
 </Proof>
 
 <Example id="ex-p9-27" title="Ví dụ lập phương trình lớp hai cho họ tiếp tuyến của conic">
@@ -261,43 +386,470 @@ $$
 - Đường thẳng $[1, 1, 0]$ cho $1 + \dfrac{1}{4} - 0 = \dfrac{5}{4} \neq 0$, nên không phải là tiếp tuyến của $(S)$.
 </Example>
 
-## Bài tập vận dụng và củng cố
+## Bài tập vận dụng và củng cố (§9, tr. 275–277)
 
-<Exercise id="exr-p9-1" title="Cực, đối cực và tiếp tuyến của siêu mặt bậc hai (§9)">
-Cho conic $(S): x_1^2 + x_2^2 - x_3^2 = 0$ trong $\mathcal{P}^2$. Chứng minh điểm $U(3, 4, 5)$ thuộc $(S)$ và viết phương trình tiếp tuyến của $(S)$ tại $U$.
+<Exercise id="exr-p9-3-65" title="Bài 3.65 — Tìm đường đối cực của điểm và cực điểm của đường thẳng (tr. 275–276)">
+Trong mặt phẳng xạ ảnh $\mathcal{P}^2$ cho đường bậc hai $(S)$ có phương trình:
+$$
+2x_1^2 + x_2^2 - 2x_3^2 - 6x_1 x_2 + 4x_2 x_3 = 0.
+$$
+
+a) Viết phương trình đường đối cực đối với $(S)$ của các điểm sau đây: $A_1(1, 0, 0)$, $A_2(0, 1, 0)$, $A_3(0, 0, 1)$, $E(1, 1, 1)$, $M(2, -1, 5)$.
+
+b) Tìm tọa độ cực điểm của đường thẳng $7x_1 + 4x_2 - 10x_3 = 0$ đối với $(S)$.
 
 <Hint>
-Tiếp tuyến tại một điểm thuộc conic không suy biến $(S)$ chính là đường đối cực $[u]^* A [x] = 0$ của điểm đó.
+Viết ma trận đối xứng $A$ của $(S)$, sau đó áp dụng trực tiếp $[u]^* A [x] = 0$ cho câu a) và giải hệ tuyến tính $A[u] = [c]$ (với $[c] = [7, 4, -10]^*$) cho câu b).
 </Hint>
 
 <Solution>
-Thay tọa độ $U(3, 4, 5)$ vào $(S)$: $3^2 + 4^2 - 5^2 = 9 + 16 - 25 = 0$, nên $U \in (S)$. Ma trận $A = \operatorname{diag}(1, 1, -1)$ không suy biến cho $[u]^* A = \begin{bmatrix} 3 & 4 & -5 \end{bmatrix}$, suy ra phương trình tiếp tuyến tại $U$ là $3x_1 + 4x_2 - 5x_3 = 0$.
+Đường bậc hai $(S)$ có ma trận đối xứng:
+$$
+A = \begin{bmatrix}
+2 & -3 & 0 \\
+-3 & 1 & 2 \\
+0 & 2 & -2
+\end{bmatrix},
+\qquad
+\det A = 2(-2 - 4) + 3(6 - 0) = -12 + 18 = 6 \neq 0,
+$$
+nên $(S)$ không suy biến.
 
-**Đáp án:** $3x_1 + 4x_2 - 5x_3 = 0$.
+**a)** Đường đối cực của điểm $U(u_1, u_2, u_3)$ có phương trình $[u]^* A [x] = 0$:
+- Với $A_1(1, 0, 0)$: $\begin{bmatrix} 1 & 0 & 0 \end{bmatrix} A = \begin{bmatrix} 2 & -3 & 0 \end{bmatrix} \implies 2x_1 - 3x_2 = 0$.
+- Với $A_2(0, 1, 0)$: $\begin{bmatrix} 0 & 1 & 0 \end{bmatrix} A = \begin{bmatrix} -3 & 1 & 2 \end{bmatrix} \implies 3x_1 - x_2 - 2x_3 = 0$.
+- Với $A_3(0, 0, 1)$: $\begin{bmatrix} 0 & 0 & 1 \end{bmatrix} A = \begin{bmatrix} 0 & 2 & -2 \end{bmatrix} \implies x_2 - x_3 = 0$.
+- Với $E(1, 1, 1)$: $\begin{bmatrix} 1 & 1 & 1 \end{bmatrix} A = \begin{bmatrix} -1 & 0 & 0 \end{bmatrix} \implies x_1 = 0$.
+- Với $M(2, -1, 5)$: $\begin{bmatrix} 2 & -1 & 5 \end{bmatrix} A = \begin{bmatrix} 7 & 3 & -12 \end{bmatrix} \implies 7x_1 + 3x_2 - 12x_3 = 0$.
+
+**b)** Gọi $U(u_1, u_2, u_3)$ là điểm cực của đường thẳng $7x_1 + 4x_2 - 10x_3 = 0$. Giải hệ $A[u] = [c]$:
+$$
+\begin{cases}
+2u_1 - 3u_2 = 7, \\
+-3u_1 + u_2 + 2u_3 = 4, \\
+2u_2 - 2u_3 = -10.
+\end{cases}
+$$
+Từ phương trình thứ ba ta có $u_3 = u_2 + 5$. Thế vào phương trình thứ hai:
+$$
+-3u_1 + u_2 + 2(u_2 + 5) = 4 \iff -3u_1 + 3u_2 = -6 \iff u_1 - u_2 = 2 \iff u_1 = u_2 + 2.
+$$
+Thế vào phương trình thứ nhất:
+$$
+2(u_2 + 2) - 3u_2 = 7 \iff -u_2 = 3 \iff u_2 = -3.
+$$
+Suy ra $u_1 = -1$, $u_3 = 2$, tức cực điểm có tọa độ $(-1, -3, 2)$ (hay $(1, 3, -2)$).
+
+**Đáp án:**
+- a) $A_1: 2x_1 - 3x_2 = 0$; $A_2: 3x_1 - x_2 - 2x_3 = 0$; $A_3: x_2 - x_3 = 0$; $E: x_1 = 0$; $M: 7x_1 + 3x_2 - 12x_3 = 0$.
+- b) Cực điểm là $(1, 3, -2)$.
 </Solution>
 </Exercise>
 
-<Exercise id="exr-p9-2" title="Cực và đối cực đối với conic (§9)">
-Cho conic $(S): x_1^2 + x_2^2 - x_3^2 = 0$ trong $\mathcal{P}^2$.
-
-a) Tìm phương trình đường đối cực của điểm $U(2, 1, 1)$.
-
-b) Tìm tọa độ điểm cực của đường thẳng $x_1 - 2x_2 + x_3 = 0$.
+<Exercise id="exr-p9-3-66" title="Bài 3.66 — Lập phương trình các tiếp tuyến kẻ từ một điểm đến đường bậc hai (tr. 276)">
+Trong mặt phẳng xạ ảnh $\mathcal{P}^2$ hãy lập phương trình các tiếp tuyến đi qua điểm $M(1, -7, 4)$ với đường bậc hai $(S)$ có phương trình:
+$$
+3x_1^2 - x_2^2 - 5x_3^2 + 2x_1 x_2 + 2x_1 x_3 - 4x_2 x_3 = 0.
+$$
 
 <Hint>
-Đường đối cực của $U$ có phương trình $[u]^* A [x] = 0$; điểm cực của đường thẳng $[c]$ tìm từ hệ $A[u] = [c]$.
+Theo Chú ý Mục 6, đường đối cực $d_M$ của $M$ cắt $(S)$ tại chính hai tiếp điểm $T_1, T_2$ của hai tiếp tuyến kẻ từ $M$. Viết phương trình đường đối cực $d_M$, tìm giao điểm $T_1, T_2 = d_M \cap (S)$, rồi viết phương trình tiếp tuyến tại $T_1$ và $T_2$.
 </Hint>
 
 <Solution>
-Với $A = \operatorname{diag}(1, 1, -1)$:
-- **a)** $[u]^* A = \begin{bmatrix} 2 & 1 & -1 \end{bmatrix}$, nên đường đối cực của $U(2, 1, 1)$ là $2x_1 + x_2 - x_3 = 0$.
-- **b)** Giải $A[u] = \begin{bmatrix} 1 & -2 & 1 \end{bmatrix}^*$ được $[u] = \begin{bmatrix} 1 & -2 & -1 \end{bmatrix}^*$, tức điểm cực là $(1, -2, -1)$.
+Đường bậc hai $(S)$ có ma trận đối xứng:
+$$
+A = \begin{bmatrix}
+3 & 1 & 1 \\
+1 & -1 & -2 \\
+1 & -2 & -5
+\end{bmatrix},
+\qquad
+\det A = 3(5 - 4) - 1(-5 + 2) + 1(-2 + 1) = 3 + 3 - 1 = 5 \neq 0,
+$$
+nên $(S)$ không suy biến. Tại $M(1, -7, 4)$, ta có $[m]^* A [m] = 3 - 49 - 80 - 14 + 8 + 112 = -20 \neq 0$, nên $M \notin (S)$.
 
-**Đáp án:** a) $2x_1 + x_2 - x_3 = 0$; b) $(1, -2, -1)$.
+**Bước 1 — Lập phương trình đường đối cực $d_M$ của $M(1, -7, 4)$:**
+$$
+\begin{bmatrix} 1 & -7 & 4 \end{bmatrix}
+\begin{bmatrix}
+3 & 1 & 1 \\
+1 & -1 & -2 \\
+1 & -2 & -5
+\end{bmatrix}
+= \begin{bmatrix} 3 - 7 + 4 & 1 + 7 - 8 & 1 + 14 - 20 \end{bmatrix}
+= \begin{bmatrix} 0 & 0 & -5 \end{bmatrix}.
+$$
+Vậy đường đối cực của $M$ có phương trình rất gọn là:
+$$
+d_M: x_3 = 0.
+$$
+
+**Bước 2 — Tìm hai tiếp điểm $T_1, T_2 = d_M \cap (S)$:**
+Thay $x_3 = 0$ vào phương trình của $(S)$:
+$$
+3x_1^2 + 2x_1 x_2 - x_2^2 = 0 \iff (3x_1 - x_2)(x_1 + x_2) = 0.
+$$
+- Với $x_2 = 3x_1$, ta được tiếp điểm $T_1(1, 3, 0)$.
+- Với $x_2 = -x_1$, ta được tiếp điểm $T_2(1, -1, 0)$.
+
+**Bước 3 — Viết phương trình hai tiếp tuyến tại $T_1$ và $T_2$:**
+- Tiếp tuyến tại $T_1(1, 3, 0)$ có hệ số $\begin{bmatrix} 1 & 3 & 0 \end{bmatrix} A = \begin{bmatrix} 6 & -2 & -5 \end{bmatrix}$, suy ra phương trình:
+  $$
+  6x_1 - 2x_2 - 5x_3 = 0.
+  $$
+- Tiếp tuyến tại $T_2(1, -1, 0)$ có hệ số $\begin{bmatrix} 1 & -1 & 0 \end{bmatrix} A = \begin{bmatrix} 2 & 2 & 3 \end{bmatrix}$, suy ra phương trình:
+  $$
+  2x_1 + 2x_2 + 3x_3 = 0.
+  $$
+
+Kiểm tra ngược: cả hai tiếp tuyến đều đi qua $M(1, -7, 4)$ vì $6(1) - 2(-7) - 5(4) = 0$ và $2(1) + 2(-7) + 3(4) = 0$.
+
+**Đáp án:** $6x_1 - 2x_2 - 5x_3 = 0$ và $2x_1 + 2x_2 + 3x_3 = 0$.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p9-3-67" title="Bài 3.67 — Đường đối cực và tính liên hợp của hai điểm (tr. 276)">
+Cho đường bậc hai $(S)$ có phương trình:
+$$
+4x_1^2 + x_2^2 + 5x_3^2 + 4x_1 x_2 - 12x_1 x_3 - 6x_2 x_3 = 0
+$$
+và hai điểm $A(1, 1, 1)$, $B(1, 2, 0)$. Hãy viết phương trình đường đối cực của $A$ và của $B$ đối với $(S)$. Hai điểm $A$ và $B$ có liên hợp với nhau đối với $(S)$ không?
+
+<Hint>
+Lập ma trận đối xứng $A_S$ của $(S)$, tính $[a]^* A_S [x] = 0$, $[b]^* A_S [x] = 0$ và kiểm tra $[a]^* A_S [b] = 0$ (tương đương với việc $B$ có nằm trên đường đối cực của $A$ hay không).
+</Hint>
+
+<Solution>
+Đường bậc hai $(S)$ có ma trận đối xứng:
+$$
+A_S = \begin{bmatrix}
+4 & 2 & -6 \\
+2 & 1 & -3 \\
+-6 & -3 & 5
+\end{bmatrix}
+$$
+*(nhận xét: $\det A_S = 0$ nên $(S)$ là đường bậc hai suy biến thành cặp đường thẳng thực phân biệt như ở Bài 3.63a, có điểm đặc biệt duy nhất $(1, -2, 0)$; cả $A(1, 1, 1)$ và $B(1, 2, 0)$ đều không phải điểm đặc biệt nên đều có đường đối cực xác định)*.
+
+- **Đường đối cực của $A(1, 1, 1)$:**
+  $$
+  \begin{bmatrix} 1 & 1 & 1 \end{bmatrix} A_S
+  = \begin{bmatrix} 4 + 2 - 6 & 2 + 1 - 3 & -6 - 3 + 5 \end{bmatrix}
+  = \begin{bmatrix} 0 & 0 & -4 \end{bmatrix},
+  $$
+  suy ra phương trình đường đối cực của $A$ là:
+  $$
+  x_3 = 0.
+  $$
+
+- **Đường đối cực của $B(1, 2, 0)$:**
+  $$
+  \begin{bmatrix} 1 & 2 & 0 \end{bmatrix} A_S
+  = \begin{bmatrix} 4 + 4 & 2 + 2 & -6 - 6 \end{bmatrix}
+  = \begin{bmatrix} 8 & 4 & -12 \end{bmatrix},
+  $$
+  rút gọn cho $4$, phương trình đường đối cực của $B$ là:
+  $$
+  2x_1 + x_2 - 3x_3 = 0.
+  $$
+
+- **Xét tính liên hợp của $A$ và $B$ đối với $(S)$:**
+  Ta có:
+  $$
+  [a]^* A_S [b] = \begin{bmatrix} 0 & 0 & -4 \end{bmatrix} \begin{bmatrix} 1 \\ 2 \\ 0 \end{bmatrix} = 0
+  $$
+  (nói cách khác, tọa độ $B(1, 2, 0)$ thỏa mãn phương trình $x_3 = 0$ của đường đối cực của $A$, và $A(1, 1, 1)$ thỏa mãn $2(1) + 1 - 3(1) = 0$ của đường đối cực của $B$). Vậy **hai điểm $A$ và $B$ liên hợp với nhau** đối với $(S)$.
+
+**Đáp án:** Đường đối cực của $A$ là $x_3 = 0$; đường đối cực của $B$ là $2x_1 + x_2 - 3x_3 = 0$; $A$ và $B$ có liên hợp với nhau đối với $(S)$.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p9-3-68" title="Bài 3.68 — Mặt phẳng tiếp xúc và tiếp tuyến của mặt bậc hai trong P3 (tr. 276)">
+Trong $\mathcal{P}^3$ cho mặt bậc hai $(S)$ có phương trình:
+$$
+x_1^2 + x_2^2 + x_3^2 + x_4^2 - 2x_1 x_2 - 2x_1 x_4 + 4x_2 x_3 = 0
+$$
+và hai điểm $A(1, 1, 0, 0)$, $B(1, 1, 1, 1)$.
+
+a) Chứng tỏ điểm $A$ thuộc $(S)$ và viết phương trình của mặt phẳng tiếp xúc của $(S)$ tại $A$.
+
+b) Chứng minh rằng đường thẳng $AB$ là tiếp tuyến của $(S)$ và hãy viết phương trình tổng quát của đường thẳng $AB$.
+
+<Hint>
+Viết ma trận đối xứng $A_S$ cấp $4 \times 4$ của $(S)$, kiểm tra $[a]^* A_S [a] = 0$ và lập mặt phẳng tiếp xúc $[a]^* A_S [x] = 0$ ở câu a). Ở câu b), đối chiếu điều kiện tiếp tuyến $B$ thuộc mặt phẳng tiếp xúc tại $A$ (tức $Q = [a]^* A_S [b] = 0$) và khử tham số $(\lambda, \mu)$ từ $X = \lambda A + \mu B$ để viết hệ phương trình tổng quát của $AB$.
+</Hint>
+
+<Solution>
+Mặt bậc hai $(S)$ có ma trận đối xứng cấp $4 \times 4$:
+$$
+A_S = \begin{bmatrix}
+1 & -1 & 0 & -1 \\
+-1 & 1 & 2 & 0 \\
+0 & 2 & 1 & 0 \\
+-1 & 0 & 0 & 1
+\end{bmatrix}.
+$$
+Khai triển định thức theo cột thứ tư ta được $\det A_S = -1 \neq 0$, nên $(S)$ không suy biến (không có điểm đặc biệt).
+
+**a)** Thay tọa độ $A(1, 1, 0, 0)$ vào vế trái phương trình $(S)$:
+$$
+1^2 + 1^2 + 0^2 + 0^2 - 2(1)(1) - 2(1)(0) + 4(1)(0) = 2 - 2 = 0,
+$$
+nên $A \in (S)$.
+
+Phương trình mặt phẳng tiếp xúc của $(S)$ tại $A(1, 1, 0, 0)$ là $[a]^* A_S [x] = 0$, với:
+$$
+\begin{bmatrix} 1 & 1 & 0 & 0 \end{bmatrix}
+\begin{bmatrix}
+1 & -1 & 0 & -1 \\
+-1 & 1 & 2 & 0 \\
+0 & 2 & 1 & 0 \\
+-1 & 0 & 0 & 1
+\end{bmatrix}
+= \begin{bmatrix} 0 & 0 & 2 & -1 \end{bmatrix}.
+$$
+Vậy phương trình mặt phẳng tiếp xúc của $(S)$ tại $A$ là:
+$$
+2x_3 - x_4 = 0.
+$$
+
+**b)** Viết phương trình tham số của đường thẳng $AB$: mọi điểm $X \in AB$ có tọa độ:
+$$
+\begin{cases}
+x_1 = \lambda + \mu, \\
+x_2 = \lambda + \mu, \\
+x_3 = \mu, \\
+x_4 = \mu
+\end{cases}
+\qquad ((\lambda, \mu) \neq (0, 0)).
+$$
+Khử hai tham số $\lambda, \mu$, ta thu được hệ **phương trình tổng quát của đường thẳng $AB$** là:
+$$
+\begin{cases}
+x_1 - x_2 = 0, \\
+x_3 - x_4 = 0.
+\end{cases}
+$$
+
+Xét vị trí tương đối giữa đường thẳng $AB$ và mặt bậc hai $(S)$ theo Mục 5:
+- $P = [a]^* A_S [a] = 0$;
+- $Q = [a]^* A_S [b] = 2(1) - 1(1) = 1$;
+- $R = [b]^* A_S [b] = 1 + 1 + 1 + 1 - 2 - 2 + 4 = 4$.
+
+Do $Q^2 - PR = 1^2 - 0 \cdot 4 = 1 \neq 0$, phương trình giao điểm $2\lambda\mu + 4\mu^2 = 0 \iff 2\mu(\lambda + 2\mu) = 0$ có hai nghiệm phân biệt: $\mu = 0$ cho điểm $A(1, 1, 0, 0)$ và $\lambda = -2\mu$ cho điểm thứ hai $C(-1, -1, 1, 1) \in (S)$.
+
+*(Lưu ý đính chính đề gốc tr. 276: Với đúng hệ số in trong sách $+4x_2 x_3$ và $B(1, 1, 1, 1)$, điểm $B$ không nằm trên mặt phẳng tiếp xúc $2x_3 - x_4 = 0$ nên $AB$ là cát tuyến cắt $(S)$ tại hai điểm $A(1, 1, 0, 0)$ và $C(-1, -1, 1, 1)$, không phải tiếp tuyến. Nếu đính chính lỗi in ở số hạng cuối từ $+4x_2 x_3$ thành $+2x_2 x_3$ — khi đó vẫn có $\det A_S = -1 \neq 0$ — thì mặt phẳng tiếp xúc tại $A$ là $x_3 - x_4 = 0$, chứa điểm $B(1, 1, 1, 1)$, kéo theo $P = 0, Q = 0, R = 2 \implies Q^2 - PR = 0$ và đường thẳng $AB$ đúng là tiếp tuyến của $(S)$ tại $A$; hoặc giữ nguyên $(S)$ và lấy $B'(1, 1, 1, 2) \in \{2x_3 - x_4 = 0\}$ thì $P = Q = 0, R = 5$ và $AB'$ là tiếp tuyến của $(S)$ tại $A$.)*
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p9-3-69" title="Bài 3.69 — Tam giác điểm chéo của hình bốn đỉnh toàn phần nội tiếp đường bậc hai (tr. 276)">
+Chứng tỏ rằng nếu $4$ đỉnh của một hình bốn đỉnh toàn phần nằm trên một đường cong bậc hai $(S)$ thì ba điểm chéo của nó tạo thành một tam giác tự đối cực đối với $(S)$.
+
+<Hint>
+Gọi $A, B, C, D \in (S)$ là bốn đỉnh của hình bốn đỉnh toàn phần và $P = AB \cap CD$, $Q = AC \cap BD$, $R = AD \cap BC$ là ba điểm chéo. Áp dụng tính chất điều hòa của hình bốn đỉnh toàn phần (Mục 5b, §7 / Bài 3.49, §5): đường thẳng $QR$ cắt $AB$ tại $M$ và $CD$ tại $N$ sao cho $(PMAB) = -1$ và $(PNCD) = -1$, từ đó suy ra $M, N$ đều thuộc đường đối cực của $P$.
+</Hint>
+
+<Solution>
+Giả sử $(S)$ là đường cong bậc hai không suy biến trong $\mathcal{P}^2$ và hình bốn đỉnh toàn phần $ABCD$ có $4$ đỉnh $A, B, C, D$ nằm trên $(S)$ (không có $3$ điểm nào thẳng hàng). Gọi ba điểm chéo của hình bốn đỉnh toàn phần $ABCD$ là:
+$$
+P = AB \cap CD, \qquad Q = AC \cap BD, \qquad R = AD \cap BC.
+$$
+*(Nhận xét: Ba điểm chéo $P, Q, R$ không thẳng hàng trong mặt phẳng xạ ảnh thực $\mathcal{P}^2$ và không nằm trên $(S)$, vì nếu chẳng hạn $P \in (S)$ thì cát tuyến $AB$ có $3$ điểm chung với conic không suy biến $(S)$, vô lí.)*
+
+Xét điểm chéo $P$ và đường thẳng $QR$ nối hai điểm chéo còn lại. Đặt:
+$$
+M = QR \cap AB, \qquad N = QR \cap CD.
+$$
+Theo tính chất điều hòa cơ bản của hình bốn đỉnh toàn phần (đối ngẫu của Định lí $A$ ở §7 và đã chứng minh trong §6): trên hai cạnh đi qua $P$, ta có các hàng điểm điều hòa:
+$$
+(PMAB) = -1 \qquad \text{và} \qquad (PNCD) = -1.
+$$
+Vì $P \notin (S)$, đường thẳng $PAB$ cắt $(S)$ tại hai điểm phân biệt $A, B$ và $(PMAB) = -1$, nên theo Định nghĩa Mục 7 điểm $M$ liên hợp với $P$ đối với $(S)$, nghĩa là $M$ nằm trên đường đối cực của $P$ đối với $(S)$.
+
+Hoàn toàn tương tự, từ $(PNCD) = -1$ và $C, D \in (S)$, điểm $N$ cũng nằm trên đường đối cực của $P$ đối với $(S)$. Vì $AB$ và $CD$ là hai đường thẳng phân biệt cắt nhau tại $P \notin QR$, hai điểm $M$ và $N$ phân biệt. Do đó đường thẳng $MN$ — chính là đường thẳng $QR$ — là **đường đối cực của điểm $P$ đối với $(S)$**.
+
+Lập luận tương tự bằng cách hoán vị vòng quanh vai trò của $P, Q, R$:
+- Đường đối cực của $Q$ đối với $(S)$ là đường thẳng $RP$;
+- Đường đối cực của $R$ đối với $(S)$ là đường thẳng $PQ$.
+
+Vậy ba điểm chéo $P, Q, R$ tạo thành một tam giác mà mỗi đỉnh là điểm cực của cạnh đối diện đối với $(S)$, tức là một **tam giác tự đối cực** đối với $(S)$.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p9-3-70" title="Bài 3.70 — Đồng quy trên tam giác tự đối cực đối với đường bậc hai (tr. 276)">
+Trong $\mathcal{P}^2$ cho một đường cong bậc hai $(S)$ và một tam giác $ABC$ tự đối cực đối với $(S)$. Một đường thẳng $m$ cắt các cạnh $BC, CA, AB$ lần lượt tại $P, Q, R$. Gọi $P', Q', R'$ theo thứ tự là các điểm thuộc các đường thẳng $BC, CA, AB$ và lần lượt liên hợp với $P, Q, R$ đối với $(S)$ *(đính chính sách gốc tr. 276 in thừa chữ "thuộc" thành "lần lượt thuộc liên hợp")*. Chứng minh rằng ba đường thẳng $AP', BQ', CR'$ đồng quy.
+
+<Hint>
+Gọi $M$ là điểm cực của đường thẳng $m$ đối với $(S)$ (giả thiết $(S)$ không suy biến). Áp dụng Định lí thuận nghịch Mục 8 cho điểm $P \in m \cap BC$: đường đối cực của $P$ đồng thời đi qua $M$ và đi qua $A$, nên đó chính là đường thẳng $AM$, suy ra $P' = AM \cap BC$.
+</Hint>
+
+<Solution>
+Giả thiết đường cong bậc hai $(S)$ không suy biến (để mọi điểm và đường thẳng đều có đối cực và cực duy nhất) và đường thẳng $m$ không đi qua các đỉnh $A, B, C$ *(trường hợp suy biến khi $m$ đi qua một đỉnh, chẳng hạn $m$ đi qua $A$, thì $Q = R = A$, mà $A$ liên hợp với mọi điểm trên $BC$ nên $P$ và $P'$ xác định trên $BC$ trong khi $BQ' \equiv BA$ và $CR' \equiv CA$ cũng đều đi qua $A$, đồng quy tại $A$)*.
+
+Gọi $M$ là **điểm cực** của đường thẳng $m$ đối với $(S)$. Vì $m$ không trùng với các cạnh $BC, CA, AB$ và không đi qua các đỉnh $A, B, C$, ta có $M \notin \{A, B, C\}$ và $M$ không nằm trên các cạnh của tam giác $ABC$ (vì $A, B, C$ lần lượt là điểm cực của $BC, CA, AB$ nên theo Mục 8, $M \in BC \iff A \in m$, trái giả thiết).
+
+Xét điểm $P = m \cap BC$ và đường đối cực $p$ của $P$ đối với $(S)$:
+1. Vì $P \in m$, theo Định lí Mục 8 đường đối cực $p$ của $P$ đi qua điểm cực $M$ của $m$: $M \in p$.
+2. Vì $P \in BC$ và tam giác $ABC$ tự đối cực đối với $(S)$ (nên $A$ là điểm cực của $BC$), theo Định lí Mục 8 đường đối cực $p$ của $P$ cũng đi qua $A$: $A \in p$.
+
+Do $A \neq M$, đường đối cực $p$ của $P$ chính là đường thẳng $AM$.
+
+Mặt khác, theo giả thiết $P'$ là điểm thuộc cạnh $BC$ và liên hợp với $P$ đối với $(S)$, nghĩa là $P' \in p \cap BC = AM \cap BC$. Do $P' \neq A$ (vì $A \notin BC$), đường thẳng $AP'$ trùng với đường thẳng $AM$:
+$$
+AP' \equiv AM.
+$$
+Hoàn toàn tương tự, bằng cách đổi vai trò vòng quanh $(A, P, P') \to (B, Q, Q') \to (C, R, R')$, ta chứng minh được:
+$$
+BQ' \equiv BM \qquad \text{và} \qquad CR' \equiv CM.
+$$
+Vậy ba đường thẳng $AP', BQ', CR'$ đồng quy tại điểm cực $M$ của đường thẳng $m$ đối với $(S)$.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p9-3-71" title="Bài 3.71 — Phép thấu xạ bảo toàn siêu mặt bậc hai (tr. 277)">
+Chứng minh rằng nếu một phép thấu xạ tâm $O$ biến một siêu mặt bậc hai $(S)$ thành chính nó thì đó là phép thấu xạ đối hợp và nền của nó là siêu phẳng đối cực của $O$ đối với siêu mặt bậc hai $(S)$.
+
+<Hint>
+Xét phép thấu xạ không đồng nhất $f$ có tâm $O$ và siêu phẳng nền $\pi$ thỏa $f(S) = (S)$ (với $(S)$ không suy biến). Lấy một cát tuyến $d$ bất kì qua $O$ cắt $\pi$ tại $V$ và cắt $(S)$ tại hai điểm phân biệt $M, N$; suy ra $f$ bắt buộc hoán vị $M$ và $N$, rồi dùng tính bảo toàn tỉ số kép $(OVMN) = (OVNM)$ để rút ra $(OVMN) = -1$.
+</Hint>
+
+<Solution>
+Giả sử $(S)$ là siêu mặt bậc hai không suy biến trong $\mathcal{P}^n$ ($n \ge 2$) và $f \neq \mathrm{id}$ là một phép thấu xạ có tâm $O$ và siêu phẳng nền (siêu phẳng các điểm bất động) $\pi$ sao cho $f(S) = (S)$.
+
+**Bước 1 — Chứng tỏ $O \notin (S)$:**
+Giả sử ngược lại $O \in (S)$. Lấy một cát tuyến $d$ bất kì đi qua $O$ không nằm trong siêu phẳng tiếp xúc tại $O$ và không nằm trong $\pi$; khi đó $d$ cắt $(S)$ tại một điểm thứ hai $M \neq O$ (vì $(S)$ không suy biến và $d$ không phải tiếp tuyến). Do $f(O) = O$, $f(d) = d$ và $f(S) = (S)$, ta buộc phải có $f(M) = M$. Như vậy mọi điểm $M \in (S) \setminus (\pi \cup \tau_O)$ đều là điểm bất động của phép thấu xạ $f$ (tập điểm này không thể nằm trên một siêu phẳng vì $(S)$ không suy biến), suy ra $f = \mathrm{id}$, mâu thuẫn với giả thiết $f \neq \mathrm{id}$. Vậy $O \notin (S)$.
+
+**Bước 2 — Chứng minh $f$ hoán vị hai giao điểm trên mọi cát tuyến qua $O$ và $(OVMN) = -1$:**
+Lấy một cát tuyến $d$ bất kì đi qua $O$ cắt siêu phẳng nền $\pi$ tại $V = d \cap \pi$ và cắt $(S)$ tại hai điểm phân biệt $M, N$ (có thể xét trên mở rộng phức nếu cần để luôn có hai giao điểm phân biệt ngoài tiếp tuyến; vì $O \notin (S)$ nên $M, N \neq O$).
+- Vì $f$ là phép thấu xạ tâm $O$, nền $\pi$ nên $f(O) = O$, $f(V) = V$ và $f(d) = d$.
+- Vì $f(S) = (S)$ nên $f(\{M, N\}) = \{M, N\}$.
+- Nếu $f(M) = M$ và $f(N) = N$ thì trên đường thẳng $d$, phép biến đổi xạ ảnh $f|_d$ có ít nhất ba điểm bất động phân biệt $O, M, N$, suy ra $f|_d = \mathrm{id}_d$. Khi đó hằng số (tỉ số kép đặc trưng) $k = (OVXX')$ của phép thấu xạ $f$ bằng $1$, dẫn tới $f = \mathrm{id}$ trên toàn bộ $\mathcal{P}^n$, vô lí.
+
+Do đó bắt buộc $f(M) = N$ và $f(N) = M$ (kéo theo $V \notin \{M, N\}$ và $O \notin \pi$, tức $f$ là phép thấu xạ chính quy). Vì $f$ bảo toàn tỉ số kép:
+$$
+(OVMN) = (f(O)\,f(V)\,f(M)\,f(N)) = (OVNM) = \frac{1}{(OVMN)} \implies (OVMN)^2 = 1.
+$$
+Vì bốn điểm $O, V, M, N$ đôi một phân biệt nên $(OVMN) \neq 1$, suy ra:
+$$
+(OVMN) = -1.
+$$
+
+**Bước 3 — Kết luận kép:**
+1. **Phép thấu xạ đối hợp:** Hằng số đặc trưng của phép thấu xạ $f$ là $k = (OV\,M\,f(M)) = -1$. Với mọi điểm $X \notin \{O\} \cup \pi$, gọi $V = OX \cap \pi$ và $X' = f(X)$, ta có $(OVXX') = -1 \implies (OVX'X) = -1$, nên $f(X') = X$, tức $f^2 = \mathrm{id}$. Vậy $f$ là **phép thấu xạ đối hợp**.
+2. **Nền là siêu phẳng đối cực của $O$:** Với mọi cát tuyến $d$ qua $O$ cắt $\pi$ tại $V$ và cắt $(S)$ tại $M, N$, đẳng thức $(OVMN) = -1$ chứng tỏ điểm $V$ liên hợp với $O$ đối với $(S)$, tức $V$ thuộc siêu phẳng đối cực $\pi_O$ của $O$ đối với $(S)$. Do các điểm $V$ như vậy lấp đầy siêu phẳng $\pi$ (trừ giao với nón tiếp tuyến có số chiều nhỏ hơn), siêu phẳng nền $\pi$ trùng khít với siêu phẳng đối cực $\pi_O$ của điểm $O$ đối với $(S)$.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p9-3-73" title="Bài 3.73 — Đường bậc hai ngoại tiếp tam giác mục tiêu trong P2 (tr. 277)">
+Trong $\mathcal{P}^2$ với mục tiêu xạ ảnh cho trước, cho đường bậc hai $(S)$ có phương trình:
+$$
+x_1 x_2 + x_2 x_3 + x_3 x_1 = 0.
+$$
+
+a) Chứng tỏ các đỉnh $A_1, A_2, A_3$ của mục tiêu nằm trên đường bậc hai $(S)$.
+
+b) Viết phương trình tiếp tuyến của $(S)$ tại các đỉnh $A_1, A_2, A_3$.
+
+c) Tìm cực điểm của các đường thẳng $A_1 A_2$, $A_2 A_3$, $A_3 A_1$.
+
+<Hint>
+Các đỉnh mục tiêu là $A_1(1, 0, 0)$, $A_2(0, 1, 0)$, $A_3(0, 0, 1)$, các cạnh là $A_1 A_2: x_3 = 0$, $A_2 A_3: x_1 = 0$, $A_3 A_1: x_2 = 0$. Lập ma trận đối xứng $A$ của $(S)$, dùng $[u]^* A [x] = 0$ cho câu b) và giải $A[u] = [c]$ (hoặc lấy giao của hai tiếp tuyến tại hai đầu mút của mỗi cạnh!) cho câu c).
+</Hint>
+
+<Solution>
+Đường bậc hai $(S)$ có ma trận đối xứng:
+$$
+A = \begin{bmatrix}
+0 & \frac{1}{2} & \frac{1}{2} \\
+\frac{1}{2} & 0 & \frac{1}{2} \\
+\frac{1}{2} & \frac{1}{2} & 0
+\end{bmatrix},
+\qquad
+\det A = \frac{1}{4} \neq 0,
+$$
+nên $(S)$ không suy biến.
+
+**a)** Tọa độ các đỉnh mục tiêu là $A_1(1, 0, 0)$, $A_2(0, 1, 0)$, $A_3(0, 0, 1)$. Thay lần lượt vào phương trình $x_1 x_2 + x_2 x_3 + x_3 x_1 = 0$, ta thấy cả ba tích đều bằng $0$, nên $A_1, A_2, A_3 \in (S)$.
+
+**b)** Phương trình tiếp tuyến tại một điểm $U \in (S)$ là đường đối cực $[u]^* A [x] = 0$:
+- Tại $A_1(1, 0, 0)$: $\begin{bmatrix} 1 & 0 & 0 \end{bmatrix} A = \begin{bmatrix} 0 & \frac{1}{2} & \frac{1}{2} \end{bmatrix} \implies$ tiếp tuyến $t_1: x_2 + x_3 = 0$.
+- Tại $A_2(0, 1, 0)$: $\begin{bmatrix} 0 & 1 & 0 \end{bmatrix} A = \begin{bmatrix} \frac{1}{2} & 0 & \frac{1}{2} \end{bmatrix} \implies$ tiếp tuyến $t_2: x_1 + x_3 = 0$.
+- Tại $A_3(0, 0, 1)$: $\begin{bmatrix} 0 & 0 & 1 \end{bmatrix} A = \begin{bmatrix} \frac{1}{2} & \frac{1}{2} & 0 \end{bmatrix} \implies$ tiếp tuyến $t_3: x_1 + x_2 = 0$.
+
+**c)** Cách 1 (hình học — nhanh gọn): theo Chú ý Mục 6 và Định lí Mục 8, cực điểm của dây cung $A_i A_j$ chính là giao điểm của hai tiếp tuyến $t_i \cap t_j$:
+- Cực điểm của $A_1 A_2$ ($x_3 = 0$) là giao $t_1 \cap t_2: \begin{cases} x_2 + x_3 = 0, \\ x_1 + x_3 = 0 \end{cases} \implies (1, 1, -1)$.
+- Cực điểm của $A_2 A_3$ ($x_1 = 0$) là giao $t_2 \cap t_3: \begin{cases} x_1 + x_3 = 0, \\ x_1 + x_2 = 0 \end{cases} \implies (1, -1, -1)$ (hay $(-1, 1, 1)$).
+- Cực điểm của $A_3 A_1$ ($x_2 = 0$) là giao $t_3 \cap t_1: \begin{cases} x_1 + x_2 = 0, \\ x_2 + x_3 = 0 \end{cases} \implies (1, -1, 1)$.
+
+*(Kiểm tra đại số qua $A[u] = [c]$: với $A_1 A_2$ có $[c] = [0, 0, 1]^*$, ta có $A[1, 1, -1]^* = [0, 0, 1]^*$; hoàn toàn trùng khớp với cả ba cạnh.)*
+
+**Đáp án:**
+- b) $t_1: x_2 + x_3 = 0$; $t_2: x_1 + x_3 = 0$; $t_3: x_1 + x_2 = 0$.
+- c) Cực điểm của $A_1 A_2$ là $(1, 1, -1)$; của $A_2 A_3$ là $(-1, 1, 1)$; của $A_3 A_1$ là $(1, -1, 1)$.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p9-3-74" title="Bài 3.74 — Hình bốn cạnh toàn phần ngoại tiếp đường bậc hai (tr. 277)">
+Trong $\mathcal{P}^2$ cho hình bốn cạnh toàn phần $abcd$ ngoại tiếp một đường bậc hai $(S)$ lần lượt tại các điểm $A, B, C, D$ tương ứng. Gọi $P = a \cap b$, $Q = b \cap c$, $L = c \cap d$, $M = d \cap a$. Chứng minh rằng:
+
+a) Các điểm chéo của $abcd$ làm thành một tam giác mà mỗi đỉnh là điểm cực của cạnh đối diện đối với $(S)$.
+
+b) Các đường thẳng $AC, BD, PL, MQ$ đồng quy.
+
+<Hint>
+Đặt thêm hai đỉnh còn lại của hình bốn cạnh toàn phần là $R = a \cap c$ và $T = b \cap d$ để có đủ ba đường chéo $PL, QM, RT$. Dùng Định lí Mục 8 nhận xét rằng $P, Q, L, M, R, T$ lần lượt là điểm cực của sáu cạnh $AB, BC, CD, DA, AC, BD$ của hình bốn đỉnh toàn phần $ABCD$ nội tiếp $(S)$, rồi áp dụng trực tiếp Bài 3.69!
+</Hint>
+
+<Solution>
+Giả sử đường bậc hai $(S)$ không suy biến (do ngoại tiếp hình bốn cạnh toàn phần có $4$ tiếp tuyến phân biệt $a, b, c, d$ tiếp xúc tại $4$ tiếp điểm phân biệt $A, B, C, D \in (S)$).
+
+Ngoài bốn đỉnh $P = a \cap b$, $Q = b \cap c$, $L = c \cap d$, $M = d \cap a$, gọi thêm hai đỉnh còn lại của hình bốn cạnh toàn phần $abcd$ là:
+$$
+R = a \cap c \qquad \text{và} \qquad T = b \cap d.
+$$
+Khi đó ba đường chéo của hình bốn cạnh toàn phần $abcd$ là $PL$, $QM$ và $RT$, còn ba điểm chéo của $abcd$ là giao điểm từng đôi của ba đường chéo ấy.
+
+**Bước 1 — Đối chiếu cực và đối cực giữa $abcd$ và hình bốn đỉnh toàn phần $ABCD$:**
+Vì $a, b, c, d$ lần lượt là các tiếp tuyến (tức các đường đối cực) của $A, B, C, D$ đối với $(S)$, theo Định lí thuận nghịch Mục 8:
+- $P = a \cap b$ là điểm cực của đường thẳng $AB$;
+- $Q = b \cap c$ là điểm cực của đường thẳng $BC$;
+- $L = c \cap d$ là điểm cực của đường thẳng $CD$;
+- $M = d \cap a$ là điểm cực của đường thẳng $DA$;
+- $R = a \cap c$ là điểm cực của đường thẳng $AC$;
+- $T = b \cap d$ là điểm cực của đường thẳng $BD$.
+
+Bây giờ gọi ba điểm chéo của hình bốn đỉnh toàn phần $ABCD$ nội tiếp $(S)$ là:
+$$
+I_1 = AB \cap CD, \qquad I_2 = BC \cap DA, \qquad I_3 = AC \cap BD.
+$$
+Áp dụng lại Định lí Mục 8 cho từng cặp điểm cực trên ba đường chéo của $abcd$:
+- Vì $P$ là cực của $AB$ và $L$ là cực của $CD$, đường thẳng $PL$ là **đường đối cực của điểm $I_1 = AB \cap CD$**;
+- Vì $Q$ là cực của $BC$ và $M$ là cực của $DA$, đường thẳng $QM$ là **đường đối cực của điểm $I_2 = BC \cap DA$**;
+- Vì $R$ là cực của $AC$ và $T$ là cực của $BD$, đường thẳng $RT$ là **đường đối cực của điểm $I_3 = AC \cap BD$**.
+
+**a)** Theo kết quả **Bài 3.69**, ba điểm chéo $I_1, I_2, I_3$ của hình bốn đỉnh toàn phần $ABCD$ nội tiếp $(S)$ tạo thành một **tam giác tự đối cực** đối với $(S)$, nghĩa là:
+- Đường đối cực của $I_1$ là đường thẳng $I_2 I_3 \implies PL \equiv I_2 I_3$;
+- Đường đối cực của $I_2$ là đường thẳng $I_3 I_1 \implies QM \equiv I_3 I_1$;
+- Đường đối cực của $I_3$ là đường thẳng $I_1 I_2 \implies RT \equiv I_1 I_2$.
+
+Do đó ba điểm chéo của hình bốn cạnh toàn phần $abcd$ là:
+$$
+PL \cap QM = I_2 I_3 \cap I_3 I_1 = I_3, \qquad
+QM \cap RT = I_3 I_1 \cap I_1 I_2 = I_1, \qquad
+RT \cap PL = I_1 I_2 \cap I_2 I_3 = I_2.
+$$
+Chúng trùng khít với ba đỉnh của tam giác tự đối cực $I_1 I_2 I_3$, tức làm thành một tam giác mà mỗi đỉnh là điểm cực của cạnh đối diện đối với $(S)$.
+
+**b)** Xét điểm $I_3$:
+- Theo định nghĩa $I_3 = AC \cap BD$, nên cả hai đường thẳng $AC$ và $BD$ đều đi qua $I_3$.
+- Theo chứng minh ở câu a), $PL \equiv I_2 I_3$ và $MQ \equiv I_3 I_1$, nên cả hai đường thẳng $PL$ và $MQ$ cũng đi qua $I_3$.
+
+Vậy bốn đường thẳng $AC, BD, PL, MQ$ đồng quy tại điểm $I_3$.
 </Solution>
 </Exercise>
 
 <KeyTakeaways>
-- Đối với siêu mặt bậc hai không suy biến $(S): [x]^* A [x] = 0$, phép đặt tương ứng $U(u_i) \leftrightarrow P: [u]^* A [x] = 0$ là song ánh bất biến xạ ảnh và bảo toàn tính đối xứng liên thuộc ($V \in \text{đối cực}(U) \iff U \in \text{đối cực}(V)$).
-- Mọi cát tuyến qua $U \notin (S)$ cắt đối cực tại $V$ và cắt $(S)$ tại hai điểm $M, N$ đều tạo thành hàng điểm điều hòa $(UVMN) = -1$; khi $U \in (S)$, siêu phẳng đối cực của $U$ là siêu phẳng tiếp xúc tại $U$, và họ mọi siêu phẳng tiếp xúc tạo thành siêu mặt lớp hai $[u]^* A^{-1} [u] = 0$.
+- Đối với siêu mặt bậc hai không suy biến $(S): [x]^* A [x] = 0$, ánh xạ $U(u_i) \leftrightarrow P: [u]^* A [x] = 0$ là một song ánh bất biến xạ ảnh bảo toàn tính đối xứng liên thuộc ($V \in \text{đối cực}(U) \iff U \in \text{đối cực}(V)$).
+- Trên mọi cát tuyến qua $U \notin (S)$ cắt đối cực của $U$ tại $V$ và cắt $(S)$ tại hai điểm phân biệt $M, N$, ta luôn có hàng điểm điều hòa $(UVMN) = -1$; hai điểm liên hợp được đặc trưng đại số bởi $[u]^* A [v] = 0$.
+- Khi $U \in (S)$ không phải điểm đặc biệt, siêu phẳng đối cực của $U$ là siêu phẳng tiếp xúc của $(S)$ tại $U$; họ mọi siêu phẳng tiếp xúc của siêu mặt bậc hai không suy biến $[x]^* A [x] = 0$ làm thành siêu mặt lớp hai không suy biến $[u]^* A^{-1} [u] = 0$.
 </KeyTakeaways>

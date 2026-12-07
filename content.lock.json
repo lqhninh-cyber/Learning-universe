@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-07T04:49:31.048Z",
+  "updatedAt": "2026-12-07T06:04:17.399Z",
   "lessons": {
     "tap-hop-anh-xa-va-cong-cu-so-hoc": {
       "path": "content/algebraic-structures/00-ngon-ngu-va-cong-cu-dai-so/01-tap-hop-anh-xa-va-cong-cu-so-hoc.mdx",
@@ -1443,7 +1443,7 @@
       "path": "content/affine-geometry/03-khong-gian-xa-anh/08-sieu-mat-bac-hai-trong-khong-gian-xa-anh.mdx",
       "status": "published",
       "version": "1.0.0",
-      "sha256": "e93260ecfeb16aea8267bab24eeab90cee74d3ab23a8947982a22a6b6e400376",
+      "sha256": "d8abdfcf8ee0c0a87db314de25d9cb03a4c922328f9358e84e571162f8754b46",
       "numberedBlocks": {
         "def-p8-1": "3.8.1",
         "ex-p8-2": "3.8.1",
@@ -1464,14 +1464,16 @@
         "def-p8-20": "3.8.10",
         "thm-p8-21": "3.8.11",
         "ex-p8-22": "3.8.8",
-        "exr-p8-1": "3.8.1"
+        "exr-p8-3-63": "3.8.1",
+        "exr-p8-3-64": "3.8.2",
+        "exr-p8-3-72": "3.8.3"
       }
     },
     "cuc-va-sieu-phang-doi-cuc": {
       "path": "content/affine-geometry/03-khong-gian-xa-anh/09-cuc-va-sieu-phang-doi-cuc.mdx",
       "status": "published",
       "version": "1.0.0",
-      "sha256": "5645ec2ab1d917f34fd93ecc110dfb71df28d6030b964419e474c55cad657fa1",
+      "sha256": "b15a4e97cb6877d910467cc351e131d23ccfd7a73eec8d62542f69a6ef0a13bf",
       "numberedBlocks": {
         "def-p9-1": "3.9.1",
         "ex-p9-2": "3.9.1",
@@ -1494,15 +1496,22 @@
         "def-p9-24": "3.9.10",
         "thm-p9-25": "3.9.11",
         "ex-p9-27": "3.9.10",
-        "exr-p9-1": "3.9.1",
-        "exr-p9-2": "3.9.2"
+        "exr-p9-3-65": "3.9.1",
+        "exr-p9-3-66": "3.9.2",
+        "exr-p9-3-67": "3.9.3",
+        "exr-p9-3-68": "3.9.4",
+        "exr-p9-3-69": "3.9.5",
+        "exr-p9-3-70": "3.9.6",
+        "exr-p9-3-71": "3.9.7",
+        "exr-p9-3-73": "3.9.8",
+        "exr-p9-3-74": "3.9.9"
       }
     },
     "mot-so-dinh-li-quan-trong-trong-mat-phang-xa-anh": {
       "path": "content/affine-geometry/03-khong-gian-xa-anh/10-mot-so-dinh-li-quan-trong-trong-mat-phang-xa-anh.mdx",
       "status": "published",
       "version": "1.0.0",
-      "sha256": "97a8a40cc5ad877d6bf659c348dbf6096cac6769a02663387c2a2b0d74944745",
+      "sha256": "835f2461e8f5d0e275f877e956daac664d992340aa53af42047d2952d05ff97c",
       "numberedBlocks": {
         "def-p10-1": "3.10.1",
         "thm-p10-2": "3.10.2",
@@ -1526,16 +1535,30 @@
         "thm-p10-26": "3.10.13",
         "def-p10-27": "3.10.14",
         "ex-p10-28": "3.10.8",
-        "exr-p10-1": "3.10.1",
-        "exr-p10-2": "3.10.2",
-        "exr-p10-3": "3.10.3"
+        "exr-p10-3-75": "3.10.1",
+        "exr-p10-3-76": "3.10.2",
+        "exr-p10-3-77": "3.10.3",
+        "exr-p10-3-78": "3.10.4",
+        "exr-p10-3-79": "3.10.5",
+        "exr-p10-3-80": "3.10.6",
+        "exr-p10-3-81": "3.10.7",
+        "exr-p10-3-82": "3.10.8",
+        "exr-p10-3-83": "3.10.9",
+        "exr-p10-3-84": "3.10.10",
+        "exr-p10-3-85": "3.10.11",
+        "exr-p10-3-86": "3.10.12",
+        "exr-p10-3-87": "3.10.13",
+        "exr-p10-3-88": "3.10.14",
+        "exr-p10-3-89": "3.10.15",
+        "exr-p10-3-90": "3.10.16",
+        "exr-p10-3-91": "3.10.17"
       }
     },
     "mo-hinh-xa-anh-cua-khong-gian-euclide": {
       "path": "content/affine-geometry/03-khong-gian-xa-anh/11-mo-hinh-xa-anh-cua-khong-gian-euclide.mdx",
       "status": "published",
       "version": "1.0.0",
-      "sha256": "2195c33bd6ddd3f67524c4c8fc343da21501744d06690d8bd0912f157090e55b",
+      "sha256": "387208542bf4a1ca2fc8347d9a71a3eb727f6a4d4698c6efcb4d43df53e1b52a",
       "numberedBlocks": {
         "def-p11-1": "3.11.1",
         "ex-p11-2": "3.11.1",
@@ -1552,8 +1575,8 @@
         "def-p11-16": "3.11.7",
         "thm-p11-17": "3.11.8",
         "ex-p11-18": "3.11.7",
-        "exr-p11-1": "3.11.1",
-        "exr-p11-2": "3.11.2"
+        "exr-p11-3-92": "3.11.1",
+        "exr-p11-3-93": "3.11.2"
       }
     },
     "tap-hop-va-cac-phep-toan-tren-tap-hop": {
