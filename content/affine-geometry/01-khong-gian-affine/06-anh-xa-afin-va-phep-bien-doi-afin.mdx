@@ -4,7 +4,11 @@ title: "Ánh xạ Affine và Phép Biến đổi Affine"
 description: "Định nghĩa và các tính chất cơ bản của ánh xạ affine, đẳng cấu affine, phép biến đổi affine, phương trình ma trận, đổi mục tiêu và ảnh của đơn hình, hình hộp."
 estimatedMinutes: 60
 level: intermediate
-prerequisites: []
+prerequisites:
+  - khong-gian-affine
+  - toa-do-afin-va-muc-tieu-afin
+  - cac-phang-trong-khong-gian-afin
+  - tam-ti-cu-cua-mot-he-diem
 tags:
   - "ánh xạ affine"
   - "phép biến đổi affine"
@@ -122,7 +126,9 @@ Khi đó ánh xạ tuyến tính liên kết $\varphi: \overrightarrow{\mathcal{
 </Definition>
 
 <Example id="ex-s6-4a" title="Thí dụ: Phép tịnh tiến và đặc trưng qua phép đồng nhất tuyến tính">
-Cho không gian affine $\mathcal{A}$ liên kết với không gian vectơ $V = \overrightarrow{\mathcal{A}}$ và một vectơ cố định $\vec{v} \in V$. Xét ánh xạ $f: \mathcal{A} \to \mathcal{A}$ biến mỗi điểm $M$ thành điểm $M' = f(M)$ sao cho $\overrightarrow{MM'} = \vec{v}$. Ánh xạ đó được gọi là **phép tịnh tiến** theo vectơ $\vec{v}$, ký hiệu là $t_{\vec{v}}$, và $\vec{v}$ gọi là *vectơ tịnh tiến*.
+**Đề bài:** Cho không gian affine $\mathcal{A}$ liên kết với không gian vectơ $V = \overrightarrow{\mathcal{A}}$ và một vectơ cố định $\vec{v} \in V$. Xét ánh xạ $f: \mathcal{A} \to \mathcal{A}$ biến mỗi điểm $M$ thành điểm $M' = f(M)$ sao cho $\overrightarrow{MM'} = \vec{v}$ (gọi là **phép tịnh tiến** theo vectơ $\vec{v}$, ký hiệu $t_{\vec{v}}$, và $\vec{v}$ gọi là *vectơ tịnh tiến*). Chứng minh một phép biến đổi affine của $\mathcal{A}$ là phép tịnh tiến khi và chỉ khi ánh xạ tuyến tính liên kết của nó là phép đồng nhất $\id_V$.
+
+**Lời giải:**
 
 - **Chiều thuận:** Phép tịnh tiến $t_{\vec{v}}$ là một phép biến đổi affine (song ánh với ánh xạ ngược $t_{-\vec{v}}$) nhận phép đồng nhất $\id_V: V \to V$ làm ánh xạ tuyến tính liên kết. Thật vậy, với mọi $M, N \in \mathcal{A}$ và $M' = t_{\vec{v}}(M), N' = t_{\vec{v}}(N)$, theo quy tắc Chasles ta có:
 
@@ -211,7 +217,9 @@ $$
 </Proof>
 
 <Example id="ex-s6-9a" title="Thí dụ 1: Phương trình của phép tịnh tiến trong A^n">
-Một phép tịnh tiến $t_{\vec{v}}: \mathcal{A}^n \to \mathcal{A}^n$ nhận phép đồng nhất $\id_{V^n}$ làm phép biến đổi tuyến tính liên kết, nên ma trận của nó đối với mọi mục tiêu $\{E_0; E_i\}$ luôn là ma trận đơn vị $I_n$. Vậy phương trình của phép tịnh tiến có dạng:
+**Đề bài:** Trong $\mathcal{A}^n$ với mục tiêu affine $\{E_0; E_i\}$, viết phương trình ma trận của phép tịnh tiến $t_{\vec{v}}: \mathcal{A}^n \to \mathcal{A}^n$.
+
+**Lời giải:** Phép tịnh tiến $t_{\vec{v}}: \mathcal{A}^n \to \mathcal{A}^n$ nhận phép đồng nhất $\id_{V^n}$ làm phép biến đổi tuyến tính liên kết, nên ma trận của nó đối với mọi mục tiêu $\{E_0; E_i\}$ luôn là ma trận đơn vị $I_n$. Vậy phương trình của phép tịnh tiến có dạng:
 
 $$
 [x'] = [x] + [b],

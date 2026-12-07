@@ -4,7 +4,11 @@ title: "Tập Lồi trong Không gian Affine Thực"
 description: "Đoạn thẳng, tỉ số đơn của ba điểm thẳng hàng, tập lồi, đơn hình m chiều và hình hộp m chiều trong không gian affine thực."
 estimatedMinutes: 45
 level: intermediate
-prerequisites: []
+prerequisites:
+  - khong-gian-affine
+  - toa-do-afin-va-muc-tieu-afin
+  - cac-phang-trong-khong-gian-afin
+  - tam-ti-cu-cua-mot-he-diem
 tags:
   - "tập lồi"
   - "tỉ số đơn"
@@ -96,7 +100,9 @@ Một tập $X$ trong không gian affine thực $\mathcal{A}$ được gọi là
 </Definition>
 
 <Example id="ex-s5-4b" title="Thí dụ: Mỗi m-phẳng trong không gian affine thực là một tập lồi">
-Mỗi <GlossaryTerm termId="m-phang">m-phẳng</GlossaryTerm> $\alpha$ trong không gian affine thực $\mathcal{A}$ đều là một tập lồi. Thật vậy, nếu $P, Q$ là hai điểm phân biệt bất kỳ thuộc $\alpha$ thì toàn bộ đường thẳng $PQ$ nằm trong $\alpha$ (do phương của đường thẳng $PQ$ sinh bởi $\overrightarrow{PQ} \in \overrightarrow{\alpha}$). Do đó đoạn thẳng $PQ$ nằm hoàn toàn trong $\alpha$, suy ra $\alpha$ là một tập lồi.
+**Đề bài:** Chứng minh rằng mỗi <GlossaryTerm termId="m-phang">m-phẳng</GlossaryTerm> $\alpha$ trong không gian affine thực $\mathcal{A}$ đều là một tập lồi.
+
+**Lời giải:** Lấy hai điểm phân biệt bất kỳ $P, Q$ thuộc $\alpha$. Khi đó toàn bộ đường thẳng $PQ$ nằm trong $\alpha$ (do phương của đường thẳng $PQ$ sinh bởi $\overrightarrow{PQ} \in \overrightarrow{\alpha}$). Do đó đoạn thẳng $PQ$ nằm hoàn toàn trong $\alpha$, suy ra $\alpha$ là một tập lồi.
 </Example>
 
 ## 4. Đơn hình $m$ Chiều
@@ -239,10 +245,11 @@ $$
 </Remark>
 
 <Example id="ex-s5-11" title="So sánh 2-đơn hình (tam giác) và 2-hộp (hình vuông đơn vị) trong R^2">
-Trong $\R^2$, xét ba điểm độc lập $A_0(0, 0)$, $A_1(1, 0)$, $A_2(0, 1)$:
+**Đề bài:** Trong $\R^2$, cho ba điểm độc lập $A_0(0, 0)$, $A_1(1, 0)$, $A_2(0, 1)$. Xác định tập điểm của $2$-đơn hình $S(A_0, A_1, A_2)$ và $2$-hộp $H(A_0, A_1, A_2)$, đồng thời xét xem các điểm $\left(\dfrac{1}{4}, \dfrac{1}{4}\right)$ và $(1, 1)$ có thuộc mỗi tập đó hay không.
 
+**Lời giải:**
 - **$2$-đơn hình $S(A_0, A_1, A_2)$** là tam giác vuông cân đặc $\{(x_1, x_2) \mid x_1 \ge 0,\; x_2 \ge 0,\; x_1 + x_2 \le 1\}$. Điểm $\left(\dfrac{1}{4}, \dfrac{1}{4}\right)$ có bộ hệ số $(t_0, t_1, t_2) = \left(\dfrac{1}{2}, \dfrac{1}{4}, \dfrac{1}{4}\right)$ không âm và tổng bằng $1$ nên thuộc $S(A_0, A_1, A_2)$; trong khi điểm $(1, 1)$ đòi hỏi $t_1 = 1, t_2 = 1 \implies t_0 = 1 - 1 - 1 = -1 < 0$ nên không thuộc $S(A_0, A_1, A_2)$.
-- **$2$-hộp $H(A_0, A_1, A_2)$** ($0 \le \lambda_1, \lambda_2 \le 1$) là hình vuông đơn vị $[0, 1]^2$ có $2^2 = 4$ đỉnh $(0, 0), (1, 0), (0, 1), (1, 1)$, chứa cả điểm $(1, 1)$ ứng với $\lambda_1 = \lambda_2 = 1$. Cả hai tập hợp đều là tập lồi.
+- **$2$-hộp $H(A_0, A_1, A_2)$** ($0 \le \lambda_1, \lambda_2 \le 1$) là hình vuông đơn vị $[0, 1]^2$ có $2^2 = 4$ đỉnh $(0, 0), (1, 0), (0, 1), (1, 1)$, chứa cả $\left(\dfrac{1}{4}, \dfrac{1}{4}\right)$ lẫn $(1, 1)$ (ứng với $\lambda_1 = \lambda_2 = 1$). Cả hai tập hợp đều là tập lồi.
 </Example>
 
 ## 6. Bài tập Vận dụng và Củng cố

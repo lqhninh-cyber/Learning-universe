@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-02T11:06:06.658Z",
+  "updatedAt": "2026-12-07T04:49:31.048Z",
   "lessons": {
     "tap-hop-anh-xa-va-cong-cu-so-hoc": {
       "path": "content/algebraic-structures/00-ngon-ngu-va-cong-cu-dai-so/01-tap-hop-anh-xa-va-cong-cu-so-hoc.mdx",
@@ -717,7 +717,7 @@
       "path": "content/affine-geometry/01-khong-gian-affine/01-khong-gian-affine.mdx",
       "status": "published",
       "version": "0.1.0",
-      "sha256": "301a572a7f6edf1cb01105b303f2a1da272bbdd524b7bcd58a7a70d007127d90",
+      "sha256": "3ad35a2b3230b093476378d6969441f383c252fe5b9ba832867fc1318e84709b",
       "numberedBlocks": {
         "def-khong-gian-affine": "1.1.1",
         "ex-affine-euclide-pho-thong": "1.1.1",
@@ -737,7 +737,7 @@
       "path": "content/affine-geometry/01-khong-gian-affine/02-toa-do-afin-va-muc-tieu-afin.mdx",
       "status": "published",
       "version": "1.0.0",
-      "sha256": "1313599e641110ac66d0c993221dcddea8514ae346775852ddc92aca8d572a6b",
+      "sha256": "f7fe7ae9893e9a08dccbe0bb8926b67c4d6f1c6e28439d79241f9e7a2019d314",
       "numberedBlocks": {
         "def-s2-1": "1.2.1",
         "def-toa-do-afin": "1.2.2",
@@ -755,7 +755,7 @@
       "path": "content/affine-geometry/01-khong-gian-affine/03-cac-phang-trong-khong-gian-afin.mdx",
       "status": "published",
       "version": "1.0.0",
-      "sha256": "b30f72347192b007f3445e5826d60a29ea8a18efbba0de049d8981ef90d7d982",
+      "sha256": "ec1f4d274482130b89421ad0ceef981d1424a693427c179421378c9d20b19262",
       "numberedBlocks": {
         "def-s3-1": "1.3.1",
         "thm-s3-2": "1.3.2",
@@ -800,7 +800,7 @@
       "path": "content/affine-geometry/01-khong-gian-affine/04-tam-ti-cu-cua-mot-he-diem.mdx",
       "status": "published",
       "version": "1.0.0",
-      "sha256": "6b9c9cd356413d925937ef548741ebefc5acb766b8b7578b0dee7eaf8d624422",
+      "sha256": "d14fabeee89289bed20251407ac20d22141f55c7f998579912d8f9fc3d115eb9",
       "numberedBlocks": {
         "thm-s4-1": "1.4.1",
         "def-s4-3": "1.4.2",
@@ -819,7 +819,7 @@
       "path": "content/affine-geometry/01-khong-gian-affine/05-tap-loi-trong-khong-gian-afin-thuc.mdx",
       "status": "published",
       "version": "1.0.0",
-      "sha256": "0883dfab9c062559c6ccdd02303d5d757cccdd70a46925417639598bab637abd",
+      "sha256": "946ba0d040aa67f3e7da23a1957b74de529884d59fbe6407a80a3fc54edd5158",
       "numberedBlocks": {
         "def-s5-1": "1.5.1",
         "def-s5-2": "1.5.2",
@@ -843,7 +843,7 @@
       "path": "content/affine-geometry/01-khong-gian-affine/06-anh-xa-afin-va-phep-bien-doi-afin.mdx",
       "status": "published",
       "version": "1.0.0",
-      "sha256": "4f3a16dd9e739f7f342458499c7f816a2643cc0f3b952859189e6374b10ca679",
+      "sha256": "1054c50ea3186123c4e0f885cec520943749d6ed776f8991a1a2d627d0c45f9b",
       "numberedBlocks": {
         "def-s6-1": "1.6.1",
         "thm-s6-2": "1.6.2",
@@ -878,7 +878,7 @@
       "path": "content/affine-geometry/01-khong-gian-affine/07-nhom-cac-phep-bien-doi-afin-va-hinh-hoc-afin.mdx",
       "status": "published",
       "version": "1.0.0",
-      "sha256": "429f9be38f8850f5591ca3a8bc746c1c4d500fe4386b5debb7853b6fd413f43c",
+      "sha256": "4aa260dac70675a7468ca2d2d45adfa431c457952c0eba54efff39ff89caf85c",
       "numberedBlocks": {
         "def-s7-1": "1.7.1",
         "def-s7-2": "1.7.2",
@@ -906,7 +906,7 @@
       "path": "content/affine-geometry/01-khong-gian-affine/08-cac-sieu-mat-bac-hai-trong-khong-gian-afin.mdx",
       "status": "published",
       "version": "1.0.0",
-      "sha256": "226e44258e799a02149de78982f0cbda88e687411f953295389740ceff2d95e9",
+      "sha256": "74b92d8563d5e8a804c8bb2b29af71607e40e72c7258571fd80bdad5c9667462",
       "numberedBlocks": {
         "def-s8-1": "1.8.1",
         "ex-s8-2": "1.8.1",
@@ -1018,7 +1018,7 @@
       "path": "content/affine-geometry/02-khong-gian-euclide/04-cac-phang-trong-khong-gian-euclide.mdx",
       "status": "published",
       "version": "1.0.0",
-      "sha256": "aa2fc2214dd544e68f4c44a3754481c976c524195abe8fb1fb4f2cccba7977c1",
+      "sha256": "a9dd5ba925e36dae9c81f80ae8511f14d6d3c9b35a1c02861948934f6dba75b2",
       "numberedBlocks": {
         "def-e4-1": "2.4.1",
         "thm-e4-2": "2.4.2",
@@ -1066,7 +1066,7 @@
       "path": "content/affine-geometry/02-khong-gian-euclide/05-goc-trong-khong-gian-euclide.mdx",
       "status": "published",
       "version": "1.0.0",
-      "sha256": "7f999cd098f1f0f5d5ec2fea2fe3a1a920536b14aa170c2fafb57a3646297d2d",
+      "sha256": "523240bcc0d91989134fd1aaa4aa583eb7447242842063eb93956a977aad93d0",
       "numberedBlocks": {
         "def-e5-1": "2.5.1",
         "thm-e5-1": "2.5.2",
@@ -1306,7 +1306,7 @@
       "path": "content/affine-geometry/03-khong-gian-xa-anh/04-anh-xa-xa-anh-va-bien-doi-xa-anh.mdx",
       "status": "published",
       "version": "1.0.0",
-      "sha256": "c09b27ffac379ccfefb635804049289e460f8026f6f6bd816412de8572fda179",
+      "sha256": "b58c1473d468ec184a91ed64e13104882c2a5c01999f008972615ea8a4f01041",
       "numberedBlocks": {
         "def-p4-1": "3.4.1",
         "ex-p4-2": "3.4.1",
@@ -1379,7 +1379,7 @@
       "path": "content/affine-geometry/03-khong-gian-xa-anh/06-mo-hinh-xa-anh-cua-khong-gian-afin.mdx",
       "status": "published",
       "version": "1.0.0",
-      "sha256": "5cafafeddc180dfe17a2c06ab432d36a8e3aad124fb53881c86bff06dbac2d38",
+      "sha256": "c60524706da62681aa92b1d5de688ec0af2ed3d44824de1de69a23b8901185b3",
       "numberedBlocks": {
         "thm-p6-1": "3.6.1",
         "ex-p6-3": "3.6.1",
@@ -1419,7 +1419,7 @@
       "path": "content/affine-geometry/03-khong-gian-xa-anh/07-nguyen-tac-doi-ngau-trong-khong-gian-xa-anh.mdx",
       "status": "published",
       "version": "1.0.0",
-      "sha256": "acc1046c584eb80ae767fc5a741dda75de8ba0c0c2d65f570aad255b08af0bac",
+      "sha256": "7888ddd8ad54677f70178b0e3e212c40b2f718f502efbd8dfe4ef14060d48e8c",
       "numberedBlocks": {
         "def-p7-1": "3.7.1",
         "ex-p7-2": "3.7.1",
@@ -1433,14 +1433,17 @@
         "def-p7-12": "3.7.6",
         "thm-p7-13": "3.7.7",
         "ex-p7-14": "3.7.5",
-        "exr-p7-1": "3.7.1"
+        "exr-p7-3-59": "3.7.1",
+        "exr-p7-3-60": "3.7.2",
+        "exr-p7-3-61": "3.7.3",
+        "exr-p7-3-62": "3.7.4"
       }
     },
     "sieu-mat-bac-hai-trong-khong-gian-xa-anh": {
       "path": "content/affine-geometry/03-khong-gian-xa-anh/08-sieu-mat-bac-hai-trong-khong-gian-xa-anh.mdx",
       "status": "published",
       "version": "1.0.0",
-      "sha256": "13b8f73273f4bd88910ae7a7dc2597abecc070bee3e493515f56e47f8e78c5b5",
+      "sha256": "e93260ecfeb16aea8267bab24eeab90cee74d3ab23a8947982a22a6b6e400376",
       "numberedBlocks": {
         "def-p8-1": "3.8.1",
         "ex-p8-2": "3.8.1",
@@ -1468,7 +1471,7 @@
       "path": "content/affine-geometry/03-khong-gian-xa-anh/09-cuc-va-sieu-phang-doi-cuc.mdx",
       "status": "published",
       "version": "1.0.0",
-      "sha256": "06bb9ee0a0760a6f1e65a038c43942376cd85f36ec85d338a8d61b291fc3d184",
+      "sha256": "5645ec2ab1d917f34fd93ecc110dfb71df28d6030b964419e474c55cad657fa1",
       "numberedBlocks": {
         "def-p9-1": "3.9.1",
         "ex-p9-2": "3.9.1",
@@ -1499,7 +1502,7 @@
       "path": "content/affine-geometry/03-khong-gian-xa-anh/10-mot-so-dinh-li-quan-trong-trong-mat-phang-xa-anh.mdx",
       "status": "published",
       "version": "1.0.0",
-      "sha256": "6e34be44fb5d1848c80d245dffa2028355eec577bddea6f36aa7012fbea212de",
+      "sha256": "97a8a40cc5ad877d6bf659c348dbf6096cac6769a02663387c2a2b0d74944745",
       "numberedBlocks": {
         "def-p10-1": "3.10.1",
         "thm-p10-2": "3.10.2",
@@ -1532,7 +1535,7 @@
       "path": "content/affine-geometry/03-khong-gian-xa-anh/11-mo-hinh-xa-anh-cua-khong-gian-euclide.mdx",
       "status": "published",
       "version": "1.0.0",
-      "sha256": "f91ddec78fb9d3399c758ae73f8bde70459ae9d6af203267852d2eba7346d05c",
+      "sha256": "2195c33bd6ddd3f67524c4c8fc343da21501744d06690d8bd0912f157090e55b",
       "numberedBlocks": {
         "def-p11-1": "3.11.1",
         "ex-p11-2": "3.11.1",

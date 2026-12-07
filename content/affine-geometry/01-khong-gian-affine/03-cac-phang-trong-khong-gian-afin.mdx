@@ -4,7 +4,9 @@ title: "Các Phẳng trong Không gian Affine"
 description: "Định nghĩa m-phẳng, phương của phẳng, phương trình tham số và tổng quát, vị trí tương đối và công thức số chiều của tổng, giao hai phẳng."
 estimatedMinutes: 45
 level: intermediate
-prerequisites: []
+prerequisites:
+  - khong-gian-affine
+  - toa-do-afin-va-muc-tieu-afin
 tags:
   - "m-phẳng"
   - "phương trình phẳng"
@@ -109,9 +111,11 @@ Vì mỗi $m$-phẳng $\alpha$ là một không gian affine $m$ chiều liên k�
 </Remark>
 
 <Example id="ex-s3-6" title="Ba điểm độc lập và ba điểm thẳng hàng trong R^3">
-Trong $\R^3$, ba điểm $A(0, 0, 0)$, $B(1, 0, 0)$, $C(0, 1, 0)$ độc lập ($m = 2$) nên theo <Ref to="thm-s3-4" /> chúng xác định duy nhất một $2$-phẳng là mặt phẳng $z = 0$.
+**Đề bài:** Trong $\R^3$, xét hệ ba điểm $A(0, 0, 0), B(1, 0, 0), C(0, 1, 0)$ và hệ ba điểm $O(0, 0, 0), P(1, 1, 1), Q(2, 2, 2)$. Xét tính độc lập của mỗi hệ và xác định phẳng nhỏ nhất chứa chúng.
 
-Ngược lại, ba điểm $O(0, 0, 0)$, $P(1, 1, 1)$, $Q(2, 2, 2)$ không độc lập vì cùng thuộc đường thẳng ($1$-phẳng, tức $(2 - 1)$-phẳng) đi qua $O$ có phương sinh bởi $(1, 1, 1)$, đúng với <Ref to="cor-s3-4" />.
+**Lời giải:**
+- Ba điểm $A(0, 0, 0)$, $B(1, 0, 0)$, $C(0, 1, 0)$ độc lập ($m = 2$, vì $\overrightarrow{AB} = (1, 0, 0)$ và $\overrightarrow{AC} = (0, 1, 0)$ độc lập tuyến tính) nên theo <Ref to="thm-s3-4" /> chúng xác định duy nhất một $2$-phẳng là mặt phẳng $z = 0$.
+- Ngược lại, ba điểm $O(0, 0, 0)$, $P(1, 1, 1)$, $Q(2, 2, 2)$ không độc lập vì cùng thuộc đường thẳng ($1$-phẳng, tức $(2 - 1)$-phẳng) đi qua $O$ có phương sinh bởi $(1, 1, 1)$, đúng với <Ref to="cor-s3-4" />.
 </Example>
 
 ## 4. Phương trình Tham số của $m$-Phẳng

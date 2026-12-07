@@ -4,7 +4,10 @@ title: "Nhóm các Phép Biến đổi Affine và Hình học Affine"
 description: "Không gian hình học, nhóm các phép biến đổi, quan hệ tương đương đối với nhóm, bất biến affine, hình học affine theo chương trình Erlangen và định lí Menelaus, Ceva."
 estimatedMinutes: 50
 level: advanced
-prerequisites: []
+prerequisites:
+  - khong-gian-affine
+  - toa-do-afin-va-muc-tieu-afin
+  - anh-xa-afin-va-phep-bien-doi-afin
 tags:
   - "nhóm affine"
   - "quan điểm Klein"
@@ -46,8 +49,11 @@ Với hai điều kiện trên, ta dễ dàng chứng minh được tập hợp 
 - **Tính chất kết hợp:** Đối với bất kỳ ba phép biến đổi $f, g, h$ của không gian $M$, tích ánh xạ luôn có tính kết hợp: $f \circ (g \circ h) = (f \circ g) \circ h$.
 
 <Example id="ex-s7-2a" title="Thí dụ về nhóm affine, nhóm tịnh tiến và tập các phép vị tự">
-- **Thí dụ 1 (Nhóm affine):** Gọi $\mathscr{A}$ (còn ký hiệu là $\Aff(\mathcal{A})$) là tập hợp tất cả các <GlossaryTerm termId="phep-bien-doi-afin">phép biến đổi affine</GlossaryTerm> của <GlossaryTerm termId="khong-gian-afin">không gian affine</GlossaryTerm> $\mathcal{A}$. Theo tính chất 4c ở §6, tích của hai phép affine là phép affine và nghịch đảo của một phép affine cũng là phép affine, nên $\mathscr{A}$ là một nhóm biến đổi của $\mathcal{A}$, gọi là **nhóm affine** của $\mathcal{A}$.
-- **Thí dụ 2 (Nhóm tịnh tiến và tập các phép vị tự):** Tập hợp tất cả các phép tịnh tiến của $\mathcal{A}$ làm thành một nhóm (vì $t_{\vec{u}} \circ t_{\vec{v}} = t_{\vec{u} + \vec{v}}$ và $(t_{\vec{u}})^{-1} = t_{-\vec{u}}$); trong khi đó **tập hợp các phép vị tự không lập thành một nhóm**, vì tích của hai phép vị tự có tâm phân biệt với tích hai tỉ số bằng $1$ là một phép tịnh tiến khác phép đồng nhất (không có điểm bất động nên không phải là phép vị tự).
+**Đề bài:** Trong <GlossaryTerm termId="khong-gian-afin">không gian affine</GlossaryTerm> $\mathcal{A}$, xét xem mỗi tập hợp sau có lập thành một nhóm biến đổi hay không: (1) tập $\mathscr{A}$ tất cả các <GlossaryTerm termId="phep-bien-doi-afin">phép biến đổi affine</GlossaryTerm>; (2) tập tất cả các phép tịnh tiến; (3) tập tất cả các phép vị tự.
+
+**Lời giải:**
+- **Nhóm affine $\mathscr{A}$ (hay $\Aff(\mathcal{A})$):** Theo tính chất 4c ở §6, tích của hai phép affine là phép affine và nghịch đảo của một phép affine cũng là phép affine, nên $\mathscr{A}$ là một nhóm biến đổi của $\mathcal{A}$, gọi là **nhóm affine** của $\mathcal{A}$.
+- **Nhóm tịnh tiến và tập các phép vị tự:** Tập hợp tất cả các phép tịnh tiến của $\mathcal{A}$ làm thành một nhóm (vì $t_{\vec{u}} \circ t_{\vec{v}} = t_{\vec{u} + \vec{v}}$ và $(t_{\vec{u}})^{-1} = t_{-\vec{u}}$); trong khi đó **tập hợp các phép vị tự không lập thành một nhóm**, vì tích của hai phép vị tự có tâm phân biệt với tích hai tỉ số bằng $1$ là một phép tịnh tiến khác phép đồng nhất (không có điểm bất động nên không phải là phép vị tự).
 </Example>
 
 <Definition id="def-s7-3" title="Hai hình tương đương đối với một nhóm biến đổi">
@@ -67,7 +73,9 @@ Từ <Ref to="def-s7-3" /> và cấu trúc nhóm của $F$, ta suy ra ba tính c
 Như vậy, tập hợp tất cả các hình của không gian $M$ được phân hoạch thành các **lớp $F$-tương đương** đôi một rời nhau, sao cho hai hình thuộc cùng một lớp khi và chỉ khi có một phép biến đổi $f \in F$ biến hình này thành hình kia.
 
 <Example id="ex-s7-4" title="Mọi tam giác trong mặt phẳng affine thuộc cùng một lớp tương đương affine">
-Trong mặt phẳng affine $\mathcal{A}^2$, tất cả các hình tam giác đều thuộc cùng một lớp tương đương đối với nhóm affine $\mathscr{A}^2$, vì hai tam giác bất kỳ $ABC$ và $A'B'C'$ (ứng với hai hệ ba <GlossaryTerm termId="doc-lap-afin">điểm độc lập</GlossaryTerm> $\{A, B, C\}$ và $\{A', B', C'\}$) luôn xác định duy nhất một phép biến đổi affine $f \in \mathscr{A}^2$ sao cho $f(A) = A', f(B) = B', f(C) = C'$ (kéo theo $f\bigl(S(A, B, C)\bigr) = S(A', B', C')$).
+**Đề bài:** Chứng minh rằng trong mặt phẳng affine $\mathcal{A}^2$, mọi hình tam giác đều thuộc cùng một lớp tương đương đối với nhóm affine $\mathscr{A}^2$, và minh họa trên $\R^2$ với tam giác vuông cân $A(0, 0), B(1, 0), C(0, 1)$.
+
+**Lời giải:** Hai tam giác bất kỳ $ABC$ và $A'B'C'$ trong $\mathcal{A}^2$ ứng với hai hệ ba <GlossaryTerm termId="doc-lap-afin">điểm độc lập</GlossaryTerm> $\{A, B, C\}$ và $\{A', B', C'\}$, nên luôn xác định duy nhất một phép biến đổi affine $f \in \mathscr{A}^2$ sao cho $f(A) = A', f(B) = B', f(C) = C'$ (kéo theo $f\bigl(S(A, B, C)\bigr) = S(A', B', C')$). Vậy mọi tam giác thuộc cùng một lớp tương đương affine.
 
 Chẳng hạn trong $\R^2$, tam giác vuông cân $A(0, 0), B(1, 0), C(0, 1)$ biến thành tam giác thường $A'(0, 0), B'(2, 0), C'(1, 3)$ qua phép biến đổi affine $f(x_1, x_2) = (2x_1 + x_2,\; 3x_2)$.
 </Example>
@@ -89,10 +97,11 @@ Các tính chất bất biến đối với nhóm các phép biến đổi affin
 </Definition>
 
 <Example id="ex-s7-7" title="Đối chiếu tính chất bất biến affine và tính chất không bất biến affine">
-Xét phép biến đổi affine $f(x_1, x_2) = (2x_1 + x_2,\; 3x_2)$ trên $\R^2$ (trang bị thêm chuẩn Euclide thông thường để so sánh):
+**Đề bài:** Cho phép biến đổi affine $f(x_1, x_2) = (2x_1 + x_2,\; 3x_2)$ trên $\R^2$ (trang bị chuẩn Euclide thông thường để so sánh) cùng các điểm $A(0, 0), B(1, 0), C(0, 1)$ và hai đường thẳng $x_2 = 0, x_2 = 1$. Kiểm tra sự bảo toàn tính song song và trung điểm, đồng thời đối chiếu sự thay đổi của khoảng cách $AB$ và góc $\widehat{BAC}$ qua $f$.
 
-- **Bất biến affine được giữ nguyên:** Hai đường thẳng song song $x_2 = 0$ và $x_2 = 1$ biến thành $x'_2 = 0$ và $x'_2 = 3$, vẫn song song với nhau. Trung điểm $I\left(\dfrac{1}{2}, 0\right)$ của đoạn $AB$ (với $A(0, 0), B(1, 0)$) biến thành $I'(1, 0)$, vẫn là trung điểm của đoạn ảnh $A'B'$ (với $A'(0, 0), B'(2, 0)$).
-- **Đại lượng Euclide bị thay đổi:** Khoảng cách $AB = 1$ biến thành $A'B' = 2$, còn góc vuông $\widehat{BAC} = 90^\circ$ (với $C(0, 1)$) biến thành góc nhọn giữa hai vectơ $\overrightarrow{A'B'} = (2, 0)$ và $\overrightarrow{A'C'} = (1, 3)$ (có tích vô hướng $2 \neq 0$). Do đó độ dài và số đo góc không phải là bất biến affine.
+**Lời giải:**
+- **Bất biến affine được giữ nguyên:** Hai đường thẳng song song $x_2 = 0$ và $x_2 = 1$ biến thành $x'_2 = 0$ và $x'_2 = 3$, vẫn song song với nhau. Trung điểm $I\left(\dfrac{1}{2}, 0\right)$ của đoạn $AB$ biến thành $I'(1, 0)$, vẫn là trung điểm của đoạn ảnh $A'B'$ (với $A'(0, 0), B'(2, 0)$).
+- **Đại lượng Euclide bị thay đổi:** Khoảng cách $AB = 1$ biến thành $A'B' = 2$, còn góc vuông $\widehat{BAC} = 90^\circ$ biến thành góc nhọn giữa hai vectơ $\overrightarrow{A'B'} = (2, 0)$ và $\overrightarrow{A'C'} = (1, 3)$ (có tích vô hướng $2 \neq 0$). Do đó độ dài và số đo góc không phải là bất biến affine.
 </Example>
 
 ## 3. Hình học Affine theo Quan điểm của Nhóm Biến đổi
@@ -126,7 +135,9 @@ Tuy nhiên, trong không gian thực (khi nhúng thêm cấu trúc Euclide): **h
 </Remark>
 
 <Example id="ex-s7-10" title="Tương đương affine giữa hình vuông đơn vị và hình bình hành">
-Qua phép biến đổi affine $f(x_1, x_2) = (2x_1 + x_2,\; 3x_2)$, hình vuông đơn vị có $4$ đỉnh $(0, 0), (1, 0), (1, 1), (0, 1)$ biến thành hình bình hành có $4$ đỉnh $(0, 0), (2, 0), (3, 3), (1, 3)$. Mọi tính chất thuần túy affine được kiểm chứng dễ dàng trên hình vuông đơn vị (chẳng hạn hai đường chéo cắt nhau tại trung điểm mỗi đường, đoạn nối trung điểm hai cạnh đối song song với hai cạnh kia...) lập tức đúng cho mọi hình bình hành thông qua phép biến đổi affine $f$.
+**Đề bài:** Tìm ảnh của hình vuông đơn vị có $4$ đỉnh $(0, 0), (1, 0), (1, 1), (0, 1)$ trong $\R^2$ qua phép biến đổi affine $f(x_1, x_2) = (2x_1 + x_2,\; 3x_2)$ và nêu ý nghĩa của tính tương đương affine đối với hình bình hành.
+
+**Lời giải:** Qua phép biến đổi affine $f(x_1, x_2) = (2x_1 + x_2,\; 3x_2)$, bốn đỉnh $(0, 0), (1, 0), (1, 1), (0, 1)$ của hình vuông đơn vị lần lượt biến thành $(0, 0), (2, 0), (3, 3), (1, 3)$ là bốn đỉnh của một hình bình hành. Vì vậy mọi tính chất thuần túy affine được kiểm chứng dễ dàng trên hình vuông đơn vị (chẳng hạn hai đường chéo cắt nhau tại trung điểm mỗi đường, đoạn nối trung điểm hai cạnh đối song song với hai cạnh kia...) lập tức đúng cho mọi hình bình hành thông qua phép biến đổi affine.
 </Example>
 
 ## 4. Bài tập Vận dụng và Củng cố

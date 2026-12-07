@@ -1,17 +1,24 @@
 ---
 id: nguyen-tac-doi-ngau-trong-khong-gian-xa-anh
-title: "Nguyên tắc Đối ngẫu trong Không gian Xạ ảnh"
-description: "Không gian đối ngẫu, mối quan hệ đối ngẫu giữa điểm và siêu phẳng, nguyên tắc đối ngẫu hình học."
-estimatedMinutes: 45
+title: 'Nguyên tắc Đối ngẫu trong Không gian Xạ ảnh'
+description: 'Quan hệ liên thuộc, không gian xạ ảnh đối ngẫu, đối ngẫu của m-phẳng, định lí bảo toàn liên thuộc, nguyên tắc đối ngẫu trong không gian xạ ảnh cùng bảng đối ngẫu và các định lí kinh điển.'
+estimatedMinutes: 55
 level: intermediate
-prerequisites: []
+prerequisites:
+  - khong-gian-xa-anh
+  - toa-do-xa-anh-va-muc-tieu-xa-anh
+  - phuong-trinh-cua-m-phang-trong-khong-gian-xa-anh
+  - anh-xa-xa-anh-va-bien-doi-xa-anh
+  - ti-so-kep
 tags:
-  - "nguyên tắc đối ngẫu"
-  - "không gian đối ngẫu"
-  - "siêu phẳng"
+  - 'nguyên tắc đối ngẫu'
+  - 'không gian đối ngẫu'
+  - 'quan hệ liên thuộc'
+  - 'siêu phẳng'
+  - 'm-phẳng đối ngẫu'
 sources:
   - source: gt-hhcc-nmh-2004
-    pages: '221-228'
+    pages: '216-222'
     sections: '§7'
 status: published
 version: 1.0.0
@@ -22,202 +29,410 @@ authoring:
   draftedAt: '2026-11-03'
 ---
 
-Trong $\mathbb{P} ^{n}$, hai phẳng $\mathbb{P} ^{r}$ và $\mathbb{P} ^{s}$ có *quan hệ liên thuộc* nếu $\mathbb{P}^{r} \subset \mathbb{P}^{s}$ (ta nói $\mathbb{P} ^{r}$ thuộc $\mathbb{P} ^{s}$) hoặc $\mathbb{P}^{s} \subset \mathbb{P}^{r}$ (ta nói $\mathbb{P} ^{s}$ thuộc $\mathbb{P} ^{r}$).
-
-Trong cả hai trường hợp ta kí hiệu $\mathbb{P} ^{r}$ ⋈ $\mathbb{P} ^{s}$, và dùng từ "thuộc" để diễn tả mối quan hệ đó; từ "thuộc" có nghĩa là "nằm trên", "đi qua", "chứa",… Chẳng hạn điểm A ⋈ $\mathbb{P} ^{m}$ nghĩa là điểm A thuộc $\mathbb{P} ^{m}$ hay $\mathbb{P} ^{m}$ thuộc điểm A.
+Trong <GlossaryTerm termId="khong-gian-xa-anh">không gian xạ ảnh</GlossaryTerm> $\mathcal{P}^n$, hai cái phẳng $\mathcal{P}^r$ và $\mathcal{P}^s$ có *mối quan hệ liên thuộc* sau đây: nếu $\mathcal{P}^r \subset \mathcal{P}^s$ thì ta nói rằng $\mathcal{P}^r$ thuộc $\mathcal{P}^s$, hoặc nếu $\mathcal{P}^s \subset \mathcal{P}^r$ thì ta nói rằng $\mathcal{P}^s$ thuộc $\mathcal{P}^r$. Trong cả hai trường hợp ta kí hiệu $\mathcal{P}^r \bowtie \mathcal{P}^s$ và dùng từ *"thuộc"* để diễn tả mối quan hệ đó của hai cái phẳng. Như vậy từ "thuộc" có nghĩa là "nằm trên", "đi qua", "chứa" v.v... Thí dụ, nếu điểm $A \bowtie \mathcal{P}^m$ thì ta nói rằng điểm $A$ thuộc $\mathcal{P}^m$ hay $\mathcal{P}^m$ thuộc điểm $A$.
 
 ## 1. Khái niệm về sự đối ngẫu
 
-Trong $\mathbb{P} ^{n}$ với mục tiêu xạ ảnh \{A$_{i}$; E\} cho trước, gọi $\mathbb{P} _{*}$ là tập hợp các siêu phẳng của $\mathbb{P} ^{n}$ và xét ánh xạ $p: \mathbb{P}^{n} \to \mathbb{P}^{n}_{*}$ sao cho mỗi điểm có tọa độ $(x_{1}, \dots , x_{n+1})$ của $\mathbb{P} ^{n}$ ứng với siêu phẳng có tọa độ $[x_{1}, \dots , x_{n+1}]$.
+Trong $\mathcal{P}^n$ với mục tiêu xạ ảnh $\{A_i; E\}$ cho trước, gọi $\mathcal{P}^n_*$ là tập hợp các <GlossaryTerm termId="sieu-phang">siêu phẳng</GlossaryTerm> của $\mathcal{P}^n$ *(đính chính sách gốc tr. 216 dòng mở đầu in thiếu chỉ số thành $\mathcal{P}$ thay cho $\mathcal{P}^n_*$)* và xét ánh xạ:
+$$
+p: \mathcal{P}^n \to \mathcal{P}^n_*
+$$
+sao cho với mỗi điểm có <GlossaryTerm termId="toa-do-xa-anh">tọa độ xạ ảnh</GlossaryTerm> $(x_1, x_2, \dots, x_{n+1})$ của $\mathcal{P}^n$ ta có một siêu phẳng có tọa độ $[x_1, x_2, \dots, x_{n+1}]$.
 
-Rõ ràng p là song ánh, và $\mathbb{P} ^{n} _{*}$ là một mô hình của không gian xạ ảnh n chiều trong đó mỗi "điểm" là một siêu phẳng của $\mathbb{P} ^{n}$.
+Rõ ràng ánh xạ $p$ là một song ánh và ta có $\mathcal{P}^n_*$ là một mô hình của không gian xạ ảnh $n$ chiều trong đó mỗi "điểm" là một siêu phẳng của $\mathcal{P}^n$. Như vậy qua song ánh $p$, mỗi khái niệm trong $\mathcal{P}^n$ sẽ có một khái niệm tương ứng trong $\mathcal{P}^n_*$.
 
-Qua p, mỗi khái niệm trong $\mathbb{P} ^{n}$ có khái niệm tương ứng trong $\mathbb{P} ^{n} _{*}$; chẳng hạn trong $\mathbb{P} ^{2}$ điểm $M = (1,2,3)$ ứng với siêu phẳng (đường thẳng) $x_{1} + 2x_{2} + 3x_{3} = 0$ trong $\mathbb{P} ^{2} _{*}$.
+**Thí dụ (tr. 217):** Trong $\mathcal{P}^2$, với điểm $M$ có tọa độ $(1, 2, 3)$ thì trong $\mathcal{P}^2_*$ ta có khái niệm tương ứng là siêu phẳng (đường thẳng) có tọa độ $[1, 2, 3]$, tức có phương trình $x_1 + 2x_2 + 3x_3 = 0$.
 
-<Definition id="def-p7-1" title="Hai cách hiểu của một phương trình">
-Xét đẳng thức $u_{1}x_{1} + u_{2}x_{2} + \dots + u_{n+1}x_{n+1} = 0$, trong đó $u_{1}, \dots , u_{n+1}$ là hằng số không đồng thời bằng 0 và $x_{1}, \dots , x_{n+1}$ là biến số.
+Do đó với các định nghĩa, định lí có liên quan đến các khái niệm trong $\mathcal{P}^n$ ta sẽ có các định nghĩa, định lí có liên quan đến các khái niệm tương ứng trong $\mathcal{P}^n_*$. Vấn đề này được trình bày thông qua nguyên tắc đối ngẫu của không gian xạ ảnh, và trước hết ta xét các khái niệm đối ngẫu của nhau.
 
-Phương trình đó có thể hiểu theo hai cách:
+<Definition id="def-p7-1" title="Hai cách hiểu của một phương trình bậc nhất thuần nhất (tr. 217)">
+Xét đẳng thức:
+$$
+u_1 x_1 + u_2 x_2 + \dots + u_{n+1} x_{n+1} = 0.
+$$
+Nếu $u_1, u_2, \dots, u_{n+1}$ là hằng số không đồng thời bằng $0$ còn $x_1, x_2, \dots, x_{n+1}$ là những biến số thì đẳng thức trên trở thành một phương trình và ta có thể hiểu phương trình đó theo hai cách khác nhau:
+- **a)** Có thể xem phương trình đó cho ta tập hợp những điểm $X$ có tọa độ $(x_1, x_2, \dots, x_{n+1})$ thuộc siêu phẳng có tọa độ $[u_1, u_2, \dots, u_{n+1}]$.
+- **b)** Có thể xem phương trình đó cho ta tập hợp những siêu phẳng có tọa độ $[x_1, x_2, \dots, x_{n+1}]$ cùng đi qua một điểm $U$ có tọa độ $(u_1, u_2, \dots, u_{n+1})$.
 
-a) Cho tập hợp những điểm $X(x_{1}, \dots , x_{n+1})$ thuộc siêu phẳng có tọa độ $[u_{1}, \dots , u_{n+1}]$.
-
-b) Cho tập hợp những siêu phẳng có tọa độ $[x_{1}, \dots , x_{n+1}]$ cùng đi qua một điểm U có tọa độ $(u_{1}, \dots , u_{n+1})$.
-
-Với cách hiểu thứ nhất ta có điểm (x$_{i}$) thuộc siêu phẳng [u$_{i}$]; nếu thay chữ "điểm" và "siêu phẳng" cho nhau ta có ngay cách hiểu thứ hai: siêu phẳng [x$_{i}$] thuộc điểm (u$_{i}$).
-
-Ta nói *điểm và siêu phẳng là hai khái niệm đối ngẫu của nhau*.
+Với cách hiểu thứ nhất ta có điểm $(x_i)$ thuộc siêu phẳng $[u_i]$. Nếu trong cách hiểu đó ta thay chữ *"điểm"* và *"siêu phẳng"* cho nhau thì ta có ngay cách hiểu thứ hai là siêu phẳng $[x_i]$ thuộc điểm $(u_i)$. Ta nói rằng *điểm và siêu phẳng là hai khái niệm đối ngẫu của nhau*.
 </Definition>
 
-<Example id="ex-p7-2" title="Ví dụ">
-Trong $\mathbb{P} ^{2}$, điểm $X = (1,-2,1)$ thuộc đường thẳng có tọa độ [1,1,1] vì $1 - 2 + 1 = 0$.
+<Example id="ex-p7-2" title="Ví dụ minh họa tính đối ngẫu giữa điểm và đường thẳng trong P2">
+**Đề bài:** Trong $\mathcal{P}^2$, kiểm tra sự liên thuộc của điểm $X(1, -2, 1)$ với đường thẳng có tọa độ $[1, 1, 1]$, và phát biểu sự liên thuộc đối ngẫu tương ứng.
 
-Đối ngẫu: đường thẳng $[1,-2,1]$ (phương trình $x_{1} - 2x_{2} + x_{3} = 0)$ đi qua điểm $(1,1,1)$, vì cùng đẳng thức $1·1 + 1·(-2) + 1·1 = 0$.
+**Lời giải:**
+- Điểm $X(1, -2, 1)$ thuộc đường thẳng $[1, 1, 1]$ (tức đường thẳng $x_1 + x_2 + x_3 = 0$) vì:
+  $$
+  1 \cdot 1 + 1 \cdot (-2) + 1 \cdot 1 = 0.
+  $$
+- Theo cách hiểu đối ngẫu (hoán đổi "điểm" và "đường thẳng"), đường thẳng có tọa độ $[1, -2, 1]$ (phương trình $x_1 - 2x_2 + x_3 = 0$) đi qua điểm $U(1, 1, 1)$ vì cùng thỏa mãn đẳng thức:
+  $$
+  1 \cdot 1 + (-2) \cdot 1 + 1 \cdot 1 = 0.
+  $$
 </Example>
 
-Trong không gian xạ ảnh còn có các khái niệm khác được suy ra từ khái niệm điểm và siêu phẳng cùng với sự liên thuộc giữa chúng; ta sẽ có khái niệm đối ngẫu của những khái niệm mới ấy.
+Trong không gian xạ ảnh ta còn gặp các khái niệm khác được suy ra từ khái niệm điểm và siêu phẳng cùng với sự liên thuộc giữa chúng. Dựa trên cặp khái niệm đối ngẫu cơ bản là điểm và siêu phẳng, ta tìm được khái niệm đối ngẫu của $m$-phẳng qua định lí sau đây.
 
-Dựa trên cặp khái niệm cơ bản điểm và siêu phẳng ta tìm được khái niệm đối ngẫu của m-phẳng qua định lí sau.
+## 2. Khái niệm đối ngẫu của $m$-phẳng
 
-## 2. Định lí
+<Theorem id="thm-p7-3" title="Định lí về đối ngẫu của m-phẳng (tr. 218–219)">
+Trong $\mathcal{P}^n$, đối ngẫu của một $m$-phẳng là một $(n - m - 1)$-phẳng.
 
-<Theorem id="thm-p7-3" title="Định lí">
-Trong $\mathbb{P} ^{n}$, đối ngẫu của một m-phẳng là một (n−m−1)-phẳng.
-
-**Hệ quả.** Đối ngẫu của m-phẳng $\mathbb{P} ^{m}$ trong $\mathbb{P} ^{n}$ là (n−m−1)-phẳng $\mathbb{P}^{n-m-1} = ⋂_{X \in \mathbb{P}^{m}} p(X)$.
+**Hệ quả:** Đối ngẫu của một $m$-phẳng $\mathcal{P}^m$ trong không gian xạ ảnh $n$ chiều $\mathcal{P}^n$ là một cái phẳng $n - m - 1$ chiều $\mathcal{P}^{n-m-1}$ và được xác định như sau:
+$$
+\mathcal{P}^{n-m-1} = \bigcap_{X \in \mathcal{P}^m} p(X).
+$$
 </Theorem>
 
 <Proof of="thm-p7-3">
-Trong $\mathbb{P} ^{n}$ với mục tiêu cho trước, cho m-phẳng $\mathbb{P} ^{m}$ có phương trình
- 
-
+Trong $\mathcal{P}^n$ với mục tiêu xạ ảnh cho trước, cho $m$-phẳng $\mathcal{P}^m$ có hệ phương trình tổng quát:
 $$
-a_{i1}x_{1} + a_{i2}x_{2} + \dots + a_{i,n+1}x_{n+1} = 0, i = 1, \dots , n-m.
+\begin{cases}
+a_{11} x_1 + a_{12} x_2 + \dots + a_{1,n+1} x_{n+1} = 0, \\
+a_{21} x_1 + a_{22} x_2 + \dots + a_{2,n+1} x_{n+1} = 0, \\
+\dots \\
+a_{n-m,1} x_1 + a_{n-m,2} x_2 + \dots + a_{n-m,n+1} x_{n+1} = 0,
+\end{cases}
 $$
+trong đó ma trận hệ số $[a_{ij}]$ có hạng bằng $n - m$. Ta có thể xem $\mathcal{P}^m$ này là giao của $n - m$ siêu phẳng độc lập.
 
- 
-Có thể xem $\mathbb{P} ^{m}$ là giao của $n-m$ siêu phẳng độc lập.
+Với mỗi điểm $X$ có tọa độ $(x_1, x_2, \dots, x_{n+1})$ thuộc các siêu phẳng nói trên (tức $X \in \mathcal{P}^m$), qua song ánh $p$, điểm $X$ biến thành siêu phẳng $p(X)$ có tọa độ $[x_1, x_2, \dots, x_{n+1}]$.
 
-Với mỗi điểm $X(x_{1}, \dots , x_{n+1}) \in \mathbb{P}^{m}$, qua song ánh p ta có siêu phẳng p(X) có tọa độ $[x_{1}, \dots , x_{n+1}]$.
-
-Dựa vào phương trình của $\mathbb{P} ^{m}$, các siêu phẳng p(X) chứa $n-m$ điểm độc lập $A_{i} = (a_{i1}, \dots , a_{i,n+1}), i = 1, \dots , n-m$.
-
-Các siêu phẳng p(X) biến thiên nhưng luôn chứa $n-m$ điểm độc lập đó.
-
-Gọi $\mathbb{P} ^{n-m-1}$ là (n−m−1)-phẳng xác định bởi $n-m$ điểm A$_{i}$; ta có $\mathbb{P}^{n-m-1} \subset p(X)$ với mọi $X \in \mathbb{P}^{m}$, tức là
- 
-
+Dựa vào hệ phương trình của $\mathcal{P}^m$, với mọi $i = 1, 2, \dots, n - m$ ta có $x_1 a_{i1} + x_2 a_{i2} + \dots + x_{n+1} a_{i,n+1} = 0$; đồng thời vì $n - m$ hàng của ma trận $[a_{ij}]$ độc lập tuyến tính, ta nhận thấy rằng mọi siêu phẳng $p(X)$ đều chứa $n - m$ điểm $A_1, A_2, \dots, A_{n-m}$ độc lập có tọa độ là:
 $$
-\mathbb{P}^{n-m-1} \subset ⋂_{X \in \mathbb{P}^{m}} p(X). (1)
+A_i = (a_{i1}, a_{i2}, \dots, a_{i,n+1}) \qquad \text{với } i = 1, 2, \dots, n - m.
 $$
-
- 
-Trong $\mathbb{P} ^{m}$ lấy $m+1$ điểm độc lập $B_{1}, \dots , B_{m+1}$.
-
-Qua p ta có $m+1$ siêu phẳng p(B$_{i}$) cũng độc lập, nên giao của chúng là một phẳng $n-m-1$ chiều và chứa $\mathbb{P} ^{n-m-1}$.
-
-Hai phẳng cùng số chiều và chứa nhau nên bằng nhau: $\mathbb{P}^{n-m-1} = ⋂_{i=1..m+1} p(B_{i})$.
-
-Mặt khác
- 
-
+Các siêu phẳng $p(X)$ biến thiên khi $X$ chạy trên $\mathcal{P}^m$, nhưng luôn luôn chứa $n - m$ điểm độc lập $A_1, A_2, \dots, A_{n-m}$. Gọi $\mathcal{P}^{n-m-1}$ là $(n - m - 1)$-phẳng xác định bởi $n - m$ điểm $A_i$ độc lập đó, ta có:
 $$
-⋂_{X \in \mathbb{P}^{m}} p(X) \subset ⋂_{B_{i} \in \mathbb{P}^{m}} p(B_{i}) = \mathbb{P}^{n-m-1}. (2)
+\mathcal{P}^{n-m-1} \subset p(X) \qquad \text{với mọi } X \in \mathcal{P}^m,
+$$
+suy ra:
+$$
+\mathcal{P}^{n-m-1} \subset \bigcap_{X \in \mathcal{P}^m} p(X). \tag{1}
 $$
 
- 
-Từ $(1)$ và $(2): ⋂_{X \in \mathbb{P}^{m}} p(X) = \mathbb{P}^{n-m-1}$.
-
-Vậy đối ngẫu của một m-phẳng là một (n−m−1)-phẳng.
+Bây giờ trong $m$-phẳng $\mathcal{P}^m$, ta lấy $m + 1$ điểm $B_1, B_2, \dots, B_{m+1}$ độc lập. Qua song ánh $p$, ta có $m + 1$ siêu phẳng $p(B_i)$ ($i = 1, 2, \dots, m + 1$) cũng độc lập. Vậy giao của $m + 1$ siêu phẳng độc lập này là một cái phẳng $n - (m + 1) = n - m - 1$ chiều, và cũng chứa cái phẳng $\mathcal{P}^{n-m-1}$ nói trên vì các điểm $B_i$ đều thuộc $\mathcal{P}^m$. Do đó:
+$$
+\mathcal{P}^{n-m-1} \subset \bigcap_{i=1}^{m+1} p(B_i) \qquad \text{với } B_i \in \mathcal{P}^m,
+$$
+trong đó $\bigcap_{i=1}^{m+1} p(B_i)$ cũng là một cái phẳng $n - m - 1$ chiều. Hai cái phẳng có số chiều bằng nhau và chứa nhau nên trùng nhau:
+$$
+\mathcal{P}^{n-m-1} = \bigcap_{i=1}^{m+1} p(B_i).
+$$
+Mặt khác, vì $\{B_1, B_2, \dots, B_{m+1}\} \subset \mathcal{P}^m$, ta có:
+$$
+\bigcap_{X \in \mathcal{P}^m} p(X) \subset \bigcap_{i=1}^{m+1} p(B_i) = \mathcal{P}^{n-m-1}. \tag{2}
+$$
+Từ $(1)$ và $(2)$ suy ra:
+$$
+\bigcap_{X \in \mathcal{P}^m} p(X) = \mathcal{P}^{n-m-1}.
+$$
+Vậy trong $\mathcal{P}^n$, đối ngẫu của một $m$-phẳng là một $(n - m - 1)$-phẳng, và ta thu được ngay Hệ quả trên.
 </Proof>
 
-<Example id="ex-p7-5" title="Ví dụ">
-Trong $\mathbb{P}^{2} (n = 2)$: đối ngẫu của điểm $A (m = 0)$ là $(2-0-1) =$ 1-phẳng, tức đường thẳng $[a_{1}, a_{2}, a_{3}]$ nếu $A = (a_{1}, a_{2}, a_{3})$.
+<Example id="ex-p7-5" title="Ví dụ tìm phẳng đối ngẫu trong P2 và P3">
+**Đề bài:**
+1. Trong $\mathcal{P}^2$ ($n = 2$), xác định chiều và biểu thức đối ngẫu của một điểm $A(a_1, a_2, a_3)$ ($m = 0$) và của đường thẳng $d: x_1 - x_2 = 0$ ($m = 1$).
+2. Trong $\mathcal{P}^3$ ($n = 3$), xác định phẳng đối ngẫu của đường thẳng ($1$-phẳng) $\mathcal{P}^1$ cho bởi hệ phương trình:
+   $$
+   \begin{cases}
+   x_1 - x_2 + x_4 = 0, \\
+   x_2 + 2x_3 - x_4 = 0.
+   \end{cases}
+   $$
 
-Đối ngẫu của đường thẳng $x_{1} - x_{2} = 0 (m = 1)$ là $(2-1-1) =$ 0-phẳng, tức điểm $(1,-1,0)$: thật vậy mọi điểm $X = (t,t,s)$ của đường thẳng có $p(X) = [t,t,s]$ đi qua $(1,-1,0)$ vì $t - t + 0 = 0$.
+**Lời giải:**
+1. Trong $\mathcal{P}^2$:
+   - Đối ngẫu của điểm $A(a_1, a_2, a_3)$ ($m = 0$) là một $(2 - 0 - 1) = 1$-phẳng, tức đường thẳng có tọa độ $[a_1, a_2, a_3]$ (phương trình $a_1 x_1 + a_2 x_2 + a_3 x_3 = 0$).
+   - Đối ngẫu của đường thẳng $d: x_1 - x_2 = 0$ ($m = 1$, tọa độ $[1, -1, 0]$) là một $(2 - 1 - 1) = 0$-phẳng, tức điểm $D^*(1, -1, 0)$. Thật vậy, mọi điểm $X(t, t, s) \in d$ cho siêu phẳng $p(X) = [t, t, s]$ luôn đi qua $D^*(1, -1, 0)$ vì $t \cdot 1 + t \cdot (-1) + s \cdot 0 = 0$.
+2. Trong $\mathcal{P}^3$:
+   - Đường thẳng $\mathcal{P}^1$ ($m = 1$) là giao của hai siêu phẳng (mặt phẳng) độc lập có tọa độ $[1, -1, 0, 1]$ và $[0, 1, 2, -1]$.
+   - Theo phép chứng minh của Định lí Mục 2, phẳng đối ngẫu của $\mathcal{P}^1$ có số chiều $3 - 1 - 1 = 1$ (cũng là một đường thẳng trong $\mathcal{P}^3$), đi qua hai điểm độc lập $A_1(1, -1, 0, 1)$ và $A_2(0, 1, 2, -1)$.
+   - Chọn hai điểm độc lập thuộc $\mathcal{P}^1$ là $B_1(0, 1, 0, 1)$ (ứng với $x_3 = 0, x_4 = 1$) và $B_2(-2, -2, 1, 0)$ (ứng với $x_3 = 1, x_4 = 0$). Khi đó đường thẳng đối ngẫu $\mathcal{P}^1_* = A_1 A_2$ cũng chính là giao $p(B_1) \cap p(B_2)$, có hệ phương trình tổng quát:
+     $$
+     \begin{cases}
+     x_2 + x_4 = 0, \\
+     -2x_1 - 2x_2 + x_3 = 0.
+     \end{cases}
+     $$
+     Kiểm tra trực tiếp: cả $A_1(1, -1, 0, 1)$ và $A_2(0, 1, 2, -1)$ đều thỏa mãn hệ phương trình này.
 </Example>
 
-## 3. Định lí
+## 3. Bảo toàn quan hệ liên thuộc qua đối ngẫu
 
-<Theorem id="thm-p7-6" title="Định lí">
-Trong $\mathbb{P} ^{n}$, nếu hai phẳng $\mathbb{P} ^{r}$ và $\mathbb{P} ^{s}$ thuộc nhau thì hai phẳng đối ngẫu của chúng cũng thuộc nhau.
+<Theorem id="thm-p7-6" title="Định lí bảo toàn sự liên thuộc qua đối ngẫu (tr. 219–220)">
+Trong $\mathcal{P}^n$, cho $\mathcal{P}^r$ và $\mathcal{P}^s$ là hai cái phẳng thuộc nhau ($\mathcal{P}^r \bowtie \mathcal{P}^s$) thì khi đó hai cái phẳng đối ngẫu của chúng cũng thuộc nhau.
 
-**Hệ quả.** Nếu $\mathbb{P}^{r} \subset \mathbb{P}^{s}$ thì các phẳng đối ngẫu của chúng thỏa $\mathbb{P}^{n-r-1} \supset \mathbb{P}^{n-s-1}$.
+**Hệ quả:** Nếu $\mathcal{P}^r \subset \mathcal{P}^s$ thì các phẳng đối ngẫu của chúng thỏa mãn bao hàm ngược chiều:
+$$
+\mathcal{P}^{n-r-1} \supset \mathcal{P}^{n-s-1}.
+$$
 </Theorem>
 
 <Proof of="thm-p7-6">
-Giả sử $\mathbb{P}^{r} \subset \mathbb{P}^{s}$.
+Giả sử $\mathcal{P}^r \subset \mathcal{P}^s$ (khi đó ta kí hiệu $\mathcal{P}^r \bowtie \mathcal{P}^s$).
 
-Nếu lấy điểm $X \in \mathbb{P}^{r}$ thì $X \in \mathbb{P}^{s}$, và khi đó $⋂_{X \in \mathbb{P}^{s}} p(X) \subset p(X)$ và $⋂_{X \in \mathbb{P}^{r}} p(X) \subset p(X)$.
+Nếu ta lấy một điểm tùy ý $X_0 \in \mathcal{P}^r$ thì do $\mathcal{P}^r \subset \mathcal{P}^s$ ta cũng có $X_0 \in \mathcal{P}^s$, và khi đó theo định nghĩa giao của họ siêu phẳng:
+$$
+\bigcap_{X \in \mathcal{P}^r} p(X) \subset p(X_0) \qquad \text{và} \qquad \bigcap_{X \in \mathcal{P}^s} p(X) \subset p(X_0).
+$$
+Vì bất đẳng thức tập hợp $\bigcap_{X \in \mathcal{P}^s} p(X) \subset p(X_0)$ đúng với mọi điểm $X_0 \in \mathcal{P}^r$, lấy giao theo tất cả $X_0 \in \mathcal{P}^r$ ta suy ra:
+$$
+\bigcap_{X \in \mathcal{P}^s} p(X) \subset \bigcap_{X \in \mathcal{P}^r} p(X) \qquad (\text{vì } \mathcal{P}^r \subset \mathcal{P}^s).
+$$
+Vậy hai cái phẳng đối ngẫu $\mathcal{P}^{n-s-1} = \bigcap_{X \in \mathcal{P}^s} p(X)$ và $\mathcal{P}^{n-r-1} = \bigcap_{X \in \mathcal{P}^r} p(X)$ thỏa mãn:
+$$
+\bigcap_{X \in \mathcal{P}^s} p(X) \bowtie \bigcap_{X \in \mathcal{P}^r} p(X),
+$$
+tức là $\mathcal{P}^{n-r-1} \supset \mathcal{P}^{n-s-1}$ (hai cái phẳng đối ngẫu của chúng cũng thuộc nhau).
 
-Từ đó suy ra $⋂_{X \in \mathbb{P}^{s}} p(X) \subset ⋂_{X \in \mathbb{P}^{r}} p(X)$ vì $\mathbb{P}^{r} \subset \mathbb{P}^{s}$.
-
-Vậy hai phẳng đối ngẫu thuộc nhau.
+Trường hợp $\mathcal{P}^s \subset \mathcal{P}^r$ được chứng minh hoàn toàn tương tự bằng cách đổi vai trò của $\mathcal{P}^r$ và $\mathcal{P}^s$, khi đó $\mathcal{P}^{n-s-1} \supset \mathcal{P}^{n-r-1}$ nên hai phẳng đối ngẫu vẫn thuộc nhau.
 </Proof>
 
-<Example id="ex-p7-8" title="Ví dụ">
-Trong $\mathbb{P} ^{2}$, điểm $A = (1,1,0)$ thuộc đường thẳng $d: x_{1} - x_{2} = 0 (d$ có tọa độ $[1,-1,0])$.
+<Example id="ex-p7-8" title="Ví dụ kiểm tra đảo chiều bao hàm qua đối ngẫu trong P2">
+**Đề bài:** Trong $\mathcal{P}^2$, xét điểm $A(1, 1, 0)$ và đường thẳng $d: x_1 - x_2 = 0$. Kiểm tra quan hệ $A \in d$ và xác định quan hệ bao hàm giữa hai đối tượng đối ngẫu tương ứng.
 
-Đối ngẫu: đối ngẫu của A là đường thẳng $[1,1,0] (x_{1} + x_{2} = 0)$, đối ngẫu của d là điểm $(1,-1,0)$; và điểm $(1,-1,0)$ thuộc đường thẳng [1,1,0] vì $1 - 1 = 0$.
-
-Quan hệ "A thuộc d" biến thành "đối ngẫu của d thuộc đối ngẫu của A", đúng như hệ quả $(r = 0, s = 1: \mathbb{P}^{1} \supset \mathbb{P}^{0})$.
+**Lời giải:**
+- Điểm $A(1, 1, 0)$ thuộc đường thẳng $d$ có tọa độ $[1, -1, 0]$ vì $1 \cdot 1 + (-1) \cdot 1 + 0 \cdot 0 = 0$; tức là $A \subset d$ (ứng với $r = 0$, $s = 1$).
+- Đối ngẫu của điểm $A$ là đường thẳng $p(A) = [1, 1, 0]$ (có phương trình $x_1 + x_2 = 0$), còn đối ngẫu của đường thẳng $d$ là điểm $D^*(1, -1, 0)$.
+- Thay tọa độ $D^*(1, -1, 0)$ vào phương trình của $p(A)$ ta có $1 + (-1) = 0$, nên $D^* \subset p(A)$ (hay $p(A) \supset D^*$). Như vậy quan hệ bao hàm đảo chiều đúng theo Hệ quả của Định lí Mục 3.
 </Example>
 
 ## 4. Nguyên tắc đối ngẫu
 
-<Definition id="def-p7-9" title="a) Định nghĩa">
-Giả sử A là một mệnh đề nói về những phẳng của $\mathbb{P} ^{n}$ và về quan hệ liên thuộc giữa chúng.
+<Definition id="def-p7-9" title="a) Định nghĩa mệnh đề đối ngẫu và khái niệm đối ngẫu (tr. 220)">
+Giả sử $A$ là một mệnh đề nói về những cái phẳng của $\mathcal{P}^n$ và về quan hệ liên thuộc giữa những cái phẳng đó. Nếu trong $A$ ta thay các từ *"$m$-phẳng"* bằng các từ *"$(n - m - 1)$-phẳng"* còn tất cả các từ khác (chỉ quan hệ liên thuộc) giữ nguyên thì khi đó ta được mệnh đề $A^*$ gọi là *mệnh đề đối ngẫu* của mệnh đề $A$.
 
-Nếu trong A ta thay các từ "m-phẳng" bằng các từ "(n−m−1)-phẳng", còn tất cả các từ khác giữ nguyên, thì ta được mệnh đề $A*$ gọi là *mệnh đề đối ngẫu* của A.
+Vì $n - (n - m - 1) - 1 = m$, nếu $A^*$ là mệnh đề đối ngẫu của $A$ thì ngược lại $A$ cũng là mệnh đề đối ngẫu của $A^*$. Do đó $A$ và $A^*$ được gọi là *hai mệnh đề đối ngẫu của nhau*.
 
-Nếu $A*$ là mệnh đề đối ngẫu của A thì ngược lại A là mệnh đề đối ngẫu của $A*; A$ và $A*$ gọi là hai mệnh đề đối ngẫu của nhau.
-
-Hai khái niệm được định nghĩa bằng hai mệnh đề đối ngẫu của nhau gọi là hai *khái niệm đối ngẫu* của nhau.
-
-Từ đó, trong $\mathbb{P} ^{n}$ mỗi khái niệm được định nghĩa thông qua "phẳng" và sự liên thuộc đều có khái niệm đối ngẫu; chẳng hạn khái niệm đối ngẫu của đường thẳng (tập các điểm cùng thuộc một 1-phẳng) là (n−2)-phẳng (tập các siêu phẳng cùng thuộc một (n−2)-phẳng).
+Hai khái niệm được định nghĩa bằng hai mệnh đề đối ngẫu của nhau gọi là *hai khái niệm đối ngẫu của nhau* *(đính chính sách gốc tr. 220 in nhầm "Hai định nghĩa được định nghĩa bằng hai mệnh đề đối ngẫu của nhau" thành "Hai khái niệm...")*. Từ đó ta suy ra trong $\mathcal{P}^n$, mỗi khái niệm được định nghĩa thông qua khái niệm "cái phẳng" và khái niệm liên thuộc giữa chúng đều có khái niệm đối ngẫu với nó; thí dụ, khái niệm đối ngẫu của đường thẳng (tập hợp những điểm cùng thuộc một cái $1$-phẳng) là chùm siêu phẳng có giá là một $(n - 2)$-phẳng (tập hợp những siêu phẳng cùng thuộc một $(n - 1 - 1)$-phẳng).
 </Definition>
 
-<Theorem id="thm-p7-10" title="b) Nguyên tắc đối ngẫu">
-Trong $\mathbb{P} ^{n}$, nếu A là một mệnh đề đúng thì mệnh đề đối ngẫu $A*$ cũng đúng.
+<Theorem id="thm-p7-10" title="b) Nguyên tắc đối ngẫu (tr. 220–221)">
+Trong không gian xạ ảnh $\mathcal{P}^n$, theo <GlossaryTerm termId="nguyen-tac-doi-ngau">nguyên tắc đối ngẫu</GlossaryTerm>, nếu $A$ là một mệnh đề đúng (phát biểu thuần túy theo các phẳng và quan hệ liên thuộc giữa chúng) thì mệnh đề đối ngẫu $A^*$ của nó cũng đúng.
 
-Do đó có thể thay việc chứng minh một định lí bằng việc chứng minh định lí đối ngẫu của nó, và giải một bài toán bằng cách giải bài toán đối ngẫu của bài toán đã cho.
+Do đó trong $\mathcal{P}^n$, áp dụng nguyên tắc đối ngẫu, ta có thể thay việc chứng minh một định lí bằng cách chứng minh định lí đối ngẫu với định lí đó, và có thể giải một bài toán bằng cách giải bài toán đối ngẫu của bài toán đã cho.
 </Theorem>
 
-<Example id="ex-p7-11" title="Ví dụ">
-Trong $\mathbb{P} ^{2}$: "Hai điểm phân biệt xác định một đường thẳng đi qua chúng" có mệnh đề đối ngẫu "Hai đường thẳng phân biệt xác định một điểm thuộc cả hai" (chúng cắt nhau).
+<Remark id="rem-p7-10b" title="Cơ sở của nguyên tắc đối ngẫu">
+Vì song ánh $p: \mathcal{P}^n \to \mathcal{P}^n_*$ biến mỗi $m$-phẳng thành một $(n - m - 1)$-phẳng (Định lí Mục 2) và bảo toàn quan hệ liên thuộc (Định lí Mục 3), không gian $\mathcal{P}^n_*$ là một mô hình hoàn chỉnh của không gian xạ ảnh $n$ chiều. Mọi mệnh đề liên thuộc đúng trong $\mathcal{P}^n$ cũng đúng trong mô hình $\mathcal{P}^n_*$, mà khi diễn đạt lại bằng ngôn ngữ của $\mathcal{P}^n$ đó chính là mệnh đề đối ngẫu $A^*$.
+</Remark>
 
-Trong $\mathbb{P} ^{3}$ (điểm ↔ mặt phẳng, đường thẳng ↔ đường thẳng): "Ba điểm không thẳng hàng xác định một mặt phẳng" có đối ngẫu "Ba mặt phẳng không cùng chứa một đường thẳng cắt nhau tại một điểm".
+<Example id="ex-p7-11" title="Ví dụ phát biểu mệnh đề đối ngẫu cơ bản trong P2 và P3">
+**Đề bài:** Hãy phát biểu mệnh đề đối ngẫu của các mệnh đề liên thuộc sau:
+1. Trong $\mathcal{P}^2$: *"Hai điểm phân biệt xác định duy nhất một đường thẳng đi qua chúng."*
+2. Trong $\mathcal{P}^3$: *"Ba điểm không thẳng hàng xác định duy nhất một mặt phẳng đi qua chúng."*
+
+**Lời giải:**
+1. Trong $\mathcal{P}^2$ (điểm $\leftrightarrow$ đường thẳng): mệnh đề đối ngẫu là *"Hai đường thẳng phân biệt xác định duy nhất một điểm thuộc cả hai đường thẳng đó"*, tức là hai đường thẳng phân biệt trong $\mathcal{P}^2$ luôn cắt nhau tại một điểm duy nhất.
+2. Trong $\mathcal{P}^3$ (điểm $\leftrightarrow$ mặt phẳng, đường thẳng $\leftrightarrow$ đường thẳng, ba điểm không thẳng hàng $\leftrightarrow$ ba mặt phẳng không cùng đi qua một đường thẳng): mệnh đề đối ngẫu là *"Ba mặt phẳng không cùng đi qua một đường thẳng (không thuộc cùng một chùm mặt phẳng) xác định duy nhất một điểm thuộc cả ba mặt phẳng đó"*, tức là chúng cắt nhau tại một điểm duy nhất.
 </Example>
 
 ## 5. Các thí dụ
 
-<Definition id="def-p7-12" title="a) Khái niệm đối ngẫu">
-Các cặp khái niệm đối ngẫu:
+<Definition id="def-p7-12" title="a) Bảng các cặp khái niệm đối ngẫu (tr. 221)">
+Ta có từng cặp khái niệm đối ngẫu tiêu biểu trong $\mathcal{P}^2$, $\mathcal{P}^3$ và $\mathcal{P}^n$:
 
-• Trong $\mathbb{P} ^{2}$: điểm ↔ đường thẳng; hình ba đỉnh ↔ hình ba cạnh; hàng điểm ↔ chùm đường thẳng; hình bốn cạnh toàn phần ↔ hình bốn đỉnh toàn phần.
-
-• Trong $\mathbb{P} ^{3}$: điểm ↔ mặt phẳng; đường thẳng ↔ đường thẳng; hàng điểm ↔ chùm mặt phẳng.
-
-• Trong $\mathbb{P} ^{n}$: điểm ↔ siêu phẳng; đường thẳng ↔ (n−2)-phẳng; hàng điểm ↔ chùm siêu phẳng; m-phẳng ↔ (n−m−1)-phẳng.
+| Không gian | Khái niệm ban đầu | Quan hệ | Khái niệm đối ngẫu |
+| :--- | :--- | :---: | :--- |
+| **Trong $\mathcal{P}^2$** | điểm | $\leftrightarrow$ | đường thẳng |
+| | hình ba đỉnh | $\leftrightarrow$ | hình ba cạnh |
+| | hàng điểm | $\leftrightarrow$ | chùm đường thẳng |
+| | hình bốn cạnh toàn phần | $\leftrightarrow$ | hình bốn đỉnh toàn phần |
+| **Trong $\mathcal{P}^3$** | điểm | $\leftrightarrow$ | mặt phẳng |
+| | đường thẳng | $\leftrightarrow$ | đường thẳng |
+| | hàng điểm | $\leftrightarrow$ | chùm mặt phẳng |
+| **Trong $\mathcal{P}^n$** | điểm | $\leftrightarrow$ | siêu phẳng |
+| | đường thẳng | $\leftrightarrow$ | $(n - 2)$-phẳng |
+| | hàng điểm | $\leftrightarrow$ | chùm siêu phẳng |
+| | $m$-phẳng | $\leftrightarrow$ | $(n - m - 1)$-phẳng |
 </Definition>
 
-<Theorem id="thm-p7-13" title="b) Định lí đối ngẫu">
-(thí dụ trong $\mathbb{P} ^{2}$).
+<Theorem id="thm-p7-13" title="b) Định lí đối ngẫu trong P2 về hình bốn cạnh toàn phần và hình bốn đỉnh toàn phần (tr. 221)">
+Ta xét cặp định lí đối ngẫu trong mặt phẳng xạ ảnh $\mathcal{P}^2$:
 
-**Định lí A.**
-
-Trong một hình bốn cạnh toàn phần, trên mỗi đường chéo hai đỉnh đối diện cùng với hai điểm chéo liên hiệp điều hòa với nhau.
-
-**Định lí $A*$.**
-
-Trong một hình bốn đỉnh toàn phần, tại mỗi điểm chéo hai cạnh đối diện cùng với hai đường chéo liên hiệp điều hòa với nhau.
+- **Định lí $A$:** Trong một hình bốn cạnh toàn phần, trên mỗi đường chéo hai đỉnh đối diện cùng với hai điểm chéo liên hiệp điều hòa với nhau.
+- **Định lí $A^*$ (đối ngẫu):** Trong một hình bốn đỉnh toàn phần, tại mỗi điểm chéo hai cạnh đối diện cùng với hai đường chéo liên hiệp điều hòa với nhau.
 </Theorem>
 
-<Example id="ex-p7-14" title="Ví dụ">
-Định lí Desargues (hai tam giác có các đường thẳng nối các đỉnh ứng đồng quy thì các giao điểm của các cặp cạnh ứng thẳng hàng) trong $\mathbb{P} ^{2}$ có mệnh đề đối ngẫu là định lí đảo: nếu giao điểm của các cặp cạnh tương ứng của hai tam giác thẳng hàng thì các đường thẳng nối các đỉnh tương ứng đồng quy.
+<Remark id="rem-p7-13b" title="Đối chiếu từng thuật ngữ giữa Định lí A và Định lí A*">
+Trong $\mathcal{P}^2$, cặp định lí ở trên chuyển hóa trực tiếp qua bảng đổi thuật ngữ đối ngẫu:
+- *hình bốn cạnh toàn phần* $\leftrightarrow$ *hình bốn đỉnh toàn phần*;
+- *đường chéo* (đường thẳng nối hai đỉnh đối diện) $\leftrightarrow$ *điểm chéo* (giao điểm của hai cạnh đối diện);
+- *hai đỉnh đối diện* $\leftrightarrow$ *hai cạnh đối diện*;
+- *hai điểm chéo trên một đường chéo* $\leftrightarrow$ *hai đường chéo qua một điểm chéo*;
+- *bốn điểm liên hiệp điều hòa* (hàng điểm điều hòa) $\leftrightarrow$ *bốn đường thẳng liên hiệp điều hòa* (chùm đường thẳng điều hòa).
+</Remark>
 
-Theo nguyên tắc đối ngẫu, hai mệnh đề đúng hoặc sai cùng nhau.
+<Example id="ex-p7-14" title="Ví dụ đối ngẫu của định lí Desargues trong P2">
+**Đề bài:** Trong $\mathcal{P}^2$, tìm mệnh đề đối ngẫu của chiều thuận Định lí Desargues: *"Nếu hai tam giác (hình ba đỉnh) có các đường thẳng nối các cặp đỉnh tương ứng đồng quy thì các giao điểm của các cặp cạnh tương ứng thẳng hàng."*
+
+**Lời giải:**
+Áp dụng nguyên tắc đối ngẫu trong $\mathcal{P}^2$ (đỉnh $\leftrightarrow$ cạnh, đường thẳng nối hai đỉnh $\leftrightarrow$ giao điểm của hai cạnh, ba đường thẳng đồng quy $\leftrightarrow$ ba điểm thẳng hàng), ta thu được mệnh đề đối ngẫu: *"Nếu hai hình ba cạnh (hai tam giác) có các giao điểm của các cặp cạnh tương ứng thẳng hàng thì các đường thẳng nối các cặp đỉnh tương ứng đồng quy."*
+
+Đó chính là chiều đảo của Định lí Desargues. Theo nguyên tắc đối ngẫu, khi đã chứng minh chiều thuận thì chiều đảo tự động đúng mà không cần chứng minh lại từ đầu.
 </Example>
 
-## Bài tập vận dụng và củng cố
+## Bài tập vận dụng và củng cố (§7, tr. 274–275)
 
-<Exercise id="exr-p7-1" title="Đối ngẫu điểm – đường thẳng (§7, mục 1)">
-Trong P², tìm đường thẳng đối ngẫu của điểm (2,-1,3) và điểm đối ngẫu của đường thẳng x₁ - 2x₃ = 0.
+<Exercise id="exr-p7-3-59" title="Bài 3.59 — Tìm các khái niệm đối ngẫu trong Pn (tr. 274)">
+Trong $\mathcal{P}^n$ hãy tìm các khái niệm đối ngẫu của các khái niệm sau đây:
 
+a) $m$-phẳng thuộc $k$-phẳng ($m \le k$);
+
+b) Siêu phẳng chứa $m$-phẳng;
+
+c) Bốn điểm thẳng hàng;
+
+d) <GlossaryTerm termId="ti-so-kep">Tỉ số kép</GlossaryTerm> của bốn điểm thẳng hàng.
 
 <Hint>
-Điểm (u₁,u₂,u₃) ứng với siêu phẳng [u₁,u₂,u₃]: u₁x₁ + u₂x₂ + u₃x₃ = 0.
+Áp dụng Định lí Mục 2 ($m$-phẳng $\leftrightarrow$ $(n - m - 1)$-phẳng) và Hệ quả Mục 3 ($\mathcal{P}^r \subset \mathcal{P}^s \iff \mathcal{P}^{n-r-1} \supset \mathcal{P}^{n-s-1}$). Với ý c) và d), nhớ rằng đường thẳng ($1$-phẳng) đối ngẫu với $(n - 2)$-phẳng, nên hàng điểm đối ngẫu với chùm siêu phẳng có giá là một $(n - 2)$-phẳng.
 </Hint>
 
 <Solution>
-Điểm (2,-1,3) ứng với đường thẳng 2x₁ - x₂ + 3x₃ = 0.
+Áp dụng quy tắc đối ngẫu trong $\mathcal{P}^n$: mỗi $r$-phẳng ($0 \le r \le n - 1$) tương ứng với một $(n - r - 1)$-phẳng và quan hệ bao hàm đảo chiều ($\mathcal{P}^r \subset \mathcal{P}^s \iff \mathcal{P}^{n-r-1} \supset \mathcal{P}^{n-s-1}$).
 
-Đường thẳng x₁ - 2x₃ = 0 có tọa độ [1,0,-2] nên ứng với điểm (1,0,-2).
+**a)** Xét quan hệ $\mathcal{P}^m \subset \mathcal{P}^k$ với $0 \le m \le k \le n - 1$:
+- Đối ngẫu của $m$-phẳng là $(n - m - 1)$-phẳng;
+- Đối ngẫu của $k$-phẳng là $(n - k - 1)$-phẳng;
+- Vì $m \le k$ nên $n - k - 1 \le n - m - 1$, và bao hàm đảo chiều thành $\mathcal{P}^{n-m-1} \supset \mathcal{P}^{n-k-1}$.
 
-**Đáp án:** 2x₁ - x₂ + 3x₃ = 0 và điểm (1, 0, -2)
+Vậy khái niệm đối ngẫu là: **$(n - m - 1)$-phẳng chứa $(n - k - 1)$-phẳng** (hay tương đương: **$(n - k - 1)$-phẳng thuộc $(n - m - 1)$-phẳng**, với $n - k - 1 \le n - m - 1$).
+
+**b)** Siêu phẳng là một $(n - 1)$-phẳng, nên đối ngẫu của siêu phẳng là $(n - (n - 1) - 1) = 0$-phẳng, tức là **một điểm**. Đối ngẫu của $m$-phẳng là $(n - m - 1)$-phẳng. Quan hệ $\mathcal{P}^{n-1} \supset \mathcal{P}^m$ đảo chiều thành điểm thuộc $(n - m - 1)$-phẳng.
+
+Vậy khái niệm đối ngẫu là: **điểm thuộc $(n - m - 1)$-phẳng** (hay **$(n - m - 1)$-phẳng đi qua một điểm**).
+
+**c)** "Bốn điểm thẳng hàng" nghĩa là bốn điểm ($0$-phẳng) cùng thuộc một đường thẳng ($1$-phẳng).
+- Đối ngẫu của bốn điểm là bốn siêu phẳng;
+- Đối ngẫu của đường thẳng ($1$-phẳng) là một $(n - 2)$-phẳng;
+- Quan hệ bốn điểm cùng thuộc một $1$-phẳng biến thành bốn siêu phẳng cùng chứa (cùng đi qua) một $(n - 2)$-phẳng.
+
+Vậy khái niệm đối ngẫu là: **bốn siêu phẳng thuộc cùng một chùm siêu phẳng** (tức bốn siêu phẳng cùng đi qua một $(n - 2)$-phẳng chung). *(Đặc biệt: trong $\mathcal{P}^2$ là bốn đường thẳng đồng quy; trong $\mathcal{P}^3$ là bốn mặt phẳng cùng đi qua một đường thẳng.)*
+
+**d)** Theo ý c), bốn điểm thẳng hàng $A, B, C, D$ (trên một $1$-phẳng) đối ngẫu với bốn siêu phẳng $\alpha = p(A)$, $\beta = p(B)$, $\gamma = p(C)$, $\delta = p(D)$ thuộc cùng một chùm siêu phẳng có giá là một $(n - 2)$-phẳng $\mathcal{Q}^{n-2}$.
+
+Hơn nữa, nếu biểu diễn đại diện tọa độ thuần nhất của $C, D$ qua hai điểm phân biệt $A, B$ là $[C] = [A] + \lambda [B]$ và $[D] = [A] + \mu [B]$ (nên $(ABCD) = \dfrac{\lambda}{\mu}$), thì qua song ánh tuyến tính $p$ các tọa độ siêu phẳng tương ứng cũng thỏa mãn $[\gamma] = [\alpha] + \lambda [\beta]$ và $[\delta] = [\alpha] + \mu [\beta]$. Khi cắt chùm siêu phẳng bởi một đường thẳng bất kì không cắt giá $\mathcal{Q}^{n-2}$, bốn giao điểm thu được có tỉ số kép đúng bằng $\dfrac{\lambda}{\mu} = (\alpha\beta\gamma\delta)$.
+
+Vậy khái niệm đối ngẫu là: **tỉ số kép của bốn siêu phẳng thuộc cùng một chùm siêu phẳng** *(trong $\mathcal{P}^2$ là tỉ số kép của bốn đường thẳng đồng quy; trong $\mathcal{P}^3$ là tỉ số kép của bốn mặt phẳng thuộc cùng một chùm mặt phẳng)*.
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p7-3-60" title="Bài 3.60 — Khái niệm đối ngẫu của hình ba cạnh (tam giác) trong P2 và P3 (tr. 274)">
+Tìm khái niệm đối ngẫu của khái niệm hình ba cạnh (tam giác):
+
+a) Trong $\mathcal{P}^2$;
+
+b) Trong $\mathcal{P}^3$.
+
+<Hint>
+Phân tích định nghĩa liên thuộc của hình ba cạnh (gồm $3$ cạnh là $3$ đường thẳng đồng phẳng, không đồng quy, từng đôi một cắt nhau tại $3$ đỉnh không thẳng hàng). Sau đó áp dụng quy tắc đối ngẫu riêng cho $\mathcal{P}^2$ (điểm $\leftrightarrow$ đường thẳng) và cho $\mathcal{P}^3$ (điểm $\leftrightarrow$ mặt phẳng, đường thẳng $\leftrightarrow$ đường thẳng).
+</Hint>
+
+<Solution>
+Một **hình ba cạnh** (tam giác) gồm $3$ đường thẳng (gọi là $3$ cạnh) nằm trong cùng một mặt phẳng và không đồng quy, từng đôi một cắt nhau tại $3$ điểm không thẳng hàng (gọi là $3$ đỉnh).
+
+**a) Trong $\mathcal{P}^2$:**
+Quy tắc đối ngẫu trong $\mathcal{P}^2$ là: điểm $\leftrightarrow$ đường thẳng; ba đường thẳng không đồng quy $\leftrightarrow$ ba điểm không thẳng hàng; giao điểm của hai đường thẳng $\leftrightarrow$ đường thẳng nối hai điểm.
+
+Thay đổi từng thành phần:
+- $3$ cạnh (ba đường thẳng không đồng quy) $\longleftrightarrow$ $3$ đỉnh (ba điểm không thẳng hàng);
+- $3$ đỉnh (ba giao điểm của từng cặp cạnh) $\longleftrightarrow$ $3$ cạnh (ba đường thẳng nối từng cặp đỉnh).
+
+Vậy trong $\mathcal{P}^2$, khái niệm đối ngẫu của **hình ba cạnh** là **hình ba đỉnh** (tập hợp gồm $3$ điểm không thẳng hàng và $3$ đường thẳng nối từng cặp điểm đó). *(Xét toàn bộ cấu hình gồm cả $3$ đỉnh và $3$ cạnh, tam giác là khái niệm tự đối ngẫu trong $\mathcal{P}^2$, trong đó vai trò đỉnh và cạnh đổi chỗ cho nhau.)*
+
+**b) Trong $\mathcal{P}^3$:**
+Quy tắc đối ngẫu trong $\mathcal{P}^3$ là: điểm ($0$-phẳng) $\leftrightarrow$ mặt phẳng ($2$-phẳng), đường thẳng ($1$-phẳng) $\leftrightarrow$ đường thẳng ($1$-phẳng).
+
+Phân tích từng thành phần của hình ba cạnh trong $\mathcal{P}^3$:
+- Mặt phẳng $\alpha$ chứa hình ba cạnh $\longleftrightarrow$ một điểm $S$ (đỉnh chung);
+- $3$ cạnh là $3$ đường thẳng cùng nằm trên mặt phẳng $\alpha$ và không đồng quy $\longleftrightarrow$ $3$ cạnh là $3$ đường thẳng cùng đi qua điểm $S$ và không đồng phẳng;
+- $3$ đỉnh là $3$ điểm không thẳng hàng (giao điểm từng đôi của $3$ cạnh, cùng thuộc $\alpha$) $\longleftrightarrow$ $3$ mặt là $3$ mặt phẳng không thuộc cùng một chùm mặt phẳng (xác định bởi từng đôi trong $3$ đường thẳng trên, cùng đi qua điểm $S$).
+
+Vậy trong $\mathcal{P}^3$, khái niệm đối ngẫu của hình ba cạnh (tam giác) là **hình ba mặt** (hay **hình góc tam diện xạ ảnh**): gồm $3$ mặt phẳng không cùng đi qua một đường thẳng (cắt nhau tại một điểm chung duy nhất $S$ gọi là đỉnh) cùng với $3$ đường thẳng giao tuyến từng đôi một của chúng (là $3$ cạnh cùng đi qua $S$ và không đồng phẳng).
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p7-3-61" title="Bài 3.61 — Định lí đối ngẫu của định lí Desargues trong P2 và P3 (tr. 275)">
+Phát biểu định lí đối ngẫu của định lí Desargues trong $\mathcal{P}^2$ và $\mathcal{P}^3$.
+
+<Hint>
+Viết rõ phát biểu Định lí Desargues trong $\mathcal{P}^2$ và trong $\mathcal{P}^3$ theo các phẳng và quan hệ liên thuộc, sau đó thay từng thuật ngữ theo quy tắc đối ngẫu (đặc biệt trong $\mathcal{P}^3$: hình ba đỉnh nằm trên mặt phẳng $\leftrightarrow$ hình ba mặt đi qua một điểm theo Bài 3.60b; ba đường thẳng đồng quy $\leftrightarrow$ ba đường thẳng đồng phẳng; ba điểm thẳng hàng $\leftrightarrow$ ba mặt phẳng thuộc cùng một chùm).
+</Hint>
+
+<Solution>
+### 1. Trong $\mathcal{P}^2$
+
+- **Định lí Desargues trong $\mathcal{P}^2$ (chiều thuận):** Cho hai hình ba đỉnh (tam giác) $A_1 A_2 A_3$ và $B_1 B_2 B_3$ không có đỉnh nào trùng nhau và không có cạnh nào trùng nhau. Nếu ba đường thẳng $A_1 B_1$, $A_2 B_2$, $A_3 B_3$ nối các cặp đỉnh tương ứng đồng quy tại một điểm $O$ thì ba giao điểm $C_1 = A_2 A_3 \cap B_2 B_3$, $C_2 = A_3 A_1 \cap B_3 B_1$, $C_3 = A_1 A_2 \cap B_1 B_2$ của các cặp cạnh tương ứng thẳng hàng (nằm trên một đường thẳng $d$).
+
+- **Chuyển đổi đối ngẫu trong $\mathcal{P}^2$:** đỉnh $\leftrightarrow$ cạnh; đường thẳng nối hai đỉnh $\leftrightarrow$ giao điểm của hai cạnh; ba đường thẳng đồng quy $\leftrightarrow$ ba điểm thẳng hàng.
+
+- **Định lí đối ngẫu trong $\mathcal{P}^2$:**
+  > Trong mặt phẳng xạ ảnh $\mathcal{P}^2$, cho hai hình ba cạnh (tam giác) $a_1 a_2 a_3$ và $b_1 b_2 b_3$ không có cạnh nào trùng nhau và không có đỉnh nào trùng nhau. Nếu ba giao điểm $a_1 \cap b_1$, $a_2 \cap b_2$, $a_3 \cap b_3$ của các cặp cạnh tương ứng thẳng hàng (nằm trên một đường thẳng $d$) thì ba đường thẳng nối các cặp đỉnh tương ứng $(a_2 \cap a_3)(b_2 \cap b_3)$, $(a_3 \cap a_1)(b_3 \cap b_1)$, $(a_1 \cap a_2)(b_1 \cap b_2)$ đồng quy tại một điểm $O$.
+
+  *(Đây chính là **Định lí Desargues đảo** trong $\mathcal{P}^2$; nếu phát biểu gộp cả hai chiều "khi và chỉ khi", Định lí Desargues trong $\mathcal{P}^2$ là một định lí tự đối ngẫu.)*
+
+---
+
+### 2. Trong $\mathcal{P}^3$
+
+- **Định lí Desargues trong $\mathcal{P}^3$:** Cho hai tam giác (hình ba đỉnh) $A_1 A_2 A_3$ và $B_1 B_2 B_3$ nằm trên hai mặt phẳng phân biệt $\alpha$ và $\beta$ (không có đỉnh nào trùng nhau). Nếu ba đường thẳng $A_1 B_1$, $A_2 B_2$, $A_3 B_3$ nối các cặp đỉnh tương ứng đồng quy tại một điểm $O$ (không thuộc $\alpha, \beta$) thì các cặp cạnh tương ứng $(A_2 A_3, B_2 B_3)$, $(A_3 A_1, B_3 B_1)$, $(A_1 A_2, B_1 B_2)$ từng đôi một cắt nhau và ba giao điểm của chúng thẳng hàng (cùng nằm trên đường thẳng giao tuyến $d = \alpha \cap \beta$). *(Chiều đảo cũng đúng: nếu ba cặp cạnh tương ứng cắt nhau tại ba điểm phân biệt trên giao tuyến $\alpha \cap \beta$ thì ba đường thẳng $A_1 B_1, A_2 B_2, A_3 B_3$ đồng quy tại một điểm $O$.)*
+
+- **Bảng chuyển đổi đối ngẫu trong $\mathcal{P}^3$** (điểm $\leftrightarrow$ mặt phẳng, đường thẳng $\leftrightarrow$ đường thẳng):
+
+  | Thành phần trong Định lí Desargues ($\mathcal{P}^3$) | Thành phần đối ngẫu ($\mathcal{P}^3$) |
+  | :--- | :--- |
+  | Hai mặt phẳng phân biệt $\alpha, \beta$ | Hai điểm phân biệt $S_1, S_2$ |
+  | Hai hình ba đỉnh $A_1 A_2 A_3 \subset \alpha$ và $B_1 B_2 B_3 \subset \beta$ | Hai hình ba mặt $(\alpha_1, \alpha_2, \alpha_3)$ đỉnh $S_1$ và $(\beta_1, \beta_2, \beta_3)$ đỉnh $S_2$ |
+  | Ba đường thẳng nối cặp đỉnh $A_i B_i$ ($i = 1, 2, 3$) | Ba đường thẳng giao tuyến của cặp mặt $d_i = \alpha_i \cap \beta_i$ ($i = 1, 2, 3$) |
+  | Ba đường thẳng $A_i B_i$ đồng quy tại điểm $O$ | Ba đường thẳng $d_i = \alpha_i \cap \beta_i$ đồng phẳng (cùng nằm trên một mặt phẳng $\omega$) |
+  | Cặp cạnh tương ứng $(A_j A_k, B_j B_k)$ cắt nhau tại điểm $C_i$ | Cặp cạnh tương ứng $(\alpha_j \cap \alpha_k,\; \beta_j \cap \beta_k)$ đồng phẳng (xác định mặt phẳng $\gamma_i$) |
+  | Ba giao điểm $C_1, C_2, C_3$ thẳng hàng (trên $d = \alpha \cap \beta$) | Ba mặt phẳng $\gamma_1, \gamma_2, \gamma_3$ thuộc cùng một chùm mặt phẳng (cùng đi qua đường thẳng $S_1 S_2$) |
+
+- **Định lí đối ngẫu trong $\mathcal{P}^3$:**
+  > Trong không gian xạ ảnh $\mathcal{P}^3$, cho hai hình ba mặt $(\alpha_1, \alpha_2, \alpha_3)$ có đỉnh $S_1$ và $(\beta_1, \beta_2, \beta_3)$ có đỉnh $S_2$ (với $S_1 \neq S_2$, các mặt tương ứng phân biệt). Nếu ba đường thẳng giao tuyến $d_1 = \alpha_1 \cap \beta_1$, $d_2 = \alpha_2 \cap \beta_2$, $d_3 = \alpha_3 \cap \beta_3$ của các cặp mặt tương ứng đồng phẳng (cùng nằm trong một mặt phẳng $\omega$ không đi qua $S_1, S_2$) thì ba cặp cạnh tương ứng $(\alpha_2 \cap \alpha_3,\; \beta_2 \cap \beta_3)$, $(\alpha_3 \cap \alpha_1,\; \beta_3 \cap \beta_1)$, $(\alpha_1 \cap \alpha_2,\; \beta_1 \cap \beta_2)$ từng đôi một đồng phẳng và ba mặt phẳng xác định bởi chúng cùng đi qua một đường thẳng (chính là đường thẳng $S_1 S_2$, tức thuộc cùng một chùm mặt phẳng).
+  >
+  > *(Và ngược lại, đối ngẫu của chiều đảo: nếu ba cặp cạnh tương ứng của hai hình ba mặt nói trên từng đôi một đồng phẳng — tức xác định ba mặt phẳng thuộc chùm có trục $S_1 S_2$ — thì ba đường thẳng giao tuyến $\alpha_1 \cap \beta_1$, $\alpha_2 \cap \beta_2$, $\alpha_3 \cap \beta_3$ của các cặp mặt tương ứng cùng nằm trên một mặt phẳng $\omega$.)*
+</Solution>
+</Exercise>
+
+<Exercise id="exr-p7-3-62" title="Bài 3.62 — Định lí đối ngẫu của định lí Pappus trong P2 (tr. 275)">
+Phát biểu định lí đối ngẫu của định lí Pappus trong $\mathcal{P}^2$.
+
+<Hint>
+Trong $\mathcal{P}^2$, thay đồng thời: hai đường thẳng phân biệt $\leftrightarrow$ hai điểm phân biệt; ba điểm trên mỗi đường thẳng $\leftrightarrow$ ba đường thẳng qua mỗi điểm; đường thẳng nối hai điểm $A_i B_j$ $\leftrightarrow$ giao điểm $a_i \cap b_j$; giao điểm của hai đường thẳng $\leftrightarrow$ đường thẳng nối hai điểm; ba điểm thẳng hàng $\leftrightarrow$ ba đường thẳng đồng quy.
+</Hint>
+
+<Solution>
+- **Định lí Pappus trong $\mathcal{P}^2$:**
+  Trong mặt phẳng xạ ảnh $\mathcal{P}^2$, cho hai đường thẳng phân biệt $d_1, d_2$. Trên $d_1$ lấy ba điểm phân biệt $A_1, A_2, A_3$ và trên $d_2$ lấy ba điểm phân biệt $B_1, B_2, B_3$ (sao cho sáu điểm này đều khác giao điểm $d_1 \cap d_2$). Khi đó ba giao điểm chéo:
+  $$
+  C_1 = A_2 B_3 \cap A_3 B_2, \qquad C_2 = A_3 B_1 \cap A_1 B_3, \qquad C_3 = A_1 B_2 \cap A_2 B_1
+  $$
+  thẳng hàng.
+
+- **Bảng chuyển đổi đối ngẫu trong $\mathcal{P}^2$:**
+
+  | Thành phần trong Định lí Pappus | Thành phần đối ngẫu |
+  | :--- | :--- |
+  | Hai đường thẳng phân biệt $d_1, d_2$ | Hai điểm phân biệt $O_1, O_2$ |
+  | Ba điểm $A_1, A_2, A_3 \in d_1$ và $B_1, B_2, B_3 \in d_2$ (khác $d_1 \cap d_2$) | Ba đường thẳng $a_1, a_2, a_3$ đi qua $O_1$ và $b_1, b_2, b_3$ đi qua $O_2$ (khác $O_1 O_2$) |
+  | Đường thẳng $A_i B_j$ ($i \neq j$) | Giao điểm $P_{ij} = a_i \cap b_j$ ($i \neq j$) |
+  | Giao điểm $C_1 = A_2 B_3 \cap A_3 B_2$, $C_2$, $C_3$ | Đường thẳng $c_1 = P_{23} P_{32} = (a_2 \cap b_3)(a_3 \cap b_2)$, $c_2$, $c_3$ |
+  | Ba điểm $C_1, C_2, C_3$ thẳng hàng | Ba đường thẳng $c_1, c_2, c_3$ đồng quy |
+
+- **Định lí đối ngẫu của định lí Pappus trong $\mathcal{P}^2$:**
+  > Trong mặt phẳng xạ ảnh $\mathcal{P}^2$, cho hai điểm phân biệt $O_1$ và $O_2$. Qua $O_1$ lấy ba đường thẳng phân biệt $a_1, a_2, a_3$ và qua $O_2$ lấy ba đường thẳng phân biệt $b_1, b_2, b_3$ (sao cho sáu đường thẳng này đều khác đường thẳng $O_1 O_2$). Khi đó ba đường thẳng nối các cặp giao điểm chéo:
+  > $$
+  > c_1 = (a_2 \cap b_3)(a_3 \cap b_2), \qquad c_2 = (a_3 \cap b_1)(a_1 \cap b_3), \qquad c_3 = (a_1 \cap b_2)(a_2 \cap b_1)
+  > $$
+  > đồng quy tại một điểm.
 </Solution>
 </Exercise>
 
 <KeyTakeaways>
-- Không gian xạ ảnh đối ngẫu có các điểm là các siêu phẳng của không gian xạ ảnh ban đầu.
-- Mọi định lý đúng trong không gian xạ ảnh đều dẫn đến một định lý đối ngẫu đúng bằng cách hoán đổi vai trò của điểm và siêu phẳng.
+- Quan hệ liên thuộc $\mathcal{P}^r \bowtie \mathcal{P}^s$ diễn đạt đồng nhất các quan hệ $\mathcal{P}^r \subset \mathcal{P}^s$ hoặc $\mathcal{P}^s \subset \mathcal{P}^r$; qua song ánh $p: \mathcal{P}^n \to \mathcal{P}^n_*$ biến điểm $(x_1, \dots, x_{n+1})$ thành siêu phẳng $[x_1, \dots, x_{n+1}]$, điểm và siêu phẳng là hai khái niệm đối ngẫu cơ bản.
+- Trong $\mathcal{P}^n$, đối ngẫu của một $m$-phẳng $\mathcal{P}^m$ là $(n - m - 1)$-phẳng $\mathcal{P}^{n-m-1} = \bigcap_{X \in \mathcal{P}^m} p(X)$, và quan hệ liên thuộc được bảo toàn với chiều bao hàm đảo ngược ($\mathcal{P}^r \subset \mathcal{P}^s \implies \mathcal{P}^{n-r-1} \supset \mathcal{P}^{n-s-1}$).
+- Theo nguyên tắc đối ngẫu, mọi mệnh đề xạ ảnh liên thuộc đúng $A$ trong $\mathcal{P}^n$ đều kéo theo mệnh đề đối ngẫu $A^*$ của nó đúng (thu được khi đổi "$m$-phẳng" thành "$(n - m - 1)$-phẳng" và giữ nguyên quan hệ liên thuộc), giúp chuyển hóa tức thời các cặp định lí kinh điển như hình bốn cạnh – hình bốn đỉnh toàn phần, Desargues và Pappus.
 </KeyTakeaways>

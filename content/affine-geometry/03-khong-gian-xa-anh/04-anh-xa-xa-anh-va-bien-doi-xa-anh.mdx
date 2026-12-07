@@ -154,8 +154,8 @@ Từ các tính chất và định lí của ánh xạ xạ ảnh ở Mục 1, t
 
 ### c) Phương trình của phép biến đổi xạ ảnh
 
-<Theorem id="thm-p4-14" title="α) Lập phương trình của phép biến đổi xạ ảnh">
-Gọi $f: \mathcal{P}^n \to \mathcal{P}^n$ là phép biến đổi xạ ảnh cảm sinh bởi phép biến đổi tuyến tính $\varphi: V^{n+1} \to V^{n+1}$. Chọn trong $\mathcal{P}^n$ một mục tiêu xạ ảnh $\{A_i; E\}$ và cơ sở tương ứng $\{\vec{e}_i\}$ trong $V^{n+1}$. Khi đó:
+<Theorem id="thm-p4-14" title="Lập phương trình của phép biến đổi xạ ảnh">
+**$\alpha$)** Gọi $f: \mathcal{P}^n \to \mathcal{P}^n$ là phép biến đổi xạ ảnh cảm sinh bởi phép biến đổi tuyến tính $\varphi: V^{n+1} \to V^{n+1}$. Chọn trong $\mathcal{P}^n$ một mục tiêu xạ ảnh $\{A_i; E\}$ và cơ sở tương ứng $\{\vec{e}_i\}$ trong $V^{n+1}$. Khi đó:
 1. Nếu gọi $B$ là ma trận của $\varphi$ đối với cơ sở $\{\vec{e}_i\}$ ($\det B \neq 0$), thì phương trình của phép biến đổi xạ ảnh $f$ đối với mục tiêu $\{A_i; E\}$ liên hệ cột tọa độ $[x]$ của điểm $X$ và cột tọa độ $[x']$ của điểm ảnh $X' = f(X)$ là:
    $$
    [x'] = k B [x] \qquad (k \neq 0)
@@ -178,7 +178,7 @@ Vì cột thứ $i$ của ma trận $B$ chính là tọa độ của $\vec{e}'_i
 Có thể xem phương trình $[x'] = k C^* [x]$ là một công thức đổi mục tiêu tọa độ theo cách hiểu sau đây: nó nêu liên hệ về tọa độ của **cùng một điểm $X' = f(X)$** đối với hai mục tiêu xạ ảnh $\{A_i; E\}$ và $\{A'_i; E'\} = f(\{A_i; E\})$, trong đó $[x']$ là tọa độ của $X'$ đối với mục tiêu $\{A_i; E\}$, $[x]$ là tọa độ của $X'$ đối với mục tiêu $\{A'_i; E'\}$ (trùng với tọa độ của $X$ đối với $\{A_i; E\}$), còn $C$ là ma trận chuyển từ mục tiêu $\{A_i; E\}$ sang mục tiêu $\{A'_i; E'\}$.
 </Remark>
 
-<Example id="ex-p4-15" title="β) Thí dụ lập phương trình phép biến đổi xạ ảnh trong P2 theo hai cách (tr. 179–182)">
+<Example id="ex-p4-15" title="Thí dụ lập phương trình phép biến đổi xạ ảnh trong P2 theo hai cách (tr. 179–182)">
 **Đề bài:** Trong mặt phẳng xạ ảnh $\mathcal{P}^2$ với mục tiêu xạ ảnh $\{A_1, A_2, A_3; E\}$, cho ba điểm $A'_1(0, 1, 1)$, $A'_2(2, 0, 1)$, $A'_3(1, 1, 0)$. Hãy lập phương trình phép biến đổi xạ ảnh $f$ đối với mục tiêu đã chọn sao cho $f(A_i) = A'_i$ ($i = 1, 2, 3$) và $f(E) = E$.
 
 **Lời giải:**
@@ -265,8 +265,8 @@ Vì $C^*$ là ma trận của $\varphi$, nhân với $3$ ta chọn lại đúng 
 
 ### d) Nhóm các phép biến đổi xạ ảnh và hình học xạ ảnh
 
-<Theorem id="thm-p4-16" title="α) Định lí về nhóm các phép biến đổi xạ ảnh">
-Tập hợp tất cả các phép biến đổi xạ ảnh của không gian xạ ảnh $\mathcal{P}^n$ lập thành một nhóm đối với phép toán lấy tích (hợp thành) các phép biến đổi, gọi là *nhóm các phép biến đổi xạ ảnh* (hay *nhóm các phép biến đổi cộng tuyến*) và kí hiệu là $\mathcal{K}^n$.
+<Theorem id="thm-p4-16" title="Định lí về nhóm các phép biến đổi xạ ảnh">
+**$\alpha$)** Tập hợp tất cả các phép biến đổi xạ ảnh của không gian xạ ảnh $\mathcal{P}^n$ lập thành một nhóm đối với phép toán lấy tích (hợp thành) các phép biến đổi, gọi là *nhóm các phép biến đổi xạ ảnh* (hay *nhóm các phép biến đổi cộng tuyến*) và kí hiệu là $\mathcal{K}^n$.
 
 Nhóm $\mathcal{K}^n$ đẳng cấu với nhóm thương của nhóm các phép biến đổi tuyến tính $\mathrm{GL}(V^{n+1})$ theo nhóm con chuẩn tắc các phép vị tự $\{k\,\mathrm{id}_{V^{n+1}} \mid k \neq 0\}$ trong không gian vectơ $V^{n+1}$.
 </Theorem>
@@ -288,8 +288,8 @@ $$
 có định thức $\det(B_2 B_1) = 6 \cdot 6 = 36 \neq 0$, thuộc $\mathcal{K}^2$. Phép nghịch đảo $f_1^{-1}$ có ma trận $B_1^{-1} = \operatorname{diag}\left(1, \dfrac{1}{2}, \dfrac{1}{3}\right)$ (hay nhân với $6$ để lấy dạng nguyên $\operatorname{diag}(6, 3, 2)$).
 </Example>
 
-<Definition id="def-p4-19" title="β) Hình học xạ ảnh theo quan điểm nhóm">
-*Hình học xạ ảnh $n$ chiều* là môn hình học nghiên cứu những tính chất và đại lượng bất biến qua nhóm các phép biến đổi xạ ảnh $\mathcal{K}^n$; những tính chất đó được gọi là *tính chất xạ ảnh* (hay *khái niệm xạ ảnh*).
+<Definition id="def-p4-19" title="Hình học xạ ảnh theo quan điểm nhóm">
+**$\beta$)** *Hình học xạ ảnh $n$ chiều* là môn hình học nghiên cứu những tính chất và đại lượng bất biến qua nhóm các phép biến đổi xạ ảnh $\mathcal{K}^n$; những tính chất đó được gọi là *tính chất xạ ảnh* (hay *khái niệm xạ ảnh*).
 
 - **Các khái niệm xạ ảnh tiêu biểu:** $m$-phẳng xạ ảnh (vì mọi $f \in \mathcal{K}^n$ biến $m$-phẳng thành $m$-phẳng), tính chất thẳng hàng của ba điểm, tính chất đồng quy của các đường thẳng... *(các bất biến xạ ảnh sâu hơn như tỉ số kép sẽ được trình bày ở các bài sau)*.
 - **Các khái niệm không phải là khái niệm xạ ảnh:** sự song song của hai đường thẳng, sự vuông góc của hai đường thẳng, độ dài của một đoạn thẳng, sự đồng dạng của hai tam giác... vì chúng không bất biến qua nhóm $\mathcal{K}^n$.
@@ -307,12 +307,12 @@ Việc nghiên cứu hình học xạ ảnh bằng phương pháp nhóm giúp ta
 
 ### e) Điểm kép hay điểm bất động của phép biến đổi xạ ảnh
 
-<Definition id="def-p4-21" title="α) Định nghĩa điểm kép (điểm bất động)">
-Điểm $M \in \mathcal{P}^n$ được gọi là *điểm kép* hay *điểm bất động* của phép biến đổi xạ ảnh $f: \mathcal{P}^n \to \mathcal{P}^n$ nếu $M = f(M)$.
+<Definition id="def-p4-21" title="Định nghĩa điểm kép (điểm bất động)">
+**$\alpha$)** Điểm $M \in \mathcal{P}^n$ được gọi là *điểm kép* hay *điểm bất động* của phép biến đổi xạ ảnh $f: \mathcal{P}^n \to \mathcal{P}^n$ nếu $M = f(M)$.
 </Definition>
 
-<Theorem id="thm-p4-22" title="β) Phương pháp tìm điểm kép của phép biến đổi xạ ảnh">
-Cho phép biến đổi xạ ảnh $f: \mathcal{P}^n \to \mathcal{P}^n$ cảm sinh bởi phép biến đổi tuyến tính $\varphi: V^{n+1} \to V^{n+1}$, có phương trình đối với mục tiêu $\{A_i; E\}$ là $k[x'] = B[x]$ ($\det B \neq 0$). Khi đó:
+<Theorem id="thm-p4-22" title="Phương pháp tìm điểm kép của phép biến đổi xạ ảnh">
+**$\beta$)** Cho phép biến đổi xạ ảnh $f: \mathcal{P}^n \to \mathcal{P}^n$ cảm sinh bởi phép biến đổi tuyến tính $\varphi: V^{n+1} \to V^{n+1}$, có phương trình đối với mục tiêu $\{A_i; E\}$ là $k[x'] = B[x]$ ($\det B \neq 0$). Khi đó:
 1. Điểm $M \in \mathcal{P}^n$ (có vectơ đại diện $\vec{x} \neq \vec{0}$ và cột tọa độ $[x]$) là điểm kép của $f$ khi và chỉ khi $\vec{x}$ là một **vectơ riêng** của $\varphi$ ứng với một **giá trị riêng thực** $k \neq 0$, tức là tọa độ $[x] \neq [0]$ nghiệm đúng hệ phương trình tuyến tính thuần nhất:
    $$
    k[x] = B[x] \iff (B - k I)[x] = [0]
@@ -326,7 +326,7 @@ Cho phép biến đổi xạ ảnh $f: \mathcal{P}^n \to \mathcal{P}^n$ cảm si
 3. Với mỗi giá trị riêng thực $k = k_i$, tập hợp các điểm kép ứng với $k_i$ có tọa độ thỏa hệ $(B - k_i I)[x] = [0]$. Nếu $\operatorname{rank}(B - k_i I) = m$ ($0 < m \le n$), hệ phương trình tuyến tính thuần nhất này xác định một **$(n - m)$-phẳng gồm toàn điểm kép** ứng với giá trị riêng $k_i$ *(còn nếu $m = 0$, tức $B = k_i I$, thì $f$ là phép đồng nhất và mọi điểm của $\mathcal{P}^n$ đều là điểm kép)*.
 </Theorem>
 
-<Example id="ex-p4-23" title="γ) Thí dụ tìm tập hợp điểm kép của phép biến đổi xạ ảnh trong P2 (tr. 185–186)">
+<Example id="ex-p4-23" title="Thí dụ tìm tập hợp điểm kép của phép biến đổi xạ ảnh trong P2 (tr. 185–186)">
 **Đề bài:** Trong $\mathcal{P}^2$, hãy tìm tất cả các điểm kép của phép biến đổi xạ ảnh $f$ có phương trình:
 $$
 \begin{cases}
@@ -395,156 +395,127 @@ Các *phép thấu xạ* là những phép biến đổi xạ ảnh đặc biệ
 
 ## 3. Phép chiếu xuyên tâm
 
-Hình học xạ ảnh đã ra đời từ việc nghiên cứu các bất biến qua phép chiếu xuyên tâm trong không gian hai chiều và ba chiều thông thường.
+Hình học xạ ảnh đã ra đời từ việc nghiên cứu các bất biến qua phép chiếu xuyên tâm trong không gian hai chiều và ba chiều thông thường. Trong không gian ba chiều thông thường, các hình biểu diễn xây dựng trên cơ sở lí thuyết về phép chiếu xuyên tâm gọi là *hình biểu diễn phối cảnh*. Phép chiếu xuyên tâm là một thí dụ quan trọng của ánh xạ xạ ảnh.
 
-Trong không gian ba chiều thông thường, các hình biểu diễn xây dựng trên cơ sở lí thuyết về phép chiếu xuyên tâm gọi là *hình biểu diễn phối cảnh*.
-
-Phép chiếu xuyên tâm là một thí dụ quan trọng của ánh xạ xạ ảnh.
-
-<Definition id="def-p4-26" title="a) Định nghĩa">
-Trong $\mathbb{P}^{n} (n \ge 2)$ cho hai siêu phẳng phân biệt P và $P'$ và một điểm O nằm ngoài hai siêu phẳng đó.
-
-Với mỗi điểm $M \in P$ tìm được điểm $M' = OM \cap P'$ duy nhất. Ánh xạ $f: P \to P'$ sao cho $M' = f(M)$ gọi là *phép chiếu xuyên tâm* từ P lên $P'$ bởi tâm chiếu O.
+<Definition id="def-p4-26" title="a) Định nghĩa phép chiếu xuyên tâm">
+Trong $\mathcal{P}^n$ ($n \ge 2$), cho hai siêu phẳng phân biệt $P$ và $P'$ và một điểm $O$ nằm ngoài hai siêu phẳng đó. Với mỗi điểm $M \in P$, ta tìm được giao điểm duy nhất $M' = OM \cap P'$. Ánh xạ $f: P \to P'$ sao cho $M' = f(M)$ được gọi là *phép chiếu xuyên tâm* từ $P$ lên $P'$ bởi *tâm chiếu* $O$.
 </Definition>
 
-<Example id="ex-p4-27" title="Ví dụ">
-Trong $\mathbb{P} ^{2}$, lấy $P: x_{3} = 0, P': x_{2} = 0, O = (1,1,1)$ (không thuộc cả hai đường thẳng).
+<Example id="ex-p4-27" title="Ví dụ xác định ảnh qua phép chiếu xuyên tâm trong P2">
+**Đề bài:** Trong $\mathcal{P}^2$, cho hai đường thẳng $P: x_3 = 0$, $P': x_2 = 0$ và tâm chiếu $O(1, 1, 1)$ (không thuộc cả hai đường thẳng). Lập công thức tọa độ ảnh $M' = f(M)$ của điểm $M(a, b, 0) \in P$ qua phép chiếu xuyên tâm tâm $O$, tính ảnh của điểm $(1, 1, 0)$ và tìm ảnh của giao điểm $P \cap P'$.
 
-Với $M = (a, b, 0) \in P$, đường thẳng OM gồm các điểm $t(1,1,1) + s(a,b,0)$; điểm thuộc $P'$ cần $x_{2} = t + sb = 0$, chọn $s = 1, t = -b$ được $M' = (a-b, 0, -b)$.
-
-Chẳng hạn $M = (1,1,0) ↦ M' = (0,0,-1) = (0,0,1)$; kiểm tra $O, M, M'$ thẳng hàng: định thức của (1,1,1), (1,1,0), (0,0,1) bằng 0.
-
-Giao điểm $P \cap P' = (1,0,0) ↦ (1,0,0)$: là điểm bất động.
+**Lời giải:**
+- Với $M(a, b, 0) \in P$, đường thẳng $OM$ gồm các điểm có dạng $t(1, 1, 1) + s(a, b, 0)$. Điểm giao $M' = OM \cap P'$ phải thỏa mãn phương trình của $P'$, tức $x_2 = t + sb = 0$; chọn $s = 1, t = -b$ ta được $M'(a - b, 0, -b)$.
+- Với $M(1, 1, 0)$, ta có $M' = (0, 0, -1) \equiv (0, 0, 1)$ (định thức của ba điểm $(1, 1, 1), (1, 1, 0), (0, 0, 1)$ bằng $0$, xác nhận $O, M, M'$ thẳng hàng).
+- Tại giao điểm $P \cap P' = (1, 0, 0)$ ($a = 1, b = 0$), ta có $f(1, 0, 0) = (1, 0, 0)$, tức là điểm bất động.
 </Example>
 
-<Theorem id="thm-p4-28" title="b) Định lí">
-Phép chiếu xuyên tâm *f* từ siêu phẳng $\mathbb{P} ^{n-1}$ lên siêu phẳng $\mathbb{P}'^{n-1}$ là một ánh xạ xạ ảnh (phép đẳng cấu xạ ảnh).
+<Theorem id="thm-p4-28" title="b) Định lí: Phép chiếu xuyên tâm là ánh xạ xạ ảnh">
+Phép chiếu xuyên tâm $f$ từ siêu phẳng $\mathcal{P}^{n-1}$ lên siêu phẳng $\mathcal{P}'^{n-1}$ là một ánh xạ xạ ảnh (phép đẳng cấu xạ ảnh).
 </Theorem>
 
 <Proof of="thm-p4-28">
-Gọi $V^{n}, V'^{n}$ là các không gian vectơ liên kết với $\mathbb{P}^{n-1}, \mathbb{P}'^{n-1}$.
+Gọi $V^n, V'^n$ lần lượt là các không gian vectơ liên kết với $\mathcal{P}^{n-1}, \mathcal{P}'^{n-1}$, và đặt $\mathcal{P}^{n-2} = \mathcal{P}^{n-1} \cap \mathcal{P}'^{n-1}$ (là một $(n - 2)$-phẳng). Trong $\mathcal{P}^{n-1}$ lấy $n$ điểm độc lập $A_1, \dots, A_n$ sao cho $A_1, \dots, A_{n-1} \in \mathcal{P}^{n-2}$ và $A_n \notin \mathcal{P}^{n-2}$.
 
-Gọi $\mathbb{P}^{n-2} = \mathbb{P}^{n-1} \cap \mathbb{P}'^{n-1}$ (một (n−2)-phẳng).
+Gọi $f$ là phép chiếu xuyên tâm tâm $O$, khi đó $f(A_i) = A_i$ ($i = 1, \dots, n - 1$) và $f(A_n) = A'_n \in \mathcal{P}'^{n-1}$ với $A'_n \notin \mathcal{P}^{n-2}$.
 
-Trong $\mathbb{P} ^{n-1}$ lấy n điểm độc lập $A_{1}, \dots , A_{n}$ với $A_{1}, \dots , A_{n-1}$ thuộc $\mathbb{P} ^{n-2}$ và $A_{n} \notin \mathbb{P}^{n-2}$.
+- Hệ $\{A_1, \dots, A_{n-1}, A'_n\}$ gồm $n$ điểm độc lập: thật vậy, nếu không thì $A'_n \in \mathcal{P}^{n-2}$, suy ra đường thẳng $A_n A'_n \subset \mathcal{P}^{n-1}$ và kéo theo $O \in \mathcal{P}^{n-1}$, trái giả thiết.
+- Gọi $\vec{e}_1, \dots, \vec{e}_n, \vec{e}'_n, \vec{e}$ lần lượt là các vectơ đại diện cho $A_1, \dots, A_n, A'_n, O$. Vì $A'_n, A_n, O$ thẳng hàng nên $\vec{e}'_n = \alpha\vec{e}_n + \beta\vec{e}$ với $\alpha \neq 0$ (nếu $\alpha = 0$ thì $O \in \mathcal{P}'^{n-1}$, trái giả thiết). Chọn lại vectơ đại diện để $\alpha = 1$, ta viết được $\vec{e}'_n = \vec{e}_n + \lambda\vec{e}$ với $\lambda = \beta \neq 0$ (nếu $\lambda = 0$ thì $A_n \equiv A'_n \in \mathcal{P}^{n-2}$, trái giả thiết).
+- Xét hai cơ sở $\mathcal{B} = \{\vec{e}_1, \dots, \vec{e}_n\}$ của $V^n$ và $\mathcal{B}' = \{\vec{e}_1, \dots, \vec{e}_{n-1}, \vec{e}'_n\}$ của $V'^n$, và gọi $\varphi: V^n \to V'^n$ là phép đẳng cấu tuyến tính xác định bởi $\varphi(\vec{e}_i) = \vec{e}_i$ ($i = 1, \dots, n - 1$) và $\varphi(\vec{e}_n) = \vec{e}'_n$.
 
-Gọi *f* là phép chiếu xuyên tâm tâm O thì $f(A_{i}) = A_{i} (i = 1, \dots , n-1)$ và $f(A_{n}) = A'_{n} \in \mathbb{P}'^{n-1}, A'_{n} \notin \mathbb{P}^{n-2}$.
-
-• Hệ ${A_{1}, \dots , A_{n-1}, A'_{n}}$ gồm n điểm độc lập: nếu không thì $A'_{n} \in \mathbb{P}^{n-2}$, suy ra đường thẳng $A_{n}A'_{n}$ thuộc $\mathbb{P} ^{n-1}$ và $O \in \mathbb{P}^{n-1}$, trái giả thiết.
-
-• Gọi $\vect{e_{1}}, \dots , \vect{e_{n}}, \vect{e'_{n}}, \vec{e}$ đại diện cho $A_{1}, \dots , A_{n}, A'_{n}, O$.
-
-Vì $A'_{n}, A_{n}, O$ thẳng hàng nên $\vect{e'_{n}} = \alpha \vect{e_{n}} + \beta \vec{e}$ với $\alpha \neq 0$ (nếu $\alpha = 0$ thì $O \in \mathbb{P}'^{n-1}$, trái giả thiết).
-
-Chọn $\alpha = 1: \vect{e'_{n}} = \vect{e_{n}} + \lambda \vec{e}$ với $\lambda = \beta \neq 0$ (nếu $\lambda = 0$ thì $A_{n} = A'_{n}$, trái giả thiết).
-
-• Gọi $ε = {\vect{e_{1}}, \dots , \vect{e_{n}}}$ là cơ sở của $V ^{n}$ và $ε' = {\vect{e_{1}}, \dots , \vect{e_{n-1}}, \vect{e'_{n}}}$ là cơ sở của $V'^{n}$; gọi φ là phép đẳng cấu tuyến tính xác định bởi hai cơ sở.
-
-Với $X \in \mathbb{P}^{n-1}$ có $\vec{x} = \sum_{i=1}^{n}x_{i}\vect{e_{i}}$, khi đó
- 
-
+Với điểm $X \in \mathcal{P}^{n-1}$ bất kì có vectơ đại diện $\vec{x} = \sum_{i=1}^n x_i\vec{e}_i$, ta có:
 $$
-\varphi (\vec{x}) = x_{1}\vect{e_{1}} + \dots + x_{n-1}\vect{e_{n-1}} + x_{n}\vect{e'_{n}} = \vec{x} + x_{n} \lambda \vec{e}.
+\varphi(\vec{x}) = x_1\vec{e}_1 + \dots + x_{n-1}\vec{e}_{n-1} + x_n\vec{e}'_n = \vec{x} + x_n\lambda\vec{e}.
 $$
-
- 
-Đặt $\lambda _{x} = x_{n} \lambda$ thì $\varphi (\vec{x}) = \vec{x} + \lambda _{x}\vec{e}: ba$ vectơ φ($\vec{x}$), $\vec{x}$, $\vec{e}$ phụ thuộc tuyến tính, nên φ($\vec{x}$) đại diện cho một điểm $X'$ thuộc đường thẳng OX; mặt khác $\varphi (\vec{x}) \in V'^{n}$ nên $X' \in \mathbb{P}'^{n-1}$.
-
-Vậy $X' = OX \cap \mathbb{P}'^{n-1}$ chính là ảnh của X qua phép chiếu xuyên tâm, và phép chiếu này là ánh xạ xạ ảnh cảm sinh bởi φ.
+Đặt $\lambda_x = x_n\lambda$ thì $\varphi(\vec{x}) = \vec{x} + \lambda_x\vec{e}$: ba vectơ $\varphi(\vec{x}), \vec{x}, \vec{e}$ phụ thuộc tuyến tính, nên $\varphi(\vec{x})$ đại diện cho một điểm $X'$ thuộc đường thẳng $OX$; mặt khác $\varphi(\vec{x}) \in V'^n$ nên $X' \in \mathcal{P}'^{n-1}$. Vậy $X' = OX \cap \mathcal{P}'^{n-1} = f(X)$, và phép chiếu xuyên tâm $f$ là ánh xạ xạ ảnh cảm sinh bởi $\varphi$.
 </Proof>
 
-<Theorem id="thm-p4-30" title="c) Định lí">
-Cho hai siêu phẳng phân biệt $\mathbb{P} ^{n-1}$ và $\mathbb{P}'^{n-1}$ của $\mathbb{P}^{n} (n \ge 2)$. Ánh xạ xạ ảnh $f: \mathbb{P}^{n-1} \to \mathbb{P}'^{n-1}$ là phép chiếu xuyên tâm khi và chỉ khi $f(M) = M$ với mọi điểm $M \in \mathbb{P}^{n-1} \cap \mathbb{P}'^{n-1}$.
+<Theorem id="thm-p4-30" title="c) Định lí đặc trưng phép chiếu xuyên tâm">
+Cho hai siêu phẳng phân biệt $\mathcal{P}^{n-1}$ và $\mathcal{P}'^{n-1}$ của $\mathcal{P}^n$ ($n \ge 2$). Ánh xạ xạ ảnh $f: \mathcal{P}^{n-1} \to \mathcal{P}'^{n-1}$ là phép chiếu xuyên tâm khi và chỉ khi $f(M) = M$ với mọi điểm $M \in \mathcal{P}^{n-1} \cap \mathcal{P}'^{n-1}$.
 </Theorem>
 
 <Proof of="thm-p4-30">
-Gọi $\mathbb{P}^{n-2} = \mathbb{P}^{n-1} \cap \mathbb{P}'^{n-1}$.
+Đặt $\mathcal{P}^{n-2} = \mathcal{P}^{n-1} \cap \mathcal{P}'^{n-1}$.
+- **Chiều thuận:** Nếu $f$ là phép chiếu xuyên tâm (với tâm $O \notin \mathcal{P}^{n-1} \cup \mathcal{P}'^{n-1}$) thì rõ ràng với mọi $M \in \mathcal{P}^{n-2}$, giao điểm $OM \cap \mathcal{P}'^{n-1}$ chính là $M$, tức $f(M) = M$.
+- **Chiều đảo:** Ngược lại, giả sử $f: \mathcal{P}^{n-1} \to \mathcal{P}'^{n-1}$ là ánh xạ xạ ảnh thỏa mãn $f(M) = M$ với mọi $M \in \mathcal{P}^{n-2}$. Trong $\mathcal{P}^{n-1}$, chọn mục tiêu xạ ảnh $\{A_1, \dots, A_n; E\}$ sao cho $A_1, \dots, A_{n-1} \in \mathcal{P}^{n-2}$, còn $A_n$ và $E$ không thuộc $\mathcal{P}^{n-2}$. Gọi $A'_n = f(A_n)$ và $E' = f(E)$; khi đó trên $\mathcal{P}'^{n-1}$, mục tiêu $\{A_1, \dots, A_{n-1}, A'_n; E'\}$ chính là ảnh của $\{A_1, \dots, A_n; E\}$ qua $f$.
 
-• Nếu *f* là phép chiếu xuyên tâm thì rõ ràng $f(M) = M$ với mọi $M \in \mathbb{P}^{n-2}$.
-
-• Ngược lại, giả sử *f* là ánh xạ xạ ảnh với $f(M) = M$ mọi $M \in \mathbb{P}^{n-2}$.
-
-Trong $\mathbb{P} ^{n-1}$ chọn mục tiêu \{A$_{i}$; E\} sao cho $A_{1}, \dots , A_{n-1} \in \mathbb{P}^{n-2}$, còn A$_{n}$ và E không thuộc $\mathbb{P} ^{n-2}$.
-
-Gọi $A'_{n} = f(A_{n})$ và $E' = f(E)$; trên $\mathbb{P}'^{n-1}$ mục tiêu ${A_{1}, \dots , A_{n-1}, A'_{n}; E'}$ là ảnh của \{A$_{i}$; E\}.
-
-Gọi $M = A_{n}E \cap \mathbb{P}^{n-2}$ thì $M \in \mathbb{P}^{n-2}$ và $f(M) = M$ nên đường thẳng $A'_{n}E'$ cũng đi qua M.
-
-Trong mặt phẳng xạ ảnh xác định bởi hai đường thẳng A$_{n}$E và $A'_{n}E'$ (phân biệt, cắt nhau), hai đường thẳng $A_{n}A'_{n}$ và $EE'$ cắt nhau tại O.
-
-Gọi $f'$ là phép chiếu xuyên tâm với tâm O thì $f'({A_{i}; E}) = {A'_{i}; E'}$.
-
-Do ánh xạ xạ ảnh xác định duy nhất bởi hai mục tiêu nên $f' = f$.
-
-Vậy *f* là phép chiếu xuyên tâm.
+Gọi $M = A_n E \cap \mathcal{P}^{n-2}$; vì $M \in \mathcal{P}^{n-2}$ nên $f(M) = M$, suy ra đường thẳng ảnh $A'_n E'$ cũng đi qua $M$. Trong mặt phẳng xạ ảnh xác định bởi hai đường thẳng phân biệt cắt nhau tại $M$ là $A_n E$ và $A'_n E'$, hai đường thẳng $A_n A'_n$ và $E E'$ cắt nhau tại một điểm $O$ (với $O \notin \mathcal{P}^{n-1} \cup \mathcal{P}'^{n-1}$). Gọi $f': \mathcal{P}^{n-1} \to \mathcal{P}'^{n-1}$ là phép chiếu xuyên tâm từ tâm $O$, ta có $f'(A_i) = A_i$ ($i = 1, \dots, n - 1$), $f'(A_n) = A'_n$ và $f'(E) = E'$. Do ánh xạ xạ ảnh hoàn toàn xác định duy nhất bởi ảnh của một mục tiêu xạ ảnh (Định lí Mục 1c) nên $f' \equiv f$. Vậy $f$ là phép chiếu xuyên tâm.
 </Proof>
 
-<Example id="ex-p4-32" title="Ví dụ">
-Với $P: x_{3} = 0, P': x_{2} = 0, O = (1,1,1)$ ở ví dụ trên: $f(a, b, 0) = (a-b, 0, -b)$ là ánh xạ xạ ảnh (cảm sinh bởi ma trận biến (a, b) thành $(a-b, -b)$ qua hệ tọa độ $(x_{1}, x_{2})$ trên P và $(x_{1}, x_{3})$ trên $P')$.
+<Example id="ex-p4-32" title="Ví dụ kiểm tra đặc trưng phép chiếu xuyên tâm giữa hai đường thẳng trong P2">
+**Đề bài:** Xét hai đường thẳng $P: x_3 = 0$ và $P': x_2 = 0$ trong $\mathcal{P}^2$ cùng ánh xạ $f: P \to P'$ cho bởi $f(a, b, 0) = (a - b, 0, -b)$. Chứng tỏ $f$ là ánh xạ xạ ảnh giữ bất động giao điểm $P \cap P'$, từ đó suy ra $f$ là một phép chiếu xuyên tâm.
 
-Điểm $P \cap P' = (1,0,0)$ có $f(1,0,0) = (1,0,0)$ đúng như định lí c: ánh xạ này cố định giao điểm của hai đường thẳng nên là phép chiếu xuyên tâm.
+**Lời giải:** Khi trang bị tọa độ $(x_1, x_2)$ trên $P$ và $(x_1, x_3)$ trên $P'$, ánh xạ $f$ biến $(a, b) \mapsto (a - b, -b)$ có ma trận $\begin{bmatrix} 1 & -1 \\ 0 & -1 \end{bmatrix}$ với định thức bằng $-1 \neq 0$, nên $f$ là ánh xạ xạ ảnh. Mặt khác, giao điểm duy nhất $P \cap P' = (1, 0, 0)$ thỏa mãn $f(1, 0, 0) = (1, 0, 0)$ (điểm bất động). Theo Định lí Mục 3c, $f$ là phép chiếu xuyên tâm (với tâm chiếu $O(1, 1, 1)$ như ở Ví dụ Mục 3a).
 </Example>
 
 ## Bài tập vận dụng và củng cố
 
 <Exercise id="exr-p4-1" title="Biến đổi xạ ảnh biến đường thẳng thành đường thẳng (§4)">
-Phép biến đổi xạ ảnh f của P² có ma trận B = diag(1,2,3) (x' = Bx). Tìm ảnh của đường thẳng x₁ + x₂ + x₃ = 0.
-
+Phép biến đổi xạ ảnh $f$ của $\mathcal{P}^2$ có ma trận $B = \operatorname{diag}(1, 2, 3)$ ($[x'] = B[x]$). Tìm phương trình ảnh của đường thẳng $x_1 + x_2 + x_3 = 0$.
 
 <Hint>
-Lấy hai điểm của đường thẳng, tìm ảnh, viết phương trình đường qua hai ảnh.
+Lấy hai điểm phân biệt của đường thẳng, tìm ảnh của chúng qua $f$, rồi lập phương trình đường thẳng đi qua hai điểm ảnh.
 </Hint>
 
 <Solution>
-Hai điểm (1,-1,0) và (0,1,-1).
+Lấy hai điểm $(1, -1, 0)$ và $(0, 1, -1)$ thuộc đường thẳng $x_1 + x_2 + x_3 = 0$. Ảnh của chúng qua $f$ lần lượt là $(1, -2, 0)$ và $(0, 2, -3)$.
 
-Ảnh: (1,-2,0) và (0,2,-3).
+Tọa độ đường thẳng đi qua hai điểm ảnh là:
+$$
+\bigl[(-2)(-3) - 0,\; 0\cdot 0 - 1\cdot(-3),\; 1\cdot 2 - (-2)\cdot 0\bigr] = [6, 3, 2].
+$$
 
-Tọa độ đường thẳng qua hai ảnh: [(-2)(-3) - 0, 0·0 - 1·(-3), 1·2 - (-2)·0] = [6, 3, 2].
-
-**Đáp án:** 6x₁ + 3x₂ + 2x₃ = 0
+**Đáp án:** $6x_1 + 3x_2 + 2x_3 = 0$.
 </Solution>
 </Exercise>
 
 <Exercise id="exr-p4-2" title="Điểm kép của phép biến đổi xạ ảnh (§4, mục 2e)">
-Tìm điểm kép của phép biến đổi xạ ảnh trong P²: kx'₁ = x₂ + x₃, kx'₂ = x₁ + x₃, kx'₃ = x₁ + x₂.
-
+Tìm tất cả các điểm kép của phép biến đổi xạ ảnh trong $\mathcal{P}^2$:
+$$
+\begin{cases}
+k x'_1 = x_2 + x_3, \\
+k x'_2 = x_1 + x_3, \\
+k x'_3 = x_1 + x_2.
+\end{cases}
+$$
 
 <Hint>
-Giải |B - kI| = 0 rồi (B - kI)x = 0 cho từng giá trị riêng.
+Giải phương trình đặc trưng $|B - k I| = 0$ rồi giải hệ $(B - k I)[x] = [0]$ ứng với từng giá trị riêng thực.
 </Hint>
 
 <Solution>
-|B - kI| = 0 cho (k + 1)²(k - 2) = 0: k = -1 (kép) hoặc k = 2.
+Phương trình đặc trưng $|B - k I| = 0$ cho $-(k + 1)^2(k - 2) = 0$, nên có hai giá trị riêng thực $k = -1$ (bội $2$) và $k = 2$:
+- Với $k = -1$: ma trận $B + I$ có hạng bằng $1$, cho cả đường thẳng điểm kép $x_1 + x_2 + x_3 = 0$.
+- Với $k = 2$: ma trận $B - 2I$ có hạng bằng $2$, cho $x_1 = x_2 = x_3$, tức điểm kép $(1, 1, 1)$.
 
-k = -1: hạng 1, x₁ + x₂ + x₃ = 0: cả một đường thẳng điểm kép.
-
-k = 2: x₁ = x₂ = x₃, điểm kép (1,1,1).
-
-**Đáp án:** Đường thẳng x₁ + x₂ + x₃ = 0 và điểm (1,1,1)
+**Đáp án:** Đường thẳng $x_1 + x_2 + x_3 = 0$ và điểm $(1, 1, 1)$.
 </Solution>
 </Exercise>
 
 <Exercise id="exr-p4-3" title="Phép biến đổi xạ ảnh xác định bởi mục tiêu và điểm kép (§4, mục 2)">
-Tìm phương trình phép biến đổi xạ ảnh f của P² sao cho f(A₁) = A₂, f(A₂) = A₃, f(A₃) = A₁, f(E) = E (mục tiêu \{A₁,A₂,A₃;E\}). Tìm các điểm kép thực của f.
-
+Tìm phương trình phép biến đổi xạ ảnh $f$ của $\mathcal{P}^2$ đối với mục tiêu $\{A_1, A_2, A_3; E\}$ sao cho $f(A_1) = A_2$, $f(A_2) = A_3$, $f(A_3) = A_1$ và $f(E) = E$. Tìm tất cả các điểm kép thực của $f$.
 
 <Hint>
-Cột thứ i của ma trận là tọa độ ảnh của đỉnh A_i; điểm kép ứng với giá trị riêng thực.
+Cột thứ $i$ của ma trận $B$ tỉ lệ với tọa độ ảnh của đỉnh $A_i$, chuẩn hóa nhờ $f(E) = E$; điểm kép thực ứng với các giá trị riêng thực của $B$.
 </Hint>
 
 <Solution>
-f(1,0,0) = (0,1,0), f(0,1,0) = (0,0,1), f(0,0,1) = (1,0,0): x'₁ = x₃, x'₂ = x₁, x'₃ = x₂. Kiểm tra f(1,1,1) = (1,1,1).
+Từ $f(1, 0, 0) = (0, 1, 0)$, $f(0, 1, 0) = (0, 0, 1)$, $f(0, 0, 1) = (1, 0, 0)$ và $f(1, 1, 1) = (1, 1, 1)$, ta thu được ma trận hoán vị vòng quanh $B = \begin{bmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix}$, tức phương trình:
+$$
+\begin{cases}
+k x'_1 = x_3, \\
+k x'_2 = x_1, \\
+k x'_3 = x_2.
+\end{cases}
+$$
+Phương trình đặc trưng $|B - k I| = 1 - k^3 = 0$ có ba nghiệm $1, \omega, \omega^2$ (với $\omega = e^{i 2\pi / 3}$ là căn bậc ba phức của $1$). Chỉ có $k = 1$ là giá trị riêng thực; giải $(B - I)[x] = [0]$ được $x_1 = x_2 = x_3$, ứng với điểm kép thực duy nhất $E(1, 1, 1)$.
 
-Giá trị riêng của ma trận hoán vị vòng quanh: 1,  $ omega$ ,  $ omega$ ² ( $ omega$  ba căn bậc ba phức của 1).
-
-Chỉ k = 1 là thực: (B - I)x = 0 cho x₁ = x₂ = x₃, điểm (1,1,1).
-
-**Đáp án:** Điểm kép thực duy nhất là E(1,1,1); phương trình: k x'₁ = x₃, k x'₂ = x₁, k x'₃ = x₂
+**Đáp án:** Phương trình $k x'_1 = x_3,\; k x'_2 = x_1,\; k x'_3 = x_2$; điểm kép thực duy nhất là $E(1, 1, 1)$.
 </Solution>
 </Exercise>
 
 <KeyTakeaways>
-- Ánh xạ xạ ảnh biến các điểm thẳng hàng thành các điểm thẳng hàng và bảo toàn tính phụ thuộc xạ ảnh.
-- Phép biến đổi xạ ảnh được biểu diễn qua ma trận vuông không suy biến sai khác một thừa số vô hướng.
+- Ánh xạ xạ ảnh biến các điểm thẳng hàng thành các điểm thẳng hàng, bảo toàn hệ điểm độc lập và biến mỗi $m$-phẳng thành một $m$-phẳng.
+- Phép biến đổi xạ ảnh trên $\mathcal{P}^n$ được xác định duy nhất bởi hai mục tiêu xạ ảnh và biểu diễn bởi ma trận vuông cấp $n + 1$ không suy biến (sai khác hệ số vô hướng khác $0$).
+- Tập hợp điểm kép của phép biến đổi xạ ảnh ứng với các không gian con riêng thực của ma trận biểu diễn; phép chiếu xuyên tâm giữa hai siêu phẳng phân biệt là ánh xạ xạ ảnh giữ bất động từng điểm trên giao của chúng.
 </KeyTakeaways>
