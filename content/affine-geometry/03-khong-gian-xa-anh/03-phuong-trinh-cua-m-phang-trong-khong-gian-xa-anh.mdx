@@ -466,22 +466,22 @@ $$
 *(Trọn bộ $18$ bài tập thuộc §3 trong cụm bài tập §1, §2, §3 cuối Chương III, trang 264 và 266–268: gồm Bài 3.5–3.7 và Bài 3.13–3.27 — khép kín hoàn toàn $27/27$ bài từ 3.1 đến 3.27 cùng với Bài 3.1 và Bài 3.2).*
 
 <Exercise id="exr-p3-5" title="Bài tập 3.5 (Hệ thức số chiều của tổng và giao hai phẳng xạ ảnh — tr. 264)">
-Trong không gian xạ ảnh $\mathcal{P}^n$ cho hai cái phẳng $P^r$ và $P^s$. Tổng của hai cái phẳng này là một cái phẳng có số chiều bé nhất chứa cả $P^r$ và $P^s$. Giao của hai cái phẳng này là một cái phẳng có số chiều lớn nhất chứa trong $P^r$ và $P^s$. Chứng minh rằng nếu $p$ và $q$ là số chiều của tổng và giao thì:
+Trong không gian xạ ảnh $\mathcal{P}^n$ cho hai cái phẳng $\mathcal{P}^r$ và $\mathcal{P}^s$. Tổng của hai cái phẳng này là một cái phẳng có số chiều bé nhất chứa cả $\mathcal{P}^r$ và $\mathcal{P}^s$. Giao của hai cái phẳng này là một cái phẳng có số chiều lớn nhất chứa trong $\mathcal{P}^r$ và $\mathcal{P}^s$. Chứng minh rằng nếu $p$ và $q$ là số chiều của tổng và giao thì:
 
-a) $r + s = p + q$ nếu $P^r$ và $P^s$ có điểm chung;
+a) $r + s = p + q$ nếu $\mathcal{P}^r$ và $\mathcal{P}^s$ có điểm chung;
 
-b) $r + s = p - 1$ nếu $P^r$ và $P^s$ chéo nhau *(đính chính lỗi in sách gốc tr. 264 câu b in dư $+ q$ thành $r + s = p + q - 1$: khi $P^r$ và $P^s$ chéo nhau thì $P^r \cap P^s = \varnothing$ chỉ có số chiều không gian vectơ $\dim(U^{r+1} \cap W^{s+1}) = 0$, nên công thức chính xác theo Định lí Mục 5b là $p = r + s + 1 \iff r + s = p - 1$; còn nếu quy ước $\dim \varnothing = q = -1$ thì đẳng thức thống nhất vẫn là $r + s = p + q$)*.
+b) $r + s = p - 1$ nếu $\mathcal{P}^r$ và $\mathcal{P}^s$ chéo nhau *(đính chính lỗi in sách gốc tr. 264 câu b in dư $+ q$ thành $r + s = p + q - 1$: khi $\mathcal{P}^r$ và $\mathcal{P}^s$ chéo nhau thì $\mathcal{P}^r \cap \mathcal{P}^s = \varnothing$ chỉ có số chiều không gian vectơ $\dim(U^{r+1} \cap W^{s+1}) = 0$, nên công thức chính xác theo Định lí Mục 5b là $p = r + s + 1 \iff r + s = p - 1$; còn nếu quy ước $\dim \varnothing = q = -1$ thì đẳng thức thống nhất vẫn là $r + s = p + q$)*.
 
 <Hint>
-Gọi $U^{r+1}$ và $W^{s+1}$ là hai không gian vectơ con của $V^{n+1}$ lần lượt liên kết với $P^r$ và $P^s$. Áp dụng công thức số chiều Grassmann $\dim(U^{r+1} + W^{s+1}) + \dim(U^{r+1} \cap W^{s+1}) = \dim U^{r+1} + \dim W^{s+1}$.
+Gọi $U^{r+1}$ và $W^{s+1}$ là hai không gian vectơ con của $V^{n+1}$ lần lượt liên kết với $\mathcal{P}^r$ và $\mathcal{P}^s$. Áp dụng công thức số chiều Grassmann $\dim(U^{r+1} + W^{s+1}) + \dim(U^{r+1} \cap W^{s+1}) = \dim U^{r+1} + \dim W^{s+1}$.
 </Hint>
 
 <Solution>
-Giả sử trong $\mathcal{P}^n = (X, \pi, V^{n+1})$, hai phẳng $P^r$ (chiều $r$) và $P^s$ (chiều $s$) lần lượt liên kết với hai không gian vectơ con $U^{r+1}$ (chiều $r + 1$) và $W^{s+1}$ (chiều $s + 1$) của $V^{n+1}$:
+Giả sử trong $\mathcal{P}^n = (X, \pi, V^{n+1})$, hai phẳng $\mathcal{P}^r$ (chiều $r$) và $\mathcal{P}^s$ (chiều $s$) lần lượt liên kết với hai không gian vectơ con $U^{r+1}$ (chiều $r + 1$) và $W^{s+1}$ (chiều $s + 1$) của $V^{n+1}$:
 $$
-P^r = \pi\bigl[P(U^{r+1})\bigr], \qquad P^s = \pi\bigl[P(W^{s+1})\bigr].
+\mathcal{P}^r = \pi\bigl[P(U^{r+1})\bigr], \qquad \mathcal{P}^s = \pi\bigl[P(W^{s+1})\bigr].
 $$
-Một phẳng xạ ảnh $P^k = \pi\bigl[P(Z^{k+1})\bigr]$ chứa cả $P^r$ và $P^s$ khi và chỉ khi $U^{r+1} \subset Z^{k+1}$ và $W^{s+1} \subset Z^{k+1}$ (theo Bài tập 3.4), tức là $U^{r+1} + W^{s+1} \subset Z^{k+1}$. Do đó phẳng có số chiều bé nhất chứa cả $P^r$ và $P^s$ chính là phẳng tổng $P^p = P^r + P^s = \pi\bigl[P(U^{r+1} + W^{s+1})\bigr]$, có số chiều $p$ thỏa mãn:
+Một phẳng xạ ảnh $\mathcal{P}^k = \pi\bigl[P(Z^{k+1})\bigr]$ chứa cả $\mathcal{P}^r$ và $\mathcal{P}^s$ khi và chỉ khi $U^{r+1} \subset Z^{k+1}$ và $W^{s+1} \subset Z^{k+1}$ (theo Bài tập 3.4), tức là $U^{r+1} + W^{s+1} \subset Z^{k+1}$. Do đó phẳng có số chiều bé nhất chứa cả $\mathcal{P}^r$ và $\mathcal{P}^s$ chính là phẳng tổng $\mathcal{P}^p = \mathcal{P}^r + \mathcal{P}^s = \pi\bigl[P(U^{r+1} + W^{s+1})\bigr]$, có số chiều $p$ thỏa mãn:
 $$
 \dim(U^{r+1} + W^{s+1}) = p + 1.
 $$
@@ -490,14 +490,14 @@ $$
 \dim(U^{r+1} + W^{s+1}) + \dim(U^{r+1} \cap W^{s+1}) = \dim U^{r+1} + \dim W^{s+1} = (r + 1) + (s + 1) = r + s + 2. \tag{*}
 $$
 
-**a) Nếu $P^r$ và $P^s$ có điểm chung ($P^r \cap P^s \neq \varnothing$):**
+**a) Nếu $\mathcal{P}^r$ và $\mathcal{P}^s$ có điểm chung ($\mathcal{P}^r \cap \mathcal{P}^s \neq \varnothing$):**
 
-Khi đó giao $P^r \cap P^s = \pi\bigl[P(U^{r+1} \cap W^{s+1})\bigr]$ khác rỗng nên $U^{r+1} \cap W^{s+1} \neq \{\vec{0}\}$ là không gian vectơ con lớn nhất nằm trong cả $U^{r+1}$ và $W^{s+1}$, xác định phẳng giao $P^q$ có số chiều $q \ge 0$ với $\dim(U^{r+1} \cap W^{s+1}) = q + 1$. Thay vào $(*)$:
+Khi đó giao $\mathcal{P}^r \cap \mathcal{P}^s = \pi\bigl[P(U^{r+1} \cap W^{s+1})\bigr]$ khác rỗng nên $U^{r+1} \cap W^{s+1} \neq \{\vec{0}\}$ là không gian vectơ con lớn nhất nằm trong cả $U^{r+1}$ và $W^{s+1}$, xác định phẳng giao $\mathcal{P}^q$ có số chiều $q \ge 0$ với $\dim(U^{r+1} \cap W^{s+1}) = q + 1$. Thay vào $(*)$:
 $$
 (p + 1) + (q + 1) = r + s + 2 \iff r + s = p + q.
 $$
 
-**b) Nếu $P^r$ và $P^s$ chéo nhau ($P^r \cap P^s = \varnothing$):**
+**b) Nếu $\mathcal{P}^r$ và $\mathcal{P}^s$ chéo nhau ($\mathcal{P}^r \cap \mathcal{P}^s = \varnothing$):**
 
 Khi đó không có không gian vectơ con một chiều nào thuộc cả $U^{r+1}$ và $W^{s+1}$, nghĩa là $U^{r+1} \cap W^{s+1} = \{\vec{0}\}$ có số chiều không gian vectơ bằng $0$. Thay $\dim(U^{r+1} \cap W^{s+1}) = 0$ vào $(*)$:
 $$
@@ -508,26 +508,26 @@ $$
 </Exercise>
 
 <Exercise id="exr-p3-6" title="Bài tập 3.6 (Điều kiện cần và đủ để hai phẳng xạ ảnh chéo nhau — tr. 264)">
-Tìm điều kiện cần và đủ để hai cái phẳng $P^r$ và $P^s$ của không gian $\mathcal{P}^n$ chéo nhau.
+Tìm điều kiện cần và đủ để hai cái phẳng $\mathcal{P}^r$ và $\mathcal{P}^s$ của không gian $\mathcal{P}^n$ chéo nhau.
 
 <Hint>
-Diễn đạt điều kiện $P^r \cap P^s = \varnothing$ tương đương $U^{r+1} \cap W^{s+1} = \{\vec{0}\}$ dưới ba góc nhìn: không gian vectơ liên kết, hệ điểm độc lập xác định hai phẳng, và hạng của hệ phương trình tổng quát ghép chung.
+Diễn đạt điều kiện $\mathcal{P}^r \cap \mathcal{P}^s = \varnothing$ tương đương $U^{r+1} \cap W^{s+1} = \{\vec{0}\}$ dưới ba góc nhìn: không gian vectơ liên kết, hệ điểm độc lập xác định hai phẳng, và hạng của hệ phương trình tổng quát ghép chung.
 </Hint>
 
 <Solution>
-Giả sử trong $\mathcal{P}^n = (X, \pi, V^{n+1})$, hai phẳng $P^r$ và $P^s$ lần lượt liên kết với hai không gian vectơ con $U^{r+1}$ và $W^{s+1}$ của $V^{n+1}$. Hai phẳng $P^r$ và $P^s$ chéo nhau ($P^r \cap P^s = \varnothing$) khi và chỉ khi thỏa mãn một trong các điều kiện cần và đủ tương đương sau đây:
+Giả sử trong $\mathcal{P}^n = (X, \pi, V^{n+1})$, hai phẳng $\mathcal{P}^r$ và $\mathcal{P}^s$ lần lượt liên kết với hai không gian vectơ con $U^{r+1}$ và $W^{s+1}$ của $V^{n+1}$. Hai phẳng $\mathcal{P}^r$ và $\mathcal{P}^s$ chéo nhau ($\mathcal{P}^r \cap \mathcal{P}^s = \varnothing$) khi và chỉ khi thỏa mãn một trong các điều kiện cần và đủ tương đương sau đây:
 
 1. **Điều kiện theo không gian vectơ liên kết và số chiều phẳng tổng:**
    $$
-   U^{r+1} \cap W^{s+1} = \{\vec{0}\} \iff \dim(U^{r+1} + W^{s+1}) = r + s + 2 \iff \dim(P^r + P^s) = r + s + 1
+   U^{r+1} \cap W^{s+1} = \{\vec{0}\} \iff \dim(U^{r+1} + W^{s+1}) = r + s + 2 \iff \dim(\mathcal{P}^r + \mathcal{P}^s) = r + s + 1
    $$
-   *(từ $P^r + P^s \subset \mathcal{P}^n$ suy ra điều kiện cần về số chiều để tồn tại hai phẳng $P^r, P^s$ chéo nhau trong $\mathcal{P}^n$ là $r + s + 1 \le n \iff r + s \le n - 1$)*.
+   *(từ $\mathcal{P}^r + \mathcal{P}^s \subset \mathcal{P}^n$ suy ra điều kiện cần về số chiều để tồn tại hai phẳng $\mathcal{P}^r, \mathcal{P}^s$ chéo nhau trong $\mathcal{P}^n$ là $r + s + 1 \le n \iff r + s \le n - 1$)*.
 
 2. **Điều kiện theo hệ điểm xác định (hoặc phương trình tham số):**
-   Giả sử $P^r$ được xác định bởi $r + 1$ điểm độc lập $A_1, \dots, A_{r+1}$ và $P^s$ được xác định bởi $s + 1$ điểm độc lập $B_1, \dots, B_{s+1}$. Khi đó $P^r$ và $P^s$ chéo nhau khi và chỉ khi hợp gồm $r + s + 2$ điểm $\{A_1, \dots, A_{r+1}, B_1, \dots, B_{s+1}\}$ là một **hệ điểm độc lập** trong $\mathcal{P}^n$ — tức ma trận tọa độ kích thước $(r + s + 2) \times (n + 1)$ của $r + s + 2$ điểm đó có **hạng bằng $r + s + 2$**.
+   Giả sử $\mathcal{P}^r$ được xác định bởi $r + 1$ điểm độc lập $A_1, \dots, A_{r+1}$ và $\mathcal{P}^s$ được xác định bởi $s + 1$ điểm độc lập $B_1, \dots, B_{s+1}$. Khi đó $\mathcal{P}^r$ và $\mathcal{P}^s$ chéo nhau khi và chỉ khi hợp gồm $r + s + 2$ điểm $\{A_1, \dots, A_{r+1}, B_1, \dots, B_{s+1}\}$ là một **hệ điểm độc lập** trong $\mathcal{P}^n$ — tức ma trận tọa độ kích thước $(r + s + 2) \times (n + 1)$ của $r + s + 2$ điểm đó có **hạng bằng $r + s + 2$**.
 
 3. **Điều kiện theo hệ phương trình tổng quát:**
-   Giả sử đối với một mục tiêu xạ ảnh của $\mathcal{P}^n$, $P^r$ có hệ phương trình tổng quát gồm $n - r$ phương trình tuyến tính thuần nhất độc lập $M[x] = [0]$, và $P^s$ có hệ phương trình tổng quát gồm $n - s$ phương trình tuyến tính thuần nhất độc lập $N[x] = [0]$. Điểm chung của $P^r$ và $P^s$ ứng với nghiệm không tầm thường $[x] \neq [0]$ của hệ ghép $\begin{bmatrix} M \\ N \end{bmatrix}[x] = [0]$ ($2n - r - s$ phương trình, $n + 1$ ẩn). Vậy $P^r$ và $P^s$ chéo nhau khi và chỉ khi hệ ghép chỉ có nghiệm tầm thường, tức là:
+   Giả sử đối với một mục tiêu xạ ảnh của $\mathcal{P}^n$, $\mathcal{P}^r$ có hệ phương trình tổng quát gồm $n - r$ phương trình tuyến tính thuần nhất độc lập $M[x] = [0]$, và $\mathcal{P}^s$ có hệ phương trình tổng quát gồm $n - s$ phương trình tuyến tính thuần nhất độc lập $N[x] = [0]$. Điểm chung của $\mathcal{P}^r$ và $\mathcal{P}^s$ ứng với nghiệm không tầm thường $[x] \neq [0]$ của hệ ghép $\begin{bmatrix} M \\ N \end{bmatrix}[x] = [0]$ ($2n - r - s$ phương trình, $n + 1$ ẩn). Vậy $\mathcal{P}^r$ và $\mathcal{P}^s$ chéo nhau khi và chỉ khi hệ ghép chỉ có nghiệm tầm thường, tức là:
    $$
    \operatorname{rank}\begin{bmatrix} M \\ N \end{bmatrix} = n + 1.
    $$
@@ -535,24 +535,24 @@ Giả sử trong $\mathcal{P}^n = (X, \pi, V^{n+1})$, hai phẳng $P^r$ và $P^s
 </Exercise>
 
 <Exercise id="exr-p3-7" title="Bài tập 3.7 (Mô tả hình học phẳng tổng qua các đường thẳng nối hai phẳng — tr. 264)">
-Cho hai cái phẳng $P^r$ và $P^s$ của không gian $\mathcal{P}^n$. Chứng minh rằng tập hợp tất cả các điểm nằm trên tất cả các đường thẳng $MN$ với $M \in P^r, N \in P^s$ là tổng của $P^r$ và $P^s$ *(trong trường hợp suy biến $P^r = P^s = \{M_0\}$ chỉ gồm cùng một điểm duy nhất nên không có cặp $M \neq N$, tổng $P^r + P^s$ hiển nhiên chính là $\{M_0\}$)*.
+Cho hai cái phẳng $\mathcal{P}^r$ và $\mathcal{P}^s$ của không gian $\mathcal{P}^n$. Chứng minh rằng tập hợp tất cả các điểm nằm trên tất cả các đường thẳng $MN$ với $M \in \mathcal{P}^r, N \in \mathcal{P}^s$ là tổng của $\mathcal{P}^r$ và $\mathcal{P}^s$ *(trong trường hợp suy biến $\mathcal{P}^r = \mathcal{P}^s = \{M_0\}$ chỉ gồm cùng một điểm duy nhất nên không có cặp $M \neq N$, tổng $\mathcal{P}^r + \mathcal{P}^s$ hiển nhiên chính là $\{M_0\}$)*.
 
 <Hint>
-Kí hiệu $\mathcal{T}$ là hợp của $P^r \cup P^s$ với tất cả các đường thẳng $MN$ ($M \in P^r, N \in P^s, M \neq N$). Chứng minh hai chiều bao hàm $\mathcal{T} \subset P^r + P^s$ (nhờ Bài tập 3.4) và $P^r + P^s \subset \mathcal{T}$ (nhờ phân tích vectơ đại diện $\vec{x} = \vec{u} + \vec{w} \in U^{r+1} + W^{s+1}$).
+Kí hiệu $\mathcal{T}$ là hợp của $\mathcal{P}^r \cup \mathcal{P}^s$ với tất cả các đường thẳng $MN$ ($M \in \mathcal{P}^r, N \in \mathcal{P}^s, M \neq N$). Chứng minh hai chiều bao hàm $\mathcal{T} \subset \mathcal{P}^r + \mathcal{P}^s$ (nhờ Bài tập 3.4) và $\mathcal{P}^r + \mathcal{P}^s \subset \mathcal{T}$ (nhờ phân tích vectơ đại diện $\vec{x} = \vec{u} + \vec{w} \in U^{r+1} + W^{s+1}$).
 </Hint>
 
 <Solution>
-Giả sử $P^r = \pi\bigl[P(U^{r+1})\bigr]$ và $P^s = \pi\bigl[P(W^{s+1})\bigr]$, khi đó phẳng tổng là $P^r + P^s = \pi\bigl[P(U^{r+1} + W^{s+1})\bigr]$. Nếu một trong hai phẳng nằm trọn trong phẳng kia, chẳng hạn $P^r \subset P^s$ (với $\dim P^s \ge 1$), thì $P^r + P^s = P^s$; mặt khác lấy cố định $M \in P^r$, với mọi $X \in P^s \setminus \{M\}$ đường thẳng $MX$ đi qua $M \in P^r$ và $N = X \in P^s$ chứa cả $M$ lẫn $X$, nên hợp mọi đường thẳng $MN$ ($M \in P^r, N \in P^s, M \neq N$) bằng đúng $P^s = P^r + P^s$. Xét trường hợp tổng quát khi có ít nhất một cặp $M \in P^r, N \in P^s$ phân biệt, gọi $\mathcal{T}$ là tập hợp tất cả các điểm thuộc các đường thẳng $MN$ ($M \in P^r, N \in P^s, M \neq N$):
+Giả sử $\mathcal{P}^r = \pi\bigl[P(U^{r+1})\bigr]$ và $\mathcal{P}^s = \pi\bigl[P(W^{s+1})\bigr]$, khi đó phẳng tổng là $\mathcal{P}^r + \mathcal{P}^s = \pi\bigl[P(U^{r+1} + W^{s+1})\bigr]$. Nếu một trong hai phẳng nằm trọn trong phẳng kia, chẳng hạn $\mathcal{P}^r \subset \mathcal{P}^s$ (với $\dim \mathcal{P}^s \ge 1$), thì $\mathcal{P}^r + \mathcal{P}^s = \mathcal{P}^s$; mặt khác lấy cố định $M \in \mathcal{P}^r$, với mọi $X \in \mathcal{P}^s \setminus \{M\}$ đường thẳng $MX$ đi qua $M \in \mathcal{P}^r$ và $N = X \in \mathcal{P}^s$ chứa cả $M$ lẫn $X$, nên hợp mọi đường thẳng $MN$ ($M \in \mathcal{P}^r, N \in \mathcal{P}^s, M \neq N$) bằng đúng $\mathcal{P}^s = \mathcal{P}^r + \mathcal{P}^s$. Xét trường hợp tổng quát khi có ít nhất một cặp $M \in \mathcal{P}^r, N \in \mathcal{P}^s$ phân biệt, gọi $\mathcal{T}$ là tập hợp tất cả các điểm thuộc các đường thẳng $MN$ ($M \in \mathcal{P}^r, N \in \mathcal{P}^s, M \neq N$):
 
-1. **Chiều $\mathcal{T} \subset P^r + P^s$:**
-   Với mọi $M \in P^r$ và $N \in P^s$ thỏa $M \neq N$, hai điểm phân biệt $M, N$ là $2$ điểm độc lập cùng thuộc phẳng tổng $P^r + P^s$. Theo Bài tập 3.4 (ứng với $1$-phẳng đi qua $2$ điểm độc lập của phẳng $P^r + P^s$), toàn bộ đường thẳng $MN$ nằm trên $P^r + P^s$. Do đó $\mathcal{T} \subset P^r + P^s$.
+1. **Chiều $\mathcal{T} \subset \mathcal{P}^r + \mathcal{P}^s$:**
+   Với mọi $M \in \mathcal{P}^r$ và $N \in \mathcal{P}^s$ thỏa $M \neq N$, hai điểm phân biệt $M, N$ là $2$ điểm độc lập cùng thuộc phẳng tổng $\mathcal{P}^r + \mathcal{P}^s$. Theo Bài tập 3.4 (ứng với $1$-phẳng đi qua $2$ điểm độc lập của phẳng $\mathcal{P}^r + \mathcal{P}^s$), toàn bộ đường thẳng $MN$ nằm trên $\mathcal{P}^r + \mathcal{P}^s$. Do đó $\mathcal{T} \subset \mathcal{P}^r + \mathcal{P}^s$.
 
-2. **Chiều $P^r + P^s \subset \mathcal{T}$:**
-   Lấy một điểm $X \in P^r + P^s$ bất kì, có vectơ đại diện $\vec{x} \in (U^{r+1} + W^{s+1}) \setminus \{\vec{0}\}$. Tồn tại $\vec{u} \in U^{r+1}$ và $\vec{w} \in W^{s+1}$ sao cho $\vec{x} = \vec{u} + \vec{w}$:
-   - Nếu $\vec{u} = \vec{0}$ (hoặc $\vec{w} = \vec{0}$, hoặc $\vec{u}, \vec{w}$ cộng tuyến), thì $\vec{x} \in W^{s+1}$ hoặc $\vec{x} \in U^{r+1}$, nghĩa là $X \in P^r \cup P^s$. Vì tồn tại ít nhất một điểm trong $P^r \cup P^s$ khác $X$ (chẳng hạn nếu $X \in P^r$ và có $N_0 \in P^s \setminus \{X\}$, thì $X$ nằm trên đường thẳng $X N_0$; còn nếu $P^s = \{X\}$ và $\dim P^r \ge 1$, lấy $M_0 \in P^r \setminus \{X\}$ thì $X$ nằm trên đường thẳng $M_0 X$), điểm $X$ luôn thuộc $\mathcal{T}$.
-   - Nếu $\vec{u} \neq \vec{0}$, $\vec{w} \neq \vec{0}$ và hai vectơ $\vec{u}, \vec{w}$ độc lập tuyến tính: đặt $M = \pi\bigl(\operatorname{span}\{\vec{u}\}\bigr) \in P^r$ và $N = \pi\bigl(\operatorname{span}\{\vec{w}\}\bigr) \in P^s$, thì $M \neq N$. Đường thẳng $MN$ liên kết với không gian con hai chiều $\operatorname{span}\{\vec{u}, \vec{w}\}$; vì $\vec{x} = 1 \cdot \vec{u} + 1 \cdot \vec{w} \in \operatorname{span}\{\vec{u}, \vec{w}\}$, điểm $X$ nằm trên đường thẳng $MN$, suy ra $X \in \mathcal{T}$.
+2. **Chiều $\mathcal{P}^r + \mathcal{P}^s \subset \mathcal{T}$:**
+   Lấy một điểm $X \in \mathcal{P}^r + \mathcal{P}^s$ bất kì, có vectơ đại diện $\vec{x} \in (U^{r+1} + W^{s+1}) \setminus \{\vec{0}\}$. Tồn tại $\vec{u} \in U^{r+1}$ và $\vec{w} \in W^{s+1}$ sao cho $\vec{x} = \vec{u} + \vec{w}$:
+   - Nếu $\vec{u} = \vec{0}$ (hoặc $\vec{w} = \vec{0}$, hoặc $\vec{u}, \vec{w}$ cộng tuyến), thì $\vec{x} \in W^{s+1}$ hoặc $\vec{x} \in U^{r+1}$, nghĩa là $X \in \mathcal{P}^r \cup \mathcal{P}^s$. Vì tồn tại ít nhất một điểm trong $\mathcal{P}^r \cup \mathcal{P}^s$ khác $X$ (chẳng hạn nếu $X \in \mathcal{P}^r$ và có $N_0 \in \mathcal{P}^s \setminus \{X\}$, thì $X$ nằm trên đường thẳng $X N_0$; còn nếu $\mathcal{P}^s = \{X\}$ và $\dim \mathcal{P}^r \ge 1$, lấy $M_0 \in \mathcal{P}^r \setminus \{X\}$ thì $X$ nằm trên đường thẳng $M_0 X$), điểm $X$ luôn thuộc $\mathcal{T}$.
+   - Nếu $\vec{u} \neq \vec{0}$, $\vec{w} \neq \vec{0}$ và hai vectơ $\vec{u}, \vec{w}$ độc lập tuyến tính: đặt $M = \pi\bigl(\operatorname{span}\{\vec{u}\}\bigr) \in \mathcal{P}^r$ và $N = \pi\bigl(\operatorname{span}\{\vec{w}\}\bigr) \in \mathcal{P}^s$, thì $M \neq N$. Đường thẳng $MN$ liên kết với không gian con hai chiều $\operatorname{span}\{\vec{u}, \vec{w}\}$; vì $\vec{x} = 1 \cdot \vec{u} + 1 \cdot \vec{w} \in \operatorname{span}\{\vec{u}, \vec{w}\}$, điểm $X$ nằm trên đường thẳng $MN$, suy ra $X \in \mathcal{T}$.
 
-Từ (1) và (2) suy ra $\mathcal{T} = P^r + P^s$.
+Từ (1) và (2) suy ra $\mathcal{T} = \mathcal{P}^r + \mathcal{P}^s$.
 </Solution>
 </Exercise>
 

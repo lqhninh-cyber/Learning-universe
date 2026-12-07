@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-07T06:04:17.399Z",
+  "updatedAt": "2026-12-07T06:25:45.466Z",
   "lessons": {
     "tap-hop-anh-xa-va-cong-cu-so-hoc": {
       "path": "content/algebraic-structures/00-ngon-ngu-va-cong-cu-dai-so/01-tap-hop-anh-xa-va-cong-cu-so-hoc.mdx",
@@ -971,7 +971,7 @@
       "path": "content/affine-geometry/02-khong-gian-euclide/02-khong-gian-euclide.mdx",
       "status": "published",
       "version": "1.0.0",
-      "sha256": "02c5e4a4835db93f583cc8b5151c3a4b29d5897e8f1f4d825872a4d634c71b4d",
+      "sha256": "36be72923d567a598a8ed7a0552da52aba422abcec7c8ed758a781df42172408",
       "numberedBlocks": {
         "def-e2-1": "2.2.1",
         "ex-e2-a": "2.2.1",
@@ -1257,7 +1257,7 @@
       "path": "content/affine-geometry/03-khong-gian-xa-anh/03-phuong-trinh-cua-m-phang-trong-khong-gian-xa-anh.mdx",
       "status": "published",
       "version": "1.0.0",
-      "sha256": "9717d3ebce3907b99682753b246b25b495d86a1848efbd3ac597bac142acc105",
+      "sha256": "0d18a1b2cb5f1e1a3ab2b5b77de6703de3e67001c8cc157887614d34b9dd1101",
       "numberedBlocks": {
         "thm-p3-1": "3.3.1",
         "ex-p3-2": "3.3.1",
