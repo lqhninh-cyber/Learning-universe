@@ -22,8 +22,9 @@ Trên Windows khi PowerShell chặn `npm.ps1`, luôn gọi qua `npm.cmd` và `np
 
 ## 3. Quy tắc bắt buộc
 
-Mọi agent phải tuân thủ nghiêm ngặt 3 bộ quy tắc trong `.agents/rules/`:
+Mọi agent phải tuân thủ nghiêm ngặt 4 bộ quy tắc trong `.agents/rules/`:
 
 - @[Bảo vệ nội dung học thuật](.agents/rules/content-protection.md)
 - @[Liêm chính học thuật và giáo trình](.agents/rules/academic-integrity.md)
 - @[Quy ước mã nguồn và đường dẫn](.agents/rules/code-conventions.md)
+- @[Tự động commit và push an toàn](.agents/rules/git-auto-ship.md)
