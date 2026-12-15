@@ -387,6 +387,24 @@ function buildAllSearchableItems(): readonly CommandResultItem[] {
       'Đề thi HK',
     );
   }
+  items.push({
+    id: 'review-gdh-quiz-bank-educ2802',
+    category: 'reviews',
+    knowledgeKind: 'review',
+    badgeLabel: BLOCK_BADGE_LABELS.review,
+    title: 'Trắc nghiệm & Thi thử Giáo dục học (EDUC2802 — 300 câu)',
+    subtitle:
+      'Ngân hàng 300 câu HCMUE · 199 câu Trọng tâm cuối kỳ A2.4 (ND2,3,4) · Đề thi thử 50 câu / 45 phút',
+    snippetText:
+      'Luyện tập tức thời có giải thích trích nguồn, Sổ tay câu hay sai tự gỡ khi đúng 2 lần liên tiếp và Thi thử chuẩn A2.4 chấm thang điểm 10 theo CLO1–CLO9.',
+    breadcrumb: 'Giáo dục học · Trắc nghiệm & Thi thử A2.4',
+    badge: '300 CÂU',
+    href: ROUTES.gdhQuiz,
+    keywords:
+      'trac nghiem giao duc hoc educ2802 thi thu a2.4 300 cau 50 cau 45 phut hcmue clo nd1 nd2 nd3 nd4 nd5 so tay cau sai',
+    priorityBoost: 18,
+  });
+
   for (const cs of PEDAGOGICAL_CASE_STUDIES) {
     items.push({
       id: `review-gdh-case-${cs.id}`,

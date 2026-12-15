@@ -6,6 +6,7 @@ import {
   BookOpen,
   Download,
   ExternalLink,
+  FileCheck2,
   FileText,
   GraduationCap,
   Layers,
@@ -14,7 +15,7 @@ import {
   Sparkles,
   Target,
 } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { AtmosphericCanopy } from '@/components/atmosphere/AtmosphericCanopy';
 import {
@@ -51,13 +52,19 @@ import { EXTERNAL_LINKS, GOOGLE_DRIVE_DOCS_URL, ROUTES } from '@/shared/config/r
 import { cn } from '@/shared/lib/cn';
 import { matchesVietnameseQuery } from '@/shared/lib/vietnamese';
 import { FadeIn } from '@/shared/motion/FadeIn';
-import { Badge, Button, Card } from '@/shared/ui';
+import { Badge, Button, Card, Skeleton } from '@/shared/ui';
 
-type CourseWorkspaceTab = 'roadmap' | 'documents' | 'specialized' | 'overview';
+const LazyGdhQuizWorkspace = lazy(async () => {
+  const mod = await import('@/features/gdh-quiz/GdhQuizWorkspace');
+  return { default: mod.GdhQuizWorkspace };
+});
+
+type CourseWorkspaceTab = 'roadmap' | 'documents' | 'specialized' | 'quiz' | 'overview';
 
 function resolveWorkspaceTab(rawTab: string | null): CourseWorkspaceTab | null {
   if (!rawTab) return null;
   if (rawTab === 'exams') return 'specialized';
+  if (rawTab === 'trac-nghiem' || rawTab === 'quiz') return 'quiz';
   if (
     rawTab === 'roadmap' ||
     rawTab === 'documents' ||
@@ -258,6 +265,12 @@ export function SubjectOverviewPage() {
         label: 'Tình huống sư phạm & Rubric',
         badge: 'Thực hành',
         icon: Sparkles,
+      });
+      tabs.push({
+        id: 'quiz',
+        label: 'Trắc nghiệm A2.4',
+        badge: '300 câu',
+        icon: FileCheck2,
       });
     } else if (
       subject.slug === 'giai-tich-ham-mot-bien' ||
@@ -727,296 +740,336 @@ export function SubjectOverviewPage() {
               <div className="space-y-6">
                 {/* 3.1 Dành cho môn Giáo dục học: Tình huống sư phạm & Rubric đánh giá */}
                 {subject.slug === 'giao-duc-hoc' && (
-                  <Card className="border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-6 shadow-xs sm:p-8">
-                    <div className="space-y-6">
-                      <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] pb-4 md:flex-row md:items-center md:justify-between">
+                  <>
+                    <Card className="border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 shadow-2xs sm:p-6">
+                      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
                         <div className="space-y-1">
-                          <div className="flex items-center gap-2">
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-os)]/35 bg-[var(--accent-os)]/10 px-2.5 py-0.5 text-xs font-bold text-[var(--accent-os)]">
-                              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>Không gian Thực hành Sư phạm</span>
-                            </span>
-                            <Badge variant="neutral">Công cụ tương tác</Badge>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Badge variant="subject">EDUC2802 · Ngân hàng 300 câu</Badge>
+                            <Badge variant="neutral">
+                              199 câu Trọng tâm A2.4 · Đề 50 câu / 45&apos;
+                            </Badge>
                           </div>
-                          <h2 className="text-xl font-bold tracking-tight text-[var(--text-main)] sm:text-2xl">
-                            Bộ Tiêu chí Rubric, Tình huống Thực tế &amp; Nguyên tắc Giáo dục
-                          </h2>
+                          <h3 className="text-base font-bold text-[var(--text-main)] sm:text-lg">
+                            Luyện tập tức thời &amp; Thi thử chuẩn A2.4 Giáo dục học
+                          </h3>
+                          <p className="max-w-2xl text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+                            Ôn luyện theo từng Nội dung ND1–ND5, tự động lưu Sổ tay câu hay sai và
+                            chấm điểm thang 10 kèm phân tích tỉ lệ đạt từng CLO.
+                          </p>
                         </div>
-
-                        {/* Tabs chuyển đổi giữa 4 công cụ */}
-                        <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1 text-xs font-medium">
-                          <button
-                            type="button"
-                            onClick={() => setActivePedagogyTab('rubrics')}
-                            className={cn(
-                              'cursor-pointer rounded-lg px-3 py-1.5 transition-all',
-                              activePedagogyTab === 'rubrics'
-                                ? 'bg-[var(--bg-workspace)] font-bold text-[var(--accent-os)] shadow-2xs'
-                                : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]',
-                            )}
-                          >
-                            Rubric A.1.2 &amp; A.1.9
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setActivePedagogyTab('principles')}
-                            className={cn(
-                              'cursor-pointer rounded-lg px-3 py-1.5 transition-all',
-                              activePedagogyTab === 'principles'
-                                ? 'bg-[var(--bg-workspace)] font-bold text-[var(--accent-os)] shadow-2xs'
-                                : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]',
-                            )}
-                          >
-                            6 Nguyên tắc GD
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setActivePedagogyTab('cases')}
-                            className={cn(
-                              'cursor-pointer rounded-lg px-3 py-1.5 transition-all',
-                              activePedagogyTab === 'cases'
-                                ? 'bg-[var(--bg-workspace)] font-bold text-[var(--accent-os)] shadow-2xs'
-                                : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]',
-                            )}
-                          >
-                            Tình huống thực tế
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setActivePedagogyTab('legal')}
-                            className={cn(
-                              'cursor-pointer rounded-lg px-3 py-1.5 transition-all',
-                              activePedagogyTab === 'legal'
-                                ? 'bg-[var(--bg-workspace)] font-bold text-[var(--accent-os)] shadow-2xs'
-                                : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]',
-                            )}
-                          >
-                            Trích dẫn Pháp quy
-                          </button>
+                        <div className="flex shrink-0 flex-wrap items-center gap-2">
+                          <Button asChild variant="outline" size="sm" className="text-xs">
+                            <Link to={`${ROUTES.gdhQuiz}?mode=exam`}>
+                              <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Thi thử 50 câu (45&apos;)</span>
+                            </Link>
+                          </Button>
+                          <Button asChild variant="subject" size="sm" className="text-xs">
+                            <Link to={ROUTES.gdhQuiz}>
+                              <span>Vào Luyện tập 300 câu</span>
+                              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </Link>
+                          </Button>
                         </div>
                       </div>
+                    </Card>
 
-                      {/* Sub-tab 1: Tổng hợp 3 Bài Thực hành Nghiệp vụ Sư phạm (EDUC2802) */}
-                      {activePedagogyTab === 'rubrics' && (
-                        <div className="space-y-6">
-                          <div className="grid gap-6 lg:grid-cols-3">
-                            {/* Thẻ Thực hành 1 */}
-                            <div className="flex flex-col justify-between space-y-3 rounded-2xl border border-[#CFDADB] bg-[#EAF0F1]/60 p-5">
-                              <div className="space-y-2.5">
-                                <div className="flex items-center justify-between">
-                                  <span className="font-serif text-sm font-bold text-[#29383D]">
-                                    Thực hành 1: 20 Tình huống Sư phạm
-                                  </span>
-                                  <Badge variant="subject">CLO4, CLO5</Badge>
-                                </div>
-                                <p className="text-xs leading-relaxed text-[#55676B]">
-                                  Phân tích và giải quyết 20 tình huống sư phạm thực tế ở trường phổ
-                                  thông theo đúng quy trình 5 bước (Mục 3.3.6 Giáo trình HCMUE tr.
-                                  65–66).
-                                </p>
-                                <div className="space-y-1.5 text-xs">
-                                  <div className="flex items-center justify-between rounded-lg border border-[#CFDADB] bg-[#F7FAFA] p-2">
-                                    <span className="font-medium text-[#29383D]">
-                                      Quy trình chuẩn HCMUE
-                                    </span>
-                                    <span className="font-bold text-[#3F6570]">5 bước xử lí</span>
-                                  </div>
-                                  <div className="flex items-center justify-between rounded-lg border border-[#CFDADB] bg-[#F7FAFA] p-2">
-                                    <span className="font-medium text-[#29383D]">
-                                      Ngân hàng tình huống
-                                    </span>
-                                    <span className="font-bold text-[#3F6570]">20 tình huống</span>
-                                  </div>
-                                </div>
-                              </div>
-                              <Button
-                                asChild
-                                variant="subject"
-                                size="sm"
-                                className="mt-2 w-full text-xs"
-                              >
-                                <Link to="/mon-hoc/giao-duc-hoc/khoi-thuc-hanh-nghiep-vu-su-pham/phan-tich-va-giai-quyet-20-tinh-huong-su-pham-thuc-te">
-                                  <span>Vào học Thực hành 1</span>
-                                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                                </Link>
-                              </Button>
+                    <Card className="border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-6 shadow-xs sm:p-8">
+                      <div className="space-y-6">
+                        <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] pb-4 md:flex-row md:items-center md:justify-between">
+                          <div className="space-y-1">
+                            <div className="flex items-center gap-2">
+                              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-os)]/35 bg-[var(--accent-os)]/10 px-2.5 py-0.5 text-xs font-bold text-[var(--accent-os)]">
+                                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Không gian Thực hành Sư phạm</span>
+                              </span>
+                              <Badge variant="neutral">Công cụ tương tác</Badge>
                             </div>
-
-                            {/* Thẻ Thực hành 2 */}
-                            <div className="flex flex-col justify-between space-y-3 rounded-2xl border border-[#CFDADB] bg-[#EAF0F1]/60 p-5">
-                              <div className="space-y-2.5">
-                                <div className="flex items-center justify-between">
-                                  <span className="font-serif text-sm font-bold text-[#29383D]">
-                                    Thực hành 2: Kế hoạch GVCN &amp; SHL
-                                  </span>
-                                  <Badge variant="subject">CLO6, CLO7</Badge>
-                                </div>
-                                <p className="text-xs leading-relaxed text-[#55676B]">
-                                  Lập kế hoạch giáo dục lớp chủ nhiệm theo quy trình 6 bước (Giáo
-                                  trình tr. 71–73) và thiết kế kịch bản tiết Sinh hoạt lớp tự quản.
-                                </p>
-                                <div className="space-y-1.5 text-xs">
-                                  <div className="flex items-center justify-between rounded-lg border border-[#CFDADB] bg-[#F7FAFA] p-2">
-                                    <span className="font-medium text-[#29383D]">
-                                      Kế hoạch chủ nhiệm lớp
-                                    </span>
-                                    <span className="font-bold text-[#3F6570]">
-                                      Quy trình 6 bước
-                                    </span>
-                                  </div>
-                                  <div className="flex items-center justify-between rounded-lg border border-[#CFDADB] bg-[#F7FAFA] p-2">
-                                    <span className="font-medium text-[#29383D]">
-                                      Tiết Sinh hoạt lớp
-                                    </span>
-                                    <span className="font-bold text-[#3F6570]">
-                                      Kịch bản tự quản
-                                    </span>
-                                  </div>
-                                </div>
-                              </div>
-                              <Button
-                                asChild
-                                variant="subject"
-                                size="sm"
-                                className="mt-2 w-full text-xs"
-                              >
-                                <Link to="/mon-hoc/giao-duc-hoc/khoi-thuc-hanh-nghiep-vu-su-pham/lap-ke-hoach-giao-duc-lop-chu-nhiem-va-thiet-ke-tiet-sinh-hoat-lop">
-                                  <span>Vào học Thực hành 2</span>
-                                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                                </Link>
-                              </Button>
-                            </div>
-
-                            {/* Thẻ Thực hành 3 */}
-                            <div className="flex flex-col justify-between space-y-3 rounded-2xl border border-[#CFDADB] bg-[#EAF0F1]/60 p-5">
-                              <div className="space-y-2.5">
-                                <div className="flex items-center justify-between">
-                                  <span className="font-serif text-sm font-bold text-[#29383D]">
-                                    Thực hành 3: Kế hoạch Chủ đề HĐTN
-                                  </span>
-                                  <Badge variant="subject">CLO8, CLO9</Badge>
-                                </div>
-                                <p className="text-xs leading-relaxed text-[#55676B]">
-                                  Thiết kế kế hoạch chủ đề Hoạt động trải nghiệm, hướng nghiệp tích
-                                  hợp tài liệu bồi dưỡng giáo viên cốt cán Mô đun 2 THCS &amp; THPT.
-                                </p>
-                                <div className="space-y-1.5 text-xs">
-                                  <div className="flex items-center justify-between rounded-lg border border-[#CFDADB] bg-[#F7FAFA] p-2">
-                                    <span className="font-medium text-[#29383D]">
-                                      Học liệu đối chiếu
-                                    </span>
-                                    <span className="font-bold text-[#3F6570]">
-                                      Mô đun 2 THCS/THPT
-                                    </span>
-                                  </div>
-                                  <div className="flex items-center justify-between rounded-lg border border-[#CFDADB] bg-[#F7FAFA] p-2">
-                                    <span className="font-medium text-[#29383D]">
-                                      Chương trình HĐTN 2018
-                                    </span>
-                                    <span className="font-bold text-[#3F6570]">105 tiết/năm</span>
-                                  </div>
-                                </div>
-                              </div>
-                              <Button
-                                asChild
-                                variant="subject"
-                                size="sm"
-                                className="mt-2 w-full text-xs"
-                              >
-                                <Link to="/mon-hoc/giao-duc-hoc/khoi-thuc-hanh-nghiep-vu-su-pham/thiet-ke-ke-hoach-chu-de-hoat-dong-trai-nghiem-huong-nghiep">
-                                  <span>Vào học Thực hành 3</span>
-                                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                                </Link>
-                              </Button>
-                            </div>
+                            <h2 className="text-xl font-bold tracking-tight text-[var(--text-main)] sm:text-2xl">
+                              Bộ Tiêu chí Rubric, Tình huống Thực tế &amp; Nguyên tắc Giáo dục
+                            </h2>
                           </div>
-                        </div>
-                      )}
 
-                      {/* Sub-tab 2: Ma trận 6 nguyên tắc */}
-                      {activePedagogyTab === 'principles' && <PrincipleMatrix />}
-
-                      {/* Sub-tab 3: Tình huống thực tế */}
-                      {activePedagogyTab === 'cases' && (
-                        <div className="space-y-4">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-stone-700 uppercase">
-                              Chọn tình huống mẫu:
-                            </span>
-                            <Link
-                              to="/mon-hoc/giao-duc-hoc/khoi-thuc-hanh-nghiep-vu-su-pham/phan-tich-va-giai-quyet-20-tinh-huong-su-pham-thuc-te"
-                              className="text-xs font-semibold text-teal-800 hover:underline"
+                          {/* Tabs chuyển đổi giữa 4 công cụ */}
+                          <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1 text-xs font-medium">
+                            <button
+                              type="button"
+                              onClick={() => setActivePedagogyTab('rubrics')}
+                              className={cn(
+                                'cursor-pointer rounded-lg px-3 py-1.5 transition-all',
+                                activePedagogyTab === 'rubrics'
+                                  ? 'bg-[var(--bg-workspace)] font-bold text-[var(--accent-os)] shadow-2xs'
+                                  : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]',
+                              )}
                             >
-                              Xem toàn bộ 20 tình huống &rarr;
-                            </Link>
+                              Rubric A.1.2 &amp; A.1.9
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setActivePedagogyTab('principles')}
+                              className={cn(
+                                'cursor-pointer rounded-lg px-3 py-1.5 transition-all',
+                                activePedagogyTab === 'principles'
+                                  ? 'bg-[var(--bg-workspace)] font-bold text-[var(--accent-os)] shadow-2xs'
+                                  : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]',
+                              )}
+                            >
+                              6 Nguyên tắc GD
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setActivePedagogyTab('cases')}
+                              className={cn(
+                                'cursor-pointer rounded-lg px-3 py-1.5 transition-all',
+                                activePedagogyTab === 'cases'
+                                  ? 'bg-[var(--bg-workspace)] font-bold text-[var(--accent-os)] shadow-2xs'
+                                  : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]',
+                              )}
+                            >
+                              Tình huống thực tế
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setActivePedagogyTab('legal')}
+                              className={cn(
+                                'cursor-pointer rounded-lg px-3 py-1.5 transition-all',
+                                activePedagogyTab === 'legal'
+                                  ? 'bg-[var(--bg-workspace)] font-bold text-[var(--accent-os)] shadow-2xs'
+                                  : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]',
+                              )}
+                            >
+                              Trích dẫn Pháp quy
+                            </button>
                           </div>
-                          <div className="flex flex-wrap gap-2">
-                            {PEDAGOGICAL_CASE_STUDIES.map((c) => (
-                              <button
-                                key={c.id}
-                                type="button"
-                                onClick={() => setActiveCaseStudyId(c.id)}
-                                className={cn(
-                                  'rounded-xl border px-3 py-1.5 text-xs font-medium transition-all',
-                                  activeCaseStudyId === c.id
-                                    ? 'border-amber-800 bg-amber-800 text-white shadow-2xs'
-                                    : 'border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100',
-                                )}
+                        </div>
+
+                        {/* Sub-tab 1: Tổng hợp 3 Bài Thực hành Nghiệp vụ Sư phạm (EDUC2802) */}
+                        {activePedagogyTab === 'rubrics' && (
+                          <div className="space-y-6">
+                            <div className="grid gap-6 lg:grid-cols-3">
+                              {/* Thẻ Thực hành 1 */}
+                              <div className="flex flex-col justify-between space-y-3 rounded-2xl border border-[#CFDADB] bg-[#EAF0F1]/60 p-5">
+                                <div className="space-y-2.5">
+                                  <div className="flex items-center justify-between">
+                                    <span className="font-serif text-sm font-bold text-[#29383D]">
+                                      Thực hành 1: 20 Tình huống Sư phạm
+                                    </span>
+                                    <Badge variant="subject">CLO4, CLO5</Badge>
+                                  </div>
+                                  <p className="text-xs leading-relaxed text-[#55676B]">
+                                    Phân tích và giải quyết 20 tình huống sư phạm thực tế ở trường
+                                    phổ thông theo đúng quy trình 5 bước (Mục 3.3.6 Giáo trình HCMUE
+                                    tr. 65–66).
+                                  </p>
+                                  <div className="space-y-1.5 text-xs">
+                                    <div className="flex items-center justify-between rounded-lg border border-[#CFDADB] bg-[#F7FAFA] p-2">
+                                      <span className="font-medium text-[#29383D]">
+                                        Quy trình chuẩn HCMUE
+                                      </span>
+                                      <span className="font-bold text-[#3F6570]">5 bước xử lí</span>
+                                    </div>
+                                    <div className="flex items-center justify-between rounded-lg border border-[#CFDADB] bg-[#F7FAFA] p-2">
+                                      <span className="font-medium text-[#29383D]">
+                                        Ngân hàng tình huống
+                                      </span>
+                                      <span className="font-bold text-[#3F6570]">
+                                        20 tình huống
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                                <Button
+                                  asChild
+                                  variant="subject"
+                                  size="sm"
+                                  className="mt-2 w-full text-xs"
+                                >
+                                  <Link to="/mon-hoc/giao-duc-hoc/khoi-thuc-hanh-nghiep-vu-su-pham/phan-tich-va-giai-quyet-20-tinh-huong-su-pham-thuc-te">
+                                    <span>Vào học Thực hành 1</span>
+                                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </Link>
+                                </Button>
+                              </div>
+
+                              {/* Thẻ Thực hành 2 */}
+                              <div className="flex flex-col justify-between space-y-3 rounded-2xl border border-[#CFDADB] bg-[#EAF0F1]/60 p-5">
+                                <div className="space-y-2.5">
+                                  <div className="flex items-center justify-between">
+                                    <span className="font-serif text-sm font-bold text-[#29383D]">
+                                      Thực hành 2: Kế hoạch GVCN &amp; SHL
+                                    </span>
+                                    <Badge variant="subject">CLO6, CLO7</Badge>
+                                  </div>
+                                  <p className="text-xs leading-relaxed text-[#55676B]">
+                                    Lập kế hoạch giáo dục lớp chủ nhiệm theo quy trình 6 bước (Giáo
+                                    trình tr. 71–73) và thiết kế kịch bản tiết Sinh hoạt lớp tự
+                                    quản.
+                                  </p>
+                                  <div className="space-y-1.5 text-xs">
+                                    <div className="flex items-center justify-between rounded-lg border border-[#CFDADB] bg-[#F7FAFA] p-2">
+                                      <span className="font-medium text-[#29383D]">
+                                        Kế hoạch chủ nhiệm lớp
+                                      </span>
+                                      <span className="font-bold text-[#3F6570]">
+                                        Quy trình 6 bước
+                                      </span>
+                                    </div>
+                                    <div className="flex items-center justify-between rounded-lg border border-[#CFDADB] bg-[#F7FAFA] p-2">
+                                      <span className="font-medium text-[#29383D]">
+                                        Tiết Sinh hoạt lớp
+                                      </span>
+                                      <span className="font-bold text-[#3F6570]">
+                                        Kịch bản tự quản
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                                <Button
+                                  asChild
+                                  variant="subject"
+                                  size="sm"
+                                  className="mt-2 w-full text-xs"
+                                >
+                                  <Link to="/mon-hoc/giao-duc-hoc/khoi-thuc-hanh-nghiep-vu-su-pham/lap-ke-hoach-giao-duc-lop-chu-nhiem-va-thiet-ke-tiet-sinh-hoat-lop">
+                                    <span>Vào học Thực hành 2</span>
+                                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </Link>
+                                </Button>
+                              </div>
+
+                              {/* Thẻ Thực hành 3 */}
+                              <div className="flex flex-col justify-between space-y-3 rounded-2xl border border-[#CFDADB] bg-[#EAF0F1]/60 p-5">
+                                <div className="space-y-2.5">
+                                  <div className="flex items-center justify-between">
+                                    <span className="font-serif text-sm font-bold text-[#29383D]">
+                                      Thực hành 3: Kế hoạch Chủ đề HĐTN
+                                    </span>
+                                    <Badge variant="subject">CLO8, CLO9</Badge>
+                                  </div>
+                                  <p className="text-xs leading-relaxed text-[#55676B]">
+                                    Thiết kế kế hoạch chủ đề Hoạt động trải nghiệm, hướng nghiệp
+                                    tích hợp tài liệu bồi dưỡng giáo viên cốt cán Mô đun 2 THCS
+                                    &amp; THPT.
+                                  </p>
+                                  <div className="space-y-1.5 text-xs">
+                                    <div className="flex items-center justify-between rounded-lg border border-[#CFDADB] bg-[#F7FAFA] p-2">
+                                      <span className="font-medium text-[#29383D]">
+                                        Học liệu đối chiếu
+                                      </span>
+                                      <span className="font-bold text-[#3F6570]">
+                                        Mô đun 2 THCS/THPT
+                                      </span>
+                                    </div>
+                                    <div className="flex items-center justify-between rounded-lg border border-[#CFDADB] bg-[#F7FAFA] p-2">
+                                      <span className="font-medium text-[#29383D]">
+                                        Chương trình HĐTN 2018
+                                      </span>
+                                      <span className="font-bold text-[#3F6570]">105 tiết/năm</span>
+                                    </div>
+                                  </div>
+                                </div>
+                                <Button
+                                  asChild
+                                  variant="subject"
+                                  size="sm"
+                                  className="mt-2 w-full text-xs"
+                                >
+                                  <Link to="/mon-hoc/giao-duc-hoc/khoi-thuc-hanh-nghiep-vu-su-pham/thiet-ke-ke-hoach-chu-de-hoat-dong-trai-nghiem-huong-nghiep">
+                                    <span>Vào học Thực hành 3</span>
+                                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </Link>
+                                </Button>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Sub-tab 2: Ma trận 6 nguyên tắc */}
+                        {activePedagogyTab === 'principles' && <PrincipleMatrix />}
+
+                        {/* Sub-tab 3: Tình huống thực tế */}
+                        {activePedagogyTab === 'cases' && (
+                          <div className="space-y-4">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-bold text-stone-700 uppercase">
+                                Chọn tình huống mẫu:
+                              </span>
+                              <Link
+                                to="/mon-hoc/giao-duc-hoc/khoi-thuc-hanh-nghiep-vu-su-pham/phan-tich-va-giai-quyet-20-tinh-huong-su-pham-thuc-te"
+                                className="text-xs font-semibold text-teal-800 hover:underline"
                               >
-                                Tình huống {c.id}
-                              </button>
-                            ))}
+                                Xem toàn bộ 20 tình huống &rarr;
+                              </Link>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                              {PEDAGOGICAL_CASE_STUDIES.map((c) => (
+                                <button
+                                  key={c.id}
+                                  type="button"
+                                  onClick={() => setActiveCaseStudyId(c.id)}
+                                  className={cn(
+                                    'rounded-xl border px-3 py-1.5 text-xs font-medium transition-all',
+                                    activeCaseStudyId === c.id
+                                      ? 'border-amber-800 bg-amber-800 text-white shadow-2xs'
+                                      : 'border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100',
+                                  )}
+                                >
+                                  Tình huống {c.id}
+                                </button>
+                              ))}
+                            </div>
+
+                            {PEDAGOGICAL_CASE_STUDIES.find((c) => c.id === activeCaseStudyId) && (
+                              <CaseStudyBox
+                                caseStudy={PEDAGOGICAL_CASE_STUDIES.find(
+                                  (c) => c.id === activeCaseStudyId,
+                                )!}
+                              />
+                            )}
                           </div>
+                        )}
 
-                          {PEDAGOGICAL_CASE_STUDIES.find((c) => c.id === activeCaseStudyId) && (
-                            <CaseStudyBox
-                              caseStudy={PEDAGOGICAL_CASE_STUDIES.find(
-                                (c) => c.id === activeCaseStudyId,
-                              )!}
+                        {/* Sub-tab 4: Trích dẫn pháp quy */}
+                        {activePedagogyTab === 'legal' && (
+                          <div className="grid gap-4 md:grid-cols-2">
+                            <LegalQuoteCard
+                              lawTitle="Luật Giáo dục 2019"
+                              article="Khoản 1 Điều 28"
+                              quote="Mục tiêu của giáo dục phổ thông là nhằm phát triển toàn diện cho người học về đạo đức, trí tuệ, thể chất, thẩm mỹ, kỹ năng cơ bản, phát triển năng lực cá nhân, tính năng động và sáng tạo; hình thành nhân cách con người Việt Nam xã hội chủ nghĩa và trách nhiệm công dân."
+                              source="Luật số 43/2019/QH14"
+                              sourceUrl="/docs/giao-duc-hoc/Luat_Giao_duc_2019.pdf"
+                              significance="Định hướng cốt lõi cho mọi kế hoạch dạy học và hoạt động giáo dục trong nhà trường phổ thông."
                             />
-                          )}
-                        </div>
-                      )}
-
-                      {/* Sub-tab 4: Trích dẫn pháp quy */}
-                      {activePedagogyTab === 'legal' && (
-                        <div className="grid gap-4 md:grid-cols-2">
-                          <LegalQuoteCard
-                            lawTitle="Luật Giáo dục 2019"
-                            article="Khoản 1 Điều 28"
-                            quote="Mục tiêu của giáo dục phổ thông là nhằm phát triển toàn diện cho người học về đạo đức, trí tuệ, thể chất, thẩm mỹ, kỹ năng cơ bản, phát triển năng lực cá nhân, tính năng động và sáng tạo; hình thành nhân cách con người Việt Nam xã hội chủ nghĩa và trách nhiệm công dân."
-                            source="Luật số 43/2019/QH14"
-                            sourceUrl="/docs/giao-duc-hoc/Luat_Giao_duc_2019.pdf"
-                            significance="Định hướng cốt lõi cho mọi kế hoạch dạy học và hoạt động giáo dục trong nhà trường phổ thông."
-                          />
-                          <LegalQuoteCard
-                            lawTitle="Thông tư 20/2018/TT-BGDĐT"
-                            article="Tiêu chuẩn 1: Phẩm chất nhà giáo"
-                            quote="Tuân thủ các quy định và rèn luyện về đạo đức nhà giáo; chia sẻ kinh nghiệm, hỗ trợ đồng nghiệp trong rèn luyện đạo đức và tạo dựng phong cách nhà giáo mẫu mực."
-                            source="Quy định chuẩn nghề nghiệp giáo viên cơ sở GDPT"
-                            sourceUrl="/docs/giao-duc-hoc/Chuan_nghe_nghiep_GV_TT20.pdf"
-                            significance="Tấm gương nhân cách của người thầy là phương tiện trực quan mạnh mẽ nhất trong giáo dục đạo đức học sinh."
-                          />
-                          <LegalQuoteCard
-                            lawTitle="Điều lệ trường trung học (TT 32/2020)"
-                            article="Khoản 2 Điều 29"
-                            quote="Giáo viên chủ nhiệm có quyền: Được dự các giờ học, hoạt động giáo dục khác của học sinh lớp mình chủ nhiệm; được dự các cuộc họp của Hội đồng thi đua khen thưởng và các hội đồng kỷ luật khi giải quyết những vấn đề có liên quan đến học sinh của lớp mình chủ nhiệm."
-                            source="Thông tư số 32/2020/TT-BGDĐT"
-                            sourceUrl="/docs/giao-duc-hoc/Dieu_le_truong_trung_hoc_TT32.pdf"
-                            significance="Căn cứ pháp lý khẳng định vị thế điều phối và quyền hạn của GVCN trong việc bảo vệ quyền lợi chính đáng cho học sinh."
-                          />
-                          <LegalQuoteCard
-                            lawTitle="Chương trình GDPT 2018"
-                            article="5 Phẩm chất chủ yếu"
-                            quote="Yêu nước, Nhân ái, Chăm chỉ, Trung thực, Trách nhiệm. Đây là 5 phẩm chất nền tảng được hình thành và phát triển thông qua các môn học và hoạt động trải nghiệm."
-                            source="Khung Chương trình giáo dục phổ thông tổng thể"
-                            sourceUrl="/docs/giao-duc-hoc/CT_GDPT_2018_Tong_the.pdf"
-                            significance="Kim chỉ nam đánh giá sự tiến bộ về nhân cách của học sinh thay vì chỉ đánh giá điểm số học lực thuần túy."
-                          />
-                        </div>
-                      )}
-                    </div>
-                  </Card>
+                            <LegalQuoteCard
+                              lawTitle="Thông tư 20/2018/TT-BGDĐT"
+                              article="Tiêu chuẩn 1: Phẩm chất nhà giáo"
+                              quote="Tuân thủ các quy định và rèn luyện về đạo đức nhà giáo; chia sẻ kinh nghiệm, hỗ trợ đồng nghiệp trong rèn luyện đạo đức và tạo dựng phong cách nhà giáo mẫu mực."
+                              source="Quy định chuẩn nghề nghiệp giáo viên cơ sở GDPT"
+                              sourceUrl="/docs/giao-duc-hoc/Chuan_nghe_nghiep_GV_TT20.pdf"
+                              significance="Tấm gương nhân cách của người thầy là phương tiện trực quan mạnh mẽ nhất trong giáo dục đạo đức học sinh."
+                            />
+                            <LegalQuoteCard
+                              lawTitle="Điều lệ trường trung học (TT 32/2020)"
+                              article="Khoản 2 Điều 29"
+                              quote="Giáo viên chủ nhiệm có quyền: Được dự các giờ học, hoạt động giáo dục khác của học sinh lớp mình chủ nhiệm; được dự các cuộc họp của Hội đồng thi đua khen thưởng và các hội đồng kỷ luật khi giải quyết những vấn đề có liên quan đến học sinh của lớp mình chủ nhiệm."
+                              source="Thông tư số 32/2020/TT-BGDĐT"
+                              sourceUrl="/docs/giao-duc-hoc/Dieu_le_truong_trung_hoc_TT32.pdf"
+                              significance="Căn cứ pháp lý khẳng định vị thế điều phối và quyền hạn của GVCN trong việc bảo vệ quyền lợi chính đáng cho học sinh."
+                            />
+                            <LegalQuoteCard
+                              lawTitle="Chương trình GDPT 2018"
+                              article="5 Phẩm chất chủ yếu"
+                              quote="Yêu nước, Nhân ái, Chăm chỉ, Trung thực, Trách nhiệm. Đây là 5 phẩm chất nền tảng được hình thành và phát triển thông qua các môn học và hoạt động trải nghiệm."
+                              source="Khung Chương trình giáo dục phổ thông tổng thể"
+                              sourceUrl="/docs/giao-duc-hoc/CT_GDPT_2018_Tong_the.pdf"
+                              significance="Kim chỉ nam đánh giá sự tiến bộ về nhân cách của học sinh thay vì chỉ đánh giá điểm số học lực thuần túy."
+                            />
+                          </div>
+                        )}
+                      </div>
+                    </Card>
+                  </>
                 )}
 
                 {/* 3.2 Dành cho môn Giải tích hàm một biến: Khu vực Ôn tập qua các năm */}
@@ -1130,6 +1183,40 @@ export function SubjectOverviewPage() {
                     </div>
                   </Card>
                 )}
+              </div>
+            )}
+
+            {/* =========================================================================
+          TAB TRẮC NGHIỆM A2.4 (RIÊNG MÔN GIÁO DỤC HỌC EDUC2802 — LAZY CHUNK)
+          ========================================================================= */}
+            {activeTab === 'quiz' && subject.slug === 'giao-duc-hoc' && (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs">
+                  <span className="text-[var(--text-secondary)]">
+                    Không gian trắc nghiệm nhúng trực tiếp · Hỗ trợ phím tắt{' '}
+                    <strong className="font-mono text-[var(--text-main)]">1–4 / A–D</strong> và{' '}
+                    <strong className="font-mono text-[var(--text-main)]">← / →</strong>
+                  </span>
+                  <Link
+                    to={ROUTES.gdhQuiz}
+                    className="inline-flex items-center gap-1.5 font-semibold text-[#8F3D35] hover:underline dark:text-[#F29B91]"
+                  >
+                    <span>Mở chế độ tập trung toàn trang</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+
+                <Suspense
+                  fallback={
+                    <div className="space-y-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-6">
+                      <Skeleton className="h-6 w-56" />
+                      <Skeleton className="h-12 w-full rounded-xl" />
+                      <Skeleton className="h-44 w-full rounded-xl" />
+                    </div>
+                  }
+                >
+                  <LazyGdhQuizWorkspace embedded />
+                </Suspense>
               </div>
             )}
 

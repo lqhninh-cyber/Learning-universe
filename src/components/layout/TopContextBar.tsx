@@ -92,6 +92,19 @@ function buildContextBreadcrumbs(pathname: string): readonly BreadcrumbSegment[]
     ];
   }
 
+  const quizMatch = pathname.match(/^(?:\/(?:mon-hoc|courses))?\/([^/]+)\/trac-nghiem\/?$/);
+  if (quizMatch?.[1]) {
+    const subject = getSubjectBySlug(quizMatch[1]);
+    return [
+      { label: 'Không gian học tập', to: ROUTES.learningSpace },
+      {
+        label: subject?.title ?? quizMatch[1],
+        to: subject ? ROUTES.subjectOverview(subject.slug) : undefined,
+      },
+      { label: 'Luyện tập & Thi thử Trắc nghiệm' },
+    ];
+  }
+
   const examMatch = pathname.match(/^\/(?:mon-hoc|courses)\/([^/]+)\/de-thi\/?$/);
   if (examMatch?.[1]) {
     const subject = getSubjectBySlug(examMatch[1]);

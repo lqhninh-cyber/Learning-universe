@@ -140,6 +140,7 @@ export const LeftRail: FC<LeftRailProps> = ({ hiddenInZen = false }) => {
     pathname === ROUTES.subjects ||
     pathname.startsWith('/mon-hoc/') ||
     pathname.startsWith('/courses/') ||
+    pathname.startsWith('/giao-duc-hoc/') ||
     pathname.startsWith('/bai-hoc/');
   const isGlossaryActive = pathname === ROUTES.glossary || pathname === '/glossary';
   const isMathInkActive = pathname === ROUTES.mathInk;

@@ -1199,6 +1199,18 @@ export function LearningSpaceHub({ hubQuery, onResetQuery }: LearningSpaceHubPro
                                 </span>
 
                                 <div className="ml-auto flex flex-wrap items-center gap-2">
+                                  {subject.slug === 'giao-duc-hoc' && (
+                                    <Link
+                                      to={ROUTES.gdhQuiz}
+                                      className={cn(
+                                        'inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.98]',
+                                        palette.secondaryBtnClass,
+                                      )}
+                                    >
+                                      <span>Trắc nghiệm (300 câu)</span>
+                                    </Link>
+                                  )}
+
                                   {resumeTarget && (
                                     <Link
                                       to={ROUTES.lesson(

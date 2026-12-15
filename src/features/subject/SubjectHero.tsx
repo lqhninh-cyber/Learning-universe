@@ -1,5 +1,13 @@
 import type { ManifestSubject } from '@schemas/index';
-import { BookOpen, ExternalLink, FileText, Layers, PlayCircle, Sparkles } from 'lucide-react';
+import {
+  BookOpen,
+  ExternalLink,
+  FileCheck2,
+  FileText,
+  Layers,
+  PlayCircle,
+  Sparkles,
+} from 'lucide-react';
 import { Link } from 'react-router';
 import { SubjectHeroCanvas } from '@/components/course/SubjectHeroCanvas';
 import { SubjectPathwayDock, SubjectProgressPill } from '@/components/course/SubjectUniverseWidget';
@@ -179,6 +187,17 @@ export function SubjectHero({
                   <BookOpen className="h-4 w-4 text-[var(--subject-accent)]" aria-hidden="true" />
                   <span>Ôn tập</span>
                 </button>
+              )}
+
+              {subject.slug === 'giao-duc-hoc' && (
+                <Link
+                  to={ROUTES.gdhQuiz}
+                  data-testid="hero-gdh-quiz-cta"
+                  className={SECONDARY_CTA_CLASS}
+                >
+                  <FileCheck2 className="h-4 w-4 text-[var(--subject-accent)]" aria-hidden="true" />
+                  <span>Trắc nghiệm · 300 câu</span>
+                </Link>
               )}
 
               {subject.slug === 'hinh-hoc-affine' && (

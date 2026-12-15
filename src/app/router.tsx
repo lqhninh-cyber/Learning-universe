@@ -125,6 +125,13 @@ export const routes: RouteObject[] = [
         },
       },
       {
+        path: ROUTES.gdhQuizDirect,
+        lazy: async () => {
+          const { GdhQuizPage } = await import('@/pages/gdh-quiz/GdhQuizPage');
+          return { Component: GdhQuizPage };
+        },
+      },
+      {
         path: '/mon-hoc/:subjectSlug',
         Component: SubjectLayout,
         children: [
@@ -140,6 +147,13 @@ export const routes: RouteObject[] = [
             lazy: async () => {
               const { SubjectExamsPage } = await import('@/pages/exams/SubjectExamsPage');
               return { Component: SubjectExamsPage };
+            },
+          },
+          {
+            path: 'trac-nghiem',
+            lazy: async () => {
+              const { GdhQuizPage } = await import('@/pages/gdh-quiz/GdhQuizPage');
+              return { Component: GdhQuizPage };
             },
           },
           {
@@ -175,6 +189,13 @@ export const routes: RouteObject[] = [
             lazy: async () => {
               const { SubjectExamsPage } = await import('@/pages/exams/SubjectExamsPage');
               return { Component: SubjectExamsPage };
+            },
+          },
+          {
+            path: 'trac-nghiem',
+            lazy: async () => {
+              const { GdhQuizPage } = await import('@/pages/gdh-quiz/GdhQuizPage');
+              return { Component: GdhQuizPage };
             },
           },
           {
