@@ -1,6 +1,9 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { LearningSpaceHub } from '@/components/home/LearningSpaceHub';
+import { MotionProvider } from '@/shared/motion/MotionProvider';
+import { TooltipProvider } from '@/shared/ui/Tooltip';
 import {
   countQuestionsByScope,
   DEFAULT_GDH_PARTS,
@@ -491,5 +494,23 @@ describe('GdhQuizWorkspace & Dynamic JSON Loader — Kiểm thử tích hợp UI
     fireEvent.click(screen.getByTestId('confirm-submit-exam-btn'));
     expect(screen.getByTestId('mock-exam-report-panel')).toBeInTheDocument();
     expect(screen.getByTestId('mock-exam-score-10')).toBeInTheDocument();
+  });
+
+  it('thẻ học phần Giáo dục học hiển thị nút "Ôn tập" trỏ tới trang ôn tập GDH và không còn nhãn "Trắc nghiệm (300 câu)"', () => {
+    render(
+      <MotionProvider>
+        <TooltipProvider>
+          <MemoryRouter>
+            <LearningSpaceHub hubQuery="" onResetQuery={() => {}} />
+          </MemoryRouter>
+        </TooltipProvider>
+      </MotionProvider>,
+    );
+
+    expect(screen.queryByText(/Trắc nghiệm \(300 câu\)/i)).not.toBeInTheDocument();
+    const gdhCard = document.getElementById('atlas-subject-giao-duc-hoc');
+    expect(gdhCard).not.toBeNull();
+    const reviewLink = within(gdhCard!).getByRole('link', { name: /^Ôn tập$/i });
+    expect(reviewLink).toHaveAttribute('href', '/mon-hoc/giao-duc-hoc/trac-nghiem');
   });
 });

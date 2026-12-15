@@ -101,7 +101,7 @@ function buildContextBreadcrumbs(pathname: string): readonly BreadcrumbSegment[]
         label: subject?.title ?? quizMatch[1],
         to: subject ? ROUTES.subjectOverview(subject.slug) : undefined,
       },
-      { label: 'Luyện tập & Thi thử Trắc nghiệm' },
+      { label: 'Ôn tập & Thi thử' },
     ];
   }
 

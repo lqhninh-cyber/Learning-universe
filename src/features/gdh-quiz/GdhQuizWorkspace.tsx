@@ -7,7 +7,6 @@ import {
   Clock,
   EyeOff,
   FileCheck2,
-  Flag,
   GraduationCap,
   Keyboard,
   RotateCcw,
@@ -17,12 +16,14 @@ import {
 } from 'lucide-react';
 import { type FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
+import { BlueprintSectionFrame, SlidingTabBar, TelemetrySpecBar } from '@/components/fx';
 import { ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { Kbd, Skeleton } from '@/shared/ui';
 import { MockExamReportPanel } from './MockExamReportPanel';
 import {
   countQuestionsByScope,
+  DEFAULT_GDH_PARTS,
   gradeMockExam,
   MOCK_EXAM_DEFAULT_QUESTION_COUNT,
   MOCK_EXAM_DURATION_SECONDS,
@@ -59,7 +60,7 @@ export interface GdhQuizWorkspaceProps {
   readonly initialMode?: QuizMode;
   readonly initialScope?: QuizScopeFilter;
   readonly rng?: RandomFn;
-  /** Ẩn liên kết quay lại trang môn học khi nhúng trực tiếp bên trong tab môn học. */
+  /** Ẩn khối tiêu đề lớn khi nhúng trực tiếp bên trong tab môn học. */
   readonly embedded?: boolean;
 }
 
@@ -68,19 +69,37 @@ type PostExamReviewFilter = 'all' | 'wrong' | 'unanswered' | 'flagged';
 interface ScopeOptionItem {
   readonly id: QuizScopeFilter;
   readonly shortLabel: string;
+  readonly tooltip?: string;
 }
 
-const SCOPE_OPTIONS: readonly ScopeOptionItem[] = [
-  { id: 'final-focus', shortLabel: 'Trọng tâm A2.4 (ND2,3,4)' },
-  { id: 'all', shortLabel: 'Tất cả ngân hàng' },
-  { id: 'tier-1', shortLabel: 'Chuẩn HCMUE Tầng 1' },
-  { id: 'part-1', shortLabel: 'ND1' },
-  { id: 'part-2', shortLabel: 'ND2' },
-  { id: 'part-3', shortLabel: 'ND3' },
-  { id: 'part-4', shortLabel: 'ND4' },
-  { id: 'part-5', shortLabel: 'ND5' },
-  { id: 'wrong-book', shortLabel: 'Sổ tay câu hay sai' },
+const PRIMARY_SCOPE_OPTIONS: readonly ScopeOptionItem[] = [
+  {
+    id: 'final-focus',
+    shortLabel: 'Trọng tâm A2.4 (ND2–4)',
+    tooltip: '199 câu trọng tâm thi kết thúc học phần A2.4 (Nội dung 2, 3, 4)',
+  },
+  {
+    id: 'all',
+    shortLabel: 'Toàn bộ ngân hàng',
+    tooltip: 'Đầy đủ 300 câu hỏi bao phủ toàn bộ 5 Nội dung học phần EDUC2802',
+  },
+  {
+    id: 'tier-1',
+    shortLabel: 'Chuẩn HCMUE Tầng 1',
+    tooltip: '250 câu hỏi cốt lõi bám sát Giáo trình Giáo dục học HCMUE',
+  },
+  {
+    id: 'wrong-book',
+    shortLabel: 'Sổ tay câu sai',
+    tooltip: 'Các câu làm sai được lưu tự động và tự gỡ khi trả lời đúng 2 lần liên tiếp',
+  },
 ];
+
+const PART_SCOPE_OPTIONS: readonly ScopeOptionItem[] = DEFAULT_GDH_PARTS.map((part) => ({
+  id: `part-${part.id}` as QuizScopeFilter,
+  shortLabel: part.code,
+  tooltip: `${part.code}: ${part.title} (${part.clo.join(', ')})`,
+}));
 
 function isInteractiveTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -288,7 +307,6 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
     return () => {
       cancelled = true;
     };
-    // Chỉ kích hoạt nạp lần đầu khi chưa có `bank`
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bank]);
 
@@ -342,7 +360,6 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
         {
           scope: effectiveScope,
           hideFlagged: targetHideFlagged,
-          // Đề thi thử A2.4 mặc định xáo trộn thứ tự câu hỏi để mô phỏng phòng thi thật
           shuffleQuestions: true,
           shuffleOptions: targetShuffle,
         },
@@ -467,7 +484,6 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
     ? (persisted.practiceAnswers[currentPracticeQuestion.id] ?? null)
     : null;
 
-  // Khi bật xáo trộn đáp án ở chế độ Luyện tập, quy đổi lựa chọn đã lưu (nếu có) hoặc chỉ giữ trong phiên
   const [sessionShuffledPracticeAnswers, setSessionShuffledPracticeAnswers] = useState<
     Readonly<Record<string, GdhOptionIndex>>
   >({});
@@ -517,7 +533,6 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
         return;
       }
 
-      // Chế độ Thi thử chuẩn A2.4 (chưa nộp bài)
       if (!currentExamQuestion || examReport !== null) return;
       setExamAnswers((prev) => ({
         ...prev,
@@ -673,8 +688,14 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
     const entries = Object.values(persisted.practiceAnswers);
     const totalDone = entries.length;
     const totalRight = entries.filter((item) => item.isCorrect).length;
-    return { totalDone, totalRight };
+    const accuracy = totalDone > 0 ? Math.round((totalRight / totalDone) * 100) : 0;
+    return { totalDone, totalRight, accuracy };
   }, [persisted.practiceAnswers]);
+
+  const bestExamScore = useMemo(() => {
+    if (persisted.mockExamHistory.length === 0) return null;
+    return Math.max(...persisted.mockExamHistory.map((h) => h.scoreOn10));
+  }, [persisted.mockExamHistory]);
 
   const practiceDeckDoneCount = useMemo(
     () =>
@@ -723,195 +744,219 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       <div
         data-testid="gdh-quiz-skeleton"
         aria-busy="true"
-        aria-label="Đang tải ngân hàng 300 câu trắc nghiệm Giáo dục học"
+        aria-label="Đang tải ngân hàng 300 câu ôn tập Giáo dục học"
         className="space-y-6"
       >
         <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-6">
-          <Skeleton className="h-5 w-44" />
-          <Skeleton className="mt-3 h-8 w-80 max-w-full" />
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Skeleton className="h-10 w-44 rounded-xl" />
-            <Skeleton className="h-10 w-52 rounded-xl" />
+          <Skeleton className="h-5 w-48" />
+          <Skeleton className="mt-3 h-9 w-96 max-w-full" />
+          <div className="mt-5 grid grid-cols-3 gap-3">
+            <Skeleton className="h-16 rounded-xl" />
+            <Skeleton className="h-16 rounded-xl" />
+            <Skeleton className="h-16 rounded-xl" />
           </div>
         </div>
         <div className="space-y-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-6">
-          <Skeleton className="h-5 w-36" />
+          <Skeleton className="h-5 w-40" />
           <Skeleton className="h-7 w-full" />
-          <Skeleton className="h-12 w-full rounded-xl" />
-          <Skeleton className="h-12 w-full rounded-xl" />
-          <Skeleton className="h-12 w-full rounded-xl" />
-          <Skeleton className="h-12 w-full rounded-xl" />
+          <Skeleton className="h-13 w-full rounded-xl" />
+          <Skeleton className="h-13 w-full rounded-xl" />
+          <Skeleton className="h-13 w-full rounded-xl" />
+          <Skeleton className="h-13 w-full rounded-xl" />
         </div>
       </div>
     );
   }
 
-  // Cửa sổ hiển thị nhanh 24 câu lân cận trong chế độ Luyện tập để không tạo 300 nút DOM nặng nề
+  // Cửa sổ nhảy nhanh 11 câu lân cận gọn gàng nằm ngay trong chân phiếu Luyện tập
+  const practiceWindowSize = 11;
   const practiceWindowStart = Math.max(
     0,
-    Math.min(safePracticeIndex - 9, practiceDeck.length - 20),
+    Math.min(
+      safePracticeIndex - Math.floor(practiceWindowSize / 2),
+      practiceDeck.length - practiceWindowSize,
+    ),
   );
-  const practiceWindowEnd = Math.min(practiceDeck.length, practiceWindowStart + 20);
+  const practiceWindowEnd = Math.min(practiceDeck.length, practiceWindowStart + practiceWindowSize);
   const practiceWindowIndices: number[] = [];
   for (let i = practiceWindowStart; i < practiceWindowEnd; i += 1) {
     practiceWindowIndices.push(i);
   }
 
+  const practiceProgressPercent =
+    practiceDeck.length > 0 ? Math.round((practiceDeckDoneCount / practiceDeck.length) * 100) : 0;
+  const examProgressPercent =
+    examDeck.length > 0 ? Math.round((examAnsweredCount / examDeck.length) * 100) : 0;
+
   return (
     <div data-testid="gdh-quiz-workspace" className="space-y-6">
       {/* =====================================================================
-          KHỐI ĐẦU TRANG: NHẬN DIỆN EDUC2802 + CHUYỂN CHẾ ĐỘ LUYỆN TẬP / THI THỬ A2.4
+          1. MASTHEAD HỌC THUẬT SWISS NEO-EDITORIAL + 3 Ô TELEMETRY BENTO
           ===================================================================== */}
-      <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-5 shadow-xs sm:p-7">
-        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-          <div className="space-y-2">
+      {!embedded ? (
+        <section
+          aria-label="Tổng quan Không gian Ôn tập Giáo dục học"
+          className="grid grid-cols-1 items-end gap-6 lg:grid-cols-12"
+        >
+          <div className="space-y-3 lg:col-span-7">
             <div className="flex flex-wrap items-center gap-2">
-              {!embedded && (
-                <Link
-                  to={ROUTES.subjectOverview('giao-duc-hoc')}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-main)]"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Giáo dục học</span>
-                </Link>
-              )}
+              <Link
+                to={ROUTES.subjectOverview('giao-duc-hoc')}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-workspace)]/90 px-3 py-1 text-xs font-semibold text-[var(--text-secondary)] shadow-2xs transition-all hover:-translate-y-0.5 hover:border-[#8F3D35]/40 hover:text-[#8F3D35] dark:hover:border-[#DF7B70]/45 dark:hover:text-[#F29B91]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Giáo dục học</span>
+              </Link>
 
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#8F3D35]/30 bg-[#8F3D35]/10 px-3 py-0.5 font-mono text-xs font-bold text-[#8F3D35] dark:border-[#DF7B70]/35 dark:bg-[#DF7B70]/16 dark:text-[#F29B91]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E4CCC9] bg-[#FBF4F3] px-3 py-1 font-mono text-[11px] font-bold tracking-wider text-[#8F3D35] uppercase dark:border-[#3F2624] dark:bg-[#211514] dark:text-[#F29B91]">
                 <GraduationCap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>
                   {bank.meta.courseCode} · {bank.meta.institution}
                 </span>
               </span>
+            </div>
 
-              <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums">
-                {bank.meta.totalQuestions} câu · {bank.meta.finalFocusCount} câu trọng tâm A2.4 ·{' '}
-                {bank.meta.correctedFromSourceCount} câu đã hiệu đính
+            <div>
+              <h1 className="font-serif text-3xl leading-[1.15] font-semibold tracking-tight text-[var(--text-main)] sm:text-4xl">
+                Ôn tập &amp; Thi thử {bank.meta.courseName}
+              </h1>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
+                Ngân hàng {bank.meta.totalQuestions} câu hỏi trắc nghiệm chuẩn đầu ra CLO1–CLO9,
+                tích hợp Sổ tay câu hay sai thông minh và phòng thi mô phỏng cấu trúc đề kết thúc
+                học phần A2.4.
+              </p>
+            </div>
+          </div>
+
+          {/* 3 Ô chỉ số Almanac Bento cân xứng bên phải */}
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-3 lg:col-span-5">
+            <div className="flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)]/92 p-3.5 shadow-2xs backdrop-blur-xs">
+              <span className="font-mono text-[10px] font-bold tracking-wider text-[var(--text-muted)] uppercase">
+                Đã ôn luyện
+              </span>
+              <div className="mt-1.5 flex items-baseline gap-1 font-mono tabular-nums">
+                <strong className="font-serif text-xl font-bold text-[var(--text-main)] sm:text-2xl">
+                  {practiceMasteredStats.totalDone}
+                </strong>
+                <span className="text-xs text-[var(--text-muted)]">
+                  /{bank.meta.totalQuestions}
+                </span>
+              </div>
+              <span className="mt-1 font-mono text-[11px] text-[#1B5E4A] dark:text-[#6EE7B7]">
+                {practiceMasteredStats.totalDone > 0
+                  ? `${practiceMasteredStats.accuracy}% chính xác`
+                  : 'Sẵn sàng luyện'}
               </span>
             </div>
 
-            <h1 className="font-serif text-2xl font-bold tracking-tight text-[var(--text-main)] sm:text-3xl">
-              Luyện tập &amp; Thi thử Trắc nghiệm {bank.meta.courseName}
-            </h1>
-
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--text-secondary)]">
-              <span>
-                Đã luyện:{' '}
-                <strong className="font-mono text-[var(--text-main)] tabular-nums">
-                  {practiceMasteredStats.totalDone}/{bank.meta.totalQuestions}
-                </strong>{' '}
-                câu (đúng {practiceMasteredStats.totalRight})
+            <button
+              type="button"
+              onClick={() => {
+                handleSwitchMode('practice');
+                handleSelectScope('wrong-book');
+              }}
+              title="Mở ngay Sổ tay câu hay sai"
+              className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)]/92 p-3.5 text-left shadow-2xs backdrop-blur-xs transition-all hover:-translate-y-0.5 hover:border-[#8F3D35]/50 dark:hover:border-[#DF7B70]/50"
+            >
+              <span className="font-mono text-[10px] font-bold tracking-wider text-[var(--text-muted)] uppercase group-hover:text-[#8F3D35] dark:group-hover:text-[#F29B91]">
+                Sổ tay câu sai
               </span>
-              <span aria-hidden="true" className="text-[var(--border-strong)]">
-                ·
-              </span>
-              <span>
-                Sổ tay câu hay sai:{' '}
+              <div className="mt-1.5 flex items-baseline gap-1 font-mono tabular-nums">
                 <strong
                   data-testid="wrong-book-count"
-                  className="font-mono text-[#8F3D35] tabular-nums dark:text-[#F29B91]"
+                  className="font-serif text-xl font-bold text-[#8F3D35] sm:text-2xl dark:text-[#F29B91]"
                 >
                   {persisted.wrongQuestionIds.length}
-                </strong>{' '}
-                câu
+                </strong>
+                <span className="text-xs text-[var(--text-muted)]">câu</span>
+              </div>
+              <span className="mt-1 font-mono text-[11px] text-[var(--text-secondary)]">
+                Đúng 2 lần tự gỡ
               </span>
-              <span aria-hidden="true" className="text-[var(--border-strong)]">
-                ·
+            </button>
+
+            <div className="flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)]/92 p-3.5 shadow-2xs backdrop-blur-xs">
+              <span className="font-mono text-[10px] font-bold tracking-wider text-[var(--text-muted)] uppercase">
+                Điểm thi thử
               </span>
-              <span>
-                Lịch sử thi thử:{' '}
-                <strong className="font-mono text-[var(--text-main)] tabular-nums">
-                  {persisted.mockExamHistory.length}
-                </strong>{' '}
-                lần
+              <div className="mt-1.5 flex items-baseline gap-1 font-mono tabular-nums">
+                <strong className="font-serif text-xl font-bold text-[var(--text-main)] sm:text-2xl">
+                  {bestExamScore !== null ? bestExamScore.toFixed(1) : '—'}
+                </strong>
+                <span className="text-xs text-[var(--text-muted)]">/10</span>
+              </div>
+              <span className="mt-1 font-mono text-[11px] text-[var(--text-secondary)]">
+                {persisted.mockExamHistory.length} lượt đã nộp
               </span>
             </div>
           </div>
-
-          {/* Bộ chuyển đổi 2 chế độ: Luyện tập vs Thi thử chuẩn A2.4 */}
-          <div
-            role="tablist"
-            aria-label="Chế độ ôn luyện trắc nghiệm"
-            className="inline-flex shrink-0 flex-wrap gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1.5"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'practice'}
-              data-testid="mode-tab-practice"
-              onClick={() => handleSwitchMode('practice')}
-              className={cn(
-                'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[var(--accent-os)] focus-visible:outline-none sm:text-sm',
-                mode === 'practice'
-                  ? 'bg-[#8F3D35] text-white shadow-xs dark:bg-[#DF7B70] dark:text-[#121716]'
-                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-workspace)] hover:text-[var(--text-main)]',
-              )}
+        </section>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+          <span>
+            Đã luyện{' '}
+            <strong className="font-mono text-[var(--text-main)]">
+              {practiceMasteredStats.totalDone}/{bank.meta.totalQuestions}
+            </strong>{' '}
+            câu · Sổ tay câu sai:{' '}
+            <strong
+              data-testid="wrong-book-count"
+              className="font-mono text-[#8F3D35] dark:text-[#F29B91]"
             >
-              <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Chế độ Luyện tập</span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'exam'}
-              data-testid="mode-tab-exam"
-              onClick={() => handleSwitchMode('exam')}
-              className={cn(
-                'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[var(--accent-os)] focus-visible:outline-none sm:text-sm',
-                mode === 'exam'
-                  ? 'bg-[#8F3D35] text-white shadow-xs dark:bg-[#DF7B70] dark:text-[#121716]'
-                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-workspace)] hover:text-[var(--text-main)]',
-              )}
-            >
-              <FileCheck2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Thi thử chuẩn A2.4 (50 câu · 45&apos;)</span>
-            </button>
-          </div>
+              {persisted.wrongQuestionIds.length}
+            </strong>{' '}
+            câu
+          </span>
         </div>
+      )}
 
-        {/* ===================================================================
-            BỘ LỌC NGÂN HÀNG CÂU HỎI & TÙY CHỌN CẮM CỜ / XÁO TRỘN
-            =================================================================== */}
-        <div className="mt-5 space-y-3 border-t border-[var(--border-hairline)] pt-4">
-          <div
-            className="flex flex-wrap items-center gap-1.5"
-            role="group"
-            aria-label="Phạm vi câu hỏi"
-          >
-            {SCOPE_OPTIONS.map((opt) => {
-              const count = scopeCounts ? scopeCounts[opt.id] : 0;
-              const isSelected = scope === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  data-testid={`scope-filter-${opt.id}`}
-                  aria-pressed={isSelected}
-                  onClick={() => handleSelectScope(opt.id)}
-                  className={cn(
-                    'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[var(--accent-os)] focus-visible:outline-none active:scale-[0.98]',
-                    isSelected
-                      ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white shadow-2xs'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-workspace)] hover:text-[var(--text-main)]',
-                  )}
-                >
-                  <span>{opt.shortLabel}</span>
-                  <span
-                    className={cn(
-                      'rounded px-1.5 py-0.5 font-mono text-[10.5px] font-bold tabular-nums',
-                      isSelected
-                        ? 'bg-white/20 text-white'
-                        : 'bg-[var(--bg-workspace)] text-[var(--text-muted)]',
-                    )}
-                  >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+      {/* =====================================================================
+          2. BẢNG ĐIỀU KHIỂN BLUEPRINT (SLIDING MODE TABS + BỘ LỌC PHÂN TẦNG)
+          ===================================================================== */}
+      <BlueprintSectionFrame
+        crosshairColor="#8F3D35"
+        className="rounded-2xl border-[#D8E0DD] bg-[var(--bg-workspace)]/95 shadow-xs dark:border-[#242E2B]"
+        innerClassName="overflow-hidden rounded-2xl"
+      >
+        <TelemetrySpecBar
+          sectionCode="ASSESSMENT.STUDIO // EDUC2802"
+          subtitle="Chuẩn đánh giá HCMUE"
+          accentHex="#8F3D35"
+          showLiveCoordinates={false}
+          items={[
+            { label: 'NGÂN HÀNG', value: `${bank.meta.totalQuestions} CÂU` },
+            { label: 'TRỌNG TÂM A2.4', value: `${bank.meta.finalFocusCount} CÂU` },
+            { label: 'HIỆU ĐÍNH', value: `${bank.meta.correctedFromSourceCount} CÂU` },
+          ]}
+        />
 
+        <div className="space-y-4 p-4 sm:p-5">
+          {/* Hàng 1: SlidingTabBar chuyển chế độ + 2 công tắc cấu hình đề */}
           <div className="flex flex-wrap items-center justify-between gap-3">
+            <SlidingTabBar
+              ariaLabel="Chế độ ôn tập Giáo dục học"
+              activeId={mode}
+              accentHex="#8F3D35"
+              darkAccentHex="#A8443A"
+              onChange={(id) => handleSwitchMode(id as QuizMode)}
+              tabs={[
+                {
+                  id: 'practice',
+                  testId: 'mode-tab-practice',
+                  label: 'Luyện tập chuyên đề',
+                  badge: scopeCounts ? `${scopeCounts[scope]} câu` : undefined,
+                  icon: <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
+                },
+                {
+                  id: 'exam',
+                  testId: 'mode-tab-exam',
+                  label: 'Thi thử chuẩn A2.4',
+                  badge: "50 câu · 45'",
+                  icon: <FileCheck2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
+                },
+              ]}
+            />
+
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -919,12 +964,19 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                 aria-pressed={hideFlagged}
                 onClick={handleToggleHideFlagged}
                 className={cn(
-                  'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[var(--accent-os)] focus-visible:outline-none active:scale-[0.98]',
+                  'inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98]',
                   hideFlagged
-                    ? 'border-amber-600 bg-amber-500/14 text-amber-900 dark:border-amber-400 dark:bg-amber-400/18 dark:text-amber-200'
+                    ? 'border-amber-600/50 bg-amber-500/14 text-amber-900 dark:border-amber-400/50 dark:bg-amber-400/18 dark:text-amber-200'
                     : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-main)]',
                 )}
               >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'h-2 w-2 rounded-full transition-colors',
+                    hideFlagged ? 'bg-amber-600 dark:bg-amber-400' : 'bg-[var(--border-strong)]',
+                  )}
+                />
                 <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Ẩn {bank.meta.flaggedCount} câu cắm cờ</span>
               </button>
@@ -935,28 +987,109 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                 aria-pressed={shuffleEnabled}
                 onClick={handleToggleShuffle}
                 className={cn(
-                  'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[var(--accent-os)] focus-visible:outline-none active:scale-[0.98]',
+                  'inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98]',
                   shuffleEnabled
-                    ? 'border-[var(--accent-os)] bg-[var(--accent-os)]/12 text-[var(--accent-os)] dark:bg-[var(--accent-os)]/22 dark:text-[#6EE7B7]'
+                    ? 'border-[#E4CCC9] bg-[#FBF4F3] text-[#8F3D35] dark:border-[#3F2624] dark:bg-[#211514] dark:text-[#F29B91]'
                     : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-main)]',
                 )}
               >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'h-2 w-2 rounded-full transition-colors',
+                    shuffleEnabled ? 'bg-[#8F3D35] dark:bg-[#DF7B70]' : 'bg-[var(--border-strong)]',
+                  )}
+                />
                 <Shuffle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Xáo trộn câu &amp; đáp án A/B/C/D</span>
+                <span>Xáo trộn câu &amp; đáp án</span>
               </button>
             </div>
+          </div>
 
-            {/* Chú thích phím tắt nhanh gọn trên màn hình lớn */}
-            <div className="hidden items-center gap-2 text-xs text-[var(--text-muted)] xl:flex">
-              <Keyboard className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Phím tắt:</span>
-              <Kbd>1–4</Kbd>
-              <span>hoặc</span>
-              <Kbd>A–D</Kbd>
-              <span>chọn đáp án ·</span>
-              <Kbd>←</Kbd>
-              <Kbd>→</Kbd>
-              <span>chuyển câu</span>
+          {/* Hàng 2: Bộ lọc 2 phân nhóm rõ ràng (Nhóm Phạm vi tổng hợp | Nhóm Nội dung ND1–ND5) */}
+          <div
+            role="group"
+            aria-label="Bộ lọc phạm vi câu hỏi"
+            className="flex flex-wrap items-center gap-2 border-t border-[var(--border-hairline)] pt-3.5"
+          >
+            {/* Phân nhóm A: Phạm vi tổng hợp */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {PRIMARY_SCOPE_OPTIONS.map((opt) => {
+                const count = scopeCounts ? scopeCounts[opt.id] : 0;
+                const isSelected = scope === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    title={opt.tooltip}
+                    data-testid={`scope-filter-${opt.id}`}
+                    aria-pressed={isSelected}
+                    onClick={() => handleSelectScope(opt.id)}
+                    className={cn(
+                      'inline-flex min-h-8.5 cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98]',
+                      isSelected
+                        ? 'border-[#8F3D35] bg-[#8F3D35] text-white shadow-2xs dark:border-[#DF7B70] dark:bg-[#DF7B70] dark:text-[#121716]'
+                        : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[#8F3D35]/40 hover:bg-[var(--bg-workspace)] hover:text-[var(--text-main)]',
+                    )}
+                  >
+                    <span>{opt.shortLabel}</span>
+                    <span
+                      className={cn(
+                        'rounded px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums',
+                        isSelected
+                          ? 'bg-white/20 text-white dark:bg-black/15 dark:text-[#121716]'
+                          : 'bg-[var(--bg-workspace)] text-[var(--text-muted)]',
+                      )}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <span
+              aria-hidden="true"
+              className="mx-1 hidden h-5 w-px bg-[var(--border-hairline)] lg:inline-block"
+            />
+
+            {/* Phân nhóm B: Dải chuyên đề ND1 → ND5 đóng khung liền lạc */}
+            <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1">
+              <span className="px-2 font-mono text-[10px] font-bold tracking-wider text-[var(--text-muted)] uppercase">
+                Chuyên đề:
+              </span>
+              {PART_SCOPE_OPTIONS.map((opt) => {
+                const count = scopeCounts ? scopeCounts[opt.id] : 0;
+                const isSelected = scope === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    title={opt.tooltip}
+                    data-testid={`scope-filter-${opt.id}`}
+                    aria-pressed={isSelected}
+                    onClick={() => handleSelectScope(opt.id)}
+                    className={cn(
+                      'inline-flex min-h-7 cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none',
+                      isSelected
+                        ? 'bg-[#8F3D35] text-white shadow-2xs dark:bg-[#DF7B70] dark:text-[#121716]'
+                        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-workspace)] hover:text-[var(--text-main)]',
+                    )}
+                  >
+                    <span>{opt.shortLabel}</span>
+                    <span
+                      className={cn(
+                        'font-mono text-[10px] tabular-nums',
+                        isSelected
+                          ? 'text-white/85 dark:text-[#121716]/80'
+                          : 'text-[var(--text-muted)]',
+                      )}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -964,7 +1097,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/12 px-3.5 py-2.5 text-xs text-amber-950 dark:text-amber-100">
               <span>
                 Bạn vừa đổi bộ lọc trong khi đang làm dở đề thi ({examAnsweredCount}/
-                {examDeck.length} câu). Bạn có muốn phát đề 50 câu mới theo bộ lọc này không?
+                {examDeck.length} câu). Phát đề 50 câu mới theo bộ lọc vừa chọn?
               </span>
               <div className="flex items-center gap-2">
                 <button
@@ -978,7 +1111,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                       persisted.wrongQuestionIds,
                     )
                   }
-                  className="cursor-pointer rounded-lg bg-amber-700 px-3 py-1 font-bold text-white transition-colors hover:bg-amber-800"
+                  className="cursor-pointer rounded-lg bg-[#8F3D35] px-3 py-1 font-bold text-white transition-colors hover:bg-[#753029]"
                 >
                   Phát đề mới
                 </button>
@@ -993,67 +1126,56 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
             </div>
           )}
         </div>
-      </section>
+      </BlueprintSectionFrame>
 
       {/* =====================================================================
-          PHẦN 1: GIAO DIỆN CHẾ ĐỘ LUYỆN TẬP (PRACTICE MODE)
+          3. KHÔNG GIAN LÀM BÀI CHẾ ĐỘ LUYỆN TẬP (PHIẾU CÂU HỎI HỢP NHẤT)
           ===================================================================== */}
       {mode === 'practice' && (
         <>
           {practiceDeck.length === 0 || !currentPracticeQuestion ? (
             <div
               data-testid="practice-empty-state"
-              className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-8 text-center shadow-xs"
+              className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-10 text-center shadow-xs"
             >
-              <BookmarkCheck
-                className="mx-auto h-10 w-10 text-[#1B5E4A] dark:text-[#52B394]"
-                aria-hidden="true"
-              />
-              <h2 className="mt-3 font-serif text-xl font-bold text-[var(--text-main)]">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#1B5E4A]/30 bg-[#1B5E4A]/10 text-[#1B5E4A] dark:text-[#6EE7B7]">
+                <BookmarkCheck className="h-6 w-6" aria-hidden="true" />
+              </div>
+              <h2 className="mt-4 font-serif text-xl font-bold text-[var(--text-main)]">
                 {scope === 'wrong-book'
                   ? 'Sổ tay câu hay sai hiện đang trống'
                   : 'Không có câu hỏi khớp bộ lọc hiện tại'}
               </h2>
-              <p className="mx-auto mt-1.5 max-w-lg text-sm text-[var(--text-secondary)]">
+              <p className="mx-auto mt-1.5 max-w-lg text-sm leading-relaxed text-[var(--text-secondary)]">
                 {scope === 'wrong-book'
-                  ? 'Các câu trả lời sai trong lúc luyện tập hoặc thi thử sẽ tự động lưu vào đây, và tự gỡ khi bạn làm đúng lại 2 lần liên tiếp.'
-                  : 'Hãy thử đổi phạm vi nội dung hoặc tắt tùy chọn ẩn câu cắm cờ.'}
+                  ? 'Các câu trả lời sai trong lúc ôn luyện hoặc thi thử sẽ tự động lưu vào đây và tự gỡ khi bạn trả lời đúng 2 lần liên tiếp.'
+                  : 'Hãy thử đổi phạm vi chuyên đề hoặc tắt tùy chọn ẩn câu cắm cờ.'}
               </p>
               <button
                 type="button"
                 onClick={() => handleSelectScope('final-focus')}
                 className="mt-5 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-[#8F3D35] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#753029] dark:bg-[#DF7B70] dark:text-[#121716]"
               >
-                <span>Luyện Trọng tâm cuối kỳ A2.4 ({bank.meta.finalFocusCount} câu)</span>
+                <span>Ôn Trọng tâm cuối kỳ A2.4 ({bank.meta.finalFocusCount} câu)</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           ) : (
-            <div className="space-y-4">
-              {/* Thanh tiến độ & điều hướng nhanh của bộ đang lọc */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-4 py-3 text-xs">
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="font-semibold text-[var(--text-main)]">
-                    Tiến độ bộ lọc hiện tại:{' '}
-                    <strong className="font-mono tabular-nums">
-                      {practiceDeckDoneCount}/{practiceDeck.length}
-                    </strong>{' '}
-                    câu
+            <QuizQuestionCard
+              question={currentPracticeQuestion}
+              questionNumber={safePracticeIndex + 1}
+              totalQuestions={practiceDeck.length}
+              selectedOption={activePracticeSelectedOption}
+              revealAnswer={activePracticeSelectedOption !== null}
+              canSelect={activePracticeSelectedOption === null}
+              onSelectOption={handleSelectOption}
+              deckProgressPercent={practiceProgressPercent}
+              headerRightAddon={
+                <div className="flex items-center gap-2">
+                  <span className="hidden rounded-md border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--text-secondary)] tabular-nums sm:inline-block">
+                    Đã làm {practiceDeckDoneCount}/{practiceDeck.length}
                   </span>
-                  <div className="hidden h-2 w-36 overflow-hidden rounded-full bg-[var(--border-hairline)] sm:block">
-                    <div
-                      className="h-full rounded-full bg-[#1B5E4A] transition-all duration-300 dark:bg-[#52B394]"
-                      style={{
-                        width: `${
-                          practiceDeck.length > 0
-                            ? Math.round((practiceDeckDoneCount / practiceDeck.length) * 100)
-                            : 0
-                        }%`,
-                      }}
-                    />
-                  </div>
-                </div>
 
-                <div className="flex flex-wrap items-center gap-2">
                   {shuffleEnabled && (
                     <button
                       type="button"
@@ -1066,9 +1188,9 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                           persisted.wrongQuestionIds,
                         )
                       }
-                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-main)]"
+                      className="inline-flex min-h-7 cursor-pointer items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-[#8F3D35] hover:text-[#8F3D35]"
                     >
-                      <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Shuffle className="h-3 w-3" aria-hidden="true" />
                       <span>Xáo lại</span>
                     </button>
                   )}
@@ -1078,111 +1200,113 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                       type="button"
                       data-testid="reset-scope-practice-btn"
                       onClick={handleResetActiveScopePractice}
-                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 font-semibold text-[var(--text-secondary)] transition-colors hover:border-[#8F3D35] hover:text-[#8F3D35] dark:hover:border-[#DF7B70] dark:hover:text-[#F29B91]"
+                      title="Xóa lựa chọn của bộ lọc hiện tại để luyện lại từ đầu"
+                      className="inline-flex min-h-7 cursor-pointer items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-[#8F3D35] hover:text-[#8F3D35] dark:hover:border-[#DF7B70] dark:hover:text-[#F29B91]"
                     >
-                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Làm lại bộ lọc này</span>
+                      <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                      <span>Làm lại bộ này</span>
                     </button>
                   )}
                 </div>
-              </div>
+              }
+              onRetryQuestion={
+                activePracticeSelectedOption !== null
+                  ? handleRetryCurrentPracticeQuestion
+                  : undefined
+              }
+              isInWrongBook={persisted.wrongQuestionIds.includes(currentPracticeQuestion.id)}
+              wrongRecoveryStreak={persisted.wrongRecoveryStreaks[currentPracticeQuestion.id] ?? 0}
+              justGraduatedFromWrongBook={Boolean(graduatedNoticeIds[currentPracticeQuestion.id])}
+              onRemoveFromWrongBook={() => handleRemoveFromWrongBook(currentPracticeQuestion.id)}
+              footerSlot={
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    data-testid="prev-question-btn"
+                    disabled={safePracticeIndex === 0}
+                    onClick={handleGoPrev}
+                    className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-4 py-2 text-xs font-bold text-[var(--text-main)] transition-all duration-150 hover:border-[var(--border-strong)] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
+                  >
+                    <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Câu trước</span>
+                  </button>
 
-              <QuizQuestionCard
-                question={currentPracticeQuestion}
-                questionNumber={safePracticeIndex + 1}
-                totalQuestions={practiceDeck.length}
-                selectedOption={activePracticeSelectedOption}
-                revealAnswer={activePracticeSelectedOption !== null}
-                canSelect={activePracticeSelectedOption === null}
-                onSelectOption={handleSelectOption}
-                onRetryQuestion={
-                  activePracticeSelectedOption !== null
-                    ? handleRetryCurrentPracticeQuestion
-                    : undefined
-                }
-                isInWrongBook={persisted.wrongQuestionIds.includes(currentPracticeQuestion.id)}
-                wrongRecoveryStreak={
-                  persisted.wrongRecoveryStreaks[currentPracticeQuestion.id] ?? 0
-                }
-                justGraduatedFromWrongBook={Boolean(graduatedNoticeIds[currentPracticeQuestion.id])}
-                onRemoveFromWrongBook={() => handleRemoveFromWrongBook(currentPracticeQuestion.id)}
-              />
+                  <div className="flex flex-col items-center gap-1.5">
+                    <div
+                      aria-label="Nhảy nhanh tới câu lân cận"
+                      className="flex flex-wrap items-center justify-center gap-1"
+                    >
+                      {practiceWindowIndices.map((idx) => {
+                        const q = practiceDeck[idx]!;
+                        const persistedAns = persisted.practiceAnswers[q.id];
+                        const hasSessionAns = sessionShuffledPracticeAnswers[q.id] !== undefined;
+                        const isCurrent = idx === safePracticeIndex;
 
-              {/* Thanh chuyển câu Trước / Tiếp & dải nhảy nhanh lân cận */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-3.5 shadow-2xs">
-                <button
-                  type="button"
-                  data-testid="prev-question-btn"
-                  disabled={safePracticeIndex === 0}
-                  onClick={handleGoPrev}
-                  className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-bold text-[var(--text-main)] transition-all duration-150 hover:border-[var(--border-strong)] focus-visible:ring-2 focus-visible:ring-[var(--accent-os)] focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm"
-                >
-                  <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Câu trước</span>
-                </button>
+                        let dotClass =
+                          'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:border-[#8F3D35]/50';
+                        if (persistedAns) {
+                          dotClass = persistedAns.isCorrect
+                            ? 'border-[#1B5E4A]/45 bg-[#1B5E4A]/14 text-[#1B5E4A] dark:border-[#52B394]/45 dark:bg-[#52B394]/20 dark:text-[#6EE7B7]'
+                            : 'border-[#8F3D35]/45 bg-[#8F3D35]/14 text-[#8F3D35] dark:border-[#DF7B70]/45 dark:bg-[#DF7B70]/20 dark:text-[#FCA5A5]';
+                        } else if (hasSessionAns) {
+                          dotClass =
+                            'border-[#8F3D35] bg-[#FBF4F3] text-[#8F3D35] dark:border-[#DF7B70] dark:bg-[#211514] dark:text-[#F29B91]';
+                        }
 
-                <div
-                  aria-label="Nhảy nhanh tới câu lân cận"
-                  className="flex flex-wrap items-center justify-center gap-1"
-                >
-                  {practiceWindowIndices.map((idx) => {
-                    const q = practiceDeck[idx]!;
-                    const persistedAns = persisted.practiceAnswers[q.id];
-                    const hasSessionAns = sessionShuffledPracticeAnswers[q.id] !== undefined;
-                    const isCurrent = idx === safePracticeIndex;
+                        return (
+                          <button
+                            key={q.id}
+                            type="button"
+                            onClick={() => setPracticeIndex(idx)}
+                            aria-label={`Đến câu ${idx + 1}`}
+                            aria-current={isCurrent ? 'step' : undefined}
+                            className={cn(
+                              'inline-flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-lg border px-1.5 font-mono text-xs font-bold tabular-nums transition-all',
+                              dotClass,
+                              isCurrent && 'ring-2 ring-[#8F3D35] dark:ring-[#DF7B70]',
+                            )}
+                          >
+                            {idx + 1}
+                          </button>
+                        );
+                      })}
+                    </div>
 
-                    let dotClass =
-                      'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]';
-                    if (persistedAns) {
-                      dotClass = persistedAns.isCorrect
-                        ? 'border-[#1B5E4A]/40 bg-[#1B5E4A]/14 text-[#1B5E4A] dark:border-[#52B394]/45 dark:bg-[#52B394]/20 dark:text-[#6EE7B7]'
-                        : 'border-[#8F3D35]/40 bg-[#8F3D35]/14 text-[#8F3D35] dark:border-[#DF7B70]/45 dark:bg-[#DF7B70]/20 dark:text-[#FCA5A5]';
-                    } else if (hasSessionAns) {
-                      dotClass =
-                        'border-[var(--accent-os)] bg-[var(--accent-os)]/15 text-[var(--text-main)]';
-                    }
+                    <div className="hidden items-center gap-1.5 text-[11px] text-[var(--text-muted)] md:flex">
+                      <Keyboard className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      <span>Phím tắt:</span>
+                      <Kbd className="px-1 py-0 text-[10px]">1–4</Kbd>
+                      <span>/</span>
+                      <Kbd className="px-1 py-0 text-[10px]">A–D</Kbd>
+                      <span>chọn ·</span>
+                      <Kbd className="px-1 py-0 text-[10px]">←</Kbd>
+                      <Kbd className="px-1 py-0 text-[10px]">→</Kbd>
+                      <span>chuyển câu</span>
+                    </div>
+                  </div>
 
-                    return (
-                      <button
-                        key={q.id}
-                        type="button"
-                        onClick={() => setPracticeIndex(idx)}
-                        aria-label={`Đến câu ${idx + 1}`}
-                        aria-current={isCurrent ? 'step' : undefined}
-                        className={cn(
-                          'inline-flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-lg border px-1.5 font-mono text-xs font-bold tabular-nums transition-all',
-                          dotClass,
-                          isCurrent && 'ring-2 ring-[var(--accent-os)]',
-                        )}
-                      >
-                        {idx + 1}
-                      </button>
-                    );
-                  })}
+                  <button
+                    type="button"
+                    data-testid="next-question-btn"
+                    disabled={safePracticeIndex >= practiceDeck.length - 1}
+                    onClick={handleGoNext}
+                    className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl bg-[#8F3D35] px-4 py-2 text-xs font-bold text-white shadow-2xs transition-all duration-150 hover:bg-[#753029] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm dark:bg-[#DF7B70] dark:text-[#121716] dark:hover:bg-[#E99288]"
+                  >
+                    <span>Câu tiếp</span>
+                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </button>
                 </div>
-
-                <button
-                  type="button"
-                  data-testid="next-question-btn"
-                  disabled={safePracticeIndex >= practiceDeck.length - 1}
-                  onClick={handleGoNext}
-                  className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-[var(--accent-os)] px-4 py-2 text-xs font-bold text-white transition-all duration-150 hover:bg-[var(--accent-primary-hover)] focus-visible:ring-2 focus-visible:ring-[var(--accent-os)] focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm"
-                >
-                  <span>Câu tiếp</span>
-                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
+              }
+            />
           )}
         </>
       )}
 
       {/* =====================================================================
-          PHẦN 2: GIAO DIỆN CHẾ ĐỘ THI THỬ CHUẨN A2.4 (50 CÂU / 45:00)
+          4. KHÔNG GIAN PHÒNG THI THỬ CHUẨN A2.4 (2 CỘT CÂN XỨNG — LƯỚI 5×10 VỪA KHÍT)
           ===================================================================== */}
       {mode === 'exam' && (
         <div className="space-y-6">
-          {/* Báo cáo chấm điểm thang 10 + Phân tích ND1–ND5 & CLO sau khi nộp bài */}
           {examReport && (
             <MockExamReportPanel
               report={examReport}
@@ -1198,106 +1322,6 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
               }
               onClearHistory={() => setPersisted((prev) => clearMockExamHistory(prev))}
             />
-          )}
-
-          {/* Thanh điều khiển đồng hồ đếm ngược 45:00 & Nộp bài trực tuyến (không dùng modal che câu hỏi) */}
-          {examReport === null && examDeck.length > 0 && (
-            <div className="sticky top-13 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)]/95 px-4 py-3 shadow-xs backdrop-blur-md sm:px-5">
-              <div className="flex flex-wrap items-center gap-3">
-                <div
-                  data-testid="mock-exam-timer"
-                  className={cn(
-                    'inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 font-mono text-sm font-bold tabular-nums',
-                    remainingSeconds <= 60
-                      ? 'border-[#8F3D35] bg-[#8F3D35]/15 text-[#8F3D35] dark:border-[#DF7B70] dark:bg-[#DF7B70]/22 dark:text-[#FCA5A5]'
-                      : remainingSeconds <= 300
-                        ? 'border-amber-600 bg-amber-500/15 text-amber-900 dark:border-amber-400 dark:bg-amber-400/20 dark:text-amber-200'
-                        : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-main)]',
-                  )}
-                >
-                  <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{formatExamClock(remainingSeconds)}</span>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
-                  <span>
-                    Đã làm:{' '}
-                    <strong className="font-mono text-[var(--text-main)] tabular-nums">
-                      {examAnsweredCount}/{examDeck.length}
-                    </strong>
-                  </span>
-                  {examReviewFlagCount > 0 && (
-                    <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/12 px-2 py-0.5 font-mono font-semibold text-amber-900 dark:text-amber-200">
-                      <Flag className="h-3 w-3 fill-current" aria-hidden="true" />
-                      <span>{examReviewFlagCount}</span>
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                {confirmEarlySubmit ? (
-                  <div
-                    data-testid="inline-submit-confirm"
-                    className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-600/45 bg-amber-500/12 px-3 py-1.5 text-xs"
-                  >
-                    <span className="font-semibold text-amber-950 dark:text-amber-100">
-                      Còn {examUnansweredCount} câu chưa làm. Nộp ngay?
-                    </span>
-                    <button
-                      type="button"
-                      data-testid="confirm-submit-exam-btn"
-                      onClick={() => submitCurrentExam(elapsedSeconds)}
-                      className="min-h-8 cursor-pointer rounded-lg bg-[#8F3D35] px-3 py-1 font-bold text-white transition-colors hover:bg-[#753029]"
-                    >
-                      Xác nhận nộp
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setConfirmEarlySubmit(false)}
-                      className="min-h-8 cursor-pointer rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2.5 py-1 font-semibold text-[var(--text-main)]"
-                    >
-                      Làm tiếp
-                    </button>
-                  </div>
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        startFreshMockExam(
-                          bank,
-                          scope,
-                          hideFlagged,
-                          shuffleEnabled,
-                          persisted.wrongQuestionIds,
-                        )
-                      }
-                      className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-main)]"
-                    >
-                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Đổi đề mới</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      data-testid="submit-exam-btn"
-                      onClick={() => {
-                        if (examUnansweredCount > 0) {
-                          setConfirmEarlySubmit(true);
-                        } else {
-                          submitCurrentExam(elapsedSeconds);
-                        }
-                      }}
-                      className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl bg-[#8F3D35] px-4 py-2 text-xs font-bold text-white shadow-xs transition-all duration-150 hover:bg-[#753029] focus-visible:ring-2 focus-visible:ring-[var(--accent-os)] focus-visible:outline-none active:scale-[0.98] sm:text-sm dark:bg-[#DF7B70] dark:text-[#121716] dark:hover:bg-[#E99288]"
-                    >
-                      <Send className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>Nộp bài chấm điểm</span>
-                    </button>
-                  </>
-                )}
-              </div>
-            </div>
           )}
 
           {examDeck.length === 0 || !currentExamQuestion ? (
@@ -1323,11 +1347,11 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
             </div>
           ) : (
             <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-              {/* Cột chính (8 cột): Thẻ câu hỏi & Nút chuyển câu */}
+              {/* Cột chính (8 cột): Phiếu câu hỏi hợp nhất */}
               <div className="space-y-4 lg:col-span-8">
                 {examReport && (
-                  <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-3 text-xs">
-                    <span className="font-bold text-[var(--text-secondary)]">Xem lại bài làm:</span>
+                  <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-3 text-xs shadow-2xs">
+                    <span className="font-bold text-[var(--text-secondary)]">Lọc bài làm:</span>
                     {(
                       [
                         { id: 'all', label: `Tất cả (${examReport.totalQuestions})` },
@@ -1354,7 +1378,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                         className={cn(
                           'min-h-8 cursor-pointer rounded-lg border px-3 py-1 font-semibold transition-colors',
                           postExamFilter === tab.id
-                            ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white'
+                            ? 'border-[#8F3D35] bg-[#8F3D35] text-white dark:border-[#DF7B70] dark:bg-[#DF7B70] dark:text-[#121716]'
                             : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
                         )}
                       >
@@ -1372,6 +1396,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                   revealAnswer={examReport !== null}
                   canSelect={examReport === null}
                   onSelectOption={handleSelectOption}
+                  deckProgressPercent={examProgressPercent}
                   isMarkedForReview={Boolean(examReviewFlags[currentExamQuestion.id])}
                   onToggleMarkForReview={
                     examReport === null ? handleToggleCurrentExamReviewFlag : undefined
@@ -1386,169 +1411,296 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                       ? () => handleRemoveFromWrongBook(currentExamQuestion.id)
                       : undefined
                   }
+                  footerSlot={
+                    <div className="flex items-center justify-between gap-3">
+                      <button
+                        type="button"
+                        data-testid="prev-question-btn"
+                        disabled={
+                          examReport
+                            ? postExamFilteredIndices.indexOf(safeExamIndex) <= 0
+                            : safeExamIndex === 0
+                        }
+                        onClick={handleGoPrev}
+                        className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-4 py-2 text-xs font-bold text-[var(--text-main)] transition-all hover:border-[var(--border-strong)] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
+                      >
+                        <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>Câu trước</span>
+                      </button>
+
+                      <div className="flex flex-col items-center gap-0.5 text-center">
+                        <span className="font-mono text-xs font-bold text-[var(--text-main)] tabular-nums">
+                          Câu {safeExamIndex + 1} / {examDeck.length}
+                        </span>
+                        <span className="hidden text-[10.5px] text-[var(--text-muted)] sm:inline">
+                          Phím 1–4 / A–D chọn · ← → chuyển · F cắm cờ
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        data-testid="next-question-btn"
+                        disabled={
+                          examReport
+                            ? postExamFilteredIndices.indexOf(safeExamIndex) >=
+                              postExamFilteredIndices.length - 1
+                            : safeExamIndex >= examDeck.length - 1
+                        }
+                        onClick={handleGoNext}
+                        className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl bg-[#8F3D35] px-4 py-2 text-xs font-bold text-white shadow-2xs transition-all hover:bg-[#753029] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm dark:bg-[#DF7B70] dark:text-[#121716] dark:hover:bg-[#E99288]"
+                      >
+                        <span>Câu tiếp</span>
+                        <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      </button>
+                    </div>
+                  }
                 />
-
-                <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-3.5 shadow-2xs">
-                  <button
-                    type="button"
-                    data-testid="prev-question-btn"
-                    disabled={
-                      examReport
-                        ? postExamFilteredIndices.indexOf(safeExamIndex) <= 0
-                        : safeExamIndex === 0
-                    }
-                    onClick={handleGoPrev}
-                    className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-bold text-[var(--text-main)] transition-all hover:border-[var(--border-strong)] focus-visible:ring-2 focus-visible:ring-[var(--accent-os)] focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm"
-                  >
-                    <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Câu trước</span>
-                  </button>
-
-                  <span className="font-mono text-xs font-semibold text-[var(--text-muted)] tabular-nums">
-                    Câu {safeExamIndex + 1} / {examDeck.length}
-                  </span>
-
-                  <button
-                    type="button"
-                    data-testid="next-question-btn"
-                    disabled={
-                      examReport
-                        ? postExamFilteredIndices.indexOf(safeExamIndex) >=
-                          postExamFilteredIndices.length - 1
-                        : safeExamIndex >= examDeck.length - 1
-                    }
-                    onClick={handleGoNext}
-                    className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-[var(--accent-os)] px-4 py-2 text-xs font-bold text-white transition-all hover:bg-[var(--accent-primary-hover)] focus-visible:ring-2 focus-visible:ring-[var(--accent-os)] focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm"
-                  >
-                    <span>Câu tiếp</span>
-                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  </button>
-                </div>
               </div>
 
-              {/* Cột phải (4 cột): Bảng lưới số câu 1–50 */}
+              {/* Cột phải (4 cột): Bảng điều khiển phòng thi A2.4 hợp nhất (Đồng hồ + Lưới 5×10 + Nộp bài) */}
               <aside
                 data-testid="mock-exam-question-grid"
-                aria-label="Bảng lưới điều hướng 50 câu hỏi"
-                className="space-y-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-5 shadow-xs lg:sticky lg:top-32 lg:col-span-4"
+                aria-label="Bảng điều khiển và lưới 50 câu hỏi"
+                className="overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] shadow-[var(--shadow-card-mineral)] lg:sticky lg:top-16 lg:col-span-4"
               >
-                <div className="flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
-                  <h3 className="text-sm font-bold text-[var(--text-main)]">
-                    Bảng câu hỏi (1–{examDeck.length})
-                  </h3>
-                  {examReport === null && examUnansweredCount > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const firstEmpty = examDeck.findIndex(
-                          (q) => examAnswers[q.id] === undefined,
-                        );
-                        if (firstEmpty >= 0) setExamIndex(firstEmpty);
-                      }}
-                      className="cursor-pointer font-mono text-[11px] font-semibold text-[var(--accent-os)] hover:underline"
-                    >
-                      Đến câu chưa làm &rarr;
-                    </button>
-                  )}
-                </div>
+                {/* Khối Đồng hồ đếm ngược 45:00 & Tiến độ bài thi (khi đang làm bài) */}
+                {examReport === null && (
+                  <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]/85 p-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <span className="block font-mono text-[10px] font-bold tracking-wider text-[var(--text-muted)] uppercase">
+                          Thời gian còn lại
+                        </span>
+                        <div
+                          data-testid="mock-exam-timer"
+                          className={cn(
+                            'mt-0.5 inline-flex items-center gap-2 font-mono text-2xl font-bold tabular-nums',
+                            remainingSeconds <= 60
+                              ? 'text-[#8F3D35] dark:text-[#FCA5A5]'
+                              : remainingSeconds <= 300
+                                ? 'text-amber-700 dark:text-amber-300'
+                                : 'text-[var(--text-main)]',
+                          )}
+                        >
+                          <Clock
+                            className="h-5 w-5 shrink-0 text-[#8F3D35] dark:text-[#DF7B70]"
+                            aria-hidden="true"
+                          />
+                          <span>{formatExamClock(remainingSeconds)}</span>
+                        </div>
+                      </div>
 
-                <div className="grid grid-cols-5 gap-2 sm:grid-cols-10 lg:grid-cols-5">
-                  {examDeck.map((q, idx) => {
-                    const isCurrent = idx === safeExamIndex;
-                    const selected = examAnswers[q.id];
-                    const isAnswered = selected !== undefined;
-                    const isFlaggedForReview = Boolean(examReviewFlags[q.id]);
+                      <div className="text-right">
+                        <span className="block font-mono text-[10px] font-bold tracking-wider text-[var(--text-muted)] uppercase">
+                          Tiến độ phiếu
+                        </span>
+                        <strong className="mt-0.5 block font-mono text-lg font-bold text-[var(--text-main)] tabular-nums">
+                          {examAnsweredCount}/{examDeck.length}
+                        </strong>
+                      </div>
+                    </div>
 
-                    let cellClass =
-                      'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-main)]';
+                    <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-hairline)]">
+                      <div
+                        className="h-full rounded-full bg-[#8F3D35] transition-all duration-300 dark:bg-[#DF7B70]"
+                        style={{ width: `${examProgressPercent}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
 
-                    if (examReport) {
-                      if (isAnswered && selected === q.answerIndex) {
-                        cellClass =
-                          'border-[#1B5E4A] bg-[#1B5E4A]/15 text-[#1B5E4A] dark:border-[#52B394] dark:bg-[#52B394]/22 dark:text-[#6EE7B7]';
+                {/* Phiếu trả lời trắc nghiệm chuẩn 10 cột × 5 hàng (vừa trọn khung nhìn Laptop) */}
+                <div className="space-y-3.5 p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="font-mono text-xs font-bold tracking-wider text-[var(--text-secondary)] uppercase">
+                      Phiếu trả lời (1–{examDeck.length})
+                    </h3>
+                    {examReport === null && examUnansweredCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const firstEmpty = examDeck.findIndex(
+                            (q) => examAnswers[q.id] === undefined,
+                          );
+                          if (firstEmpty >= 0) setExamIndex(firstEmpty);
+                        }}
+                        className="cursor-pointer font-mono text-[11px] font-semibold text-[#8F3D35] hover:underline dark:text-[#F29B91]"
+                      >
+                        Câu chưa làm &rarr;
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-10 lg:grid-cols-10">
+                    {examDeck.map((q, idx) => {
+                      const isCurrent = idx === safeExamIndex;
+                      const selected = examAnswers[q.id];
+                      const isAnswered = selected !== undefined;
+                      const isFlaggedForReview = Boolean(examReviewFlags[q.id]);
+
+                      let cellClass =
+                        'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[#8F3D35]/50 hover:text-[var(--text-main)]';
+
+                      if (examReport) {
+                        if (isAnswered && selected === q.answerIndex) {
+                          cellClass =
+                            'border-[#1B5E4A] bg-[#1B5E4A]/15 text-[#1B5E4A] dark:border-[#52B394] dark:bg-[#52B394]/22 dark:text-[#6EE7B7]';
+                        } else if (isAnswered) {
+                          cellClass =
+                            'border-[#8F3D35] bg-[#8F3D35]/15 text-[#8F3D35] dark:border-[#DF7B70] dark:bg-[#DF7B70]/22 dark:text-[#FCA5A5]';
+                        } else {
+                          cellClass =
+                            'border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-muted)]';
+                        }
                       } else if (isAnswered) {
                         cellClass =
-                          'border-[#8F3D35] bg-[#8F3D35]/15 text-[#8F3D35] dark:border-[#DF7B70] dark:bg-[#DF7B70]/22 dark:text-[#FCA5A5]';
-                      } else {
-                        cellClass =
-                          'border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-muted)]';
+                          'border-[#8F3D35] bg-[#8F3D35] text-white dark:border-[#DF7B70] dark:bg-[#DF7B70] dark:text-[#121716]';
                       }
-                    } else if (isAnswered) {
-                      cellClass = 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white';
-                    }
 
-                    return (
-                      <button
-                        key={q.id}
-                        type="button"
-                        data-testid={`exam-grid-cell-${idx + 1}`}
-                        onClick={() => setExamIndex(idx)}
-                        aria-label={`Câu ${idx + 1}${isAnswered ? ' (đã chọn đáp án)' : ' (chưa làm)'}${isFlaggedForReview ? ' (đã cắm cờ xem lại)' : ''}`}
-                        aria-current={isCurrent ? 'step' : undefined}
-                        className={cn(
-                          'relative inline-flex min-h-10 cursor-pointer items-center justify-center rounded-lg border font-mono text-xs font-bold tabular-nums transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[var(--accent-os)] focus-visible:outline-none active:scale-95',
-                          cellClass,
-                          isCurrent && 'ring-2 ring-[#8F3D35] ring-offset-1 dark:ring-[#DF7B70]',
-                        )}
-                      >
-                        <span>{idx + 1}</span>
-                        {isFlaggedForReview && (
+                      return (
+                        <button
+                          key={q.id}
+                          type="button"
+                          data-testid={`exam-grid-cell-${idx + 1}`}
+                          onClick={() => setExamIndex(idx)}
+                          aria-label={`Câu ${idx + 1}${isAnswered ? ' (đã chọn đáp án)' : ' (chưa làm)'}${isFlaggedForReview ? ' (đã cắm cờ xem lại)' : ''}`}
+                          aria-current={isCurrent ? 'step' : undefined}
+                          className={cn(
+                            'relative inline-flex h-8.5 min-w-7 cursor-pointer items-center justify-center rounded-md border font-mono text-[11px] font-bold tabular-nums transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-95',
+                            cellClass,
+                            isCurrent &&
+                              'ring-2 ring-[#8F3D35] ring-offset-1 ring-offset-[var(--bg-workspace)] dark:ring-[#F29B91]',
+                          )}
+                        >
+                          <span>{idx + 1}</span>
+                          {isFlaggedForReview && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full border border-[var(--bg-workspace)] bg-amber-500"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Chú giải trạng thái gọn gàng */}
+                  <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 border-t border-[var(--border-hairline)] pt-3 text-[11px] text-[var(--text-secondary)]">
+                    {examReport === null ? (
+                      <>
+                        <span className="inline-flex items-center gap-1.5">
                           <span
+                            className="h-2.5 w-2.5 rounded-xs bg-[#8F3D35] dark:bg-[#DF7B70]"
                             aria-hidden="true"
-                            className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full border border-[var(--bg-workspace)] bg-amber-500"
                           />
-                        )}
-                      </button>
-                    );
-                  })}
+                          <span>Đã làm ({examAnsweredCount})</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <span
+                            className="h-2.5 w-2.5 rounded-xs border border-[var(--border-strong)] bg-[var(--bg-surface)]"
+                            aria-hidden="true"
+                          />
+                          <span>Trống ({examUnansweredCount})</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <span
+                            className="h-2.5 w-2.5 rounded-full bg-amber-500"
+                            aria-hidden="true"
+                          />
+                          <span>Cắm cờ ({examReviewFlagCount})</span>
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="inline-flex items-center gap-1">
+                          <CheckCircle2
+                            className="h-3.5 w-3.5 text-[#1B5E4A] dark:text-[#6EE7B7]"
+                            aria-hidden="true"
+                          />
+                          <span>Đúng ({examReport.correctCount})</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <span className="h-2.5 w-2.5 rounded-full bg-[#8F3D35] dark:bg-[#DF7B70]" />
+                          <span>Sai ({examReport.wrongCount})</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <span className="h-2.5 w-2.5 rounded-full border border-dashed border-[var(--border-strong)]" />
+                          <span>Trống ({examReport.unansweredCount})</span>
+                        </span>
+                      </>
+                    )}
+                  </div>
                 </div>
 
-                {/* Chú giải trạng thái bảng lưới */}
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--border-hairline)] pt-3 text-[11px] text-[var(--text-secondary)]">
-                  {examReport === null ? (
-                    <>
-                      <span className="inline-flex items-center gap-1.5">
-                        <span
-                          className="h-3 w-3 rounded bg-[var(--accent-os)]"
-                          aria-hidden="true"
-                        />
-                        <span>Đã làm ({examAnsweredCount})</span>
-                      </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <span
-                          className="h-3 w-3 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)]"
-                          aria-hidden="true"
-                        />
-                        <span>Chưa làm ({examUnansweredCount})</span>
-                      </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <span
-                          className="h-2.5 w-2.5 rounded-full bg-amber-500"
-                          aria-hidden="true"
-                        />
-                        <span>Cắm cờ xem lại ({examReviewFlagCount})</span>
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="inline-flex items-center gap-1">
-                        <CheckCircle2
-                          className="h-3.5 w-3.5 text-[#1B5E4A] dark:text-[#6EE7B7]"
-                          aria-hidden="true"
-                        />
-                        <span>Đúng ({examReport.correctCount})</span>
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#8F3D35] dark:bg-[#DF7B70]" />
-                        <span>Sai ({examReport.wrongCount})</span>
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <span className="h-2.5 w-2.5 rounded-full border border-dashed border-[var(--border-strong)]" />
-                        <span>Bỏ trống ({examReport.unansweredCount})</span>
-                      </span>
-                    </>
-                  )}
-                </div>
+                {/* Cụm nút Nộp bài chấm điểm & Đổi đề mới hợp nhất ở đáy Console (không dùng modal che câu hỏi) */}
+                {examReport === null && (
+                  <div className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]/80 p-4">
+                    {confirmEarlySubmit ? (
+                      <div
+                        data-testid="inline-submit-confirm"
+                        className="space-y-2.5 rounded-xl border border-amber-600/45 bg-amber-500/12 p-3 text-xs"
+                      >
+                        <p className="font-semibold text-amber-950 dark:text-amber-100">
+                          Còn {examUnansweredCount} câu chưa chọn đáp án. Bạn chắc chắn muốn nộp
+                          bài?
+                        </p>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            data-testid="confirm-submit-exam-btn"
+                            onClick={() => submitCurrentExam(elapsedSeconds)}
+                            className="min-h-9 flex-1 cursor-pointer rounded-lg bg-[#8F3D35] px-3 py-1.5 font-bold text-white transition-colors hover:bg-[#753029]"
+                          >
+                            Xác nhận nộp
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmEarlySubmit(false)}
+                            className="min-h-9 cursor-pointer rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 py-1.5 font-semibold text-[var(--text-main)]"
+                          >
+                            Làm tiếp
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            startFreshMockExam(
+                              bank,
+                              scope,
+                              hideFlagged,
+                              shuffleEnabled,
+                              persisted.wrongQuestionIds,
+                            )
+                          }
+                          title="Phát một đề ngẫu nhiên 50 câu mới"
+                          className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[#8F3D35]/50 hover:text-[var(--text-main)]"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Đổi đề</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          data-testid="submit-exam-btn"
+                          onClick={() => {
+                            if (examUnansweredCount > 0) {
+                              setConfirmEarlySubmit(true);
+                            } else {
+                              submitCurrentExam(elapsedSeconds);
+                            }
+                          }}
+                          className="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#8F3D35] px-4 py-2 text-xs font-bold text-white shadow-xs transition-all duration-150 hover:bg-[#753029] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] sm:text-sm dark:bg-[#DF7B70] dark:text-[#121716] dark:hover:bg-[#E99288]"
+                        >
+                          <Send className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>Nộp bài chấm điểm</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
               </aside>
             </div>
           )}

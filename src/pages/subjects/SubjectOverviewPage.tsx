@@ -268,9 +268,9 @@ export function SubjectOverviewPage() {
       });
       tabs.push({
         id: 'quiz',
-        label: 'Trắc nghiệm A2.4',
+        label: 'Ôn tập',
         badge: '300 câu',
-        icon: FileCheck2,
+        icon: GraduationCap,
       });
     } else if (
       subject.slug === 'giai-tich-ham-mot-bien' ||
@@ -751,7 +751,7 @@ export function SubjectOverviewPage() {
                             </Badge>
                           </div>
                           <h3 className="text-base font-bold text-[var(--text-main)] sm:text-lg">
-                            Luyện tập tức thời &amp; Thi thử chuẩn A2.4 Giáo dục học
+                            Không gian Ôn tập &amp; Thi thử chuẩn A2.4 Giáo dục học
                           </h3>
                           <p className="max-w-2xl text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
                             Ôn luyện theo từng Nội dung ND1–ND5, tự động lưu Sổ tay câu hay sai và
@@ -767,7 +767,7 @@ export function SubjectOverviewPage() {
                           </Button>
                           <Button asChild variant="subject" size="sm" className="text-xs">
                             <Link to={ROUTES.gdhQuiz}>
-                              <span>Vào Luyện tập 300 câu</span>
+                              <span>Vào Ôn tập</span>
                               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                             </Link>
                           </Button>

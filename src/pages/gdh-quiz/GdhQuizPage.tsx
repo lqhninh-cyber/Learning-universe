@@ -36,19 +36,20 @@ export const GdhQuizPage: FC = () => {
 
   return (
     <SubjectThemeProvider subject="giao-duc-hoc">
-      <FadeIn className="relative mx-auto w-full max-w-[1320px] pb-16">
+      <div className="relative min-h-screen w-full overflow-x-clip bg-[var(--bg-workspace)] text-[var(--text-main)]">
+        {/* Dải sương khí quyển tràn mép ngang hòa tan mượt xuống bề mặt trang, không bị cắt viền */}
         <AtmosphericCanopy
           variant="subject"
           subjectSlug="giao-duc-hoc"
           backgroundOnly
           enableCelestialOverlay={false}
           testId="gdh-quiz-atmospheric-wash"
-          className="h-[150px] rounded-t-2xl sm:h-[175px]"
+          className="inset-x-0 top-0 h-[210px] w-full sm:h-[245px]"
         />
-        <div className="relative z-10 px-1 pt-2 sm:px-3">
+        <FadeIn className="relative z-10 mx-auto w-full max-w-[1280px] px-4 pt-6 pb-16 sm:px-6 lg:px-8">
           <GdhQuizWorkspace initialMode={initialMode} initialScope={initialScope} />
-        </div>
-      </FadeIn>
+        </FadeIn>
+      </div>
     </SubjectThemeProvider>
   );
 };

@@ -1,5 +1,13 @@
 import type { ManifestChapter, ManifestLesson, ManifestSubject } from '@schemas/index';
-import { ArrowRight, CheckCircle2, ChevronDown, Compass, Play, Sparkles } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  ChevronDown,
+  Compass,
+  Play,
+  Sparkles,
+} from 'lucide-react';
 import { type CSSProperties, type MouseEvent, useState } from 'react';
 import { Link } from 'react-router';
 import { getLessonById, getSubjects, getSubjectStats } from '@/content-runtime';
@@ -1207,7 +1215,8 @@ export function LearningSpaceHub({ hubQuery, onResetQuery }: LearningSpaceHubPro
                                         palette.secondaryBtnClass,
                                       )}
                                     >
-                                      <span>Trắc nghiệm (300 câu)</span>
+                                      <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                                      <span>Ôn tập</span>
                                     </Link>
                                   )}
 
