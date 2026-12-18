@@ -1,23 +1,25 @@
-import {
-  Award,
-  Clock,
-  History,
-  Layers,
-  RotateCcw,
-  ShieldCheck,
-  Target,
-  Trash2,
-} from 'lucide-react';
-import { type FC } from 'react';
-import { BlueprintSectionFrame, TelemetrySpecBar } from '@/components/fx';
+import { Award, BookmarkPlus, Clock, History, RotateCcw, Trash2 } from 'lucide-react';
+import { type FC, useMemo } from 'react';
 import { cn } from '@/shared/lib/cn';
-import { getScopeLabel } from './quizEngine';
-import type { MockExamGradeReport, MockExamHistoryEntry } from './types';
+import {
+  filterReviewItems,
+  findWeakestKey,
+  getScopeLabel,
+  MOCK_EXAM_DURATION_SECONDS,
+} from './quizEngine';
+import type { ExamReviewFilter, MockExamGradeReport, MockExamHistoryEntry } from './types';
 import { formatExamClock } from './useExamCountdown';
 
 export interface MockExamReportPanelProps {
   readonly report: MockExamGradeReport;
   readonly history: readonly MockExamHistoryEntry[];
+  /** Các câu đã cắm cờ xem lại trong lúc thi. */
+  readonly flaggedIds: ReadonlySet<string>;
+  readonly reviewFilter: ExamReviewFilter;
+  readonly onReviewFilterChange: (filter: ExamReviewFilter) => void;
+  /** Số câu chưa đúng (sai + bỏ trống) chưa nằm trong Sổ tay. */
+  readonly addableWrongCount: number;
+  readonly onAddWrongToBook: () => void;
   readonly onStartNewExam: () => void;
   readonly onClearHistory: () => void;
 }
@@ -30,7 +32,7 @@ function classifyScore(scoreOn10: number): {
     return {
       label: 'Xuất sắc · Chuẩn A',
       badgeClass:
-        'border-[#1B5E4A]/40 bg-[#1B5E4A]/14 text-[#1B5E4A] dark:border-[#52B394]/40 dark:bg-[#52B394]/18 dark:text-[#6EE7B7]',
+        'border-[#1B5E4A]/40 bg-[#1B5E4A]/14 text-[#14503F] dark:border-[#52B394]/40 dark:bg-[#52B394]/18 dark:text-[#6EE7B7]',
     };
   }
   if (scoreOn10 >= 7.0) {
@@ -50,224 +52,274 @@ function classifyScore(scoreOn10: number): {
   return {
     label: 'Cần củng cố thêm',
     badgeClass:
-      'border-[#8F3D35]/40 bg-[#8F3D35]/14 text-[#8F3D35] dark:border-[#DF7B70]/40 dark:bg-[#DF7B70]/18 dark:text-[#FCA5A5]',
+      'border-[#8F3D35]/40 bg-[#8F3D35]/14 text-[#7A2F28] dark:border-[#DF7B70]/40 dark:bg-[#DF7B70]/18 dark:text-[#FCA5A5]',
   };
 }
+
+interface BreakdownBarProps {
+  readonly testId: string;
+  readonly label: string;
+  readonly sublabel?: string;
+  readonly correct: number;
+  readonly total: number;
+  readonly percent: number;
+  readonly isWeakest: boolean;
+}
+
+const BreakdownBar: FC<BreakdownBarProps> = ({
+  testId,
+  label,
+  sublabel,
+  correct,
+  total,
+  percent,
+  isWeakest,
+}) => (
+  <div
+    data-testid={testId}
+    data-weakest={isWeakest ? 'true' : undefined}
+    className={cn(
+      'rounded-lg border p-3',
+      isWeakest
+        ? 'border-[#8F3D35]/55 bg-[#FBF4F3] dark:border-[#DF7B70]/55 dark:bg-[#211514]'
+        : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]',
+    )}
+  >
+    <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
+      <div className="flex min-w-0 items-center gap-2">
+        <span className="rounded border border-[#E4CCC9] bg-[#FBF4F3] px-1.5 py-0.5 font-mono font-bold text-[#8F3D35] dark:border-[#3F2624] dark:bg-[#211514] dark:text-[#F29B91]">
+          {label}
+        </span>
+        {sublabel && (
+          <span className="truncate font-semibold text-[var(--text-main)]">{sublabel}</span>
+        )}
+        {isWeakest && (
+          <span className="shrink-0 rounded-full bg-[#8F3D35] px-2 py-0.5 text-xs font-bold text-white dark:bg-[#DF7B70] dark:text-[#121716]">
+            Yếu nhất
+          </span>
+        )}
+      </div>
+      <span className="shrink-0 font-mono font-bold text-[var(--text-main)] tabular-nums">
+        {correct}/{total} ({percent}%)
+      </span>
+    </div>
+    <div
+      role="progressbar"
+      aria-label={`Tỉ lệ đúng ${label}`}
+      aria-valuenow={percent}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--border-hairline)]"
+    >
+      <div
+        className={cn(
+          'h-full rounded-full transition-[width] duration-300',
+          percent >= 70
+            ? 'bg-[#1B5E4A] dark:bg-[#52B394]'
+            : percent >= 50
+              ? 'bg-amber-600 dark:bg-amber-400'
+              : 'bg-[#8F3D35] dark:bg-[#DF7B70]',
+        )}
+        style={{ width: `${Math.min(100, percent)}%` }}
+      />
+    </div>
+  </div>
+);
 
 export const MockExamReportPanel: FC<MockExamReportPanelProps> = ({
   report,
   history,
+  flaggedIds,
+  reviewFilter,
+  onReviewFilterChange,
+  addableWrongCount,
+  onAddWrongToBook,
   onStartNewExam,
   onClearHistory,
 }) => {
   const gradeMeta = classifyScore(report.scoreOn10);
   const activeParts = report.partBreakdown.filter((item) => item.total > 0);
+  const weakestPart = findWeakestKey(activeParts, (item) => item.code);
+  const weakestClo = findWeakestKey(report.cloBreakdown, (item) => item.clo);
+
+  const reviewCounts = useMemo(
+    () => ({
+      all: report.items.length,
+      wrong: filterReviewItems(report.items, flaggedIds, 'wrong').length,
+      unanswered: filterReviewItems(report.items, flaggedIds, 'unanswered').length,
+      flagged: filterReviewItems(report.items, flaggedIds, 'flagged').length,
+      'correct-flagged': filterReviewItems(report.items, flaggedIds, 'correct-flagged').length,
+    }),
+    [flaggedIds, report.items],
+  );
+
+  const reviewTabs: ReadonlyArray<{ readonly id: ExamReviewFilter; readonly label: string }> = [
+    { id: 'all', label: 'Tất cả' },
+    { id: 'wrong', label: 'Câu sai' },
+    { id: 'unanswered', label: 'Bỏ trống' },
+    { id: 'flagged', label: 'Có cờ' },
+    { id: 'correct-flagged', label: 'Đúng nhưng có cờ' },
+  ];
 
   return (
-    <BlueprintSectionFrame
+    <section
       data-testid="mock-exam-report-panel"
-      crosshairColor="#8F3D35"
-      className="rounded-2xl border-[var(--border-hairline)] bg-[var(--bg-workspace)] shadow-[var(--shadow-card-mineral)]"
-      innerClassName="overflow-hidden rounded-2xl"
+      aria-label="Kết quả thi thử"
+      className="overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] shadow-[var(--shadow-card-mineral)]"
     >
-      <TelemetrySpecBar
-        sectionCode="RESULT.A2.4 // EDUC2802"
-        subtitle="Phiếu điểm & Phân tích Chuẩn đầu ra"
-        accentHex="#8F3D35"
-        showLiveCoordinates={false}
-        items={[
-          { label: 'ĐÚNG', value: `${report.correctCount}/${report.totalQuestions}` },
-          { label: 'TỈ LỆ', value: `${report.accuracyPercent}%` },
-          { label: 'THỜI GIAN', value: formatExamClock(report.durationSecondsUsed) },
-        ]}
-      />
-
-      <div className="space-y-6 p-5 sm:p-7">
-        {/* Hàng tổng kết điểm thang 10 */}
-        <div className="flex flex-col justify-between gap-5 border-b border-[var(--border-hairline)] pb-6 lg:flex-row lg:items-center">
-          <div className="flex flex-wrap items-center gap-5">
-            <div className="flex min-w-[136px] flex-col items-center justify-center rounded-2xl border border-[#E4CCC9] bg-[#FBF4F3] px-6 py-4 text-center dark:border-[#3F2624] dark:bg-[#211514]">
-              <span className="font-mono text-[10.5px] font-bold tracking-wider text-[var(--text-secondary)] uppercase">
+      <div className="space-y-5 p-4 sm:p-6">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex min-w-[128px] flex-col items-center justify-center rounded-xl border border-[#E4CCC9] bg-[#FBF4F3] px-5 py-3 text-center dark:border-[#3F2624] dark:bg-[#211514]">
+              <span className="text-xs font-semibold text-[var(--text-secondary)]">
                 Điểm thang 10
               </span>
               <strong
                 data-testid="mock-exam-score-10"
-                className="mt-1 font-serif text-4xl font-bold text-[#8F3D35] tabular-nums dark:text-[#F29B91]"
+                className="mt-0.5 font-serif text-4xl font-bold text-[#8F3D35] tabular-nums dark:text-[#F29B91]"
               >
                 {report.scoreOn10.toFixed(2)}
               </strong>
-              <span className="mt-0.5 font-mono text-[11px] text-[var(--text-muted)]">
-                / 10.00 điểm
-              </span>
             </div>
 
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold',
+                    'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[13px] font-bold',
                     gradeMeta.badgeClass,
                   )}
                 >
                   <Award className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>{gradeMeta.label}</span>
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-xs font-semibold text-[var(--text-secondary)] tabular-nums">
+                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-[13px] font-semibold text-[var(--text-secondary)] tabular-nums">
                   <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{formatExamClock(report.durationSecondsUsed)} / 45:00</span>
+                  <span>
+                    {formatExamClock(report.durationSecondsUsed)} /{' '}
+                    {formatExamClock(MOCK_EXAM_DURATION_SECONDS)}
+                  </span>
                 </span>
               </div>
 
               <h2 className="font-serif text-xl font-bold text-[var(--text-main)] sm:text-2xl">
-                Hoàn thành {report.correctCount}/{report.totalQuestions} câu chính xác (
-                {report.accuracyPercent}%)
+                Đúng {report.correctCount}/{report.totalQuestions} câu ({report.accuracyPercent}%)
               </h2>
 
-              <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-secondary)] sm:text-sm">
-                <span>
-                  Đúng:{' '}
-                  <strong className="font-mono text-[#1B5E4A] dark:text-[#6EE7B7]">
-                    {report.correctCount}
-                  </strong>
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>
-                  Sai:{' '}
-                  <strong className="font-mono text-[#8F3D35] dark:text-[#FCA5A5]">
-                    {report.wrongCount}
-                  </strong>
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>
-                  Bỏ trống:{' '}
-                  <strong className="font-mono text-[var(--text-main)]">
-                    {report.unansweredCount}
-                  </strong>
-                </span>
-              </div>
+              <p className="text-sm text-[var(--text-secondary)]">
+                Sai{' '}
+                <strong className="font-mono text-[#8F3D35] dark:text-[#FCA5A5]">
+                  {report.wrongCount}
+                </strong>{' '}
+                · Bỏ trống{' '}
+                <strong className="font-mono text-[var(--text-main)]">
+                  {report.unansweredCount}
+                </strong>
+              </p>
             </div>
           </div>
 
-          <div className="shrink-0">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-testid="add-wrong-to-book-btn"
+              disabled={addableWrongCount === 0}
+              onClick={onAddWrongToBook}
+              className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-[#8F3D35]/50 bg-[var(--bg-workspace)] px-4 py-2 text-[13px] font-semibold text-[#8F3D35] transition-colors hover:bg-[#FBF4F3] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#DF7B70]/50 dark:text-[#F29B91] dark:hover:bg-[#211514]"
+            >
+              <BookmarkPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>
+                {addableWrongCount > 0
+                  ? `Thêm tất cả câu sai vào Sổ tay (${addableWrongCount})`
+                  : 'Câu sai đã có trong Sổ tay'}
+              </span>
+            </button>
+
             <button
               type="button"
               data-testid="new-mock-exam-btn"
               onClick={onStartNewExam}
-              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-[#8F3D35] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-all duration-150 hover:bg-[#753029] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] dark:bg-[#DF7B70] dark:text-[#121716] dark:hover:bg-[#E99288]"
+              className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl bg-[#8F3D35] px-4 py-2 text-[13px] font-semibold text-white transition-colors duration-150 hover:bg-[#753029] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] dark:bg-[#DF7B70] dark:text-[#121716] dark:hover:bg-[#E99288]"
             >
               <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Phát đề thi thử 50 câu mới</span>
+              <span>Phát đề mới 50 câu</span>
             </button>
           </div>
         </div>
 
-        {/* Lưới 2 cột: Phân tích theo Nội dung ND1–ND5 & Phân tích theo Chuẩn đầu ra CLO */}
-        <div className="grid gap-6 lg:grid-cols-12">
-          <div className="space-y-3 lg:col-span-7">
-            <div className="flex items-center gap-2">
-              <Layers className="h-4 w-4 text-[#8F3D35] dark:text-[#DF7B70]" aria-hidden="true" />
-              <h3 className="text-sm font-bold text-[var(--text-main)]">
-                Tỉ lệ đạt theo mạch Nội dung (ND1 – ND5)
-              </h3>
-            </div>
-
-            <div className="space-y-2.5">
+        <div className="grid gap-5 lg:grid-cols-2">
+          <div className="space-y-2.5">
+            <h3 className="text-sm font-bold text-[var(--text-main)]">
+              Tỉ lệ đúng theo nội dung (ND1–ND5)
+            </h3>
+            <div className="space-y-2">
               {(activeParts.length > 0 ? activeParts : report.partBreakdown).map((part) => (
-                <div
+                <BreakdownBar
                   key={part.code}
-                  data-testid={`part-breakdown-${part.code}`}
-                  className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <span className="rounded border border-[#E4CCC9] bg-[#FBF4F3] px-2 py-0.5 font-mono font-bold text-[#8F3D35] dark:border-[#3F2624] dark:bg-[#211514] dark:text-[#F29B91]">
-                        {part.code}
-                      </span>
-                      <span className="truncate font-semibold text-[var(--text-main)]">
-                        {part.title}
-                      </span>
-                      {part.isFinalFocus && (
-                        <span className="hidden rounded border border-amber-500/35 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-900 sm:inline dark:text-amber-200">
-                          A2.4
-                        </span>
-                      )}
-                    </div>
-
-                    <span className="shrink-0 font-mono font-bold text-[var(--text-main)] tabular-nums">
-                      {part.correct}/{part.total} ({part.accuracyPercent}%)
-                    </span>
-                  </div>
-
-                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-hairline)]">
-                    <div
-                      className={cn(
-                        'h-full rounded-full transition-all duration-300',
-                        part.accuracyPercent >= 70
-                          ? 'bg-[#1B5E4A] dark:bg-[#52B394]'
-                          : part.accuracyPercent >= 50
-                            ? 'bg-amber-600 dark:bg-amber-400'
-                            : 'bg-[#8F3D35] dark:bg-[#DF7B70]',
-                      )}
-                      style={{ width: `${Math.min(100, part.accuracyPercent)}%` }}
-                    />
-                  </div>
-                </div>
+                  testId={`part-breakdown-${part.code}`}
+                  label={part.code}
+                  sublabel={part.title}
+                  correct={part.correct}
+                  total={part.total}
+                  percent={part.accuracyPercent}
+                  isWeakest={weakestPart === part.code}
+                />
               ))}
             </div>
           </div>
 
-          <div className="space-y-3 lg:col-span-5">
-            <div className="flex items-center gap-2">
-              <Target className="h-4 w-4 text-[#8F3D35] dark:text-[#DF7B70]" aria-hidden="true" />
-              <h3 className="text-sm font-bold text-[var(--text-main)]">
-                Tỉ lệ đạt theo Chuẩn đầu ra (CLO)
-              </h3>
-            </div>
-
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
+          <div className="space-y-2.5">
+            <h3 className="text-sm font-bold text-[var(--text-main)]">
+              Tỉ lệ đúng theo chuẩn đầu ra (CLO)
+            </h3>
+            <div className="grid gap-2 sm:grid-cols-2">
               {report.cloBreakdown.map((cloItem) => (
-                <div
+                <BreakdownBar
                   key={cloItem.clo}
-                  data-testid={`clo-breakdown-${cloItem.clo}`}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5"
-                >
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck
-                      className="h-4 w-4 shrink-0 text-[#8F3D35] dark:text-[#DF7B70]"
-                      aria-hidden="true"
-                    />
-                    <span className="font-mono text-xs font-bold text-[var(--text-main)]">
-                      {cloItem.clo}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-1 items-center gap-2.5">
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--border-hairline)]">
-                      <div
-                        className={cn(
-                          'h-full rounded-full transition-all duration-300',
-                          cloItem.accuracyPercent >= 70
-                            ? 'bg-[#1B5E4A] dark:bg-[#52B394]'
-                            : 'bg-[#8F3D35] dark:bg-[#DF7B70]',
-                        )}
-                        style={{ width: `${Math.min(100, cloItem.accuracyPercent)}%` }}
-                      />
-                    </div>
-                    <span className="w-22 shrink-0 text-right font-mono text-xs font-semibold text-[var(--text-main)] tabular-nums">
-                      {cloItem.correct}/{cloItem.total} ({cloItem.accuracyPercent}%)
-                    </span>
-                  </div>
-                </div>
+                  testId={`clo-breakdown-${cloItem.clo}`}
+                  label={cloItem.clo}
+                  correct={cloItem.correct}
+                  total={cloItem.total}
+                  percent={cloItem.accuracyPercent}
+                  isWeakest={weakestClo === cloItem.clo}
+                />
               ))}
             </div>
           </div>
         </div>
 
-        {/* Lịch sử các lượt thi thử gần nhất */}
+        <div
+          role="group"
+          aria-label="Lọc xem lại bài làm"
+          className="flex flex-wrap items-center gap-2 border-t border-[var(--border-hairline)] pt-4"
+        >
+          <span className="text-[13px] font-semibold text-[var(--text-secondary)]">
+            Xem lại chi tiết:
+          </span>
+          {reviewTabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              data-testid={`review-filter-${tab.id}`}
+              aria-pressed={reviewFilter === tab.id}
+              onClick={() => onReviewFilterChange(tab.id)}
+              className={cn(
+                'inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-[13px] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none',
+                reviewFilter === tab.id
+                  ? 'border-[#8F3D35] bg-[#8F3D35] text-white dark:border-[#DF7B70] dark:bg-[#DF7B70] dark:text-[#121716]'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
+              )}
+            >
+              <span>{tab.label}</span>
+              <span className="font-mono text-xs tabular-nums">{reviewCounts[tab.id]}</span>
+            </button>
+          ))}
+        </div>
+
         {history.length > 0 && (
-          <div className="space-y-2.5 border-t border-[var(--border-hairline)] pt-5">
+          <div className="space-y-2.5 border-t border-[var(--border-hairline)] pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold tracking-wider text-[var(--text-secondary)] uppercase">
+              <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[var(--text-secondary)]">
                 <History className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Lịch sử thi thử ({history.length} lượt)</span>
               </span>
@@ -275,7 +327,7 @@ export const MockExamReportPanel: FC<MockExamReportPanelProps> = ({
               <button
                 type="button"
                 onClick={onClearHistory}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[#8F3D35] dark:hover:text-[#FCA5A5]"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[#8F3D35] dark:hover:text-[#FCA5A5]"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Xóa lịch sử</span>
@@ -286,18 +338,18 @@ export const MockExamReportPanel: FC<MockExamReportPanelProps> = ({
               {history.slice(0, 6).map((entry) => (
                 <div
                   key={entry.id}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-[13px]"
                 >
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-[var(--text-main)]">
                       {getScopeLabel(entry.scope)}
                     </p>
-                    <p className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
+                    <p className="font-mono text-xs text-[var(--text-secondary)] tabular-nums">
                       {entry.correctCount}/{entry.totalQuestions} câu ·{' '}
                       {formatExamClock(entry.durationSecondsUsed)}
                     </p>
                   </div>
-                  <span className="shrink-0 rounded-lg border border-[#E4CCC9] bg-[#FBF4F3] px-2.5 py-1 font-mono text-xs font-bold text-[#8F3D35] tabular-nums dark:border-[#3F2624] dark:bg-[#211514] dark:text-[#F29B91]">
+                  <span className="shrink-0 rounded-md border border-[#E4CCC9] bg-[#FBF4F3] px-2 py-0.5 font-mono text-[13px] font-bold text-[#8F3D35] tabular-nums dark:border-[#3F2624] dark:bg-[#211514] dark:text-[#F29B91]">
                     {entry.scoreOn10.toFixed(2)}đ
                   </span>
                 </div>
@@ -306,6 +358,6 @@ export const MockExamReportPanel: FC<MockExamReportPanelProps> = ({
           </div>
         )}
       </div>
-    </BlueprintSectionFrame>
+    </section>
   );
 };

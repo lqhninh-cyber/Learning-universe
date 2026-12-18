@@ -1,6 +1,9 @@
 import type {
+  ExamReviewFilter,
+  ExamSessionSnapshot,
   GdhOptionIndex,
   GdhOptionLetter,
+  GdhOptionOrder,
   GdhPartId,
   GdhQuizPartMeta,
   GdhQuizQuestion,
@@ -254,8 +257,117 @@ export function preparePracticeDeck(
   rng: RandomFn = Math.random,
 ): PreparedQuizQuestion[] {
   const filtered = filterQuizQuestions(questions, config, wrongQuestionIds);
-  const ordered = config.shuffleQuestions ? shuffleArray(filtered, rng) : filtered;
+  const shuffled = config.shuffleQuestions ? shuffleArray(filtered, rng) : filtered;
+  const ordered = config.wrongFirst ? sortWrongFirst(shuffled, wrongQuestionIds) : shuffled;
   return ordered.map((question) => prepareQuestion(question, config.shuffleOptions, rng));
+}
+
+/**
+ * Đẩy các câu nằm trong Sổ tay câu sai lên đầu, giữ nguyên thứ tự tương đối (ổn định).
+ */
+export function sortWrongFirst<T extends { readonly id: string }>(
+  questions: readonly T[],
+  wrongQuestionIds: readonly string[],
+): T[] {
+  const wrongSet = new Set(wrongQuestionIds);
+  return [
+    ...questions.filter((q) => wrongSet.has(q.id)),
+    ...questions.filter((q) => !wrongSet.has(q.id)),
+  ];
+}
+
+/**
+ * Dựng lại câu hỏi đã chuẩn bị từ thứ tự đáp án đã lưu (khôi phục phiên thi),
+ * ánh xạ lại chính xác `answerIndex`. Trả về `null` nếu thứ tự không phải hoán vị hợp lệ.
+ */
+export function restorePreparedQuestion(
+  question: GdhQuizQuestion,
+  optionOrder: GdhOptionOrder,
+): PreparedQuizQuestion | null {
+  if (new Set(optionOrder).size !== 4) return null;
+  const cleaned = optionOrder.map((origIdx) => stripLeadingOptionLabel(question.options[origIdx]));
+  return {
+    ...question,
+    options: cleaned as unknown as readonly [string, string, string, string],
+    answerIndex: optionOrder.indexOf(question.answerIndex) as GdhOptionIndex,
+    originalAnswerIndex: question.answerIndex,
+    optionOrder,
+    isOptionsShuffled: optionOrder.some((origIdx, idx) => origIdx !== idx),
+  };
+}
+
+/**
+ * Dựng lại toàn bộ bộ đề thi thử từ phiên đã lưu. Trả về `null` nếu ngân hàng câu hỏi
+ * không còn đủ các câu của phiên (khi đó nên bỏ phiên cũ).
+ */
+export function restoreExamDeck(
+  questions: readonly GdhQuizQuestion[],
+  session: Pick<ExamSessionSnapshot, 'questionIds' | 'optionOrders'>,
+): PreparedQuizQuestion[] | null {
+  const byId = new Map(questions.map((q) => [q.id, q] as const));
+  const deck: PreparedQuizQuestion[] = [];
+  for (const id of session.questionIds) {
+    const raw = byId.get(id);
+    const order = session.optionOrders[id];
+    if (!raw || !order) return null;
+    const prepared = restorePreparedQuestion(raw, order);
+    if (!prepared) return null;
+    deck.push(prepared);
+  }
+  return deck.length > 0 ? deck : null;
+}
+
+/**
+ * Kiểm tra 1 mục xem lại có khớp bộ lọc sau thi hay không.
+ * `correct-flagged` = làm đúng nhưng đã cắm cờ xem lại (nghi đoán may).
+ */
+export function matchesExamReviewFilter(
+  item: QuizQuestionReviewItem,
+  isFlagged: boolean,
+  filter: ExamReviewFilter,
+): boolean {
+  switch (filter) {
+    case 'all':
+      return true;
+    case 'wrong':
+      return item.isAnswered && !item.isCorrect;
+    case 'unanswered':
+      return !item.isAnswered;
+    case 'flagged':
+      return isFlagged;
+    case 'correct-flagged':
+      return item.isCorrect && isFlagged;
+  }
+}
+
+export function filterReviewItems(
+  items: readonly QuizQuestionReviewItem[],
+  flaggedIds: ReadonlySet<string>,
+  filter: ExamReviewFilter,
+): number[] {
+  const indices: number[] = [];
+  items.forEach((item, idx) => {
+    if (matchesExamReviewFilter(item, flaggedIds.has(item.question.id), filter)) {
+      indices.push(idx);
+    }
+  });
+  return indices;
+}
+
+/**
+ * Tìm mục có tỉ lệ đúng thấp nhất (chỉ xét nhóm có câu hỏi); `null` nếu không có điểm yếu rõ rệt
+ * (chỉ 1 nhóm hoặc tất cả cùng tỉ lệ).
+ */
+export function findWeakestKey<
+  T extends { readonly total: number; readonly accuracyPercent: number },
+>(items: readonly T[], getKey: (item: T) => string): string | null {
+  const active = items.filter((item) => item.total > 0);
+  if (active.length < 2) return null;
+  const lowest = Math.min(...active.map((item) => item.accuracyPercent));
+  const highest = Math.max(...active.map((item) => item.accuracyPercent));
+  if (lowest === highest) return null;
+  const weakest = active.find((item) => item.accuracyPercent === lowest);
+  return weakest ? getKey(weakest) : null;
 }
 
 /**

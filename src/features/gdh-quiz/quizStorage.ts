@@ -1,6 +1,9 @@
 import { safeStorage, type SyncSafeStorage } from '@/utils/safeStorage';
 import type {
+  ExamSessionSnapshot,
   GdhOptionIndex,
+  GdhOptionOrder,
+  GdhProgressBackup,
   GdhQuizPersistedState,
   GdhQuizPreferences,
   MockExamHistoryEntry,
@@ -30,6 +33,7 @@ export const DEFAULT_GDH_QUIZ_PREFERENCES: GdhQuizPreferences = {
   scope: 'final-focus',
   hideFlagged: false,
   shuffleEnabled: false,
+  focusMode: false,
   lastPracticeQuestionId: null,
 };
 
@@ -85,6 +89,10 @@ export function loadGdhQuizState(storage: SyncSafeStorage = safeStorage): GdhQui
         typeof rawPrefs.shuffleEnabled === 'boolean'
           ? rawPrefs.shuffleEnabled
           : DEFAULT_GDH_QUIZ_PREFERENCES.shuffleEnabled,
+      focusMode:
+        typeof rawPrefs.focusMode === 'boolean'
+          ? rawPrefs.focusMode
+          : DEFAULT_GDH_QUIZ_PREFERENCES.focusMode,
       lastPracticeQuestionId:
         typeof rawPrefs.lastPracticeQuestionId === 'string'
           ? rawPrefs.lastPracticeQuestionId
@@ -393,6 +401,236 @@ export function updateQuizPreferences(
       ...state.preferences,
       ...patch,
     },
+  };
+  saveGdhQuizState(nextState, storage);
+  return nextState;
+}
+
+/**
+ * Thêm hàng loạt câu vào Sổ tay câu sai (bỏ qua câu đã có, chuỗi gỡ sai bắt đầu từ 0).
+ */
+export function addQuestionsToWrongBook(
+  state: GdhQuizPersistedState,
+  questionIds: readonly string[],
+  storage: SyncSafeStorage = safeStorage,
+): GdhQuizPersistedState {
+  const existing = new Set(state.wrongQuestionIds);
+  const toAdd = [...new Set(questionIds)].filter((id) => id.length > 0 && !existing.has(id));
+  if (toAdd.length === 0) return state;
+
+  const streaks = { ...state.wrongRecoveryStreaks };
+  for (const id of toAdd) streaks[id] = 0;
+
+  const nextState: GdhQuizPersistedState = {
+    ...state,
+    wrongQuestionIds: [...state.wrongQuestionIds, ...toAdd],
+    wrongRecoveryStreaks: streaks,
+  };
+  saveGdhQuizState(nextState, storage);
+  return nextState;
+}
+
+// ============================================================================
+// PHIÊN THI THỬ ĐANG LÀM DỞ
+// ============================================================================
+
+export const GDH_EXAM_SESSION_STORAGE_KEY = 'learning-universe-gdh-exam-session-v1';
+
+function isOptionOrder(value: unknown): value is GdhOptionOrder {
+  return (
+    Array.isArray(value) &&
+    value.length === 4 &&
+    value.every((v) => isValidOptionIndex(v)) &&
+    new Set(value).size === 4
+  );
+}
+
+/**
+ * Đọc và kiểm tra hợp lệ phiên thi đang làm dở; trả về `null` nếu không có hoặc dữ liệu hỏng.
+ */
+export function loadExamSession(
+  storage: SyncSafeStorage = safeStorage,
+): ExamSessionSnapshot | null {
+  const raw = storage.getItem(GDH_EXAM_SESSION_STORAGE_KEY);
+  if (!raw) return null;
+
+  try {
+    const parsed = JSON.parse(raw) as Partial<ExamSessionSnapshot> | null;
+    if (!parsed || typeof parsed !== 'object' || parsed.schemaVersion !== 1) return null;
+    if (!Array.isArray(parsed.questionIds)) return null;
+
+    const questionIds = parsed.questionIds.filter(
+      (id): id is string => typeof id === 'string' && id.length > 0,
+    );
+    if (questionIds.length === 0 || questionIds.length !== parsed.questionIds.length) return null;
+
+    const optionOrders: Record<string, GdhOptionOrder> = {};
+    for (const id of questionIds) {
+      const order: unknown = parsed.optionOrders?.[id];
+      if (!isOptionOrder(order)) return null;
+      optionOrders[id] = order;
+    }
+
+    const idSet = new Set(questionIds);
+    const answers: Record<string, GdhOptionIndex> = {};
+    for (const [id, value] of Object.entries(parsed.answers ?? {})) {
+      if (idSet.has(id) && isValidOptionIndex(value)) answers[id] = value;
+    }
+
+    const flaggedIds = Array.isArray(parsed.flaggedIds)
+      ? parsed.flaggedIds.filter((id): id is string => typeof id === 'string' && idSet.has(id))
+      : [];
+
+    const remaining = parsed.remainingSeconds;
+    if (typeof remaining !== 'number' || !Number.isFinite(remaining) || remaining <= 0) return null;
+
+    const config = parsed.config;
+    if (
+      !config ||
+      !isValidScope(config.scope) ||
+      typeof config.hideFlagged !== 'boolean' ||
+      typeof config.shuffleOptions !== 'boolean'
+    ) {
+      return null;
+    }
+
+    return {
+      schemaVersion: 1,
+      questionIds,
+      optionOrders,
+      answers,
+      flaggedIds,
+      remainingSeconds: Math.floor(remaining),
+      startedAt:
+        typeof parsed.startedAt === 'string' ? parsed.startedAt : new Date(0).toISOString(),
+      savedAt: typeof parsed.savedAt === 'string' ? parsed.savedAt : new Date(0).toISOString(),
+      config: {
+        scope: config.scope,
+        hideFlagged: config.hideFlagged,
+        shuffleOptions: config.shuffleOptions,
+      },
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveExamSession(
+  session: ExamSessionSnapshot,
+  storage: SyncSafeStorage = safeStorage,
+): void {
+  storage.setItem(GDH_EXAM_SESSION_STORAGE_KEY, JSON.stringify(session));
+}
+
+export function clearExamSession(storage: SyncSafeStorage = safeStorage): void {
+  storage.removeItem(GDH_EXAM_SESSION_STORAGE_KEY);
+}
+
+// ============================================================================
+// XUẤT / NHẬP TIẾN ĐỘ JSON
+// ============================================================================
+
+export const GDH_BACKUP_APP_ID = 'learning-universe-gdh-quiz';
+
+export function buildProgressBackup(
+  state: GdhQuizPersistedState,
+  nowIso: string = new Date().toISOString(),
+): GdhProgressBackup {
+  return {
+    app: GDH_BACKUP_APP_ID,
+    schemaVersion: 1,
+    exportedAt: nowIso,
+    wrongQuestionIds: state.wrongQuestionIds,
+    wrongRecoveryStreaks: state.wrongRecoveryStreaks,
+    practiceAnswers: state.practiceAnswers,
+    mockExamHistory: state.mockExamHistory,
+  };
+}
+
+/** Chuỗi JSON gọn (không thụt lề) để tải về dưới dạng tệp `.json`. */
+export function serializeProgressBackup(state: GdhQuizPersistedState): string {
+  return JSON.stringify(buildProgressBackup(state));
+}
+
+export type ParseBackupResult =
+  | { readonly ok: true; readonly backup: GdhProgressBackup }
+  | { readonly ok: false; readonly error: string };
+
+/**
+ * Kiểm tra định dạng tệp sao lưu trước khi cho phép ghi đè tiến độ hiện tại.
+ */
+export function parseProgressBackup(text: string): ParseBackupResult {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return { ok: false, error: 'Tệp không phải JSON hợp lệ.' };
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    return { ok: false, error: 'Cấu trúc tệp sao lưu không hợp lệ.' };
+  }
+
+  const candidate = data as Record<string, unknown>;
+  if (candidate.app !== GDH_BACKUP_APP_ID) {
+    return { ok: false, error: 'Đây không phải tệp sao lưu tiến độ Trắc nghiệm Giáo dục học.' };
+  }
+  if (candidate.schemaVersion !== 1) {
+    return { ok: false, error: 'Phiên bản tệp sao lưu không được hỗ trợ.' };
+  }
+  if (!Array.isArray(candidate.wrongQuestionIds)) {
+    return { ok: false, error: 'Thiếu danh sách Sổ tay câu sai (wrongQuestionIds).' };
+  }
+  if (!Array.isArray(candidate.mockExamHistory)) {
+    return { ok: false, error: 'Thiếu lịch sử thi thử (mockExamHistory).' };
+  }
+  if (
+    !candidate.practiceAnswers ||
+    typeof candidate.practiceAnswers !== 'object' ||
+    Array.isArray(candidate.practiceAnswers)
+  ) {
+    return { ok: false, error: 'Thiếu thống kê luyện tập (practiceAnswers).' };
+  }
+
+  // Tái sử dụng bộ làm sạch của loadGdhQuizState để loại phần tử sai kiểu.
+  const serialized = JSON.stringify({
+    schemaVersion: 1,
+    wrongQuestionIds: candidate.wrongQuestionIds,
+    wrongRecoveryStreaks: candidate.wrongRecoveryStreaks,
+    practiceAnswers: candidate.practiceAnswers,
+    mockExamHistory: candidate.mockExamHistory,
+  });
+  const sanitized = loadGdhQuizState({
+    getItem: () => serialized,
+    setItem: () => undefined,
+    removeItem: () => undefined,
+  });
+
+  return {
+    ok: true,
+    backup: {
+      app: GDH_BACKUP_APP_ID,
+      schemaVersion: 1,
+      exportedAt: typeof candidate.exportedAt === 'string' ? candidate.exportedAt : '',
+      wrongQuestionIds: sanitized.wrongQuestionIds,
+      wrongRecoveryStreaks: sanitized.wrongRecoveryStreaks,
+      practiceAnswers: sanitized.practiceAnswers,
+      mockExamHistory: sanitized.mockExamHistory,
+    },
+  };
+}
+
+/** Ghi đè tiến độ bằng dữ liệu sao lưu đã kiểm tra, giữ nguyên tùy chọn giao diện. */
+export function applyProgressBackup(
+  state: GdhQuizPersistedState,
+  backup: GdhProgressBackup,
+  storage: SyncSafeStorage = safeStorage,
+): GdhQuizPersistedState {
+  const nextState: GdhQuizPersistedState = {
+    ...state,
+    wrongQuestionIds: backup.wrongQuestionIds,
+    wrongRecoveryStreaks: backup.wrongRecoveryStreaks,
+    practiceAnswers: backup.practiceAnswers,
+    mockExamHistory: backup.mockExamHistory,
   };
   saveGdhQuizState(nextState, storage);
   return nextState;

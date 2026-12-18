@@ -5,6 +5,8 @@ export interface UseExamCountdownOptions {
   readonly isRunning: boolean;
   /** Khóa phiên thi (mỗi lần phát đề mới tăng `sessionNonce` để đặt lại đồng hồ). */
   readonly sessionNonce: number;
+  /** Số giây còn lại khi bắt đầu phiên (khôi phục phiên đang làm dở). Mặc định = `durationSeconds`. */
+  readonly startSeconds?: number;
   readonly onExpire: () => void;
 }
 
@@ -24,30 +26,39 @@ export function formatExamClock(totalSeconds: number): string {
  * Đồng hồ đếm ngược chống trôi giờ (anti-drift) dùng mốc thời gian tuyệt đối (`Date.now()`)
  * kết hợp vòng lặp `requestAnimationFrame` và sự kiện `visibilitychange`.
  * Chỉ kích hoạt React re-render đúng mỗi khi số giây nguyên thay đổi (tối đa 1 lần/giây).
+ * Khi tạm dừng (`isRunning = false`) rồi chạy lại trong cùng phiên, đồng hồ tiếp tục từ giờ còn lại.
  */
 export function useExamCountdown({
   durationSeconds,
   isRunning,
   sessionNonce,
+  startSeconds,
   onExpire,
 }: UseExamCountdownOptions): ExamCountdownState {
-  const [remainingSeconds, setRemainingSeconds] = useState<number>(durationSeconds);
+  const initialSeconds = startSeconds ?? durationSeconds;
+  const [remainingSeconds, setRemainingSeconds] = useState<number>(initialSeconds);
 
   const deadlineMsRef = useRef<number>(0);
-  const lastReportedRef = useRef<number>(durationSeconds);
+  const lastReportedRef = useRef<number>(initialSeconds);
+  const startSecondsRef = useRef<number>(initialSeconds);
   const expiredForSessionRef = useRef<number>(-1);
+  const sessionStartedRef = useRef<number>(-1);
   const onExpireRef = useRef(onExpire);
 
   useEffect(() => {
     onExpireRef.current = onExpire;
   }, [onExpire]);
 
+  useEffect(() => {
+    startSecondsRef.current = initialSeconds;
+  }, [initialSeconds]);
+
   // Đặt lại đồng hồ khi đổi đề mới (sessionNonce) hoặc đổi thời lượng chuẩn
   const [prevSessionKey, setPrevSessionKey] = useState(`${sessionNonce}:${durationSeconds}`);
   const currentSessionKey = `${sessionNonce}:${durationSeconds}`;
   if (currentSessionKey !== prevSessionKey) {
     setPrevSessionKey(currentSessionKey);
-    setRemainingSeconds(durationSeconds);
+    setRemainingSeconds(initialSeconds);
   }
 
   useEffect(() => {
@@ -55,9 +66,14 @@ export function useExamCountdown({
       return;
     }
 
-    const now = Date.now();
-    deadlineMsRef.current = now + durationSeconds * 1000;
-    lastReportedRef.current = durationSeconds;
+    // Đầu phiên mới (hoặc chưa chạy lần nào) lấy giờ khởi điểm; nếu chỉ tạm dừng rồi chạy lại thì
+    // tiếp tục từ giờ còn lại đã báo cáo gần nhất.
+    if (sessionStartedRef.current !== sessionNonce) {
+      sessionStartedRef.current = sessionNonce;
+      lastReportedRef.current = startSecondsRef.current;
+    }
+
+    deadlineMsRef.current = Date.now() + lastReportedRef.current * 1000;
     let rafId = 0;
 
     const syncClock = () => {

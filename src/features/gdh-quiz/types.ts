@@ -66,6 +66,8 @@ export interface QuizFilterConfig {
   readonly hideFlagged: boolean;
   readonly shuffleQuestions: boolean;
   readonly shuffleOptions: boolean;
+  /** Luyện tập: đẩy các câu đang nằm trong Sổ tay câu sai lên đầu bộ đề. */
+  readonly wrongFirst?: boolean;
 }
 
 /**
@@ -147,6 +149,7 @@ export interface GdhQuizPreferences {
   readonly scope: QuizScopeFilter;
   readonly hideFlagged: boolean;
   readonly shuffleEnabled: boolean;
+  readonly focusMode: boolean;
   readonly lastPracticeQuestionId: string | null;
 }
 
@@ -157,5 +160,48 @@ export interface GdhQuizPersistedState {
   readonly wrongQuestionIds: readonly string[];
   /** Số lần làm đúng liên tiếp của một câu đang nằm trong `wrongQuestionIds` (đủ 2 lần sẽ tự gỡ). */
   readonly wrongRecoveryStreaks: Readonly<Record<string, number>>;
+  readonly mockExamHistory: readonly MockExamHistoryEntry[];
+}
+
+/** Bộ lọc xem lại bài thi thử sau khi nộp. */
+export type ExamReviewFilter = 'all' | 'wrong' | 'unanswered' | 'flagged' | 'correct-flagged';
+
+export type GdhOptionOrder = readonly [
+  GdhOptionIndex,
+  GdhOptionIndex,
+  GdhOptionIndex,
+  GdhOptionIndex,
+];
+
+/** Cấu hình đề thi thử đang làm dở (đủ để dựng lại đúng bộ đề). */
+export interface ExamSessionConfig {
+  readonly scope: QuizScopeFilter;
+  readonly hideFlagged: boolean;
+  readonly shuffleOptions: boolean;
+}
+
+/** Phiên thi thử đang mở, lưu để tải lại trang vẫn khôi phục nguyên trạng. */
+export interface ExamSessionSnapshot {
+  readonly schemaVersion: 1;
+  readonly questionIds: readonly string[];
+  /** Thứ tự đáp án đã xáo của từng câu để khôi phục chính xác ánh xạ nswerIndex. */
+  readonly optionOrders: Readonly<Record<string, GdhOptionOrder>>;
+  /** Đáp án đã chọn (theo vị trí hiển thị A/B/C/D) của từng câu. */
+  readonly answers: Readonly<Record<string, GdhOptionIndex>>;
+  readonly flaggedIds: readonly string[];
+  readonly remainingSeconds: number;
+  readonly startedAt: string;
+  readonly savedAt: string;
+  readonly config: ExamSessionConfig;
+}
+
+/** Tệp sao lưu tiến độ học tập GDH (.json). */
+export interface GdhProgressBackup {
+  readonly app: 'learning-universe-gdh-quiz';
+  readonly schemaVersion: 1;
+  readonly exportedAt: string;
+  readonly wrongQuestionIds: readonly string[];
+  readonly wrongRecoveryStreaks: Readonly<Record<string, number>>;
+  readonly practiceAnswers: Readonly<Record<string, PersistedPracticeAnswer>>;
   readonly mockExamHistory: readonly MockExamHistoryEntry[];
 }

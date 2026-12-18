@@ -3,47 +3,58 @@ import {
   ArrowLeft,
   ArrowRight,
   BookmarkCheck,
-  CheckCircle2,
   Clock,
-  EyeOff,
-  FileCheck2,
-  GraduationCap,
+  Grid3x3,
   Keyboard,
   RotateCcw,
   Send,
   Shuffle,
-  Sparkles,
+  X,
 } from 'lucide-react';
-import { type FC, useCallback, useEffect, useMemo, useState } from 'react';
+import { type FC, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router';
-import { BlueprintSectionFrame, SlidingTabBar, TelemetrySpecBar } from '@/components/fx';
 import { ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { Kbd, Skeleton } from '@/shared/ui';
 import { MockExamReportPanel } from './MockExamReportPanel';
+import { QuestionMapPanel, type MapFilter, type QuestionMapCell } from './QuestionMapPanel';
 import {
   countQuestionsByScope,
   DEFAULT_GDH_PARTS,
+  filterReviewItems,
   gradeMockExam,
   MOCK_EXAM_DEFAULT_QUESTION_COUNT,
   MOCK_EXAM_DURATION_SECONDS,
   preparePracticeDeck,
   type RandomFn,
+  restoreExamDeck,
   sampleMockExamQuestions,
 } from './quizEngine';
 import { getCachedGdhQuizBank, loadGdhQuizBank } from './quizLoader';
+import { QuizOptionsPopover } from './QuizOptionsPopover';
 import { QuizQuestionCard } from './QuizQuestionCard';
 import {
+  addQuestionsToWrongBook,
+  applyProgressBackup,
+  clearExamSession,
   clearMockExamHistory,
+  loadExamSession,
   loadGdhQuizState,
   recordMockExamSubmission,
   recordPracticeAttempt,
   removeWrongQuestion,
   resetPracticeProgress,
+  saveExamSession,
+  serializeProgressBackup,
   updateQuizPreferences,
 } from './quizStorage';
 import type {
+  ExamReviewFilter,
+  ExamSessionConfig,
+  ExamSessionSnapshot,
   GdhOptionIndex,
+  GdhOptionOrder,
+  GdhProgressBackup,
   GdhQuizBank,
   GdhQuizPersistedState,
   MockExamGradeReport,
@@ -60,46 +71,51 @@ export interface GdhQuizWorkspaceProps {
   readonly initialMode?: QuizMode;
   readonly initialScope?: QuizScopeFilter;
   readonly rng?: RandomFn;
-  /** Ẩn khối tiêu đề lớn khi nhúng trực tiếp bên trong tab môn học. */
+  /** Ẩn tiêu đề lớn khi nhúng trực tiếp bên trong tab môn học. */
   readonly embedded?: boolean;
 }
 
-type PostExamReviewFilter = 'all' | 'wrong' | 'unanswered' | 'flagged';
-
-interface ScopeOptionItem {
+interface ScopeChipItem {
   readonly id: QuizScopeFilter;
-  readonly shortLabel: string;
+  readonly label: string;
   readonly tooltip?: string;
 }
 
-const PRIMARY_SCOPE_OPTIONS: readonly ScopeOptionItem[] = [
+const SCOPE_CHIPS: readonly ScopeChipItem[] = [
+  { id: 'all', label: 'Tất cả', tooltip: 'Toàn bộ ngân hàng câu hỏi EDUC2802' },
   {
     id: 'final-focus',
-    shortLabel: 'Trọng tâm A2.4 (ND2–4)',
-    tooltip: '199 câu trọng tâm thi kết thúc học phần A2.4 (Nội dung 2, 3, 4)',
+    label: 'Trọng tâm A2.4',
+    tooltip: 'Câu trọng tâm thi kết thúc học phần A2.4 (ND2, ND3, ND4)',
   },
-  {
-    id: 'all',
-    shortLabel: 'Toàn bộ ngân hàng',
-    tooltip: 'Đầy đủ 300 câu hỏi bao phủ toàn bộ 5 Nội dung học phần EDUC2802',
-  },
-  {
-    id: 'tier-1',
-    shortLabel: 'Chuẩn HCMUE Tầng 1',
-    tooltip: '250 câu hỏi cốt lõi bám sát Giáo trình Giáo dục học HCMUE',
-  },
+  { id: 'tier-1', label: 'Tầng 1', tooltip: 'Câu cốt lõi bám sát Giáo trình HCMUE' },
+  ...DEFAULT_GDH_PARTS.map((part): ScopeChipItem => ({
+    id: `part-${part.id}` as QuizScopeFilter,
+    label: part.code,
+    tooltip: `${part.code}: ${part.title} (${part.clo.join(', ')})`,
+  })),
   {
     id: 'wrong-book',
-    shortLabel: 'Sổ tay câu sai',
-    tooltip: 'Các câu làm sai được lưu tự động và tự gỡ khi trả lời đúng 2 lần liên tiếp',
+    label: 'Sổ tay sai',
+    tooltip: 'Câu làm sai, tự gỡ khi trả lời đúng 2 lần liên tiếp',
   },
 ];
 
-const PART_SCOPE_OPTIONS: readonly ScopeOptionItem[] = DEFAULT_GDH_PARTS.map((part) => ({
-  id: `part-${part.id}` as QuizScopeFilter,
-  shortLabel: part.code,
-  tooltip: `${part.code}: ${part.title} (${part.clo.join(', ')})`,
-}));
+const DESKTOP_QUERY = '(min-width: 1024px)';
+
+function subscribeDesktop(onChange: () => void): () => void {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return () => undefined;
+  }
+  const mql = window.matchMedia(DESKTOP_QUERY);
+  mql.addEventListener('change', onChange);
+  return () => mql.removeEventListener('change', onChange);
+}
+
+function getDesktopSnapshot(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true;
+  return window.matchMedia(DESKTOP_QUERY).matches;
+}
 
 function isInteractiveTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -112,6 +128,29 @@ function isInteractiveTypingTarget(target: EventTarget | null): boolean {
   return false;
 }
 
+function resolveExamScope(scope: QuizScopeFilter, wrongIds: readonly string[]): QuizScopeFilter {
+  return scope === 'wrong-book' && wrongIds.length === 0 ? 'final-focus' : scope;
+}
+
+function downloadTextFile(filename: string, text: string): void {
+  const blob = new Blob([text], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  URL.revokeObjectURL(url);
+}
+
+const NAV_BUTTON_CLASS =
+  'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-4 py-2 text-[13px] font-bold text-[var(--text-main)] transition-colors duration-150 hover:border-[var(--border-strong)] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm';
+const PRIMARY_BUTTON_CLASS =
+  'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl bg-[#8F3D35] px-4 py-2 text-[13px] font-bold text-white transition-colors duration-150 hover:bg-[#753029] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm dark:bg-[#DF7B70] dark:text-[#121716] dark:hover:bg-[#E99288]';
+const SMALL_BUTTON_CLASS =
+  'inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2.5 py-1 text-[13px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-[#8F3D35] hover:text-[#8F3D35] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none dark:hover:border-[#DF7B70] dark:hover:text-[#F29B91]';
+
 export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   initialBank = null,
   initialMode,
@@ -120,6 +159,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   embedded = false,
 }) => {
   const [persisted, setPersisted] = useState<GdhQuizPersistedState>(() => loadGdhQuizState());
+  const isDesktop = useSyncExternalStore(subscribeDesktop, getDesktopSnapshot, () => true);
 
   const resolvedInitialMode: QuizMode = initialMode ?? persisted.preferences.lastMode;
   const resolvedInitialScope: QuizScopeFilter = initialScope ?? persisted.preferences.scope;
@@ -133,9 +173,19 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   const [shuffleEnabled, setShuffleEnabled] = useState<boolean>(
     persisted.preferences.shuffleEnabled,
   );
+  const [focusMode, setFocusMode] = useState<boolean>(persisted.preferences.focusMode);
+  const [wrongFirst, setWrongFirst] = useState<boolean>(false);
+
+  const [mapFilter, setMapFilter] = useState<MapFilter>('all');
+  const [mapSheetOpen, setMapSheetOpen] = useState<boolean>(false);
+
+  // Phiên thi đang làm dở từ lần trước (chờ người học chọn Làm tiếp / Hủy phiên cũ)
+  const [resumeSession, setResumeSession] = useState<ExamSessionSnapshot | null>(() =>
+    loadExamSession(),
+  );
 
   // =========================================================================
-  // TRẠNG THÁI CHẾ ĐỘ LUYỆN TẬP (PRACTICE)
+  // LUYỆN TẬP
   // =========================================================================
   const [practiceDeck, setPracticeDeck] = useState<readonly PreparedQuizQuestion[]>(() => {
     const readyBank = initialBank ?? getCachedGdhQuizBank();
@@ -164,19 +214,15 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   );
 
   // =========================================================================
-  // TRẠNG THÁI CHẾ ĐỘ THI THỬ CHUẨN A2.4 (MOCK EXAM — 50 CÂU / 45 PHÚT)
+  // THI THỬ A2.4 (50 CÂU / 45 PHÚT)
   // =========================================================================
   const [examDeck, setExamDeck] = useState<readonly PreparedQuizQuestion[]>(() => {
     const readyBank = initialBank ?? getCachedGdhQuizBank();
-    if (!readyBank || resolvedInitialMode !== 'exam') return [];
-    const examScope =
-      resolvedInitialScope === 'wrong-book' && persisted.wrongQuestionIds.length === 0
-        ? 'final-focus'
-        : resolvedInitialScope;
+    if (!readyBank || resolvedInitialMode !== 'exam' || resumeSession) return [];
     return sampleMockExamQuestions(
       readyBank.questions,
       {
-        scope: examScope,
+        scope: resolveExamScope(resolvedInitialScope, persisted.wrongQuestionIds),
         hideFlagged: persisted.preferences.hideFlagged,
         shuffleQuestions: false,
         shuffleOptions: false,
@@ -189,12 +235,25 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   const [examAnswers, setExamAnswers] = useState<Readonly<Record<string, GdhOptionIndex>>>({});
   const [examReviewFlags, setExamReviewFlags] = useState<Readonly<Record<string, boolean>>>({});
   const [examSessionNonce, setExamSessionNonce] = useState<number>(1);
+  const [examStartSeconds, setExamStartSeconds] = useState<number>(MOCK_EXAM_DURATION_SECONDS);
+  const [examStartedAt, setExamStartedAt] = useState<string>(() => new Date().toISOString());
+  const [examConfig, setExamConfig] = useState<ExamSessionConfig>(() => ({
+    scope: resolveExamScope(resolvedInitialScope, persisted.wrongQuestionIds),
+    hideFlagged: persisted.preferences.hideFlagged,
+    shuffleOptions: false,
+  }));
   const [examReport, setExamReport] = useState<MockExamGradeReport | null>(null);
   const [confirmEarlySubmit, setConfirmEarlySubmit] = useState<boolean>(false);
   const [pendingExamRedealtNotice, setPendingExamRedealtNotice] = useState<boolean>(false);
-  const [postExamFilter, setPostExamFilter] = useState<PostExamReviewFilter>('all');
+  const [reviewFilter, setReviewFilter] = useState<ExamReviewFilter>('all');
 
-  const isExamRunning = mode === 'exam' && examDeck.length > 0 && examReport === null;
+  const isExamRunning =
+    mode === 'exam' && examDeck.length > 0 && examReport === null && resumeSession === null;
+
+  const flaggedSet = useMemo(
+    () => new Set(Object.keys(examReviewFlags).filter((id) => examReviewFlags[id])),
+    [examReviewFlags],
+  );
 
   const submitCurrentExam = useCallback(
     (elapsedSec: number) => {
@@ -204,7 +263,9 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       setExamReport(report);
       setConfirmEarlySubmit(false);
       setPendingExamRedealtNotice(false);
-      setPostExamFilter('all');
+      setReviewFilter('all');
+      setMapFilter('all');
+      clearExamSession();
 
       const answeredOutcomes = report.items
         .filter((item) => item.isAnswered)
@@ -214,10 +275,10 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
         }));
 
       const historyEntry: MockExamHistoryEntry = {
-        id: `gdh-exam-${examSessionNonce}-${report.totalQuestions}-${report.correctCount}`,
+        id: `gdh-exam-${examSessionNonce}-${report.totalQuestions}-${report.correctCount}-${Date.now()}`,
         completedAt: new Date().toISOString(),
-        scope,
-        hideFlagged,
+        scope: examConfig.scope,
+        hideFlagged: examConfig.hideFlagged,
         durationSecondsUsed: report.durationSecondsUsed,
         totalQuestions: report.totalQuestions,
         correctCount: report.correctCount,
@@ -231,7 +292,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
 
       setPersisted((prev) => recordMockExamSubmission(prev, historyEntry, answeredOutcomes));
     },
-    [bank, examAnswers, examDeck, examReport, examSessionNonce, hideFlagged, scope],
+    [bank, examAnswers, examConfig, examDeck, examReport, examSessionNonce],
   );
 
   const handleTimerExpire = useCallback(() => {
@@ -242,8 +303,35 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
     durationSeconds: MOCK_EXAM_DURATION_SECONDS,
     isRunning: isExamRunning,
     sessionNonce: examSessionNonce,
+    startSeconds: examStartSeconds,
     onExpire: handleTimerExpire,
   });
+
+  // Tự động lưu phiên thi đang làm để tải lại trang vẫn khôi phục nguyên trạng
+  useEffect(() => {
+    if (!isExamRunning) return;
+    const optionOrders: Record<string, GdhOptionOrder> = {};
+    for (const q of examDeck) optionOrders[q.id] = q.optionOrder;
+    saveExamSession({
+      schemaVersion: 1,
+      questionIds: examDeck.map((q) => q.id),
+      optionOrders,
+      answers: examAnswers,
+      flaggedIds: [...flaggedSet],
+      remainingSeconds,
+      startedAt: examStartedAt,
+      savedAt: new Date().toISOString(),
+      config: examConfig,
+    });
+  }, [
+    examAnswers,
+    examConfig,
+    examDeck,
+    examStartedAt,
+    flaggedSet,
+    isExamRunning,
+    remainingSeconds,
+  ]);
 
   // Nạp bất đồng bộ ngân hàng câu hỏi khi chưa có trong bộ nhớ đệm
   useEffect(() => {
@@ -274,11 +362,8 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
           : -1;
         setPracticeIndex(foundIdx >= 0 ? foundIdx : 0);
 
-        if (mode === 'exam') {
-          const effectiveScope =
-            scope === 'wrong-book' && persisted.wrongQuestionIds.length === 0
-              ? 'final-focus'
-              : scope;
+        if (mode === 'exam' && resumeSession === null) {
+          const effectiveScope = resolveExamScope(scope, persisted.wrongQuestionIds);
           const nextExam = sampleMockExamQuestions(
             loadedBank.questions,
             {
@@ -293,6 +378,8 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
           );
           setExamDeck(nextExam);
           setExamIndex(0);
+          setExamConfig({ scope: effectiveScope, hideFlagged, shuffleOptions: shuffleEnabled });
+          setExamStartedAt(new Date().toISOString());
           setExamSessionNonce((n) => n + 1);
         }
       })
@@ -318,18 +405,22 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   const rebuildPracticeDeck = useCallback(
     (
       targetBank: GdhQuizBank,
-      nextScope: QuizScopeFilter,
-      nextHideFlagged: boolean,
-      nextShuffle: boolean,
+      options: {
+        readonly scope: QuizScopeFilter;
+        readonly hideFlagged: boolean;
+        readonly shuffle: boolean;
+        readonly wrongFirst: boolean;
+      },
       wrongIds: readonly string[],
     ) => {
       const nextDeck = preparePracticeDeck(
         targetBank.questions,
         {
-          scope: nextScope,
-          hideFlagged: nextHideFlagged,
-          shuffleQuestions: nextShuffle,
-          shuffleOptions: nextShuffle,
+          scope: options.scope,
+          hideFlagged: options.hideFlagged,
+          shuffleQuestions: options.shuffle,
+          shuffleOptions: options.shuffle,
+          wrongFirst: options.wrongFirst,
         },
         wrongIds,
         rng,
@@ -337,6 +428,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       setPracticeDeck(nextDeck);
       setPracticeIndex(0);
       setGraduatedNoticeIds({});
+      setMapFilter('all');
     },
     [rng],
   );
@@ -349,8 +441,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       targetShuffle: boolean,
       wrongIds: readonly string[],
     ) => {
-      const effectiveScope =
-        targetScope === 'wrong-book' && wrongIds.length === 0 ? 'final-focus' : targetScope;
+      const effectiveScope = resolveExamScope(targetScope, wrongIds);
       if (effectiveScope !== targetScope) {
         setScope(effectiveScope);
       }
@@ -375,19 +466,44 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       setExamReport(null);
       setConfirmEarlySubmit(false);
       setPendingExamRedealtNotice(false);
-      setPostExamFilter('all');
+      setReviewFilter('all');
+      setMapFilter('all');
+      setExamStartSeconds(MOCK_EXAM_DURATION_SECONDS);
+      setExamStartedAt(new Date().toISOString());
+      setExamConfig({
+        scope: effectiveScope,
+        hideFlagged: targetHideFlagged,
+        shuffleOptions: targetShuffle,
+      });
       setExamSessionNonce((n) => n + 1);
     },
     [rng],
   );
 
+  /** Sau khi đổi bộ lọc/tùy chọn: phát đề mới nếu chưa làm dở, ngược lại hỏi người học. */
+  const refreshExamAfterConfigChange = (
+    targetBank: GdhQuizBank,
+    nextScope: QuizScopeFilter,
+    nextHide: boolean,
+    nextShuffle: boolean,
+  ) => {
+    if (mode !== 'exam' || resumeSession !== null) return;
+    if (examReport !== null || Object.keys(examAnswers).length === 0) {
+      startFreshMockExam(targetBank, nextScope, nextHide, nextShuffle, persisted.wrongQuestionIds);
+    } else {
+      setPendingExamRedealtNotice(true);
+    }
+  };
+
   const handleSwitchMode = (nextMode: QuizMode) => {
     if (nextMode === mode) return;
     setMode(nextMode);
     setConfirmEarlySubmit(false);
+    setMapFilter('all');
+    setMapSheetOpen(false);
     setPersisted((prev) => updateQuizPreferences(prev, { lastMode: nextMode }));
 
-    if (nextMode === 'exam' && bank && examDeck.length === 0) {
+    if (nextMode === 'exam' && bank && examDeck.length === 0 && resumeSession === null) {
       startFreshMockExam(bank, scope, hideFlagged, shuffleEnabled, persisted.wrongQuestionIds);
     }
   };
@@ -397,22 +513,12 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
     setPersisted((prev) => updateQuizPreferences(prev, { scope: nextScope }));
     if (!bank) return;
 
-    rebuildPracticeDeck(bank, nextScope, hideFlagged, shuffleEnabled, persisted.wrongQuestionIds);
-
-    if (mode === 'exam') {
-      const answeredSoFar = Object.keys(examAnswers).length;
-      if (examReport !== null || answeredSoFar === 0) {
-        startFreshMockExam(
-          bank,
-          nextScope,
-          hideFlagged,
-          shuffleEnabled,
-          persisted.wrongQuestionIds,
-        );
-      } else {
-        setPendingExamRedealtNotice(true);
-      }
-    }
+    rebuildPracticeDeck(
+      bank,
+      { scope: nextScope, hideFlagged, shuffle: shuffleEnabled, wrongFirst },
+      persisted.wrongQuestionIds,
+    );
+    refreshExamAfterConfigChange(bank, nextScope, hideFlagged, shuffleEnabled);
   };
 
   const handleToggleHideFlagged = () => {
@@ -421,15 +527,12 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
     setPersisted((prev) => updateQuizPreferences(prev, { hideFlagged: nextHide }));
     if (!bank) return;
 
-    rebuildPracticeDeck(bank, scope, nextHide, shuffleEnabled, persisted.wrongQuestionIds);
-    if (mode === 'exam') {
-      const answeredSoFar = Object.keys(examAnswers).length;
-      if (examReport !== null || answeredSoFar === 0) {
-        startFreshMockExam(bank, scope, nextHide, shuffleEnabled, persisted.wrongQuestionIds);
-      } else {
-        setPendingExamRedealtNotice(true);
-      }
-    }
+    rebuildPracticeDeck(
+      bank,
+      { scope, hideFlagged: nextHide, shuffle: shuffleEnabled, wrongFirst },
+      persisted.wrongQuestionIds,
+    );
+    refreshExamAfterConfigChange(bank, scope, nextHide, shuffleEnabled);
   };
 
   const handleToggleShuffle = () => {
@@ -438,14 +541,78 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
     setPersisted((prev) => updateQuizPreferences(prev, { shuffleEnabled: nextShuffle }));
     if (!bank) return;
 
-    rebuildPracticeDeck(bank, scope, hideFlagged, nextShuffle, persisted.wrongQuestionIds);
-    if (mode === 'exam') {
-      const answeredSoFar = Object.keys(examAnswers).length;
-      if (examReport !== null || answeredSoFar === 0) {
-        startFreshMockExam(bank, scope, hideFlagged, nextShuffle, persisted.wrongQuestionIds);
-      } else {
-        setPendingExamRedealtNotice(true);
-      }
+    rebuildPracticeDeck(
+      bank,
+      { scope, hideFlagged, shuffle: nextShuffle, wrongFirst },
+      persisted.wrongQuestionIds,
+    );
+    refreshExamAfterConfigChange(bank, scope, hideFlagged, nextShuffle);
+  };
+
+  const handleToggleFocusMode = () => {
+    const nextFocus = !focusMode;
+    setFocusMode(nextFocus);
+    setPersisted((prev) => updateQuizPreferences(prev, { focusMode: nextFocus }));
+  };
+
+  const handleToggleWrongFirst = () => {
+    const nextWrongFirst = !wrongFirst;
+    setWrongFirst(nextWrongFirst);
+    if (!bank) return;
+    rebuildPracticeDeck(
+      bank,
+      { scope, hideFlagged, shuffle: shuffleEnabled, wrongFirst: nextWrongFirst },
+      persisted.wrongQuestionIds,
+    );
+  };
+
+  // =========================================================================
+  // KHÔI PHỤC / HỦY PHIÊN THI CŨ
+  // =========================================================================
+  const handleResumeSession = () => {
+    if (!bank || !resumeSession) return;
+    const restoredDeck = restoreExamDeck(bank.questions, resumeSession);
+    if (!restoredDeck) {
+      clearExamSession();
+      setResumeSession(null);
+      return;
+    }
+
+    const firstEmpty = restoredDeck.findIndex((q) => resumeSession.answers[q.id] === undefined);
+    setMode('exam');
+    setPersisted((prev) => updateQuizPreferences(prev, { lastMode: 'exam' }));
+    setScope(resumeSession.config.scope);
+    setHideFlagged(resumeSession.config.hideFlagged);
+    setExamDeck(restoredDeck);
+    setExamAnswers(resumeSession.answers);
+    setExamReviewFlags(Object.fromEntries(resumeSession.flaggedIds.map((id) => [id, true])));
+    setExamIndex(firstEmpty >= 0 ? firstEmpty : 0);
+    setExamReport(null);
+    setConfirmEarlySubmit(false);
+    setPendingExamRedealtNotice(false);
+    setMapFilter('all');
+    setExamStartSeconds(resumeSession.remainingSeconds);
+    setExamStartedAt(resumeSession.startedAt);
+    setExamConfig(resumeSession.config);
+    setExamSessionNonce((n) => n + 1);
+    setResumeSession(null);
+    rebuildPracticeDeck(
+      bank,
+      {
+        scope: resumeSession.config.scope,
+        hideFlagged: resumeSession.config.hideFlagged,
+        shuffle: shuffleEnabled,
+        wrongFirst,
+      },
+      persisted.wrongQuestionIds,
+    );
+  };
+
+  const handleDiscardSession = () => {
+    clearExamSession();
+    setResumeSession(null);
+    if (mode === 'exam' && bank) {
+      startFreshMockExam(bank, scope, hideFlagged, shuffleEnabled, persisted.wrongQuestionIds);
     }
   };
 
@@ -453,23 +620,9 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   // CÂU HỎI ĐANG HIỂN THỊ & HÀNH ĐỘNG CHỌN ĐÁP ÁN
   // =========================================================================
   const postExamFilteredIndices = useMemo<readonly number[]>(() => {
-    if (!examReport) {
-      return examDeck.map((_, idx) => idx);
-    }
-    const indices: number[] = [];
-    examReport.items.forEach((item, idx) => {
-      if (postExamFilter === 'all') {
-        indices.push(idx);
-      } else if (postExamFilter === 'wrong' && item.isAnswered && !item.isCorrect) {
-        indices.push(idx);
-      } else if (postExamFilter === 'unanswered' && !item.isAnswered) {
-        indices.push(idx);
-      } else if (postExamFilter === 'flagged' && examReviewFlags[item.question.id]) {
-        indices.push(idx);
-      }
-    });
-    return indices;
-  }, [examDeck, examReport, examReviewFlags, postExamFilter]);
+    if (!examReport) return examDeck.map((_, idx) => idx);
+    return filterReviewItems(examReport.items, flaggedSet, reviewFilter);
+  }, [examDeck, examReport, flaggedSet, reviewFilter]);
 
   const safePracticeIndex =
     practiceDeck.length > 0 ? Math.min(practiceIndex, practiceDeck.length - 1) : 0;
@@ -478,21 +631,15 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   const safeExamIndex = examDeck.length > 0 ? Math.min(examIndex, examDeck.length - 1) : 0;
   const currentExamQuestion = examDeck[safeExamIndex] ?? null;
 
-  const activeQuestion = mode === 'practice' ? currentPracticeQuestion : currentExamQuestion;
+  const activeQuestion =
+    mode === 'practice' ? currentPracticeQuestion : resumeSession ? null : currentExamQuestion;
 
   const practicePersistedAnswer = currentPracticeQuestion
     ? (persisted.practiceAnswers[currentPracticeQuestion.id] ?? null)
     : null;
 
-  const [sessionShuffledPracticeAnswers, setSessionShuffledPracticeAnswers] = useState<
-    Readonly<Record<string, GdhOptionIndex>>
-  >({});
-
   const activePracticeSelectedOption: GdhOptionIndex | null = useMemo(() => {
-    if (!currentPracticeQuestion) return null;
-    const sessionOpt = sessionShuffledPracticeAnswers[currentPracticeQuestion.id];
-    if (sessionOpt !== undefined) return sessionOpt;
-    if (!practicePersistedAnswer) return null;
+    if (!currentPracticeQuestion || !practicePersistedAnswer) return null;
     if (!currentPracticeQuestion.isOptionsShuffled) {
       return practicePersistedAnswer.selectedOption;
     }
@@ -500,7 +647,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       practicePersistedAnswer.selectedOption,
     );
     return mapped >= 0 ? (mapped as GdhOptionIndex) : null;
-  }, [currentPracticeQuestion, practicePersistedAnswer, sessionShuffledPracticeAnswers]);
+  }, [currentPracticeQuestion, practicePersistedAnswer]);
 
   const handleSelectOption = useCallback(
     (optionIndex: GdhOptionIndex) => {
@@ -510,11 +657,6 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
 
         const isCorrect = optionIndex === currentPracticeQuestion.answerIndex;
         const originalOptionIndex = currentPracticeQuestion.optionOrder[optionIndex]!;
-
-        setSessionShuffledPracticeAnswers((prev) => ({
-          ...prev,
-          [currentPracticeQuestion.id]: optionIndex,
-        }));
 
         const outcome = recordPracticeAttempt(
           persisted,
@@ -533,7 +675,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
         return;
       }
 
-      if (!currentExamQuestion || examReport !== null) return;
+      if (!currentExamQuestion || examReport !== null || resumeSession !== null) return;
       setExamAnswers((prev) => ({
         ...prev,
         [currentExamQuestion.id]: optionIndex,
@@ -546,6 +688,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       examReport,
       mode,
       persisted,
+      resumeSession,
     ],
   );
 
@@ -598,9 +741,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
     }));
   }, [currentExamQuestion, examReport, mode]);
 
-  // =========================================================================
-  // PHÍM TẮT BÀN PHÍM (1–4 / A–D chọn đáp án, ← / → chuyển câu, F cắm cờ xem lại)
-  // =========================================================================
+  // Phím tắt: 1–4 / A–D chọn đáp án, ← / → chuyển câu, F cắm cờ xem lại
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
@@ -649,11 +790,6 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   const handleRetryCurrentPracticeQuestion = () => {
     if (!currentPracticeQuestion) return;
     const qid = currentPracticeQuestion.id;
-    setSessionShuffledPracticeAnswers((prev) => {
-      const next = { ...prev };
-      delete next[qid];
-      return next;
-    });
     setGraduatedNoticeIds((prev) => {
       const next = { ...prev };
       delete next[qid];
@@ -664,7 +800,6 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
 
   const handleResetActiveScopePractice = () => {
     const ids = practiceDeck.map((q) => q.id);
-    setSessionShuffledPracticeAnswers({});
     setGraduatedNoticeIds({});
     setPracticeIndex(0);
     setPersisted((prev) => resetPracticeProgress(prev, ids));
@@ -674,15 +809,29 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
     setPersisted((prev) => removeWrongQuestion(prev, questionId));
   };
 
+  const handleExportProgress = () => {
+    const stamp = new Date().toISOString().slice(0, 10);
+    downloadTextFile(`gdh-tien-do-hoc-tap-${stamp}.json`, serializeProgressBackup(persisted));
+  };
+
+  const handleApplyBackup = (backup: GdhProgressBackup) => {
+    const nextState = applyProgressBackup(persisted, backup);
+    setPersisted(nextState);
+    setGraduatedNoticeIds({});
+    if (bank) {
+      rebuildPracticeDeck(
+        bank,
+        { scope, hideFlagged, shuffle: shuffleEnabled, wrongFirst },
+        nextState.wrongQuestionIds,
+      );
+    }
+  };
+
   const examAnsweredCount = useMemo(
     () => examDeck.filter((q) => examAnswers[q.id] !== undefined).length,
     [examAnswers, examDeck],
   );
   const examUnansweredCount = Math.max(0, examDeck.length - examAnsweredCount);
-  const examReviewFlagCount = useMemo(
-    () => examDeck.filter((q) => Boolean(examReviewFlags[q.id])).length,
-    [examDeck, examReviewFlags],
-  );
 
   const practiceMasteredStats = useMemo(() => {
     const entries = Object.values(persisted.practiceAnswers);
@@ -692,23 +841,48 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
     return { totalDone, totalRight, accuracy };
   }, [persisted.practiceAnswers]);
 
-  const bestExamScore = useMemo(() => {
-    if (persisted.mockExamHistory.length === 0) return null;
-    return Math.max(...persisted.mockExamHistory.map((h) => h.scoreOn10));
-  }, [persisted.mockExamHistory]);
-
-  const practiceDeckDoneCount = useMemo(
+  // =========================================================================
+  // BẢN ĐỒ SỐ CÂU
+  // =========================================================================
+  const practiceCells = useMemo<readonly QuestionMapCell[]>(
     () =>
-      practiceDeck.filter(
-        (q) =>
-          sessionShuffledPracticeAnswers[q.id] !== undefined ||
-          persisted.practiceAnswers[q.id] !== undefined,
-      ).length,
-    [persisted.practiceAnswers, practiceDeck, sessionShuffledPracticeAnswers],
+      practiceDeck.map((q, index) => {
+        const answer = persisted.practiceAnswers[q.id];
+        return {
+          index,
+          id: q.id,
+          status: answer ? (answer.isCorrect ? 'correct' : 'wrong') : 'unanswered',
+          flagged: q.flagged,
+        };
+      }),
+    [persisted.practiceAnswers, practiceDeck],
   );
 
+  const examCells = useMemo<readonly QuestionMapCell[]>(
+    () =>
+      examDeck.map((q, index) => {
+        let status: QuestionMapCell['status'];
+        if (examReport) {
+          const item = examReport.items[index];
+          status = !item || !item.isAnswered ? 'unanswered' : item.isCorrect ? 'correct' : 'wrong';
+        } else {
+          status = examAnswers[q.id] !== undefined ? 'answered' : 'unanswered';
+        }
+        return { index, id: q.id, status, flagged: Boolean(examReviewFlags[q.id]) };
+      }),
+    [examAnswers, examDeck, examReport, examReviewFlags],
+  );
+
+  const addableWrongIds = useMemo(() => {
+    if (!examReport) return [];
+    const inBook = new Set(persisted.wrongQuestionIds);
+    return examReport.items
+      .filter((item) => !item.isCorrect && !inBook.has(item.question.id))
+      .map((item) => item.question.id);
+  }, [examReport, persisted.wrongQuestionIds]);
+
   // =========================================================================
-  // SKELETON LOADING & ERROR STATE (CHỐNG CLS)
+  // SKELETON & LỖI
   // =========================================================================
   if (loadError) {
     return (
@@ -745,573 +919,231 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
         data-testid="gdh-quiz-skeleton"
         aria-busy="true"
         aria-label="Đang tải ngân hàng 300 câu ôn tập Giáo dục học"
-        className="space-y-6"
+        className="space-y-4"
       >
-        <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-6">
-          <Skeleton className="h-5 w-48" />
-          <Skeleton className="mt-3 h-9 w-96 max-w-full" />
-          <div className="mt-5 grid grid-cols-3 gap-3">
-            <Skeleton className="h-16 rounded-xl" />
-            <Skeleton className="h-16 rounded-xl" />
-            <Skeleton className="h-16 rounded-xl" />
-          </div>
-        </div>
+        <Skeleton className="h-[88px] w-full rounded-2xl" />
+        <Skeleton className="h-12 w-full rounded-xl" />
         <div className="space-y-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-6">
           <Skeleton className="h-5 w-40" />
           <Skeleton className="h-7 w-full" />
-          <Skeleton className="h-13 w-full rounded-xl" />
-          <Skeleton className="h-13 w-full rounded-xl" />
-          <Skeleton className="h-13 w-full rounded-xl" />
-          <Skeleton className="h-13 w-full rounded-xl" />
+          <Skeleton className="h-11 w-full rounded-xl" />
+          <Skeleton className="h-11 w-full rounded-xl" />
+          <Skeleton className="h-11 w-full rounded-xl" />
+          <Skeleton className="h-11 w-full rounded-xl" />
         </div>
       </div>
     );
   }
 
-  // Cửa sổ nhảy nhanh 11 câu lân cận gọn gàng nằm ngay trong chân phiếu Luyện tập
-  const practiceWindowSize = 11;
-  const practiceWindowStart = Math.max(
-    0,
-    Math.min(
-      safePracticeIndex - Math.floor(practiceWindowSize / 2),
-      practiceDeck.length - practiceWindowSize,
-    ),
-  );
-  const practiceWindowEnd = Math.min(practiceDeck.length, practiceWindowStart + practiceWindowSize);
-  const practiceWindowIndices: number[] = [];
-  for (let i = practiceWindowStart; i < practiceWindowEnd; i += 1) {
-    practiceWindowIndices.push(i);
-  }
+  const isPractice = mode === 'practice';
+  const examIsReview = examReport !== null;
+  const showAside = isDesktop && !focusMode;
+  const showMapFab = !showAside;
+  const showWrongTab = isPractice || examIsReview;
 
+  const practiceDoneCount = practiceCells.filter((c) => c.status !== 'unanswered').length;
   const practiceProgressPercent =
-    practiceDeck.length > 0 ? Math.round((practiceDeckDoneCount / practiceDeck.length) * 100) : 0;
+    practiceDeck.length > 0 ? Math.round((practiceDoneCount / practiceDeck.length) * 100) : 0;
   const examProgressPercent =
     examDeck.length > 0 ? Math.round((examAnsweredCount / examDeck.length) * 100) : 0;
 
+  const activeCells = isPractice ? practiceCells : examCells;
+  const activeIndex = isPractice ? safePracticeIndex : safeExamIndex;
+  const handleMapSelect = (index: number) => {
+    if (isPractice) setPracticeIndex(index);
+    else setExamIndex(index);
+    setMapSheetOpen(false);
+  };
+
+  const timerWarn = remainingSeconds <= 300;
+  const timerCritical = remainingSeconds <= 60;
+  const showMap =
+    (isPractice && practiceDeck.length > 0) ||
+    (!isPractice && examDeck.length > 0 && !resumeSession);
+
+  const mapPanel = showMap ? (
+    <QuestionMapPanel
+      cells={activeCells}
+      currentIndex={activeIndex}
+      filter={mapFilter}
+      onFilterChange={setMapFilter}
+      onSelect={handleMapSelect}
+      showWrongTab={showWrongTab}
+      testIdPrefix={isPractice ? 'practice-grid-cell' : 'exam-grid-cell'}
+      title={
+        isPractice ? 'Bản đồ câu luyện tập' : examIsReview ? 'Bản đồ xem lại' : 'Phiếu trả lời'
+      }
+    />
+  ) : null;
+
+  const statStyle = 'flex min-w-[84px] flex-col';
+
   return (
-    <div data-testid="gdh-quiz-workspace" className="space-y-6">
+    <div data-testid="gdh-quiz-workspace" className="space-y-4">
       {/* =====================================================================
-          1. MASTHEAD HỌC THUẬT SWISS NEO-EDITORIAL + 3 Ô TELEMETRY BENTO
+          1. HEADER TĨNH GỌN (88px): tiêu đề + 3 chỉ số trên 1 dải, nền loang mờ dần
           ===================================================================== */}
-      {!embedded ? (
-        <section
-          aria-label="Tổng quan Không gian Ôn tập Giáo dục học"
-          className="grid grid-cols-1 items-end gap-6 lg:grid-cols-12"
+      {!focusMode && (
+        <header
+          aria-label="Tổng quan ôn tập Giáo dục học"
+          className="relative isolate flex min-h-[88px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:h-[88px] sm:flex-nowrap sm:px-6 sm:py-0"
         >
-          <div className="space-y-3 lg:col-span-7">
-            <div className="flex flex-wrap items-center gap-2">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 -z-10 rounded-2xl bg-gradient-to-br from-[#F4E6E3] via-[#F8F0EE] to-transparent dark:from-[#2A1816] dark:via-[#1F1413] dark:to-transparent"
+            style={{
+              maskImage: 'linear-gradient(to bottom, black 55%, transparent 100%)',
+              WebkitMaskImage: 'linear-gradient(to bottom, black 55%, transparent 100%)',
+            }}
+          />
+
+          <div className="min-w-0 space-y-0.5">
+            <div className="flex items-center gap-2 text-[13px] text-[var(--text-secondary)]">
               <Link
                 to={ROUTES.subjectOverview('giao-duc-hoc')}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-workspace)]/90 px-3 py-1 text-xs font-semibold text-[var(--text-secondary)] shadow-2xs transition-all hover:-translate-y-0.5 hover:border-[#8F3D35]/40 hover:text-[#8F3D35] dark:hover:border-[#DF7B70]/45 dark:hover:text-[#F29B91]"
+                className="inline-flex items-center gap-1 font-semibold transition-colors hover:text-[#8F3D35] dark:hover:text-[#F29B91]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Giáo dục học</span>
               </Link>
-
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E4CCC9] bg-[#FBF4F3] px-3 py-1 font-mono text-[11px] font-bold tracking-wider text-[#8F3D35] uppercase dark:border-[#3F2624] dark:bg-[#211514] dark:text-[#F29B91]">
-                <GraduationCap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>
-                  {bank.meta.courseCode} · {bank.meta.institution}
-                </span>
-              </span>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono">{bank.meta.courseCode}</span>
             </div>
-
-            <div>
-              <h1 className="font-serif text-3xl leading-[1.15] font-semibold tracking-tight text-[var(--text-main)] sm:text-4xl">
-                Ôn tập &amp; Thi thử {bank.meta.courseName}
-              </h1>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
-                Ngân hàng {bank.meta.totalQuestions} câu hỏi trắc nghiệm chuẩn đầu ra CLO1–CLO9,
-                tích hợp Sổ tay câu hay sai thông minh và phòng thi mô phỏng cấu trúc đề kết thúc
-                học phần A2.4.
+            {embedded ? (
+              <p className="truncate font-serif text-xl font-semibold text-[var(--text-main)]">
+                {bank.meta.courseName}
               </p>
-            </div>
+            ) : (
+              <h1 className="truncate font-serif text-xl font-semibold text-[var(--text-main)] sm:text-2xl">
+                Ôn tập và thi thử {bank.meta.courseName}
+              </h1>
+            )}
           </div>
 
-          {/* 3 Ô chỉ số Almanac Bento cân xứng bên phải */}
-          <div className="grid grid-cols-3 gap-2.5 sm:gap-3 lg:col-span-5">
-            <div className="flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)]/92 p-3.5 shadow-2xs backdrop-blur-xs">
-              <span className="font-mono text-[10px] font-bold tracking-wider text-[var(--text-muted)] uppercase">
-                Đã ôn luyện
-              </span>
-              <div className="mt-1.5 flex items-baseline gap-1 font-mono tabular-nums">
-                <strong className="font-serif text-xl font-bold text-[var(--text-main)] sm:text-2xl">
-                  {practiceMasteredStats.totalDone}
-                </strong>
-                <span className="text-xs text-[var(--text-muted)]">
-                  /{bank.meta.totalQuestions}
-                </span>
-              </div>
-              <span className="mt-1 font-mono text-[11px] text-[#1B5E4A] dark:text-[#6EE7B7]">
-                {practiceMasteredStats.totalDone > 0
-                  ? `${practiceMasteredStats.accuracy}% chính xác`
-                  : 'Sẵn sàng luyện'}
-              </span>
+          <dl className="flex shrink-0 items-center gap-5 font-mono tabular-nums">
+            <div className={statStyle}>
+              <dt className="text-xs font-medium text-[var(--text-secondary)]">Tổng câu</dt>
+              <dd className="text-lg font-bold text-[var(--text-main)]">
+                {bank.meta.totalQuestions}
+              </dd>
             </div>
+            <div className={statStyle}>
+              <dt className="text-xs font-medium text-[var(--text-secondary)]">Đã làm</dt>
+              <dd className="text-lg font-bold text-[var(--text-main)]">
+                {practiceMasteredStats.totalDone}
+              </dd>
+            </div>
+            <div className={statStyle}>
+              <dt className="text-xs font-medium text-[var(--text-secondary)]">Độ chính xác</dt>
+              <dd className="text-lg font-bold text-[#1B5E4A] dark:text-[#6EE7B7]">
+                {practiceMasteredStats.totalDone > 0 ? `${practiceMasteredStats.accuracy}%` : '—'}
+              </dd>
+            </div>
+          </dl>
+        </header>
+      )}
 
+      {/* =====================================================================
+          2. MỘT THANH ĐIỀU KHIỂN DUY NHẤT
+          ===================================================================== */}
+      <div
+        data-testid="quiz-control-bar"
+        className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-2"
+      >
+        <div
+          role="group"
+          aria-label="Chế độ ôn tập"
+          className="inline-flex shrink-0 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-0.5"
+        >
+          {(
+            [
+              { id: 'practice', label: 'Luyện tập' },
+              { id: 'exam', label: 'Thi thử A2.4' },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              data-testid={`mode-tab-${tab.id}`}
+              aria-pressed={mode === tab.id}
+              onClick={() => handleSwitchMode(tab.id)}
+              className={cn(
+                'min-h-8 cursor-pointer rounded-md px-3.5 text-[13px] font-semibold transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none',
+                mode === tab.id
+                  ? 'bg-[#8F3D35] text-white dark:bg-[#DF7B70] dark:text-[#121716]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]',
+              )}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div
+          role="group"
+          aria-label="Phạm vi câu hỏi"
+          className="order-3 flex w-full min-w-0 items-center gap-1.5 overflow-x-auto pb-0.5 lg:order-none lg:w-auto lg:flex-1"
+        >
+          {SCOPE_CHIPS.map((chip) => {
+            const isSelected = scope === chip.id;
+            const count = scopeCounts ? scopeCounts[chip.id] : 0;
+            return (
+              <button
+                key={chip.id}
+                type="button"
+                title={chip.tooltip}
+                data-testid={`scope-filter-${chip.id}`}
+                aria-pressed={isSelected}
+                onClick={() => handleSelectScope(chip.id)}
+                className={cn(
+                  'inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-[13px] font-semibold transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98]',
+                  isSelected
+                    ? 'border-[#8F3D35] bg-[#8F3D35] text-white dark:border-[#DF7B70] dark:bg-[#DF7B70] dark:text-[#121716]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[#8F3D35]/40 hover:text-[var(--text-main)]',
+                )}
+              >
+                <span>{chip.label}</span>
+                <span
+                  data-testid={chip.id === 'wrong-book' ? 'wrong-book-count' : undefined}
+                  className={cn(
+                    'font-mono text-xs tabular-nums',
+                    isSelected
+                      ? 'text-white/90 dark:text-[#121716]/85'
+                      : 'text-[var(--text-secondary)]',
+                  )}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="ml-auto lg:ml-0">
+          <QuizOptionsPopover
+            hideFlagged={hideFlagged}
+            flaggedCount={bank.meta.flaggedCount}
+            shuffleEnabled={shuffleEnabled}
+            focusMode={focusMode}
+            onToggleHideFlagged={handleToggleHideFlagged}
+            onToggleShuffle={handleToggleShuffle}
+            onToggleFocusMode={handleToggleFocusMode}
+            onExport={handleExportProgress}
+            onApplyBackup={handleApplyBackup}
+          />
+        </div>
+      </div>
+
+      {mode === 'exam' && pendingExamRedealtNotice && examReport === null && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/12 px-3.5 py-2.5 text-[13px] text-amber-950 dark:text-amber-100">
+          <span>
+            Bạn vừa đổi bộ lọc khi đang làm dở đề ({examAnsweredCount}/{examDeck.length} câu). Phát
+            đề 50 câu mới theo bộ lọc vừa chọn?
+          </span>
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => {
-                handleSwitchMode('practice');
-                handleSelectScope('wrong-book');
-              }}
-              title="Mở ngay Sổ tay câu hay sai"
-              className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)]/92 p-3.5 text-left shadow-2xs backdrop-blur-xs transition-all hover:-translate-y-0.5 hover:border-[#8F3D35]/50 dark:hover:border-[#DF7B70]/50"
-            >
-              <span className="font-mono text-[10px] font-bold tracking-wider text-[var(--text-muted)] uppercase group-hover:text-[#8F3D35] dark:group-hover:text-[#F29B91]">
-                Sổ tay câu sai
-              </span>
-              <div className="mt-1.5 flex items-baseline gap-1 font-mono tabular-nums">
-                <strong
-                  data-testid="wrong-book-count"
-                  className="font-serif text-xl font-bold text-[#8F3D35] sm:text-2xl dark:text-[#F29B91]"
-                >
-                  {persisted.wrongQuestionIds.length}
-                </strong>
-                <span className="text-xs text-[var(--text-muted)]">câu</span>
-              </div>
-              <span className="mt-1 font-mono text-[11px] text-[var(--text-secondary)]">
-                Đúng 2 lần tự gỡ
-              </span>
-            </button>
-
-            <div className="flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)]/92 p-3.5 shadow-2xs backdrop-blur-xs">
-              <span className="font-mono text-[10px] font-bold tracking-wider text-[var(--text-muted)] uppercase">
-                Điểm thi thử
-              </span>
-              <div className="mt-1.5 flex items-baseline gap-1 font-mono tabular-nums">
-                <strong className="font-serif text-xl font-bold text-[var(--text-main)] sm:text-2xl">
-                  {bestExamScore !== null ? bestExamScore.toFixed(1) : '—'}
-                </strong>
-                <span className="text-xs text-[var(--text-muted)]">/10</span>
-              </div>
-              <span className="mt-1 font-mono text-[11px] text-[var(--text-secondary)]">
-                {persisted.mockExamHistory.length} lượt đã nộp
-              </span>
-            </div>
-          </div>
-        </section>
-      ) : (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
-          <span>
-            Đã luyện{' '}
-            <strong className="font-mono text-[var(--text-main)]">
-              {practiceMasteredStats.totalDone}/{bank.meta.totalQuestions}
-            </strong>{' '}
-            câu · Sổ tay câu sai:{' '}
-            <strong
-              data-testid="wrong-book-count"
-              className="font-mono text-[#8F3D35] dark:text-[#F29B91]"
-            >
-              {persisted.wrongQuestionIds.length}
-            </strong>{' '}
-            câu
-          </span>
-        </div>
-      )}
-
-      {/* =====================================================================
-          2. BẢNG ĐIỀU KHIỂN BLUEPRINT (SLIDING MODE TABS + BỘ LỌC PHÂN TẦNG)
-          ===================================================================== */}
-      <BlueprintSectionFrame
-        crosshairColor="#8F3D35"
-        className="rounded-2xl border-[#D8E0DD] bg-[var(--bg-workspace)]/95 shadow-xs dark:border-[#242E2B]"
-        innerClassName="overflow-hidden rounded-2xl"
-      >
-        <TelemetrySpecBar
-          sectionCode="ASSESSMENT.STUDIO // EDUC2802"
-          subtitle="Chuẩn đánh giá HCMUE"
-          accentHex="#8F3D35"
-          showLiveCoordinates={false}
-          items={[
-            { label: 'NGÂN HÀNG', value: `${bank.meta.totalQuestions} CÂU` },
-            { label: 'TRỌNG TÂM A2.4', value: `${bank.meta.finalFocusCount} CÂU` },
-            { label: 'HIỆU ĐÍNH', value: `${bank.meta.correctedFromSourceCount} CÂU` },
-          ]}
-        />
-
-        <div className="space-y-4 p-4 sm:p-5">
-          {/* Hàng 1: SlidingTabBar chuyển chế độ + 2 công tắc cấu hình đề */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <SlidingTabBar
-              ariaLabel="Chế độ ôn tập Giáo dục học"
-              activeId={mode}
-              accentHex="#8F3D35"
-              darkAccentHex="#A8443A"
-              onChange={(id) => handleSwitchMode(id as QuizMode)}
-              tabs={[
-                {
-                  id: 'practice',
-                  testId: 'mode-tab-practice',
-                  label: 'Luyện tập chuyên đề',
-                  badge: scopeCounts ? `${scopeCounts[scope]} câu` : undefined,
-                  icon: <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
-                },
-                {
-                  id: 'exam',
-                  testId: 'mode-tab-exam',
-                  label: 'Thi thử chuẩn A2.4',
-                  badge: "50 câu · 45'",
-                  icon: <FileCheck2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />,
-                },
-              ]}
-            />
-
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                data-testid="toggle-hide-flagged"
-                aria-pressed={hideFlagged}
-                onClick={handleToggleHideFlagged}
-                className={cn(
-                  'inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98]',
-                  hideFlagged
-                    ? 'border-amber-600/50 bg-amber-500/14 text-amber-900 dark:border-amber-400/50 dark:bg-amber-400/18 dark:text-amber-200'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-main)]',
-                )}
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'h-2 w-2 rounded-full transition-colors',
-                    hideFlagged ? 'bg-amber-600 dark:bg-amber-400' : 'bg-[var(--border-strong)]',
-                  )}
-                />
-                <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Ẩn {bank.meta.flaggedCount} câu cắm cờ</span>
-              </button>
-
-              <button
-                type="button"
-                data-testid="toggle-shuffle-all"
-                aria-pressed={shuffleEnabled}
-                onClick={handleToggleShuffle}
-                className={cn(
-                  'inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98]',
-                  shuffleEnabled
-                    ? 'border-[#E4CCC9] bg-[#FBF4F3] text-[#8F3D35] dark:border-[#3F2624] dark:bg-[#211514] dark:text-[#F29B91]'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-main)]',
-                )}
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'h-2 w-2 rounded-full transition-colors',
-                    shuffleEnabled ? 'bg-[#8F3D35] dark:bg-[#DF7B70]' : 'bg-[var(--border-strong)]',
-                  )}
-                />
-                <Shuffle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Xáo trộn câu &amp; đáp án</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Hàng 2: Bộ lọc 2 phân nhóm rõ ràng (Nhóm Phạm vi tổng hợp | Nhóm Nội dung ND1–ND5) */}
-          <div
-            role="group"
-            aria-label="Bộ lọc phạm vi câu hỏi"
-            className="flex flex-wrap items-center gap-2 border-t border-[var(--border-hairline)] pt-3.5"
-          >
-            {/* Phân nhóm A: Phạm vi tổng hợp */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              {PRIMARY_SCOPE_OPTIONS.map((opt) => {
-                const count = scopeCounts ? scopeCounts[opt.id] : 0;
-                const isSelected = scope === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    title={opt.tooltip}
-                    data-testid={`scope-filter-${opt.id}`}
-                    aria-pressed={isSelected}
-                    onClick={() => handleSelectScope(opt.id)}
-                    className={cn(
-                      'inline-flex min-h-8.5 cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98]',
-                      isSelected
-                        ? 'border-[#8F3D35] bg-[#8F3D35] text-white shadow-2xs dark:border-[#DF7B70] dark:bg-[#DF7B70] dark:text-[#121716]'
-                        : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[#8F3D35]/40 hover:bg-[var(--bg-workspace)] hover:text-[var(--text-main)]',
-                    )}
-                  >
-                    <span>{opt.shortLabel}</span>
-                    <span
-                      className={cn(
-                        'rounded px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums',
-                        isSelected
-                          ? 'bg-white/20 text-white dark:bg-black/15 dark:text-[#121716]'
-                          : 'bg-[var(--bg-workspace)] text-[var(--text-muted)]',
-                      )}
-                    >
-                      {count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <span
-              aria-hidden="true"
-              className="mx-1 hidden h-5 w-px bg-[var(--border-hairline)] lg:inline-block"
-            />
-
-            {/* Phân nhóm B: Dải chuyên đề ND1 → ND5 đóng khung liền lạc */}
-            <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1">
-              <span className="px-2 font-mono text-[10px] font-bold tracking-wider text-[var(--text-muted)] uppercase">
-                Chuyên đề:
-              </span>
-              {PART_SCOPE_OPTIONS.map((opt) => {
-                const count = scopeCounts ? scopeCounts[opt.id] : 0;
-                const isSelected = scope === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    title={opt.tooltip}
-                    data-testid={`scope-filter-${opt.id}`}
-                    aria-pressed={isSelected}
-                    onClick={() => handleSelectScope(opt.id)}
-                    className={cn(
-                      'inline-flex min-h-7 cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none',
-                      isSelected
-                        ? 'bg-[#8F3D35] text-white shadow-2xs dark:bg-[#DF7B70] dark:text-[#121716]'
-                        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-workspace)] hover:text-[var(--text-main)]',
-                    )}
-                  >
-                    <span>{opt.shortLabel}</span>
-                    <span
-                      className={cn(
-                        'font-mono text-[10px] tabular-nums',
-                        isSelected
-                          ? 'text-white/85 dark:text-[#121716]/80'
-                          : 'text-[var(--text-muted)]',
-                      )}
-                    >
-                      {count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {mode === 'exam' && pendingExamRedealtNotice && examReport === null && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/12 px-3.5 py-2.5 text-xs text-amber-950 dark:text-amber-100">
-              <span>
-                Bạn vừa đổi bộ lọc trong khi đang làm dở đề thi ({examAnsweredCount}/
-                {examDeck.length} câu). Phát đề 50 câu mới theo bộ lọc vừa chọn?
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    startFreshMockExam(
-                      bank,
-                      scope,
-                      hideFlagged,
-                      shuffleEnabled,
-                      persisted.wrongQuestionIds,
-                    )
-                  }
-                  className="cursor-pointer rounded-lg bg-[#8F3D35] px-3 py-1 font-bold text-white transition-colors hover:bg-[#753029]"
-                >
-                  Phát đề mới
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPendingExamRedealtNotice(false)}
-                  className="cursor-pointer rounded-lg border border-amber-600/40 px-2.5 py-1 font-semibold hover:bg-amber-500/15"
-                >
-                  Giữ đề hiện tại
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-      </BlueprintSectionFrame>
-
-      {/* =====================================================================
-          3. KHÔNG GIAN LÀM BÀI CHẾ ĐỘ LUYỆN TẬP (PHIẾU CÂU HỎI HỢP NHẤT)
-          ===================================================================== */}
-      {mode === 'practice' && (
-        <>
-          {practiceDeck.length === 0 || !currentPracticeQuestion ? (
-            <div
-              data-testid="practice-empty-state"
-              className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-10 text-center shadow-xs"
-            >
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#1B5E4A]/30 bg-[#1B5E4A]/10 text-[#1B5E4A] dark:text-[#6EE7B7]">
-                <BookmarkCheck className="h-6 w-6" aria-hidden="true" />
-              </div>
-              <h2 className="mt-4 font-serif text-xl font-bold text-[var(--text-main)]">
-                {scope === 'wrong-book'
-                  ? 'Sổ tay câu hay sai hiện đang trống'
-                  : 'Không có câu hỏi khớp bộ lọc hiện tại'}
-              </h2>
-              <p className="mx-auto mt-1.5 max-w-lg text-sm leading-relaxed text-[var(--text-secondary)]">
-                {scope === 'wrong-book'
-                  ? 'Các câu trả lời sai trong lúc ôn luyện hoặc thi thử sẽ tự động lưu vào đây và tự gỡ khi bạn trả lời đúng 2 lần liên tiếp.'
-                  : 'Hãy thử đổi phạm vi chuyên đề hoặc tắt tùy chọn ẩn câu cắm cờ.'}
-              </p>
-              <button
-                type="button"
-                onClick={() => handleSelectScope('final-focus')}
-                className="mt-5 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-[#8F3D35] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#753029] dark:bg-[#DF7B70] dark:text-[#121716]"
-              >
-                <span>Ôn Trọng tâm cuối kỳ A2.4 ({bank.meta.finalFocusCount} câu)</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-          ) : (
-            <QuizQuestionCard
-              question={currentPracticeQuestion}
-              questionNumber={safePracticeIndex + 1}
-              totalQuestions={practiceDeck.length}
-              selectedOption={activePracticeSelectedOption}
-              revealAnswer={activePracticeSelectedOption !== null}
-              canSelect={activePracticeSelectedOption === null}
-              onSelectOption={handleSelectOption}
-              deckProgressPercent={practiceProgressPercent}
-              headerRightAddon={
-                <div className="flex items-center gap-2">
-                  <span className="hidden rounded-md border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--text-secondary)] tabular-nums sm:inline-block">
-                    Đã làm {practiceDeckDoneCount}/{practiceDeck.length}
-                  </span>
-
-                  {shuffleEnabled && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        rebuildPracticeDeck(
-                          bank,
-                          scope,
-                          hideFlagged,
-                          true,
-                          persisted.wrongQuestionIds,
-                        )
-                      }
-                      className="inline-flex min-h-7 cursor-pointer items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-[#8F3D35] hover:text-[#8F3D35]"
-                    >
-                      <Shuffle className="h-3 w-3" aria-hidden="true" />
-                      <span>Xáo lại</span>
-                    </button>
-                  )}
-
-                  {practiceDeckDoneCount > 0 && (
-                    <button
-                      type="button"
-                      data-testid="reset-scope-practice-btn"
-                      onClick={handleResetActiveScopePractice}
-                      title="Xóa lựa chọn của bộ lọc hiện tại để luyện lại từ đầu"
-                      className="inline-flex min-h-7 cursor-pointer items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-[#8F3D35] hover:text-[#8F3D35] dark:hover:border-[#DF7B70] dark:hover:text-[#F29B91]"
-                    >
-                      <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                      <span>Làm lại bộ này</span>
-                    </button>
-                  )}
-                </div>
-              }
-              onRetryQuestion={
-                activePracticeSelectedOption !== null
-                  ? handleRetryCurrentPracticeQuestion
-                  : undefined
-              }
-              isInWrongBook={persisted.wrongQuestionIds.includes(currentPracticeQuestion.id)}
-              wrongRecoveryStreak={persisted.wrongRecoveryStreaks[currentPracticeQuestion.id] ?? 0}
-              justGraduatedFromWrongBook={Boolean(graduatedNoticeIds[currentPracticeQuestion.id])}
-              onRemoveFromWrongBook={() => handleRemoveFromWrongBook(currentPracticeQuestion.id)}
-              footerSlot={
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <button
-                    type="button"
-                    data-testid="prev-question-btn"
-                    disabled={safePracticeIndex === 0}
-                    onClick={handleGoPrev}
-                    className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-4 py-2 text-xs font-bold text-[var(--text-main)] transition-all duration-150 hover:border-[var(--border-strong)] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
-                  >
-                    <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Câu trước</span>
-                  </button>
-
-                  <div className="flex flex-col items-center gap-1.5">
-                    <div
-                      aria-label="Nhảy nhanh tới câu lân cận"
-                      className="flex flex-wrap items-center justify-center gap-1"
-                    >
-                      {practiceWindowIndices.map((idx) => {
-                        const q = practiceDeck[idx]!;
-                        const persistedAns = persisted.practiceAnswers[q.id];
-                        const hasSessionAns = sessionShuffledPracticeAnswers[q.id] !== undefined;
-                        const isCurrent = idx === safePracticeIndex;
-
-                        let dotClass =
-                          'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:border-[#8F3D35]/50';
-                        if (persistedAns) {
-                          dotClass = persistedAns.isCorrect
-                            ? 'border-[#1B5E4A]/45 bg-[#1B5E4A]/14 text-[#1B5E4A] dark:border-[#52B394]/45 dark:bg-[#52B394]/20 dark:text-[#6EE7B7]'
-                            : 'border-[#8F3D35]/45 bg-[#8F3D35]/14 text-[#8F3D35] dark:border-[#DF7B70]/45 dark:bg-[#DF7B70]/20 dark:text-[#FCA5A5]';
-                        } else if (hasSessionAns) {
-                          dotClass =
-                            'border-[#8F3D35] bg-[#FBF4F3] text-[#8F3D35] dark:border-[#DF7B70] dark:bg-[#211514] dark:text-[#F29B91]';
-                        }
-
-                        return (
-                          <button
-                            key={q.id}
-                            type="button"
-                            onClick={() => setPracticeIndex(idx)}
-                            aria-label={`Đến câu ${idx + 1}`}
-                            aria-current={isCurrent ? 'step' : undefined}
-                            className={cn(
-                              'inline-flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-lg border px-1.5 font-mono text-xs font-bold tabular-nums transition-all',
-                              dotClass,
-                              isCurrent && 'ring-2 ring-[#8F3D35] dark:ring-[#DF7B70]',
-                            )}
-                          >
-                            {idx + 1}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <div className="hidden items-center gap-1.5 text-[11px] text-[var(--text-muted)] md:flex">
-                      <Keyboard className="h-3 w-3 shrink-0" aria-hidden="true" />
-                      <span>Phím tắt:</span>
-                      <Kbd className="px-1 py-0 text-[10px]">1–4</Kbd>
-                      <span>/</span>
-                      <Kbd className="px-1 py-0 text-[10px]">A–D</Kbd>
-                      <span>chọn ·</span>
-                      <Kbd className="px-1 py-0 text-[10px]">←</Kbd>
-                      <Kbd className="px-1 py-0 text-[10px]">→</Kbd>
-                      <span>chuyển câu</span>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    data-testid="next-question-btn"
-                    disabled={safePracticeIndex >= practiceDeck.length - 1}
-                    onClick={handleGoNext}
-                    className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl bg-[#8F3D35] px-4 py-2 text-xs font-bold text-white shadow-2xs transition-all duration-150 hover:bg-[#753029] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm dark:bg-[#DF7B70] dark:text-[#121716] dark:hover:bg-[#E99288]"
-                  >
-                    <span>Câu tiếp</span>
-                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  </button>
-                </div>
-              }
-            />
-          )}
-        </>
-      )}
-
-      {/* =====================================================================
-          4. KHÔNG GIAN PHÒNG THI THỬ CHUẨN A2.4 (2 CỘT CÂN XỨNG — LƯỚI 5×10 VỪA KHÍT)
-          ===================================================================== */}
-      {mode === 'exam' && (
-        <div className="space-y-6">
-          {examReport && (
-            <MockExamReportPanel
-              report={examReport}
-              history={persisted.mockExamHistory}
-              onStartNewExam={() =>
+              onClick={() =>
                 startFreshMockExam(
                   bank,
                   scope,
@@ -1320,134 +1152,341 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                   persisted.wrongQuestionIds,
                 )
               }
-              onClearHistory={() => setPersisted((prev) => clearMockExamHistory(prev))}
-            />
-          )}
+              className="min-h-8 cursor-pointer rounded-lg bg-[#8F3D35] px-3 font-bold text-white transition-colors hover:bg-[#753029]"
+            >
+              Phát đề mới
+            </button>
+            <button
+              type="button"
+              onClick={() => setPendingExamRedealtNotice(false)}
+              className="min-h-8 cursor-pointer rounded-lg border border-amber-600/40 px-2.5 font-semibold hover:bg-amber-500/15"
+            >
+              Giữ đề hiện tại
+            </button>
+          </div>
+        </div>
+      )}
 
-          {examDeck.length === 0 || !currentExamQuestion ? (
-            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-8 text-center">
-              <p className="text-sm text-[var(--text-secondary)]">
-                Không đủ câu hỏi trong bộ lọc hiện tại để tạo đề thi thử.
-              </p>
-              <button
-                type="button"
-                onClick={() =>
-                  startFreshMockExam(
-                    bank,
-                    'final-focus',
-                    hideFlagged,
-                    shuffleEnabled,
-                    persisted.wrongQuestionIds,
-                  )
-                }
-                className="mt-4 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-[#8F3D35] px-5 py-2.5 text-sm font-semibold text-white"
-              >
-                <span>Phát đề chuẩn A2.4 (50 câu)</span>
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-              {/* Cột chính (8 cột): Phiếu câu hỏi hợp nhất */}
-              <div className="space-y-4 lg:col-span-8">
-                {examReport && (
-                  <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-3 text-xs shadow-2xs">
-                    <span className="font-bold text-[var(--text-secondary)]">Lọc bài làm:</span>
-                    {(
-                      [
-                        { id: 'all', label: `Tất cả (${examReport.totalQuestions})` },
-                        { id: 'wrong', label: `Câu sai (${examReport.wrongCount})` },
-                        { id: 'unanswered', label: `Bỏ trống (${examReport.unansweredCount})` },
-                        { id: 'flagged', label: `Cắm cờ (${examReviewFlagCount})` },
-                      ] as const
-                    ).map((tab) => (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => {
-                          setPostExamFilter(tab.id);
-                          const matchingIdx = examReport.items.findIndex((it) => {
-                            if (tab.id === 'all') return true;
-                            if (tab.id === 'wrong') return it.isAnswered && !it.isCorrect;
-                            if (tab.id === 'unanswered') return !it.isAnswered;
-                            return Boolean(examReviewFlags[it.question.id]);
-                          });
-                          if (matchingIdx >= 0) {
-                            setExamIndex(matchingIdx);
-                          }
-                        }}
+      {/* Phiên thi đang làm dở: Làm tiếp / Hủy phiên cũ */}
+      {resumeSession && (
+        <div
+          data-testid="resume-session-banner"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#8F3D35]/45 bg-[#FBF4F3] px-4 py-3 text-[13px] text-[var(--text-main)] dark:border-[#DF7B70]/45 dark:bg-[#211514]"
+        >
+          <p className="min-w-0 flex-1">
+            <strong>Có một phiên thi thử đang làm dở</strong> — đã chọn{' '}
+            {Object.keys(resumeSession.answers).length}/{resumeSession.questionIds.length} câu, còn{' '}
+            <span className="font-mono font-bold tabular-nums">
+              {formatExamClock(resumeSession.remainingSeconds)}
+            </span>
+            . Giờ làm bài giữ nguyên từ lúc bạn rời đi.
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              data-testid="resume-session-btn"
+              onClick={handleResumeSession}
+              className={PRIMARY_BUTTON_CLASS}
+            >
+              <span>Làm tiếp</span>
+            </button>
+            <button
+              type="button"
+              data-testid="discard-session-btn"
+              onClick={handleDiscardSession}
+              className={NAV_BUTTON_CLASS}
+            >
+              <span>Hủy phiên cũ</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Bảng kết quả thi thử (sau khi nộp) */}
+      {mode === 'exam' && examReport && (
+        <MockExamReportPanel
+          report={examReport}
+          history={persisted.mockExamHistory}
+          flaggedIds={flaggedSet}
+          reviewFilter={reviewFilter}
+          onReviewFilterChange={(filter) => {
+            setReviewFilter(filter);
+            const first = filterReviewItems(examReport.items, flaggedSet, filter)[0];
+            if (first !== undefined) setExamIndex(first);
+          }}
+          addableWrongCount={addableWrongIds.length}
+          onAddWrongToBook={() =>
+            setPersisted((prev) => addQuestionsToWrongBook(prev, addableWrongIds))
+          }
+          onStartNewExam={() =>
+            startFreshMockExam(bank, scope, hideFlagged, shuffleEnabled, persisted.wrongQuestionIds)
+          }
+          onClearHistory={() => setPersisted((prev) => clearMockExamHistory(prev))}
+        />
+      )}
+
+      {/* =====================================================================
+          3. KHUNG 2 CỘT: câu hỏi (≤ 720px) | bản đồ số câu (288px, sticky)
+          ===================================================================== */}
+      {!(mode === 'exam' && resumeSession) && (
+        <div
+          className={cn(
+            'grid gap-5',
+            showAside && 'lg:grid-cols-[minmax(0,720px)_288px] lg:justify-center',
+          )}
+        >
+          <div className="mx-auto w-full max-w-[720px] min-w-0 space-y-3">
+            {/* ---------- Thanh trạng thái (cùng chiều cao cho cả 2 chế độ) ---------- */}
+            {isPractice && practiceDeck.length > 0 && (
+              <div className="flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 py-1.5">
+                <span className="text-[13px] font-semibold text-[var(--text-main)] tabular-nums">
+                  Đã làm {practiceDoneCount}/{practiceDeck.length}
+                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-testid="toggle-wrong-first"
+                    aria-pressed={wrongFirst}
+                    onClick={handleToggleWrongFirst}
+                    title="Đẩy các câu trong Sổ tay câu sai lên đầu bộ đề"
+                    className={cn(
+                      SMALL_BUTTON_CLASS,
+                      wrongFirst &&
+                        'border-[#8F3D35] bg-[#FBF4F3] text-[#8F3D35] dark:border-[#DF7B70] dark:bg-[#211514] dark:text-[#F29B91]',
+                    )}
+                  >
+                    <BookmarkCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Câu sai lên đầu</span>
+                  </button>
+                  {shuffleEnabled && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        rebuildPracticeDeck(
+                          bank,
+                          { scope, hideFlagged, shuffle: true, wrongFirst },
+                          persisted.wrongQuestionIds,
+                        )
+                      }
+                      className={SMALL_BUTTON_CLASS}
+                    >
+                      <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Xáo lại</span>
+                    </button>
+                  )}
+                  {practiceDoneCount > 0 && (
+                    <button
+                      type="button"
+                      data-testid="reset-scope-practice-btn"
+                      onClick={handleResetActiveScopePractice}
+                      title="Xóa lựa chọn của bộ lọc hiện tại để luyện lại từ đầu"
+                      className={SMALL_BUTTON_CLASS}
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Làm lại bộ này</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {!isPractice && examDeck.length > 0 && (
+              <div className="flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 py-1.5">
+                {examReport === null ? (
+                  <>
+                    <div className="flex items-center gap-3">
+                      <div
+                        data-testid="mock-exam-timer"
+                        role="timer"
+                        aria-label="Thời gian còn lại"
+                        data-warning={timerWarn ? 'true' : undefined}
                         className={cn(
-                          'min-h-8 cursor-pointer rounded-lg border px-3 py-1 font-semibold transition-colors',
-                          postExamFilter === tab.id
-                            ? 'border-[#8F3D35] bg-[#8F3D35] text-white dark:border-[#DF7B70] dark:bg-[#DF7B70] dark:text-[#121716]'
-                            : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
+                          'inline-flex items-center gap-2 rounded-lg px-2 py-0.5 font-mono text-xl font-bold tabular-nums transition-colors',
+                          timerCritical
+                            ? 'bg-[#8F3D35]/12 text-[#8F3D35] motion-safe:animate-pulse dark:bg-[#DF7B70]/18 dark:text-[#FCA5A5]'
+                            : timerWarn
+                              ? 'bg-amber-500/15 text-amber-800 motion-safe:animate-pulse dark:bg-amber-400/18 dark:text-amber-300'
+                              : 'text-[var(--text-main)]',
                         )}
                       >
-                        {tab.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                        <Clock className="h-5 w-5 shrink-0" aria-hidden="true" />
+                        <span>{formatExamClock(remainingSeconds)}</span>
+                      </div>
+                      <span className="text-[13px] text-[var(--text-secondary)] tabular-nums">
+                        Đã làm{' '}
+                        <strong className="text-[var(--text-main)]">
+                          {examAnsweredCount}/{examDeck.length}
+                        </strong>
+                      </span>
+                    </div>
 
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          startFreshMockExam(
+                            bank,
+                            scope,
+                            hideFlagged,
+                            shuffleEnabled,
+                            persisted.wrongQuestionIds,
+                          )
+                        }
+                        title="Phát một đề ngẫu nhiên 50 câu mới"
+                        className={SMALL_BUTTON_CLASS}
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Đổi đề</span>
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="submit-exam-btn"
+                        onClick={() => {
+                          if (examUnansweredCount > 0) {
+                            setConfirmEarlySubmit(true);
+                          } else {
+                            submitCurrentExam(elapsedSeconds);
+                          }
+                        }}
+                        className={cn(PRIMARY_BUTTON_CLASS, 'min-h-9 py-1.5')}
+                      >
+                        <Send className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>Nộp bài</span>
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <span className="text-[13px] font-semibold text-[var(--text-main)]">
+                    Đang xem lại bài làm · {postExamFilteredIndices.length} câu khớp bộ lọc
+                  </span>
+                )}
+              </div>
+            )}
+
+            {/* Hộp xác nhận nộp bài gọn (không che câu hỏi) */}
+            {!isPractice && examReport === null && confirmEarlySubmit && (
+              <div
+                data-testid="inline-submit-confirm"
+                className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-amber-600/45 bg-amber-500/12 p-3 text-[13px]"
+              >
+                <p className="font-semibold text-amber-950 dark:text-amber-100">
+                  Còn {examUnansweredCount} câu chưa chọn đáp án. Bạn vẫn muốn nộp bài?
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    data-testid="jump-first-empty-btn"
+                    onClick={() => {
+                      const firstEmpty = examDeck.findIndex((q) => examAnswers[q.id] === undefined);
+                      if (firstEmpty >= 0) setExamIndex(firstEmpty);
+                      setConfirmEarlySubmit(false);
+                    }}
+                    className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-amber-700/50 bg-[var(--bg-workspace)] px-3 font-semibold text-[var(--text-main)] hover:bg-amber-500/15"
+                  >
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Tới câu bỏ trống đầu tiên</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="confirm-submit-exam-btn"
+                    onClick={() => submitCurrentExam(elapsedSeconds)}
+                    className="min-h-9 cursor-pointer rounded-lg bg-[#8F3D35] px-3 font-bold text-white transition-colors hover:bg-[#753029]"
+                  >
+                    Vẫn nộp bài
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmEarlySubmit(false)}
+                    className="min-h-9 cursor-pointer rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 font-semibold text-[var(--text-main)]"
+                  >
+                    Làm tiếp
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* ---------- Thẻ câu hỏi ---------- */}
+            {isPractice ? (
+              practiceDeck.length === 0 || !currentPracticeQuestion ? (
+                <div
+                  data-testid="practice-empty-state"
+                  className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-10 text-center shadow-xs"
+                >
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#1B5E4A]/30 bg-[#1B5E4A]/10 text-[#1B5E4A] dark:text-[#6EE7B7]">
+                    <BookmarkCheck className="h-6 w-6" aria-hidden="true" />
+                  </div>
+                  <h2 className="mt-4 font-serif text-xl font-bold text-[var(--text-main)]">
+                    {scope === 'wrong-book'
+                      ? 'Sổ tay câu hay sai hiện đang trống'
+                      : 'Không có câu hỏi khớp bộ lọc hiện tại'}
+                  </h2>
+                  <p className="mx-auto mt-1.5 max-w-lg text-sm leading-relaxed text-[var(--text-secondary)]">
+                    {scope === 'wrong-book'
+                      ? 'Các câu trả lời sai trong lúc ôn luyện hoặc thi thử sẽ tự động lưu vào đây và tự gỡ khi bạn trả lời đúng 2 lần liên tiếp.'
+                      : 'Hãy thử đổi phạm vi chuyên đề hoặc tắt tùy chọn ẩn câu cắm cờ.'}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectScope('final-focus')}
+                    className={cn(PRIMARY_BUTTON_CLASS, 'mt-5 min-h-11 px-5')}
+                  >
+                    <span>Ôn trọng tâm A2.4 ({bank.meta.finalFocusCount} câu)</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              ) : (
                 <QuizQuestionCard
-                  question={currentExamQuestion}
-                  questionNumber={safeExamIndex + 1}
-                  totalQuestions={examDeck.length}
-                  selectedOption={examAnswers[currentExamQuestion.id] ?? null}
-                  revealAnswer={examReport !== null}
-                  canSelect={examReport === null}
+                  question={currentPracticeQuestion}
+                  questionNumber={safePracticeIndex + 1}
+                  totalQuestions={practiceDeck.length}
+                  selectedOption={activePracticeSelectedOption}
+                  revealAnswer={activePracticeSelectedOption !== null}
+                  canSelect={activePracticeSelectedOption === null}
                   onSelectOption={handleSelectOption}
-                  deckProgressPercent={examProgressPercent}
-                  isMarkedForReview={Boolean(examReviewFlags[currentExamQuestion.id])}
-                  onToggleMarkForReview={
-                    examReport === null ? handleToggleCurrentExamReviewFlag : undefined
-                  }
-                  isInWrongBook={
-                    examReport !== null &&
-                    persisted.wrongQuestionIds.includes(currentExamQuestion.id)
-                  }
-                  wrongRecoveryStreak={persisted.wrongRecoveryStreaks[currentExamQuestion.id] ?? 0}
-                  onRemoveFromWrongBook={
-                    examReport !== null
-                      ? () => handleRemoveFromWrongBook(currentExamQuestion.id)
+                  deckProgressPercent={practiceProgressPercent}
+                  onRetryQuestion={
+                    activePracticeSelectedOption !== null
+                      ? handleRetryCurrentPracticeQuestion
                       : undefined
+                  }
+                  isInWrongBook={persisted.wrongQuestionIds.includes(currentPracticeQuestion.id)}
+                  wrongRecoveryStreak={
+                    persisted.wrongRecoveryStreaks[currentPracticeQuestion.id] ?? 0
+                  }
+                  justGraduatedFromWrongBook={Boolean(
+                    graduatedNoticeIds[currentPracticeQuestion.id],
+                  )}
+                  onRemoveFromWrongBook={() =>
+                    handleRemoveFromWrongBook(currentPracticeQuestion.id)
                   }
                   footerSlot={
                     <div className="flex items-center justify-between gap-3">
                       <button
                         type="button"
                         data-testid="prev-question-btn"
-                        disabled={
-                          examReport
-                            ? postExamFilteredIndices.indexOf(safeExamIndex) <= 0
-                            : safeExamIndex === 0
-                        }
+                        disabled={safePracticeIndex === 0}
                         onClick={handleGoPrev}
-                        className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-4 py-2 text-xs font-bold text-[var(--text-main)] transition-all hover:border-[var(--border-strong)] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
+                        className={NAV_BUTTON_CLASS}
                       >
                         <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>Câu trước</span>
                       </button>
 
-                      <div className="flex flex-col items-center gap-0.5 text-center">
-                        <span className="font-mono text-xs font-bold text-[var(--text-main)] tabular-nums">
-                          Câu {safeExamIndex + 1} / {examDeck.length}
-                        </span>
-                        <span className="hidden text-[10.5px] text-[var(--text-muted)] sm:inline">
-                          Phím 1–4 / A–D chọn · ← → chuyển · F cắm cờ
-                        </span>
+                      <div className="hidden items-center gap-1.5 text-xs text-[var(--text-secondary)] md:flex">
+                        <Keyboard className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <Kbd className="px-1 py-0 text-[11px]">1–4</Kbd>
+                        <span>chọn ·</span>
+                        <Kbd className="px-1 py-0 text-[11px]">←</Kbd>
+                        <Kbd className="px-1 py-0 text-[11px]">→</Kbd>
+                        <span>chuyển câu</span>
                       </div>
 
                       <button
                         type="button"
                         data-testid="next-question-btn"
-                        disabled={
-                          examReport
-                            ? postExamFilteredIndices.indexOf(safeExamIndex) >=
-                              postExamFilteredIndices.length - 1
-                            : safeExamIndex >= examDeck.length - 1
-                        }
+                        disabled={safePracticeIndex >= practiceDeck.length - 1}
                         onClick={handleGoNext}
-                        className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl bg-[#8F3D35] px-4 py-2 text-xs font-bold text-white shadow-2xs transition-all hover:bg-[#753029] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm dark:bg-[#DF7B70] dark:text-[#121716] dark:hover:bg-[#E99288]"
+                        className={PRIMARY_BUTTON_CLASS}
                       >
                         <span>Câu tiếp</span>
                         <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -1455,256 +1494,153 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                     </div>
                   }
                 />
+              )
+            ) : examDeck.length === 0 || !currentExamQuestion ? (
+              <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-8 text-center">
+                <p className="text-sm text-[var(--text-secondary)]">
+                  Không đủ câu hỏi trong bộ lọc hiện tại để tạo đề thi thử.
+                </p>
+                <button
+                  type="button"
+                  onClick={() =>
+                    startFreshMockExam(
+                      bank,
+                      'final-focus',
+                      hideFlagged,
+                      shuffleEnabled,
+                      persisted.wrongQuestionIds,
+                    )
+                  }
+                  className={cn(PRIMARY_BUTTON_CLASS, 'mt-4 min-h-11 px-5')}
+                >
+                  <span>Phát đề chuẩn A2.4 (50 câu)</span>
+                </button>
               </div>
-
-              {/* Cột phải (4 cột): Bảng điều khiển phòng thi A2.4 hợp nhất (Đồng hồ + Lưới 5×10 + Nộp bài) */}
-              <aside
-                data-testid="mock-exam-question-grid"
-                aria-label="Bảng điều khiển và lưới 50 câu hỏi"
-                className="overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] shadow-[var(--shadow-card-mineral)] lg:sticky lg:top-16 lg:col-span-4"
-              >
-                {/* Khối Đồng hồ đếm ngược 45:00 & Tiến độ bài thi (khi đang làm bài) */}
-                {examReport === null && (
-                  <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]/85 p-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <div>
-                        <span className="block font-mono text-[10px] font-bold tracking-wider text-[var(--text-muted)] uppercase">
-                          Thời gian còn lại
-                        </span>
-                        <div
-                          data-testid="mock-exam-timer"
-                          className={cn(
-                            'mt-0.5 inline-flex items-center gap-2 font-mono text-2xl font-bold tabular-nums',
-                            remainingSeconds <= 60
-                              ? 'text-[#8F3D35] dark:text-[#FCA5A5]'
-                              : remainingSeconds <= 300
-                                ? 'text-amber-700 dark:text-amber-300'
-                                : 'text-[var(--text-main)]',
-                          )}
-                        >
-                          <Clock
-                            className="h-5 w-5 shrink-0 text-[#8F3D35] dark:text-[#DF7B70]"
-                            aria-hidden="true"
-                          />
-                          <span>{formatExamClock(remainingSeconds)}</span>
-                        </div>
-                      </div>
-
-                      <div className="text-right">
-                        <span className="block font-mono text-[10px] font-bold tracking-wider text-[var(--text-muted)] uppercase">
-                          Tiến độ phiếu
-                        </span>
-                        <strong className="mt-0.5 block font-mono text-lg font-bold text-[var(--text-main)] tabular-nums">
-                          {examAnsweredCount}/{examDeck.length}
-                        </strong>
-                      </div>
-                    </div>
-
-                    <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-hairline)]">
-                      <div
-                        className="h-full rounded-full bg-[#8F3D35] transition-all duration-300 dark:bg-[#DF7B70]"
-                        style={{ width: `${examProgressPercent}%` }}
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {/* Phiếu trả lời trắc nghiệm chuẩn 10 cột × 5 hàng (vừa trọn khung nhìn Laptop) */}
-                <div className="space-y-3.5 p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="font-mono text-xs font-bold tracking-wider text-[var(--text-secondary)] uppercase">
-                      Phiếu trả lời (1–{examDeck.length})
-                    </h3>
-                    {examReport === null && examUnansweredCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const firstEmpty = examDeck.findIndex(
-                            (q) => examAnswers[q.id] === undefined,
-                          );
-                          if (firstEmpty >= 0) setExamIndex(firstEmpty);
-                        }}
-                        className="cursor-pointer font-mono text-[11px] font-semibold text-[#8F3D35] hover:underline dark:text-[#F29B91]"
-                      >
-                        Câu chưa làm &rarr;
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-10 lg:grid-cols-10">
-                    {examDeck.map((q, idx) => {
-                      const isCurrent = idx === safeExamIndex;
-                      const selected = examAnswers[q.id];
-                      const isAnswered = selected !== undefined;
-                      const isFlaggedForReview = Boolean(examReviewFlags[q.id]);
-
-                      let cellClass =
-                        'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[#8F3D35]/50 hover:text-[var(--text-main)]';
-
-                      if (examReport) {
-                        if (isAnswered && selected === q.answerIndex) {
-                          cellClass =
-                            'border-[#1B5E4A] bg-[#1B5E4A]/15 text-[#1B5E4A] dark:border-[#52B394] dark:bg-[#52B394]/22 dark:text-[#6EE7B7]';
-                        } else if (isAnswered) {
-                          cellClass =
-                            'border-[#8F3D35] bg-[#8F3D35]/15 text-[#8F3D35] dark:border-[#DF7B70] dark:bg-[#DF7B70]/22 dark:text-[#FCA5A5]';
-                        } else {
-                          cellClass =
-                            'border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-muted)]';
-                        }
-                      } else if (isAnswered) {
-                        cellClass =
-                          'border-[#8F3D35] bg-[#8F3D35] text-white dark:border-[#DF7B70] dark:bg-[#DF7B70] dark:text-[#121716]';
+            ) : (
+              <QuizQuestionCard
+                question={currentExamQuestion}
+                questionNumber={safeExamIndex + 1}
+                totalQuestions={examDeck.length}
+                selectedOption={examAnswers[currentExamQuestion.id] ?? null}
+                revealAnswer={examReport !== null}
+                canSelect={examReport === null}
+                onSelectOption={handleSelectOption}
+                deckProgressPercent={examProgressPercent}
+                isMarkedForReview={Boolean(examReviewFlags[currentExamQuestion.id])}
+                onToggleMarkForReview={
+                  examReport === null ? handleToggleCurrentExamReviewFlag : undefined
+                }
+                isInWrongBook={
+                  examReport !== null && persisted.wrongQuestionIds.includes(currentExamQuestion.id)
+                }
+                wrongRecoveryStreak={persisted.wrongRecoveryStreaks[currentExamQuestion.id] ?? 0}
+                onRemoveFromWrongBook={
+                  examReport !== null
+                    ? () => handleRemoveFromWrongBook(currentExamQuestion.id)
+                    : undefined
+                }
+                footerSlot={
+                  <div className="flex items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      data-testid="prev-question-btn"
+                      disabled={
+                        examReport
+                          ? postExamFilteredIndices.indexOf(safeExamIndex) <= 0
+                          : safeExamIndex === 0
                       }
+                      onClick={handleGoPrev}
+                      className={NAV_BUTTON_CLASS}
+                    >
+                      <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>Câu trước</span>
+                    </button>
 
-                      return (
-                        <button
-                          key={q.id}
-                          type="button"
-                          data-testid={`exam-grid-cell-${idx + 1}`}
-                          onClick={() => setExamIndex(idx)}
-                          aria-label={`Câu ${idx + 1}${isAnswered ? ' (đã chọn đáp án)' : ' (chưa làm)'}${isFlaggedForReview ? ' (đã cắm cờ xem lại)' : ''}`}
-                          aria-current={isCurrent ? 'step' : undefined}
-                          className={cn(
-                            'relative inline-flex h-8.5 min-w-7 cursor-pointer items-center justify-center rounded-md border font-mono text-[11px] font-bold tabular-nums transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-95',
-                            cellClass,
-                            isCurrent &&
-                              'ring-2 ring-[#8F3D35] ring-offset-1 ring-offset-[var(--bg-workspace)] dark:ring-[#F29B91]',
-                          )}
-                        >
-                          <span>{idx + 1}</span>
-                          {isFlaggedForReview && (
-                            <span
-                              aria-hidden="true"
-                              className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full border border-[var(--bg-workspace)] bg-amber-500"
-                            />
-                          )}
-                        </button>
-                      );
-                    })}
+                    <span className="hidden text-xs text-[var(--text-secondary)] md:inline">
+                      Phím 1–4 / A–D chọn · ← → chuyển · F cắm cờ
+                    </span>
+
+                    <button
+                      type="button"
+                      data-testid="next-question-btn"
+                      disabled={
+                        examReport
+                          ? postExamFilteredIndices.indexOf(safeExamIndex) >=
+                            postExamFilteredIndices.length - 1
+                          : safeExamIndex >= examDeck.length - 1
+                      }
+                      onClick={handleGoNext}
+                      className={PRIMARY_BUTTON_CLASS}
+                    >
+                      <span>Câu tiếp</span>
+                      <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    </button>
                   </div>
+                }
+              />
+            )}
+          </div>
 
-                  {/* Chú giải trạng thái gọn gàng */}
-                  <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 border-t border-[var(--border-hairline)] pt-3 text-[11px] text-[var(--text-secondary)]">
-                    {examReport === null ? (
-                      <>
-                        <span className="inline-flex items-center gap-1.5">
-                          <span
-                            className="h-2.5 w-2.5 rounded-xs bg-[#8F3D35] dark:bg-[#DF7B70]"
-                            aria-hidden="true"
-                          />
-                          <span>Đã làm ({examAnsweredCount})</span>
-                        </span>
-                        <span className="inline-flex items-center gap-1.5">
-                          <span
-                            className="h-2.5 w-2.5 rounded-xs border border-[var(--border-strong)] bg-[var(--bg-surface)]"
-                            aria-hidden="true"
-                          />
-                          <span>Trống ({examUnansweredCount})</span>
-                        </span>
-                        <span className="inline-flex items-center gap-1.5">
-                          <span
-                            className="h-2.5 w-2.5 rounded-full bg-amber-500"
-                            aria-hidden="true"
-                          />
-                          <span>Cắm cờ ({examReviewFlagCount})</span>
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <span className="inline-flex items-center gap-1">
-                          <CheckCircle2
-                            className="h-3.5 w-3.5 text-[#1B5E4A] dark:text-[#6EE7B7]"
-                            aria-hidden="true"
-                          />
-                          <span>Đúng ({examReport.correctCount})</span>
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <span className="h-2.5 w-2.5 rounded-full bg-[#8F3D35] dark:bg-[#DF7B70]" />
-                          <span>Sai ({examReport.wrongCount})</span>
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <span className="h-2.5 w-2.5 rounded-full border border-dashed border-[var(--border-strong)]" />
-                          <span>Trống ({examReport.unansweredCount})</span>
-                        </span>
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                {/* Cụm nút Nộp bài chấm điểm & Đổi đề mới hợp nhất ở đáy Console (không dùng modal che câu hỏi) */}
-                {examReport === null && (
-                  <div className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]/80 p-4">
-                    {confirmEarlySubmit ? (
-                      <div
-                        data-testid="inline-submit-confirm"
-                        className="space-y-2.5 rounded-xl border border-amber-600/45 bg-amber-500/12 p-3 text-xs"
-                      >
-                        <p className="font-semibold text-amber-950 dark:text-amber-100">
-                          Còn {examUnansweredCount} câu chưa chọn đáp án. Bạn chắc chắn muốn nộp
-                          bài?
-                        </p>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            data-testid="confirm-submit-exam-btn"
-                            onClick={() => submitCurrentExam(elapsedSeconds)}
-                            className="min-h-9 flex-1 cursor-pointer rounded-lg bg-[#8F3D35] px-3 py-1.5 font-bold text-white transition-colors hover:bg-[#753029]"
-                          >
-                            Xác nhận nộp
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmEarlySubmit(false)}
-                            className="min-h-9 cursor-pointer rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 py-1.5 font-semibold text-[var(--text-main)]"
-                          >
-                            Làm tiếp
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            startFreshMockExam(
-                              bank,
-                              scope,
-                              hideFlagged,
-                              shuffleEnabled,
-                              persisted.wrongQuestionIds,
-                            )
-                          }
-                          title="Phát một đề ngẫu nhiên 50 câu mới"
-                          className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[#8F3D35]/50 hover:text-[var(--text-main)]"
-                        >
-                          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Đổi đề</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          data-testid="submit-exam-btn"
-                          onClick={() => {
-                            if (examUnansweredCount > 0) {
-                              setConfirmEarlySubmit(true);
-                            } else {
-                              submitCurrentExam(elapsedSeconds);
-                            }
-                          }}
-                          className="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#8F3D35] px-4 py-2 text-xs font-bold text-white shadow-xs transition-all duration-150 hover:bg-[#753029] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] sm:text-sm dark:bg-[#DF7B70] dark:text-[#121716] dark:hover:bg-[#E99288]"
-                        >
-                          <Send className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                          <span>Nộp bài chấm điểm</span>
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </aside>
-            </div>
+          {/* ---------- Cột phải: bản đồ số câu (desktop) ---------- */}
+          {showAside && mapPanel && (
+            <aside
+              data-testid="mock-exam-question-grid"
+              aria-label="Bản đồ số câu hỏi"
+              className="self-start rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-4 shadow-[var(--shadow-card-mineral)] lg:sticky lg:top-4"
+            >
+              {mapPanel}
+            </aside>
           )}
         </div>
+      )}
+
+      {/* ---------- Màn hình nhỏ / chế độ tập trung: nút nổi + Bottom Sheet ---------- */}
+      {showMapFab && mapPanel && !(mode === 'exam' && resumeSession) && (
+        <>
+          <button
+            type="button"
+            data-testid="open-map-sheet-btn"
+            onClick={() => setMapSheetOpen(true)}
+            className="fixed right-4 bottom-4 z-30 inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-[#8F3D35] px-4 text-[13px] font-bold text-white shadow-lg transition-transform duration-150 hover:bg-[#753029] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95 dark:bg-[#DF7B70] dark:text-[#121716]"
+          >
+            <Grid3x3 className="h-4 w-4" aria-hidden="true" />
+            <span>
+              Câu {activeIndex + 1}/{activeCells.length}
+            </span>
+          </button>
+
+          <div
+            aria-hidden="true"
+            onClick={() => setMapSheetOpen(false)}
+            className={cn(
+              'fixed inset-0 z-40 bg-black/40 transition-opacity duration-200',
+              mapSheetOpen ? 'opacity-100' : 'pointer-events-none opacity-0',
+            )}
+          />
+          <div
+            data-testid="mock-exam-question-grid"
+            role={mapSheetOpen ? 'dialog' : undefined}
+            aria-modal={mapSheetOpen ? true : undefined}
+            aria-label="Bản đồ số câu hỏi"
+            inert={!mapSheetOpen}
+            className={cn(
+              'fixed inset-x-0 bottom-0 z-50 max-h-[80vh] overflow-y-auto rounded-t-2xl border border-b-0 border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-4 pb-6 shadow-2xl transition-transform duration-200',
+              mapSheetOpen ? 'translate-y-0' : 'translate-y-full',
+            )}
+          >
+            <div className="mb-2 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setMapSheetOpen(false)}
+                aria-label="Đóng bản đồ câu"
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-main)]"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            {mapPanel}
+          </div>
+        </>
       )}
     </div>
   );
