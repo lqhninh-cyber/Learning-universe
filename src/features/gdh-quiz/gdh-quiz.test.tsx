@@ -395,7 +395,7 @@ describe('GdhQuizWorkspace & Dynamic JSON Loader — Kiểm thử tích hợp UI
     expect(bank.questions).toHaveLength(400);
     expect(bank.questions.filter((q) => q.isFinalFocus)).toHaveLength(273);
     expect(bank.questions.filter((q) => q.tier === 1)).toHaveLength(250);
-    expect(bank.questions.filter((q) => q.flagged)).toHaveLength(17);
+    expect(bank.questions.filter((q) => q.flagged)).toHaveLength(19);
     expect(bank.questions.filter((q) => q.sourceExam.startsWith('Bộ mới'))).toHaveLength(100);
   });
 

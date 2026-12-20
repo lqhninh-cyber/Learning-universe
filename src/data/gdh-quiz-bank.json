@@ -3,13 +3,13 @@
     "courseCode": "EDUC2802",
     "courseName": "Giáo dục học",
     "institution": "HCMUE",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "totalQuestions": 400,
     "tier1Count": 250,
     "tier2Count": 150,
     "finalFocusCount": 273,
-    "flaggedCount": 17,
-    "correctedFromSourceCount": 20,
+    "flaggedCount": 19,
+    "correctedFromSourceCount": 22,
     "parts": [
       {
         "id": 1,
@@ -33,7 +33,7 @@
         "title": "Hoạt động giáo dục trong nhà trường phổ thông",
         "clo": ["CLO5", "CLO6"],
         "isFinalFocus": true,
-        "count": 98
+        "count": 102
       },
       {
         "id": 4,
@@ -41,7 +41,7 @@
         "title": "Công tác chủ nhiệm lớp ở trường phổ thông",
         "clo": ["CLO7", "CLO8"],
         "isFinalFocus": true,
-        "count": 74
+        "count": 70
       },
       {
         "id": 5,
@@ -597,10 +597,10 @@
       "question": "Số lượng thành viên trong Hội đồng trường dao động trong khoảng nào sau đây?",
       "options": ["Từ 8-13 người", "Từ 9-13 người", "Từ 8-12 người", "Từ 9-14 người"],
       "answerIndex": 1,
-      "explanation": "Đáp án đề HCMUE là 9–13 người (phương án duy nhất có hai đầu số lẻ theo giáo trình).",
+      "explanation": "Giáo trình GDH HCMUE (mục 3.1.4, tr. 37) ghi tổng số thành viên Hội đồng trường công lập từ 9 đến 13 người (theo quy định cũ; phương án duy nhất có hai đầu số lẻ trong 4 lựa chọn).",
       "sourceCorrected": false,
       "flagged": true,
-      "flaggedNote": "Cập nhật pháp lý: Theo Điều 10 Thông tư 32/2020/TT-BGDĐT, số thành viên Hội đồng trường công lập là số lẻ từ 07 đến 15 người."
+      "flaggedNote": "Đối chiếu với gdh-361: Giáo trình HCMUE (tr. 37) ghi 9–13 người, còn cập nhật pháp lý hiện hành tại Điều 10 Thông tư 32/2020/TT-BGDĐT là số lẻ từ 07 đến 15 người."
     },
     {
       "id": "gdh-029",
@@ -666,10 +666,10 @@
       "question": "Động từ nào sau đây mô tả cấp độ nhận thức \"hiểu\" trong thiết kế mục tiêu hoạt động trải nghiệm, hướng nghiệp thuộc chương trình hoạt động trải nghiệm, hướng nghiệp (2018)?",
       "options": ["miêu tả được", "khảo sát được", "kể được", "phân tích được"],
       "answerIndex": 3,
-      "explanation": "Theo Bảng động từ CT HĐTN, HN (TT 32/2018): \"kể được, miêu tả được\" = Biết; \"phân tích được\" = Hiểu; \"khảo sát được\" = Vận dụng.",
+      "explanation": "Theo Bảng động từ mô tả mức độ đáp ứng yêu cầu cần đạt CT HĐTN, HN (TT 32/2018, tr. 45–46): \"kể được\" = Biết; \"phân tích được\" = Hiểu (bảng dùng \"mô tả được\" ở mức Hiểu, không dùng \"miêu tả được\"); \"khảo sát được\" = Vận dụng.",
       "sourceCorrected": false,
-      "flagged": false,
-      "flaggedNote": null
+      "flagged": true,
+      "flaggedNote": "Lưu ý phương án nhiễu A (\"miêu tả được\") gần nghĩa với \"mô tả được\" (cũng thuộc mức Hiểu trong TT 32/2018); chọn D (\"phân tích được\") vì khớp nguyên văn động từ mức Hiểu trong bảng."
     },
     {
       "id": "gdh-033",
@@ -745,7 +745,7 @@
       "question": "Tỷ trọng mạch nội dung \"Hoạt động hướng vào bản thân\" trong chương trình hoạt động trải nghiệm, hướng nghiệp ở cấp THPT là bao nhiêu phần trăm (%)?",
       "options": ["10%", "20%", "30%", "40%"],
       "answerIndex": 2,
-      "explanation": "Thông tư 32/2018 (tr. 47) cấp THPT: Bản thân 30%, Xã hội 25%, Tự nhiên 15%, Hướng nghiệp 30%.",
+      "explanation": "Thông tư 32/2018 (tr. 46) cấp THPT: Bản thân 30%, Xã hội 25%, Tự nhiên 15%, Hướng nghiệp 30%.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -824,10 +824,10 @@
         "Đại diện công đoàn"
       ],
       "answerIndex": 2,
-      "explanation": "Đề cương Ch.3 mục I.3 liệt kê các thành phần nội bộ nhà trường trong Hội đồng trường (không gồm đại diện cơ quan hành chính địa phương).",
+      "explanation": "Giáo trình GDH HCMUE (mục 3.1.4, tr. 37) liệt kê cơ cấu Hội đồng trường công lập theo quy định cũ (không liệt kê đại diện chính quyền địa phương). Tuy nhiên, theo Khoản 1 Điều 55 Luật Giáo dục 2019 và Điều 10 Thông tư 32/2020/TT-BGDĐT hiện hành, Hội đồng trường công lập CÓ đại diện chính quyền địa phương.",
       "sourceCorrected": false,
-      "flagged": false,
-      "flaggedNote": null
+      "flagged": true,
+      "flaggedNote": "Đối chiếu với gdh-360: Đề cũ HCMUE (gdh-040) bám giáo trình cũ (tr. 37) nên loại đại diện chính quyền địa phương, trong khi pháp luật hiện hành (Điều 55 Luật GD 2019 & Điều 10 TT 32/2020) có thành phần này."
     },
     {
       "id": "gdh-041",
@@ -1081,11 +1081,11 @@
         "Kinh tế - sản xuất",
         "Quốc phòng – an ninh"
       ],
-      "answerIndex": 1,
-      "explanation": "Đề cương Ch.2 mục I.4: Mở mang trí tuệ, nâng cao đời sống tinh thần và hưởng thụ giá trị văn hóa giúp tái tạo năng lượng thuộc chức năng Văn hóa – xã hội.",
-      "sourceCorrected": false,
-      "flagged": false,
-      "flaggedNote": null
+      "answerIndex": 2,
+      "explanation": "Giáo trình GDH HCMUE (mục 2.1.3.1.a — Chức năng kinh tế – sản xuất, tr. 15): Chính giáo dục tái sản xuất sức lao động xã hội, giúp mọi thành viên mở mang trí tuệ, trau dồi nhân cách, phát triển sức mạnh tinh thần và thể chất để làm chủ trong lao động (góp phần khôi phục sức khỏe, năng lượng tái sản xuất sức lao động).",
+      "sourceCorrected": true,
+      "flagged": true,
+      "flaggedNote": "Đã hiệu đính đáp án từ B (Văn hóa – xã hội) sang C (Kinh tế – sản xuất) theo nguyên văn Giáo trình GDH HCMUE tr. 15; lưu ý kiểm tra kỹ nếu gặp lại câu cũ ở Mã đề 136."
     },
     {
       "id": "gdh-054",
@@ -1219,10 +1219,10 @@
         "Hoạt động giáo dục"
       ],
       "answerIndex": 3,
-      "explanation": "Theo Giáo trình GDH HCMUE mục 3.2.2, cặp đối ứng gồm Hoạt động dạy học (tri thức khoa học) và Hoạt động giáo dục nghĩa hẹp (giá trị, chuẩn mực xã hội, kỹ năng sống).",
+      "explanation": "Giáo trình GDH HCMUE (mục 3.2.2, tr. 42) nêu nguyên văn: \"Hoạt động trải nghiệm, hướng nghiệp cùng với các Hoạt động giáo dục khác với chức năng trội là tổ chức, hướng dẫn học sinh lĩnh hội hệ thống giá trị, chuẩn mực xã hội, rèn luyện kĩ năng sống, phát triển năng lực tâm lí – xã hội\". Đáp án đề gốc chọn D (khái quát bao trùm).",
       "sourceCorrected": false,
       "flagged": true,
-      "flaggedNote": "Lưu ý đối chiếu: Một số bản tóm tắt Đề cương K49 chép nhầm thành Hoạt động trải nghiệm (B), nhưng chuẩn Giáo trình GDH là Hoạt động giáo dục (D)."
+      "flaggedNote": "Lưu ý đối chiếu nguyên văn Giáo trình GDH HCMUE tr. 42: câu gốc liệt kê song song cả \"Hoạt động trải nghiệm, hướng nghiệp\" (B) và \"các Hoạt động giáo dục khác\" (D); đề gốc chọn D theo cặp đối ứng Dạy học – Giáo dục."
     },
     {
       "id": "gdh-061",
@@ -1364,7 +1364,7 @@
       "explanation": "Hoạt động giáo dục luôn gắn với từng đối tượng cụ thể (một số HS bắt nạt) và tình huống cụ thể (Tính cá biệt).",
       "sourceCorrected": false,
       "flagged": true,
-      "flaggedNote": "Câu tình huống dễ phân vân giữa Tính cá biệt (C) và Tính mục đích (D); chọn C để phân biệt với câu về Tính mục đích ở Mã đề 157 (gắn với ghi rõ mục tiêu PC, NL khi soạn bài)."
+      "flaggedNote": "Câu tình huống dễ phân vân giữa Tính cá biệt (C) và Tính mục đích (D); chọn C (giáo trình tr. 41: tác động riêng phù hợp từng đối tượng, tình huống cụ thể) để phân biệt với câu về Tính mục đích ở gdh-237 (Mã đề 271)."
     },
     {
       "id": "gdh-068",
@@ -1756,7 +1756,7 @@
       "question": "Tỷ trọng mạch nội dung \"Hoạt động hướng đến tự nhiên\" trong chương trình hoạt động trải nghiệm, hướng nghiệp ở cấp THCS là bao nhiêu phần trăm (%)?",
       "options": ["15%", "20%", "25%", "30%"],
       "answerIndex": 0,
-      "explanation": "Thông tư 32/2018 (tr. 47) cấp THCS: Bản thân 40%, Xã hội 25%, Tự nhiên 15%, Hướng nghiệp 20%.",
+      "explanation": "Thông tư 32/2018 (tr. 46) cấp THCS: Bản thân 40%, Xã hội 25%, Tự nhiên 15%, Hướng nghiệp 20%.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -2209,7 +2209,7 @@
       "question": "Tỷ trọng mạch nội dung \"Hoạt động hướng đến xã hội\" trong chương trình hoạt động trải nghiệm, hướng nghiệp ở cấp THPT là bao nhiêu phần trăm (%)?",
       "options": ["15%", "25%", "30%", "20%"],
       "answerIndex": 1,
-      "explanation": "Thông tư 32/2018 (tr. 47) cấp THPT: Bản thân 30%, Xã hội 25%, Tự nhiên 15%, Hướng nghiệp 30%.",
+      "explanation": "Thông tư 32/2018 (tr. 46) cấp THPT: Bản thân 30%, Xã hội 25%, Tự nhiên 15%, Hướng nghiệp 30%.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -2715,7 +2715,7 @@
       "question": "Đâu KHÔNG PHẢI môn học bắt buộc trong Chương trình giáo dục phổ thông 2018?",
       "options": ["Địa lý", "Toán", "Ngoại ngữ", "Lịch sử"],
       "answerIndex": 0,
-      "explanation": "Theo Thông tư 13/2022/TT-BGDĐT sửa đổi CT GDPT 2018, Lịch sử trở thành môn học bắt buộc ở cấp THPT cùng Toán, Ngữ văn, Ngoại ngữ 1...; Địa lí là môn lựa chọn.",
+      "explanation": "Xét trong phạm vi cấp THPT theo Thông tư 13/2022/TT-BGDĐT (sửa đổi CT GDPT 2018): Lịch sử trở thành môn học bắt buộc cùng Toán, Ngữ văn, Ngoại ngữ 1...; Địa lí là môn học lựa chọn. (Lưu ý: ở cấp THCS có môn tích hợp Lịch sử và Địa lí là bắt buộc).",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -3385,10 +3385,10 @@
         "những sự kiện, vụ việc, hoàn cảnh có vấn đề bức xúc"
       ],
       "answerIndex": 3,
-      "explanation": "Tình huống sư phạm/giáo dục bản chất là những sự kiện, vụ việc, hoàn cảnh chứa đựng mâu thuẫn, vấn đề bức xúc đòi hỏi nhà giáo dục phải giải quyết.",
+      "explanation": "Nguyên văn Giáo trình GDH HCMUE (mục 3.3.6, tr. 64): \"Tình huống là những sự kiện, vụ việc, hoàn cảnh có vấn đề bức xúc nảy sinh trong hoạt động và quan hệ giữa con người với tự nhiên, xã hội và giữa con người với nhau...\".",
       "sourceCorrected": false,
-      "flagged": true,
-      "flaggedNote": "Cần đối chiếu trực tiếp trang định nghĩa Tình huống sư phạm trong Giáo trình GDH nếu tài liệu bộ môn nhấn mạnh cụm \"vấn đề bức xúc\" (D) hay \"yếu tố bất ngờ\" (A)."
+      "flagged": false,
+      "flaggedNote": null
     },
     {
       "id": "gdh-172",
@@ -3842,11 +3842,11 @@
       "sourceQuestion": 44,
       "question": "Tiến trình tổ chức chủ đề hoạt động trải nghiệm gồm có bao nhiêu hoạt động?",
       "options": ["4", "6", "3", "5"],
-      "answerIndex": 0,
-      "explanation": "Tóm tắt lý thuyết Ch.5 mục VI: Tiến trình tổ chức 1 chủ đề HĐTN gồm 4 bước/pha cơ bản (Khám phá – Kết nối kinh nghiệm – Thực hành/Rèn luyện – Vận dụng/Mở rộng).",
-      "sourceCorrected": false,
+      "answerIndex": 3,
+      "explanation": "Giáo trình GDH HCMUE (mục 5.6.5, tr. 180–181) và Tài liệu bồi dưỡng Mô đun 2 HĐTN, HN: Tiến trình tổ chức chủ đề hoạt động trải nghiệm được thiết kế theo chuỗi gồm 5 hoạt động: (1) Khởi động, kết nối kinh nghiệm / Khám phá; (2) Khám phá, chiêm nghiệm; (3) Thực hành, luyện tập; (4) Vận dụng, mở rộng; (5) Đánh giá và kết thúc chủ đề.",
+      "sourceCorrected": true,
       "flagged": true,
-      "flaggedNote": "Cần phân biệt giữa \"Tiến trình tổ chức chủ đề\" (4 hoạt động/pha — đáp án A) và \"Quy trình thiết kế kế hoạch chủ đề\" (5 bước — đáp án D)."
+      "flaggedNote": "Đã hiệu đính từ 4 sang 5 hoạt động theo mục 5.6.5 Giáo trình GDH HCMUE (tr. 180–181). Cần phân biệt: chuỗi tổ chức 1 chủ đề gồm 5 hoạt động, còn tiến trình tổ chức từng hoạt động cụ thể gồm 4 bước (Chuyển giao → Thực hiện → Báo cáo, thảo luận → Nhận xét, đánh giá); một số tài liệu rút gọn gộp bước đánh giá thành 4 pha."
     },
     {
       "id": "gdh-195",
@@ -5857,7 +5857,7 @@
     },
     {
       "id": "gdh-297",
-      "part": 4,
+      "part": 3,
       "clo": "CLO6",
       "isFinalFocus": true,
       "tier": 2,
@@ -5878,7 +5878,7 @@
     },
     {
       "id": "gdh-298",
-      "part": 4,
+      "part": 3,
       "clo": "CLO6",
       "isFinalFocus": true,
       "tier": 2,
@@ -5899,7 +5899,7 @@
     },
     {
       "id": "gdh-299",
-      "part": 4,
+      "part": 3,
       "clo": "CLO6",
       "isFinalFocus": true,
       "tier": 2,
@@ -5920,7 +5920,7 @@
     },
     {
       "id": "gdh-300",
-      "part": 4,
+      "part": 3,
       "clo": "CLO6",
       "isFinalFocus": true,
       "tier": 2,
@@ -6018,7 +6018,7 @@
         "Được tự chủ trong việc sử dụng các phương pháp dạy học phù hợp."
       ],
       "answerIndex": 3,
-      "explanation": "Điều 29 Thông tư 32/2020/TT-BGDĐT: Giáo viên được tự chủ thực hiện nhiệm vụ chuyên môn và lựa chọn phương pháp dạy học, giáo dục phù hợp.",
+      "explanation": "Điều 29 Thông tư 32/2020/TT-BGDĐT (trung học) và Điều 29 Thông tư 28/2020/TT-BGDĐT (tiểu học): Giáo viên được tự chủ thực hiện nhiệm vụ chuyên môn; cụ thể Thông tư 28/2020 quy định rõ quyền vận dụng các hình thức hoạt động và phương pháp giáo dục phù hợp với đối tượng học sinh.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -6281,7 +6281,7 @@
       "question": "Giáo dục học chính thức trở thành một khoa học độc lập vào thời gian nào?",
       "options": ["Thời cổ đại.", "Đầu thế kỷ XVII.", "Cuối thế kỷ XIX.", "Thế kỷ XXI."],
       "answerIndex": 1,
-      "explanation": "Đầu thế kỷ XVII (với đóng góp đặt nền móng của F. Bacon và tác phẩm Phép giảng dạy vĩ đại của J.A. Cômenxki), Giáo dục học tách khỏi Triết học thành khoa học độc lập.",
+      "explanation": "Giáo trình GDH HCMUE (mục 2.2.1): Đầu thế kỷ XVII, Giáo dục học tách ra từ Triết học thành một khoa học độc lập, gắn liền với tên tuổi J.A. Cômenxki và tác phẩm Phép giảng dạy vĩ đại (bổ sung bối cảnh lịch sử khoa học: cùng thời kỳ F. Bacon đặt nền móng phân loại khoa học).",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -6892,7 +6892,7 @@
       "question": "Hình thức đánh giá mang tính “vì sự tiến bộ của học sinh” trong suốt quá trình học tập là:",
       "options": [
         "Đánh giá tổng kết.",
-        "Đánh giá chuẩn đoán.",
+        "Đánh giá chẩn đoán.",
         "Đánh giá thường xuyên.",
         "Đánh giá xếp loại."
       ],
@@ -6934,7 +6934,7 @@
         "Nhóm phương pháp kích thích hành vi."
       ],
       "answerIndex": 1,
-      "explanation": "Phương pháp thuyết phục (giảng giải, đàm thoại, nêu gương...) thuộc nhóm phương pháp hình thành ý thức cá nhân về các chuẩn mực xã hội.",
+      "explanation": "Theo phân loại Giáo dục học truyền thống, phương pháp thuyết phục (giảng giải, đàm thoại, nêu gương...) thuộc nhóm phương pháp hình thành ý thức cá nhân về các chuẩn mực xã hội. (Lưu ý đối chiếu: Giáo trình GDH HCMUE mục 3.3.3 phân thành 3 nhóm gồm: Nhóm phương pháp sử dụng ngôn ngữ; Nhóm phương pháp khám phá, thực hành, trải nghiệm; và Nhóm phương pháp kích thích và điều chỉnh hoạt động của học sinh).",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -7092,12 +7092,12 @@
       "question": "Cơ cấu tổ chức của trường trung học (THCS và THPT) theo Điều lệ trường trung học (Thông tư 32/2020/TT-BGDĐT) bao gồm những thành phần nào sau đây?",
       "options": [
         "Chỉ có Hiệu trưởng, Phó hiệu trưởng và giáo viên.",
-        "Hội đồng trường; Hiệu trưởng và Phó hiệu trưởng; Hội đồng thi đua khen thưởng; Hội đồng kỷ luật; Hội đồng tư vấn; tổ chức Đảng; tổ chức Công đoàn; tổ chức Đoàn Thanh niên; tổ chức Đội Thiếu niên; các tổ chuyên môn; tổ văn phòng.",
+        "Hội đồng trường; Hiệu trưởng và Phó hiệu trưởng; Hội đồng thi đua khen thưởng; Hội đồng kỷ luật; Hội đồng tư vấn; tổ chức Đảng; tổ chức Công đoàn; tổ chức Đoàn Thanh niên; tổ chức Đội Thiếu niên; các tổ chuyên môn; tổ văn phòng; các lớp học.",
         "Ban giám hiệu, giáo viên chủ nhiệm, học sinh và phụ huynh.",
         "Sở Giáo dục, Phòng Giáo dục và Ban giám hiệu nhà trường."
       ],
       "answerIndex": 1,
-      "explanation": "Điều 9 Thông tư 32/2020/TT-BGDĐT quy định đầy đủ cơ cấu tổ chức của trường trung học gồm các hội đồng, ban giám hiệu, các tổ chức đoàn thể và các tổ chuyên môn, tổ văn phòng.",
+      "explanation": "Điều 9 Thông tư 32/2020/TT-BGDĐT quy định đầy đủ cơ cấu tổ chức của trường trung học gồm các hội đồng, ban giám hiệu, các tổ chức đoàn thể, các tổ chuyên môn, tổ văn phòng và các lớp học.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -7260,7 +7260,7 @@
         "Là sự bắt chước hành vi của người lớn."
       ],
       "answerIndex": 1,
-      "explanation": "Định nghĩa kinh điển của M.I. Kalinin nhấn mạnh tính mục đích, tính hệ thống của tác động sư phạm nhằm hình thành phẩm chất nhân cách đáp ứng yêu cầu xã hội.",
+      "explanation": "Định nghĩa kinh điển của M.I. Kalinin trong Giáo dục học đại cương nhấn mạnh tính mục đích, tính hệ thống của tác động sư phạm nhằm hình thành phẩm chất nhân cách đáp ứng yêu cầu xã hội (kiến thức mở rộng bổ trợ cho mục 3.2 Giáo trình GDH HCMUE).",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
