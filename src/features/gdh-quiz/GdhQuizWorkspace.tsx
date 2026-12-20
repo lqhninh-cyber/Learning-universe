@@ -150,11 +150,11 @@ function downloadTextFile(filename: string, text: string): void {
 }
 
 const NAV_BUTTON_CLASS =
-  'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-4 py-2 text-[13px] font-bold text-[var(--text-main)] transition-colors duration-150 hover:border-[var(--border-strong)] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm';
+  'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-4 py-2 text-[15px] font-bold text-[var(--text-main)] transition-colors duration-150 hover:border-[var(--border-strong)] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:text-[15px]';
 const PRIMARY_BUTTON_CLASS =
-  'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl bg-[#8F3D35] px-4 py-2 text-[13px] font-bold text-white transition-colors duration-150 hover:bg-[#753029] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm dark:bg-[#DF7B70] dark:text-[#121716] dark:hover:bg-[#E99288]';
+  'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl bg-[#8F3D35] px-4 py-2 text-[15px] font-bold text-white transition-colors duration-150 hover:bg-[#753029] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:text-[15px] dark:bg-[#DF7B70] dark:text-[#121716] dark:hover:bg-[#E99288]';
 const SMALL_BUTTON_CLASS =
-  'inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2.5 py-1 text-[13px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-[#8F3D35] hover:text-[#8F3D35] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none dark:hover:border-[#DF7B70] dark:hover:text-[#F29B91]';
+  'inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2.5 py-1 text-[15px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-[#8F3D35] hover:text-[#8F3D35] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none dark:hover:border-[#DF7B70] dark:hover:text-[#F29B91]';
 
 export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   initialBank = null,
@@ -902,14 +902,14 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
         <h2 className="mt-3 font-serif text-xl font-bold text-[var(--text-main)]">
           Tải ngân hàng câu hỏi thất bại
         </h2>
-        <p className="mt-2 text-sm text-[var(--text-secondary)]">{loadError}</p>
+        <p className="mt-2 text-[15px] text-[var(--text-secondary)]">{loadError}</p>
         <button
           type="button"
           onClick={() => {
             setLoadError(null);
             setBank(null);
           }}
-          className="mt-5 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-[#8F3D35] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#753029]"
+          className="mt-5 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-[#8F3D35] px-5 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-[#753029]"
         >
           <RotateCcw className="h-4 w-4" aria-hidden="true" />
           <span>Thử tải lại</span>
@@ -1003,7 +1003,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
           />
 
           <div className="min-w-0 space-y-0.5">
-            <div className="flex items-center gap-2 text-[13px] text-[var(--text-secondary)]">
+            <div className="flex items-center gap-2 text-[15px] text-[var(--text-secondary)]">
               <Link
                 to={ROUTES.subjectOverview('giao-duc-hoc')}
                 className="inline-flex items-center gap-1 font-semibold transition-colors hover:text-[#8F3D35] dark:hover:text-[#F29B91]"
@@ -1027,19 +1027,21 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
 
           <dl className="flex shrink-0 items-center gap-5 font-mono tabular-nums">
             <div className={statStyle}>
-              <dt className="text-xs font-medium text-[var(--text-secondary)]">Tổng câu</dt>
+              <dt className="text-[13.5px] font-medium text-[var(--text-secondary)]">Tổng câu</dt>
               <dd className="text-lg font-bold text-[var(--text-main)]">
                 {bank.meta.totalQuestions}
               </dd>
             </div>
             <div className={statStyle}>
-              <dt className="text-xs font-medium text-[var(--text-secondary)]">Đã làm</dt>
+              <dt className="text-[13.5px] font-medium text-[var(--text-secondary)]">Đã làm</dt>
               <dd className="text-lg font-bold text-[var(--text-main)]">
                 {practiceMasteredStats.totalDone}
               </dd>
             </div>
             <div className={statStyle}>
-              <dt className="text-xs font-medium text-[var(--text-secondary)]">Độ chính xác</dt>
+              <dt className="text-[13.5px] font-medium text-[var(--text-secondary)]">
+                Độ chính xác
+              </dt>
               <dd className="text-lg font-bold text-[#1B5E4A] dark:text-[#6EE7B7]">
                 {practiceMasteredStats.totalDone > 0 ? `${practiceMasteredStats.accuracy}%` : '—'}
               </dd>
@@ -1073,7 +1075,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
               aria-pressed={mode === tab.id}
               onClick={() => handleSwitchMode(tab.id)}
               className={cn(
-                'min-h-8 cursor-pointer rounded-md px-3.5 text-[13px] font-semibold transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none',
+                'min-h-8 cursor-pointer rounded-md px-3.5 text-[15px] font-semibold transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none',
                 mode === tab.id
                   ? 'bg-[#8F3D35] text-white dark:bg-[#DF7B70] dark:text-[#121716]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]',
@@ -1101,7 +1103,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                 aria-pressed={isSelected}
                 onClick={() => handleSelectScope(chip.id)}
                 className={cn(
-                  'inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-[13px] font-semibold transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98]',
+                  'inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-[15px] font-semibold transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98]',
                   isSelected
                     ? 'border-[#8F3D35] bg-[#8F3D35] text-white dark:border-[#DF7B70] dark:bg-[#DF7B70] dark:text-[#121716]'
                     : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[#8F3D35]/40 hover:text-[var(--text-main)]',
@@ -1111,7 +1113,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                 <span
                   data-testid={chip.id === 'wrong-book' ? 'wrong-book-count' : undefined}
                   className={cn(
-                    'font-mono text-xs tabular-nums',
+                    'font-mono text-[13.5px] tabular-nums',
                     isSelected
                       ? 'text-white/90 dark:text-[#121716]/85'
                       : 'text-[var(--text-secondary)]',
@@ -1140,7 +1142,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       </div>
 
       {mode === 'exam' && pendingExamRedealtNotice && examReport === null && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/12 px-3.5 py-2.5 text-[13px] text-amber-950 dark:text-amber-100">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/12 px-3.5 py-2.5 text-[15px] text-amber-950 dark:text-amber-100">
           <span>
             Bạn vừa đổi bộ lọc khi đang làm dở đề ({examAnsweredCount}/{examDeck.length} câu). Phát
             đề 50 câu mới theo bộ lọc vừa chọn?
@@ -1176,7 +1178,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       {resumeSession && (
         <div
           data-testid="resume-session-banner"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#8F3D35]/45 bg-[#FBF4F3] px-4 py-3 text-[13px] text-[var(--text-main)] dark:border-[#DF7B70]/45 dark:bg-[#211514]"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#8F3D35]/45 bg-[#FBF4F3] px-4 py-3 text-[15px] text-[var(--text-main)] dark:border-[#DF7B70]/45 dark:bg-[#211514]"
         >
           <p className="min-w-0 flex-1">
             <strong>Có một phiên thi thử đang làm dở</strong> — đã chọn{' '}
@@ -1237,14 +1239,14 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
         <div
           className={cn(
             'grid gap-5',
-            showAside && 'lg:grid-cols-[minmax(0,720px)_288px] lg:justify-center',
+            showAside && 'lg:grid-cols-[minmax(0,820px)_320px] lg:justify-center',
           )}
         >
-          <div className="mx-auto w-full max-w-[720px] min-w-0 space-y-3">
+          <div className="mx-auto w-full max-w-[820px] min-w-0 space-y-3">
             {/* ---------- Thanh trạng thái (cùng chiều cao cho cả 2 chế độ) ---------- */}
             {isPractice && practiceDeck.length > 0 && (
               <div className="flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 py-1.5">
-                <span className="text-[13px] font-semibold text-[var(--text-main)] tabular-nums">
+                <span className="text-[15px] font-semibold text-[var(--text-main)] tabular-nums">
                   Đã làm {practiceDoneCount}/{practiceDeck.length}
                 </span>
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -1317,7 +1319,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                         <Clock className="h-5 w-5 shrink-0" aria-hidden="true" />
                         <span>{formatExamClock(remainingSeconds)}</span>
                       </div>
-                      <span className="text-[13px] text-[var(--text-secondary)] tabular-nums">
+                      <span className="text-[15px] text-[var(--text-secondary)] tabular-nums">
                         Đã làm{' '}
                         <strong className="text-[var(--text-main)]">
                           {examAnsweredCount}/{examDeck.length}
@@ -1361,7 +1363,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                     </div>
                   </>
                 ) : (
-                  <span className="text-[13px] font-semibold text-[var(--text-main)]">
+                  <span className="text-[15px] font-semibold text-[var(--text-main)]">
                     Đang xem lại bài làm · {postExamFilteredIndices.length} câu khớp bộ lọc
                   </span>
                 )}
@@ -1372,7 +1374,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
             {!isPractice && examReport === null && confirmEarlySubmit && (
               <div
                 data-testid="inline-submit-confirm"
-                className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-amber-600/45 bg-amber-500/12 p-3 text-[13px]"
+                className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-amber-600/45 bg-amber-500/12 p-3 text-[15px]"
               >
                 <p className="font-semibold text-amber-950 dark:text-amber-100">
                   Còn {examUnansweredCount} câu chưa chọn đáp án. Bạn vẫn muốn nộp bài?
@@ -1425,7 +1427,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                       ? 'Sổ tay câu hay sai hiện đang trống'
                       : 'Không có câu hỏi khớp bộ lọc hiện tại'}
                   </h2>
-                  <p className="mx-auto mt-1.5 max-w-lg text-sm leading-relaxed text-[var(--text-secondary)]">
+                  <p className="mx-auto mt-1.5 max-w-lg text-[15px] leading-relaxed text-[var(--text-secondary)]">
                     {scope === 'wrong-book'
                       ? 'Các câu trả lời sai trong lúc ôn luyện hoặc thi thử sẽ tự động lưu vào đây và tự gỡ khi bạn trả lời đúng 2 lần liên tiếp.'
                       : 'Hãy thử đổi phạm vi chuyên đề hoặc tắt tùy chọn ẩn câu cắm cờ.'}
@@ -1477,12 +1479,12 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                         <span>Câu trước</span>
                       </button>
 
-                      <div className="hidden items-center gap-1.5 text-xs text-[var(--text-secondary)] md:flex">
+                      <div className="hidden items-center gap-1.5 text-[13.5px] text-[var(--text-secondary)] md:flex">
                         <Keyboard className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <Kbd className="px-1 py-0 text-[11px]">1–4</Kbd>
+                        <Kbd className="px-1 py-0 text-xs">1–4</Kbd>
                         <span>chọn ·</span>
-                        <Kbd className="px-1 py-0 text-[11px]">←</Kbd>
-                        <Kbd className="px-1 py-0 text-[11px]">→</Kbd>
+                        <Kbd className="px-1 py-0 text-xs">←</Kbd>
+                        <Kbd className="px-1 py-0 text-xs">→</Kbd>
                         <span>chuyển câu</span>
                       </div>
 
@@ -1502,7 +1504,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
               )
             ) : examDeck.length === 0 || !currentExamQuestion ? (
               <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-8 text-center">
-                <p className="text-sm text-[var(--text-secondary)]">
+                <p className="text-[15px] text-[var(--text-secondary)]">
                   Không đủ câu hỏi trong bộ lọc hiện tại để tạo đề thi thử.
                 </p>
                 <button
@@ -1561,7 +1563,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                       <span>Câu trước</span>
                     </button>
 
-                    <span className="hidden text-xs text-[var(--text-secondary)] md:inline">
+                    <span className="hidden text-[13.5px] text-[var(--text-secondary)] md:inline">
                       Phím 1–4 / A–D chọn · ← → chuyển · F cắm cờ
                     </span>
 
@@ -1606,7 +1608,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
             type="button"
             data-testid="open-map-sheet-btn"
             onClick={() => setMapSheetOpen(true)}
-            className="fixed right-4 bottom-4 z-30 inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-[#8F3D35] px-4 text-[13px] font-bold text-white shadow-lg transition-transform duration-150 hover:bg-[#753029] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95 dark:bg-[#DF7B70] dark:text-[#121716]"
+            className="fixed right-4 bottom-4 z-30 inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-[#8F3D35] px-4 text-[15px] font-bold text-white shadow-lg transition-transform duration-150 hover:bg-[#753029] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95 dark:bg-[#DF7B70] dark:text-[#121716]"
           >
             <Grid3x3 className="h-4 w-4" aria-hidden="true" />
             <span>

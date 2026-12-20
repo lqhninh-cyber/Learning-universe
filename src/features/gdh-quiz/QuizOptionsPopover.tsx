@@ -30,7 +30,7 @@ const ToggleRow: FC<ToggleRowProps> = ({ testId, icon: Icon, label, pressed, onC
     data-testid={testId}
     aria-pressed={pressed}
     onClick={onClick}
-    className="flex min-h-10 w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 text-left text-[13px] font-medium text-[var(--text-main)] transition-colors hover:bg-[var(--bg-surface)] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none"
+    className="flex min-h-10 w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 text-left text-[15px] font-medium text-[var(--text-main)] transition-colors hover:bg-[var(--bg-surface)] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none"
   >
     <span className="inline-flex items-center gap-2">
       <Icon className="h-4 w-4 shrink-0 text-[var(--text-secondary)]" aria-hidden="true" />
@@ -121,7 +121,7 @@ export const QuizOptionsPopover: FC<QuizOptionsPopoverProps> = ({
         aria-haspopup="true"
         onClick={() => setOpen((prev) => !prev)}
         className={cn(
-          'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-[13px] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none',
+          'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-[15px] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none',
           open
             ? 'border-[#8F3D35] bg-[#FBF4F3] text-[#8F3D35] dark:border-[#DF7B70] dark:bg-[#211514] dark:text-[#F29B91]'
             : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-main)] hover:border-[var(--border-strong)]',
@@ -159,7 +159,7 @@ export const QuizOptionsPopover: FC<QuizOptionsPopoverProps> = ({
           />
 
           <div className="mt-1.5 space-y-1.5 border-t border-[var(--border-hairline)] px-1 pt-2.5">
-            <p className="px-1.5 text-xs font-semibold text-[var(--text-secondary)]">
+            <p className="px-1.5 text-[13.5px] font-semibold text-[var(--text-secondary)]">
               Sao lưu tiến độ (JSON)
             </p>
             <div className="grid grid-cols-2 gap-1.5">
@@ -167,7 +167,7 @@ export const QuizOptionsPopover: FC<QuizOptionsPopoverProps> = ({
                 type="button"
                 data-testid="export-progress-btn"
                 onClick={onExport}
-                className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 text-[13px] font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--border-strong)] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none"
+                className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 text-[15px] font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--border-strong)] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none"
               >
                 <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Xuất tệp</span>
@@ -176,7 +176,7 @@ export const QuizOptionsPopover: FC<QuizOptionsPopoverProps> = ({
                 type="button"
                 data-testid="import-progress-btn"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 text-[13px] font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--border-strong)] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none"
+                className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 text-[15px] font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--border-strong)] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none"
               >
                 <Upload className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Khôi phục</span>
@@ -196,7 +196,7 @@ export const QuizOptionsPopover: FC<QuizOptionsPopoverProps> = ({
               <p
                 role="alert"
                 data-testid="import-progress-error"
-                className="rounded-lg border border-[#8F3D35]/40 bg-[#FBF4F3] px-2.5 py-1.5 text-[13px] text-[#7A2F28] dark:bg-[#231514] dark:text-[#FCA5A5]"
+                className="rounded-lg border border-[#8F3D35]/40 bg-[#FBF4F3] px-2.5 py-1.5 text-[15px] text-[#7A2F28] dark:bg-[#231514] dark:text-[#FCA5A5]"
               >
                 {importError}
               </p>
@@ -205,7 +205,7 @@ export const QuizOptionsPopover: FC<QuizOptionsPopoverProps> = ({
             {importDone && (
               <p
                 data-testid="import-progress-done"
-                className="rounded-lg border border-[#1B5E4A]/40 bg-[#F2F9F6] px-2.5 py-1.5 text-[13px] text-[#14503F] dark:bg-[#11221C] dark:text-[#6EE7B7]"
+                className="rounded-lg border border-[#1B5E4A]/40 bg-[#F2F9F6] px-2.5 py-1.5 text-[15px] text-[#14503F] dark:bg-[#11221C] dark:text-[#6EE7B7]"
               >
                 Đã khôi phục tiến độ từ tệp sao lưu.
               </p>
@@ -214,7 +214,7 @@ export const QuizOptionsPopover: FC<QuizOptionsPopoverProps> = ({
             {pendingBackup && (
               <div
                 data-testid="import-progress-confirm"
-                className="space-y-2 rounded-lg border border-amber-600/45 bg-amber-500/12 p-2.5 text-[13px] text-amber-950 dark:text-amber-100"
+                className="space-y-2 rounded-lg border border-amber-600/45 bg-amber-500/12 p-2.5 text-[15px] text-amber-950 dark:text-amber-100"
               >
                 <p>
                   Tệp hợp lệ: {pendingBackup.wrongQuestionIds.length} câu trong Sổ tay,{' '}

@@ -83,8 +83,8 @@ export const QuestionMapPanel: FC<QuestionMapPanelProps> = ({
   return (
     <div className="flex min-h-0 flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-bold text-[var(--text-main)]">{title}</h3>
-        <span className="font-mono text-[13px] text-[var(--text-secondary)] tabular-nums">
+        <h3 className="text-[15px] font-bold text-[var(--text-main)]">{title}</h3>
+        <span className="font-mono text-[15px] text-[var(--text-secondary)] tabular-nums">
           {visibleCells.length}/{cells.length}
         </span>
       </div>
@@ -101,14 +101,14 @@ export const QuestionMapPanel: FC<QuestionMapPanelProps> = ({
               data-testid={`map-filter-${tab.id}`}
               onClick={() => onFilterChange(tab.id)}
               className={cn(
-                'inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-md border px-2 text-[13px] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none',
+                'inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-md border px-2 text-[15px] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none',
                 isActive
                   ? 'border-[#8F3D35] bg-[#8F3D35] text-white dark:border-[#DF7B70] dark:bg-[#DF7B70] dark:text-[#121716]'
                   : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
               )}
             >
               <span>{tab.label}</span>
-              <span className="font-mono text-xs tabular-nums">{counts[tab.id]}</span>
+              <span className="font-mono text-[13.5px] tabular-nums">{counts[tab.id]}</span>
             </button>
           );
         })}
@@ -116,7 +116,7 @@ export const QuestionMapPanel: FC<QuestionMapPanelProps> = ({
 
       <div className="max-h-[calc(100vh-17rem)] min-h-24 overflow-y-auto pr-1">
         {visibleCells.length === 0 ? (
-          <p className="py-6 text-center text-[13px] text-[var(--text-secondary)]">
+          <p className="py-6 text-center text-[15px] text-[var(--text-secondary)]">
             Không có câu nào trong nhóm này.
           </p>
         ) : (
@@ -139,7 +139,7 @@ export const QuestionMapPanel: FC<QuestionMapPanelProps> = ({
                   }${cell.flagged ? ', có cờ' : ''}`}
                   aria-current={isCurrent ? 'step' : undefined}
                   className={cn(
-                    'relative inline-flex h-7 w-full cursor-pointer items-center justify-center rounded-md border font-mono text-xs font-bold tabular-nums transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-95',
+                    'relative inline-flex h-7 w-full cursor-pointer items-center justify-center rounded-md border font-mono text-[13.5px] font-bold tabular-nums transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-95',
                     STATUS_CLASS[cell.status],
                     isCurrent &&
                       'ring-2 ring-[#8F3D35] ring-offset-1 ring-offset-[var(--bg-workspace)] dark:ring-[#F29B91]',
@@ -159,7 +159,7 @@ export const QuestionMapPanel: FC<QuestionMapPanelProps> = ({
         )}
       </div>
 
-      <ul className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[var(--border-hairline)] pt-2.5 text-xs text-[var(--text-secondary)]">
+      <ul className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[var(--border-hairline)] pt-2.5 text-[13.5px] text-[var(--text-secondary)]">
         {legend.map((item) => (
           <li key={item.label} className="inline-flex items-center gap-1.5">
             <span aria-hidden="true" className={cn('h-3 w-3 rounded-sm border', item.className)} />
