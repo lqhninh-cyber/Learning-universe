@@ -89,6 +89,11 @@ const SCOPE_CHIPS: readonly ScopeChipItem[] = [
     tooltip: 'Câu trọng tâm thi kết thúc học phần A2.4 (ND2, ND3, ND4)',
   },
   { id: 'tier-1', label: 'Tầng 1', tooltip: 'Câu cốt lõi bám sát Giáo trình HCMUE' },
+  {
+    id: 'supplemental-new',
+    label: 'Bộ mới',
+    tooltip: 'Bộ câu hỏi bổ sung mới, luyện tập hoặc thi thử độc lập',
+  },
   ...DEFAULT_GDH_PARTS.map((part): ScopeChipItem => ({
     id: `part-${part.id}` as QuizScopeFilter,
     label: part.code,

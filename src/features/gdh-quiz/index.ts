@@ -10,6 +10,7 @@ export {
   getScopeLabel,
   gradeMockExam,
   matchesExamReviewFilter,
+  isSupplementalNewQuestion,
   matchesQuizScope,
   MOCK_EXAM_DEFAULT_QUESTION_COUNT,
   MOCK_EXAM_DURATION_SECONDS,

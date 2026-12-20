@@ -119,6 +119,8 @@ export function getScopeLabel(scope: QuizScopeFilter): string {
       return 'Trọng tâm cuối kỳ A2.4 (ND2, 3, 4)';
     case 'tier-1':
       return 'Chuẩn HCMUE Tầng 1';
+    case 'supplemental-new':
+      return 'Bộ mới bổ sung';
     case 'part-1':
       return 'ND1 · Nhập môn nghề giáo';
     case 'part-2':
@@ -134,6 +136,11 @@ export function getScopeLabel(scope: QuizScopeFilter): string {
   }
 }
 
+/** Câu thuộc bộ bổ sung mới (nhận diện qua sourceExam bắt đầu bằng Bộ mới). */
+export function isSupplementalNewQuestion(question: GdhQuizQuestion): boolean {
+  return question.sourceExam.startsWith('Bộ mới');
+}
+
 export function matchesQuizScope(
   question: GdhQuizQuestion,
   scope: QuizScopeFilter,
@@ -142,6 +149,7 @@ export function matchesQuizScope(
   if (scope === 'all') return true;
   if (scope === 'final-focus') return question.isFinalFocus;
   if (scope === 'tier-1') return question.tier === 1;
+  if (scope === 'supplemental-new') return isSupplementalNewQuestion(question);
   if (scope === 'wrong-book') return wrongIdSet.has(question.id);
 
   const partId = parsePartScope(scope);
@@ -181,6 +189,7 @@ export function countQuestionsByScope(
     all: 0,
     'final-focus': 0,
     'tier-1': 0,
+    'supplemental-new': 0,
     'part-1': 0,
     'part-2': 0,
     'part-3': 0,
@@ -194,6 +203,7 @@ export function countQuestionsByScope(
     counts.all += 1;
     if (q.isFinalFocus) counts['final-focus'] += 1;
     if (q.tier === 1) counts['tier-1'] += 1;
+    if (isSupplementalNewQuestion(q)) counts['supplemental-new'] += 1;
     if (q.part === 1) counts['part-1'] += 1;
     if (q.part === 2) counts['part-2'] += 1;
     if (q.part === 3) counts['part-3'] += 1;

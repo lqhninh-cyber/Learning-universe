@@ -54,6 +54,7 @@ export type QuizScopeFilter =
   | 'all'
   | 'final-focus'
   | 'tier-1'
+  | 'supplemental-new'
   | 'part-1'
   | 'part-2'
   | 'part-3'
