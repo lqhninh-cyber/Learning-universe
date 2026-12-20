@@ -32,7 +32,7 @@ const OLD = PARTS.flatMap((p) =>
   Array.from({ length: 6 }, (_, i) => makeQuestion(`old-${p}-${i}`, p, 'TEST-EXAM-01')),
 );
 const NEW = PARTS.flatMap((p) =>
-  Array.from({ length: 4 }, (_, i) => makeQuestion(`new-${p}-${i}`, p, 'Bộ mới (kiểm thử)')),
+  Array.from({ length: 4 }, (_, i) => makeQuestion(`new-${p}-${i}`, p, 'Bổ trợ (kiểm thử)')),
 );
 const ALL = [...OLD, ...NEW];
 
@@ -44,11 +44,11 @@ function seeded(seed = 42): () => number {
   };
 }
 
-describe('Phạm vi "Bộ mới" (supplemental-new)', () => {
-  it('chỉ trả về câu có sourceExam bắt đầu bằng "Bộ mới"', () => {
+describe('Phạm vi "Bổ trợ" (supplemental-new)', () => {
+  it('chỉ trả về câu có sourceExam bắt đầu bằng "Bổ trợ"', () => {
     const result = filterQuizQuestions(ALL, { scope: 'supplemental-new', hideFlagged: false });
     expect(result).toHaveLength(NEW.length);
-    expect(result.every((q) => q.sourceExam.startsWith('Bộ mới'))).toBe(true);
+    expect(result.every((q) => q.sourceExam.startsWith('Bổ trợ'))).toBe(true);
   });
 
   it('đếm số câu động từ danh sách', () => {
@@ -70,7 +70,7 @@ describe('Phạm vi "Bộ mới" (supplemental-new)', () => {
       seeded(),
     );
     expect(exam).toHaveLength(10);
-    expect(exam.every((q) => q.sourceExam.startsWith('Bộ mới'))).toBe(true);
+    expect(exam.every((q) => q.sourceExam.startsWith('Bổ trợ'))).toBe(true);
     for (const p of PARTS) {
       expect(exam.filter((q) => q.part === p)).toHaveLength(2);
     }

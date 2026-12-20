@@ -388,7 +388,7 @@ describe('GdhQuizWorkspace & Dynamic JSON Loader — Kiểm thử tích hợp UI
     window.localStorage.clear();
   });
 
-  it('nạp động gdh-quiz-bank.json đúng cấu trúc 400 câu EDUC2802 (273 câu A2.4, 250 Tầng 1, 17 cắm cờ, 100 Bộ mới)', async () => {
+  it('nạp động gdh-quiz-bank.json đúng cấu trúc 400 câu EDUC2802 (273 câu A2.4, 250 Tầng 1, 17 cắm cờ, 100 Bổ trợ)', async () => {
     const bank = await loadGdhQuizBank();
     expect(bank.meta.courseCode).toBe('EDUC2802');
     expect(bank.meta.totalQuestions).toBe(400);
@@ -396,7 +396,7 @@ describe('GdhQuizWorkspace & Dynamic JSON Loader — Kiểm thử tích hợp UI
     expect(bank.questions.filter((q) => q.isFinalFocus)).toHaveLength(273);
     expect(bank.questions.filter((q) => q.tier === 1)).toHaveLength(250);
     expect(bank.questions.filter((q) => q.flagged)).toHaveLength(19);
-    expect(bank.questions.filter((q) => q.sourceExam.startsWith('Bộ mới'))).toHaveLength(100);
+    expect(bank.questions.filter((q) => q.sourceExam.startsWith('Bổ trợ'))).toHaveLength(100);
   });
 
   it('Chế độ Luyện tập phản hồi ngay khi bấm phím tắt 1–4 / A–D, hiện huy hiệu hiệu đính, cảnh báo hổ phách và chuyển câu bằng ← / →', () => {

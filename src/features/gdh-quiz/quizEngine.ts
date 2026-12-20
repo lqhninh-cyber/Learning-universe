@@ -120,7 +120,7 @@ export function getScopeLabel(scope: QuizScopeFilter): string {
     case 'tier-1':
       return 'Chuẩn HCMUE Tầng 1';
     case 'supplemental-new':
-      return 'Bộ mới bổ sung';
+      return 'Bổ trợ bổ sung';
     case 'part-1':
       return 'ND1 · Nhập môn nghề giáo';
     case 'part-2':
@@ -136,9 +136,9 @@ export function getScopeLabel(scope: QuizScopeFilter): string {
   }
 }
 
-/** Câu thuộc bộ bổ sung mới (nhận diện qua sourceExam bắt đầu bằng Bộ mới). */
+/** Câu thuộc bộ bổ sung mới (nhận diện qua sourceExam bắt đầu bằng Bổ trợ). */
 export function isSupplementalNewQuestion(question: GdhQuizQuestion): boolean {
-  return question.sourceExam.startsWith('Bộ mới');
+  return question.sourceExam.startsWith('Bổ trợ');
 }
 
 export function matchesQuizScope(

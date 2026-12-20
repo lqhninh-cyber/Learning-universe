@@ -91,7 +91,7 @@ const SCOPE_CHIPS: readonly ScopeChipItem[] = [
   { id: 'tier-1', label: 'Tầng 1', tooltip: 'Câu cốt lõi bám sát Giáo trình HCMUE' },
   {
     id: 'supplemental-new',
-    label: 'Bộ mới',
+    label: 'Bổ trợ',
     tooltip: 'Bộ câu hỏi bổ sung mới, luyện tập hoặc thi thử độc lập',
   },
   ...DEFAULT_GDH_PARTS.map((part): ScopeChipItem => ({
