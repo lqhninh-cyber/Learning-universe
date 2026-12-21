@@ -1,5 +1,16 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { Bookmark, CheckCircle2, Clock, Cloud, FileEdit, LogIn, Sparkles, X } from 'lucide-react';
+import {
+  Bookmark,
+  CheckCircle2,
+  ClipboardCheck,
+  Clock,
+  Cloud,
+  FileEdit,
+  LogIn,
+  Pin,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import { useAuth } from '@/features/auth';
 import { Button } from '@/shared/ui';
 import { type PendingLearningActionType, useLearningStore } from './learning-store';
@@ -27,8 +38,20 @@ const ACTION_LABELS: Record<
   note: {
     title: 'Ghi chú cá nhân theo bài học',
     description:
-      'Đăng nhập để viết nhận xét, ý tưởng chứng minh và lưu trữ lâu dài trong Sổ ghi chú cá nhân của bạn.',
+      'Đăng nhập để viết nhận xét, ý tưởng chứng minh và xuất toàn bộ Sổ ghi chú ra tệp Markdown (.md).',
     Icon: FileEdit,
+  },
+  'exam-problem': {
+    title: 'Theo dõi tiến độ giải Ngân hàng Đề thi',
+    description:
+      'Đăng nhập để đánh dấu câu đề thi đã tự giải hoặc cần ôn lại, mở khóa Huy hiệu Chinh phục Đề thi và đồng bộ xuyên thiết bị.',
+    Icon: ClipboardCheck,
+  },
+  glossary: {
+    title: 'Lưu vào Tủ Thuật ngữ cá nhân',
+    description:
+      'Đăng nhập để ghim thuật ngữ khó hoặc đánh dấu đã thuộc, lọc nhanh khi ôn thi và đồng bộ trên mọi thiết bị.',
+    Icon: Pin,
   },
 };
 
@@ -108,10 +131,13 @@ export function LoginPromptDialog() {
                 <ul className="list-disc space-y-1 pl-5">
                   <li>Tự động hoàn tất thao tác bạn vừa chọn & đồng bộ xuyên thiết bị.</li>
                   <li>
-                    Gộp toàn bộ bài tập, lịch sử thi thử & Sổ tay câu sai trên trình duyệt này vào
-                    tài khoản.
+                    Gộp toàn bộ bài tập, Vở Bảng viết Math Ink, lịch sử thi thử &amp; Sổ tay câu sai
+                    trên máy này vào tài khoản.
                   </li>
-                  <li>Quản lý tập trung tại Trang Hồ sơ Học viên (/ho-so).</li>
+                  <li>
+                    Mở khóa 8 Huy hiệu Học thuật, Tủ Thuật ngữ cá nhân và xuất Sổ ghi chú / Học bạ
+                    Markdown (.md) tại /ho-so.
+                  </li>
                 </ul>
               </div>
 

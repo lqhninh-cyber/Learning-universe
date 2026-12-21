@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import {
   mergeExerciseStatus,
+  mergeGlossaryMastery,
   mergeLastVisitedBySubject,
   notifyAccountSyncDirty,
   pickLatestVisited,
@@ -13,9 +14,12 @@ import {
 } from '@/services/supabase/learning-sync';
 import { safeStorage, STORAGE_KEYS } from '@/utils/safeStorage';
 
-export type PendingLearningActionType = 'complete' | 'bookmark' | 'note';
+export type PendingLearningActionType =
+  'complete' | 'bookmark' | 'note' | 'exam-problem' | 'glossary';
 
 export type ExercisePracticeStatus = 'todo' | 'review' | 'done';
+
+export type GlossaryMasteryStatus = 'pinned' | 'mastered';
 
 export function buildExerciseStorageKey(lessonId: string, exerciseId: string): string {
   return `${lessonId}::${exerciseId}`;
@@ -54,6 +58,10 @@ export interface LearningState {
   readonly bookmarkedLessons: Readonly<Record<string, string>>;
   /** Bản đồ `${lessonId}::${exerciseId} -> 'todo' | 'review' | 'done'`. */
   readonly exerciseStatus: Readonly<Record<string, ExercisePracticeStatus>>;
+  /** Bản đồ `problemId -> 'review' | 'done'` cho Ngân hàng Đề thi tự luận (chỉ tài khoản). */
+  readonly examProblemStatus: Readonly<Record<string, ExercisePracticeStatus>>;
+  /** Bản đồ `termId -> 'pinned' | 'mastered'` cho Tủ Thuật ngữ cá nhân (chỉ tài khoản). */
+  readonly glossaryMastery: Readonly<Record<string, GlossaryMasteryStatus>>;
   /** Bản đồ `lessonId -> LessonNoteEntry` (giữ tương thích đồng bộ Supabase). */
   readonly lessonNotes: Readonly<Record<string, LessonNoteEntry>>;
   /** Bài học mở gần nhất theo từng `subjectId` (lưu cho cả Guest theo D1). */
@@ -70,6 +78,9 @@ export interface LearningState {
   toggleLessonBookmark: (lessonId: string) => boolean;
   setExerciseStatus: (lessonId: string, exerciseId: string, status: ExercisePracticeStatus) => void;
   cycleExerciseStatus: (lessonId: string, exerciseId: string) => ExercisePracticeStatus;
+  cycleExamProblemStatus: (problemId: string) => boolean;
+  setExamProblemStatus: (problemId: string, status: ExercisePracticeStatus) => boolean;
+  setGlossaryTermStatus: (termId: string, status: GlossaryMasteryStatus | null) => boolean;
   toggleGlossaryAnnotations: () => void;
   setGlossaryAnnotationsEnabled: (enabled: boolean) => void;
   saveLessonNote: (lessonId: string, body: string) => boolean;
@@ -81,6 +92,8 @@ export interface LearningState {
   }) => void;
   mergeExtendedLearningData: (data: {
     readonly exerciseStatus?: Readonly<Record<string, ExercisePracticeStatus>>;
+    readonly examProblemStatus?: Readonly<Record<string, ExercisePracticeStatus>>;
+    readonly glossaryMastery?: Readonly<Record<string, GlossaryMasteryStatus>>;
     readonly lastVisitedBySubject?: Readonly<Record<string, LastVisitedEntry>>;
     readonly lastVisitedGlobal?: LastVisitedEntry | null;
     readonly glossaryAnnotationsEnabled?: boolean;
@@ -107,6 +120,8 @@ const INITIAL_DATA = {
   completedLessons: {} as Readonly<Record<string, string>>,
   bookmarkedLessons: {} as Readonly<Record<string, string>>,
   exerciseStatus: {} as Readonly<Record<string, ExercisePracticeStatus>>,
+  examProblemStatus: {} as Readonly<Record<string, ExercisePracticeStatus>>,
+  glossaryMastery: {} as Readonly<Record<string, GlossaryMasteryStatus>>,
   lessonNotes: {} as Readonly<Record<string, LessonNoteEntry>>,
   lastVisitedBySubject: {} as Readonly<Record<string, LastVisitedEntry>>,
   lastVisitedGlobal: null as LastVisitedEntry | null,
@@ -205,6 +220,55 @@ export const useLearningStore = create<LearningState>()(
         return nextStatus;
       },
 
+      setExamProblemStatus: (problemId, status) => {
+        const state = get();
+        if (!state.isAuthenticated) {
+          set({ pendingPromptAction: { type: 'exam-problem', lessonId: problemId } });
+          return false;
+        }
+        const next = { ...state.examProblemStatus };
+        if (status === 'todo') {
+          delete next[problemId];
+        } else {
+          next[problemId] = status;
+        }
+        set({ examProblemStatus: next });
+        if (state.currentUserId) {
+          notifyAccountSyncDirty();
+        }
+        return true;
+      },
+
+      cycleExamProblemStatus: (problemId) => {
+        const state = get();
+        if (!state.isAuthenticated) {
+          set({ pendingPromptAction: { type: 'exam-problem', lessonId: problemId } });
+          return false;
+        }
+        const current = state.examProblemStatus[problemId] ?? 'todo';
+        const nextStatus = getNextExerciseStatus(current);
+        return get().setExamProblemStatus(problemId, nextStatus);
+      },
+
+      setGlossaryTermStatus: (termId, status) => {
+        const state = get();
+        if (!state.isAuthenticated) {
+          set({ pendingPromptAction: { type: 'glossary', lessonId: termId } });
+          return false;
+        }
+        const next = { ...state.glossaryMastery };
+        if (status === null || next[termId] === status) {
+          delete next[termId];
+        } else {
+          next[termId] = status;
+        }
+        set({ glossaryMastery: next });
+        if (state.currentUserId) {
+          notifyAccountSyncDirty();
+        }
+        return true;
+      },
+
       toggleGlossaryAnnotations: () => {
         set((state) => ({ glossaryAnnotationsEnabled: !state.glossaryAnnotationsEnabled }));
         if (get().currentUserId) {
@@ -251,11 +315,17 @@ export const useLearningStore = create<LearningState>()(
 
         const completedLessons = { ...state.completedLessons };
         const bookmarkedLessons = { ...state.bookmarkedLessons };
+        const examProblemStatus = { ...state.examProblemStatus };
+        const glossaryMastery = { ...state.glossaryMastery };
 
         if (pending?.type === 'complete') {
           completedLessons[pending.lessonId] = now;
         } else if (pending?.type === 'bookmark') {
           bookmarkedLessons[pending.lessonId] = now;
+        } else if (pending?.type === 'exam-problem') {
+          examProblemStatus[pending.lessonId] = 'review';
+        } else if (pending?.type === 'glossary') {
+          glossaryMastery[pending.lessonId] = 'pinned';
         }
 
         set({
@@ -264,6 +334,8 @@ export const useLearningStore = create<LearningState>()(
           learnerName: learnerName?.trim() || state.learnerName,
           completedLessons,
           bookmarkedLessons,
+          examProblemStatus,
+          glossaryMastery,
           pendingPromptAction: null,
         });
 
@@ -296,6 +368,12 @@ export const useLearningStore = create<LearningState>()(
           exerciseStatus: data.exerciseStatus
             ? mergeExerciseStatus(state.exerciseStatus, data.exerciseStatus)
             : state.exerciseStatus,
+          examProblemStatus: data.examProblemStatus
+            ? mergeExerciseStatus(state.examProblemStatus, data.examProblemStatus)
+            : state.examProblemStatus,
+          glossaryMastery: data.glossaryMastery
+            ? mergeGlossaryMastery(state.glossaryMastery, data.glossaryMastery)
+            : state.glossaryMastery,
           lastVisitedBySubject: data.lastVisitedBySubject
             ? mergeLastVisitedBySubject(state.lastVisitedBySubject, data.lastVisitedBySubject)
             : state.lastVisitedBySubject,
@@ -371,6 +449,8 @@ export const useLearningStore = create<LearningState>()(
         completedLessons: state.completedLessons,
         bookmarkedLessons: state.bookmarkedLessons,
         exerciseStatus: state.exerciseStatus,
+        examProblemStatus: state.examProblemStatus,
+        glossaryMastery: state.glossaryMastery,
         lessonNotes: state.lessonNotes,
         lastVisitedBySubject: state.lastVisitedBySubject,
         lastVisitedGlobal: state.lastVisitedGlobal,

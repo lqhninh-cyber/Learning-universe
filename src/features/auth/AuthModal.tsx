@@ -1,5 +1,6 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import {
+  Award,
   Bookmark,
   CheckCircle2,
   Cloud,
@@ -41,21 +42,27 @@ function GoogleIcon({ className }: { readonly className?: string }) {
 const ACCOUNT_BENEFITS = [
   {
     Icon: Cloud,
-    title: 'Đồng bộ đám mây xuyên thiết bị',
+    title: 'Đồng bộ đám mây Bài học, Bài tập & Vở Bảng viết Math Ink',
     detail:
-      'Tiến độ bài học, bài tập tự luận, vị trí đọc tiếp và giao diện luôn theo bạn từ laptop sang điện thoại.',
+      'Tiến độ học phần, vị trí đọc tiếp, giao diện và vở viết vector (nét vẽ, hình 3D, đồ thị) tự động theo bạn xuyên thiết bị.',
   },
   {
     Icon: Trophy,
-    title: 'Giữ trọn Sổ tay câu sai & Lịch sử thi thử',
+    title: 'Chinh phục Ngân hàng Đề thi & Trắc nghiệm GDH / PLĐC',
     detail:
-      'Bảo toàn kết quả luyện tập và thi thử Giáo dục học & Pháp luật đại cương, không lo mất khi xóa cache.',
+      'Đánh dấu câu đề thi tự luận đã giải, bảo toàn Sổ tay câu sai và lịch sử thi thử không lo mất khi đổi trình duyệt.',
   },
   {
     Icon: Bookmark,
-    title: 'Trang Hồ sơ Học viên riêng (/ho-so)',
+    title: 'Tủ Thuật ngữ, Bài yêu thích & Sổ ghi chú xuất Markdown (.md)',
     detail:
-      'Quản lý tập trung bài đã lưu, sổ ghi chú cá nhân, kế hoạch ôn thi và tự động gộp dữ liệu làm dở.',
+      'Ghim thuật ngữ khó, viết ghi chú công thức LaTeX và tải xuống toàn bộ sổ ôn tập hoặc Học bạ tiến độ chỉ với 1 nhấn.',
+  },
+  {
+    Icon: Award,
+    title: 'Huy hiệu Học thuật & Tự động gộp dữ liệu Khách',
+    detail:
+      'Mở khóa 8 danh hiệu học thuật tại /ho-so và tự động gộp toàn bộ dữ liệu làm dở trên máy này ngay khi đăng nhập.',
   },
 ] as const;
 

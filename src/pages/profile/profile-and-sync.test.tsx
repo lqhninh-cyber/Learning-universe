@@ -4,11 +4,21 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { routes } from '@/app/router';
 import {
+  buildNotesMarkdownExport,
+  buildStudyTranscriptMarkdown,
+  computeAcademicAchievements,
+} from '@/features/account';
+import {
   createCourseQuizStore,
   createDefaultQuizPersistedState,
   QUIZ_COURSE_CONFIGS,
 } from '@/features/gdh-quiz';
 import { useLearningStore } from '@/features/learning';
+import {
+  INK_GUEST_ACCOUNT_KEY,
+  selectActiveInkBucket,
+  useInkNotebookStore,
+} from '@/features/math-ink';
 import {
   GUEST_ACCOUNT_KEY,
   selectActiveWorkspaceBucket,
@@ -16,9 +26,11 @@ import {
 } from '@/features/workspace';
 import {
   mergeExerciseStatus,
+  mergeGlossaryMastery,
   mergeLastVisitedBySubject,
   mergeQuizPersistedState,
   mergeReviewedLessons,
+  sanitizeInkBucketForCloud,
 } from '@/services/supabase/account-sync';
 import { MotionProvider } from '@/shared/motion/MotionProvider';
 import { TooltipProvider } from '@/shared/ui/Tooltip';
@@ -43,6 +55,7 @@ describe('Nâng cấp Đặc quyền Tài khoản, Đồng bộ Đám mây & Tra
     window.localStorage.setItem('lu_rail_collapsed', 'false');
     useLearningStore.getState().resetLearningStore();
     useWorkspaceStore.getState().resetWorkspaceStore();
+    useInkNotebookStore.getState().resetInkStore();
   });
 
   it('1. Hợp nhất thông minh dữ liệu đám mây (bài tập, vị trí đọc, lịch ôn tập, trắc nghiệm GDH/PLĐC)', () => {
@@ -297,6 +310,130 @@ describe('Nâng cấp Đặc quyền Tài khoản, Đồng bộ Đám mây & Tra
     expect(within(notesPanel).getByText('Ghi chú đã cập nhật mới')).toBeInTheDocument();
     expect(useLearningStore.getState().lessonNotes['nua-nhom-vi-nhom-va-tien-de-nhom']?.body).toBe(
       'Ghi chú đã cập nhật mới',
+    );
+  });
+
+  it('4. Đặc quyền nâng cao: Huy hiệu học thuật, Xuất Sổ ghi chú/Học bạ .md, đồng bộ Vở Math Ink, Đề thi & Tủ Thuật ngữ', async () => {
+    const user = userEvent.setup();
+
+    // 1. Unit check: Huy hiệu học thuật + Xuất Markdown + Gộp Tủ thuật ngữ + Làm gọn Math Ink
+    const report = computeAcademicAchievements({
+      completedLessonsCount: 12,
+      exercisesDoneCount: 6,
+      examProblemsDoneCount: 4,
+      bestMockExamScore: 8.8,
+      notesCount: 3,
+      masteredGlossaryCount: 5,
+      currentStreakDays: 7,
+      pomodoroCount: 8,
+      inkNotebooksCount: 2,
+    });
+    expect(report.unlockedCount).toBe(8);
+    expect(report.rank.title).toBe('Học giả Toán học');
+
+    const notesMd = buildNotesMarkdownExport({
+      learnerName: 'Nguyễn Văn Minh',
+      exportedAtIso: '2026-12-21T00:00:00.000Z',
+      notes: [
+        {
+          subjectTitle: 'Cấu trúc đại số',
+          chapterLabel: 'Chương 1 · Bài 1.1',
+          lessonTitle: 'Nửa nhóm, vị nhóm, nhóm',
+          updatedAt: '2026-12-21T00:00:00.000Z',
+          body: 'Kiểm tra $a * e = e * a = a$',
+        },
+      ],
+    });
+    expect(notesMd).toContain('# Sổ Ghi chú Học thuật — Nguyễn Văn Minh');
+    expect(notesMd).toContain('Kiểm tra $a * e = e * a = a$');
+
+    const transcriptMd = buildStudyTranscriptMarkdown({
+      learnerName: 'Nguyễn Văn Minh',
+      email: 'sinhvien.toan@hnue.edu.vn',
+      overallCompleted: 12,
+      overallTotal: 40,
+      exercisesDone: 6,
+      examProblemsDone: 4,
+      masteredGlossaryCount: 5,
+      pinnedGlossaryCount: 2,
+      gdhBestScore: 8.8,
+      pldcBestScore: null,
+      streakDays: 7,
+      pomodoroCount: 8,
+      subjects: [{ title: 'Cấu trúc đại số', completedCount: 12, totalLessons: 39, percent: 31 }],
+      achievements: report,
+    });
+    expect(transcriptMd).toContain('Học giả Toán học (8/8 huy hiệu)');
+    expect(transcriptMd).toContain('8.80/10');
+
+    expect(
+      mergeGlossaryMastery({ g1: 'pinned', g2: 'mastered' }, { g1: 'mastered', g3: 'pinned' }),
+    ).toEqual({ g1: 'mastered', g2: 'mastered', g3: 'pinned' });
+
+    // 2. Khách tạo 1 vở Math Ink tùy chỉnh -> khi đăng nhập sẽ tự gộp sang tài khoản
+    const guestNb = useInkNotebookStore.getState().createNotebook('Vở Nháp Ôn Thi Đại Số');
+    const sanitized = sanitizeInkBucketForCloud(
+      selectActiveInkBucket(useInkNotebookStore.getState()),
+    );
+    expect(sanitized?.notebooks.some((n) => n.id === guestNb.id)).toBe(true);
+
+    renderRoute('/ho-so');
+    expect(await screen.findByTestId('profile-guest-view')).toBeInTheDocument();
+    expect(screen.getByTestId('profile-guest-local-preview')).toHaveTextContent(/1 vở Bảng viết/i);
+
+    // 3. Khách bấm đánh dấu câu đề thi tự luận -> mở LoginPromptDialog & lưu pendingPromptAction
+    act(() => {
+      expect(useLearningStore.getState().cycleExamProblemStatus('ctds-2025-p1')).toBe(false);
+    });
+    expect(
+      await screen.findByRole('heading', { name: /Theo dõi tiến độ giải Ngân hàng Đề thi/i }),
+    ).toBeInTheDocument();
+
+    // Bấm "Đăng nhập với Google" từ LoginPromptDialog -> mở AuthModal -> đăng nhập
+    const loginDialog = screen.getByRole('dialog');
+    await user.click(within(loginDialog).getByRole('button', { name: /Đăng nhập với Google/i }));
+    expect(
+      await screen.findByRole('heading', { name: /Đăng nhập Không gian Học viên/i }),
+    ).toBeInTheDocument();
+    const authDialog = screen.getByRole('dialog');
+    await user.click(within(authDialog).getByRole('button', { name: /Đăng nhập với Google/i }));
+    expect(await screen.findByTestId('profile-authenticated-view')).toBeInTheDocument();
+
+    expect(useLearningStore.getState().examProblemStatus['ctds-2025-p1']).toBe('review');
+    expect(useInkNotebookStore.getState().buckets[INK_GUEST_ACCOUNT_KEY]).toBeUndefined();
+    expect(
+      selectActiveInkBucket(useInkNotebookStore.getState()).notebooks.some(
+        (n) => n.title === 'Vở Nháp Ôn Thi Đại Số',
+      ),
+    ).toBe(true);
+
+    // Chuyển câu đề thi sang "Đã tự giải" & ghim 1 thuật ngữ
+    act(() => {
+      useLearningStore.getState().cycleExamProblemStatus('ctds-2025-p1');
+      useLearningStore.getState().setGlossaryTermStatus('nhom-group', 'pinned');
+    });
+    expect(useLearningStore.getState().examProblemStatus['ctds-2025-p1']).toBe('done');
+
+    // Tạo ghi chú mới trực tiếp trong tab Sổ ghi chú của /ho-so
+    await user.click(screen.getByTestId('profile-tab-notes'));
+    await user.click(screen.getByTestId('profile-new-note-btn'));
+    await user.type(screen.getByTestId('profile-new-note-textarea'), 'Ghi chú ôn thi mới');
+    await user.click(screen.getByTestId('profile-new-note-submit'));
+    expect(screen.getByText('Ghi chú ôn thi mới')).toBeInTheDocument();
+
+    // Kiểm tra nút xuất Markdown (.md) và Học bạ (.md)
+    await user.click(screen.getByTestId('profile-export-notes-md'));
+    expect(screen.getByTestId('profile-export-notice')).toHaveTextContent(/Sổ Ghi chú/i);
+    await user.click(screen.getByTestId('profile-export-transcript-md'));
+    expect(screen.getByTestId('profile-export-notice')).toHaveTextContent(/Học bạ Tiến độ/i);
+
+    // Mở tab Huy hiệu & Tủ ôn tập -> thấy Vở Math Ink đã đồng bộ, Huy hiệu Kiến trúc sư Bảng viết mở khóa & thuật ngữ ghim
+    await user.click(screen.getByTestId('profile-tab-perks'));
+    const perksPanel = screen.getByTestId('profile-panel-perks');
+    expect(within(perksPanel).getByText('Vở Nháp Ôn Thi Đại Số')).toBeInTheDocument();
+    expect(within(perksPanel).getByTestId('achievement-badge-ink-creator')).toHaveAttribute(
+      'data-unlocked',
+      'true',
     );
   });
 });

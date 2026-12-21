@@ -1,6 +1,7 @@
 import {
   AlertCircle,
   ArrowRight,
+  Award,
   Bookmark,
   BookOpen,
   Check,
@@ -9,12 +10,18 @@ import {
   Cloud,
   CloudAlert,
   CloudOff,
+  Download,
   Edit3,
   FileEdit,
+  FileText,
   GraduationCap,
+  Lock,
   LogIn,
   LogOut,
+  PenTool,
+  Pin,
   PlayCircle,
+  Plus,
   RefreshCw,
   Search,
   Sparkles,
@@ -23,8 +30,14 @@ import {
   X,
 } from 'lucide-react';
 import { type FC, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { getLessonById, getSubjects, getSubjectStats } from '@/content-runtime/manifest';
+import {
+  buildNotesMarkdownExport,
+  buildStudyTranscriptMarkdown,
+  computeAcademicAchievements,
+  downloadMarkdownFile,
+} from '@/features/account';
 import { useAuth } from '@/features/auth';
 import {
   createCourseQuizStore,
@@ -33,14 +46,20 @@ import {
   type QuizCourseId,
 } from '@/features/gdh-quiz';
 import { useLearningStore } from '@/features/learning';
-import { selectActiveWorkspaceBucket, useWorkspaceStore } from '@/features/workspace';
+import { getAllGlossaryEntries } from '@/features/math-glossary';
+import { selectActiveInkBucket, useInkNotebookStore } from '@/features/math-ink';
+import {
+  computeStudyActivityMetrics,
+  selectActiveWorkspaceBucket,
+  useWorkspaceStore,
+} from '@/features/workspace';
 import { QUIZ_CLOUD_MERGED_EVENT } from '@/services/supabase/account-sync';
 import { ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { matchesVietnameseQuery } from '@/shared/lib/vietnamese';
 import { Button } from '@/shared/ui';
 
-type ProfileTabId = 'overview' | 'bookmarks' | 'notes' | 'quizzes';
+type ProfileTabId = 'overview' | 'bookmarks' | 'notes' | 'quizzes' | 'perks';
 
 function getInitials(name: string | null | undefined, email: string | null | undefined): string {
   const source = name?.trim() || email?.split('@')[0] || 'HV';
@@ -100,28 +119,34 @@ const COMPARISON_ROWS = [
     member: 'Đầy đủ',
   },
   {
-    feature: 'Đánh dấu hoàn thành bài học & theo dõi % tiến độ theo chương',
+    feature: 'Lưu tiến độ bài học, bài yêu thích & Sổ ghi chú (kèm xuất Markdown .md)',
     guest: 'Chưa mở khóa',
-    member: 'Đồng bộ đám mây',
+    member: 'Đồng bộ đám mây + Xuất .md',
   },
   {
-    feature: 'Lưu bài học yêu thích & Sổ ghi chú cá nhân theo bài giảng',
+    feature: 'Đánh dấu Ngân hàng Đề thi tự luận & Tủ Thuật ngữ (Ghim / Đã thuộc)',
     guest: 'Chưa mở khóa',
-    member: 'Đồng bộ đám mây',
-  },
-  {
-    feature: 'Trắc nghiệm GDH & PLĐC (Sổ tay câu sai, lịch sử thi thử)',
-    guest: 'Chỉ lưu tạm trên máy này',
     member: 'Đồng bộ xuyên thiết bị',
   },
   {
-    feature: 'Bài tập tự luận, vị trí "Học tiếp", lịch ôn thi & cài đặt giao diện',
+    feature: 'Vở Bảng viết Math Ink (nét vẽ, hình 3D, đồ thị, bảng biến thiên)',
+    guest: 'Chỉ lưu tạm trên máy này',
+    member: 'Đồng bộ đám mây & tự gộp',
+  },
+  {
+    feature: 'Trắc nghiệm GDH & PLĐC (Sổ tay câu sai, lịch sử thi thử) & Cài đặt đọc',
     guest: 'Chỉ lưu tạm trên máy này',
     member: 'Tự động theo tài khoản',
+  },
+  {
+    feature: 'Hệ thống 8 Huy hiệu Học thuật, Cấp bậc Học giả & Xuất Học bạ tiến độ',
+    guest: 'Chưa mở khóa',
+    member: 'Mở khóa tức thì',
   },
 ] as const;
 
 export const ProfilePage: FC = () => {
+  const navigate = useNavigate();
   const {
     user,
     isAuthenticated,
@@ -141,12 +166,17 @@ export const ProfilePage: FC = () => {
   const bookmarkedLessons = useLearningStore((state) => state.bookmarkedLessons);
   const lessonNotes = useLearningStore((state) => state.lessonNotes);
   const exerciseStatus = useLearningStore((state) => state.exerciseStatus);
+  const examProblemStatus = useLearningStore((state) => state.examProblemStatus);
+  const glossaryMastery = useLearningStore((state) => state.glossaryMastery);
   const lastVisitedBySubject = useLearningStore((state) => state.lastVisitedBySubject);
   const toggleLessonBookmark = useLearningStore((state) => state.toggleLessonBookmark);
   const saveLessonNote = useLearningStore((state) => state.saveLessonNote);
+  const setGlossaryTermStatus = useLearningStore((state) => state.setGlossaryTermStatus);
   const signOutLearnerMode = useLearningStore((state) => state.signOutLearnerMode);
 
   const workspaceBucket = useWorkspaceStore(selectActiveWorkspaceBucket);
+  const inkBucket = useInkNotebookStore(selectActiveInkBucket);
+  const selectNotebook = useInkNotebookStore((state) => state.selectNotebook);
 
   const [activeTab, setActiveTab] = useState<ProfileTabId>('overview');
   const [quizStates, setQuizStates] = useState<Record<QuizCourseId, GdhQuizPersistedState>>(() =>
@@ -155,6 +185,14 @@ export const ProfilePage: FC = () => {
   const [noteQuery, setNoteQuery] = useState('');
   const [editingNoteLessonId, setEditingNoteLessonId] = useState<string | null>(null);
   const [editingNoteDraft, setEditingNoteDraft] = useState('');
+
+  // Soạn ghi chú mới trực tiếp trong Sổ ghi chú
+  const [isComposingNote, setIsComposingNote] = useState(false);
+  const [newNoteLessonId, setNewNoteLessonId] = useState('');
+  const [newNoteBody, setNewNoteBody] = useState('');
+
+  // Thông báo xuất tệp Markdown / Học bạ
+  const [exportNotice, setExportNotice] = useState<string | null>(null);
 
   // Inline edit họ và tên
   const [isEditingName, setIsEditingName] = useState(false);
@@ -177,6 +215,23 @@ export const ProfilePage: FC = () => {
   }, []);
 
   const subjects = useMemo(() => getSubjects(), []);
+  const allGlossaryEntries = useMemo(() => getAllGlossaryEntries(), []);
+  const glossaryById = useMemo(
+    () => new Map(allGlossaryEntries.map((entry) => [entry.id, entry])),
+    [allGlossaryEntries],
+  );
+
+  const allLessonOptions = useMemo(() => {
+    return subjects.flatMap((subject) =>
+      subject.chapters.flatMap((ch) =>
+        ch.lessons.map((lesson) => ({
+          id: lesson.id,
+          subjectTitle: subject.title,
+          label: `Bài ${ch.number}.${lesson.number}: ${lesson.title}`,
+        })),
+      ),
+    );
+  }, [subjects]);
 
   const subjectSummaries = useMemo(() => {
     return subjects.map((subject) => {
@@ -223,6 +278,26 @@ export const ProfilePage: FC = () => {
     return { done, review, totalTracked: done + review };
   }, [exerciseStatus]);
 
+  const examProblemCounts = useMemo(() => {
+    let done = 0;
+    let review = 0;
+    for (const status of Object.values(examProblemStatus)) {
+      if (status === 'done') done += 1;
+      else if (status === 'review') review += 1;
+    }
+    return { done, review, totalTracked: done + review };
+  }, [examProblemStatus]);
+
+  const glossarySummary = useMemo(() => {
+    const pinned: string[] = [];
+    const mastered: string[] = [];
+    for (const [termId, status] of Object.entries(glossaryMastery)) {
+      if (status === 'pinned') pinned.push(termId);
+      else if (status === 'mastered') mastered.push(termId);
+    }
+    return { pinned, mastered };
+  }, [glossaryMastery]);
+
   const bookmarkItems = useMemo(() => {
     return Object.entries(bookmarkedLessons)
       .map(([lessonId, createdAt]) => ({
@@ -233,7 +308,7 @@ export const ProfilePage: FC = () => {
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }, [bookmarkedLessons]);
 
-  const noteItems = useMemo(() => {
+  const allNoteItems = useMemo(() => {
     return Object.entries(lessonNotes)
       .filter(([, entry]) => entry.body.trim().length > 0)
       .map(([lessonId, entry]) => ({
@@ -242,16 +317,18 @@ export const ProfilePage: FC = () => {
         updatedAt: entry.updatedAt,
         location: getLessonById(lessonId),
       }))
-      .filter((item) => {
-        if (!noteQuery.trim()) return true;
-        return (
-          matchesVietnameseQuery(item.body, noteQuery) ||
-          matchesVietnameseQuery(item.location?.lesson.title ?? item.lessonId, noteQuery) ||
-          matchesVietnameseQuery(item.location?.subject.title ?? '', noteQuery)
-        );
-      })
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  }, [lessonNotes, noteQuery]);
+  }, [lessonNotes]);
+
+  const noteItems = useMemo(() => {
+    if (!noteQuery.trim()) return allNoteItems;
+    return allNoteItems.filter(
+      (item) =>
+        matchesVietnameseQuery(item.body, noteQuery) ||
+        matchesVietnameseQuery(item.location?.lesson.title ?? item.lessonId, noteQuery) ||
+        matchesVietnameseQuery(item.location?.subject.title ?? '', noteQuery),
+    );
+  }, [allNoteItems, noteQuery]);
 
   const totalQuizPracticed =
     Object.keys(quizStates.gdh.practiceAnswers).length +
@@ -261,12 +338,64 @@ export const ProfilePage: FC = () => {
   const totalWrongBook =
     quizStates.gdh.wrongQuestionIds.length + quizStates.pldc.wrongQuestionIds.length;
 
+  const gdhBestScore =
+    quizStates.gdh.mockExamHistory.length > 0
+      ? quizStates.gdh.mockExamHistory.reduce((best, entry) => Math.max(best, entry.scoreOn10), 0)
+      : null;
+  const pldcBestScore =
+    quizStates.pldc.mockExamHistory.length > 0
+      ? quizStates.pldc.mockExamHistory.reduce((best, entry) => Math.max(best, entry.scoreOn10), 0)
+      : null;
+  const bestMockExamScore = Math.max(gdhBestScore ?? 0, pldcBestScore ?? 0);
+
+  const activityMetrics = useMemo(
+    () =>
+      computeStudyActivityMetrics({
+        completedLessons,
+        tasks: workspaceBucket.tasks,
+        pomodoroLogs: workspaceBucket.pomodoroLogs,
+      }),
+    [completedLessons, workspaceBucket.pomodoroLogs, workspaceBucket.tasks],
+  );
+
+  const achievements = useMemo(
+    () =>
+      computeAcademicAchievements({
+        completedLessonsCount: totalCompletedLessons,
+        exercisesDoneCount: exerciseCounts.done,
+        examProblemsDoneCount: examProblemCounts.done,
+        bestMockExamScore,
+        notesCount: allNoteItems.length,
+        masteredGlossaryCount: glossarySummary.mastered.length,
+        currentStreakDays: activityMetrics.currentStreak,
+        pomodoroCount: workspaceBucket.pomodoroLogs.length,
+        inkNotebooksCount: inkBucket.notebooks.length,
+      }),
+    [
+      activityMetrics.currentStreak,
+      allNoteItems.length,
+      bestMockExamScore,
+      examProblemCounts.done,
+      exerciseCounts.done,
+      glossarySummary.mastered.length,
+      inkBucket.notebooks.length,
+      totalCompletedLessons,
+      workspaceBucket.pomodoroLogs.length,
+    ],
+  );
+
+  const customGuestInkCount = useMemo(
+    () => inkBucket.notebooks.filter((nb) => nb.id !== 'nb-default-math').length,
+    [inkBucket.notebooks],
+  );
+
   const localGuestPreviewCount =
     workspaceBucket.tasks.length +
     workspaceBucket.milestones.length +
     exerciseCounts.totalTracked +
     totalQuizPracticed +
-    totalQuizExams;
+    totalQuizExams +
+    customGuestInkCount;
 
   const handleStartEditName = () => {
     setNameDraft(user?.fullName ?? '');
@@ -291,6 +420,66 @@ export const ProfilePage: FC = () => {
     saveLessonNote(lessonId, editingNoteDraft);
     setEditingNoteLessonId(null);
     setEditingNoteDraft('');
+  };
+
+  const handleCreateNewNote = () => {
+    const targetLessonId = newNoteLessonId || allLessonOptions[0]?.id || '';
+    if (!targetLessonId || !newNoteBody.trim()) return;
+    saveLessonNote(targetLessonId, newNoteBody.trim());
+    setNewNoteBody('');
+    setIsComposingNote(false);
+  };
+
+  const handleExportNotesMd = () => {
+    const displayName = user?.fullName?.trim() || user?.email?.split('@')[0] || 'Học viên';
+    const md = buildNotesMarkdownExport({
+      learnerName: displayName,
+      notes: allNoteItems.map((item) => ({
+        subjectTitle: item.location?.subject.title ?? 'Học phần khác',
+        chapterLabel: item.location
+          ? `Chương ${item.location.chapter.number} · Bài ${item.location.chapter.number}.${item.location.lesson.number}`
+          : item.lessonId,
+        lessonTitle: item.location?.lesson.title ?? item.lessonId,
+        updatedAt: item.updatedAt,
+        body: item.body,
+      })),
+    });
+    const stamp = new Date().toISOString().slice(0, 10);
+    downloadMarkdownFile(`learning-universe-so-ghi-chu-${stamp}.md`, md);
+    setExportNotice(`Đã tải xuống Sổ Ghi chú (${allNoteItems.length} bài) dạng Markdown (.md).`);
+  };
+
+  const handleExportTranscriptMd = () => {
+    const displayName = user?.fullName?.trim() || user?.email?.split('@')[0] || 'Học viên';
+    const md = buildStudyTranscriptMarkdown({
+      learnerName: displayName,
+      email: user?.email ?? null,
+      overallCompleted: totalCompletedLessons,
+      overallTotal: totalCurriculumLessons,
+      exercisesDone: exerciseCounts.done,
+      examProblemsDone: examProblemCounts.done,
+      masteredGlossaryCount: glossarySummary.mastered.length,
+      pinnedGlossaryCount: glossarySummary.pinned.length,
+      gdhBestScore,
+      pldcBestScore,
+      streakDays: activityMetrics.currentStreak,
+      pomodoroCount: workspaceBucket.pomodoroLogs.length,
+      subjects: subjectSummaries.map((s) => ({
+        title: s.subject.title,
+        completedCount: s.completedCount,
+        totalLessons: s.totalLessons,
+        percent: s.percent,
+      })),
+      achievements,
+    });
+    const stamp = new Date().toISOString().slice(0, 10);
+    downloadMarkdownFile(`learning-universe-hoc-ba-tien-do-${stamp}.md`, md);
+    setExportNotice('Đã tải xuống Học bạ Tiến độ Cá nhân (.md).');
+  };
+
+  const handleOpenInkNotebook = (notebookId: string) => {
+    selectNotebook(notebookId);
+    void navigate(ROUTES.mathInk);
   };
 
   const handleSignOut = async () => {
@@ -320,8 +509,9 @@ export const ProfilePage: FC = () => {
               <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
                 Bạn vẫn luôn đọc miễn phí 100% bài giảng và định lý theo{' '}
                 <strong className="font-semibold text-[var(--text-main)]">Quyết định D1</strong>.
-                Đăng nhập bằng tài khoản Google để kích hoạt tức thì đồng bộ đám mây xuyên thiết bị
-                và quản lý tập trung toàn bộ tiến độ ôn thi của bạn.
+                Đăng nhập bằng tài khoản Google để kích hoạt tức thì đồng bộ đám mây xuyên thiết bị,
+                theo dõi Ngân hàng Đề thi, Tủ Thuật ngữ, Vở Bảng viết Math Ink và xuất Sổ ghi chú
+                Markdown.
               </p>
             </div>
             <Button
@@ -353,7 +543,8 @@ export const ProfilePage: FC = () => {
                   <p className="text-[var(--text-secondary)]">
                     {exerciseCounts.totalTracked} bài tập tự luận · {totalQuizPracticed} câu trắc
                     nghiệm · {totalQuizExams} lượt thi thử · {workspaceBucket.tasks.length} nhiệm vụ
-                    · {workspaceBucket.milestones.length} mốc thi.
+                    · {workspaceBucket.milestones.length} mốc thi
+                    {customGuestInkCount > 0 ? ` · ${customGuestInkCount} vở Bảng viết` : ''}.
                   </p>
                 </div>
               </div>
@@ -362,7 +553,7 @@ export const ProfilePage: FC = () => {
                 onClick={openAuthModal}
                 className="cursor-pointer font-semibold text-[var(--accent-os)] hover:underline"
               >
-                Gộp & đồng bộ ngay →
+                Gộp &amp; đồng bộ ngay →
               </button>
             </div>
           )}
@@ -372,7 +563,7 @@ export const ProfilePage: FC = () => {
         <div className="overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
           <div className="border-b border-[var(--border-hairline)] px-5 py-4">
             <h2 className="font-serif text-lg font-bold text-[var(--text-main)]">
-              So sánh Chế độ Khách & Tài khoản Học viên
+              So sánh Chế độ Khách &amp; Tài khoản Học viên
             </h2>
           </div>
           <div className="overflow-x-auto">
@@ -408,7 +599,7 @@ export const ProfilePage: FC = () => {
   }
 
   // ============================================================================
-  // ĐÃ ĐĂNG NHẬP: TRANG HỒ SƠ HỌC VIÊN & TRUNG TÂM ĐỒNG BỘ
+  // ĐÃ ĐĂNG NHẬP: TRANG HỒ SƠ HỌC VIÊN & TRUNG TÂM ĐỒNG BỘ + ĐẶC QUYỀN
   // ============================================================================
   const displayName = user.fullName?.trim() || user.email?.split('@')[0] || 'Học viên';
   const initials = getInitials(user.fullName, user.email);
@@ -421,8 +612,14 @@ export const ProfilePage: FC = () => {
   }> = [
     { id: 'overview', label: 'Tiến độ học phần', count: subjects.length, Icon: BookOpen },
     { id: 'bookmarks', label: 'Bài đã lưu', count: bookmarkItems.length, Icon: Bookmark },
-    { id: 'notes', label: 'Sổ ghi chú', count: Object.keys(lessonNotes).length, Icon: FileEdit },
+    { id: 'notes', label: 'Sổ ghi chú', count: allNoteItems.length, Icon: FileEdit },
     { id: 'quizzes', label: 'Trắc nghiệm & Thi thử', count: totalQuizExams, Icon: Trophy },
+    {
+      id: 'perks',
+      label: 'Huy hiệu & Tủ ôn tập',
+      count: achievements.unlockedCount,
+      Icon: Award,
+    },
   ];
 
   return (
@@ -445,7 +642,11 @@ export const ProfilePage: FC = () => {
             <span>
               Đã tự động gộp <strong>{lastGuestMergeSummary.totalCount}</strong> mục từ phiên Khách
               ({lastGuestMergeSummary.tasksCount} nhiệm vụ, {lastGuestMergeSummary.milestonesCount}{' '}
-              mốc thi, {lastGuestMergeSummary.pomodoroCount} phiên Pomodoro) vào tài khoản của bạn.
+              mốc thi, {lastGuestMergeSummary.pomodoroCount} phiên Pomodoro
+              {lastGuestMergeSummary.inkNotebooksCount
+                ? `, ${lastGuestMergeSummary.inkNotebooksCount} vở Bảng viết`
+                : ''}
+              ) vào tài khoản của bạn.
             </span>
           </span>
           <button
@@ -459,10 +660,32 @@ export const ProfilePage: FC = () => {
         </div>
       )}
 
+      {/* Thông báo xuất Markdown / Học bạ */}
+      {exportNotice && (
+        <div
+          role="status"
+          data-testid="profile-export-notice"
+          className="flex items-center justify-between gap-3 rounded-xl border border-[var(--accent-os)]/35 bg-[var(--bg-surface)] px-4 py-2.5 text-xs text-[var(--text-main)]"
+        >
+          <span className="flex items-center gap-2 font-medium">
+            <Download className="h-3.5 w-3.5 text-[var(--accent-os)]" aria-hidden="true" />
+            <span>{exportNotice}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => setExportNotice(null)}
+            aria-label="Đóng thông báo xuất tệp"
+            className="cursor-pointer rounded p-1 text-[var(--text-muted)] hover:text-[var(--text-main)]"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
       {/* HEADER HỒ SƠ & THẺ TRẠNG THÁI ĐỒNG BỘ ĐÁM MÂY */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        {/* Thẻ danh tính & sửa tên */}
-        <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 shadow-xs lg:col-span-2">
+        {/* Thẻ danh tính, danh hiệu, sửa tên & xuất dữ liệu */}
+        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 shadow-xs lg:col-span-2">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex items-start gap-4">
               {user.avatarUrl ? (
@@ -539,9 +762,19 @@ export const ProfilePage: FC = () => {
                     <GraduationCap className="h-3 w-3" aria-hidden="true" />
                     <span>{isAdmin ? 'Quản trị & Biên tập' : 'Học viên chính thức'}</span>
                   </span>
+                  <span
+                    data-testid="profile-scholar-rank"
+                    className="inline-flex items-center gap-1 rounded-full border border-[var(--accent-heritage)]/35 bg-[var(--accent-heritage)]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-heritage)]"
+                  >
+                    <Award className="h-3 w-3" aria-hidden="true" />
+                    <span>
+                      {achievements.rank.title} · {achievements.unlockedCount}/
+                      {achievements.totalCount}
+                    </span>
+                  </span>
                   {user.createdAt && (
                     <span className="text-[11px] text-[var(--text-muted)]">
-                      Tham gia từ {formatDateVi(user.createdAt)}
+                      Từ {formatDateVi(user.createdAt)}
                     </span>
                   )}
                 </div>
@@ -570,6 +803,33 @@ export const ProfilePage: FC = () => {
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Đăng xuất</span>
             </button>
+          </div>
+
+          {/* Thanh đặc quyền xuất tài liệu học thuật cá nhân */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-3">
+            <span className="text-[11.5px] text-[var(--text-muted)]">
+              Đặc quyền xuất dữ liệu ôn thi chuẩn Markdown + LaTeX:
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                data-testid="profile-export-notes-md"
+                onClick={handleExportNotesMd}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2.5 py-1.5 text-[11.5px] font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--accent-os)]/50 hover:text-[var(--accent-os)] active:scale-[0.98]"
+              >
+                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Xuất Sổ ghi chú (.md)</span>
+              </button>
+              <button
+                type="button"
+                data-testid="profile-export-transcript-md"
+                onClick={handleExportTranscriptMd}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--accent-os)]/35 bg-[var(--accent-os)]/10 px-2.5 py-1.5 text-[11.5px] font-semibold text-[var(--accent-os)] transition-colors hover:bg-[var(--accent-os)] hover:text-white active:scale-[0.98]"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Xuất Học bạ (.md)</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -614,8 +874,8 @@ export const ProfilePage: FC = () => {
             </div>
 
             <p className="text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
-              Tự động lưu: tiến độ bài học, bài tập, bài yêu thích, ghi chú, trắc nghiệm GDH/PLĐC,
-              lịch học & cài đặt đọc.
+              Tự động đồng bộ: bài học, bài tập, đề thi tự luận, bài lưu, ghi chú, Tủ Thuật ngữ,
+              trắc nghiệm GDH/PLĐC, Vở Bảng viết Math Ink &amp; cài đặt.
             </p>
 
             {lastSyncError && (
@@ -667,42 +927,46 @@ export const ProfilePage: FC = () => {
 
         <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
           <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
-            <span>Bài tập tự luận</span>
+            <span>Bài tập &amp; Đề tự luận</span>
             <ClipboardList className="h-4 w-4 text-[var(--accent-heritage)]" aria-hidden="true" />
           </div>
           <p className="mt-2 font-mono text-2xl font-bold text-[var(--text-main)] tabular-nums">
-            {exerciseCounts.done}
+            {exerciseCounts.done + examProblemCounts.done}
           </p>
           <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
-            {exerciseCounts.review} bài đánh dấu cần ôn lại
+            {exerciseCounts.done} bài tập · {examProblemCounts.done} câu đề thi đã giải
           </p>
         </div>
 
         <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
           <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
-            <span>Lưu & Ghi chú</span>
+            <span>Lưu · Ghi chú · Thuật ngữ</span>
             <Bookmark className="h-4 w-4 text-[var(--accent-os)]" aria-hidden="true" />
           </div>
           <p className="mt-2 font-mono text-2xl font-bold text-[var(--text-main)] tabular-nums">
             {bookmarkItems.length}
             <span className="mx-1 text-sm font-normal text-[var(--text-muted)]">·</span>
-            {Object.keys(lessonNotes).length}
+            {allNoteItems.length}
+            <span className="mx-1 text-sm font-normal text-[var(--text-muted)]">·</span>
+            {glossarySummary.mastered.length}
           </p>
           <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
-            Bài yêu thích & sổ ghi chú bài giảng
+            {glossarySummary.pinned.length} thuật ngữ đang ghim ôn lại
           </p>
         </div>
 
         <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
           <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
-            <span>Trắc nghiệm & Thi</span>
+            <span>Trắc nghiệm &amp; Vở viết</span>
             <Trophy className="h-4 w-4 text-[var(--accent-heritage)]" aria-hidden="true" />
           </div>
           <p className="mt-2 font-mono text-2xl font-bold text-[var(--text-main)] tabular-nums">
             {totalQuizExams}
+            <span className="mx-1 text-sm font-normal text-[var(--text-muted)]">·</span>
+            {inkBucket.notebooks.length}
           </p>
           <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
-            {totalQuizPracticed} câu đã luyện · {totalWrongBook} câu sổ tay sai
+            {totalWrongBook} câu sổ tay sai · {inkBucket.notebooks.length} vở Math Ink
           </p>
         </div>
       </div>
@@ -897,22 +1161,90 @@ export const ProfilePage: FC = () => {
         </div>
       )}
 
-      {/* TAB 3: SỔ GHI CHÚ CÁ NHÂN */}
+      {/* TAB 3: SỔ GHI CHÚ CÁ NHÂN (CÓ TẠO MỚI + SỬA + XUẤT MARKDOWN) */}
       {activeTab === 'notes' && (
         <div data-testid="profile-panel-notes" className="space-y-4">
-          <div className="relative">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={noteQuery}
-              onChange={(e) => setNoteQuery(e.target.value)}
-              placeholder="Tìm nhanh trong sổ ghi chú theo nội dung hoặc tên bài học..."
-              className="h-10 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] pr-4 pl-10 text-xs text-[var(--text-main)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-os)] focus:ring-2 focus:ring-[var(--accent-os)]/25 focus:outline-none"
-            />
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="relative min-w-[220px] flex-1">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={noteQuery}
+                onChange={(e) => setNoteQuery(e.target.value)}
+                placeholder="Tìm nhanh trong sổ ghi chú theo nội dung hoặc tên bài học..."
+                className="h-10 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] pr-4 pl-10 text-xs text-[var(--text-main)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-os)] focus:ring-2 focus:ring-[var(--accent-os)]/25 focus:outline-none"
+              />
+            </div>
+
+            <Button
+              variant="subject"
+              size="sm"
+              data-testid="profile-new-note-btn"
+              onClick={() => {
+                setNewNoteLessonId(allLessonOptions[0]?.id ?? '');
+                setIsComposingNote((prev) => !prev);
+              }}
+              className="h-10 gap-1.5"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>Viết ghi chú mới</span>
+            </Button>
           </div>
+
+          {isComposingNote && (
+            <div
+              data-testid="profile-new-note-form"
+              className="space-y-3 rounded-2xl border border-[var(--accent-os)]/40 bg-[var(--bg-surface)] p-4 shadow-xs"
+            >
+              <div className="space-y-1">
+                <label
+                  htmlFor="profile-new-note-lesson"
+                  className="text-xs font-semibold text-[var(--text-main)]"
+                >
+                  Chọn bài học gắn ghi chú
+                </label>
+                <select
+                  id="profile-new-note-lesson"
+                  value={newNoteLessonId}
+                  onChange={(e) => setNewNoteLessonId(e.target.value)}
+                  className="h-9 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 text-xs text-[var(--text-main)] focus:border-[var(--accent-os)] focus:outline-none"
+                >
+                  {allLessonOptions.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      [{opt.subjectTitle}] {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <textarea
+                rows={4}
+                data-testid="profile-new-note-textarea"
+                value={newNoteBody}
+                onChange={(e) => setNewNoteBody(e.target.value)}
+                placeholder="Ghi chú ý tưởng chứng minh, phản ví dụ hoặc mẹo giải nhanh (hỗ trợ giữ nguyên cú pháp LaTeX khi xuất .md)..."
+                className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-3 text-xs leading-relaxed text-[var(--text-main)] focus:border-[var(--accent-os)] focus:outline-none"
+              />
+
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" size="sm" onClick={() => setIsComposingNote(false)}>
+                  Hủy
+                </Button>
+                <Button
+                  variant="subject"
+                  size="sm"
+                  data-testid="profile-new-note-submit"
+                  disabled={!newNoteBody.trim()}
+                  onClick={handleCreateNewNote}
+                >
+                  Lưu vào Sổ ghi chú
+                </Button>
+              </div>
+            </div>
+          )}
 
           {noteItems.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8 text-center">
@@ -921,7 +1253,8 @@ export const ProfilePage: FC = () => {
                 {noteQuery.trim() ? 'Không tìm thấy ghi chú khớp từ khóa' : 'Sổ ghi chú đang trống'}
               </h3>
               <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                Ghi chú của bạn theo từng bài học sẽ tự động đồng bộ và xuất hiện tại đây.
+                Nhấn &ldquo;Viết ghi chú mới&rdquo; ở trên để lưu nhanh ý tưởng chứng minh và đồng
+                bộ lên đám mây.
               </p>
             </div>
           ) : (
@@ -1126,6 +1459,192 @@ export const ProfilePage: FC = () => {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* TAB 5: HUY HIỆU HỌC THUẬT, VỞ BẢNG VIẾT & TỦ THUẬT NGỮ */}
+      {activeTab === 'perks' && (
+        <div data-testid="profile-panel-perks" className="space-y-6">
+          {/* 1. Lưới 8 Huy hiệu Học thuật */}
+          <div className="space-y-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-serif text-lg font-bold text-[var(--text-main)]">
+                  Huy hiệu Học thuật ({achievements.unlockedCount}/{achievements.totalCount})
+                </h2>
+                <p className="text-xs text-[var(--text-secondary)]">{achievements.rank.subtitle}</p>
+              </div>
+              <span className="rounded-full border border-[var(--accent-heritage)]/35 bg-[var(--accent-heritage)]/10 px-3 py-1 text-xs font-semibold text-[var(--accent-heritage)]">
+                Cấp {achievements.rank.level}: {achievements.rank.title}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {achievements.badges.map((badge) => (
+                <div
+                  key={badge.id}
+                  data-testid={`achievement-badge-${badge.id}`}
+                  data-unlocked={badge.unlocked ? 'true' : 'false'}
+                  className={cn(
+                    'flex flex-col justify-between rounded-xl border p-3.5 transition-colors',
+                    badge.unlocked
+                      ? 'border-[var(--accent-os)]/45 bg-[var(--bg-workspace)]'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-shell)]/60 opacity-85',
+                  )}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={cn(
+                          'flex h-7 w-7 items-center justify-center rounded-lg',
+                          badge.unlocked
+                            ? 'bg-[var(--accent-os)] text-white'
+                            : 'bg-[var(--bg-surface)] text-[var(--text-muted)]',
+                        )}
+                      >
+                        {badge.unlocked ? (
+                          <Award className="h-4 w-4" aria-hidden="true" />
+                        ) : (
+                          <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
+                      </span>
+                      <span className="font-mono text-[10.5px] font-semibold text-[var(--text-muted)] tabular-nums">
+                        {badge.current}/{badge.target}
+                      </span>
+                    </div>
+                    <h3 className="mt-2.5 text-xs font-bold text-[var(--text-main)]">
+                      {badge.title}
+                    </h3>
+                    <p className="mt-1 text-[11px] leading-snug text-[var(--text-secondary)]">
+                      {badge.description}
+                    </p>
+                  </div>
+
+                  <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-surface)]">
+                    <div
+                      className={cn(
+                        'h-full rounded-full transition-all duration-300',
+                        badge.unlocked ? 'bg-[var(--accent-os)]' : 'bg-[var(--accent-heritage)]/60',
+                      )}
+                      style={{ width: `${badge.progressPercent}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 2. Vở Bảng viết Math Ink đồng bộ & Tủ Thuật ngữ cá nhân */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            {/* Vở Bảng viết Math Ink đã đồng bộ */}
+            <div className="space-y-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <PenTool className="h-4 w-4 text-[var(--accent-os)]" aria-hidden="true" />
+                  <h2 className="font-serif text-base font-bold text-[var(--text-main)]">
+                    Vở Bảng viết Math Ink ({inkBucket.notebooks.length})
+                  </h2>
+                </div>
+                <Link
+                  to={ROUTES.mathInk}
+                  className="text-xs font-semibold text-[var(--accent-os)] hover:underline"
+                >
+                  Mở Studio →
+                </Link>
+              </div>
+
+              <ul className="space-y-2">
+                {inkBucket.notebooks.slice(0, 6).map((nb) => (
+                  <li
+                    key={nb.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3.5 py-2.5"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-semibold text-[var(--text-main)]">
+                        {nb.title}
+                      </p>
+                      <p className="text-[10.5px] text-[var(--text-muted)]">
+                        {nb.pages.length} trang · Cập nhật {formatDateVi(nb.updatedAt)}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenInkNotebook(nb.id)}
+                      className="shrink-0 cursor-pointer rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-main)] hover:border-[var(--accent-os)]/50 hover:text-[var(--accent-os)]"
+                    >
+                      Mở vở
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Tủ Thuật ngữ cá nhân & Ngân hàng Đề thi */}
+            <div className="space-y-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Pin className="h-4 w-4 text-[var(--accent-heritage)]" aria-hidden="true" />
+                  <h2 className="font-serif text-base font-bold text-[var(--text-main)]">
+                    Tủ Thuật ngữ cá nhân
+                  </h2>
+                </div>
+                <Link
+                  to={ROUTES.glossary}
+                  className="text-xs font-semibold text-[var(--accent-os)] hover:underline"
+                >
+                  Kho Thuật ngữ →
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-3">
+                  <p className="text-[11px] text-[var(--text-muted)]">Đang ghim ôn lại</p>
+                  <p className="mt-0.5 font-mono text-lg font-bold text-amber-700 tabular-nums dark:text-amber-300">
+                    {glossarySummary.pinned.length}
+                  </p>
+                </div>
+                <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-3">
+                  <p className="text-[11px] text-[var(--text-muted)]">Đã thuộc</p>
+                  <p className="mt-0.5 font-mono text-lg font-bold text-emerald-700 tabular-nums dark:text-emerald-400">
+                    {glossarySummary.mastered.length}
+                  </p>
+                </div>
+              </div>
+
+              {glossarySummary.pinned.length === 0 ? (
+                <p className="rounded-xl border border-dashed border-[var(--border-hairline)] p-3 text-xs text-[var(--text-muted)]">
+                  Chưa ghim thuật ngữ nào. Vào Kho Thuật ngữ và nhấn biểu tượng ghim để tạo danh
+                  sách ôn định nghĩa trước kỳ thi.
+                </p>
+              ) : (
+                <ul className="space-y-1.5">
+                  {glossarySummary.pinned.slice(0, 6).map((termId) => {
+                    const entry = glossaryById.get(termId);
+                    return (
+                      <li
+                        key={termId}
+                        className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 py-2 text-xs"
+                      >
+                        <Link
+                          to={`${ROUTES.glossary}?q=${encodeURIComponent(entry?.nameVi ?? termId)}`}
+                          className="truncate font-semibold text-[var(--text-main)] hover:text-[var(--accent-os)]"
+                        >
+                          {entry?.nameVi ?? termId}
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => setGlossaryTermStatus(termId, 'mastered')}
+                          className="shrink-0 cursor-pointer rounded-md border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
+                        >
+                          Đã thuộc
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          </div>
         </div>
       )}
     </section>

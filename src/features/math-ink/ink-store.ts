@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { mergeInkBuckets } from '@/services/supabase/account-sync';
 import { deleteMediaAsset, isInlineImageDataUrl, storeMediaDataUrl } from '@/utils/mediaDb';
 import { safeStorage, STORAGE_KEYS } from '@/utils/safeStorage';
 import {
@@ -153,6 +154,8 @@ export interface InkNotebookState {
   readonly redoStack: readonly InkPage[];
 
   setActiveAccount: (userId: string | null) => void;
+  migrateGuestInkToAccount: (userId: string) => number;
+  mergeCloudInkBucket: (userId: string, cloudBucket: UserInkBucket) => void;
 
   // Quản lý thư mục đa cấp (Folders & Sub-folders)
   createFolder: (name: string, parentId?: string | null, color?: string) => InkFolder | null;
@@ -252,6 +255,59 @@ export const useInkNotebookStore = create<InkNotebookState>()(
             ? state
             : { activeAccountKey: nextKey, undoStack: [], redoStack: [] },
         );
+      },
+
+      migrateGuestInkToAccount: (userId) => {
+        const cleanId = userId.trim();
+        if (!cleanId || cleanId === INK_GUEST_ACCOUNT_KEY) return 0;
+        const state = get();
+        const guest = state.buckets[INK_GUEST_ACCOUNT_KEY];
+        if (!guest) return 0;
+
+        // Kiểm tra xem Khách có vở viết tùy chỉnh hoặc đã vẽ/nhập nội dung lên vở mặc định không
+        const modifiedNotebooks = guest.notebooks.filter((nb) => {
+          if (nb.id !== 'nb-default-math') return true;
+          return nb.pages.some(
+            (pg) =>
+              pg.strokes.length > 0 ||
+              pg.shapes.length > 0 ||
+              pg.solids3d.length > 0 ||
+              pg.graphs.length > 0 ||
+              (pg.variationTables?.length ?? 0) > 0 ||
+              (pg.stamps?.length ?? 0) > 0 ||
+              (pg.geoObjects?.length ?? 0) > 0 ||
+              pg.texts.length > 0 ||
+              pg.images.length > 0,
+          );
+        });
+
+        if (modifiedNotebooks.length === 0) return 0;
+
+        const target = normalizeBucket(state.buckets[cleanId]);
+        const merged = mergeInkBuckets(target, {
+          ...guest,
+          notebooks: modifiedNotebooks,
+        });
+
+        const nextBuckets = { ...state.buckets, [cleanId]: merged };
+        delete nextBuckets[INK_GUEST_ACCOUNT_KEY];
+        set({ buckets: nextBuckets });
+        return modifiedNotebooks.length;
+      },
+
+      mergeCloudInkBucket: (userId, cloudBucket) => {
+        const cleanId = userId.trim();
+        if (!cleanId || cleanId === INK_GUEST_ACCOUNT_KEY) return;
+        set((state) => {
+          const local = normalizeBucket(state.buckets[cleanId]);
+          const normalizedCloud = normalizeBucket(cloudBucket);
+          return {
+            buckets: {
+              ...state.buckets,
+              [cleanId]: mergeInkBuckets(local, normalizedCloud),
+            },
+          };
+        });
       },
 
       createFolder: (name, parentId = null, color = '#1D4F6E') => {

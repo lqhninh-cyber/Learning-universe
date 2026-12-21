@@ -7,7 +7,13 @@ import {
   type PersistedPracticeAnswer,
   type QuizCourseId,
 } from '@/features/gdh-quiz';
-import type { ExercisePracticeStatus, LastVisitedEntry } from '@/features/learning/learning-store';
+import type {
+  ExercisePracticeStatus,
+  GlossaryMasteryStatus,
+  LastVisitedEntry,
+} from '@/features/learning/learning-store';
+import type { UserInkBucket } from '@/features/math-ink/ink-store';
+import type { InkNotebook } from '@/features/math-ink/types';
 import type { DashboardLayoutConfig } from '@/features/workspace/types';
 import { normalizeDashboardLayout } from '@/features/workspace/workspace-utils';
 import { safeStorage } from '@/utils/safeStorage';
@@ -29,12 +35,15 @@ export interface CloudReadingSettings {
 
 export interface CloudAccountSyncPayload {
   readonly exerciseStatus: Readonly<Record<string, ExercisePracticeStatus>>;
+  readonly examProblemStatus: Readonly<Record<string, ExercisePracticeStatus>>;
+  readonly glossaryMastery: Readonly<Record<string, GlossaryMasteryStatus>>;
   readonly lastVisitedBySubject: Readonly<Record<string, LastVisitedEntry>>;
   readonly lastVisitedGlobal: LastVisitedEntry | null;
   readonly quizStates: Readonly<Partial<Record<QuizCourseId, GdhQuizPersistedState>>>;
   readonly readingSettings: CloudReadingSettings;
   readonly dashboardLayout?: DashboardLayoutConfig;
   readonly reviewedLessons: Readonly<Record<string, string>>;
+  readonly inkWorkspace?: UserInkBucket | null;
   readonly updatedAt?: string;
 }
 
@@ -66,6 +75,110 @@ export function mergeExerciseStatus(
     }
   }
   return merged;
+}
+
+const GLOSSARY_MASTERY_RANK: Record<GlossaryMasteryStatus, number> = {
+  pinned: 1,
+  mastered: 2,
+};
+
+/**
+ * Hợp nhất tủ thuật ngữ cá nhân (`termId -> 'pinned' | 'mastered'`):
+ * ưu tiên trạng thái đã thuộc (`mastered`) khi hợp nhất hai thiết bị.
+ */
+export function mergeGlossaryMastery(
+  local: Readonly<Record<string, GlossaryMasteryStatus>>,
+  cloud: Readonly<Record<string, GlossaryMasteryStatus>>,
+): Record<string, GlossaryMasteryStatus> {
+  const merged: Record<string, GlossaryMasteryStatus> = { ...local };
+  for (const [termId, cloudVal] of Object.entries(cloud)) {
+    if (cloudVal !== 'pinned' && cloudVal !== 'mastered') continue;
+    const localVal = merged[termId];
+    if (!localVal || GLOSSARY_MASTERY_RANK[cloudVal] >= GLOSSARY_MASTERY_RANK[localVal]) {
+      merged[termId] = cloudVal;
+    }
+  }
+  return merged;
+}
+
+const MAX_CLOUD_INK_JSON_BYTES = 280_000;
+
+/**
+ * Làm gọn Vở Bảng viết Math Ink trước khi đồng bộ lên đám mây:
+ * giữ 100% dữ liệu vector (nét vẽ, hình 3D, đồ thị, bảng biến thiên, GeoGebra, hình mẫu, chữ)
+ * và loại bỏ ảnh bitmap data-URL dung lượng lớn để đảm bảo đồng bộ nhanh & ổn định.
+ */
+export function sanitizeInkBucketForCloud(bucket: UserInkBucket): UserInkBucket | null {
+  const sanitizedNotebooks: InkNotebook[] = bucket.notebooks.map((nb) => ({
+    ...nb,
+    pages: nb.pages.map((pg) => ({
+      ...pg,
+      images: pg.images.filter((im) => !im.dataUrl.startsWith('data:')),
+      worksheetBackground:
+        pg.worksheetBackground && !pg.worksheetBackground.dataUrl.startsWith('data:')
+          ? pg.worksheetBackground
+          : null,
+    })),
+  }));
+
+  const candidate: UserInkBucket = {
+    folders: bucket.folders,
+    notebooks: sanitizedNotebooks,
+    activeNotebookId: bucket.activeNotebookId,
+  };
+
+  try {
+    if (JSON.stringify(candidate).length <= MAX_CLOUD_INK_JSON_BYTES) {
+      return candidate;
+    }
+    const trimmedNotebooks = [...sanitizedNotebooks]
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+      .slice(0, 8);
+    const trimmed: UserInkBucket = {
+      folders: bucket.folders,
+      notebooks: trimmedNotebooks,
+      activeNotebookId: trimmedNotebooks.some((n) => n.id === bucket.activeNotebookId)
+        ? bucket.activeNotebookId
+        : (trimmedNotebooks[0]?.id ?? bucket.activeNotebookId),
+    };
+    if (JSON.stringify(trimmed).length <= MAX_CLOUD_INK_JSON_BYTES) {
+      return trimmed;
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
+}
+
+export function mergeInkBuckets(local: UserInkBucket, cloud: UserInkBucket): UserInkBucket {
+  const folderMap = new Map(local.folders.map((f) => [f.id, f]));
+  for (const folder of cloud.folders) {
+    if (!folderMap.has(folder.id)) {
+      folderMap.set(folder.id, folder);
+    }
+  }
+
+  const notebookMap = new Map(local.notebooks.map((nb) => [nb.id, nb]));
+  for (const nb of cloud.notebooks) {
+    const existing = notebookMap.get(nb.id);
+    if (!existing || nb.updatedAt > existing.updatedAt) {
+      notebookMap.set(nb.id, nb);
+    }
+  }
+
+  const mergedNotebooks = Array.from(notebookMap.values()).sort((a, b) =>
+    b.updatedAt.localeCompare(a.updatedAt),
+  );
+  const activeNotebookId = mergedNotebooks.some((n) => n.id === local.activeNotebookId)
+    ? local.activeNotebookId
+    : (mergedNotebooks[0]?.id ?? cloud.activeNotebookId);
+
+  return {
+    folders: Array.from(folderMap.values()),
+    notebooks: mergedNotebooks,
+    activeNotebookId,
+  };
 }
 
 /**
@@ -319,6 +432,24 @@ export async function fetchAccountSyncSnapshot(
       }
     }
 
+    const examProblemStatus: Record<string, ExercisePracticeStatus> = {};
+    if (isRecord(row.exam_problem_status)) {
+      for (const [k, v] of Object.entries(row.exam_problem_status)) {
+        if (v === 'todo' || v === 'review' || v === 'done') {
+          examProblemStatus[k] = v;
+        }
+      }
+    }
+
+    const glossaryMastery: Record<string, GlossaryMasteryStatus> = {};
+    if (isRecord(row.glossary_mastery)) {
+      for (const [k, v] of Object.entries(row.glossary_mastery)) {
+        if (v === 'pinned' || v === 'mastered') {
+          glossaryMastery[k] = v;
+        }
+      }
+    }
+
     const lastVisitedBySubject: Record<string, LastVisitedEntry> = {};
     if (isRecord(row.last_visited_by_subject)) {
       for (const [k, v] of Object.entries(row.last_visited_by_subject)) {
@@ -378,14 +509,27 @@ export async function fetchAccountSyncSnapshot(
       }
     }
 
+    let inkWorkspace: UserInkBucket | null = null;
+    if (
+      isRecord(row.ink_workspace) &&
+      Array.isArray(row.ink_workspace.notebooks) &&
+      Array.isArray(row.ink_workspace.folders) &&
+      typeof row.ink_workspace.activeNotebookId === 'string'
+    ) {
+      inkWorkspace = row.ink_workspace as unknown as UserInkBucket;
+    }
+
     return {
       exerciseStatus,
+      examProblemStatus,
+      glossaryMastery,
       lastVisitedBySubject,
       lastVisitedGlobal,
       quizStates,
       readingSettings,
       dashboardLayout,
       reviewedLessons,
+      inkWorkspace,
       updatedAt: typeof row.updated_at === 'string' ? row.updated_at : undefined,
     };
   } catch (err) {
@@ -404,7 +548,7 @@ export async function pushAccountSyncSnapshot(
   }
 
   try {
-    const { error } = await supabase.from('user_account_sync').upsert({
+    const baseRecord = {
       user_id: userId,
       exercise_status: payload.exerciseStatus,
       last_visited_by_subject: payload.lastVisitedBySubject,
@@ -414,11 +558,22 @@ export async function pushAccountSyncSnapshot(
       dashboard_layout: payload.dashboardLayout ?? null,
       reviewed_lessons: payload.reviewedLessons,
       updated_at: now,
+    };
+
+    const { error } = await supabase.from('user_account_sync').upsert({
+      ...baseRecord,
+      exam_problem_status: payload.examProblemStatus,
+      glossary_mastery: payload.glossaryMastery,
+      ink_workspace: payload.inkWorkspace ?? null,
     });
 
     if (error) {
-      console.warn('[Learning Universe] Lỗi đồng bộ user_account_sync:', error.message);
-      return { ok: false, error: error.message };
+      // Dự phòng nếu migration giai đoạn 2 chưa chạy trên Supabase: vẫn đồng bộ đầy đủ các cột cơ bản
+      const fallback = await supabase.from('user_account_sync').upsert(baseRecord);
+      if (fallback.error) {
+        console.warn('[Learning Universe] Lỗi đồng bộ user_account_sync:', fallback.error.message);
+        return { ok: false, error: fallback.error.message };
+      }
     }
 
     return { ok: true, syncedAt: now };

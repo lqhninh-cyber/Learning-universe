@@ -1,9 +1,21 @@
-import { ArrowRight, BookOpen, Check, Copy, Lightbulb, RotateCcw, Search, X } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  Check,
+  CheckCircle2,
+  Copy,
+  Lightbulb,
+  Pin,
+  RotateCcw,
+  Search,
+  X,
+} from 'lucide-react';
 import { useCallback, useId, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { getLessonBySlug, getSubjectBySlug, resolveLessonShortcut } from '@/content-runtime';
 import { useIsland } from '@/context/IslandContext';
 import { getBacklinksForTerm } from '@/data/glossaryBacklinks';
+import { useLearningStore } from '@/features/learning';
 import {
   getAllGlossaryEntries,
   InlineMathText,
@@ -18,6 +30,7 @@ import { stripDiacritics } from '@/shared/lib/vietnamese';
 import { FadeIn } from '@/shared/motion/FadeIn';
 
 type SubjectFilter = 'all' | MathGlossarySubject;
+type MasteryFilter = 'all' | 'pinned' | 'mastered';
 
 interface SubjectAlmanacStyle {
   readonly label: string;
@@ -136,11 +149,25 @@ export function GlossaryPage() {
     setQuery(urlQuery);
   }
   const [subjectFilter, setSubjectFilter] = useState<SubjectFilter>('all');
+  const [masteryFilter, setMasteryFilter] = useState<MasteryFilter>('all');
   const [activeLetter, setActiveLetter] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [expandedBacklinks, setExpandedBacklinks] = useState<Record<string, boolean>>({});
 
+  const glossaryMastery = useLearningStore((state) => state.glossaryMastery);
+  const setGlossaryTermStatus = useLearningStore((state) => state.setGlossaryTermStatus);
+
   const allEntries = useMemo(() => getAllGlossaryEntries(), []);
+
+  const masteryCounts = useMemo(() => {
+    let pinned = 0;
+    let mastered = 0;
+    for (const status of Object.values(glossaryMastery)) {
+      if (status === 'pinned') pinned += 1;
+      else if (status === 'mastered') mastered += 1;
+    }
+    return { pinned, mastered };
+  }, [glossaryMastery]);
 
   const subjectCounts = useMemo(() => {
     const counts: Record<MathGlossarySubject, number> = {
@@ -156,11 +183,13 @@ export function GlossaryPage() {
   }, [allEntries]);
 
   const filteredEntries = useMemo(() => {
-    return searchGlossary({
+    const base = searchGlossary({
       subject: subjectFilter,
       query,
     });
-  }, [subjectFilter, query]);
+    if (masteryFilter === 'all') return base;
+    return base.filter((entry) => glossaryMastery[entry.id] === masteryFilter);
+  }, [subjectFilter, query, masteryFilter, glossaryMastery]);
 
   const groupedByLetter = useMemo(() => {
     const groups = new Map<string, MathGlossaryEntry[]>();
@@ -191,11 +220,13 @@ export function GlossaryPage() {
     return new Set(groupedByLetter.map((group) => group.letter));
   }, [groupedByLetter]);
 
-  const hasActiveFilters = query.trim().length > 0 || subjectFilter !== 'all';
+  const hasActiveFilters =
+    query.trim().length > 0 || subjectFilter !== 'all' || masteryFilter !== 'all';
 
   const handleResetFilters = useCallback(() => {
     setQuery('');
     setSubjectFilter('all');
+    setMasteryFilter('all');
     setActiveLetter(null);
   }, []);
 
@@ -341,6 +372,42 @@ export function GlossaryPage() {
                   </button>
                 );
               })}
+
+              <button
+                type="button"
+                data-testid="glossary-filter-pinned"
+                aria-pressed={masteryFilter === 'pinned'}
+                onClick={() => setMasteryFilter((prev) => (prev === 'pinned' ? 'all' : 'pinned'))}
+                className={cn(
+                  'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-xs font-medium transition-colors',
+                  masteryFilter === 'pinned'
+                    ? 'border-amber-500 bg-amber-500 text-white'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-amber-400 hover:text-amber-700 dark:hover:text-amber-300',
+                )}
+              >
+                <Pin className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <span>Đã ghim</span>
+                <span className="tabular-nums opacity-75">({masteryCounts.pinned})</span>
+              </button>
+
+              <button
+                type="button"
+                data-testid="glossary-filter-mastered"
+                aria-pressed={masteryFilter === 'mastered'}
+                onClick={() =>
+                  setMasteryFilter((prev) => (prev === 'mastered' ? 'all' : 'mastered'))
+                }
+                className={cn(
+                  'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-xs font-medium transition-colors',
+                  masteryFilter === 'mastered'
+                    ? 'border-emerald-600 bg-emerald-600 text-white'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-300',
+                )}
+              >
+                <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <span>Đã thuộc</span>
+                <span className="tabular-nums opacity-75">({masteryCounts.mastered})</span>
+              </button>
             </div>
           </div>
         </section>
@@ -477,6 +544,48 @@ export function GlossaryPage() {
                                 />
                                 <span>{meta.code}</span>
                               </span>
+
+                              <button
+                                type="button"
+                                data-testid={`glossary-pin-${entry.id}`}
+                                onClick={() => setGlossaryTermStatus(entry.id, 'pinned')}
+                                aria-pressed={glossaryMastery[entry.id] === 'pinned'}
+                                aria-label={`Ghim ôn lại thuật ngữ ${entry.nameVi}`}
+                                title={
+                                  glossaryMastery[entry.id] === 'pinned'
+                                    ? 'Bỏ ghim ôn lại'
+                                    : 'Ghim thuật ngữ cần ôn lại (đồng bộ theo tài khoản)'
+                                }
+                                className={cn(
+                                  'inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border transition-colors',
+                                  glossaryMastery[entry.id] === 'pinned'
+                                    ? 'border-amber-400 bg-amber-50 text-amber-700 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-300'
+                                    : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:border-amber-400 hover:text-amber-700 dark:hover:text-amber-300',
+                                )}
+                              >
+                                <Pin className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
+
+                              <button
+                                type="button"
+                                data-testid={`glossary-master-${entry.id}`}
+                                onClick={() => setGlossaryTermStatus(entry.id, 'mastered')}
+                                aria-pressed={glossaryMastery[entry.id] === 'mastered'}
+                                aria-label={`Đánh dấu đã thuộc thuật ngữ ${entry.nameVi}`}
+                                title={
+                                  glossaryMastery[entry.id] === 'mastered'
+                                    ? 'Bỏ đánh dấu đã thuộc'
+                                    : 'Đánh dấu đã thuộc thuật ngữ này (đồng bộ theo tài khoản)'
+                                }
+                                className={cn(
+                                  'inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border transition-colors',
+                                  glossaryMastery[entry.id] === 'mastered'
+                                    ? 'border-emerald-400 bg-emerald-50 text-emerald-700 dark:border-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                                    : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:border-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-300',
+                                )}
+                              >
+                                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
 
                               <button
                                 type="button"

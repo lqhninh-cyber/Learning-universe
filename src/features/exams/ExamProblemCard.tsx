@@ -1,4 +1,4 @@
-import { CheckCircle2, ChevronDown, HelpCircle, Lightbulb } from 'lucide-react';
+import { CheckCircle2, ChevronDown, Circle, Clock, HelpCircle, Lightbulb } from 'lucide-react';
 import { useState } from 'react';
 import type {
   ExamProblem,
@@ -6,6 +6,7 @@ import type {
   ExamQuestionPrefix,
 } from '@/data/courses/exam-bank-types';
 import { MathText } from '@/features/exams/MathText';
+import { useLearningStore } from '@/features/learning';
 import { usePrintExpanded } from '@/shared/hooks/usePrintExpanded';
 import { cn } from '@/shared/lib/cn';
 import { Badge, Button } from '@/shared/ui';
@@ -41,6 +42,9 @@ export function ExamProblemCard({
   const isPrinting = usePrintExpanded();
   const showSolution = isPrinting || (userOverrideSolution ?? defaultExpandSolution);
   const showHint = isPrinting || (userOverrideHint ?? defaultExpandHint);
+
+  const problemStatus = useLearningStore((state) => state.examProblemStatus[problem.id] ?? 'todo');
+  const cycleExamProblemStatus = useLearningStore((state) => state.cycleExamProblemStatus);
 
   const handleToggleHint = () => {
     setUserOverrideHint(!showHint);
@@ -83,6 +87,43 @@ export function ExamProblemCard({
           <Badge variant="neutral" className="font-mono text-xs font-semibold">
             {problem.points.toFixed(1)} điểm
           </Badge>
+
+          {/* Đánh dấu tiến độ tự giải đề thi (Đặc quyền Học viên đồng bộ đám mây) */}
+          <button
+            type="button"
+            data-testid={`exam-problem-status-${problem.id}`}
+            onClick={() => cycleExamProblemStatus(problem.id)}
+            title={
+              problemStatus === 'done'
+                ? 'Đã tự giải xong (nhấn để đặt lại)'
+                : problemStatus === 'review'
+                  ? 'Đang đánh dấu cần ôn lại (nhấn để chuyển sang Đã tự giải)'
+                  : 'Đánh dấu trạng thái tự giải bài thi (đồng bộ theo tài khoản)'
+            }
+            className={cn(
+              'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-all duration-150 active:scale-[0.98] print:hidden',
+              problemStatus === 'done'
+                ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800/70 dark:bg-emerald-950/40 dark:text-emerald-300'
+                : problemStatus === 'review'
+                  ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-300'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:border-[var(--accent-os)]/50 hover:text-[var(--accent-os)]',
+            )}
+          >
+            {problemStatus === 'done' ? (
+              <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            ) : problemStatus === 'review' ? (
+              <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            ) : (
+              <Circle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            )}
+            <span>
+              {problemStatus === 'done'
+                ? 'Đã tự giải'
+                : problemStatus === 'review'
+                  ? 'Cần ôn lại'
+                  : 'Đánh dấu tự giải'}
+            </span>
+          </button>
 
           {/* Toggle gợi ý */}
           {canToggleHint && (

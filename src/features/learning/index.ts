@@ -2,6 +2,7 @@ export {
   buildExerciseStorageKey,
   getNextExerciseStatus,
   type ExercisePracticeStatus,
+  type GlossaryMasteryStatus,
   type LastVisitedEntry,
   type LearningState,
   type LessonNoteEntry,

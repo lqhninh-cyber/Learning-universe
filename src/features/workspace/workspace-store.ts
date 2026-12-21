@@ -85,6 +85,7 @@ export interface GuestMigrationSummary {
   readonly milestonesCount: number;
   readonly pomodoroCount: number;
   readonly reviewedCount: number;
+  readonly inkNotebooksCount?: number;
   readonly totalCount: number;
 }
 

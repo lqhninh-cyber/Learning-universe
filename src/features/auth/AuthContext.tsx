@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLearningStore } from '@/features/learning';
-import { useInkNotebookStore } from '@/features/math-ink';
+import { selectActiveInkBucket, useInkNotebookStore } from '@/features/math-ink';
 import {
   selectActiveWorkspaceBucket,
   useWorkspaceStore,
@@ -15,6 +15,7 @@ import {
   QUIZ_STATE_CHANGED_EVENT,
   readAllLocalQuizStates,
   readLocalReadingSettingsSnapshot,
+  sanitizeInkBucketForCloud,
   updateOwnProfileFullName,
   type CloudAccountSyncPayload,
 } from '@/services/supabase/account-sync';
@@ -60,14 +61,18 @@ function saveStoredUser(user: UserProfile | null): void {
 function buildCurrentAccountSyncPayload(): CloudAccountSyncPayload {
   const learning = useLearningStore.getState();
   const workspaceBucket = selectActiveWorkspaceBucket(useWorkspaceStore.getState());
+  const inkBucket = selectActiveInkBucket(useInkNotebookStore.getState());
   return {
     exerciseStatus: learning.exerciseStatus,
+    examProblemStatus: learning.examProblemStatus,
+    glossaryMastery: learning.glossaryMastery,
     lastVisitedBySubject: learning.lastVisitedBySubject,
     lastVisitedGlobal: learning.lastVisitedGlobal,
     quizStates: readAllLocalQuizStates(),
     readingSettings: readLocalReadingSettingsSnapshot(learning.glossaryAnnotationsEnabled),
     dashboardLayout: workspaceBucket.dashboardLayout,
     reviewedLessons: workspaceBucket.reviewedLessons ?? {},
+    inkWorkspace: sanitizeInkBucketForCloud(inkBucket),
   };
 }
 
@@ -93,6 +98,7 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
 
   const debounceTimerRef = useRef<number | null>(null);
   const activeSyncUserIdRef = useRef<string | null>(null);
+  const isApplyingCloudInkRef = useRef<boolean>(false);
 
   const isAdmin = Boolean(user && user.role === 'admin');
   const isApprovedStudent = Boolean(user && (user.role === 'admin' || user.status === 'approved'));
@@ -154,6 +160,8 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
     if (cloudExtended) {
       useLearningStore.getState().mergeExtendedLearningData({
         exerciseStatus: cloudExtended.exerciseStatus,
+        examProblemStatus: cloudExtended.examProblemStatus,
+        glossaryMastery: cloudExtended.glossaryMastery,
         lastVisitedBySubject: cloudExtended.lastVisitedBySubject,
         lastVisitedGlobal: cloudExtended.lastVisitedGlobal,
         glossaryAnnotationsEnabled: cloudExtended.readingSettings.glossaryAnnotationsEnabled,
@@ -162,6 +170,11 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
         dashboardLayout: cloudExtended.dashboardLayout,
         reviewedLessons: cloudExtended.reviewedLessons,
       });
+      if (cloudExtended.inkWorkspace) {
+        isApplyingCloudInkRef.current = true;
+        useInkNotebookStore.getState().mergeCloudInkBucket(userId, cloudExtended.inkWorkspace);
+        isApplyingCloudInkRef.current = false;
+      }
       mergeAndSaveAllQuizStates(cloudExtended.quizStates);
       applyCloudReadingSettings(cloudExtended.readingSettings);
     }
@@ -184,8 +197,14 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
       const userId = user.id;
       activeSyncUserIdRef.current = userId;
 
-      // 1. Tự động gộp dữ liệu học ở chế độ Khách vào tài khoản vừa đăng nhập
-      const migration = useWorkspaceStore.getState().migrateGuestBucketToAccount(userId);
+      // 1. Tự động gộp dữ liệu học & Vở Bảng viết ở chế độ Khách vào tài khoản vừa đăng nhập
+      const workspaceMigration = useWorkspaceStore.getState().migrateGuestBucketToAccount(userId);
+      const migratedInkCount = useInkNotebookStore.getState().migrateGuestInkToAccount(userId);
+      const migration: GuestMigrationSummary = {
+        ...workspaceMigration,
+        inkNotebooksCount: migratedInkCount,
+        totalCount: workspaceMigration.totalCount + migratedInkCount,
+      };
 
       // 2. Kích hoạt không gian dữ liệu riêng cho tài khoản
       useLearningStore
@@ -227,6 +246,8 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
         if (cloudExtended) {
           useLearningStore.getState().mergeExtendedLearningData({
             exerciseStatus: cloudExtended.exerciseStatus,
+            examProblemStatus: cloudExtended.examProblemStatus,
+            glossaryMastery: cloudExtended.glossaryMastery,
             lastVisitedBySubject: cloudExtended.lastVisitedBySubject,
             lastVisitedGlobal: cloudExtended.lastVisitedGlobal,
             glossaryAnnotationsEnabled: cloudExtended.readingSettings.glossaryAnnotationsEnabled,
@@ -235,6 +256,11 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
             dashboardLayout: cloudExtended.dashboardLayout,
             reviewedLessons: cloudExtended.reviewedLessons,
           });
+          if (cloudExtended.inkWorkspace) {
+            isApplyingCloudInkRef.current = true;
+            useInkNotebookStore.getState().mergeCloudInkBucket(userId, cloudExtended.inkWorkspace);
+            isApplyingCloudInkRef.current = false;
+          }
           mergeAndSaveAllQuizStates(cloudExtended.quizStates);
           applyCloudReadingSettings(cloudExtended.readingSettings);
         }
@@ -318,7 +344,15 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
     window.addEventListener('lu_reading_theme_change', scheduleSync);
     window.addEventListener('lu_reading_font_size_change', scheduleSync);
 
+    const unsubscribeInk = useInkNotebookStore.subscribe((next, prev) => {
+      if (!user || !isApprovedStudent || isApplyingCloudInkRef.current) return;
+      if (next.activeAccountKey === user.id && next.buckets[user.id] !== prev.buckets[user.id]) {
+        scheduleSync();
+      }
+    });
+
     return () => {
+      unsubscribeInk();
       window.removeEventListener('offline', handleOffline);
       window.removeEventListener('online', handleOnline);
       window.removeEventListener(ACCOUNT_SYNC_DIRTY_EVENT, scheduleSync);
