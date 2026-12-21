@@ -174,8 +174,12 @@ export function loadGdhQuizState(storage: SyncSafeStorage = safeStorage): GdhQui
 export function saveGdhQuizState(
   state: GdhQuizPersistedState,
   storage: SyncSafeStorage = safeStorage,
+  silent = false,
 ): void {
   storage.setItem(GDH_QUIZ_STORAGE_KEY, JSON.stringify(state));
+  if (!silent && typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('lu_quiz_state_changed'));
+  }
 }
 
 export interface WrongBookUpdateOutcome {

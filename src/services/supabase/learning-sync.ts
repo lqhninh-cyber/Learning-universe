@@ -208,3 +208,27 @@ export async function fetchUserLearningData(userId: string): Promise<{
     return null;
   }
 }
+
+export async function pushLocalLearningBundleToSupabase(
+  userId: string,
+  bundle: {
+    readonly completedLessons: Readonly<Record<string, string>>;
+    readonly bookmarkedLessons: Readonly<Record<string, string>>;
+    readonly lessonNotes: Readonly<Record<string, LessonNoteEntry>>;
+  },
+): Promise<void> {
+  if (!supabase || !isSupabaseConfigured || import.meta.env.MODE === 'test') return;
+  const tasks: Promise<void>[] = [];
+  for (const lessonId of Object.keys(bundle.completedLessons)) {
+    tasks.push(syncProgressToSupabase(userId, lessonId, true));
+  }
+  for (const lessonId of Object.keys(bundle.bookmarkedLessons)) {
+    tasks.push(syncBookmarkToSupabase(userId, lessonId, true));
+  }
+  for (const [lessonId, note] of Object.entries(bundle.lessonNotes)) {
+    if (note.body.trim()) {
+      tasks.push(syncNoteToSupabase(userId, lessonId, note.body));
+    }
+  }
+  await Promise.allSettled(tasks);
+}

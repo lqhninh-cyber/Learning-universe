@@ -85,6 +85,9 @@ function buildContextBreadcrumbs(pathname: string): readonly BreadcrumbSegment[]
   if (pathname === ROUTES.adminUsers) {
     return [{ label: 'Quản trị' }, { label: 'Quản lý học viên' }];
   }
+  if (pathname === ROUTES.profile || pathname === ROUTES.account.root) {
+    return [{ label: 'Hồ sơ học tập' }];
+  }
   if (pathname.startsWith('/dev/')) {
     return [
       { label: 'Môi trường kiểm thử' },

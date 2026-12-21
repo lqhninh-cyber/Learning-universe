@@ -1,15 +1,35 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLearningStore } from '@/features/learning';
 import { useInkNotebookStore } from '@/features/math-ink';
-import { useWorkspaceStore } from '@/features/workspace';
+import {
+  selectActiveWorkspaceBucket,
+  useWorkspaceStore,
+  type GuestMigrationSummary,
+} from '@/features/workspace';
+import {
+  ACCOUNT_SYNC_DIRTY_EVENT,
+  applyCloudReadingSettings,
+  fetchAccountSyncSnapshot,
+  mergeAndSaveAllQuizStates,
+  pushAccountSyncSnapshot,
+  QUIZ_STATE_CHANGED_EVENT,
+  readAllLocalQuizStates,
+  readLocalReadingSettingsSnapshot,
+  updateOwnProfileFullName,
+  type CloudAccountSyncPayload,
+} from '@/services/supabase/account-sync';
 import { isSupabaseConfigured, supabase } from '@/services/supabase/client';
-import { fetchUserLearningData } from '@/services/supabase/learning-sync';
+import {
+  fetchUserLearningData,
+  pushLocalLearningBundleToSupabase,
+} from '@/services/supabase/learning-sync';
 import { fetchUserWorkspaceData } from '@/services/supabase/workspace-sync';
 import { AuthContext } from './auth-context-def';
-import { DEMO_PENDING_STUDENT } from './mock-users';
-import type { AuthContextValue, UserProfile, UserRole, UserStatus } from './types';
+import { DEMO_APPROVED_STUDENT } from './mock-users';
+import type { AuthContextValue, CloudSyncStatus, UserProfile, UserRole, UserStatus } from './types';
 
 const AUTH_STORAGE_KEY = 'learning_universe_current_user_v1';
+const SYNC_DEBOUNCE_MS = 1200;
 
 function loadStoredUser(): UserProfile | null {
   if (typeof window === 'undefined') return null;
@@ -37,45 +57,286 @@ function saveStoredUser(user: UserProfile | null): void {
   }
 }
 
+function buildCurrentAccountSyncPayload(): CloudAccountSyncPayload {
+  const learning = useLearningStore.getState();
+  const workspaceBucket = selectActiveWorkspaceBucket(useWorkspaceStore.getState());
+  return {
+    exerciseStatus: learning.exerciseStatus,
+    lastVisitedBySubject: learning.lastVisitedBySubject,
+    lastVisitedGlobal: learning.lastVisitedGlobal,
+    quizStates: readAllLocalQuizStates(),
+    readingSettings: readLocalReadingSettingsSnapshot(learning.glossaryAnnotationsEnabled),
+    dashboardLayout: workspaceBucket.dashboardLayout,
+    reviewedLessons: workspaceBucket.reviewedLessons ?? {},
+  };
+}
+
+function isBrowserOffline(): boolean {
+  return typeof navigator !== 'undefined' && navigator.onLine === false;
+}
+
 export function AuthProvider({ children }: { readonly children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(loadStoredUser);
   const [isLoading, setIsLoading] = useState<boolean>(() =>
-    Boolean(supabase && isSupabaseConfigured),
+    Boolean(supabase && isSupabaseConfigured && import.meta.env.MODE !== 'test'),
   );
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
   const [isPendingNoticeOpen, setIsPendingNoticeOpen] = useState<boolean>(false);
+  const [cloudSyncStatus, setCloudSyncStatus] = useState<CloudSyncStatus>(() =>
+    isBrowserOffline() ? 'offline' : 'idle',
+  );
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const [lastSyncError, setLastSyncError] = useState<string | null>(null);
+  const [lastGuestMergeSummary, setLastGuestMergeSummary] = useState<GuestMigrationSummary | null>(
+    null,
+  );
 
-  // Đồng bộ với learningStore & workspaceStore: tách biệt dữ liệu theo từng tài khoản
+  const debounceTimerRef = useRef<number | null>(null);
+  const activeSyncUserIdRef = useRef<string | null>(null);
+
+  const isAdmin = Boolean(user && user.role === 'admin');
+  const isApprovedStudent = Boolean(user && (user.role === 'admin' || user.status === 'approved'));
+  const isPending = Boolean(user && user.role !== 'admin' && user.status === 'pending');
+  const isRejected = Boolean(user && user.role !== 'admin' && user.status === 'rejected');
+
+  const pushExtendedSnapshotForUser = useCallback(async (userId: string) => {
+    if (isBrowserOffline()) {
+      setCloudSyncStatus('offline');
+      return;
+    }
+
+    setCloudSyncStatus('syncing');
+    setLastSyncError(null);
+    const payload = buildCurrentAccountSyncPayload();
+    const res = await pushAccountSyncSnapshot(userId, payload);
+
+    if (activeSyncUserIdRef.current !== userId) return;
+    if (res.ok) {
+      setCloudSyncStatus('synced');
+      setLastSyncedAt(res.syncedAt ?? new Date().toISOString());
+      setLastSyncError(null);
+    } else {
+      setCloudSyncStatus('error');
+      setLastSyncError(res.error ?? 'Không thể đồng bộ dữ liệu lên đám mây.');
+    }
+  }, []);
+
+  const syncNow = useCallback(async () => {
+    if (!user || !isApprovedStudent) return;
+    if (debounceTimerRef.current !== null && typeof window !== 'undefined') {
+      window.clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
+
+    if (isBrowserOffline()) {
+      setCloudSyncStatus('offline');
+      return;
+    }
+
+    const userId = user.id;
+    setCloudSyncStatus('syncing');
+    setLastSyncError(null);
+
+    const [cloudLearning, cloudWorkspace, cloudExtended] = await Promise.all([
+      fetchUserLearningData(userId),
+      fetchUserWorkspaceData(userId),
+      fetchAccountSyncSnapshot(userId),
+    ]);
+
+    if (activeSyncUserIdRef.current !== userId) return;
+
+    if (cloudLearning) {
+      useLearningStore.getState().mergeCloudLearningData(cloudLearning);
+    }
+    if (cloudWorkspace) {
+      useWorkspaceStore.getState().mergeCloudWorkspaceData(userId, cloudWorkspace);
+    }
+    if (cloudExtended) {
+      useLearningStore.getState().mergeExtendedLearningData({
+        exerciseStatus: cloudExtended.exerciseStatus,
+        lastVisitedBySubject: cloudExtended.lastVisitedBySubject,
+        lastVisitedGlobal: cloudExtended.lastVisitedGlobal,
+        glossaryAnnotationsEnabled: cloudExtended.readingSettings.glossaryAnnotationsEnabled,
+      });
+      useWorkspaceStore.getState().mergeExtendedWorkspaceData(userId, {
+        dashboardLayout: cloudExtended.dashboardLayout,
+        reviewedLessons: cloudExtended.reviewedLessons,
+      });
+      mergeAndSaveAllQuizStates(cloudExtended.quizStates);
+      applyCloudReadingSettings(cloudExtended.readingSettings);
+    }
+
+    const learningState = useLearningStore.getState();
+    await pushLocalLearningBundleToSupabase(userId, {
+      completedLessons: learningState.completedLessons,
+      bookmarkedLessons: learningState.bookmarkedLessons,
+      lessonNotes: learningState.lessonNotes,
+    });
+
+    await pushExtendedSnapshotForUser(userId);
+  }, [isApprovedStudent, pushExtendedSnapshotForUser, user]);
+
+  // Đồng bộ toàn diện với learningStore, workspaceStore, quiz & cài đặt khi đổi tài khoản
   useEffect(() => {
+    let cancelled = false;
+
     if (user && (user.role === 'admin' || user.status === 'approved')) {
+      const userId = user.id;
+      activeSyncUserIdRef.current = userId;
+
+      // 1. Tự động gộp dữ liệu học ở chế độ Khách vào tài khoản vừa đăng nhập
+      const migration = useWorkspaceStore.getState().migrateGuestBucketToAccount(userId);
+
+      // 2. Kích hoạt không gian dữ liệu riêng cho tài khoản
       useLearningStore
         .getState()
-        .enableLearnerMode(user.fullName || user.email || undefined, user.id);
-      useWorkspaceStore.getState().setActiveAccount(user.id);
-      useInkNotebookStore.getState().setActiveAccount(user.id);
-      void fetchUserLearningData(user.id).then((cloudData) => {
-        if (cloudData) {
-          useLearningStore.getState().mergeCloudLearningData(cloudData);
+        .enableLearnerMode(user.fullName || user.email || undefined, userId);
+      useWorkspaceStore.getState().setActiveAccount(userId);
+      useInkNotebookStore.getState().setActiveAccount(userId);
+
+      // 3. Kéo dữ liệu từ đám mây, hợp nhất thông minh 2 chiều và đẩy phần cục bộ mới lên
+      const hydrateAndSync = async () => {
+        await Promise.resolve();
+        if (cancelled || activeSyncUserIdRef.current !== userId) return;
+
+        if (migration.totalCount > 0) {
+          setLastGuestMergeSummary(migration);
         }
-      });
-      void fetchUserWorkspaceData(user.id).then((cloudWorkspace) => {
+
+        if (isBrowserOffline()) {
+          setCloudSyncStatus('offline');
+          return;
+        }
+        setCloudSyncStatus('syncing');
+        setLastSyncError(null);
+
+        const [cloudLearning, cloudWorkspace, cloudExtended] = await Promise.all([
+          fetchUserLearningData(userId),
+          fetchUserWorkspaceData(userId),
+          fetchAccountSyncSnapshot(userId),
+        ]);
+
+        if (cancelled || activeSyncUserIdRef.current !== userId) return;
+
+        if (cloudLearning) {
+          useLearningStore.getState().mergeCloudLearningData(cloudLearning);
+        }
         if (cloudWorkspace) {
-          useWorkspaceStore.getState().mergeCloudWorkspaceData(user.id, cloudWorkspace);
+          useWorkspaceStore.getState().mergeCloudWorkspaceData(userId, cloudWorkspace);
         }
-      });
+        if (cloudExtended) {
+          useLearningStore.getState().mergeExtendedLearningData({
+            exerciseStatus: cloudExtended.exerciseStatus,
+            lastVisitedBySubject: cloudExtended.lastVisitedBySubject,
+            lastVisitedGlobal: cloudExtended.lastVisitedGlobal,
+            glossaryAnnotationsEnabled: cloudExtended.readingSettings.glossaryAnnotationsEnabled,
+          });
+          useWorkspaceStore.getState().mergeExtendedWorkspaceData(userId, {
+            dashboardLayout: cloudExtended.dashboardLayout,
+            reviewedLessons: cloudExtended.reviewedLessons,
+          });
+          mergeAndSaveAllQuizStates(cloudExtended.quizStates);
+          applyCloudReadingSettings(cloudExtended.readingSettings);
+        }
+
+        const learningNow = useLearningStore.getState();
+        await pushLocalLearningBundleToSupabase(userId, {
+          completedLessons: learningNow.completedLessons,
+          bookmarkedLessons: learningNow.bookmarkedLessons,
+          lessonNotes: learningNow.lessonNotes,
+        });
+
+        const res = await pushAccountSyncSnapshot(userId, buildCurrentAccountSyncPayload());
+        if (cancelled || activeSyncUserIdRef.current !== userId) return;
+
+        if (res.ok) {
+          setCloudSyncStatus('synced');
+          setLastSyncedAt(res.syncedAt ?? new Date().toISOString());
+          setLastSyncError(null);
+        } else {
+          setCloudSyncStatus('error');
+          setLastSyncError(res.error ?? 'Không thể đồng bộ dữ liệu lên đám mây.');
+        }
+      };
+
+      void hydrateAndSync();
     } else {
+      activeSyncUserIdRef.current = null;
       useLearningStore.getState().signOutLearnerMode();
       useWorkspaceStore.getState().setActiveAccount(null);
       useInkNotebookStore.getState().setActiveAccount(null);
+      void Promise.resolve().then(() => {
+        if (!cancelled) {
+          setCloudSyncStatus(isBrowserOffline() ? 'offline' : 'idle');
+          setLastSyncError(null);
+        }
+      });
     }
+
     saveStoredUser(user);
+
+    return () => {
+      cancelled = true;
+    };
   }, [user]);
+
+  // Lắng nghe thay đổi từ bài tập, trắc nghiệm GDH/PLĐC, cài đặt đọc & mạng online/offline để đồng bộ tự động
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const handleOffline = () => {
+      setCloudSyncStatus('offline');
+    };
+
+    const handleOnline = () => {
+      if (user && isApprovedStudent) {
+        void syncNow();
+      } else {
+        setCloudSyncStatus('idle');
+      }
+    };
+
+    const scheduleSync = () => {
+      if (!user || !isApprovedStudent) return;
+      if (isBrowserOffline()) {
+        setCloudSyncStatus('offline');
+        return;
+      }
+      if (debounceTimerRef.current !== null) {
+        window.clearTimeout(debounceTimerRef.current);
+      }
+      debounceTimerRef.current = window.setTimeout(() => {
+        debounceTimerRef.current = null;
+        void pushExtendedSnapshotForUser(user.id);
+      }, SYNC_DEBOUNCE_MS);
+    };
+
+    window.addEventListener('offline', handleOffline);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener(ACCOUNT_SYNC_DIRTY_EVENT, scheduleSync);
+    window.addEventListener(QUIZ_STATE_CHANGED_EVENT, scheduleSync);
+    window.addEventListener('lu_reading_theme_change', scheduleSync);
+    window.addEventListener('lu_reading_font_size_change', scheduleSync);
+
+    return () => {
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener(ACCOUNT_SYNC_DIRTY_EVENT, scheduleSync);
+      window.removeEventListener(QUIZ_STATE_CHANGED_EVENT, scheduleSync);
+      window.removeEventListener('lu_reading_theme_change', scheduleSync);
+      window.removeEventListener('lu_reading_font_size_change', scheduleSync);
+      if (debounceTimerRef.current !== null) {
+        window.clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
+    };
+  }, [isApprovedStudent, pushExtendedSnapshotForUser, syncNow, user]);
 
   // Khởi tạo Supabase Auth Listener (nếu đã cấu hình)
   useEffect(() => {
     let isMounted = true;
 
-    if (!supabase || !isSupabaseConfigured) {
+    if (!supabase || !isSupabaseConfigured || import.meta.env.MODE === 'test') {
       return;
     }
 
@@ -87,7 +348,7 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
       try {
         const { data: profile, error } = await supabase
           .from('profiles')
-          .select('role, status, full_name, avatar_url')
+          .select('role, status, full_name, avatar_url, created_at, updated_at')
           .eq('id', userId)
           .single();
 
@@ -98,12 +359,9 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
 
         if (profile) {
           const role: UserRole = profile.role === 'admin' ? 'admin' : 'student';
+          // Kích hoạt tức thì cho tài khoản mới; chỉ giữ 'rejected' nếu bị quản trị viên khóa
           const status: UserStatus =
-            role === 'admin'
-              ? 'approved'
-              : profile.status === 'approved' || profile.status === 'rejected'
-                ? profile.status
-                : 'pending';
+            role === 'admin' ? 'approved' : profile.status === 'rejected' ? 'rejected' : 'approved';
 
           return {
             id: userId,
@@ -112,8 +370,14 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
             avatarUrl: profile.avatar_url,
             role,
             status,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
+            createdAt:
+              typeof profile.created_at === 'string'
+                ? profile.created_at
+                : new Date().toISOString(),
+            updatedAt:
+              typeof profile.updated_at === 'string'
+                ? profile.updated_at
+                : new Date().toISOString(),
           };
         }
       } catch (err) {
@@ -133,7 +397,6 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
       if (!isMounted) return;
 
       if (profile) {
-        // Cập nhật state chính xác theo dữ liệu từ database profiles
         setUser({
           ...profile,
           email: sessionUser.email ?? profile.email,
@@ -146,23 +409,14 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
           avatarUrl: profile.avatarUrl || (sessionUser.user_metadata?.avatar_url as string) || null,
         });
       } else {
-        // Tuyệt đối không hardcode pending nếu database/metadata đã là admin hoặc approved
         setUser((prev) => {
-          if (
-            prev &&
-            prev.id === sessionUser.id &&
-            (prev.role === 'admin' || prev.status === 'approved')
-          ) {
-            return prev;
-          }
-
           const metaRole =
             (sessionUser.app_metadata?.role as string) ||
             (sessionUser.user_metadata?.role as string);
           const metaStatus =
             (sessionUser.app_metadata?.status as string) ||
             (sessionUser.user_metadata?.status as string);
-          const isAdmin = metaRole === 'admin';
+          const isAdminRole = metaRole === 'admin';
 
           return {
             id: sessionUser.id,
@@ -172,10 +426,10 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
               (sessionUser.user_metadata?.name as string) ||
               sessionUser.email?.split('@')[0] ||
               prev?.fullName ||
-              'Người dùng',
+              'Học viên',
             avatarUrl: (sessionUser.user_metadata?.avatar_url as string) || prev?.avatarUrl || null,
-            role: isAdmin ? 'admin' : 'student',
-            status: isAdmin ? 'approved' : metaStatus === 'approved' ? 'approved' : 'pending',
+            role: isAdminRole ? 'admin' : 'student',
+            status: isAdminRole ? 'approved' : metaStatus === 'rejected' ? 'rejected' : 'approved',
             createdAt: sessionUser.created_at ?? new Date().toISOString(),
             updatedAt: new Date().toISOString(),
           };
@@ -219,9 +473,10 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
   const closeAuthModal = useCallback(() => setIsAuthModalOpen(false), []);
   const openPendingNotice = useCallback(() => setIsPendingNoticeOpen(true), []);
   const closePendingNotice = useCallback(() => setIsPendingNoticeOpen(false), []);
+  const clearGuestMergeNotice = useCallback(() => setLastGuestMergeSummary(null), []);
 
   const signInWithGoogle = useCallback(async () => {
-    if (supabase && isSupabaseConfigured) {
+    if (supabase && isSupabaseConfigured && import.meta.env.MODE !== 'test') {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
@@ -232,13 +487,14 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
         throw error;
       }
     } else {
-      setUser(DEMO_PENDING_STUDENT);
+      // Môi trường kiểm thử hoặc chưa cấu hình Supabase: kích hoạt ngay tài khoản Học viên mẫu
+      setUser(DEMO_APPROVED_STUDENT);
       setIsAuthModalOpen(false);
     }
   }, []);
 
   const signOut = useCallback(async () => {
-    if (supabase && isSupabaseConfigured) {
+    if (supabase && isSupabaseConfigured && import.meta.env.MODE !== 'test') {
       try {
         await supabase.auth.signOut();
       } catch (err) {
@@ -246,18 +502,47 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
       }
     }
     setUser(null);
+    setLastGuestMergeSummary(null);
+    setLastSyncedAt(null);
+    setLastSyncError(null);
     setIsAuthModalOpen(false);
     setIsPendingNoticeOpen(false);
   }, []);
 
+  const updateProfileName = useCallback(
+    async (fullName: string) => {
+      const trimmed = fullName.trim();
+      if (!trimmed) {
+        return { ok: false, error: 'Họ và tên không được để trống.' };
+      }
+      if (!user) {
+        return { ok: false, error: 'Vui lòng đăng nhập trước khi cập nhật hồ sơ.' };
+      }
+
+      const res = await updateOwnProfileFullName(user.id, trimmed);
+      if (!res.ok) {
+        return res;
+      }
+
+      const now = new Date().toISOString();
+      setUser((prev) =>
+        prev
+          ? {
+              ...prev,
+              fullName: trimmed,
+              updatedAt: now,
+            }
+          : prev,
+      );
+      useLearningStore.getState().enableLearnerMode(trimmed, user.id);
+      return { ok: true };
+    },
+    [user],
+  );
+
   const setMockUser = useCallback((profile: UserProfile | null) => {
     setUser(profile);
   }, []);
-
-  const isAdmin = Boolean(user && user.role === 'admin');
-  const isApprovedStudent = Boolean(user && (user.role === 'admin' || user.status === 'approved'));
-  const isPending = Boolean(user && user.role !== 'admin' && user.status === 'pending');
-  const isRejected = Boolean(user && user.role !== 'admin' && user.status === 'rejected');
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -271,12 +556,19 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
       isMockMode: !isSupabaseConfigured,
       isAuthModalOpen,
       isPendingNoticeOpen,
+      cloudSyncStatus,
+      lastSyncedAt,
+      lastSyncError,
+      lastGuestMergeSummary,
       openAuthModal,
       closeAuthModal,
       openPendingNotice,
       closePendingNotice,
       signInWithGoogle,
       signOut,
+      syncNow,
+      updateProfileName,
+      clearGuestMergeNotice,
       setMockUser,
     }),
     [
@@ -288,12 +580,19 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
       isRejected,
       isAuthModalOpen,
       isPendingNoticeOpen,
+      cloudSyncStatus,
+      lastSyncedAt,
+      lastSyncError,
+      lastGuestMergeSummary,
       openAuthModal,
       closeAuthModal,
       openPendingNotice,
       closePendingNotice,
       signInWithGoogle,
       signOut,
+      syncNow,
+      updateProfileName,
+      clearGuestMergeNotice,
       setMockUser,
     ],
   );

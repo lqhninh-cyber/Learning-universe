@@ -1,6 +1,7 @@
 import {
   BookMarked,
   BookOpen,
+  Cloud,
   Compass,
   Gamepad2,
   Hourglass,
@@ -12,6 +13,7 @@ import {
   Search,
   Sparkles,
   Sun,
+  UserCircle2,
   X,
 } from 'lucide-react';
 import { Suspense, type FC, type ReactNode, useEffect } from 'react';
@@ -145,11 +147,12 @@ export const AppShell: FC<AppShellProps> = ({
   const { isMobileMenuOpen, setMobileMenuOpen, isCommandOpen, setCommandOpen, openCommandPalette } =
     useLayout();
   const { theme, toggleTheme, isZenMode } = useReadingSettings();
-  const { isAuthenticated, openAuthModal, signOut } = useAuth();
+  const { user, isAuthenticated, cloudSyncStatus, openAuthModal, signOut } = useAuth();
   const isStoreAuthenticated = useLearningStore((state) => state.isAuthenticated);
   const signOutLearnerMode = useLearningStore((state) => state.signOutLearnerMode);
 
   const isUserLoggedIn = isAuthenticated || isStoreAuthenticated;
+  const mobileDisplayName = user?.fullName?.trim() || user?.email?.split('@')[0] || 'Học viên';
   const darkActive = isDark || theme === 'dark';
 
   // Tự động đóng mobile drawer khi đổi route
@@ -332,26 +335,63 @@ export const AppShell: FC<AppShellProps> = ({
               </button>
 
               {isUserLoggedIn ? (
-                <button
-                  type="button"
-                  onClick={() => void handleSignOut()}
-                  className="flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-workspace)] hover:text-[var(--text-main)]"
-                >
-                  <LogOut className="h-4 w-4" aria-hidden="true" />
-                  <span>Đăng xuất</span>
-                </button>
+                <div className="space-y-1">
+                  <Link
+                    to={ROUTES.profile}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex min-h-[44px] items-center justify-between gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 py-1.5 text-xs font-medium text-[var(--text-main)] hover:border-[var(--accent-os)]/50"
+                  >
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <UserCircle2
+                        className="h-4 w-4 shrink-0 text-[var(--accent-os)]"
+                        aria-hidden="true"
+                      />
+                      <span className="min-w-0">
+                        <span className="block truncate font-semibold">{mobileDisplayName}</span>
+                        <span className="flex items-center gap-1 text-[10px] text-emerald-700 dark:text-emerald-400">
+                          <Cloud className="h-2.5 w-2.5" aria-hidden="true" />
+                          <span>
+                            {cloudSyncStatus === 'syncing'
+                              ? 'Đang đồng bộ...'
+                              : cloudSyncStatus === 'offline'
+                                ? 'Ngoại tuyến'
+                                : 'Hồ sơ · Đã đồng bộ'}
+                          </span>
+                        </span>
+                      </span>
+                    </span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => void handleSignOut()}
+                    className="flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-workspace)] hover:text-[var(--text-main)]"
+                  >
+                    <LogOut className="h-4 w-4" aria-hidden="true" />
+                    <span>Đăng xuất</span>
+                  </button>
+                </div>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    openAuthModal();
-                  }}
-                  className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[var(--accent-os)] px-3 text-xs font-semibold text-white"
-                >
-                  <LogIn className="h-4 w-4" aria-hidden="true" />
-                  <span>Đăng nhập đồng bộ</span>
-                </button>
+                <div className="space-y-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      openAuthModal();
+                    }}
+                    className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[var(--accent-os)] px-3 text-xs font-semibold text-white"
+                  >
+                    <LogIn className="h-4 w-4" aria-hidden="true" />
+                    <span>Đăng nhập đồng bộ</span>
+                  </button>
+                  <Link
+                    to={ROUTES.profile}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg px-3 text-[11px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-workspace)] hover:text-[var(--text-main)]"
+                  >
+                    <UserCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Xem quyền lợi tài khoản</span>
+                  </Link>
+                </div>
               )}
             </div>
           </div>

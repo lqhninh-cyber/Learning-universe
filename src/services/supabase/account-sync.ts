@@ -1,0 +1,464 @@
+import {
+  createCourseQuizStore,
+  MAX_MOCK_EXAM_HISTORY,
+  QUIZ_COURSE_CONFIGS,
+  type GdhQuizPersistedState,
+  type MockExamHistoryEntry,
+  type PersistedPracticeAnswer,
+  type QuizCourseId,
+} from '@/features/gdh-quiz';
+import type { ExercisePracticeStatus, LastVisitedEntry } from '@/features/learning/learning-store';
+import type { DashboardLayoutConfig } from '@/features/workspace/types';
+import { normalizeDashboardLayout } from '@/features/workspace/workspace-utils';
+import { safeStorage } from '@/utils/safeStorage';
+import { isSupabaseConfigured, supabase } from './client';
+
+export const ACCOUNT_SYNC_DIRTY_EVENT = 'lu_account_sync_dirty';
+export const QUIZ_STATE_CHANGED_EVENT = 'lu_quiz_state_changed';
+export const QUIZ_CLOUD_MERGED_EVENT = 'lu_quiz_cloud_merged';
+
+export interface CloudReadingSettings {
+  readonly theme?: 'light' | 'dark' | 'sepia';
+  readonly fontFamily?: 'serif' | 'sans';
+  readonly fontSize?: 'sm' | 'base' | 'lg' | 'xl';
+  readonly fontScale?: number;
+  readonly glossaryAnnotationsEnabled?: boolean;
+  readonly eyeComfortWarmth?: boolean;
+  readonly splitPaneOpen?: boolean;
+}
+
+export interface CloudAccountSyncPayload {
+  readonly exerciseStatus: Readonly<Record<string, ExercisePracticeStatus>>;
+  readonly lastVisitedBySubject: Readonly<Record<string, LastVisitedEntry>>;
+  readonly lastVisitedGlobal: LastVisitedEntry | null;
+  readonly quizStates: Readonly<Partial<Record<QuizCourseId, GdhQuizPersistedState>>>;
+  readonly readingSettings: CloudReadingSettings;
+  readonly dashboardLayout?: DashboardLayoutConfig;
+  readonly reviewedLessons: Readonly<Record<string, string>>;
+  readonly updatedAt?: string;
+}
+
+export function notifyAccountSyncDirty(): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent(ACCOUNT_SYNC_DIRTY_EVENT));
+}
+
+const EXERCISE_RANK: Record<ExercisePracticeStatus, number> = {
+  todo: 0,
+  review: 1,
+  done: 2,
+};
+
+/**
+ * Hợp nhất trạng thái bài tập tự luận giữa máy cục bộ và đám mây:
+ * ưu tiên trạng thái tiến xa hơn (`done` > `review` > `todo`).
+ */
+export function mergeExerciseStatus(
+  local: Readonly<Record<string, ExercisePracticeStatus>>,
+  cloud: Readonly<Record<string, ExercisePracticeStatus>>,
+): Record<string, ExercisePracticeStatus> {
+  const merged: Record<string, ExercisePracticeStatus> = { ...local };
+  for (const [key, cloudVal] of Object.entries(cloud)) {
+    if (cloudVal !== 'todo' && cloudVal !== 'review' && cloudVal !== 'done') continue;
+    const localVal = merged[key];
+    if (!localVal || EXERCISE_RANK[cloudVal] >= EXERCISE_RANK[localVal]) {
+      merged[key] = cloudVal;
+    }
+  }
+  return merged;
+}
+
+/**
+ * Hợp nhất vị trí bài học mở gần nhất theo từng môn: luôn giữ `visitedAt` mới hơn.
+ */
+export function mergeLastVisitedBySubject(
+  local: Readonly<Record<string, LastVisitedEntry>>,
+  cloud: Readonly<Record<string, LastVisitedEntry>>,
+): Record<string, LastVisitedEntry> {
+  const merged: Record<string, LastVisitedEntry> = { ...local };
+  for (const [subjectId, entry] of Object.entries(cloud)) {
+    if (!entry || typeof entry.lessonId !== 'string' || typeof entry.visitedAt !== 'string') {
+      continue;
+    }
+    const existing = merged[subjectId];
+    if (!existing || entry.visitedAt >= existing.visitedAt) {
+      merged[subjectId] = entry;
+    }
+  }
+  return merged;
+}
+
+export function pickLatestVisited(
+  a: LastVisitedEntry | null,
+  b: LastVisitedEntry | null,
+): LastVisitedEntry | null {
+  if (!a) return b;
+  if (!b) return a;
+  return b.visitedAt >= a.visitedAt ? b : a;
+}
+
+/**
+ * Hợp nhất lịch ôn tập ngắt quãng (`lessonId -> YYYY-MM-DD`): giữ ngày ôn gần nhất.
+ */
+export function mergeReviewedLessons(
+  local: Readonly<Record<string, string>>,
+  cloud: Readonly<Record<string, string>>,
+): Record<string, string> {
+  const merged: Record<string, string> = { ...local };
+  for (const [lessonId, dateKey] of Object.entries(cloud)) {
+    if (typeof dateKey !== 'string' || !dateKey) continue;
+    const existing = merged[lessonId];
+    if (!existing || dateKey >= existing) {
+      merged[lessonId] = dateKey;
+    }
+  }
+  return merged;
+}
+
+/**
+ * Hợp nhất dữ liệu trắc nghiệm (GDH / PLĐC) giữa máy cục bộ và đám mây:
+ * - `practiceAnswers`: giữ lần trả lời có `updatedAt` mới hơn.
+ * - `mockExamHistory`: gộp không trùng theo `id`, sắp xếp mới nhất trước.
+ * - `wrongQuestionIds` & `wrongRecoveryStreaks`: gộp hợp lý, không làm mất câu đang ôn.
+ */
+export function mergeQuizPersistedState(
+  local: GdhQuizPersistedState,
+  cloud: GdhQuizPersistedState,
+): GdhQuizPersistedState {
+  const mergedAnswers: Record<string, PersistedPracticeAnswer> = { ...local.practiceAnswers };
+  for (const [qid, cloudAns] of Object.entries(cloud.practiceAnswers)) {
+    const localAns = mergedAnswers[qid];
+    if (!localAns || cloudAns.updatedAt >= localAns.updatedAt) {
+      mergedAnswers[qid] = cloudAns;
+    }
+  }
+
+  const historyById = new Map<string, MockExamHistoryEntry>();
+  for (const entry of local.mockExamHistory) {
+    historyById.set(entry.id, entry);
+  }
+  for (const entry of cloud.mockExamHistory) {
+    if (!historyById.has(entry.id)) {
+      historyById.set(entry.id, entry);
+    }
+  }
+  const mergedHistory = Array.from(historyById.values())
+    .sort((a, b) => b.completedAt.localeCompare(a.completedAt))
+    .slice(0, MAX_MOCK_EXAM_HISTORY);
+
+  const wrongSet = new Set<string>([...local.wrongQuestionIds, ...cloud.wrongQuestionIds]);
+  const mergedStreaks: Record<string, number> = {};
+  for (const qid of wrongSet) {
+    const localStreak = local.wrongRecoveryStreaks[qid] ?? 0;
+    const cloudStreak = cloud.wrongRecoveryStreaks[qid] ?? 0;
+    const best = Math.max(localStreak, cloudStreak);
+    if (best > 0) {
+      mergedStreaks[qid] = best;
+    }
+  }
+
+  return {
+    schemaVersion: 1,
+    preferences: {
+      ...cloud.preferences,
+      ...local.preferences,
+      lastPracticeQuestionId:
+        local.preferences.lastPracticeQuestionId ?? cloud.preferences.lastPracticeQuestionId,
+    },
+    practiceAnswers: mergedAnswers,
+    wrongQuestionIds: Array.from(wrongSet),
+    wrongRecoveryStreaks: mergedStreaks,
+    mockExamHistory: mergedHistory,
+  };
+}
+
+export function readLocalReadingSettingsSnapshot(
+  glossaryAnnotationsEnabled: boolean,
+): CloudReadingSettings {
+  const savedTheme = safeStorage.getItem('lu_reading_theme');
+  const savedFamily = safeStorage.getItem('lu_reading_font_family');
+  const savedSize = safeStorage.getItem('lu_reading_font_size');
+  const savedScaleRaw = safeStorage.getItem('lu_island_font_scale');
+  const savedScale = savedScaleRaw ? Number.parseFloat(savedScaleRaw) : NaN;
+  const savedEye = safeStorage.getItem('lu_eye_comfort_warmth');
+  const savedSplit = safeStorage.getItem('lu_split_pane_open');
+
+  return {
+    theme:
+      savedTheme === 'dark' || savedTheme === 'sepia' || savedTheme === 'light'
+        ? savedTheme
+        : 'light',
+    fontFamily: savedFamily === 'sans' || savedFamily === 'serif' ? savedFamily : 'serif',
+    fontSize:
+      savedSize === 'sm' || savedSize === 'base' || savedSize === 'lg' || savedSize === 'xl'
+        ? savedSize
+        : 'base',
+    fontScale:
+      Number.isFinite(savedScale) && savedScale >= 0.8 && savedScale <= 1.5
+        ? savedScale
+        : undefined,
+    glossaryAnnotationsEnabled,
+    eyeComfortWarmth: savedEye === 'true',
+    splitPaneOpen: savedSplit === null ? true : savedSplit !== 'false',
+  };
+}
+
+export function applyCloudReadingSettings(settings: CloudReadingSettings): void {
+  if (settings.theme === 'light' || settings.theme === 'dark' || settings.theme === 'sepia') {
+    const current = safeStorage.getItem('lu_reading_theme');
+    if (current !== settings.theme) {
+      safeStorage.setItem('lu_reading_theme', settings.theme);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(
+          new CustomEvent('lu_reading_theme_change', { detail: settings.theme }),
+        );
+      }
+    }
+  }
+  if (settings.fontFamily === 'serif' || settings.fontFamily === 'sans') {
+    safeStorage.setItem('lu_reading_font_family', settings.fontFamily);
+  }
+  if (
+    settings.fontSize === 'sm' ||
+    settings.fontSize === 'base' ||
+    settings.fontSize === 'lg' ||
+    settings.fontSize === 'xl'
+  ) {
+    const current = safeStorage.getItem('lu_reading_font_size');
+    if (current !== settings.fontSize) {
+      safeStorage.setItem('lu_reading_font_size', settings.fontSize);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(
+          new CustomEvent('lu_reading_font_size_change', { detail: settings.fontSize }),
+        );
+      }
+    }
+  }
+  if (
+    typeof settings.fontScale === 'number' &&
+    Number.isFinite(settings.fontScale) &&
+    settings.fontScale >= 0.8 &&
+    settings.fontScale <= 1.5
+  ) {
+    safeStorage.setItem('lu_island_font_scale', String(settings.fontScale));
+  }
+  if (typeof settings.eyeComfortWarmth === 'boolean') {
+    safeStorage.setItem('lu_eye_comfort_warmth', String(settings.eyeComfortWarmth));
+  }
+  if (typeof settings.splitPaneOpen === 'boolean') {
+    safeStorage.setItem('lu_split_pane_open', String(settings.splitPaneOpen));
+  }
+}
+
+export function readAllLocalQuizStates(): Record<QuizCourseId, GdhQuizPersistedState> {
+  const gdhStore = createCourseQuizStore(QUIZ_COURSE_CONFIGS.gdh);
+  const pldcStore = createCourseQuizStore(QUIZ_COURSE_CONFIGS.pldc);
+  return {
+    gdh: gdhStore.loadState(),
+    pldc: pldcStore.loadState(),
+  };
+}
+
+export function mergeAndSaveAllQuizStates(
+  cloudQuizStates: Readonly<Partial<Record<QuizCourseId, GdhQuizPersistedState>>>,
+): Record<QuizCourseId, GdhQuizPersistedState> {
+  const courseIds: readonly QuizCourseId[] = ['gdh', 'pldc'];
+  const result = {} as Record<QuizCourseId, GdhQuizPersistedState>;
+  let changedAny = false;
+
+  for (const courseId of courseIds) {
+    const store = createCourseQuizStore(QUIZ_COURSE_CONFIGS[courseId]);
+    const local = store.loadState();
+    const cloud = cloudQuizStates[courseId];
+    if (cloud && typeof cloud === 'object') {
+      const merged = mergeQuizPersistedState(local, cloud);
+      store.saveRawState(merged, true);
+      result[courseId] = merged;
+      changedAny = true;
+    } else {
+      result[courseId] = local;
+    }
+  }
+
+  if (changedAny && typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(QUIZ_CLOUD_MERGED_EVENT));
+  }
+  return result;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+export async function fetchAccountSyncSnapshot(
+  userId: string,
+): Promise<CloudAccountSyncPayload | null> {
+  if (!supabase || !isSupabaseConfigured || import.meta.env.MODE === 'test') return null;
+
+  try {
+    const { data, error } = await supabase
+      .from('user_account_sync')
+      .select('*')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (error || !data) {
+      if (error) {
+        console.warn('[Learning Universe] Chưa thể đọc bảng user_account_sync:', error.message);
+      }
+      return null;
+    }
+
+    const row = data as Record<string, unknown>;
+    const exerciseStatus: Record<string, ExercisePracticeStatus> = {};
+    if (isRecord(row.exercise_status)) {
+      for (const [k, v] of Object.entries(row.exercise_status)) {
+        if (v === 'todo' || v === 'review' || v === 'done') {
+          exerciseStatus[k] = v;
+        }
+      }
+    }
+
+    const lastVisitedBySubject: Record<string, LastVisitedEntry> = {};
+    if (isRecord(row.last_visited_by_subject)) {
+      for (const [k, v] of Object.entries(row.last_visited_by_subject)) {
+        if (
+          isRecord(v) &&
+          typeof v.subjectId === 'string' &&
+          typeof v.lessonId === 'string' &&
+          typeof v.visitedAt === 'string'
+        ) {
+          lastVisitedBySubject[k] = {
+            subjectId: v.subjectId,
+            lessonId: v.lessonId,
+            visitedAt: v.visitedAt,
+          };
+        }
+      }
+    }
+
+    let lastVisitedGlobal: LastVisitedEntry | null = null;
+    if (
+      isRecord(row.last_visited_global) &&
+      typeof row.last_visited_global.subjectId === 'string' &&
+      typeof row.last_visited_global.lessonId === 'string' &&
+      typeof row.last_visited_global.visitedAt === 'string'
+    ) {
+      lastVisitedGlobal = {
+        subjectId: row.last_visited_global.subjectId,
+        lessonId: row.last_visited_global.lessonId,
+        visitedAt: row.last_visited_global.visitedAt,
+      };
+    }
+
+    const quizStates: Partial<Record<QuizCourseId, GdhQuizPersistedState>> = {};
+    if (isRecord(row.quiz_states)) {
+      if (isRecord(row.quiz_states.gdh)) {
+        quizStates.gdh = row.quiz_states.gdh as unknown as GdhQuizPersistedState;
+      }
+      if (isRecord(row.quiz_states.pldc)) {
+        quizStates.pldc = row.quiz_states.pldc as unknown as GdhQuizPersistedState;
+      }
+    }
+
+    const readingSettings: CloudReadingSettings = isRecord(row.reading_settings)
+      ? (row.reading_settings as unknown as CloudReadingSettings)
+      : {};
+
+    const dashboardLayout = isRecord(row.dashboard_layout)
+      ? normalizeDashboardLayout(row.dashboard_layout as unknown as DashboardLayoutConfig)
+      : undefined;
+
+    const reviewedLessons: Record<string, string> = {};
+    if (isRecord(row.reviewed_lessons)) {
+      for (const [k, v] of Object.entries(row.reviewed_lessons)) {
+        if (typeof v === 'string' && v) {
+          reviewedLessons[k] = v;
+        }
+      }
+    }
+
+    return {
+      exerciseStatus,
+      lastVisitedBySubject,
+      lastVisitedGlobal,
+      quizStates,
+      readingSettings,
+      dashboardLayout,
+      reviewedLessons,
+      updatedAt: typeof row.updated_at === 'string' ? row.updated_at : undefined,
+    };
+  } catch (err) {
+    console.warn('[Learning Universe] Ngoại lệ khi nạp user_account_sync:', err);
+    return null;
+  }
+}
+
+export async function pushAccountSyncSnapshot(
+  userId: string,
+  payload: CloudAccountSyncPayload,
+): Promise<{ readonly ok: boolean; readonly error?: string; readonly syncedAt?: string }> {
+  const now = new Date().toISOString();
+  if (!supabase || !isSupabaseConfigured || import.meta.env.MODE === 'test') {
+    return { ok: true, syncedAt: now };
+  }
+
+  try {
+    const { error } = await supabase.from('user_account_sync').upsert({
+      user_id: userId,
+      exercise_status: payload.exerciseStatus,
+      last_visited_by_subject: payload.lastVisitedBySubject,
+      last_visited_global: payload.lastVisitedGlobal,
+      quiz_states: payload.quizStates,
+      reading_settings: payload.readingSettings,
+      dashboard_layout: payload.dashboardLayout ?? null,
+      reviewed_lessons: payload.reviewedLessons,
+      updated_at: now,
+    });
+
+    if (error) {
+      console.warn('[Learning Universe] Lỗi đồng bộ user_account_sync:', error.message);
+      return { ok: false, error: error.message };
+    }
+
+    return { ok: true, syncedAt: now };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Lỗi kết nối đồng bộ đám mây';
+    console.warn('[Learning Universe] Ngoại lệ đồng bộ user_account_sync:', err);
+    return { ok: false, error: message };
+  }
+}
+
+export async function updateOwnProfileFullName(
+  userId: string,
+  fullName: string,
+): Promise<{ readonly ok: boolean; readonly error?: string }> {
+  const trimmed = fullName.trim();
+  if (!trimmed) {
+    return { ok: false, error: 'Họ và tên không được để trống.' };
+  }
+
+  if (!supabase || !isSupabaseConfigured || import.meta.env.MODE === 'test') {
+    return { ok: true };
+  }
+
+  try {
+    const { error } = await supabase
+      .from('profiles')
+      .update({
+        full_name: trimmed,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', userId);
+
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Không thể cập nhật họ và tên.',
+    };
+  }
+}

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { safeStorage, STORAGE_KEYS } from '@/utils/safeStorage';
+import { mergeReviewedLessons, notifyAccountSyncDirty } from '@/services/supabase/account-sync';
 import {
   deleteExamMilestoneFromSupabase,
   deleteStudyTaskFromSupabase,
@@ -79,6 +80,14 @@ export interface AddMilestoneInput {
   readonly subjectSlug?: WorkspaceSubjectSlug | null;
 }
 
+export interface GuestMigrationSummary {
+  readonly tasksCount: number;
+  readonly milestonesCount: number;
+  readonly pomodoroCount: number;
+  readonly reviewedCount: number;
+  readonly totalCount: number;
+}
+
 export interface WorkspaceState {
   /** Khóa tài khoản đang hoạt động (`user.id` khi đã đăng nhập, `'guest'` khi là khách) */
   readonly activeAccountKey: string;
@@ -99,7 +108,18 @@ export interface WorkspaceState {
   moveDashboardSection: (sectionId: DashboardSectionId, direction: 'up' | 'down') => void;
   resetDashboardLayout: () => void;
   markLessonReviewed: (lessonId: string, dateKey?: string) => void;
+  migrateGuestBucketToAccount: (userId: string) => GuestMigrationSummary;
   mergeCloudWorkspaceData: (userId: string, cloud: CloudWorkspacePayload) => void;
+  mergeExtendedWorkspaceData: (
+    userId: string,
+    data: {
+      readonly dashboardLayout?: {
+        readonly order: readonly DashboardSectionId[];
+        readonly hidden: readonly DashboardSectionId[];
+      };
+      readonly reviewedLessons?: Readonly<Record<string, string>>;
+    },
+  ) => void;
   resetWorkspaceStore: () => void;
 }
 
@@ -453,6 +473,9 @@ export const useWorkspaceStore = create<WorkspaceState>()(
             },
           },
         });
+        if (accountKey !== GUEST_ACCOUNT_KEY) {
+          notifyAccountSyncDirty();
+        }
       },
 
       moveDashboardSection: (sectionId, direction) => {
@@ -485,6 +508,9 @@ export const useWorkspaceStore = create<WorkspaceState>()(
             },
           },
         });
+        if (accountKey !== GUEST_ACCOUNT_KEY) {
+          notifyAccountSyncDirty();
+        }
       },
 
       resetDashboardLayout: () => {
@@ -505,6 +531,9 @@ export const useWorkspaceStore = create<WorkspaceState>()(
             },
           },
         });
+        if (accountKey !== GUEST_ACCOUNT_KEY) {
+          notifyAccountSyncDirty();
+        }
       },
 
       markLessonReviewed: (lessonId, dateKey) => {
@@ -527,6 +556,143 @@ export const useWorkspaceStore = create<WorkspaceState>()(
               updatedAt: new Date().toISOString(),
             },
           },
+        });
+        if (accountKey !== GUEST_ACCOUNT_KEY) {
+          notifyAccountSyncDirty();
+        }
+      },
+
+      migrateGuestBucketToAccount: (userId) => {
+        const cleanId = userId.trim();
+        if (!cleanId || cleanId === GUEST_ACCOUNT_KEY) {
+          return {
+            tasksCount: 0,
+            milestonesCount: 0,
+            pomodoroCount: 0,
+            reviewedCount: 0,
+            totalCount: 0,
+          };
+        }
+
+        const state = get();
+        const guest = state.buckets[GUEST_ACCOUNT_KEY];
+        if (!guest) {
+          return {
+            tasksCount: 0,
+            milestonesCount: 0,
+            pomodoroCount: 0,
+            reviewedCount: 0,
+            totalCount: 0,
+          };
+        }
+
+        const guestReviewed = guest.reviewedLessons ?? {};
+        const guestReviewedKeys = Object.keys(guestReviewed);
+        const hasGuestData =
+          guest.tasks.length > 0 ||
+          guest.milestones.length > 0 ||
+          guest.pomodoroLogs.length > 0 ||
+          guestReviewedKeys.length > 0;
+
+        if (!hasGuestData) {
+          return {
+            tasksCount: 0,
+            milestonesCount: 0,
+            pomodoroCount: 0,
+            reviewedCount: 0,
+            totalCount: 0,
+          };
+        }
+
+        const target = state.buckets[cleanId] ?? createEmptyBucket();
+
+        const taskById = new Map<string, StudyTaskItem>();
+        for (const t of target.tasks) taskById.set(t.id, t);
+        const addedTasks: StudyTaskItem[] = [];
+        for (const t of guest.tasks) {
+          if (!taskById.has(t.id)) {
+            taskById.set(t.id, t);
+            addedTasks.push(t);
+          }
+        }
+
+        const milestoneById = new Map<string, ExamMilestoneItem>();
+        for (const m of target.milestones) milestoneById.set(m.id, m);
+        const addedMilestones: ExamMilestoneItem[] = [];
+        for (const m of guest.milestones) {
+          if (!milestoneById.has(m.id)) {
+            milestoneById.set(m.id, m);
+            addedMilestones.push(m);
+          }
+        }
+
+        const targetLogSet = new Set(target.pomodoroLogs);
+        const addedPomodoros = guest.pomodoroLogs.filter((stamp) => !targetLogSet.has(stamp));
+        const mergedLogs = Array.from(new Set([...target.pomodoroLogs, ...guest.pomodoroLogs]))
+          .sort()
+          .slice(-240);
+
+        const targetReviewed = target.reviewedLessons ?? {};
+        const addedReviewedCount = guestReviewedKeys.filter((k) => !targetReviewed[k]).length;
+        const mergedReviewed = mergeReviewedLessons(targetReviewed, guestReviewed);
+
+        const nextBuckets = { ...state.buckets };
+        nextBuckets[cleanId] = {
+          ...target,
+          tasks: Array.from(taskById.values()).sort((a, b) =>
+            b.createdAt.localeCompare(a.createdAt),
+          ),
+          milestones: Array.from(milestoneById.values()).sort((a, b) =>
+            a.examDate.localeCompare(b.examDate),
+          ),
+          pomodoroLogs: mergedLogs,
+          reviewedLessons: mergedReviewed,
+          updatedAt: new Date().toISOString(),
+        };
+        delete nextBuckets[GUEST_ACCOUNT_KEY];
+
+        set({ buckets: nextBuckets });
+
+        for (const task of addedTasks) {
+          void syncStudyTaskToSupabase(cleanId, task);
+        }
+        for (const milestone of addedMilestones) {
+          void syncExamMilestoneToSupabase(cleanId, milestone);
+        }
+        if (addedPomodoros.length > 0) {
+          void syncStudyPreferencesToSupabase(cleanId, nextBuckets[cleanId].weeklyGoal, mergedLogs);
+        }
+
+        const summary: GuestMigrationSummary = {
+          tasksCount: addedTasks.length,
+          milestonesCount: addedMilestones.length,
+          pomodoroCount: addedPomodoros.length,
+          reviewedCount: addedReviewedCount,
+          totalCount:
+            addedTasks.length + addedMilestones.length + addedPomodoros.length + addedReviewedCount,
+        };
+        return summary;
+      },
+
+      mergeExtendedWorkspaceData: (userId, data) => {
+        if (!userId) return;
+        set((state) => {
+          const local = state.buckets[userId] ?? createEmptyBucket();
+          return {
+            buckets: {
+              ...state.buckets,
+              [userId]: {
+                ...local,
+                dashboardLayout: data.dashboardLayout
+                  ? normalizeDashboardLayout(data.dashboardLayout)
+                  : local.dashboardLayout,
+                reviewedLessons: data.reviewedLessons
+                  ? mergeReviewedLessons(local.reviewedLessons ?? {}, data.reviewedLessons)
+                  : local.reviewedLessons,
+                updatedAt: new Date().toISOString(),
+              },
+            },
+          };
         });
       },
 

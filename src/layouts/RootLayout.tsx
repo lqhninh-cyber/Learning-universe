@@ -5,7 +5,7 @@ import { Footer } from '@/components/layout/Footer';
 import { IslandProvider, useIsland } from '@/context/IslandContext';
 import { LayoutProvider } from '@/context/LayoutContext';
 import { ReadingSettingsProvider, useReadingSettings } from '@/context/ReadingSettingsContext';
-import { AuthModal, AuthProvider, PendingNoticeDialog } from '@/features/auth';
+import { AuthModal, AuthProvider, PendingNoticeDialog, useAuth } from '@/features/auth';
 import { LoginPromptDialog } from '@/features/learning';
 import { PaperGrain } from '@/shared/components/PaperGrain';
 import { ROUTES } from '@/shared/config/routes';
@@ -31,6 +31,7 @@ function RootLayoutContent() {
 
   const { theme } = useReadingSettings();
   const { setRoutePathname, readerSettings, triggerIslandNotice } = useIsland();
+  const { lastGuestMergeSummary } = useAuth();
   const isDarkApp = theme === 'dark' || (isLessonPage && readerSettings.isDarkMode);
   const isSepiaLesson = isLessonPage && !isDarkApp && theme === 'sepia';
   const isEyeComfort =
@@ -49,6 +50,15 @@ function RootLayoutContent() {
       });
     });
   }, [triggerIslandNotice]);
+
+  // Thông báo khi dữ liệu ở chế độ Khách vừa được tự động gộp vào tài khoản đăng nhập
+  useEffect(() => {
+    if (!lastGuestMergeSummary || lastGuestMergeSummary.totalCount <= 0) return;
+    triggerIslandNotice({
+      text: `Đã gộp ${lastGuestMergeSummary.totalCount} mục dữ liệu từ phiên Khách vào tài khoản và đồng bộ đám mây.`,
+      type: 'success',
+    });
+  }, [lastGuestMergeSummary, triggerIslandNotice]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;

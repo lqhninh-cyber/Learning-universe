@@ -1,6 +1,12 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import {
+  mergeExerciseStatus,
+  mergeLastVisitedBySubject,
+  notifyAccountSyncDirty,
+  pickLatestVisited,
+} from '@/services/supabase/account-sync';
+import {
   syncBookmarkToSupabase,
   syncNoteToSupabase,
   syncProgressToSupabase,
@@ -73,6 +79,12 @@ export interface LearningState {
     readonly bookmarkedLessons?: Record<string, string>;
     readonly lessonNotes?: Record<string, LessonNoteEntry>;
   }) => void;
+  mergeExtendedLearningData: (data: {
+    readonly exerciseStatus?: Readonly<Record<string, ExercisePracticeStatus>>;
+    readonly lastVisitedBySubject?: Readonly<Record<string, LastVisitedEntry>>;
+    readonly lastVisitedGlobal?: LastVisitedEntry | null;
+    readonly glossaryAnnotationsEnabled?: boolean;
+  }) => void;
   importLearningSnapshot: (
     data: {
       readonly completedLessons: Readonly<Record<string, string>>;
@@ -120,6 +132,9 @@ export const useLearningStore = create<LearningState>()(
           },
           lastVisitedGlobal: entry,
         }));
+        if (get().currentUserId) {
+          notifyAccountSyncDirty();
+        }
       },
 
       toggleLessonCompleted: (lessonId) => {
@@ -177,6 +192,9 @@ export const useLearningStore = create<LearningState>()(
           }
           return { exerciseStatus: next };
         });
+        if (get().currentUserId) {
+          notifyAccountSyncDirty();
+        }
       },
 
       cycleExerciseStatus: (lessonId, exerciseId) => {
@@ -189,10 +207,16 @@ export const useLearningStore = create<LearningState>()(
 
       toggleGlossaryAnnotations: () => {
         set((state) => ({ glossaryAnnotationsEnabled: !state.glossaryAnnotationsEnabled }));
+        if (get().currentUserId) {
+          notifyAccountSyncDirty();
+        }
       },
 
       setGlossaryAnnotationsEnabled: (enabled) => {
         set({ glossaryAnnotationsEnabled: enabled });
+        if (get().currentUserId) {
+          notifyAccountSyncDirty();
+        }
       },
 
       saveLessonNote: (lessonId, body) => {
@@ -264,6 +288,25 @@ export const useLearningStore = create<LearningState>()(
             ...state.lessonNotes,
             ...(cloudData.lessonNotes ?? {}),
           },
+        }));
+      },
+
+      mergeExtendedLearningData: (data) => {
+        set((state) => ({
+          exerciseStatus: data.exerciseStatus
+            ? mergeExerciseStatus(state.exerciseStatus, data.exerciseStatus)
+            : state.exerciseStatus,
+          lastVisitedBySubject: data.lastVisitedBySubject
+            ? mergeLastVisitedBySubject(state.lastVisitedBySubject, data.lastVisitedBySubject)
+            : state.lastVisitedBySubject,
+          lastVisitedGlobal: pickLatestVisited(
+            state.lastVisitedGlobal,
+            data.lastVisitedGlobal ?? null,
+          ),
+          glossaryAnnotationsEnabled:
+            typeof data.glossaryAnnotationsEnabled === 'boolean'
+              ? data.glossaryAnnotationsEnabled
+              : state.glossaryAnnotationsEnabled,
         }));
       },
 

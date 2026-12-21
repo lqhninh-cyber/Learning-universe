@@ -184,6 +184,16 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   const [persisted, setPersisted] = useState<GdhQuizPersistedState>(() => store.loadState());
   const isDesktop = useSyncExternalStore(subscribeDesktop, getDesktopSnapshot, () => true);
 
+  // Tự động làm mới trạng thái trắc nghiệm nếu đồng bộ đám mây vừa hợp nhất dữ liệu mới
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onCloudMerged = () => {
+      setPersisted(store.loadState());
+    };
+    window.addEventListener('lu_quiz_cloud_merged', onCloudMerged);
+    return () => window.removeEventListener('lu_quiz_cloud_merged', onCloudMerged);
+  }, [store]);
+
   const featuredIds = config.featuredFilter?.ids;
   const resolvedInitialMode: QuizMode = initialMode ?? persisted.preferences.lastMode;
   const rawInitialScope: QuizScopeFilter = initialScope ?? persisted.preferences.scope;

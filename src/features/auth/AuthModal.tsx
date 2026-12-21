@@ -1,6 +1,16 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { CheckCircle2, GraduationCap, ShieldAlert, X } from 'lucide-react';
+import {
+  Bookmark,
+  CheckCircle2,
+  Cloud,
+  GraduationCap,
+  ShieldAlert,
+  Sparkles,
+  Trophy,
+  X,
+} from 'lucide-react';
 import { useState } from 'react';
+import { useLearningStore } from '@/features/learning';
 import { Button } from '@/shared/ui';
 import { DEMO_ADMIN, DEMO_APPROVED_STUDENT, DEMO_PENDING_STUDENT } from './mock-users';
 import { useAuth } from './useAuth';
@@ -28,10 +38,36 @@ function GoogleIcon({ className }: { readonly className?: string }) {
   );
 }
 
+const ACCOUNT_BENEFITS = [
+  {
+    Icon: Cloud,
+    title: 'Đồng bộ đám mây xuyên thiết bị',
+    detail:
+      'Tiến độ bài học, bài tập tự luận, vị trí đọc tiếp và giao diện luôn theo bạn từ laptop sang điện thoại.',
+  },
+  {
+    Icon: Trophy,
+    title: 'Giữ trọn Sổ tay câu sai & Lịch sử thi thử',
+    detail:
+      'Bảo toàn kết quả luyện tập và thi thử Giáo dục học & Pháp luật đại cương, không lo mất khi xóa cache.',
+  },
+  {
+    Icon: Bookmark,
+    title: 'Trang Hồ sơ Học viên riêng (/ho-so)',
+    detail:
+      'Quản lý tập trung bài đã lưu, sổ ghi chú cá nhân, kế hoạch ôn thi và tự động gộp dữ liệu làm dở.',
+  },
+] as const;
+
 export function AuthModal() {
   const { isAuthModalOpen, closeAuthModal, signInWithGoogle, setMockUser, isMockMode } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const handleDismiss = () => {
+    closeAuthModal();
+    useLearningStore.getState().dismissPrompt();
+  };
 
   const handleGoogleSignIn = async () => {
     try {
@@ -48,19 +84,30 @@ export function AuthModal() {
   };
 
   return (
-    <DialogPrimitive.Root open={isAuthModalOpen} onOpenChange={(open) => !open && closeAuthModal()}>
+    <DialogPrimitive.Root
+      open={isAuthModalOpen}
+      onOpenChange={(open) => {
+        if (!open) handleDismiss();
+      }}
+    >
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs" />
-        <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 w-[92vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-6 text-[var(--text-main)] shadow-2xl focus:outline-none">
+        <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-[92vw] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-6 text-[var(--text-main)] shadow-2xl focus:outline-none">
           <div className="flex items-start justify-between gap-4">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-xs">
-              <GraduationCap className="h-6 w-6 text-[var(--accent-os)]" aria-hidden="true" />
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-xs">
+                <GraduationCap className="h-6 w-6 text-[var(--accent-os)]" aria-hidden="true" />
+              </div>
+              <span className="inline-flex items-center gap-1 rounded-full border border-[var(--accent-os)]/30 bg-[var(--accent-os)]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-os)]">
+                <Sparkles className="h-3 w-3" aria-hidden="true" />
+                Kích hoạt tức thì
+              </span>
             </div>
             <DialogPrimitive.Close asChild>
               <button
                 type="button"
                 aria-label="Đóng hộp thoại đăng nhập"
-                className="rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-main)]"
+                className="cursor-pointer rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-main)]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -71,10 +118,27 @@ export function AuthModal() {
             Đăng nhập Không gian Học viên
           </DialogPrimitive.Title>
 
-          <DialogPrimitive.Description className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-            Đăng nhập bằng tài khoản Google để kích hoạt tính năng lưu tiến độ học tập, ghi chú bài
-            giảng và danh sách bài học yêu thích.
+          <DialogPrimitive.Description className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+            Sử dụng tài khoản Google để kích hoạt ngay đồng bộ đám mây và mở khóa Hồ sơ Học tập cá
+            nhân.
           </DialogPrimitive.Description>
+
+          {/* Danh sách 3 lợi ích nổi bật */}
+          <ul className="mt-4 space-y-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5">
+            {ACCOUNT_BENEFITS.map(({ Icon, title, detail }) => (
+              <li key={title} className="flex items-start gap-2.5">
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-os)]/12 text-[var(--accent-os)]">
+                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-[var(--text-main)]">{title}</p>
+                  <p className="mt-0.5 text-[11.5px] leading-snug text-[var(--text-secondary)]">
+                    {detail}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
 
           {errorMessage && (
             <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200">
@@ -91,22 +155,24 @@ export function AuthModal() {
               type="button"
               disabled={isSubmitting}
               onClick={handleGoogleSignIn}
-              className="flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3 text-sm font-medium text-[var(--text-main)] shadow-xs transition-colors hover:border-[var(--accent-os)]/50 hover:bg-[var(--bg-shell)] focus:ring-2 focus:ring-[var(--accent-os)]/40 focus:outline-none disabled:opacity-60"
+              className="flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl bg-[var(--accent-os)] px-4 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:opacity-95 focus:ring-2 focus:ring-[var(--accent-os)]/40 focus:outline-none active:scale-[0.98] disabled:opacity-60"
             >
-              <GoogleIcon className="h-5 w-5 shrink-0" />
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white">
+                <GoogleIcon className="h-4 w-4 shrink-0" />
+              </span>
               <span>{isSubmitting ? 'Đang kết nối...' : 'Đăng nhập với Google'}</span>
             </button>
           </div>
 
-          <div className="mt-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+          <div className="mt-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-shell)] p-3 text-xs leading-relaxed text-[var(--text-secondary)]">
             <div className="flex items-center gap-1.5 font-medium text-[var(--text-main)]">
               <CheckCircle2 className="h-3.5 w-3.5 text-[var(--accent-os)]" aria-hidden="true" />
               <span>Chính sách Học thuật Mở (Quyết định D1):</span>
             </div>
             <p className="mt-1">
               Bạn luôn có thể đọc và tra cứu tự do 100% nội dung lý thuyết, định lý và bài tập mà
-              không cần đăng nhập. Sau khi đăng ký, tài khoản sẽ được Ban biên tập xét duyệt quyền
-              Học viên chính thức.
+              không cần đăng nhập. Khi đăng nhập, dữ liệu bạn vừa học trên trình duyệt này sẽ được
+              tự động gộp và đồng bộ an toàn.
             </p>
           </div>
 
@@ -130,7 +196,7 @@ export function AuthModal() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="text-xs text-emerald-700 hover:text-emerald-800"
+                  className="text-xs text-emerald-700 hover:text-emerald-800 dark:text-emerald-400"
                   onClick={() => {
                     setMockUser(DEMO_APPROVED_STUDENT);
                     closeAuthModal();
@@ -141,7 +207,7 @@ export function AuthModal() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="text-xs text-amber-700 hover:text-amber-800"
+                  className="text-xs text-amber-700 hover:text-amber-800 dark:text-amber-400"
                   onClick={() => {
                     setMockUser(DEMO_PENDING_STUDENT);
                     closeAuthModal();

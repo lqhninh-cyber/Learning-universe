@@ -152,8 +152,17 @@ describe('Giai đoạn 3 — Không gian học tập công khai & Điều hướ
       await screen.findByRole('heading', { name: /Lưu tiến độ hoàn thành bài học/i }),
     ).toBeInTheDocument();
 
-    // Bấm "Kích hoạt Chế độ Học viên" -> tự động hoàn tất thao tác đang dở
-    await user.click(screen.getByRole('button', { name: /Kích hoạt Chế độ Học viên/i }));
+    // Bấm "Đăng nhập với Google" trong LoginPromptDialog (không còn nút lách lưu cục bộ)
+    expect(
+      screen.queryByRole('button', { name: /Kích hoạt Chế độ Học viên/i }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Đăng nhập với Google/i }));
+
+    // Mở AuthModal và bấm đăng nhập -> kích hoạt tức thì & tự động hoàn tất thao tác đang dở
+    expect(
+      await screen.findByRole('heading', { name: /Đăng nhập Không gian Học viên/i }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Đăng nhập với Google/i }));
     expect(
       (await screen.findAllByRole('button', { name: /Đã hoàn thành bài học/i })).length,
     ).toBeGreaterThan(0);

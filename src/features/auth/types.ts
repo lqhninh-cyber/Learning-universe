@@ -1,5 +1,8 @@
+import type { GuestMigrationSummary } from '@/features/workspace';
+
 export type UserRole = 'student' | 'admin';
 export type UserStatus = 'pending' | 'approved' | 'rejected';
+export type CloudSyncStatus = 'idle' | 'syncing' | 'synced' | 'offline' | 'error';
 
 export interface UserProfile {
   readonly id: string;
@@ -23,11 +26,20 @@ export interface AuthContextValue {
   readonly isMockMode: boolean;
   readonly isAuthModalOpen: boolean;
   readonly isPendingNoticeOpen: boolean;
+  readonly cloudSyncStatus: CloudSyncStatus;
+  readonly lastSyncedAt: string | null;
+  readonly lastSyncError: string | null;
+  readonly lastGuestMergeSummary: GuestMigrationSummary | null;
   readonly openAuthModal: () => void;
   readonly closeAuthModal: () => void;
   readonly openPendingNotice: () => void;
   readonly closePendingNotice: () => void;
   readonly signInWithGoogle: () => Promise<void>;
   readonly signOut: () => Promise<void>;
+  readonly syncNow: () => Promise<void>;
+  readonly updateProfileName: (
+    fullName: string,
+  ) => Promise<{ readonly ok: boolean; readonly error?: string }>;
+  readonly clearGuestMergeNotice: () => void;
   readonly setMockUser: (profile: UserProfile | null) => void;
 }

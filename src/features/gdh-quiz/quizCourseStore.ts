@@ -15,6 +15,7 @@ import {
   removeWrongQuestion,
   resetPracticeProgress,
   saveExamSession,
+  saveGdhQuizState,
   serializeProgressBackup,
   updateQuizPreferences,
 } from './quizStorage';
@@ -47,6 +48,7 @@ type TailArgs<F> = F extends (...args: infer A) => unknown ? A : never;
 export interface QuizCourseStore {
   readonly storage: SyncSafeStorage;
   readonly loadState: () => GdhQuizPersistedState;
+  readonly saveRawState: (state: GdhQuizPersistedState, silent?: boolean) => void;
   readonly loadExamSession: () => ReturnType<typeof loadExamSession>;
   readonly saveExamSession: (session: TailArgs<typeof saveExamSession>[0]) => void;
   readonly clearExamSession: () => void;
@@ -115,6 +117,7 @@ export function createCourseQuizStore(
       }
       return state;
     },
+    saveRawState: (state, silent = false) => saveGdhQuizState(state, storage, silent),
     loadExamSession: () => loadExamSession(storage),
     saveExamSession: (session) => saveExamSession(session, storage),
     clearExamSession: () => clearExamSession(storage),

@@ -1,5 +1,5 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { Bookmark, CheckCircle2, Clock, FileEdit, UserCheck, X } from 'lucide-react';
+import { Bookmark, CheckCircle2, Clock, Cloud, FileEdit, LogIn, Sparkles, X } from 'lucide-react';
 import { useAuth } from '@/features/auth';
 import { Button } from '@/shared/ui';
 import { type PendingLearningActionType, useLearningStore } from './learning-store';
@@ -15,30 +15,30 @@ const ACTION_LABELS: Record<
   complete: {
     title: 'Lưu tiến độ hoàn thành bài học',
     description:
-      'Đánh dấu bài học đã hoàn thành để theo dõi tiến độ theo từng chương và đồng bộ dữ liệu học tập cá nhân.',
+      'Đăng nhập để đánh dấu bài học đã hoàn thành, tính % tiến độ theo từng chương và đồng bộ xuyên thiết bị.',
     Icon: CheckCircle2,
   },
   bookmark: {
     title: 'Lưu vào danh sách bài học yêu thích',
     description:
-      'Lưu lại các bài học quan trọng để ôn tập nhanh trước kỳ thi hoặc tra cứu lại các định lý cốt lõi.',
+      'Đăng nhập để lưu các bài học trọng tâm vào Hồ sơ cá nhân, giúp ôn tập nhanh trước kỳ thi trên mọi thiết bị.',
     Icon: Bookmark,
   },
   note: {
     title: 'Ghi chú cá nhân theo bài học',
     description:
-      'Viết nhận xét, ý tưởng chứng minh hoặc tóm tắt riêng của bạn ngay bên cạnh nội dung bài học.',
+      'Đăng nhập để viết nhận xét, ý tưởng chứng minh và lưu trữ lâu dài trong Sổ ghi chú cá nhân của bạn.',
     Icon: FileEdit,
   },
 };
 
 export function LoginPromptDialog() {
   const pendingAction = useLearningStore((state) => state.pendingPromptAction);
-  const enableLearnerMode = useLearningStore((state) => state.enableLearnerMode);
   const dismissPrompt = useLearningStore((state) => state.dismissPrompt);
-  const { user, isPending, openAuthModal } = useAuth();
+  const { user, isPending, isAuthModalOpen, openAuthModal } = useAuth();
 
-  const open = pendingAction !== null;
+  // Giữ pendingAction trong store khi chuyển sang AuthModal để sau khi đăng nhập sẽ tự hoàn tất thao tác
+  const open = pendingAction !== null && !isAuthModalOpen;
   const meta = pendingAction ? ACTION_LABELS[pendingAction.type] : ACTION_LABELS.complete;
   const IconComponent = isPending ? Clock : meta.Icon;
 
@@ -61,7 +61,7 @@ export function LoginPromptDialog() {
               <button
                 type="button"
                 aria-label="Đóng hộp thoại"
-                className="rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-main)]"
+                className="cursor-pointer rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-main)]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -83,7 +83,7 @@ export function LoginPromptDialog() {
               </DialogPrimitive.Description>
               <div className="mt-4 rounded-xl border border-amber-200/80 bg-amber-50/50 p-3.5 text-xs leading-relaxed text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-200">
                 Tính năng lưu tiến độ, ghi chú cá nhân và bài học yêu thích sẽ được mở khóa tự động
-                ngay khi Ban biên tập duyệt quyền Học viên cho bạn.
+                ngay khi tài khoản được kích hoạt.
               </div>
               <div className="mt-6 flex justify-end">
                 <Button variant="subject" size="sm" onClick={dismissPrompt}>
@@ -100,37 +100,44 @@ export function LoginPromptDialog() {
                 {meta.description}
               </DialogPrimitive.Description>
 
-              <div className="mt-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                Theo{' '}
-                <strong className="font-semibold text-[var(--text-main)]">Quyết định D1</strong>,
-                khách chưa đăng nhập được đọc toàn bộ lý thuyết, định nghĩa, định lý và chứng minh
-                công khai. Khi đăng nhập hoặc kích hoạt chế độ học viên, thao tác vừa chọn sẽ được
-                hoàn tất ngay lập tức.
+              <div className="mt-4 space-y-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                <div className="flex items-center gap-1.5 font-semibold text-[var(--text-main)]">
+                  <Cloud className="h-3.5 w-3.5 text-[var(--accent-os)]" aria-hidden="true" />
+                  <span>Đặc quyền khi đăng nhập (Kích hoạt ngay):</span>
+                </div>
+                <ul className="list-disc space-y-1 pl-5">
+                  <li>Tự động hoàn tất thao tác bạn vừa chọn & đồng bộ xuyên thiết bị.</li>
+                  <li>
+                    Gộp toàn bộ bài tập, lịch sử thi thử & Sổ tay câu sai trên trình duyệt này vào
+                    tài khoản.
+                  </li>
+                  <li>Quản lý tập trung tại Trang Hồ sơ Học viên (/ho-so).</li>
+                </ul>
               </div>
 
-              <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <p className="mt-3 flex items-center gap-1.5 text-[11.5px] text-[var(--text-muted)]">
+                <Sparkles
+                  className="h-3.5 w-3.5 shrink-0 text-[var(--accent-heritage)]"
+                  aria-hidden="true"
+                />
+                <span>
+                  Theo <strong>Quyết định D1</strong>, bạn vẫn luôn có thể đọc miễn phí 100% bài học
+                  công khai mà không cần đăng nhập.
+                </span>
+              </p>
+
+              <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                 <Button variant="outline" size="sm" onClick={dismissPrompt}>
                   Để sau (Chế độ Khách)
                 </Button>
                 <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    dismissPrompt();
-                    openAuthModal();
-                  }}
-                  className="text-stone-700"
-                >
-                  Đăng nhập Google
-                </Button>
-                <Button
                   variant="subject"
                   size="sm"
-                  onClick={() => enableLearnerMode()}
+                  onClick={() => openAuthModal()}
                   className="gap-1.5"
                 >
-                  <UserCheck className="h-4 w-4" aria-hidden="true" />
-                  <span>Kích hoạt Chế độ Học viên</span>
+                  <LogIn className="h-4 w-4" aria-hidden="true" />
+                  <span>Đăng nhập với Google</span>
                 </Button>
               </div>
             </>

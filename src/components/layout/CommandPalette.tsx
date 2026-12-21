@@ -440,6 +440,18 @@ export const CommandPalette: FC<CommandPaletteProps> = ({
           'bang viet scrble ink vo o ly ve do thi ham so hinh khong gian 3d geogebra cong thuc',
       },
       {
+        id: 'action-goto-profile',
+        group: 'actions',
+        title: 'Mở Hồ sơ Học tập & Đồng bộ Đám mây',
+        subtitle:
+          'Xem tiến độ học phần, bài đã lưu, sổ ghi chú, lịch sử thi thử & đồng bộ tài khoản',
+        badge: 'Hồ sơ',
+        dotColor: '#1B5E4A',
+        href: ROUTES.profile,
+        searchText:
+          'ho so ca nhan tai khoan dong bo dam may ghi chu bai da luu yeu thich lich su thi thu',
+      },
+      {
         id: 'action-goto-billiards',
         group: 'actions',
         title: 'Đi tới Bida 8-Ball Khoáng Thạch',

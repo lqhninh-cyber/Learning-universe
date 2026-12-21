@@ -71,12 +71,22 @@ export const LeftRail: FC<LeftRailProps> = ({ hiddenInZen = false }) => {
   const { isRailCollapsed, toggleRail, openCommandPalette } = useLayout();
   const { theme, toggleTheme } = useReadingSettings();
   const { activeSubject, readerSettings, setFontScale } = useIsland();
-  const { isAuthenticated, isAdmin, openAuthModal, signOut } = useAuth();
+  const {
+    user,
+    isAuthenticated,
+    isAdmin,
+    cloudSyncStatus,
+    lastSyncedAt,
+    openAuthModal,
+    signOut,
+    syncNow,
+  } = useAuth();
 
   const isStoreAuthenticated = useLearningStore((state) => state.isAuthenticated);
   const completedLessons = useLearningStore((state) => state.completedLessons);
+  const bookmarkedLessons = useLearningStore((state) => state.bookmarkedLessons);
+  const lessonNotes = useLearningStore((state) => state.lessonNotes);
   const lastVisitedGlobal = useLearningStore((state) => state.lastVisitedGlobal);
-  const enableLearnerMode = useLearningStore((state) => state.enableLearnerMode);
   const signOutLearnerMode = useLearningStore((state) => state.signOutLearnerMode);
 
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
@@ -86,6 +96,8 @@ export const LeftRail: FC<LeftRailProps> = ({ hiddenInZen = false }) => {
   const isSepia = theme === 'sepia';
   const isUserLoggedIn = isAuthenticated || isStoreAuthenticated;
   const completedCount = Object.keys(completedLessons).length;
+  const bookmarkCount = Object.keys(bookmarkedLessons).length;
+  const noteCount = Object.keys(lessonNotes).length;
   const activeFontSize = fontScaleToReadingSize(readerSettings.fontScale);
 
   // Đóng menu tài khoản khi đổi route
@@ -400,11 +412,16 @@ export const LeftRail: FC<LeftRailProps> = ({ hiddenInZen = false }) => {
             isSepia={isSepia}
             isAdmin={isAdmin}
             isUserLoggedIn={isUserLoggedIn}
+            user={user}
+            cloudSyncStatus={cloudSyncStatus}
+            lastSyncedAt={lastSyncedAt}
+            onSyncNow={syncNow}
             completedCount={completedCount}
+            bookmarkCount={bookmarkCount}
+            noteCount={noteCount}
             fontSize={activeFontSize}
             onSelectFontSize={handleSelectFontSize}
             onOpenAuthModal={openAuthModal}
-            onEnableLearnerMode={enableLearnerMode}
             onSignOut={handleSignOut}
           />
         </div>

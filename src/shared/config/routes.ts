@@ -25,6 +25,7 @@ export const ROUTES = {
   sanctuary: '/thu-gian',
   sanctuaryTab: (tab: 'di-san' | 'bida') => `/thu-gian?tab=${tab}`,
   adminUsers: '/admin/users',
+  profile: '/ho-so',
   about: '/gioi-thieu',
   auth: {
     signIn: '/dang-nhap',

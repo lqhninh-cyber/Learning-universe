@@ -21,6 +21,7 @@ export {
   useWorkspaceStore,
   type AddMilestoneInput,
   type AddTaskInput,
+  type GuestMigrationSummary,
   type UpdateTaskInput,
   type WorkspaceState,
 } from './workspace-store';

@@ -104,6 +104,17 @@ export const routes: RouteObject[] = [
         },
       },
       {
+        path: ROUTES.profile,
+        lazy: async () => {
+          const { ProfilePage } = await import('@/pages/profile/ProfilePage');
+          return { Component: ProfilePage };
+        },
+      },
+      {
+        path: ROUTES.account.root,
+        element: <Navigate to={ROUTES.profile} replace />,
+      },
+      {
         path: ROUTES.adminUsers,
         lazy: async () => {
           const { ProtectedRoute } = await import('@/features/auth');
