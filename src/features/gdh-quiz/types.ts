@@ -51,7 +51,13 @@ export interface GdhQuizBank {
 export type QuizMode = 'practice' | 'exam';
 
 export type QuizScopeFilter =
-  'all' | 'final-focus' | 'tier-1' | 'supplemental-new' | `part-${GdhPartId}` | 'wrong-book';
+  | 'all'
+  | 'final-focus'
+  | 'top-100'
+  | 'tier-1'
+  | 'supplemental-new'
+  | `part-${GdhPartId}`
+  | 'wrong-book';
 
 export interface QuizFilterConfig {
   readonly scope: QuizScopeFilter;
@@ -60,6 +66,8 @@ export interface QuizFilterConfig {
   readonly shuffleOptions: boolean;
   /** Luyện tập: đẩy các câu đang nằm trong Sổ tay câu sai lên đầu bộ đề. */
   readonly wrongFirst?: boolean;
+  /** Danh sách ID tuyển chọn theo thứ tự cho bộ lọc nổi bật (ví dụ Top 100 GDH). */
+  readonly featuredIds?: readonly string[];
 }
 
 /**

@@ -8,11 +8,14 @@ import {
   countQuestionsByScope,
   DEFAULT_GDH_PARTS,
   filterQuizQuestions,
+  GDH_COURSE_CONFIG,
   GDH_QUIZ_STORAGE_KEY,
+  GDH_TOP_100_IDS,
   GdhQuizWorkspace,
   gradeMockExam,
   loadGdhQuizBank,
   loadGdhQuizState,
+  PLDC_COURSE_CONFIG,
   preparePracticeDeck,
   prepareQuestion,
   recordMockExamSubmission,
@@ -397,6 +400,50 @@ describe('GdhQuizWorkspace & Dynamic JSON Loader — Kiểm thử tích hợp UI
     expect(bank.questions.filter((q) => q.tier === 1)).toHaveLength(250);
     expect(bank.questions.filter((q) => q.flagged)).toHaveLength(24);
     expect(bank.questions.filter((q) => q.sourceExam.startsWith('Bổ trợ'))).toHaveLength(100);
+  });
+
+  it('bộ lọc Top 100 trả về đúng 100 câu hợp lệ theo thứ tự tuyển chọn, hiện nút trên GDH và tự ẩn ở PLĐC', async () => {
+    const bank = await loadGdhQuizBank();
+    const featured = GDH_COURSE_CONFIG.featuredFilter;
+    expect(featured).toBeDefined();
+    expect(PLDC_COURSE_CONFIG.featuredFilter).toBeUndefined();
+    expect(GDH_TOP_100_IDS).toHaveLength(100);
+    expect(new Set(GDH_TOP_100_IDS).size).toBe(100);
+
+    const top100 = filterQuizQuestions(bank.questions, {
+      scope: 'top-100',
+      hideFlagged: false,
+      featuredIds: featured?.ids,
+    });
+    expect(top100).toHaveLength(100);
+    expect(top100.map((q) => q.id)).toEqual(GDH_TOP_100_IDS);
+    expect(
+      top100.every(
+        (q) =>
+          q.question.trim().length > 0 &&
+          q.options.length === 4 &&
+          q.answerIndex >= 0 &&
+          q.answerIndex <= 3,
+      ),
+    ).toBe(true);
+
+    const counts = countQuestionsByScope(bank.questions, false, [], featured?.ids);
+    expect(counts['top-100']).toBe(100);
+
+    render(
+      <MemoryRouter>
+        <GdhQuizWorkspace initialBank={bank} initialMode="practice" initialScope="final-focus" />
+      </MemoryRouter>,
+    );
+
+    const top100Btn = screen.getByTestId('scope-filter-top-100');
+    expect(top100Btn).toHaveTextContent('Top 100');
+    expect(top100Btn).toHaveTextContent('100');
+
+    fireEvent.click(top100Btn);
+    expect(top100Btn).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('gdh-quiz-question-card')).toHaveTextContent('Câu 1/100');
+    expect(screen.getByText(top100[0]!.question)).toBeInTheDocument();
   });
 
   it('Chế độ Luyện tập phản hồi ngay khi bấm phím tắt 1–4 / A–D, hiện huy hiệu hiệu đính, cảnh báo hổ phách và chuyển câu bằng ← / →', () => {

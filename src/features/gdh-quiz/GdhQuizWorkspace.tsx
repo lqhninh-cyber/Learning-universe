@@ -86,6 +86,15 @@ function buildScopeChips(
           } satisfies ScopeChipItem,
         ]
       : []),
+    ...(config.featuredFilter
+      ? [
+          {
+            id: config.featuredFilter.key,
+            label: config.featuredFilter.label,
+            tooltip: config.featuredFilter.tooltip,
+          } satisfies ScopeChipItem,
+        ]
+      : []),
     { id: 'tier-1', label: 'Tầng 1', tooltip: 'Câu cốt lõi bám sát Giáo trình HCMUE' },
     {
       id: 'supplemental-new',
@@ -175,10 +184,12 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   const [persisted, setPersisted] = useState<GdhQuizPersistedState>(() => store.loadState());
   const isDesktop = useSyncExternalStore(subscribeDesktop, getDesktopSnapshot, () => true);
 
+  const featuredIds = config.featuredFilter?.ids;
   const resolvedInitialMode: QuizMode = initialMode ?? persisted.preferences.lastMode;
   const rawInitialScope: QuizScopeFilter = initialScope ?? persisted.preferences.scope;
   const resolvedInitialScope: QuizScopeFilter =
-    !config.showFinalFocusFilter && rawInitialScope === 'final-focus'
+    (!config.showFinalFocusFilter && rawInitialScope === 'final-focus') ||
+    (!config.featuredFilter && rawInitialScope === 'top-100')
       ? config.defaultScope
       : rawInitialScope;
 
@@ -215,6 +226,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
         hideFlagged: persisted.preferences.hideFlagged,
         shuffleQuestions: false,
         shuffleOptions: false,
+        featuredIds,
       },
       persisted.wrongQuestionIds,
     );
@@ -244,6 +256,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
         hideFlagged: persisted.preferences.hideFlagged,
         shuffleQuestions: false,
         shuffleOptions: false,
+        featuredIds,
       },
       persisted.wrongQuestionIds,
       examQuestionCount,
@@ -370,6 +383,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
             hideFlagged,
             shuffleQuestions: shuffleEnabled,
             shuffleOptions: shuffleEnabled,
+            featuredIds,
           },
           persisted.wrongQuestionIds,
           rng,
@@ -391,6 +405,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
               hideFlagged,
               shuffleQuestions: true,
               shuffleOptions: shuffleEnabled,
+              featuredIds,
             },
             persisted.wrongQuestionIds,
             examQuestionCount,
@@ -419,8 +434,13 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
 
   const scopeCounts = useMemo(() => {
     if (!bank) return null;
-    return countQuestionsByScope(bank.questions, hideFlagged, persisted.wrongQuestionIds);
-  }, [bank, hideFlagged, persisted.wrongQuestionIds]);
+    return countQuestionsByScope(
+      bank.questions,
+      hideFlagged,
+      persisted.wrongQuestionIds,
+      featuredIds,
+    );
+  }, [bank, featuredIds, hideFlagged, persisted.wrongQuestionIds]);
 
   const scopeChips = useMemo(
     () => buildScopeChips(config, bank ? bank.meta.parts : []),
@@ -446,6 +466,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
           shuffleQuestions: options.shuffle,
           shuffleOptions: options.shuffle,
           wrongFirst: options.wrongFirst,
+          featuredIds,
         },
         wrongIds,
         rng,
@@ -455,7 +476,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       setGraduatedNoticeIds({});
       setMapFilter('all');
     },
-    [rng],
+    [featuredIds, rng],
   );
 
   const startFreshMockExam = useCallback(
@@ -478,6 +499,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
           hideFlagged: targetHideFlagged,
           shuffleQuestions: true,
           shuffleOptions: targetShuffle,
+          featuredIds,
         },
         wrongIds,
         examQuestionCount,
@@ -502,7 +524,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       });
       setExamSessionNonce((n) => n + 1);
     },
-    [examDurationSeconds, examQuestionCount, fallbackScope, rng],
+    [examDurationSeconds, examQuestionCount, fallbackScope, featuredIds, rng],
   );
 
   /** Sau khi đổi bộ lọc/tùy chọn: phát đề mới nếu chưa làm dở, ngược lại hỏi người học. */

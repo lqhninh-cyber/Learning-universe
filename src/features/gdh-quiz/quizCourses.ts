@@ -11,6 +11,117 @@ export interface QuizMockExamConfig {
   readonly label: string;
 }
 
+export interface QuizFeaturedFilter {
+  readonly key: 'top-100';
+  readonly label: string;
+  readonly tooltip?: string;
+  readonly ids: readonly string[];
+}
+
+/** 100 câu trọng tâm tuyển chọn ôn thi kết thúc học phần A2.4 (giữ nguyên thứ tự tuyển chọn). */
+export const GDH_TOP_100_IDS: readonly string[] = [
+  'gdh-068',
+  'gdh-055',
+  'gdh-124',
+  'gdh-044',
+  'gdh-021',
+  'gdh-317',
+  'gdh-321',
+  'gdh-402',
+  'gdh-262',
+  'gdh-329',
+  'gdh-179',
+  'gdh-185',
+  'gdh-258',
+  'gdh-035',
+  'gdh-165',
+  'gdh-053',
+  'gdh-099',
+  'gdh-077',
+  'gdh-027',
+  'gdh-010',
+  'gdh-268',
+  'gdh-269',
+  'gdh-270',
+  'gdh-150',
+  'gdh-161',
+  'gdh-272',
+  'gdh-013',
+  'gdh-015',
+  'gdh-211',
+  'gdh-273',
+  'gdh-006',
+  'gdh-214',
+  'gdh-042',
+  'gdh-227',
+  'gdh-144',
+  'gdh-351',
+  'gdh-070',
+  'gdh-353',
+  'gdh-001',
+  'gdh-275',
+  'gdh-221',
+  'gdh-025',
+  'gdh-072',
+  'gdh-228',
+  'gdh-223',
+  'gdh-136',
+  'gdh-078',
+  'gdh-358',
+  'gdh-040',
+  'gdh-361',
+  'gdh-224',
+  'gdh-281',
+  'gdh-201',
+  'gdh-060',
+  'gdh-237',
+  'gdh-226',
+  'gdh-067',
+  'gdh-285',
+  'gdh-043',
+  'gdh-059',
+  'gdh-189',
+  'gdh-289',
+  'gdh-107',
+  'gdh-159',
+  'gdh-108',
+  'gdh-140',
+  'gdh-181',
+  'gdh-188',
+  'gdh-171',
+  'gdh-297',
+  'gdh-298',
+  'gdh-299',
+  'gdh-371',
+  'gdh-230',
+  'gdh-296',
+  'gdh-198',
+  'gdh-217',
+  'gdh-045',
+  'gdh-126',
+  'gdh-176',
+  'gdh-186',
+  'gdh-295',
+  'gdh-026',
+  'gdh-081',
+  'gdh-113',
+  'gdh-048',
+  'gdh-115',
+  'gdh-168',
+  'gdh-017',
+  'gdh-292',
+  'gdh-380',
+  'gdh-293',
+  'gdh-294',
+  'gdh-234',
+  'gdh-125',
+  'gdh-382',
+  'gdh-202',
+  'gdh-071',
+  'gdh-178',
+  'gdh-233',
+];
+
 /**
  * Cấu hình theo học phần cho Quiz Engine dùng chung.
  * Toàn bộ giao diện, trạng thái và bộ máy bốc đề đều dùng chung; chỉ cấu hình này khác nhau.
@@ -34,6 +145,8 @@ export interface QuizCourseConfig {
   readonly showFinalFocusFilter: boolean;
   readonly finalFocusLabel: string;
   readonly finalFocusTooltip: string;
+  /** Bộ lọc tuyển chọn theo danh sách ID riêng của học phần (ví dụ Top 100 GDH). */
+  readonly featuredFilter?: QuizFeaturedFilter;
   /** Phạm vi mặc định khi chưa có tùy chọn nào được lưu. */
   readonly defaultScope: QuizScopeFilter;
   /** Slug chủ đề giao diện (màu nền, khí quyển). */
@@ -79,6 +192,12 @@ export const GDH_COURSE_CONFIG: QuizCourseConfig = {
   showFinalFocusFilter: true,
   finalFocusLabel: 'Trọng tâm A2.4',
   finalFocusTooltip: 'Câu trọng tâm thi kết thúc học phần A2.4 (ND2, ND3, ND4)',
+  featuredFilter: {
+    key: 'top-100',
+    label: 'Top 100',
+    tooltip: '100 câu trọng tâm tuyển chọn ôn thi kết thúc học phần A2.4',
+    ids: GDH_TOP_100_IDS,
+  },
   defaultScope: 'final-focus',
   themeSlug: 'giao-duc-hoc',
   allScopeTooltip: 'Toàn bộ ngân hàng câu hỏi EDUC2802',

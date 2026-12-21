@@ -32,12 +32,14 @@ export {
 } from './quizCourseStore';
 export {
   GDH_COURSE_CONFIG,
+  GDH_TOP_100_IDS,
   getMockExamDurationSeconds,
   getQuizStorageKeys,
   PLDC_COURSE_CONFIG,
   QUIZ_COURSE_CONFIGS,
   type QuizCourseConfig,
   type QuizCourseId,
+  type QuizFeaturedFilter,
   type QuizMockExamConfig,
 } from './quizCourses';
 export {

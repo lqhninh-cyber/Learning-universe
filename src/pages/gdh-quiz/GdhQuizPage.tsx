@@ -15,6 +15,7 @@ import { SubjectThemeProvider } from '@/shared/theme/SubjectThemeProvider';
 const VALID_URL_SCOPES: ReadonlySet<QuizScopeFilter> = new Set<QuizScopeFilter>([
   'all',
   'final-focus',
+  'top-100',
   'tier-1',
   'supplemental-new',
   'part-1',

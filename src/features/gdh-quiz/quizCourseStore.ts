@@ -95,7 +95,10 @@ export interface QuizCourseStore {
  * (có thể thay bằng bộ nhớ giả trong kiểm thử).
  */
 export function createCourseQuizStore(
-  config: Pick<QuizCourseConfig, 'storagePrefix' | 'backupAppId' | 'defaultScope'>,
+  config: Pick<
+    QuizCourseConfig,
+    'storagePrefix' | 'backupAppId' | 'defaultScope' | 'featuredFilter'
+  >,
   base: SyncSafeStorage = safeStorage,
 ): QuizCourseStore {
   const storage = createCourseStorage(config, base);
@@ -103,8 +106,11 @@ export function createCourseQuizStore(
     storage,
     loadState: () => {
       const state = loadGdhQuizState(storage);
-      // Phạm vi "final-focus" chỉ có nghĩa với học phần có bộ lọc trọng tâm.
-      if (config.defaultScope !== 'final-focus' && state.preferences.scope === 'final-focus') {
+      // Phạm vi "final-focus" hoặc "top-100" chỉ có nghĩa với học phần có bộ lọc tương ứng.
+      const invalidFinalFocus =
+        config.defaultScope !== 'final-focus' && state.preferences.scope === 'final-focus';
+      const invalidFeatured = !config.featuredFilter && state.preferences.scope === 'top-100';
+      if (invalidFinalFocus || invalidFeatured) {
         return { ...state, preferences: { ...state.preferences, scope: config.defaultScope } };
       }
       return state;

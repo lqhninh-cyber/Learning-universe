@@ -110,6 +110,8 @@ export function getScopeLabel(scope: QuizScopeFilter, parts?: readonly GdhQuizPa
       return 'Tất cả ngân hàng';
     case 'final-focus':
       return 'Trọng tâm cuối kỳ A2.4 (ND2, 3, 4)';
+    case 'top-100':
+      return 'Top 100 trọng tâm A2.4';
     case 'tier-1':
       return 'Chuẩn HCMUE Tầng 1';
     case 'supplemental-new':
@@ -140,9 +142,11 @@ export function matchesQuizScope(
   question: GdhQuizQuestion,
   scope: QuizScopeFilter,
   wrongIdSet: ReadonlySet<string>,
+  featuredIdSet?: ReadonlySet<string>,
 ): boolean {
   if (scope === 'all') return true;
   if (scope === 'final-focus') return question.isFinalFocus;
+  if (scope === 'top-100') return featuredIdSet ? featuredIdSet.has(question.id) : false;
   if (scope === 'tier-1') return question.tier === 1;
   if (scope === 'supplemental-new') return isSupplementalNewQuestion(question);
   if (scope === 'wrong-book') return wrongIdSet.has(question.id);
@@ -156,12 +160,36 @@ export function matchesQuizScope(
 
 /**
  * Lọc danh sách câu hỏi theo phạm vi (scope) và tùy chọn ẩn câu cắm cờ (`hideFlagged`).
+ * Với `top-100`, giữ nguyên thứ tự tuyển chọn trong `featuredIds`.
  */
 export function filterQuizQuestions(
   questions: readonly GdhQuizQuestion[],
-  filter: Pick<QuizFilterConfig, 'scope' | 'hideFlagged'>,
+  filter: Pick<QuizFilterConfig, 'scope' | 'hideFlagged' | 'featuredIds'>,
   wrongQuestionIds: readonly string[] = [],
 ): GdhQuizQuestion[] {
+  if (filter.scope === 'top-100') {
+    const featuredIds = filter.featuredIds;
+    if (!featuredIds || featuredIds.length === 0) {
+      return [];
+    }
+    const byId = new Map<string, GdhQuizQuestion>();
+    for (const question of questions) {
+      if (filter.hideFlagged && question.flagged) continue;
+      byId.set(question.id, question);
+    }
+    const ordered: GdhQuizQuestion[] = [];
+    const seen = new Set<string>();
+    for (const id of featuredIds) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const matched = byId.get(id);
+      if (matched) {
+        ordered.push(matched);
+      }
+    }
+    return ordered;
+  }
+
   const wrongSet = new Set(wrongQuestionIds);
   return questions.filter((question) => {
     if (filter.hideFlagged && question.flagged) {
@@ -178,11 +206,14 @@ export function countQuestionsByScope(
   questions: readonly GdhQuizQuestion[],
   hideFlagged: boolean,
   wrongQuestionIds: readonly string[] = [],
+  featuredIds?: readonly string[],
 ): Readonly<Record<QuizScopeFilter, number>> {
   const wrongSet = new Set(wrongQuestionIds);
+  const featuredSet = featuredIds ? new Set(featuredIds) : null;
   const counts: Record<QuizScopeFilter, number> = {
     all: 0,
     'final-focus': 0,
+    'top-100': 0,
     'tier-1': 0,
     'supplemental-new': 0,
     'part-1': 0,
@@ -200,6 +231,7 @@ export function countQuestionsByScope(
     if (hideFlagged && q.flagged) continue;
     counts.all += 1;
     if (q.isFinalFocus) counts['final-focus'] += 1;
+    if (featuredSet?.has(q.id)) counts['top-100'] += 1;
     if (q.tier === 1) counts['tier-1'] += 1;
     if (isSupplementalNewQuestion(q)) counts['supplemental-new'] += 1;
     const partKey = `part-${q.part}` as QuizScopeFilter;
@@ -484,7 +516,14 @@ export function sampleMockExamQuestions(
 
   const ordered = config.shuffleQuestions
     ? shuffleArray(selectedRaw, rng)
-    : selectedRaw.sort((a, b) => a.part - b.part || a.id.localeCompare(b.id));
+    : config.scope === 'top-100' && config.featuredIds
+      ? (() => {
+          const orderMap = new Map(config.featuredIds.map((id, idx) => [id, idx] as const));
+          return [...selectedRaw].sort(
+            (a, b) => (orderMap.get(a.id) ?? Infinity) - (orderMap.get(b.id) ?? Infinity),
+          );
+        })()
+      : selectedRaw.sort((a, b) => a.part - b.part || a.id.localeCompare(b.id));
 
   return ordered.map((question) => prepareQuestion(question, config.shuffleOptions, rng));
 }
