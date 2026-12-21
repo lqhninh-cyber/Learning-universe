@@ -13,41 +13,27 @@ import {
 } from 'lucide-react';
 import { type FC, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router';
-import { ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { Kbd, Skeleton } from '@/shared/ui';
 import { MockExamReportPanel } from './MockExamReportPanel';
 import { QuestionMapPanel, type MapFilter, type QuestionMapCell } from './QuestionMapPanel';
 import {
   countQuestionsByScope,
-  DEFAULT_GDH_PARTS,
   filterReviewItems,
   gradeMockExam,
-  MOCK_EXAM_DEFAULT_QUESTION_COUNT,
-  MOCK_EXAM_DURATION_SECONDS,
   preparePracticeDeck,
   type RandomFn,
   restoreExamDeck,
   sampleMockExamQuestions,
 } from './quizEngine';
-import { getCachedGdhQuizBank, loadGdhQuizBank } from './quizLoader';
+import { createCourseQuizStore } from './quizCourseStore';
+import {
+  GDH_COURSE_CONFIG,
+  getMockExamDurationSeconds,
+  type QuizCourseConfig,
+} from './quizCourses';
 import { QuizOptionsPopover } from './QuizOptionsPopover';
 import { QuizQuestionCard } from './QuizQuestionCard';
-import {
-  addQuestionsToWrongBook,
-  applyProgressBackup,
-  clearExamSession,
-  clearMockExamHistory,
-  loadExamSession,
-  loadGdhQuizState,
-  recordMockExamSubmission,
-  recordPracticeAttempt,
-  removeWrongQuestion,
-  resetPracticeProgress,
-  saveExamSession,
-  serializeProgressBackup,
-  updateQuizPreferences,
-} from './quizStorage';
 import type {
   ExamReviewFilter,
   ExamSessionConfig,
@@ -56,6 +42,7 @@ import type {
   GdhOptionOrder,
   GdhProgressBackup,
   GdhQuizBank,
+  GdhQuizPartMeta,
   GdhQuizPersistedState,
   MockExamGradeReport,
   MockExamHistoryEntry,
@@ -73,6 +60,8 @@ export interface GdhQuizWorkspaceProps {
   readonly rng?: RandomFn;
   /** Ẩn tiêu đề lớn khi nhúng trực tiếp bên trong tab môn học. */
   readonly embedded?: boolean;
+  /** Cấu hình học phần; mặc định là Giáo dục học (EDUC2802). */
+  readonly config?: QuizCourseConfig;
 }
 
 interface ScopeChipItem {
@@ -81,30 +70,40 @@ interface ScopeChipItem {
   readonly tooltip?: string;
 }
 
-const SCOPE_CHIPS: readonly ScopeChipItem[] = [
-  { id: 'all', label: 'Tất cả', tooltip: 'Toàn bộ ngân hàng câu hỏi EDUC2802' },
-  {
-    id: 'final-focus',
-    label: 'Trọng tâm A2.4',
-    tooltip: 'Câu trọng tâm thi kết thúc học phần A2.4 (ND2, ND3, ND4)',
-  },
-  { id: 'tier-1', label: 'Tầng 1', tooltip: 'Câu cốt lõi bám sát Giáo trình HCMUE' },
-  {
-    id: 'supplemental-new',
-    label: 'Bổ trợ',
-    tooltip: 'Bộ câu hỏi bổ sung mới, luyện tập hoặc thi thử độc lập',
-  },
-  ...DEFAULT_GDH_PARTS.map((part): ScopeChipItem => ({
-    id: `part-${part.id}` as QuizScopeFilter,
-    label: part.code,
-    tooltip: `${part.code}: ${part.title} (${part.clo.join(', ')})`,
-  })),
-  {
-    id: 'wrong-book',
-    label: 'Sổ tay sai',
-    tooltip: 'Câu làm sai, tự gỡ khi trả lời đúng 2 lần liên tiếp',
-  },
-];
+/** Dựng thanh lọc phạm vi động theo cấu hình học phần và danh mục chương của ngân hàng câu hỏi. */
+function buildScopeChips(
+  config: QuizCourseConfig,
+  parts: readonly GdhQuizPartMeta[],
+): readonly ScopeChipItem[] {
+  return [
+    { id: 'all', label: 'Tất cả', tooltip: config.allScopeTooltip },
+    ...(config.showFinalFocusFilter
+      ? [
+          {
+            id: 'final-focus',
+            label: config.finalFocusLabel,
+            tooltip: config.finalFocusTooltip,
+          } satisfies ScopeChipItem,
+        ]
+      : []),
+    { id: 'tier-1', label: 'Tầng 1', tooltip: 'Câu cốt lõi bám sát Giáo trình HCMUE' },
+    {
+      id: 'supplemental-new',
+      label: 'Bổ trợ',
+      tooltip: 'Bộ câu hỏi bổ sung mới, luyện tập hoặc thi thử độc lập',
+    },
+    ...parts.map((part): ScopeChipItem => ({
+      id: `part-${part.id}`,
+      label: part.code,
+      tooltip: `${part.code}: ${part.title} (${part.clo.join(', ')})`,
+    })),
+    {
+      id: 'wrong-book',
+      label: 'Sổ tay sai',
+      tooltip: 'Câu làm sai, tự gỡ khi trả lời đúng 2 lần liên tiếp',
+    },
+  ];
+}
 
 const DESKTOP_QUERY = '(min-width: 1024px)';
 
@@ -133,8 +132,12 @@ function isInteractiveTypingTarget(target: EventTarget | null): boolean {
   return false;
 }
 
-function resolveExamScope(scope: QuizScopeFilter, wrongIds: readonly string[]): QuizScopeFilter {
-  return scope === 'wrong-book' && wrongIds.length === 0 ? 'final-focus' : scope;
+function resolveExamScope(
+  scope: QuizScopeFilter,
+  wrongIds: readonly string[],
+  fallbackScope: QuizScopeFilter,
+): QuizScopeFilter {
+  return scope === 'wrong-book' && wrongIds.length === 0 ? fallbackScope : scope;
 }
 
 function downloadTextFile(filename: string, text: string): void {
@@ -162,14 +165,24 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   initialScope,
   rng = Math.random,
   embedded = false,
+  config = GDH_COURSE_CONFIG,
 }) => {
-  const [persisted, setPersisted] = useState<GdhQuizPersistedState>(() => loadGdhQuizState());
+  const store = useMemo(() => createCourseQuizStore(config), [config]);
+  const examDurationSeconds = getMockExamDurationSeconds(config);
+  const examQuestionCount = config.mockExamConfig.questionCount;
+  const examLabelCode = config.mockExamConfig.label.replace(/^Thi thử\s*/, '');
+  const fallbackScope: QuizScopeFilter = config.showFinalFocusFilter ? 'final-focus' : 'all';
+  const [persisted, setPersisted] = useState<GdhQuizPersistedState>(() => store.loadState());
   const isDesktop = useSyncExternalStore(subscribeDesktop, getDesktopSnapshot, () => true);
 
   const resolvedInitialMode: QuizMode = initialMode ?? persisted.preferences.lastMode;
-  const resolvedInitialScope: QuizScopeFilter = initialScope ?? persisted.preferences.scope;
+  const rawInitialScope: QuizScopeFilter = initialScope ?? persisted.preferences.scope;
+  const resolvedInitialScope: QuizScopeFilter =
+    !config.showFinalFocusFilter && rawInitialScope === 'final-focus'
+      ? config.defaultScope
+      : rawInitialScope;
 
-  const [bank, setBank] = useState<GdhQuizBank | null>(() => initialBank ?? getCachedGdhQuizBank());
+  const [bank, setBank] = useState<GdhQuizBank | null>(() => initialBank ?? config.getCachedBank());
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [mode, setMode] = useState<QuizMode>(resolvedInitialMode);
@@ -186,14 +199,14 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
 
   // Phiên thi đang làm dở từ lần trước (chờ người học chọn Làm tiếp / Hủy phiên cũ)
   const [resumeSession, setResumeSession] = useState<ExamSessionSnapshot | null>(() =>
-    loadExamSession(),
+    store.loadExamSession(),
   );
 
   // =========================================================================
   // LUYỆN TẬP
   // =========================================================================
   const [practiceDeck, setPracticeDeck] = useState<readonly PreparedQuizQuestion[]>(() => {
-    const readyBank = initialBank ?? getCachedGdhQuizBank();
+    const readyBank = initialBank ?? config.getCachedBank();
     if (!readyBank) return [];
     return preparePracticeDeck(
       readyBank.questions,
@@ -219,31 +232,31 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   );
 
   // =========================================================================
-  // THI THỬ A2.4 (50 CÂU / 45 PHÚT)
+  // THI THỬ CHUẨN (SỐ CÂU / THỜI LƯỢNG THEO CẤU HÌNH HỌC PHẦN)
   // =========================================================================
   const [examDeck, setExamDeck] = useState<readonly PreparedQuizQuestion[]>(() => {
-    const readyBank = initialBank ?? getCachedGdhQuizBank();
+    const readyBank = initialBank ?? config.getCachedBank();
     if (!readyBank || resolvedInitialMode !== 'exam' || resumeSession) return [];
     return sampleMockExamQuestions(
       readyBank.questions,
       {
-        scope: resolveExamScope(resolvedInitialScope, persisted.wrongQuestionIds),
+        scope: resolveExamScope(resolvedInitialScope, persisted.wrongQuestionIds, fallbackScope),
         hideFlagged: persisted.preferences.hideFlagged,
         shuffleQuestions: false,
         shuffleOptions: false,
       },
       persisted.wrongQuestionIds,
-      MOCK_EXAM_DEFAULT_QUESTION_COUNT,
+      examQuestionCount,
     );
   });
   const [examIndex, setExamIndex] = useState<number>(0);
   const [examAnswers, setExamAnswers] = useState<Readonly<Record<string, GdhOptionIndex>>>({});
   const [examReviewFlags, setExamReviewFlags] = useState<Readonly<Record<string, boolean>>>({});
   const [examSessionNonce, setExamSessionNonce] = useState<number>(1);
-  const [examStartSeconds, setExamStartSeconds] = useState<number>(MOCK_EXAM_DURATION_SECONDS);
+  const [examStartSeconds, setExamStartSeconds] = useState<number>(examDurationSeconds);
   const [examStartedAt, setExamStartedAt] = useState<string>(() => new Date().toISOString());
   const [examConfig, setExamConfig] = useState<ExamSessionConfig>(() => ({
-    scope: resolveExamScope(resolvedInitialScope, persisted.wrongQuestionIds),
+    scope: resolveExamScope(resolvedInitialScope, persisted.wrongQuestionIds, fallbackScope),
     hideFlagged: persisted.preferences.hideFlagged,
     shuffleOptions: false,
   }));
@@ -270,7 +283,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       setPendingExamRedealtNotice(false);
       setReviewFilter('all');
       setMapFilter('all');
-      clearExamSession();
+      store.clearExamSession();
 
       const answeredOutcomes = report.items
         .filter((item) => item.isAnswered)
@@ -280,7 +293,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
         }));
 
       const historyEntry: MockExamHistoryEntry = {
-        id: `gdh-exam-${examSessionNonce}-${report.totalQuestions}-${report.correctCount}-${Date.now()}`,
+        id: `${config.courseId}-exam-${examSessionNonce}-${report.totalQuestions}-${report.correctCount}-${Date.now()}`,
         completedAt: new Date().toISOString(),
         scope: examConfig.scope,
         hideFlagged: examConfig.hideFlagged,
@@ -295,17 +308,17 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
         cloBreakdown: report.cloBreakdown,
       };
 
-      setPersisted((prev) => recordMockExamSubmission(prev, historyEntry, answeredOutcomes));
+      setPersisted((prev) => store.recordMockExamSubmission(prev, historyEntry, answeredOutcomes));
     },
-    [bank, examAnswers, examConfig, examDeck, examReport, examSessionNonce],
+    [bank, config.courseId, examAnswers, examConfig, examDeck, examReport, examSessionNonce, store],
   );
 
   const handleTimerExpire = useCallback(() => {
-    submitCurrentExam(MOCK_EXAM_DURATION_SECONDS);
-  }, [submitCurrentExam]);
+    submitCurrentExam(examDurationSeconds);
+  }, [examDurationSeconds, submitCurrentExam]);
 
   const { remainingSeconds, elapsedSeconds } = useExamCountdown({
-    durationSeconds: MOCK_EXAM_DURATION_SECONDS,
+    durationSeconds: examDurationSeconds,
     isRunning: isExamRunning,
     sessionNonce: examSessionNonce,
     startSeconds: examStartSeconds,
@@ -317,7 +330,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
     if (!isExamRunning) return;
     const optionOrders: Record<string, GdhOptionOrder> = {};
     for (const q of examDeck) optionOrders[q.id] = q.optionOrder;
-    saveExamSession({
+    store.saveExamSession({
       schemaVersion: 1,
       questionIds: examDeck.map((q) => q.id),
       optionOrders,
@@ -336,6 +349,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
     flaggedSet,
     isExamRunning,
     remainingSeconds,
+    store,
   ]);
 
   // Nạp bất đồng bộ ngân hàng câu hỏi khi chưa có trong bộ nhớ đệm
@@ -343,7 +357,8 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
     if (bank) return;
     let cancelled = false;
 
-    loadGdhQuizBank()
+    config
+      .loadBank()
       .then((loadedBank) => {
         if (cancelled) return;
         setBank(loadedBank);
@@ -368,7 +383,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
         setPracticeIndex(foundIdx >= 0 ? foundIdx : 0);
 
         if (mode === 'exam' && resumeSession === null) {
-          const effectiveScope = resolveExamScope(scope, persisted.wrongQuestionIds);
+          const effectiveScope = resolveExamScope(scope, persisted.wrongQuestionIds, fallbackScope);
           const nextExam = sampleMockExamQuestions(
             loadedBank.questions,
             {
@@ -378,7 +393,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
               shuffleOptions: shuffleEnabled,
             },
             persisted.wrongQuestionIds,
-            MOCK_EXAM_DEFAULT_QUESTION_COUNT,
+            examQuestionCount,
             rng,
           );
           setExamDeck(nextExam);
@@ -391,7 +406,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       .catch(() => {
         if (!cancelled) {
           setLoadError(
-            'Không thể tải ngân hàng câu hỏi Giáo dục học (EDUC2802). Vui lòng kiểm tra kết nối và thử lại.',
+            `Không thể tải ngân hàng câu hỏi ${config.title} (${config.courseCode}). Vui lòng kiểm tra kết nối và thử lại.`,
           );
         }
       });
@@ -406,6 +421,11 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
     if (!bank) return null;
     return countQuestionsByScope(bank.questions, hideFlagged, persisted.wrongQuestionIds);
   }, [bank, hideFlagged, persisted.wrongQuestionIds]);
+
+  const scopeChips = useMemo(
+    () => buildScopeChips(config, bank ? bank.meta.parts : []),
+    [bank, config],
+  );
 
   const rebuildPracticeDeck = useCallback(
     (
@@ -446,7 +466,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       targetShuffle: boolean,
       wrongIds: readonly string[],
     ) => {
-      const effectiveScope = resolveExamScope(targetScope, wrongIds);
+      const effectiveScope = resolveExamScope(targetScope, wrongIds, fallbackScope);
       if (effectiveScope !== targetScope) {
         setScope(effectiveScope);
       }
@@ -460,7 +480,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
           shuffleOptions: targetShuffle,
         },
         wrongIds,
-        MOCK_EXAM_DEFAULT_QUESTION_COUNT,
+        examQuestionCount,
         rng,
       );
 
@@ -473,7 +493,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       setPendingExamRedealtNotice(false);
       setReviewFilter('all');
       setMapFilter('all');
-      setExamStartSeconds(MOCK_EXAM_DURATION_SECONDS);
+      setExamStartSeconds(examDurationSeconds);
       setExamStartedAt(new Date().toISOString());
       setExamConfig({
         scope: effectiveScope,
@@ -482,7 +502,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       });
       setExamSessionNonce((n) => n + 1);
     },
-    [rng],
+    [examDurationSeconds, examQuestionCount, fallbackScope, rng],
   );
 
   /** Sau khi đổi bộ lọc/tùy chọn: phát đề mới nếu chưa làm dở, ngược lại hỏi người học. */
@@ -506,7 +526,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
     setConfirmEarlySubmit(false);
     setMapFilter('all');
     setMapSheetOpen(false);
-    setPersisted((prev) => updateQuizPreferences(prev, { lastMode: nextMode }));
+    setPersisted((prev) => store.updateQuizPreferences(prev, { lastMode: nextMode }));
 
     if (nextMode === 'exam' && bank && examDeck.length === 0 && resumeSession === null) {
       startFreshMockExam(bank, scope, hideFlagged, shuffleEnabled, persisted.wrongQuestionIds);
@@ -515,7 +535,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
 
   const handleSelectScope = (nextScope: QuizScopeFilter) => {
     setScope(nextScope);
-    setPersisted((prev) => updateQuizPreferences(prev, { scope: nextScope }));
+    setPersisted((prev) => store.updateQuizPreferences(prev, { scope: nextScope }));
     if (!bank) return;
 
     rebuildPracticeDeck(
@@ -529,7 +549,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   const handleToggleHideFlagged = () => {
     const nextHide = !hideFlagged;
     setHideFlagged(nextHide);
-    setPersisted((prev) => updateQuizPreferences(prev, { hideFlagged: nextHide }));
+    setPersisted((prev) => store.updateQuizPreferences(prev, { hideFlagged: nextHide }));
     if (!bank) return;
 
     rebuildPracticeDeck(
@@ -543,7 +563,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   const handleToggleShuffle = () => {
     const nextShuffle = !shuffleEnabled;
     setShuffleEnabled(nextShuffle);
-    setPersisted((prev) => updateQuizPreferences(prev, { shuffleEnabled: nextShuffle }));
+    setPersisted((prev) => store.updateQuizPreferences(prev, { shuffleEnabled: nextShuffle }));
     if (!bank) return;
 
     rebuildPracticeDeck(
@@ -557,7 +577,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   const handleToggleFocusMode = () => {
     const nextFocus = !focusMode;
     setFocusMode(nextFocus);
-    setPersisted((prev) => updateQuizPreferences(prev, { focusMode: nextFocus }));
+    setPersisted((prev) => store.updateQuizPreferences(prev, { focusMode: nextFocus }));
   };
 
   const handleToggleWrongFirst = () => {
@@ -578,14 +598,14 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
     if (!bank || !resumeSession) return;
     const restoredDeck = restoreExamDeck(bank.questions, resumeSession);
     if (!restoredDeck) {
-      clearExamSession();
+      store.clearExamSession();
       setResumeSession(null);
       return;
     }
 
     const firstEmpty = restoredDeck.findIndex((q) => resumeSession.answers[q.id] === undefined);
     setMode('exam');
-    setPersisted((prev) => updateQuizPreferences(prev, { lastMode: 'exam' }));
+    setPersisted((prev) => store.updateQuizPreferences(prev, { lastMode: 'exam' }));
     setScope(resumeSession.config.scope);
     setHideFlagged(resumeSession.config.hideFlagged);
     setExamDeck(restoredDeck);
@@ -614,7 +634,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   };
 
   const handleDiscardSession = () => {
-    clearExamSession();
+    store.clearExamSession();
     setResumeSession(null);
     if (mode === 'exam' && bank) {
       startFreshMockExam(bank, scope, hideFlagged, shuffleEnabled, persisted.wrongQuestionIds);
@@ -663,7 +683,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
         const isCorrect = optionIndex === currentPracticeQuestion.answerIndex;
         const originalOptionIndex = currentPracticeQuestion.optionOrder[optionIndex]!;
 
-        const outcome = recordPracticeAttempt(
+        const outcome = store.recordPracticeAttempt(
           persisted,
           currentPracticeQuestion.id,
           originalOptionIndex,
@@ -694,6 +714,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       mode,
       persisted,
       resumeSession,
+      store,
     ],
   );
 
@@ -800,27 +821,27 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       delete next[qid];
       return next;
     });
-    setPersisted((prev) => resetPracticeProgress(prev, [qid]));
+    setPersisted((prev) => store.resetPracticeProgress(prev, [qid]));
   };
 
   const handleResetActiveScopePractice = () => {
     const ids = practiceDeck.map((q) => q.id);
     setGraduatedNoticeIds({});
     setPracticeIndex(0);
-    setPersisted((prev) => resetPracticeProgress(prev, ids));
+    setPersisted((prev) => store.resetPracticeProgress(prev, ids));
   };
 
   const handleRemoveFromWrongBook = (questionId: string) => {
-    setPersisted((prev) => removeWrongQuestion(prev, questionId));
+    setPersisted((prev) => store.removeWrongQuestion(prev, questionId));
   };
 
   const handleExportProgress = () => {
     const stamp = new Date().toISOString().slice(0, 10);
-    downloadTextFile(`gdh-tien-do-hoc-tap-${stamp}.json`, serializeProgressBackup(persisted));
+    downloadTextFile(`${config.backupFilePrefix}-${stamp}.json`, store.serializeBackup(persisted));
   };
 
   const handleApplyBackup = (backup: GdhProgressBackup) => {
-    const nextState = applyProgressBackup(persisted, backup);
+    const nextState = store.applyProgressBackup(persisted, backup);
     setPersisted(nextState);
     setGraduatedNoticeIds({});
     if (bank) {
@@ -923,7 +944,11 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       <div
         data-testid="gdh-quiz-skeleton"
         aria-busy="true"
-        aria-label="Đang tải ngân hàng 300 câu ôn tập Giáo dục học"
+        aria-label={
+          config.courseId === 'gdh'
+            ? 'Đang tải ngân hàng 300 câu ôn tập Giáo dục học'
+            : `Đang tải ngân hàng câu hỏi ôn tập ${config.title}`
+        }
         className="space-y-4"
       >
         <Skeleton className="h-[88px] w-full rounded-2xl" />
@@ -990,7 +1015,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
           ===================================================================== */}
       {!focusMode && (
         <header
-          aria-label="Tổng quan ôn tập Giáo dục học"
+          aria-label={`Tổng quan ôn tập ${config.title}`}
           className="relative isolate flex min-h-[88px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:h-[88px] sm:flex-nowrap sm:px-6 sm:py-0"
         >
           <div
@@ -1005,11 +1030,11 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
           <div className="min-w-0 space-y-0.5">
             <div className="flex items-center gap-2 text-[15px] text-[var(--text-secondary)]">
               <Link
-                to={ROUTES.subjectOverview('giao-duc-hoc')}
+                to={config.backLink}
                 className="inline-flex items-center gap-1 font-semibold transition-colors hover:text-[#8F3D35] dark:hover:text-[#F29B91]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Giáo dục học</span>
+                <span>{config.backLabel}</span>
               </Link>
               <span aria-hidden="true">·</span>
               <span className="font-mono">{bank.meta.courseCode}</span>
@@ -1065,7 +1090,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
           {(
             [
               { id: 'practice', label: 'Luyện tập' },
-              { id: 'exam', label: 'Thi thử A2.4' },
+              { id: 'exam', label: config.mockExamConfig.label },
             ] as const
           ).map((tab) => (
             <button
@@ -1091,9 +1116,9 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
           aria-label="Phạm vi câu hỏi"
           className="order-3 flex w-full min-w-0 items-center gap-1.5 overflow-x-auto pb-0.5 lg:order-none lg:w-auto lg:flex-1"
         >
-          {SCOPE_CHIPS.map((chip) => {
+          {scopeChips.map((chip) => {
             const isSelected = scope === chip.id;
-            const count = scopeCounts ? scopeCounts[chip.id] : 0;
+            const count = scopeCounts ? (scopeCounts[chip.id] ?? 0) : 0;
             return (
               <button
                 key={chip.id}
@@ -1137,6 +1162,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
             onToggleFocusMode={handleToggleFocusMode}
             onExport={handleExportProgress}
             onApplyBackup={handleApplyBackup}
+            backupAppId={config.backupAppId}
           />
         </div>
       </div>
@@ -1145,7 +1171,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/12 px-3.5 py-2.5 text-[15px] text-amber-950 dark:text-amber-100">
           <span>
             Bạn vừa đổi bộ lọc khi đang làm dở đề ({examAnsweredCount}/{examDeck.length} câu). Phát
-            đề 50 câu mới theo bộ lọc vừa chọn?
+            đề {examQuestionCount} câu mới theo bộ lọc vừa chọn?
           </span>
           <div className="flex items-center gap-2">
             <button
@@ -1223,12 +1249,15 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
           }}
           addableWrongCount={addableWrongIds.length}
           onAddWrongToBook={() =>
-            setPersisted((prev) => addQuestionsToWrongBook(prev, addableWrongIds))
+            setPersisted((prev) => store.addQuestionsToWrongBook(prev, addableWrongIds))
           }
           onStartNewExam={() =>
             startFreshMockExam(bank, scope, hideFlagged, shuffleEnabled, persisted.wrongQuestionIds)
           }
-          onClearHistory={() => setPersisted((prev) => clearMockExamHistory(prev))}
+          onClearHistory={() => setPersisted((prev) => store.clearMockExamHistory(prev))}
+          durationSeconds={examDurationSeconds}
+          examQuestionCount={examQuestionCount}
+          parts={bank.meta.parts}
         />
       )}
 
@@ -1339,7 +1368,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                             persisted.wrongQuestionIds,
                           )
                         }
-                        title="Phát một đề ngẫu nhiên 50 câu mới"
+                        title={`Phát một đề ngẫu nhiên ${examQuestionCount} câu mới`}
                         className={SMALL_BUTTON_CLASS}
                       >
                         <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1434,16 +1463,22 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                   </p>
                   <button
                     type="button"
-                    onClick={() => handleSelectScope('final-focus')}
+                    onClick={() => handleSelectScope(fallbackScope)}
                     className={cn(PRIMARY_BUTTON_CLASS, 'mt-5 min-h-11 px-5')}
                   >
-                    <span>Ôn trọng tâm A2.4 ({bank.meta.finalFocusCount} câu)</span>
+                    <span>
+                      {config.showFinalFocusFilter
+                        ? `Ôn trọng tâm A2.4 (${bank.meta.finalFocusCount} câu)`
+                        : `Xem toàn bộ ngân hàng (${bank.meta.totalQuestions} câu)`}
+                    </span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
               ) : (
                 <QuizQuestionCard
                   question={currentPracticeQuestion}
+                  parts={bank.meta.parts}
+                  finalFocusLabel={config.showFinalFocusFilter ? config.finalFocusLabel : null}
                   questionNumber={safePracticeIndex + 1}
                   totalQuestions={practiceDeck.length}
                   selectedOption={activePracticeSelectedOption}
@@ -1512,7 +1547,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                   onClick={() =>
                     startFreshMockExam(
                       bank,
-                      'final-focus',
+                      fallbackScope,
                       hideFlagged,
                       shuffleEnabled,
                       persisted.wrongQuestionIds,
@@ -1520,12 +1555,16 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                   }
                   className={cn(PRIMARY_BUTTON_CLASS, 'mt-4 min-h-11 px-5')}
                 >
-                  <span>Phát đề chuẩn A2.4 (50 câu)</span>
+                  <span>
+                    Phát đề chuẩn {examLabelCode} ({examQuestionCount} câu)
+                  </span>
                 </button>
               </div>
             ) : (
               <QuizQuestionCard
                 question={currentExamQuestion}
+                parts={bank.meta.parts}
+                finalFocusLabel={config.showFinalFocusFilter ? config.finalFocusLabel : null}
                 questionNumber={safeExamIndex + 1}
                 totalQuestions={examDeck.length}
                 selectedOption={examAnswers[currentExamQuestion.id] ?? null}

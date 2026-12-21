@@ -153,6 +153,17 @@ describe('App routing smoke test', () => {
     expect(enterCourseLinks.length).toBe(4);
     expect(enterCourseLinks[0]).toHaveAttribute('href', '/courses/cau-truc-dai-so');
 
+    // Học phần ngân hàng trắc nghiệm: Pháp luật đại cương (POLI1903)
+    const pldcCard = screen.getByTestId('quiz-only-course-pldc');
+    expect(pldcCard).toHaveTextContent('Pháp luật đại cương');
+    expect(pldcCard).toHaveTextContent('POLI1903');
+    expect(pldcCard).toHaveTextContent('334 câu trắc nghiệm');
+    expect(pldcCard).toHaveTextContent('8 chương');
+    expect(pldcCard).toHaveTextContent(/Thi thử 40 câu/i);
+    expect(
+      screen.getByRole('link', { name: /Luyện trắc nghiệm Pháp luật đại cương/i }),
+    ).toHaveAttribute('href', '/mon-hoc/phap-luat-dai-cuong/trac-nghiem');
+
     // Quỹ đạo học tập cá nhân + Biểu đồ Radar + Mạng lưới Liên kết Tri thức
     expect(screen.getByRole('heading', { name: /Tiếp tục học tập/i })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: /Tiếp tục học dở/i })).toBeInTheDocument();
@@ -206,6 +217,20 @@ describe('App routing smoke test', () => {
       'href',
       '/courses/cau-truc-dai-so',
     );
+  });
+
+  it('hiển thị trang Trắc nghiệm Pháp luật đại cương (POLI1903) tại /courses/phap-luat-dai-cuong/trac-nghiem', async () => {
+    renderWithProviders('/courses/phap-luat-dai-cuong/trac-nghiem');
+
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: /Ôn tập và thi thử Pháp luật đại cương/i,
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('POLI1903')).toBeInTheDocument();
+    expect(screen.getByTestId('mode-tab-exam')).toHaveTextContent('Thi thử A.2.1');
+    expect(screen.queryByTestId('scope-filter-final-focus')).not.toBeInTheDocument();
   });
 
   it('hiển thị trang 404 tiếng Việt khi truy cập đường dẫn không tồn tại', async () => {

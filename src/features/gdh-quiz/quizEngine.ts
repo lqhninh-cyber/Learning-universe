@@ -95,23 +95,16 @@ export function shuffleArray<T>(items: readonly T[], rng: RandomFn = Math.random
 }
 
 function parsePartScope(scope: QuizScopeFilter): GdhPartId | null {
-  switch (scope) {
-    case 'part-1':
-      return 1;
-    case 'part-2':
-      return 2;
-    case 'part-3':
-      return 3;
-    case 'part-4':
-      return 4;
-    case 'part-5':
-      return 5;
-    default:
-      return null;
-  }
+  const match = /^part-([1-8])$/.exec(scope);
+  return match ? (Number(match[1]) as GdhPartId) : null;
 }
 
-export function getScopeLabel(scope: QuizScopeFilter): string {
+export function getScopeLabel(scope: QuizScopeFilter, parts?: readonly GdhQuizPartMeta[]): string {
+  if (parts) {
+    const partId = parsePartScope(scope);
+    const meta = partId === null ? undefined : parts.find((p) => p.id === partId);
+    if (meta) return `${meta.code} · ${meta.title}`;
+  }
   switch (scope) {
     case 'all':
       return 'Tất cả ngân hàng';
@@ -133,6 +126,8 @@ export function getScopeLabel(scope: QuizScopeFilter): string {
       return 'ND5 · HĐ trải nghiệm, HN';
     case 'wrong-book':
       return 'Sổ tay câu hay sai';
+    default:
+      return `Phần ${scope.replace('part-', '')}`;
   }
 }
 
@@ -195,6 +190,9 @@ export function countQuestionsByScope(
     'part-3': 0,
     'part-4': 0,
     'part-5': 0,
+    'part-6': 0,
+    'part-7': 0,
+    'part-8': 0,
     'wrong-book': 0,
   };
 
@@ -204,11 +202,8 @@ export function countQuestionsByScope(
     if (q.isFinalFocus) counts['final-focus'] += 1;
     if (q.tier === 1) counts['tier-1'] += 1;
     if (isSupplementalNewQuestion(q)) counts['supplemental-new'] += 1;
-    if (q.part === 1) counts['part-1'] += 1;
-    if (q.part === 2) counts['part-2'] += 1;
-    if (q.part === 3) counts['part-3'] += 1;
-    if (q.part === 4) counts['part-4'] += 1;
-    if (q.part === 5) counts['part-5'] += 1;
+    const partKey = `part-${q.part}` as QuizScopeFilter;
+    counts[partKey] += 1;
     if (wrongSet.has(q.id)) counts['wrong-book'] += 1;
   }
 
@@ -449,7 +444,9 @@ export function sampleMockExamQuestions(
   if (pool.length <= finalCount) {
     selectedRaw = [...pool];
   } else {
-    const partIds: readonly GdhPartId[] = [1, 2, 3, 4, 5];
+    const partIds: readonly GdhPartId[] = [...new Set(pool.map((q) => q.part))].sort(
+      (a, b) => a - b,
+    );
     const partBuckets = partIds
       .map((partId) => ({
         partId,
@@ -537,8 +534,31 @@ export function gradeMockExam(
   let answeredCount = 0;
   let correctCount = 0;
 
+  const partMetaById = new Map<GdhPartId, GdhQuizPartMeta>();
+  const sourceParts = metaParts.length > 0 ? metaParts : DEFAULT_GDH_PARTS;
+  for (const metaPart of sourceParts) {
+    partMetaById.set(metaPart.id, metaPart);
+  }
+  for (const rawQuestion of questions) {
+    if (!partMetaById.has(rawQuestion.part)) {
+      const fallback = DEFAULT_GDH_PARTS.find((p) => p.id === rawQuestion.part);
+      partMetaById.set(
+        rawQuestion.part,
+        fallback ?? {
+          id: rawQuestion.part,
+          code: `C${rawQuestion.part}`,
+          title: `Phần ${rawQuestion.part}`,
+          clo: [],
+          isFinalFocus: false,
+          count: 0,
+        },
+      );
+    }
+  }
+  const partIds: readonly GdhPartId[] = [...partMetaById.keys()].sort((a, b) => a - b);
+
   const partCounters = new Map<GdhPartId, { total: number; answered: number; correct: number }>();
-  for (const p of [1, 2, 3, 4, 5] as const) {
+  for (const p of partIds) {
     partCounters.set(p, { total: 0, answered: 0, correct: 0 });
   }
 
@@ -587,15 +607,7 @@ export function gradeMockExam(
     totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 1000) / 100 : 0;
   const accuracyPercent = roundPercent(correctCount, totalQuestions);
 
-  const partMetaById = new Map<GdhPartId, GdhQuizPartMeta>();
-  for (const fallback of DEFAULT_GDH_PARTS) {
-    partMetaById.set(fallback.id, fallback);
-  }
-  for (const metaPart of metaParts) {
-    partMetaById.set(metaPart.id, metaPart);
-  }
-
-  const partBreakdown: QuizPartBreakdownItem[] = ([1, 2, 3, 4, 5] as const).map((partId) => {
+  const partBreakdown: QuizPartBreakdownItem[] = partIds.map((partId) => {
     const meta = partMetaById.get(partId)!;
     const stat = partCounters.get(partId) ?? { total: 0, answered: 0, correct: 0 };
     return {

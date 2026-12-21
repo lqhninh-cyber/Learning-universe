@@ -17,6 +17,8 @@ import { searchContent } from '@/features/search';
 import { ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { matchesVietnameseQuery } from '@/shared/lib/vietnamese';
+import { QuizOnlyCourseCards } from '@/components/home/QuizOnlyCourseCards';
+import { filterQuizOnlyCourses } from '@/components/home/quizOnlyCourses';
 import { FadeIn } from '@/shared/motion/FadeIn';
 import { ProgressRing } from '@/shared/ui';
 import { CurriculumRadarCard, type RadarSubjectStat } from '@/components/home/CurriculumRadarCard';
@@ -819,6 +821,8 @@ export function LearningSpaceHub({ hubQuery, onResetQuery }: LearningSpaceHubPro
     return queue;
   })();
 
+  const quizOnlyCourses = filterQuizOnlyCourses(activeBranch, hubQuery);
+
   const filteredSubjects = subjects.filter((subject) => {
     const asset = getCourseCinematicAsset(subject.slug);
     if (activeBranch !== 'all' && asset.branch !== activeBranch) {
@@ -876,14 +880,17 @@ export function LearningSpaceHub({ hubQuery, onResetQuery }: LearningSpaceHubPro
             </div>
 
             {viewMode === 'archival' ? (
-              <ArchivalIndexView
-                subjects={subjects}
-                activeBranch={activeBranch}
-                externalQuery={hubQuery}
-              />
+              <>
+                <ArchivalIndexView
+                  subjects={subjects}
+                  activeBranch={activeBranch}
+                  externalQuery={hubQuery}
+                />
+                <QuizOnlyCourseCards courses={quizOnlyCourses} />
+              </>
             ) : (
               <>
-                {filteredSubjects.length === 0 ? (
+                {filteredSubjects.length === 0 && quizOnlyCourses.length === 0 ? (
                   <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-12 text-center">
                     <p className="font-serif text-lg font-semibold text-[var(--text-main)]">
                       Không tìm thấy học phần phù hợp với bộ lọc hiện tại.
@@ -903,360 +910,377 @@ export function LearningSpaceHub({ hubQuery, onResetQuery }: LearningSpaceHubPro
                     </button>
                   </div>
                 ) : (
-                  <div
-                    data-testid="atlas-subjects-grid"
-                    className="grid grid-cols-1 gap-7 md:grid-cols-2"
-                  >
-                    {filteredSubjects.map((subject, idx) => {
-                      const asset = getCourseCinematicAsset(subject.slug);
-                      const stats = getSubjectStats(subject);
-                      const palette = ATLAS_CARD_PALETTES[subject.slug] ?? DEFAULT_ATLAS_PALETTE;
-                      const isLonelyTailCard =
-                        filteredSubjects.length % 2 === 1 && idx === filteredSubjects.length - 1;
-                      const galleryIndex = String(idx + 1).padStart(2, '0');
+                  <>
+                    {filteredSubjects.length > 0 && (
+                      <div
+                        data-testid="atlas-subjects-grid"
+                        className="grid grid-cols-1 gap-7 md:grid-cols-2"
+                      >
+                        {filteredSubjects.map((subject, idx) => {
+                          const asset = getCourseCinematicAsset(subject.slug);
+                          const stats = getSubjectStats(subject);
+                          const palette =
+                            ATLAS_CARD_PALETTES[subject.slug] ?? DEFAULT_ATLAS_PALETTE;
+                          const isLonelyTailCard =
+                            filteredSubjects.length % 2 === 1 &&
+                            idx === filteredSubjects.length - 1;
+                          const galleryIndex = String(idx + 1).padStart(2, '0');
 
-                      let subjectCompletedCount = 0;
-                      for (const ch of subject.chapters) {
-                        for (const ls of ch.lessons) {
-                          if (completedLessons[ls.id]) subjectCompletedCount += 1;
-                        }
-                      }
-                      const subjectPercent =
-                        stats.lessonCount > 0
-                          ? Math.round((subjectCompletedCount / stats.lessonCount) * 100)
-                          : 0;
-                      const resumeTarget = findSubjectResumeTarget(
-                        subject,
-                        completedLessons,
-                        lastVisitedBySubject[subject.id]?.lessonId,
-                      );
-                      const highlightedChapters = subject.chapters.slice(0, 3);
-                      const isRoadmapOpen = Boolean(expandedRoadmaps[subject.slug]);
-
-                      return (
-                        <FadeIn
-                          key={subject.id}
-                          delay={idx * 0.06}
-                          className={isLonelyTailCard ? 'md:col-span-2' : undefined}
-                        >
-                          <article
-                            id={`atlas-subject-${subject.slug}`}
-                            onMouseMove={(event: MouseEvent<HTMLElement>) => {
-                              const rect = event.currentTarget.getBoundingClientRect();
-                              event.currentTarget.style.setProperty(
-                                '--spot-x',
-                                `${Math.round(event.clientX - rect.left)}px`,
-                              );
-                              event.currentTarget.style.setProperty(
-                                '--spot-y',
-                                `${Math.round(event.clientY - rect.top)}px`,
-                              );
-                            }}
-                            onMouseEnter={() => setHoveredCardSlug(subject.slug)}
-                            onMouseLeave={() => handleCardMouseLeave(subject.slug)}
-                            style={
-                              {
-                                viewTransitionName: `subject-card-${subject.slug}`,
-                                transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
-                                '--subject-rgb': palette.subjectRgb,
-                                '--spot-glow': `rgba(${palette.subjectRgb}, 0.12)`,
-                                '--spot-glow-dark': `rgba(${palette.darkSubjectRgb}, 0.18)`,
-                              } as CSSProperties & { '--subject-rgb': string }
+                          let subjectCompletedCount = 0;
+                          for (const ch of subject.chapters) {
+                            for (const ls of ch.lessons) {
+                              if (completedLessons[ls.id]) subjectCompletedCount += 1;
                             }
-                            className={cn(
-                              'lu-bento-interactive group relative flex h-full scroll-mt-16 flex-col justify-between overflow-hidden rounded-xl border bg-[var(--bg-surface)] p-6 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:bg-[var(--bg-workspace)] hover:shadow-[var(--shadow-bento-hover)]',
-                              palette.cardBorder,
-                            )}
-                          >
-                            {/* Dải sáng mảnh chạy dọc mép trên của thẻ khi hover */}
-                            <div
-                              aria-hidden="true"
-                              style={{ background: palette.topBarGradient }}
-                              className="pointer-events-none absolute top-0 right-0 left-0 z-20 h-[2px] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-                            />
+                          }
+                          const subjectPercent =
+                            stats.lessonCount > 0
+                              ? Math.round((subjectCompletedCount / stats.lessonCount) * 100)
+                              : 0;
+                          const resumeTarget = findSubjectResumeTarget(
+                            subject,
+                            completedLessons,
+                            lastVisitedBySubject[subject.id]?.lessonId,
+                          );
+                          const highlightedChapters = subject.chapters.slice(0, 3);
+                          const isRoadmapOpen = Boolean(expandedRoadmaps[subject.slug]);
 
-                            <SubjectWatermarkSignature slug={subject.slug} />
-
-                            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-3.5">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span
-                                  className={cn(
-                                    'inline-flex items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2 py-0.5 font-mono text-[11px] font-semibold',
-                                    palette.indexText,
-                                  )}
-                                >
-                                  <span
-                                    className={cn('h-2 w-2 rounded-full', palette.progressBgClass)}
-                                    aria-hidden="true"
-                                  />
-                                  <span>{SUBJECT_SHORT_CODES[subject.slug] ?? galleryIndex}</span>
-                                </span>
-                                <span
-                                  className={cn(
-                                    'rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider transition-colors duration-200',
-                                    palette.badgeClass,
-                                  )}
-                                >
-                                  {asset.categoryLabel}
-                                </span>
-                              </div>
-
-                              {/* Thanh mật độ chương & huy hiệu tiến độ gọn gàng */}
-                              <div className="flex flex-wrap items-center justify-end gap-2.5">
-                                <SpecimenFxBars
-                                  isCardHovered={hoveredCardSlug === subject.slug}
-                                  chapters={subject.chapters.map((ch) => ({
-                                    id: ch.id,
-                                    title: `Chương ${ch.number}: ${ch.title}`,
-                                    totalLessons: ch.lessons.length,
-                                    completedLessons: ch.lessons.filter(
-                                      (ls) => completedLessons[ls.id],
-                                    ).length,
-                                  }))}
-                                  accentHex={palette.progressBarColor}
-                                  darkAccentHex={palette.darkProgressBarColor}
-                                />
-                                <span
-                                  data-testid={`subject-progress-badge-${subject.slug}`}
-                                  className={cn(
-                                    'rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums',
-                                    palette.progressBadgeClass,
-                                  )}
-                                >
-                                  {subjectCompletedCount}/{stats.lessonCount} bài · {subjectPercent}
-                                  %
-                                </span>
-                              </div>
-                            </div>
-
-                            <div
-                              style={{
-                                background: `radial-gradient(circle at 50% 50%, rgba(${palette.subjectRgb}, 0.08) 0%, transparent 78%)`,
-                              }}
-                              className="relative z-10 overflow-hidden rounded-xl"
+                          return (
+                            <FadeIn
+                              key={subject.id}
+                              delay={idx * 0.06}
+                              className={isLonelyTailCard ? 'md:col-span-2' : undefined}
                             >
-                              <SubjectStageCanvas
-                                slug={subject.slug}
-                                isCardHovered={hoveredCardSlug === subject.slug}
-                              />
-                            </div>
-
-                            <div className="relative z-10 space-y-4">
-                              <div className="space-y-2">
-                                <h3 className="font-serif text-2xl font-semibold tracking-tight text-[var(--text-main)]">
-                                  <Link
-                                    to={ROUTES.subjectOverview(subject.slug)}
-                                    className={cn('transition-colors', palette.titleHover)}
-                                  >
-                                    {subject.title}
-                                  </Link>
-                                </h3>
-                                <p className="line-clamp-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-                                  {asset.conciseDescription}
-                                </p>
-                              </div>
-
-                              {/* Bảng chỉ mục chương học */}
-                              <div
-                                data-testid={`almanac-chapter-index-${subject.slug}`}
-                                className="space-y-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-3"
+                              <article
+                                id={`atlas-subject-${subject.slug}`}
+                                onMouseMove={(event: MouseEvent<HTMLElement>) => {
+                                  const rect = event.currentTarget.getBoundingClientRect();
+                                  event.currentTarget.style.setProperty(
+                                    '--spot-x',
+                                    `${Math.round(event.clientX - rect.left)}px`,
+                                  );
+                                  event.currentTarget.style.setProperty(
+                                    '--spot-y',
+                                    `${Math.round(event.clientY - rect.top)}px`,
+                                  );
+                                }}
+                                onMouseEnter={() => setHoveredCardSlug(subject.slug)}
+                                onMouseLeave={() => handleCardMouseLeave(subject.slug)}
+                                style={
+                                  {
+                                    viewTransitionName: `subject-card-${subject.slug}`,
+                                    transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
+                                    '--subject-rgb': palette.subjectRgb,
+                                    '--spot-glow': `rgba(${palette.subjectRgb}, 0.12)`,
+                                    '--spot-glow-dark': `rgba(${palette.darkSubjectRgb}, 0.18)`,
+                                  } as CSSProperties & { '--subject-rgb': string }
+                                }
+                                className={cn(
+                                  'lu-bento-interactive group relative flex h-full scroll-mt-16 flex-col justify-between overflow-hidden rounded-xl border bg-[var(--bg-surface)] p-6 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:bg-[var(--bg-workspace)] hover:shadow-[var(--shadow-bento-hover)]',
+                                  palette.cardBorder,
+                                )}
                               >
-                                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-1.5">
-                                  <span className="font-mono text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
-                                    Lộ trình chương học
-                                  </span>
-                                  <button
-                                    type="button"
-                                    aria-expanded={isRoadmapOpen}
-                                    data-testid={`roadmap-toggle-${subject.slug}`}
-                                    onClick={() =>
-                                      setExpandedRoadmaps((prev) => ({
-                                        ...prev,
-                                        [subject.slug]: !prev[subject.slug],
-                                      }))
-                                    }
-                                    className={cn(
-                                      'inline-flex cursor-pointer items-center gap-1 rounded px-2 py-0.5 font-mono text-[10.5px] font-semibold transition-colors hover:bg-[var(--bg-surface)]',
-                                      palette.indexText,
-                                    )}
-                                  >
-                                    <span>
-                                      {isRoadmapOpen ? 'Thu gọn lộ trình' : 'Xem nhanh lộ trình'}
-                                    </span>
-                                    <ChevronDown
+                                {/* Dải sáng mảnh chạy dọc mép trên của thẻ khi hover */}
+                                <div
+                                  aria-hidden="true"
+                                  style={{ background: palette.topBarGradient }}
+                                  className="pointer-events-none absolute top-0 right-0 left-0 z-20 h-[2px] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                                />
+
+                                <SubjectWatermarkSignature slug={subject.slug} />
+
+                                <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-3.5">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <span
                                       className={cn(
-                                        'h-3 w-3 transition-transform duration-200',
-                                        isRoadmapOpen && 'rotate-180',
+                                        'inline-flex items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2 py-0.5 font-mono text-[11px] font-semibold',
+                                        palette.indexText,
                                       )}
-                                      aria-hidden="true"
+                                    >
+                                      <span
+                                        className={cn(
+                                          'h-2 w-2 rounded-full',
+                                          palette.progressBgClass,
+                                        )}
+                                        aria-hidden="true"
+                                      />
+                                      <span>
+                                        {SUBJECT_SHORT_CODES[subject.slug] ?? galleryIndex}
+                                      </span>
+                                    </span>
+                                    <span
+                                      className={cn(
+                                        'rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider transition-colors duration-200',
+                                        palette.badgeClass,
+                                      )}
+                                    >
+                                      {asset.categoryLabel}
+                                    </span>
+                                  </div>
+
+                                  {/* Thanh mật độ chương & huy hiệu tiến độ gọn gàng */}
+                                  <div className="flex flex-wrap items-center justify-end gap-2.5">
+                                    <SpecimenFxBars
+                                      isCardHovered={hoveredCardSlug === subject.slug}
+                                      chapters={subject.chapters.map((ch) => ({
+                                        id: ch.id,
+                                        title: `Chương ${ch.number}: ${ch.title}`,
+                                        totalLessons: ch.lessons.length,
+                                        completedLessons: ch.lessons.filter(
+                                          (ls) => completedLessons[ls.id],
+                                        ).length,
+                                      }))}
+                                      accentHex={palette.progressBarColor}
+                                      darkAccentHex={palette.darkProgressBarColor}
                                     />
-                                  </button>
+                                    <span
+                                      data-testid={`subject-progress-badge-${subject.slug}`}
+                                      className={cn(
+                                        'rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums',
+                                        palette.progressBadgeClass,
+                                      )}
+                                    >
+                                      {subjectCompletedCount}/{stats.lessonCount} bài ·{' '}
+                                      {subjectPercent}%
+                                    </span>
+                                  </div>
                                 </div>
 
-                                <div className="divide-y divide-[var(--border-hairline)]">
-                                  {highlightedChapters.map((chapter) => {
-                                    const chDone = chapter.lessons.filter(
-                                      (l) => completedLessons[l.id],
-                                    ).length;
-                                    return (
+                                <div
+                                  style={{
+                                    background: `radial-gradient(circle at 50% 50%, rgba(${palette.subjectRgb}, 0.08) 0%, transparent 78%)`,
+                                  }}
+                                  className="relative z-10 overflow-hidden rounded-xl"
+                                >
+                                  <SubjectStageCanvas
+                                    slug={subject.slug}
+                                    isCardHovered={hoveredCardSlug === subject.slug}
+                                  />
+                                </div>
+
+                                <div className="relative z-10 space-y-4">
+                                  <div className="space-y-2">
+                                    <h3 className="font-serif text-2xl font-semibold tracking-tight text-[var(--text-main)]">
                                       <Link
-                                        key={chapter.id}
-                                        to={`${ROUTES.subjectOverview(subject.slug)}?chapter=${chapter.slug}`}
-                                        title={`Mở Chương ${chapter.number}: ${chapter.title}`}
-                                        className="group/row flex items-baseline gap-2 py-1.5 text-xs transition-colors hover:bg-[var(--bg-surface)]"
+                                        to={ROUTES.subjectOverview(subject.slug)}
+                                        className={cn('transition-colors', palette.titleHover)}
                                       >
-                                        <span
-                                          className={cn(
-                                            'lu-tabular-telemetry shrink-0 font-mono text-[10px] font-bold',
-                                            palette.indexText,
-                                          )}
-                                        >
-                                          Ch.{String(chapter.number).padStart(2, '0')}
-                                        </span>
-                                        <span className="max-w-[58%] truncate font-medium text-[var(--text-main)] group-hover/row:underline">
-                                          {chapter.title}
-                                        </span>
-                                        <span
-                                          aria-hidden="true"
-                                          className="mx-1 min-w-[16px] flex-1 border-b border-dotted border-[var(--border-strong)]"
-                                        />
-                                        <span className="lu-tabular-telemetry shrink-0 font-mono text-[10.5px] font-medium text-[var(--text-muted)]">
-                                          {chDone > 0 ? `${chDone}/` : ''}
-                                          {String(chapter.lessons.length).padStart(2, '0')} bài
-                                        </span>
+                                        {subject.title}
                                       </Link>
-                                    );
-                                  })}
-                                </div>
+                                    </h3>
+                                    <p className="line-clamp-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+                                      {asset.conciseDescription}
+                                    </p>
+                                  </div>
 
-                                {subject.chapters.length > highlightedChapters.length &&
-                                  !isRoadmapOpen && (
-                                    <div className="pt-0.5 text-right">
+                                  {/* Bảng chỉ mục chương học */}
+                                  <div
+                                    data-testid={`almanac-chapter-index-${subject.slug}`}
+                                    className="space-y-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-3"
+                                  >
+                                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-1.5">
+                                      <span className="font-mono text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
+                                        Lộ trình chương học
+                                      </span>
                                       <button
                                         type="button"
+                                        aria-expanded={isRoadmapOpen}
+                                        data-testid={`roadmap-toggle-${subject.slug}`}
                                         onClick={() =>
                                           setExpandedRoadmaps((prev) => ({
                                             ...prev,
-                                            [subject.slug]: true,
+                                            [subject.slug]: !prev[subject.slug],
                                           }))
                                         }
-                                        className="inline-flex cursor-pointer items-center rounded border border-dashed border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-[10px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--text-main)] hover:text-[var(--text-main)]"
+                                        className={cn(
+                                          'inline-flex cursor-pointer items-center gap-1 rounded px-2 py-0.5 font-mono text-[10.5px] font-semibold transition-colors hover:bg-[var(--bg-surface)]',
+                                          palette.indexText,
+                                        )}
                                       >
-                                        + Mở đầy đủ {subject.chapters.length} chương
+                                        <span>
+                                          {isRoadmapOpen
+                                            ? 'Thu gọn lộ trình'
+                                            : 'Xem nhanh lộ trình'}
+                                        </span>
+                                        <ChevronDown
+                                          className={cn(
+                                            'h-3 w-3 transition-transform duration-200',
+                                            isRoadmapOpen && 'rotate-180',
+                                          )}
+                                          aria-hidden="true"
+                                        />
                                       </button>
                                     </div>
-                                  )}
 
-                                {isRoadmapOpen && (
-                                  <div
-                                    data-testid={`roadmap-drawer-${subject.slug}`}
-                                    className="mt-1 max-h-48 divide-y divide-[var(--border-hairline)] overflow-y-auto border-t border-[var(--border-hairline)] pt-1.5 pr-1"
-                                  >
-                                    {subject.chapters.map((chapter) => {
-                                      const chDone = chapter.lessons.filter(
-                                        (l) => completedLessons[l.id],
-                                      ).length;
-                                      return (
-                                        <Link
-                                          key={chapter.id}
-                                          to={`${ROUTES.subjectOverview(subject.slug)}?chapter=${chapter.slug}`}
-                                          className="flex items-baseline gap-2 py-1.5 text-xs transition-colors hover:bg-[var(--bg-surface)]"
-                                        >
-                                          <span
-                                            className={cn(
-                                              'lu-tabular-telemetry shrink-0 font-mono text-[10px] font-bold',
-                                              palette.indexText,
-                                            )}
+                                    <div className="divide-y divide-[var(--border-hairline)]">
+                                      {highlightedChapters.map((chapter) => {
+                                        const chDone = chapter.lessons.filter(
+                                          (l) => completedLessons[l.id],
+                                        ).length;
+                                        return (
+                                          <Link
+                                            key={chapter.id}
+                                            to={`${ROUTES.subjectOverview(subject.slug)}?chapter=${chapter.slug}`}
+                                            title={`Mở Chương ${chapter.number}: ${chapter.title}`}
+                                            className="group/row flex items-baseline gap-2 py-1.5 text-xs transition-colors hover:bg-[var(--bg-surface)]"
                                           >
-                                            Ch.{String(chapter.number).padStart(2, '0')}
-                                          </span>
-                                          <span className="max-w-[58%] truncate font-medium text-[var(--text-main)]">
-                                            {chapter.title}
-                                          </span>
-                                          <span
-                                            aria-hidden="true"
-                                            className="mx-1 min-w-[16px] flex-1 border-b border-dotted border-[var(--border-strong)]"
-                                          />
-                                          <span className="lu-tabular-telemetry shrink-0 font-mono text-[10.5px] text-[var(--text-muted)]">
-                                            {chDone}/{chapter.lessons.length} bài
-                                          </span>
-                                        </Link>
-                                      );
-                                    })}
+                                            <span
+                                              className={cn(
+                                                'lu-tabular-telemetry shrink-0 font-mono text-[10px] font-bold',
+                                                palette.indexText,
+                                              )}
+                                            >
+                                              Ch.{String(chapter.number).padStart(2, '0')}
+                                            </span>
+                                            <span className="max-w-[58%] truncate font-medium text-[var(--text-main)] group-hover/row:underline">
+                                              {chapter.title}
+                                            </span>
+                                            <span
+                                              aria-hidden="true"
+                                              className="mx-1 min-w-[16px] flex-1 border-b border-dotted border-[var(--border-strong)]"
+                                            />
+                                            <span className="lu-tabular-telemetry shrink-0 font-mono text-[10.5px] font-medium text-[var(--text-muted)]">
+                                              {chDone > 0 ? `${chDone}/` : ''}
+                                              {String(chapter.lessons.length).padStart(2, '0')} bài
+                                            </span>
+                                          </Link>
+                                        );
+                                      })}
+                                    </div>
+
+                                    {subject.chapters.length > highlightedChapters.length &&
+                                      !isRoadmapOpen && (
+                                        <div className="pt-0.5 text-right">
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              setExpandedRoadmaps((prev) => ({
+                                                ...prev,
+                                                [subject.slug]: true,
+                                              }))
+                                            }
+                                            className="inline-flex cursor-pointer items-center rounded border border-dashed border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-[10px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--text-main)] hover:text-[var(--text-main)]"
+                                          >
+                                            + Mở đầy đủ {subject.chapters.length} chương
+                                          </button>
+                                        </div>
+                                      )}
+
+                                    {isRoadmapOpen && (
+                                      <div
+                                        data-testid={`roadmap-drawer-${subject.slug}`}
+                                        className="mt-1 max-h-48 divide-y divide-[var(--border-hairline)] overflow-y-auto border-t border-[var(--border-hairline)] pt-1.5 pr-1"
+                                      >
+                                        {subject.chapters.map((chapter) => {
+                                          const chDone = chapter.lessons.filter(
+                                            (l) => completedLessons[l.id],
+                                          ).length;
+                                          return (
+                                            <Link
+                                              key={chapter.id}
+                                              to={`${ROUTES.subjectOverview(subject.slug)}?chapter=${chapter.slug}`}
+                                              className="flex items-baseline gap-2 py-1.5 text-xs transition-colors hover:bg-[var(--bg-surface)]"
+                                            >
+                                              <span
+                                                className={cn(
+                                                  'lu-tabular-telemetry shrink-0 font-mono text-[10px] font-bold',
+                                                  palette.indexText,
+                                                )}
+                                              >
+                                                Ch.{String(chapter.number).padStart(2, '0')}
+                                              </span>
+                                              <span className="max-w-[58%] truncate font-medium text-[var(--text-main)]">
+                                                {chapter.title}
+                                              </span>
+                                              <span
+                                                aria-hidden="true"
+                                                className="mx-1 min-w-[16px] flex-1 border-b border-dotted border-[var(--border-strong)]"
+                                              />
+                                              <span className="lu-tabular-telemetry shrink-0 font-mono text-[10.5px] text-[var(--text-muted)]">
+                                                {chDone}/{chapter.lessons.length} bài
+                                              </span>
+                                            </Link>
+                                          );
+                                        })}
+                                      </div>
+                                    )}
                                   </div>
-                                )}
-                              </div>
 
-                              {/* Chân thẻ: Huy hiệu Tiến độ gọn gàng + Cụm nút Học tiếp & Vào học phần */}
-                              <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border-hairline)] pt-4">
-                                <span
-                                  data-testid={`subject-footer-progress-${subject.slug}`}
-                                  className="inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 py-1 font-mono text-[11px] font-semibold whitespace-nowrap text-[var(--text-main)]"
-                                >
-                                  <span
-                                    aria-hidden="true"
-                                    className={cn(
-                                      'h-2 w-2 shrink-0 rounded-full',
-                                      palette.progressBgClass,
-                                    )}
-                                  />
-                                  <span>
-                                    Tiến độ: {subjectPercent}% ({subjectCompletedCount}/
-                                    {stats.lessonCount} bài)
-                                  </span>
-                                </span>
-
-                                <div className="ml-auto flex flex-wrap items-center gap-2">
-                                  {subject.slug === 'giao-duc-hoc' && (
-                                    <Link
-                                      to={ROUTES.gdhQuiz}
-                                      className={cn(
-                                        'inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.98]',
-                                        palette.secondaryBtnClass,
-                                      )}
+                                  {/* Chân thẻ: Huy hiệu Tiến độ gọn gàng + Cụm nút Học tiếp & Vào học phần */}
+                                  <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border-hairline)] pt-4">
+                                    <span
+                                      data-testid={`subject-footer-progress-${subject.slug}`}
+                                      className="inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 py-1 font-mono text-[11px] font-semibold whitespace-nowrap text-[var(--text-main)]"
                                     >
-                                      <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                                      <span>Ôn tập</span>
-                                    </Link>
-                                  )}
+                                      <span
+                                        aria-hidden="true"
+                                        className={cn(
+                                          'h-2 w-2 shrink-0 rounded-full',
+                                          palette.progressBgClass,
+                                        )}
+                                      />
+                                      <span>
+                                        Tiến độ: {subjectPercent}% ({subjectCompletedCount}/
+                                        {stats.lessonCount} bài)
+                                      </span>
+                                    </span>
 
-                                  {resumeTarget && (
-                                    <Link
-                                      to={ROUTES.lesson(
-                                        subject.slug,
-                                        resumeTarget.chapter.slug,
-                                        resumeTarget.lesson.slug,
+                                    <div className="ml-auto flex flex-wrap items-center gap-2">
+                                      {subject.slug === 'giao-duc-hoc' && (
+                                        <Link
+                                          to={ROUTES.gdhQuiz}
+                                          className={cn(
+                                            'inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.98]',
+                                            palette.secondaryBtnClass,
+                                          )}
+                                        >
+                                          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                                          <span>Ôn tập</span>
+                                        </Link>
                                       )}
-                                      title={`Mở ngay: ${resumeTarget.lesson.title}`}
-                                      className={cn(
-                                        'inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.98]',
-                                        palette.secondaryBtnClass,
-                                      )}
-                                    >
-                                      <Play className="h-3 w-3 fill-current" aria-hidden="true" />
-                                      <span>Học tiếp</span>
-                                    </Link>
-                                  )}
 
-                                  <Link
-                                    to={ROUTES.courseOverview(subject.slug)}
-                                    aria-label={`Vào học phần ${subject.title}`}
-                                    className={cn(
-                                      'inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold shadow-2xs transition-all duration-200 active:scale-[0.98]',
-                                      palette.ctaClass,
-                                    )}
-                                  >
-                                    <span>Vào học phần</span>
-                                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                                  </Link>
+                                      {resumeTarget && (
+                                        <Link
+                                          to={ROUTES.lesson(
+                                            subject.slug,
+                                            resumeTarget.chapter.slug,
+                                            resumeTarget.lesson.slug,
+                                          )}
+                                          title={`Mở ngay: ${resumeTarget.lesson.title}`}
+                                          className={cn(
+                                            'inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.98]',
+                                            palette.secondaryBtnClass,
+                                          )}
+                                        >
+                                          <Play
+                                            className="h-3 w-3 fill-current"
+                                            aria-hidden="true"
+                                          />
+                                          <span>Học tiếp</span>
+                                        </Link>
+                                      )}
+
+                                      <Link
+                                        to={ROUTES.courseOverview(subject.slug)}
+                                        aria-label={`Vào học phần ${subject.title}`}
+                                        className={cn(
+                                          'inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold shadow-2xs transition-all duration-200 active:scale-[0.98]',
+                                          palette.ctaClass,
+                                        )}
+                                      >
+                                        <span>Vào học phần</span>
+                                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                                      </Link>
+                                    </div>
+                                  </div>
                                 </div>
-                              </div>
-                            </div>
-                          </article>
-                        </FadeIn>
-                      );
-                    })}
-                  </div>
+                              </article>
+                            </FadeIn>
+                          );
+                        })}
+                      </div>
+                    )}
+                    <QuizOnlyCourseCards courses={quizOnlyCourses} />
+                  </>
                 )}
               </>
             )}

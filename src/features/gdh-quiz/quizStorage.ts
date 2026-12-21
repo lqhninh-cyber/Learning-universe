@@ -26,6 +26,9 @@ const VALID_SCOPES: ReadonlySet<QuizScopeFilter> = new Set<QuizScopeFilter>([
   'part-3',
   'part-4',
   'part-5',
+  'part-6',
+  'part-7',
+  'part-8',
   'wrong-book',
 ]);
 
@@ -536,9 +539,10 @@ export const GDH_BACKUP_APP_ID = 'learning-universe-gdh-quiz';
 export function buildProgressBackup(
   state: GdhQuizPersistedState,
   nowIso: string = new Date().toISOString(),
+  backupAppId: string = GDH_BACKUP_APP_ID,
 ): GdhProgressBackup {
   return {
-    app: GDH_BACKUP_APP_ID,
+    app: backupAppId,
     schemaVersion: 1,
     exportedAt: nowIso,
     wrongQuestionIds: state.wrongQuestionIds,
@@ -549,8 +553,11 @@ export function buildProgressBackup(
 }
 
 /** Chuỗi JSON gọn (không thụt lề) để tải về dưới dạng tệp `.json`. */
-export function serializeProgressBackup(state: GdhQuizPersistedState): string {
-  return JSON.stringify(buildProgressBackup(state));
+export function serializeProgressBackup(
+  state: GdhQuizPersistedState,
+  backupAppId: string = GDH_BACKUP_APP_ID,
+): string {
+  return JSON.stringify(buildProgressBackup(state, new Date().toISOString(), backupAppId));
 }
 
 export type ParseBackupResult =
@@ -560,7 +567,10 @@ export type ParseBackupResult =
 /**
  * Kiểm tra định dạng tệp sao lưu trước khi cho phép ghi đè tiến độ hiện tại.
  */
-export function parseProgressBackup(text: string): ParseBackupResult {
+export function parseProgressBackup(
+  text: string,
+  backupAppId: string = GDH_BACKUP_APP_ID,
+): ParseBackupResult {
   let data: unknown;
   try {
     data = JSON.parse(text);
@@ -572,8 +582,14 @@ export function parseProgressBackup(text: string): ParseBackupResult {
   }
 
   const candidate = data as Record<string, unknown>;
-  if (candidate.app !== GDH_BACKUP_APP_ID) {
-    return { ok: false, error: 'Đây không phải tệp sao lưu tiến độ Trắc nghiệm Giáo dục học.' };
+  if (candidate.app !== backupAppId) {
+    return {
+      ok: false,
+      error:
+        backupAppId === GDH_BACKUP_APP_ID
+          ? 'Đây không phải tệp sao lưu tiến độ Trắc nghiệm Giáo dục học.'
+          : 'Đây không phải tệp sao lưu tiến độ của học phần này.',
+    };
   }
   if (candidate.schemaVersion !== 1) {
     return { ok: false, error: 'Phiên bản tệp sao lưu không được hỗ trợ.' };
@@ -609,7 +625,7 @@ export function parseProgressBackup(text: string): ParseBackupResult {
   return {
     ok: true,
     backup: {
-      app: GDH_BACKUP_APP_ID,
+      app: backupAppId,
       schemaVersion: 1,
       exportedAt: typeof candidate.exportedAt === 'string' ? candidate.exportedAt : '',
       wrongQuestionIds: sanitized.wrongQuestionIds,

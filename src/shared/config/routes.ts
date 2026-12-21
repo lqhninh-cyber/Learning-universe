@@ -12,6 +12,9 @@ export const ROUTES = {
   coursesExams: (subjectSlug: string) => `/courses/${subjectSlug}/de-thi`,
   gdhQuiz: '/mon-hoc/giao-duc-hoc/trac-nghiem',
   gdhQuizDirect: '/giao-duc-hoc/trac-nghiem',
+  pldcQuiz: '/mon-hoc/phap-luat-dai-cuong/trac-nghiem',
+  pldcQuizCourses: '/courses/phap-luat-dai-cuong/trac-nghiem',
+  pldcQuizDirect: '/phap-luat-dai-cuong/trac-nghiem',
   subjectQuiz: (subjectSlug: string) => `/mon-hoc/${subjectSlug}/trac-nghiem`,
   coursesQuiz: (subjectSlug: string) => `/courses/${subjectSlug}/trac-nghiem`,
   lesson: (subjectSlug: string, chapterSlug: string, lessonSlug: string) =>

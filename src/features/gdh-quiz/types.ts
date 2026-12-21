@@ -1,4 +1,4 @@
-export type GdhPartId = 1 | 2 | 3 | 4 | 5;
+export type GdhPartId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 export type GdhTier = 1 | 2;
 export type GdhOptionIndex = 0 | 1 | 2 | 3;
 export type GdhOptionLetter = 'A' | 'B' | 'C' | 'D';
@@ -51,16 +51,7 @@ export interface GdhQuizBank {
 export type QuizMode = 'practice' | 'exam';
 
 export type QuizScopeFilter =
-  | 'all'
-  | 'final-focus'
-  | 'tier-1'
-  | 'supplemental-new'
-  | 'part-1'
-  | 'part-2'
-  | 'part-3'
-  | 'part-4'
-  | 'part-5'
-  | 'wrong-book';
+  'all' | 'final-focus' | 'tier-1' | 'supplemental-new' | `part-${GdhPartId}` | 'wrong-book';
 
 export interface QuizFilterConfig {
   readonly scope: QuizScopeFilter;
@@ -198,7 +189,8 @@ export interface ExamSessionSnapshot {
 
 /** Tệp sao lưu tiến độ học tập GDH (.json). */
 export interface GdhProgressBackup {
-  readonly app: 'learning-universe-gdh-quiz';
+  /** Định danh ứng dụng/học phần của tệp sao lưu (khác nhau theo từng học phần). */
+  readonly app: string;
   readonly schemaVersion: 1;
   readonly exportedAt: string;
   readonly wrongQuestionIds: readonly string[];

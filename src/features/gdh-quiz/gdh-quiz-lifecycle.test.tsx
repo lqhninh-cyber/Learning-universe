@@ -114,7 +114,7 @@ describe('Bốc đề thi thử cân bằng theo ma trận chuyên đề', () =>
     expect(sampled).toHaveLength(50);
     expect(new Set(sampled.map((q) => q.id)).size).toBe(50);
 
-    const expected: Record<GdhPartId, number> = { 1: 10, 2: 15, 3: 12.5, 4: 7.5, 5: 5 };
+    const expected: Record<1 | 2 | 3 | 4 | 5, number> = { 1: 10, 2: 15, 3: 12.5, 4: 7.5, 5: 5 };
     for (const part of [1, 2, 3, 4, 5] as const) {
       const got = sampled.filter((q) => q.part === part).length;
       expect(Math.abs(got - expected[part])).toBeLessThanOrEqual(0.5);

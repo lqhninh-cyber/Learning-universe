@@ -25,7 +25,29 @@ export {
   sortWrongFirst,
   stripLeadingOptionLabel,
 } from './quizEngine';
-export { getCachedGdhQuizBank, loadGdhQuizBank } from './quizLoader';
+export {
+  createCourseQuizStore,
+  createCourseStorage,
+  type QuizCourseStore,
+} from './quizCourseStore';
+export {
+  GDH_COURSE_CONFIG,
+  getMockExamDurationSeconds,
+  getQuizStorageKeys,
+  PLDC_COURSE_CONFIG,
+  QUIZ_COURSE_CONFIGS,
+  type QuizCourseConfig,
+  type QuizCourseId,
+  type QuizMockExamConfig,
+} from './quizCourses';
+export {
+  createQuizBankLoader,
+  getCachedGdhQuizBank,
+  gdhQuizBankLoader,
+  loadGdhQuizBank,
+  pldcQuizBankLoader,
+  type QuizBankLoader,
+} from './quizLoader';
 export { QuizQuestionCard, type QuizQuestionCardProps } from './QuizQuestionCard';
 export {
   addQuestionsToWrongBook,

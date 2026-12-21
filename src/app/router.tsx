@@ -131,6 +131,21 @@ export const routes: RouteObject[] = [
           return { Component: GdhQuizPage };
         },
       },
+      ...[ROUTES.pldcQuiz, ROUTES.pldcQuizCourses, ROUTES.pldcQuizDirect].map(
+        (path): RouteObject => ({
+          path,
+          lazy: async () => {
+            const { PldcQuizPage } = await import('@/pages/gdh-quiz/GdhQuizPage');
+            return { Component: PldcQuizPage };
+          },
+        }),
+      ),
+      ...['/mon-hoc/phap-luat-dai-cuong', '/courses/phap-luat-dai-cuong'].map(
+        (path): RouteObject => ({
+          path,
+          element: <Navigate to={ROUTES.pldcQuiz} replace />,
+        }),
+      ),
       {
         path: '/mon-hoc/:subjectSlug',
         Component: SubjectLayout,

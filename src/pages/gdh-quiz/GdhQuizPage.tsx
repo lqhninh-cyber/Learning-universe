@@ -1,7 +1,14 @@
 import { type FC } from 'react';
 import { useSearchParams } from 'react-router';
 import { AtmosphericCanopy } from '@/components/atmosphere/AtmosphericCanopy';
-import { GdhQuizWorkspace, type QuizMode, type QuizScopeFilter } from '@/features/gdh-quiz';
+import {
+  GDH_COURSE_CONFIG,
+  GdhQuizWorkspace,
+  PLDC_COURSE_CONFIG,
+  type QuizCourseConfig,
+  type QuizMode,
+  type QuizScopeFilter,
+} from '@/features/gdh-quiz';
 import { FadeIn } from '@/shared/motion/FadeIn';
 import { SubjectThemeProvider } from '@/shared/theme/SubjectThemeProvider';
 
@@ -15,6 +22,9 @@ const VALID_URL_SCOPES: ReadonlySet<QuizScopeFilter> = new Set<QuizScopeFilter>(
   'part-3',
   'part-4',
   'part-5',
+  'part-6',
+  'part-7',
+  'part-8',
   'wrong-book',
 ]);
 
@@ -30,29 +40,38 @@ function parseUrlScope(raw: string | null): QuizScopeFilter | undefined {
   return undefined;
 }
 
-export const GdhQuizPage: FC = () => {
+export const QuizCoursePage: FC<{ readonly config: QuizCourseConfig }> = ({ config }) => {
   const [searchParams] = useSearchParams();
   const initialMode = parseUrlMode(searchParams.get('mode'));
   const initialScope = parseUrlScope(searchParams.get('scope'));
 
   return (
-    <SubjectThemeProvider subject="giao-duc-hoc">
+    <SubjectThemeProvider subject={config.themeSlug}>
       <div className="relative min-h-screen w-full overflow-x-clip bg-[var(--bg-workspace)] text-[var(--text-main)]">
         {/* Dải sương khí quyển tràn mép ngang hòa tan mượt xuống bề mặt trang, không bị cắt viền */}
         <AtmosphericCanopy
           variant="subject"
-          subjectSlug="giao-duc-hoc"
+          subjectSlug={config.themeSlug}
           backgroundOnly
           enableCelestialOverlay={false}
-          testId="gdh-quiz-atmospheric-wash"
+          testId={`${config.courseId}-quiz-atmospheric-wash`}
           className="inset-x-0 top-0 h-[210px] w-full sm:h-[245px]"
         />
         <FadeIn className="relative z-10 mx-auto w-full max-w-[1280px] px-4 pt-6 pb-16 sm:px-6 lg:px-8">
-          <GdhQuizWorkspace initialMode={initialMode} initialScope={initialScope} />
+          <GdhQuizWorkspace
+            key={config.courseId}
+            config={config}
+            initialMode={initialMode}
+            initialScope={initialScope}
+          />
         </FadeIn>
       </div>
     </SubjectThemeProvider>
   );
 };
+
+export const GdhQuizPage: FC = () => <QuizCoursePage config={GDH_COURSE_CONFIG} />;
+
+export const PldcQuizPage: FC = () => <QuizCoursePage config={PLDC_COURSE_CONFIG} />;
 
 export default GdhQuizPage;

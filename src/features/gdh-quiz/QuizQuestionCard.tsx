@@ -12,7 +12,7 @@ import {
 import { type FC, type ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { DEFAULT_GDH_PARTS, OPTION_LETTERS } from './quizEngine';
-import type { GdhOptionIndex, PreparedQuizQuestion } from './types';
+import type { GdhOptionIndex, GdhQuizPartMeta, PreparedQuizQuestion } from './types';
 
 export interface QuizQuestionCardProps {
   readonly question: PreparedQuizQuestion;
@@ -40,6 +40,10 @@ export interface QuizQuestionCardProps {
   readonly wrongRecoveryStreak?: number;
   readonly justGraduatedFromWrongBook?: boolean;
   readonly onRemoveFromWrongBook?: () => void;
+  /** Danh mục nội dung/chương của học phần; mặc định là ND1–ND5 của Giáo dục học. */
+  readonly parts?: readonly GdhQuizPartMeta[];
+  /** Nhãn huy hiệu trọng tâm; `null` để ẩn (khi mọi câu đều thi cuối kỳ). */
+  readonly finalFocusLabel?: string | null;
 }
 
 const PART_SHORT_TITLES: Readonly<Record<number, string>> = Object.fromEntries(
@@ -64,12 +68,17 @@ export const QuizQuestionCard: FC<QuizQuestionCardProps> = ({
   wrongRecoveryStreak = 0,
   justGraduatedFromWrongBook = false,
   onRemoveFromWrongBook,
+  parts,
+  finalFocusLabel = 'Trọng tâm A2.4',
 }) => {
   const isAnswered = selectedOption !== null;
   const isUserCorrect = isAnswered && selectedOption === question.answerIndex;
   const correctLetter = OPTION_LETTERS[question.answerIndex];
   const originalLetter = OPTION_LETTERS[question.originalAnswerIndex];
-  const partTitle = PART_SHORT_TITLES[question.part] ?? `Nội dung ${question.part}`;
+  const partMeta = parts?.find((p) => p.id === question.part);
+  const partTitle =
+    partMeta?.title ?? PART_SHORT_TITLES[question.part] ?? `Nội dung ${question.part}`;
+  const partCode = partMeta?.code ?? `ND${question.part}`;
 
   return (
     <article
@@ -101,7 +110,7 @@ export const QuizQuestionCard: FC<QuizQuestionCardProps> = ({
             className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2 py-0.5 font-semibold text-[var(--text-main)]"
           >
             <span className="font-mono font-bold text-[#8F3D35] dark:text-[#DF7B70]">
-              ND{question.part}
+              {partCode}
             </span>
             <span aria-hidden="true" className="text-[var(--border-strong)]">
               ·
@@ -113,10 +122,10 @@ export const QuizQuestionCard: FC<QuizQuestionCardProps> = ({
             Tầng {question.tier}
           </span>
 
-          {question.isFinalFocus && (
+          {question.isFinalFocus && finalFocusLabel !== null && (
             <span className="inline-flex items-center gap-1 rounded-md border border-amber-600/35 bg-amber-500/10 px-2 py-0.5 font-semibold text-amber-900 dark:border-amber-400/35 dark:bg-amber-400/14 dark:text-amber-200">
               <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
-              <span>Trọng tâm A2.4</span>
+              <span>{finalFocusLabel}</span>
             </span>
           )}
         </div>

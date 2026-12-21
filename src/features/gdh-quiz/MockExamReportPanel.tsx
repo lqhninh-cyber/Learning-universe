@@ -7,7 +7,12 @@ import {
   getScopeLabel,
   MOCK_EXAM_DURATION_SECONDS,
 } from './quizEngine';
-import type { ExamReviewFilter, MockExamGradeReport, MockExamHistoryEntry } from './types';
+import type {
+  ExamReviewFilter,
+  GdhQuizPartMeta,
+  MockExamGradeReport,
+  MockExamHistoryEntry,
+} from './types';
 import { formatExamClock } from './useExamCountdown';
 
 export interface MockExamReportPanelProps {
@@ -22,6 +27,12 @@ export interface MockExamReportPanelProps {
   readonly onAddWrongToBook: () => void;
   readonly onStartNewExam: () => void;
   readonly onClearHistory: () => void;
+  /** Thời lượng đề thi (giây); mặc định theo chuẩn A2.4 (45 phút). */
+  readonly durationSeconds?: number;
+  /** Số câu của một đề mới; mặc định 50 câu. */
+  readonly examQuestionCount?: number;
+  /** Danh mục nội dung/chương của học phần để hiển thị nhãn chính xác. */
+  readonly parts?: readonly GdhQuizPartMeta[];
 }
 
 function classifyScore(scoreOn10: number): {
@@ -136,6 +147,9 @@ export const MockExamReportPanel: FC<MockExamReportPanelProps> = ({
   onAddWrongToBook,
   onStartNewExam,
   onClearHistory,
+  durationSeconds = MOCK_EXAM_DURATION_SECONDS,
+  examQuestionCount = 50,
+  parts,
 }) => {
   const gradeMeta = classifyScore(report.scoreOn10);
   const activeParts = report.partBreakdown.filter((item) => item.total > 0);
@@ -197,7 +211,7 @@ export const MockExamReportPanel: FC<MockExamReportPanelProps> = ({
                   <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>
                     {formatExamClock(report.durationSecondsUsed)} /{' '}
-                    {formatExamClock(MOCK_EXAM_DURATION_SECONDS)}
+                    {formatExamClock(durationSeconds)}
                   </span>
                 </span>
               </div>
@@ -242,7 +256,7 @@ export const MockExamReportPanel: FC<MockExamReportPanelProps> = ({
               className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl bg-[#8F3D35] px-4 py-2 text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-[#753029] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] dark:bg-[#DF7B70] dark:text-[#121716] dark:hover:bg-[#E99288]"
             >
               <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Phát đề mới 50 câu</span>
+              <span>Phát đề mới {examQuestionCount} câu</span>
             </button>
           </div>
         </div>
@@ -250,7 +264,9 @@ export const MockExamReportPanel: FC<MockExamReportPanelProps> = ({
         <div className="grid gap-5 lg:grid-cols-2">
           <div className="space-y-2.5">
             <h3 className="text-[15px] font-bold text-[var(--text-main)]">
-              Tỉ lệ đúng theo nội dung (ND1–ND5)
+              {parts && parts.length > 1
+                ? `Tỉ lệ đúng theo ${parts[0]!.code.startsWith('ND') ? 'nội dung' : 'chương'} (${parts[0]!.code}–${parts[parts.length - 1]!.code})`
+                : 'Tỉ lệ đúng theo nội dung (ND1–ND5)'}
             </h3>
             <div className="space-y-2">
               {(activeParts.length > 0 ? activeParts : report.partBreakdown).map((part) => (
@@ -342,7 +358,7 @@ export const MockExamReportPanel: FC<MockExamReportPanelProps> = ({
                 >
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-[var(--text-main)]">
-                      {getScopeLabel(entry.scope)}
+                      {getScopeLabel(entry.scope, parts)}
                     </p>
                     <p className="font-mono text-[13.5px] text-[var(--text-secondary)] tabular-nums">
                       {entry.correctCount}/{entry.totalQuestions} câu ·{' '}

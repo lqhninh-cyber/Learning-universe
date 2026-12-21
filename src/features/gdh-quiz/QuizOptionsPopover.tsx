@@ -14,6 +14,8 @@ export interface QuizOptionsPopoverProps {
   readonly onToggleFocusMode: () => void;
   readonly onExport: () => void;
   readonly onApplyBackup: (backup: GdhProgressBackup) => void;
+  /** Định danh học phần của tệp sao lưu; mặc định là Giáo dục học. */
+  readonly backupAppId?: string;
 }
 
 interface ToggleRowProps {
@@ -65,6 +67,7 @@ export const QuizOptionsPopover: FC<QuizOptionsPopoverProps> = ({
   onToggleFocusMode,
   onExport,
   onApplyBackup,
+  backupAppId,
 }) => {
   const [open, setOpen] = useState(false);
   const [pendingBackup, setPendingBackup] = useState<GdhProgressBackup | null>(null);
@@ -100,7 +103,7 @@ export const QuizOptionsPopover: FC<QuizOptionsPopoverProps> = ({
 
     try {
       const text = await file.text();
-      const result = parseProgressBackup(text);
+      const result = parseProgressBackup(text, backupAppId);
       if (result.ok) {
         setImportError(null);
         setPendingBackup(result.backup);
