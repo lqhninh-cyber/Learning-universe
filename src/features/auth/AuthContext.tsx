@@ -90,6 +90,7 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
   const [cloudSyncStatus, setCloudSyncStatus] = useState<CloudSyncStatus>(() =>
     isBrowserOffline() ? 'offline' : 'idle',
   );
+  const [isExtendedSyncReady, setIsExtendedSyncReady] = useState<boolean>(true);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [lastSyncError, setLastSyncError] = useState<string | null>(null);
   const [lastGuestMergeSummary, setLastGuestMergeSummary] = useState<GuestMigrationSummary | null>(
@@ -105,7 +106,7 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
   const isPending = Boolean(user && user.role !== 'admin' && user.status === 'pending');
   const isRejected = Boolean(user && user.role !== 'admin' && user.status === 'rejected');
 
-  const pushExtendedSnapshotForUser = useCallback(async (userId: string) => {
+  const pushExtendedSnapshotForUser = useCallback(async (userId: string, forceRetry = false) => {
     if (isBrowserOffline()) {
       setCloudSyncStatus('offline');
       return;
@@ -114,11 +115,12 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
     setCloudSyncStatus('syncing');
     setLastSyncError(null);
     const payload = buildCurrentAccountSyncPayload();
-    const res = await pushAccountSyncSnapshot(userId, payload);
+    const res = await pushAccountSyncSnapshot(userId, payload, { forceRetry });
 
     if (activeSyncUserIdRef.current !== userId) return;
     if (res.ok) {
       setCloudSyncStatus('synced');
+      setIsExtendedSyncReady(!res.schemaUpgradeRequired);
       setLastSyncedAt(res.syncedAt ?? new Date().toISOString());
       setLastSyncError(null);
     } else {
@@ -146,7 +148,7 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
     const [cloudLearning, cloudWorkspace, cloudExtended] = await Promise.all([
       fetchUserLearningData(userId),
       fetchUserWorkspaceData(userId),
-      fetchAccountSyncSnapshot(userId),
+      fetchAccountSyncSnapshot(userId, { forceRetry: true }),
     ]);
 
     if (activeSyncUserIdRef.current !== userId) return;
@@ -186,7 +188,7 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
       lessonNotes: learningState.lessonNotes,
     });
 
-    await pushExtendedSnapshotForUser(userId);
+    await pushExtendedSnapshotForUser(userId, true);
   }, [isApprovedStudent, pushExtendedSnapshotForUser, user]);
 
   // Đồng bộ toàn diện với learningStore, workspaceStore, quiz & cài đặt khi đổi tài khoản
@@ -213,7 +215,14 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
       useWorkspaceStore.getState().setActiveAccount(userId);
       useInkNotebookStore.getState().setActiveAccount(userId);
 
-      // 3. Kéo dữ liệu từ đám mây, hợp nhất thông minh 2 chiều và đẩy phần cục bộ mới lên
+      // 3. Đợi Supabase hoàn tất khởi tạo phiên rồi mới kéo & đẩy dữ liệu đám mây (tránh lỗi JWT chưa sẵn sàng)
+      if (isLoading) {
+        saveStoredUser(user);
+        return () => {
+          cancelled = true;
+        };
+      }
+
       const hydrateAndSync = async () => {
         await Promise.resolve();
         if (cancelled || activeSyncUserIdRef.current !== userId) return;
@@ -277,6 +286,7 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
 
         if (res.ok) {
           setCloudSyncStatus('synced');
+          setIsExtendedSyncReady(!res.schemaUpgradeRequired);
           setLastSyncedAt(res.syncedAt ?? new Date().toISOString());
           setLastSyncError(null);
         } else {
@@ -294,6 +304,7 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
       void Promise.resolve().then(() => {
         if (!cancelled) {
           setCloudSyncStatus(isBrowserOffline() ? 'offline' : 'idle');
+          setIsExtendedSyncReady(true);
           setLastSyncError(null);
         }
       });
@@ -304,7 +315,7 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [user]);
+  }, [isLoading, user]);
 
   // Lắng nghe thay đổi từ bài tập, trắc nghiệm GDH/PLĐC, cài đặt đọc & mạng online/offline để đồng bộ tự động
   useEffect(() => {
@@ -477,6 +488,9 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
         if (!isMounted) return;
         if (session?.user) {
           await syncUserSession(session.user);
+        } else {
+          // Nếu phiên Supabase thật đã hết hạn hoặc bị thu hồi, xóa bản cache cũ để tránh gọi API không có JWT
+          setUser(null);
         }
       })
       .catch((err) => {
@@ -591,6 +605,7 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
       isAuthModalOpen,
       isPendingNoticeOpen,
       cloudSyncStatus,
+      isExtendedSyncReady,
       lastSyncedAt,
       lastSyncError,
       lastGuestMergeSummary,
@@ -615,6 +630,7 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
       isAuthModalOpen,
       isPendingNoticeOpen,
       cloudSyncStatus,
+      isExtendedSyncReady,
       lastSyncedAt,
       lastSyncError,
       lastGuestMergeSummary,

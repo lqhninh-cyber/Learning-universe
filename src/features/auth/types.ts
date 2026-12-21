@@ -27,6 +27,7 @@ export interface AuthContextValue {
   readonly isAuthModalOpen: boolean;
   readonly isPendingNoticeOpen: boolean;
   readonly cloudSyncStatus: CloudSyncStatus;
+  readonly isExtendedSyncReady: boolean;
   readonly lastSyncedAt: string | null;
   readonly lastSyncError: string | null;
   readonly lastGuestMergeSummary: GuestMigrationSummary | null;

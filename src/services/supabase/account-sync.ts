@@ -403,10 +403,93 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
 
+export interface PushAccountSyncResult {
+  readonly ok: boolean;
+  readonly error?: string;
+  readonly syncedAt?: string;
+  readonly schemaUpgradeRequired?: boolean;
+  readonly sessionMissing?: boolean;
+}
+
+export const ACCOUNT_SYNC_MIGRATION_SQL = `-- Chạy đoạn SQL này trong Supabase Dashboard -> SQL Editor
+alter table public.profiles alter column status set default 'approved';
+update public.profiles set status = 'approved', updated_at = now() where status = 'pending';
+
+create table if not exists public.user_account_sync (
+  user_id uuid references public.profiles(id) on delete cascade primary key,
+  exercise_status jsonb not null default '{}'::jsonb,
+  exam_problem_status jsonb not null default '{}'::jsonb,
+  glossary_mastery jsonb not null default '{}'::jsonb,
+  last_visited_by_subject jsonb not null default '{}'::jsonb,
+  last_visited_global jsonb,
+  quiz_states jsonb not null default '{}'::jsonb,
+  reading_settings jsonb not null default '{}'::jsonb,
+  dashboard_layout jsonb,
+  reviewed_lessons jsonb not null default '{}'::jsonb,
+  ink_workspace jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.user_account_sync
+  add column if not exists exam_problem_status jsonb not null default '{}'::jsonb,
+  add column if not exists glossary_mastery jsonb not null default '{}'::jsonb,
+  add column if not exists ink_workspace jsonb;
+
+alter table public.user_account_sync enable row level security;
+drop policy if exists "account_sync_owner_all" on public.user_account_sync;
+create policy "account_sync_owner_all"
+on public.user_account_sync for all
+using (auth.uid() = user_id)
+with check (auth.uid() = user_id);`;
+
+let missingAccountSyncTableDetected = false;
+
+export function resetAccountSyncTableCheck(): void {
+  missingAccountSyncTableDetected = false;
+}
+
+export function isMissingTableOrSchemaError(
+  error:
+    | { readonly code?: string; readonly message?: string; readonly status?: number }
+    | null
+    | undefined,
+): boolean {
+  if (!error) return false;
+  if (error.code === 'PGRST205' || error.code === '42P01' || error.status === 404) {
+    return true;
+  }
+  const msg = (error.message ?? '').toLowerCase();
+  return (
+    msg.includes('could not find the table') ||
+    msg.includes('schema cache') ||
+    msg.includes('does not exist')
+  );
+}
+
+async function hasActiveSupabaseSessionForUser(userId: string): Promise<boolean> {
+  if (!supabase || !isSupabaseConfigured) return false;
+  try {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    return Boolean(session?.user && session.user.id === userId);
+  } catch {
+    return false;
+  }
+}
+
 export async function fetchAccountSyncSnapshot(
   userId: string,
+  options?: { readonly forceRetry?: boolean },
 ): Promise<CloudAccountSyncPayload | null> {
   if (!supabase || !isSupabaseConfigured || import.meta.env.MODE === 'test') return null;
+  if (options?.forceRetry) {
+    missingAccountSyncTableDetected = false;
+  }
+  if (missingAccountSyncTableDetected) return null;
+
+  const hasSession = await hasActiveSupabaseSessionForUser(userId);
+  if (!hasSession) return null;
 
   try {
     const { data, error } = await supabase
@@ -417,7 +500,11 @@ export async function fetchAccountSyncSnapshot(
 
     if (error || !data) {
       if (error) {
-        console.warn('[Learning Universe] Chưa thể đọc bảng user_account_sync:', error.message);
+        if (isMissingTableOrSchemaError(error)) {
+          missingAccountSyncTableDetected = true;
+        } else {
+          console.warn('[Learning Universe] Chưa thể đọc bảng user_account_sync:', error.message);
+        }
       }
       return null;
     }
@@ -541,10 +628,27 @@ export async function fetchAccountSyncSnapshot(
 export async function pushAccountSyncSnapshot(
   userId: string,
   payload: CloudAccountSyncPayload,
-): Promise<{ readonly ok: boolean; readonly error?: string; readonly syncedAt?: string }> {
+  options?: { readonly forceRetry?: boolean },
+): Promise<PushAccountSyncResult> {
   const now = new Date().toISOString();
   if (!supabase || !isSupabaseConfigured || import.meta.env.MODE === 'test') {
     return { ok: true, syncedAt: now };
+  }
+
+  if (options?.forceRetry) {
+    missingAccountSyncTableDetected = false;
+  }
+  if (missingAccountSyncTableDetected) {
+    return { ok: true, syncedAt: now, schemaUpgradeRequired: true };
+  }
+
+  const hasSession = await hasActiveSupabaseSessionForUser(userId);
+  if (!hasSession) {
+    return {
+      ok: false,
+      sessionMissing: true,
+      error: 'Phiên đăng nhập Supabase đã hết hạn. Vui lòng đăng xuất và đăng nhập lại.',
+    };
   }
 
   try {
@@ -560,22 +664,37 @@ export async function pushAccountSyncSnapshot(
       updated_at: now,
     };
 
-    const { error } = await supabase.from('user_account_sync').upsert({
-      ...baseRecord,
-      exam_problem_status: payload.examProblemStatus,
-      glossary_mastery: payload.glossaryMastery,
-      ink_workspace: payload.inkWorkspace ?? null,
-    });
+    const { error } = await supabase.from('user_account_sync').upsert(
+      {
+        ...baseRecord,
+        exam_problem_status: payload.examProblemStatus,
+        glossary_mastery: payload.glossaryMastery,
+        ink_workspace: payload.inkWorkspace ?? null,
+      },
+      { onConflict: 'user_id' },
+    );
 
     if (error) {
-      // Dự phòng nếu migration giai đoạn 2 chưa chạy trên Supabase: vẫn đồng bộ đầy đủ các cột cơ bản
-      const fallback = await supabase.from('user_account_sync').upsert(baseRecord);
+      if (isMissingTableOrSchemaError(error)) {
+        missingAccountSyncTableDetected = true;
+        return { ok: true, syncedAt: now, schemaUpgradeRequired: true };
+      }
+
+      // Dự phòng nếu migration giai đoạn 2 (3 cột mới) chưa chạy trên Supabase
+      const fallback = await supabase
+        .from('user_account_sync')
+        .upsert(baseRecord, { onConflict: 'user_id' });
       if (fallback.error) {
+        if (isMissingTableOrSchemaError(fallback.error)) {
+          missingAccountSyncTableDetected = true;
+          return { ok: true, syncedAt: now, schemaUpgradeRequired: true };
+        }
         console.warn('[Learning Universe] Lỗi đồng bộ user_account_sync:', fallback.error.message);
         return { ok: false, error: fallback.error.message };
       }
     }
 
+    missingAccountSyncTableDetected = false;
     return { ok: true, syncedAt: now };
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Lỗi kết nối đồng bộ đám mây';

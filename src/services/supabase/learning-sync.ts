@@ -11,20 +11,26 @@ export async function syncProgressToSupabase(
     if (isCompleted) {
       const now = new Date().toISOString();
       // Ưu tiên cấu trúc (user_id, lesson_id, completed, updated_at) theo schema người dùng
-      const { error } = await supabase.from('user_progress').upsert({
-        user_id: userId,
-        lesson_id: lessonId,
-        completed: true,
-        updated_at: now,
-      });
+      const { error } = await supabase.from('user_progress').upsert(
+        {
+          user_id: userId,
+          lesson_id: lessonId,
+          completed: true,
+          updated_at: now,
+        },
+        { onConflict: 'user_id,lesson_id' },
+      );
 
       // Nếu cơ sở dữ liệu dùng cấu trúc completed_at (migration cũ)
       if (error) {
-        const fallbackRes = await supabase.from('user_progress').upsert({
-          user_id: userId,
-          lesson_id: lessonId,
-          completed_at: now,
-        });
+        const fallbackRes = await supabase.from('user_progress').upsert(
+          {
+            user_id: userId,
+            lesson_id: lessonId,
+            completed_at: now,
+          },
+          { onConflict: 'user_id,lesson_id' },
+        );
         if (fallbackRes.error) {
           console.warn(
             '[Learning Universe] Lỗi đồng bộ tiến độ với Supabase:',
@@ -49,18 +55,24 @@ export async function syncBookmarkToSupabase(
   try {
     if (isBookmarked) {
       const now = new Date().toISOString();
-      const { error } = await supabase.from('user_bookmarks').upsert({
-        user_id: userId,
-        lesson_id: lessonId,
-        created_at: now,
-      });
-      if (error) {
-        // Dự phòng nếu bảng dùng updated_at
-        const fallbackRes = await supabase.from('user_bookmarks').upsert({
+      const { error } = await supabase.from('user_bookmarks').upsert(
+        {
           user_id: userId,
           lesson_id: lessonId,
-          updated_at: now,
-        });
+          created_at: now,
+        },
+        { onConflict: 'user_id,lesson_id' },
+      );
+      if (error) {
+        // Dự phòng nếu bảng dùng updated_at
+        const fallbackRes = await supabase.from('user_bookmarks').upsert(
+          {
+            user_id: userId,
+            lesson_id: lessonId,
+            updated_at: now,
+          },
+          { onConflict: 'user_id,lesson_id' },
+        );
         if (fallbackRes.error) {
           console.warn(
             '[Learning Universe] Lỗi đồng bộ bài yêu thích với Supabase:',
@@ -91,21 +103,27 @@ export async function syncNoteToSupabase(
     if (trimmed) {
       const now = new Date().toISOString();
       // Ưu tiên schema với cột content (user_id, lesson_id, content, updated_at)
-      const { error } = await supabase.from('user_notes').upsert({
-        user_id: userId,
-        lesson_id: lessonId,
-        content: trimmed,
-        updated_at: now,
-      });
+      const { error } = await supabase.from('user_notes').upsert(
+        {
+          user_id: userId,
+          lesson_id: lessonId,
+          content: trimmed,
+          updated_at: now,
+        },
+        { onConflict: 'user_id,lesson_id' },
+      );
 
       // Nếu cơ sở dữ liệu dùng cột body (cấu trúc migration cũ)
       if (error) {
-        const fallbackRes = await supabase.from('user_notes').upsert({
-          user_id: userId,
-          lesson_id: lessonId,
-          body: trimmed,
-          updated_at: now,
-        });
+        const fallbackRes = await supabase.from('user_notes').upsert(
+          {
+            user_id: userId,
+            lesson_id: lessonId,
+            body: trimmed,
+            updated_at: now,
+          },
+          { onConflict: 'user_id,lesson_id' },
+        );
         if (fallbackRes.error) {
           console.warn(
             '[Learning Universe] Lỗi đồng bộ ghi chú với Supabase:',
@@ -218,6 +236,14 @@ export async function pushLocalLearningBundleToSupabase(
   },
 ): Promise<void> {
   if (!supabase || !isSupabaseConfigured || import.meta.env.MODE === 'test') return;
+  try {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    if (!session?.user || session.user.id !== userId) return;
+  } catch {
+    return;
+  }
   const tasks: Promise<void>[] = [];
   for (const lessonId of Object.keys(bundle.completedLessons)) {
     tasks.push(syncProgressToSupabase(userId, lessonId, true));

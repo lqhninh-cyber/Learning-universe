@@ -53,7 +53,10 @@ import {
   selectActiveWorkspaceBucket,
   useWorkspaceStore,
 } from '@/features/workspace';
-import { QUIZ_CLOUD_MERGED_EVENT } from '@/services/supabase/account-sync';
+import {
+  ACCOUNT_SYNC_MIGRATION_SQL,
+  QUIZ_CLOUD_MERGED_EVENT,
+} from '@/services/supabase/account-sync';
 import { ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { matchesVietnameseQuery } from '@/shared/lib/vietnamese';
@@ -152,6 +155,7 @@ export const ProfilePage: FC = () => {
     isAuthenticated,
     isAdmin,
     cloudSyncStatus,
+    isExtendedSyncReady,
     lastSyncedAt,
     lastSyncError,
     lastGuestMergeSummary,
@@ -191,8 +195,9 @@ export const ProfilePage: FC = () => {
   const [newNoteLessonId, setNewNoteLessonId] = useState('');
   const [newNoteBody, setNewNoteBody] = useState('');
 
-  // Thông báo xuất tệp Markdown / Học bạ
+  // Thông báo xuất tệp Markdown / Học bạ & sao chép SQL migration cho Admin
   const [exportNotice, setExportNotice] = useState<string | null>(null);
+  const [sqlCopied, setSqlCopied] = useState(false);
 
   // Inline edit họ và tên
   const [isEditingName, setIsEditingName] = useState(false);
@@ -877,6 +882,36 @@ export const ProfilePage: FC = () => {
               Tự động đồng bộ: bài học, bài tập, đề thi tự luận, bài lưu, ghi chú, Tủ Thuật ngữ,
               trắc nghiệm GDH/PLĐC, Vở Bảng viết Math Ink &amp; cài đặt.
             </p>
+
+            {!isExtendedSyncReady && (
+              <div
+                data-testid="profile-schema-upgrade-hint"
+                className="space-y-2 rounded-xl border border-amber-300/60 bg-amber-50/70 p-2.5 text-[11px] leading-snug text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/35 dark:text-amber-200"
+              >
+                <p>
+                  Tiến độ bài học, bài lưu &amp; ghi chú đã đồng bộ. Để kích hoạt đồng bộ mở rộng
+                  (Trắc nghiệm, Đề thi, Tủ Thuật ngữ, Vở Math Ink), cần chạy SQL migration tạo bảng{' '}
+                  <code className="font-mono font-semibold">user_account_sync</code> trên Supabase.
+                </p>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+                        void navigator.clipboard.writeText(ACCOUNT_SYNC_MIGRATION_SQL);
+                        setSqlCopied(true);
+                        window.setTimeout(() => setSqlCopied(false), 2500);
+                      }
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-amber-400/70 bg-white/80 px-2.5 py-1 text-[10.5px] font-semibold text-amber-900 hover:bg-white dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-200"
+                  >
+                    <span>
+                      {sqlCopied ? 'Đã sao chép SQL migration!' : 'Sao chép SQL migration (Admin)'}
+                    </span>
+                  </button>
+                )}
+              </div>
+            )}
 
             {lastSyncError && (
               <p className="flex items-center gap-1 text-[11px] text-red-600 dark:text-red-400">

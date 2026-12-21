@@ -40,7 +40,9 @@ export interface HeaderAccountMenuProps {
   readonly isUserLoggedIn: boolean;
   readonly user?: UserProfile | null;
   readonly cloudSyncStatus?: CloudSyncStatus;
+  readonly isExtendedSyncReady?: boolean;
   readonly lastSyncedAt?: string | null;
+  readonly lastSyncError?: string | null;
   readonly onSyncNow?: () => Promise<void>;
   readonly completedCount: number;
   readonly bookmarkCount?: number;
@@ -77,6 +79,7 @@ function formatSyncTime(iso: string | null | undefined): string | null {
 function getSyncMeta(
   status: CloudSyncStatus,
   lastSyncedAt: string | null | undefined,
+  isExtendedSyncReady: boolean,
 ): {
   readonly label: string;
   readonly shortLabel: string;
@@ -108,6 +111,14 @@ function getSyncMeta(
     };
   }
   const timeStr = formatSyncTime(lastSyncedAt);
+  if (!isExtendedSyncReady) {
+    return {
+      label: timeStr ? `Đồng bộ cơ bản · ${timeStr}` : 'Đang bật đồng bộ cơ bản',
+      shortLabel: 'Đã đồng bộ',
+      dotClass: 'bg-emerald-500',
+      textClass: 'text-emerald-700 dark:text-emerald-400',
+    };
+  }
   return {
     label: timeStr ? `Đã đồng bộ đám mây · ${timeStr}` : 'Đã bật đồng bộ đám mây',
     shortLabel: 'Đã đồng bộ',
@@ -126,7 +137,9 @@ export const HeaderAccountMenu: FC<HeaderAccountMenuProps> = ({
   isUserLoggedIn,
   user = null,
   cloudSyncStatus = 'idle',
+  isExtendedSyncReady = true,
   lastSyncedAt = null,
+  lastSyncError = null,
   onSyncNow,
   completedCount,
   bookmarkCount = 0,
@@ -156,7 +169,7 @@ export const HeaderAccountMenu: FC<HeaderAccountMenuProps> = ({
   const storageUsage = isOpen ? estimateLocalStorageUsage() : null;
   const displayName = user?.fullName?.trim() || user?.email?.split('@')[0] || 'Học viên';
   const initials = getInitials(user?.fullName, user?.email);
-  const syncMeta = getSyncMeta(cloudSyncStatus, lastSyncedAt);
+  const syncMeta = getSyncMeta(cloudSyncStatus, lastSyncedAt, isExtendedSyncReady);
 
   const handleExportBackup = () => {
     downloadBackupSnapshot();
@@ -339,41 +352,48 @@ export const HeaderAccountMenu: FC<HeaderAccountMenuProps> = ({
                   </div>
                 </div>
 
-                {/* Dải trạng thái đồng bộ đám mây */}
-                <div
-                  data-testid="account-menu-sync-bar"
-                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1.5"
-                >
-                  <span
-                    className={cn(
-                      'inline-flex min-w-0 items-center gap-1.5 text-[11px] font-medium',
-                      syncMeta.textClass,
-                    )}
+                {/* Dải trạng thái đồng bộ đám mây (nhấn toàn thanh để đồng bộ lại ngay) */}
+                <div data-testid="account-menu-sync-bar" className="space-y-1">
+                  <button
+                    type="button"
+                    data-testid="account-menu-sync-btn"
+                    disabled={!onSyncNow || cloudSyncStatus === 'syncing'}
+                    onClick={() => {
+                      if (onSyncNow) void onSyncNow();
+                    }}
+                    title={lastSyncError ?? 'Nhấn để đồng bộ dữ liệu ngay'}
+                    aria-label="Đồng bộ dữ liệu ngay"
+                    className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-left transition-colors hover:border-[var(--accent-os)]/45 disabled:cursor-default disabled:opacity-75"
                   >
-                    {cloudSyncStatus === 'offline' ? (
-                      <CloudOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    ) : cloudSyncStatus === 'error' ? (
-                      <CloudAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    ) : (
-                      <Cloud className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    )}
-                    <span className="truncate">{syncMeta.label}</span>
-                  </span>
-                  {onSyncNow && (
-                    <button
-                      type="button"
-                      data-testid="account-menu-sync-btn"
-                      disabled={cloudSyncStatus === 'syncing'}
-                      onClick={() => void onSyncNow()}
-                      title="Đồng bộ dữ liệu ngay"
-                      aria-label="Đồng bộ dữ liệu ngay"
-                      className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-workspace)] hover:text-[var(--accent-os)] disabled:opacity-50"
+                    <span
+                      className={cn(
+                        'inline-flex min-w-0 items-center gap-1.5 text-[11px] font-medium',
+                        syncMeta.textClass,
+                      )}
                     >
+                      {cloudSyncStatus === 'offline' ? (
+                        <CloudOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      ) : cloudSyncStatus === 'error' ? (
+                        <CloudAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      ) : (
+                        <Cloud className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      )}
+                      <span className="truncate">{syncMeta.label}</span>
+                    </span>
+                    {onSyncNow && (
                       <RefreshCw
-                        className={cn('h-3 w-3', cloudSyncStatus === 'syncing' && 'animate-spin')}
+                        className={cn(
+                          'h-3 w-3 shrink-0 text-[var(--text-muted)]',
+                          cloudSyncStatus === 'syncing' && 'animate-spin',
+                        )}
                         aria-hidden="true"
                       />
-                    </button>
+                    )}
+                  </button>
+                  {cloudSyncStatus === 'error' && lastSyncError && (
+                    <p className="px-1 text-[10.5px] leading-snug text-red-600 dark:text-red-400">
+                      {lastSyncError}
+                    </p>
                   )}
                 </div>
 

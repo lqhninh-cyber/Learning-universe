@@ -25,6 +25,7 @@ import {
   useWorkspaceStore,
 } from '@/features/workspace';
 import {
+  isMissingTableOrSchemaError,
   mergeExerciseStatus,
   mergeGlossaryMastery,
   mergeLastVisitedBySubject,
@@ -369,6 +370,14 @@ describe('Nâng cấp Đặc quyền Tài khoản, Đồng bộ Đám mây & Tra
     expect(
       mergeGlossaryMastery({ g1: 'pinned', g2: 'mastered' }, { g1: 'mastered', g3: 'pinned' }),
     ).toEqual({ g1: 'mastered', g2: 'mastered', g3: 'pinned' });
+
+    expect(
+      isMissingTableOrSchemaError({
+        code: 'PGRST205',
+        message: "Could not find the table 'public.user_account_sync' in the schema cache",
+      }),
+    ).toBe(true);
+    expect(isMissingTableOrSchemaError({ code: '42501', message: 'RLS violation' })).toBe(false);
 
     // 2. Khách tạo 1 vở Math Ink tùy chỉnh -> khi đăng nhập sẽ tự gộp sang tài khoản
     const guestNb = useInkNotebookStore.getState().createNotebook('Vở Nháp Ôn Thi Đại Số');

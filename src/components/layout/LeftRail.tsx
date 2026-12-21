@@ -76,7 +76,9 @@ export const LeftRail: FC<LeftRailProps> = ({ hiddenInZen = false }) => {
     isAuthenticated,
     isAdmin,
     cloudSyncStatus,
+    isExtendedSyncReady,
     lastSyncedAt,
+    lastSyncError,
     openAuthModal,
     signOut,
     syncNow,
@@ -414,7 +416,9 @@ export const LeftRail: FC<LeftRailProps> = ({ hiddenInZen = false }) => {
             isUserLoggedIn={isUserLoggedIn}
             user={user}
             cloudSyncStatus={cloudSyncStatus}
+            isExtendedSyncReady={isExtendedSyncReady}
             lastSyncedAt={lastSyncedAt}
+            lastSyncError={lastSyncError}
             onSyncNow={syncNow}
             completedCount={completedCount}
             bookmarkCount={bookmarkCount}
