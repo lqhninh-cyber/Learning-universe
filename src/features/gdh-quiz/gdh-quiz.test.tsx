@@ -391,11 +391,11 @@ describe('GdhQuizWorkspace & Dynamic JSON Loader — Kiểm thử tích hợp UI
   it('nạp động gdh-quiz-bank.json đúng cấu trúc 400 câu EDUC2802 (273 câu A2.4, 250 Tầng 1, 17 cắm cờ, 100 Bổ trợ)', async () => {
     const bank = await loadGdhQuizBank();
     expect(bank.meta.courseCode).toBe('EDUC2802');
-    expect(bank.meta.totalQuestions).toBe(400);
-    expect(bank.questions).toHaveLength(400);
-    expect(bank.questions.filter((q) => q.isFinalFocus)).toHaveLength(273);
+    expect(bank.meta.totalQuestions).toBe(445);
+    expect(bank.questions).toHaveLength(445);
+    expect(bank.questions.filter((q) => q.isFinalFocus)).toHaveLength(318);
     expect(bank.questions.filter((q) => q.tier === 1)).toHaveLength(250);
-    expect(bank.questions.filter((q) => q.flagged)).toHaveLength(19);
+    expect(bank.questions.filter((q) => q.flagged)).toHaveLength(24);
     expect(bank.questions.filter((q) => q.sourceExam.startsWith('Bổ trợ'))).toHaveLength(100);
   });
 
