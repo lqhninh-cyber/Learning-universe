@@ -1,14 +1,13 @@
-import { type FC } from 'react';
+import { type FC, useEffect, useRef } from 'react';
 import { cn } from '@/shared/lib/cn';
 
 export type MapCellStatus = 'unanswered' | 'answered' | 'correct' | 'wrong';
-export type MapFilter = 'all' | 'unanswered' | 'flagged' | 'wrong';
+export type MapFilter = 'all' | 'unanswered' | 'wrong';
 
 export interface QuestionMapCell {
   readonly index: number;
   readonly id: string;
   readonly status: MapCellStatus;
-  readonly flagged: boolean;
 }
 
 export interface QuestionMapPanelProps {
@@ -24,14 +23,20 @@ export interface QuestionMapPanelProps {
   readonly title: string;
 }
 
+/** Chuẩn hóa giá trị bộ lọc bản đồ; tự động fallback giá trị cũ như `'flagged'` về `'all'`. */
+export function normalizeMapFilter(value: unknown): MapFilter {
+  if (value === 'unanswered' || value === 'wrong') {
+    return value;
+  }
+  return 'all';
+}
+
 export function matchesMapFilter(cell: QuestionMapCell, filter: MapFilter): boolean {
-  switch (filter) {
+  switch (normalizeMapFilter(filter)) {
     case 'all':
       return true;
     case 'unanswered':
       return cell.status === 'unanswered';
-    case 'flagged':
-      return cell.flagged;
     case 'wrong':
       return cell.status === 'wrong';
   }
@@ -58,21 +63,32 @@ export const QuestionMapPanel: FC<QuestionMapPanelProps> = ({
   testIdPrefix = 'map-cell',
   title,
 }) => {
+  const activeFilter = normalizeMapFilter(filter);
+  const activeCellRef = useRef<HTMLButtonElement | null>(null);
+  const prevIndexRef = useRef<number>(currentIndex);
+
+  useEffect(() => {
+    if (prevIndexRef.current === currentIndex) return;
+    prevIndexRef.current = currentIndex;
+    const el = activeCellRef.current;
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ block: 'nearest' });
+    }
+  }, [currentIndex]);
+
   const counts = {
     all: cells.length,
     unanswered: cells.filter((c) => c.status === 'unanswered').length,
-    flagged: cells.filter((c) => c.flagged).length,
     wrong: cells.filter((c) => c.status === 'wrong').length,
   };
 
   const tabs: ReadonlyArray<{ readonly id: MapFilter; readonly label: string }> = [
     { id: 'all', label: 'Tất cả' },
     { id: 'unanswered', label: 'Chưa làm' },
-    { id: 'flagged', label: 'Có cờ' },
     ...(showWrongTab ? ([{ id: 'wrong', label: 'Sai' }] as const) : []),
   ];
 
-  const visibleCells = cells.filter((cell) => matchesMapFilter(cell, filter));
+  const visibleCells = cells.filter((cell) => matchesMapFilter(cell, activeFilter));
   const legend: ReadonlyArray<{ readonly label: string; readonly className: string }> = [
     { label: 'Chưa làm', className: STATUS_CLASS.unanswered },
     { label: 'Đã làm', className: STATUS_CLASS.answered },
@@ -91,7 +107,7 @@ export const QuestionMapPanel: FC<QuestionMapPanelProps> = ({
 
       <div role="tablist" aria-label="Lọc bản đồ câu hỏi" className="flex flex-wrap gap-1">
         {tabs.map((tab) => {
-          const isActive = filter === tab.id;
+          const isActive = activeFilter === tab.id;
           return (
             <button
               key={tab.id}
@@ -126,6 +142,7 @@ export const QuestionMapPanel: FC<QuestionMapPanelProps> = ({
               return (
                 <button
                   key={cell.id}
+                  ref={isCurrent ? activeCellRef : undefined}
                   type="button"
                   data-testid={`${testIdPrefix}-${cell.index + 1}`}
                   onClick={() => onSelect(cell.index)}
@@ -136,7 +153,7 @@ export const QuestionMapPanel: FC<QuestionMapPanelProps> = ({
                       correct: 'đúng',
                       wrong: 'sai',
                     }[cell.status]
-                  }${cell.flagged ? ', có cờ' : ''}`}
+                  }`}
                   aria-current={isCurrent ? 'step' : undefined}
                   className={cn(
                     'relative inline-flex h-7 w-full cursor-pointer items-center justify-center rounded-md border font-mono text-[13.5px] font-bold tabular-nums transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-95',
@@ -146,12 +163,6 @@ export const QuestionMapPanel: FC<QuestionMapPanelProps> = ({
                   )}
                 >
                   <span>{cell.index + 1}</span>
-                  {cell.flagged && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full border border-[var(--bg-workspace)] bg-amber-500"
-                    />
-                  )}
                 </button>
               );
             })}
@@ -166,10 +177,6 @@ export const QuestionMapPanel: FC<QuestionMapPanelProps> = ({
             <span>{item.label}</span>
           </li>
         ))}
-        <li className="inline-flex items-center gap-1.5">
-          <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-amber-500" />
-          <span>Có cờ</span>
-        </li>
       </ul>
     </div>
   );

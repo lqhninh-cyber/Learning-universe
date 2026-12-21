@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { SyncSafeStorage } from '@/utils/safeStorage';
@@ -96,7 +96,9 @@ describe('Phân hệ Pháp luật đại cương (POLI1903) — Ngân hàng 334 
     expect(tier2Questions).toHaveLength(35);
     expect(tier2Questions.every((q) => isSupplementalNewQuestion(q))).toBe(true);
 
-    expect(pldcBank.questions.filter((q) => q.flagged)).toHaveLength(pldcBank.meta.flaggedCount);
+    expect(pldcBank.questions.filter((q) => q.flagged)).toHaveLength(
+      pldcBank.meta.flaggedCount ?? 0,
+    );
     expect(pldcBank.questions.filter((q) => q.sourceCorrected)).toHaveLength(3);
 
     let sumPartCounts = 0;
@@ -301,5 +303,63 @@ describe('Phân hệ Pháp luật đại cương (POLI1903) — Ngân hàng 334 
       expect(screen.getByTestId('part-breakdown-C1')).toBeInTheDocument();
       expect(screen.getByTestId('part-breakdown-C8')).toBeInTheDocument();
     });
+  });
+
+  it('PLĐC gỡ hoàn toàn UI Có cờ và chuyển câu ← / → theo bộ lọc Chưa làm / Sai', () => {
+    const miniPldcBank: GdhQuizBank = {
+      ...pldcBank,
+      meta: { ...pldcBank.meta, totalQuestions: 4 },
+      questions: pldcBank.questions.slice(0, 4),
+    };
+
+    render(
+      <MemoryRouter>
+        <GdhQuizWorkspace
+          config={PLDC_COURSE_CONFIG}
+          initialBank={miniPldcBank}
+          initialMode="practice"
+          initialScope="all"
+        />
+      </MemoryRouter>,
+    );
+
+    const mapPanel = screen.getByTestId('mock-exam-question-grid');
+    expect(within(mapPanel).queryByTestId('map-filter-flagged')).not.toBeInTheDocument();
+    expect(within(mapPanel).queryByText(/^Có cờ$/i)).not.toBeInTheDocument();
+
+    const q1 = miniPldcBank.questions[0]!;
+    const q2 = miniPldcBank.questions[1]!;
+    const q3 = miniPldcBank.questions[2]!;
+    const q4 = miniPldcBank.questions[3]!;
+    const letters = ['A', 'B', 'C', 'D'] as const;
+    const wrongLetterFor = (answerIndex: GdhOptionIndex) => letters[(answerIndex + 1) % 4]!;
+
+    // Trả lời sai Q1, trả lời đúng Q2, để trống Q3 và Q4
+    fireEvent.click(screen.getByTestId(`quiz-option-${wrongLetterFor(q1.answerIndex)}`));
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    fireEvent.click(screen.getByTestId(`quiz-option-${letters[q2.answerIndex]}`));
+
+    // Lọc "Chưa làm" (Q3, Q4) khi đang đứng ở Q2 (đã làm)
+    fireEvent.click(within(mapPanel).getByTestId('map-filter-unanswered'));
+    expect(screen.getByTestId('prev-question-btn')).toBeDisabled();
+    expect(screen.getByTestId('next-question-btn')).toBeEnabled();
+
+    // Nhấn → nhảy tới Q3, trả lời xong Q3 rồi nhấn → tiếp sang Q4
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(screen.getByTestId('gdh-quiz-question-card')).toHaveAttribute('data-question-id', q3.id);
+
+    fireEvent.click(screen.getByTestId(`quiz-option-${wrongLetterFor(q3.answerIndex)}`));
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(screen.getByTestId('gdh-quiz-question-card')).toHaveAttribute('data-question-id', q4.id);
+    expect(screen.getByTestId('next-question-btn')).toBeDisabled();
+
+    // Chuyển sang lọc "Sai" (Q1, Q3): đang ở Q4 -> nhấn ← về Q3, nhấn ← tiếp về Q1
+    fireEvent.click(within(mapPanel).getByTestId('map-filter-wrong'));
+    expect(screen.getByTestId('next-question-btn')).toBeDisabled();
+    fireEvent.keyDown(window, { key: 'ArrowLeft' });
+    expect(screen.getByTestId('gdh-quiz-question-card')).toHaveAttribute('data-question-id', q3.id);
+    fireEvent.keyDown(window, { key: 'ArrowLeft' });
+    expect(screen.getByTestId('gdh-quiz-question-card')).toHaveAttribute('data-question-id', q1.id);
+    expect(screen.getByTestId('prev-question-btn')).toBeDisabled();
   });
 });

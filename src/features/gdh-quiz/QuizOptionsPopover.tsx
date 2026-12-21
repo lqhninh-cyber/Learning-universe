@@ -1,15 +1,12 @@
-import { Download, EyeOff, Focus, type LucideIcon, Settings2, Shuffle, Upload } from 'lucide-react';
+import { Download, Focus, type LucideIcon, Settings2, Shuffle, Upload } from 'lucide-react';
 import { type ChangeEvent, type FC, useEffect, useRef, useState } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { parseProgressBackup } from './quizStorage';
 import type { GdhProgressBackup } from './types';
 
 export interface QuizOptionsPopoverProps {
-  readonly hideFlagged: boolean;
-  readonly flaggedCount: number;
   readonly shuffleEnabled: boolean;
   readonly focusMode: boolean;
-  readonly onToggleHideFlagged: () => void;
   readonly onToggleShuffle: () => void;
   readonly onToggleFocusMode: () => void;
   readonly onExport: () => void;
@@ -58,11 +55,8 @@ const ToggleRow: FC<ToggleRowProps> = ({ testId, icon: Icon, label, pressed, onC
 );
 
 export const QuizOptionsPopover: FC<QuizOptionsPopoverProps> = ({
-  hideFlagged,
-  flaggedCount,
   shuffleEnabled,
   focusMode,
-  onToggleHideFlagged,
   onToggleShuffle,
   onToggleFocusMode,
   onExport,
@@ -139,13 +133,6 @@ export const QuizOptionsPopover: FC<QuizOptionsPopoverProps> = ({
           data-testid="quiz-options-popover"
           className="absolute top-full right-0 z-30 mt-2 w-72 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-2 shadow-lg"
         >
-          <ToggleRow
-            testId="toggle-hide-flagged"
-            icon={EyeOff}
-            label={`Ẩn ${flaggedCount} câu cắm cờ`}
-            pressed={hideFlagged}
-            onClick={onToggleHideFlagged}
-          />
           <ToggleRow
             testId="toggle-shuffle-all"
             icon={Shuffle}

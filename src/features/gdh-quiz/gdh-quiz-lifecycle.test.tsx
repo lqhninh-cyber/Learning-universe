@@ -281,10 +281,7 @@ describe('Lưu và khôi phục phiên thi đang làm', () => {
       'aria-label',
       expect.stringContaining('đã làm'),
     );
-    expect(screen.getByTestId('exam-grid-cell-2')).toHaveAttribute(
-      'aria-label',
-      expect.stringContaining('có cờ'),
-    );
+    expect(screen.getByTestId('toggle-review-flag-btn')).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('Hủy phiên cũ xóa phiên đã lưu và phát đề mới đồng hồ 45:00', () => {

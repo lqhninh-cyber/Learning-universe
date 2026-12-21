@@ -1,6 +1,15 @@
 export { GdhQuizWorkspace, type GdhQuizWorkspaceProps } from './GdhQuizWorkspace';
 export { MockExamReportPanel, type MockExamReportPanelProps } from './MockExamReportPanel';
 export {
+  matchesMapFilter,
+  normalizeMapFilter,
+  QuestionMapPanel,
+  type MapCellStatus,
+  type MapFilter,
+  type QuestionMapCell,
+  type QuestionMapPanelProps,
+} from './QuestionMapPanel';
+export {
   countQuestionsByScope,
   DEFAULT_GDH_PARTS,
   extractCloCodes,
@@ -17,9 +26,11 @@ export {
   OPTION_LETTERS,
   preparePracticeDeck,
   prepareQuestion,
+  type FilteredNavigationTargets,
+  type RandomFn,
+  resolveFilteredNavigation,
   restoreExamDeck,
   restorePreparedQuestion,
-  type RandomFn,
   sampleMockExamQuestions,
   shuffleArray,
   sortWrongFirst,

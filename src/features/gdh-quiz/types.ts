@@ -21,7 +21,7 @@ export interface GdhQuizMeta {
   readonly tier1Count: number;
   readonly tier2Count: number;
   readonly finalFocusCount: number;
-  readonly flaggedCount: number;
+  readonly flaggedCount?: number;
   readonly correctedFromSourceCount: number;
   readonly parts: readonly GdhQuizPartMeta[];
 }
@@ -39,8 +39,8 @@ export interface GdhQuizQuestion {
   readonly answerIndex: GdhOptionIndex;
   readonly explanation: string;
   readonly sourceCorrected: boolean;
-  readonly flagged: boolean;
-  readonly flaggedNote: string | null;
+  readonly flagged?: boolean;
+  readonly flaggedNote?: string | null;
 }
 
 export interface GdhQuizBank {

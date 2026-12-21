@@ -1,5 +1,4 @@
 import {
-  AlertTriangle,
   BookmarkCheck,
   BookmarkMinus,
   CheckCircle2,
@@ -18,7 +17,7 @@ export interface QuizQuestionCardProps {
   readonly questionNumber: number;
   readonly totalQuestions: number;
   readonly selectedOption: GdhOptionIndex | null;
-  /** Hiển thị đúng/sai, giải thích và cảnh báo câu cắm cờ. */
+  /** Hiển thị đúng/sai và giải thích đáp án. */
   readonly revealAnswer: boolean;
   /** Cho phép đổi đáp án (true khi đang làm Thi thử chưa nộp, hoặc chưa chọn ở Luyện tập). */
   readonly canSelect: boolean;
@@ -381,28 +380,6 @@ export const QuizQuestionCard: FC<QuizQuestionCardProps> = ({
                 <p className="whitespace-pre-line">{question.explanation}</p>
               </div>
             </div>
-
-            {question.flagged && (
-              <div
-                role="note"
-                data-testid="flagged-question-warning"
-                className="flex items-start gap-3 rounded-lg border border-amber-500/45 bg-amber-500/12 p-3.5 text-[15px] leading-relaxed text-amber-950 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-100"
-              >
-                <AlertTriangle
-                  className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300"
-                  aria-hidden="true"
-                />
-                <div className="min-w-0 space-y-1">
-                  <p className="text-[15px] font-bold text-amber-900 dark:text-amber-200">
-                    Lưu ý thẩm định câu hỏi cắm cờ
-                  </p>
-                  <p className="whitespace-pre-line">
-                    {question.flaggedNote ??
-                      'Câu hỏi này thuộc nhóm 15 câu cắm cờ cần lưu ý cách diễn đạt trong ngân hàng đề tham khảo.'}
-                  </p>
-                </div>
-              </div>
-            )}
           </div>
         )}
       </div>

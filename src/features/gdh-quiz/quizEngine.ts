@@ -354,6 +354,38 @@ export function restoreExamDeck(
   return deck.length > 0 ? deck : null;
 }
 
+export interface FilteredNavigationTargets {
+  readonly prevIndex: number | null;
+  readonly nextIndex: number | null;
+}
+
+/**
+ * Tính chỉ số câu trước (`prevIndex`) và câu tiếp (`nextIndex`) trong bộ đề đầy đủ
+ * dựa trên vị trí hiện tại (`currentDeckIndex`) và mảng chỉ số tăng dần của bộ lọc hiện hành
+ * (`filteredDeckIndices`).
+ *
+ * Không dùng `indexOf(currentDeckIndex)` để tránh lỗi mất vị trí khi câu hiện tại vừa bị loại
+ * khỏi bộ lọc (ví dụ vừa trả lời xong câu ở nhóm "Chưa làm" hoặc vừa làm đúng câu ở nhóm "Sai").
+ */
+export function resolveFilteredNavigation(
+  currentDeckIndex: number,
+  filteredDeckIndices: readonly number[],
+): FilteredNavigationTargets {
+  let prevIndex: number | null = null;
+  let nextIndex: number | null = null;
+
+  for (const idx of filteredDeckIndices) {
+    if (idx < currentDeckIndex) {
+      prevIndex = idx;
+    } else if (idx > currentDeckIndex) {
+      nextIndex = idx;
+      break;
+    }
+  }
+
+  return { prevIndex, nextIndex };
+}
+
 /**
  * Kiểm tra 1 mục xem lại có khớp bộ lọc sau thi hay không.
  * `correct-flagged` = làm đúng nhưng đã cắm cờ xem lại (nghi đoán may).

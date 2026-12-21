@@ -16,13 +16,20 @@ import { Link } from 'react-router';
 import { cn } from '@/shared/lib/cn';
 import { Kbd, Skeleton } from '@/shared/ui';
 import { MockExamReportPanel } from './MockExamReportPanel';
-import { QuestionMapPanel, type MapFilter, type QuestionMapCell } from './QuestionMapPanel';
+import {
+  matchesMapFilter,
+  normalizeMapFilter,
+  QuestionMapPanel,
+  type MapFilter,
+  type QuestionMapCell,
+} from './QuestionMapPanel';
 import {
   countQuestionsByScope,
   filterReviewItems,
   gradeMockExam,
   preparePracticeDeck,
   type RandomFn,
+  resolveFilteredNavigation,
   restoreExamDeck,
   sampleMockExamQuestions,
 } from './quizEngine';
@@ -161,6 +168,29 @@ function downloadTextFile(filename: string, text: string): void {
   URL.revokeObjectURL(url);
 }
 
+const MAP_FILTER_NAV_HINT: Readonly<Record<MapFilter, string>> = {
+  all: 'chuyển câu',
+  unanswered: 'chuyển câu chưa làm',
+  wrong: 'chuyển câu sai',
+};
+
+const MAP_FILTER_NAV_LABELS: Readonly<
+  Record<MapFilter, { readonly prev: string; readonly next: string }>
+> = {
+  all: {
+    prev: 'Câu trước',
+    next: 'Câu tiếp theo',
+  },
+  unanswered: {
+    prev: 'Câu chưa làm trước đó',
+    next: 'Câu chưa làm tiếp theo',
+  },
+  wrong: {
+    prev: 'Câu sai trước đó',
+    next: 'Câu sai tiếp theo',
+  },
+};
+
 const NAV_BUTTON_CLASS =
   'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-4 py-2 text-[15px] font-bold text-[var(--text-main)] transition-colors duration-150 hover:border-[var(--border-strong)] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:text-[15px]';
 const PRIMARY_BUTTON_CLASS =
@@ -208,7 +238,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
 
   const [mode, setMode] = useState<QuizMode>(resolvedInitialMode);
   const [scope, setScope] = useState<QuizScopeFilter>(resolvedInitialScope);
-  const [hideFlagged, setHideFlagged] = useState<boolean>(persisted.preferences.hideFlagged);
+  const hideFlagged = false;
   const [shuffleEnabled, setShuffleEnabled] = useState<boolean>(
     persisted.preferences.shuffleEnabled,
   );
@@ -216,6 +246,10 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   const [wrongFirst, setWrongFirst] = useState<boolean>(false);
 
   const [mapFilter, setMapFilter] = useState<MapFilter>('all');
+  const effectiveMapFilter = normalizeMapFilter(mapFilter);
+  const handleMapFilterChange = useCallback((nextFilter: MapFilter) => {
+    setMapFilter(normalizeMapFilter(nextFilter));
+  }, []);
   const [mapSheetOpen, setMapSheetOpen] = useState<boolean>(false);
 
   // Phiên thi đang làm dở từ lần trước (chờ người học chọn Làm tiếp / Hủy phiên cũ)
@@ -233,7 +267,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       readyBank.questions,
       {
         scope: resolvedInitialScope,
-        hideFlagged: persisted.preferences.hideFlagged,
+        hideFlagged: false,
         shuffleQuestions: false,
         shuffleOptions: false,
         featuredIds,
@@ -263,7 +297,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       readyBank.questions,
       {
         scope: resolveExamScope(resolvedInitialScope, persisted.wrongQuestionIds, fallbackScope),
-        hideFlagged: persisted.preferences.hideFlagged,
+        hideFlagged: false,
         shuffleQuestions: false,
         shuffleOptions: false,
         featuredIds,
@@ -280,7 +314,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   const [examStartedAt, setExamStartedAt] = useState<string>(() => new Date().toISOString());
   const [examConfig, setExamConfig] = useState<ExamSessionConfig>(() => ({
     scope: resolveExamScope(resolvedInitialScope, persisted.wrongQuestionIds, fallbackScope),
-    hideFlagged: persisted.preferences.hideFlagged,
+    hideFlagged: false,
     shuffleOptions: false,
   }));
   const [examReport, setExamReport] = useState<MockExamGradeReport | null>(null);
@@ -578,20 +612,6 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
     refreshExamAfterConfigChange(bank, nextScope, hideFlagged, shuffleEnabled);
   };
 
-  const handleToggleHideFlagged = () => {
-    const nextHide = !hideFlagged;
-    setHideFlagged(nextHide);
-    setPersisted((prev) => store.updateQuizPreferences(prev, { hideFlagged: nextHide }));
-    if (!bank) return;
-
-    rebuildPracticeDeck(
-      bank,
-      { scope, hideFlagged: nextHide, shuffle: shuffleEnabled, wrongFirst },
-      persisted.wrongQuestionIds,
-    );
-    refreshExamAfterConfigChange(bank, scope, nextHide, shuffleEnabled);
-  };
-
   const handleToggleShuffle = () => {
     const nextShuffle = !shuffleEnabled;
     setShuffleEnabled(nextShuffle);
@@ -639,7 +659,6 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
     setMode('exam');
     setPersisted((prev) => store.updateQuizPreferences(prev, { lastMode: 'exam' }));
     setScope(resumeSession.config.scope);
-    setHideFlagged(resumeSession.config.hideFlagged);
     setExamDeck(restoredDeck);
     setExamAnswers(resumeSession.answers);
     setExamReviewFlags(Object.fromEntries(resumeSession.flaggedIds.map((id) => [id, true])));
@@ -687,6 +706,70 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
 
   const safeExamIndex = examDeck.length > 0 ? Math.min(examIndex, examDeck.length - 1) : 0;
   const currentExamQuestion = examDeck[safeExamIndex] ?? null;
+
+  // =========================================================================
+  // BẢN ĐỒ SỐ CÂU & ĐIỀU HƯỚNG THEO BỘ LỌC
+  // =========================================================================
+  const practiceCells = useMemo<readonly QuestionMapCell[]>(
+    () =>
+      practiceDeck.map((q, index) => {
+        const answer = persisted.practiceAnswers[q.id];
+        return {
+          index,
+          id: q.id,
+          status: answer ? (answer.isCorrect ? 'correct' : 'wrong') : 'unanswered',
+        };
+      }),
+    [persisted.practiceAnswers, practiceDeck],
+  );
+
+  const examCells = useMemo<readonly QuestionMapCell[]>(
+    () =>
+      examDeck.map((q, index) => {
+        let status: QuestionMapCell['status'];
+        if (examReport) {
+          const item = examReport.items[index];
+          status = !item || !item.isAnswered ? 'unanswered' : item.isCorrect ? 'correct' : 'wrong';
+        } else {
+          status = examAnswers[q.id] !== undefined ? 'answered' : 'unanswered';
+        }
+        return { index, id: q.id, status };
+      }),
+    [examAnswers, examDeck, examReport],
+  );
+
+  const practiceFilteredIndices = useMemo<readonly number[]>(
+    () =>
+      practiceCells
+        .filter((cell) => matchesMapFilter(cell, effectiveMapFilter))
+        .map((cell) => cell.index),
+    [effectiveMapFilter, practiceCells],
+  );
+
+  const practiceNavTargets = useMemo(
+    () => resolveFilteredNavigation(safePracticeIndex, practiceFilteredIndices),
+    [practiceFilteredIndices, safePracticeIndex],
+  );
+
+  const examMapFilteredIndices = useMemo<readonly number[]>(
+    () =>
+      examCells
+        .filter((cell) => matchesMapFilter(cell, effectiveMapFilter))
+        .map((cell) => cell.index),
+    [effectiveMapFilter, examCells],
+  );
+
+  const examNavIndices = useMemo<readonly number[]>(() => {
+    if (examReport) {
+      return effectiveMapFilter !== 'all' ? examMapFilteredIndices : postExamFilteredIndices;
+    }
+    return examMapFilteredIndices;
+  }, [effectiveMapFilter, examMapFilteredIndices, examReport, postExamFilteredIndices]);
+
+  const examNavTargets = useMemo(
+    () => resolveFilteredNavigation(safeExamIndex, examNavIndices),
+    [examNavIndices, safeExamIndex],
+  );
 
   const activeQuestion =
     mode === 'practice' ? currentPracticeQuestion : resumeSession ? null : currentExamQuestion;
@@ -752,44 +835,27 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
 
   const handleGoPrev = useCallback(() => {
     if (mode === 'practice') {
-      setPracticeIndex((idx) => Math.max(0, idx - 1));
-      return;
-    }
-    if (examReport && postExamFilteredIndices.length > 0) {
-      const pos = postExamFilteredIndices.indexOf(safeExamIndex);
-      if (pos > 0) {
-        setExamIndex(postExamFilteredIndices[pos - 1]!);
-      } else if (pos === -1) {
-        setExamIndex(postExamFilteredIndices[0]!);
+      if (practiceNavTargets.prevIndex !== null) {
+        setPracticeIndex(practiceNavTargets.prevIndex);
       }
       return;
     }
-    setExamIndex((idx) => Math.max(0, idx - 1));
-  }, [examReport, mode, postExamFilteredIndices, safeExamIndex]);
+    if (examNavTargets.prevIndex !== null) {
+      setExamIndex(examNavTargets.prevIndex);
+    }
+  }, [examNavTargets.prevIndex, mode, practiceNavTargets.prevIndex]);
 
   const handleGoNext = useCallback(() => {
     if (mode === 'practice') {
-      setPracticeIndex((idx) => Math.min(Math.max(0, practiceDeck.length - 1), idx + 1));
-      return;
-    }
-    if (examReport && postExamFilteredIndices.length > 0) {
-      const pos = postExamFilteredIndices.indexOf(safeExamIndex);
-      if (pos >= 0 && pos < postExamFilteredIndices.length - 1) {
-        setExamIndex(postExamFilteredIndices[pos + 1]!);
-      } else if (pos === -1) {
-        setExamIndex(postExamFilteredIndices[0]!);
+      if (practiceNavTargets.nextIndex !== null) {
+        setPracticeIndex(practiceNavTargets.nextIndex);
       }
       return;
     }
-    setExamIndex((idx) => Math.min(Math.max(0, examDeck.length - 1), idx + 1));
-  }, [
-    examDeck.length,
-    examReport,
-    mode,
-    postExamFilteredIndices,
-    practiceDeck.length,
-    safeExamIndex,
-  ]);
+    if (examNavTargets.nextIndex !== null) {
+      setExamIndex(examNavTargets.nextIndex);
+    }
+  }, [examNavTargets.nextIndex, mode, practiceNavTargets.nextIndex]);
 
   const handleToggleCurrentExamReviewFlag = useCallback(() => {
     if (mode !== 'exam' || !currentExamQuestion || examReport !== null) return;
@@ -899,38 +965,6 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
     return { totalDone, totalRight, accuracy };
   }, [persisted.practiceAnswers]);
 
-  // =========================================================================
-  // BẢN ĐỒ SỐ CÂU
-  // =========================================================================
-  const practiceCells = useMemo<readonly QuestionMapCell[]>(
-    () =>
-      practiceDeck.map((q, index) => {
-        const answer = persisted.practiceAnswers[q.id];
-        return {
-          index,
-          id: q.id,
-          status: answer ? (answer.isCorrect ? 'correct' : 'wrong') : 'unanswered',
-          flagged: q.flagged,
-        };
-      }),
-    [persisted.practiceAnswers, practiceDeck],
-  );
-
-  const examCells = useMemo<readonly QuestionMapCell[]>(
-    () =>
-      examDeck.map((q, index) => {
-        let status: QuestionMapCell['status'];
-        if (examReport) {
-          const item = examReport.items[index];
-          status = !item || !item.isAnswered ? 'unanswered' : item.isCorrect ? 'correct' : 'wrong';
-        } else {
-          status = examAnswers[q.id] !== undefined ? 'answered' : 'unanswered';
-        }
-        return { index, id: q.id, status, flagged: Boolean(examReviewFlags[q.id]) };
-      }),
-    [examAnswers, examDeck, examReport, examReviewFlags],
-  );
-
   const addableWrongIds = useMemo(() => {
     if (!examReport) return [];
     const inBook = new Set(persisted.wrongQuestionIds);
@@ -1027,8 +1061,8 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
     <QuestionMapPanel
       cells={activeCells}
       currentIndex={activeIndex}
-      filter={mapFilter}
-      onFilterChange={setMapFilter}
+      filter={effectiveMapFilter}
+      onFilterChange={handleMapFilterChange}
       onSelect={handleMapSelect}
       showWrongTab={showWrongTab}
       testIdPrefix={isPractice ? 'practice-grid-cell' : 'exam-grid-cell'}
@@ -1185,11 +1219,8 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
 
         <div className="ml-auto lg:ml-0">
           <QuizOptionsPopover
-            hideFlagged={hideFlagged}
-            flaggedCount={bank.meta.flaggedCount}
             shuffleEnabled={shuffleEnabled}
             focusMode={focusMode}
-            onToggleHideFlagged={handleToggleHideFlagged}
             onToggleShuffle={handleToggleShuffle}
             onToggleFocusMode={handleToggleFocusMode}
             onExport={handleExportProgress}
@@ -1276,6 +1307,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
           reviewFilter={reviewFilter}
           onReviewFilterChange={(filter) => {
             setReviewFilter(filter);
+            setMapFilter('all');
             const first = filterReviewItems(examReport.items, flaggedSet, filter)[0];
             if (first !== undefined) setExamIndex(first);
           }}
@@ -1491,7 +1523,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                   <p className="mx-auto mt-1.5 max-w-lg text-[15px] leading-relaxed text-[var(--text-secondary)]">
                     {scope === 'wrong-book'
                       ? 'Các câu trả lời sai trong lúc ôn luyện hoặc thi thử sẽ tự động lưu vào đây và tự gỡ khi bạn trả lời đúng 2 lần liên tiếp.'
-                      : 'Hãy thử đổi phạm vi chuyên đề hoặc tắt tùy chọn ẩn câu cắm cờ.'}
+                      : 'Hãy thử đổi phạm vi chuyên đề khác.'}
                   </p>
                   <button
                     type="button"
@@ -1538,29 +1570,34 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                       <button
                         type="button"
                         data-testid="prev-question-btn"
-                        disabled={safePracticeIndex === 0}
+                        aria-label={MAP_FILTER_NAV_LABELS[effectiveMapFilter].prev}
+                        disabled={practiceNavTargets.prevIndex === null}
                         onClick={handleGoPrev}
-                        className={NAV_BUTTON_CLASS}
+                        className={cn(NAV_BUTTON_CLASS, 'transition-opacity duration-150')}
                       >
                         <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>Câu trước</span>
                       </button>
 
-                      <div className="hidden items-center gap-1.5 text-[13.5px] text-[var(--text-secondary)] md:flex">
+                      <div
+                        data-testid="practice-nav-hint"
+                        className="hidden items-center gap-1.5 text-[13.5px] text-[var(--text-secondary)] md:flex"
+                      >
                         <Keyboard className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <Kbd className="px-1 py-0 text-xs">1–4</Kbd>
+                        <Kbd className="px-1 py-0 text-xs">1-4</Kbd>
                         <span>chọn ·</span>
                         <Kbd className="px-1 py-0 text-xs">←</Kbd>
                         <Kbd className="px-1 py-0 text-xs">→</Kbd>
-                        <span>chuyển câu</span>
+                        <span>{MAP_FILTER_NAV_HINT[effectiveMapFilter]}</span>
                       </div>
 
                       <button
                         type="button"
                         data-testid="next-question-btn"
-                        disabled={safePracticeIndex >= practiceDeck.length - 1}
+                        aria-label={MAP_FILTER_NAV_LABELS[effectiveMapFilter].next}
+                        disabled={practiceNavTargets.nextIndex === null}
                         onClick={handleGoNext}
-                        className={PRIMARY_BUTTON_CLASS}
+                        className={cn(PRIMARY_BUTTON_CLASS, 'transition-opacity duration-150')}
                       >
                         <span>Câu tiếp</span>
                         <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -1622,33 +1659,31 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                     <button
                       type="button"
                       data-testid="prev-question-btn"
-                      disabled={
-                        examReport
-                          ? postExamFilteredIndices.indexOf(safeExamIndex) <= 0
-                          : safeExamIndex === 0
-                      }
+                      aria-label={MAP_FILTER_NAV_LABELS[effectiveMapFilter].prev}
+                      disabled={examNavTargets.prevIndex === null}
                       onClick={handleGoPrev}
-                      className={NAV_BUTTON_CLASS}
+                      className={cn(NAV_BUTTON_CLASS, 'transition-opacity duration-150')}
                     >
                       <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>Câu trước</span>
                     </button>
 
-                    <span className="hidden text-[13.5px] text-[var(--text-secondary)] md:inline">
-                      Phím 1–4 / A–D chọn · ← → chuyển · F cắm cờ
+                    <span
+                      data-testid="exam-nav-hint"
+                      className="hidden text-[13.5px] text-[var(--text-secondary)] md:inline"
+                    >
+                      {examReport === null
+                        ? `Phím 1-4 / A-D chọn · ← → ${MAP_FILTER_NAV_HINT[effectiveMapFilter]} · F cắm cờ`
+                        : `1-4 chọn · ← → ${MAP_FILTER_NAV_HINT[effectiveMapFilter]}`}
                     </span>
 
                     <button
                       type="button"
                       data-testid="next-question-btn"
-                      disabled={
-                        examReport
-                          ? postExamFilteredIndices.indexOf(safeExamIndex) >=
-                            postExamFilteredIndices.length - 1
-                          : safeExamIndex >= examDeck.length - 1
-                      }
+                      aria-label={MAP_FILTER_NAV_LABELS[effectiveMapFilter].next}
+                      disabled={examNavTargets.nextIndex === null}
                       onClick={handleGoNext}
-                      className={PRIMARY_BUTTON_CLASS}
+                      className={cn(PRIMARY_BUTTON_CLASS, 'transition-opacity duration-150')}
                     >
                       <span>Câu tiếp</span>
                       <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LearningSpaceHub } from '@/components/home/LearningSpaceHub';
 import { MotionProvider } from '@/shared/motion/MotionProvider';
 import { TooltipProvider } from '@/shared/ui/Tooltip';
@@ -15,18 +15,22 @@ import {
   gradeMockExam,
   loadGdhQuizBank,
   loadGdhQuizState,
+  normalizeMapFilter,
   PLDC_COURSE_CONFIG,
   preparePracticeDeck,
   prepareQuestion,
+  QuestionMapPanel,
   recordMockExamSubmission,
   recordPracticeAttempt,
   removeWrongQuestion,
+  resolveFilteredNavigation,
   sampleMockExamQuestions,
   stripLeadingOptionLabel,
   type GdhOptionIndex,
   type GdhPartId,
   type GdhQuizBank,
   type GdhQuizQuestion,
+  type MapFilter,
 } from './index';
 
 // ============================================================================
@@ -447,20 +451,20 @@ describe('GdhQuizWorkspace & Dynamic JSON Loader — Kiểm thử tích hợp UI
     expect(screen.getByText(top100[0]!.question)).toBeInTheDocument();
   });
 
-  it('Chế độ Luyện tập phản hồi ngay khi bấm phím tắt 1–4 / A–D, hiện giải thích gọn sạch, cảnh báo hổ phách và chuyển câu bằng ← / →', () => {
+  it('Chế độ Luyện tập phản hồi ngay khi bấm phím tắt 1–4 / A–D, hiện giải thích gọn sạch, không hiện UI Có cờ thừa và chuyển câu bằng ← / →', () => {
     const mockBank = makeMockBank([
       makeMockQuestion({
         id: 'UI-Q1',
         part: 2,
         clo: 'CLO4',
         isFinalFocus: true,
-        question: '[Test] Câu hỏi số 1 có hiệu đính và cắm cờ?',
+        question: '[Test] Câu hỏi số 1 có hiệu đính?',
         options: ['Đáp án A sai', 'Đáp án B đúng', 'Đáp án C sai', 'Đáp án D sai'],
         answerIndex: 1,
         explanation: 'Trích Giáo trình Giáo dục học HCMUE trang 45.',
         sourceCorrected: true,
         flagged: true,
-        flaggedNote: 'Cảnh báo thẩm định: lưu ý thuật ngữ ở phương án nhiễu.',
+        flaggedNote: 'Ghi chú cũ không còn hiển thị trên thẻ câu hỏi.',
       }),
       makeMockQuestion({
         id: 'UI-Q2',
@@ -483,7 +487,14 @@ describe('GdhQuizWorkspace & Dynamic JSON Loader — Kiểm thử tích hợp UI
       </MemoryRouter>,
     );
 
-    expect(screen.getByText('[Test] Câu hỏi số 1 có hiệu đính và cắm cờ?')).toBeInTheDocument();
+    expect(screen.getByText('[Test] Câu hỏi số 1 có hiệu đính?')).toBeInTheDocument();
+
+    // Không còn tab, chú giải hay tùy chọn liên quan tới "Có cờ" trên Bản đồ và Tùy chọn
+    expect(screen.queryByTestId('map-filter-flagged')).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Có cờ$/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('quiz-options-btn'));
+    expect(screen.queryByTestId('toggle-hide-flagged')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('quiz-options-btn'));
 
     // Chọn đáp án B bằng phím tắt bàn phím 'b'
     fireEvent.keyDown(window, { key: 'b' });
@@ -494,9 +505,7 @@ describe('GdhQuizWorkspace & Dynamic JSON Loader — Kiểm thử tích hợp UI
     expect(screen.getByText(/Trích Giáo trình Giáo dục học HCMUE trang 45/i)).toBeInTheDocument();
     expect(screen.queryByTestId('source-corrected-badge')).not.toBeInTheDocument();
     expect(screen.queryByText(/vị trí gốc/i)).not.toBeInTheDocument();
-    expect(screen.getByTestId('flagged-question-warning')).toHaveTextContent(
-      'Cảnh báo thẩm định: lưu ý thuật ngữ ở phương án nhiễu.',
-    );
+    expect(screen.queryByTestId('flagged-question-warning')).not.toBeInTheDocument();
 
     // Chuyển sang câu 2 bằng phím mũi tên phải (ArrowRight)
     fireEvent.keyDown(window, { key: 'ArrowRight' });
@@ -506,6 +515,163 @@ describe('GdhQuizWorkspace & Dynamic JSON Loader — Kiểm thử tích hợp UI
     fireEvent.keyDown(window, { key: '1' });
     expect(screen.getByText(/Chưa đúng \(bạn chọn A\) · Đáp án đúng: C/i)).toBeInTheDocument();
     expect(screen.getByTestId('wrong-book-count')).toHaveTextContent('1');
+  });
+
+  it('resolveFilteredNavigation và normalizeMapFilter xử lý chuẩn ranh giới, câu vừa bị loại khỏi bộ lọc, mảng rỗng và fallback flagged -> all', () => {
+    // Bộ lọc "all" [0..3]: liền kề, không quay vòng
+    expect(resolveFilteredNavigation(0, [0, 1, 2, 3])).toEqual({ prevIndex: null, nextIndex: 1 });
+    expect(resolveFilteredNavigation(2, [0, 1, 2, 3])).toEqual({ prevIndex: 1, nextIndex: 3 });
+    expect(resolveFilteredNavigation(3, [0, 1, 2, 3])).toEqual({ prevIndex: 2, nextIndex: null });
+
+    // Câu hiện tại (index 4) vừa trả lời xong nên bị loại khỏi mảng "Chưa làm" [1, 7]
+    expect(resolveFilteredNavigation(4, [1, 7])).toEqual({ prevIndex: 1, nextIndex: 7 });
+
+    // Đang xem câu đã làm (Câu 7 -> index 6), lọc "Chưa làm" là [0, 2, 9, 12]
+    expect(resolveFilteredNavigation(6, [0, 2, 9, 12])).toEqual({ prevIndex: 2, nextIndex: 9 });
+
+    // Bộ lọc rỗng -> cả prev và next đều null
+    expect(resolveFilteredNavigation(2, [])).toEqual({ prevIndex: null, nextIndex: null });
+
+    // Fallback an toàn từ 'flagged' / giá trị lạ về 'all'
+    expect(normalizeMapFilter('flagged')).toBe('all');
+    expect(normalizeMapFilter('unanswered')).toBe('unanswered');
+    expect(normalizeMapFilter('wrong')).toBe('wrong');
+    expect(normalizeMapFilter('unknown')).toBe('all');
+    expect(normalizeMapFilter(undefined)).toBe('all');
+
+    // QuestionMapPanel fallback an toàn nếu nhận filter 'flagged' cũ
+    render(
+      <QuestionMapPanel
+        title="Bản đồ câu luyện tập"
+        cells={[
+          { index: 0, id: 'Q1', status: 'correct' },
+          { index: 1, id: 'Q2', status: 'unanswered' },
+        ]}
+        currentIndex={0}
+        filter={'flagged' as unknown as MapFilter}
+        onFilterChange={() => {}}
+        onSelect={() => {}}
+        showWrongTab
+      />,
+    );
+    expect(screen.getByTestId('map-filter-all')).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByTestId('map-filter-flagged')).not.toBeInTheDocument();
+    expect(screen.getByTestId('map-cell-1')).toBeInTheDocument();
+    expect(screen.getByTestId('map-cell-2')).toBeInTheDocument();
+  });
+
+  it('điều hướng theo bộ lọc Chưa làm và Sai (nút bấm + phím ← / →), giữ đúng vị trí sau khi trả lời và disable khi rỗng', () => {
+    const scrollSpy = vi.fn();
+    const origScrollIntoView = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = scrollSpy;
+
+    try {
+      const mockBank = makeMockBank([
+        makeMockQuestion({ id: 'NAV-1', question: 'Câu NAV 1?', answerIndex: 0 }),
+        makeMockQuestion({ id: 'NAV-2', question: 'Câu NAV 2?', answerIndex: 0 }),
+        makeMockQuestion({ id: 'NAV-3', question: 'Câu NAV 3?', answerIndex: 0 }),
+        makeMockQuestion({ id: 'NAV-4', question: 'Câu NAV 4?', answerIndex: 0 }),
+        makeMockQuestion({ id: 'NAV-5', question: 'Câu NAV 5?', answerIndex: 0 }),
+      ]);
+
+      render(
+        <MemoryRouter>
+          <GdhQuizWorkspace
+            initialBank={mockBank}
+            initialMode="practice"
+            initialScope="final-focus"
+          />
+        </MemoryRouter>,
+      );
+
+      const mapPanel = screen.getByTestId('mock-exam-question-grid');
+
+      // Khi chưa có câu sai: lọc "Sai" (rỗng) phải disable cả 2 nút và không nhảy câu
+      fireEvent.click(within(mapPanel).getByTestId('map-filter-wrong'));
+      expect(screen.getByTestId('practice-nav-hint')).toHaveTextContent(
+        '1-4chọn ·←→chuyển câu sai',
+      );
+      expect(screen.getByTestId('prev-question-btn')).toBeDisabled();
+      expect(screen.getByTestId('next-question-btn')).toBeDisabled();
+      expect(screen.getByTestId('prev-question-btn')).toHaveAttribute(
+        'aria-label',
+        'Câu sai trước đó',
+      );
+      expect(screen.getByTestId('next-question-btn')).toHaveAttribute(
+        'aria-label',
+        'Câu sai tiếp theo',
+      );
+      fireEvent.keyDown(window, { key: 'ArrowRight' });
+      expect(screen.getByText('Câu NAV 1?')).toBeInTheDocument();
+
+      // Trở về "Tất cả": trả lời Đúng câu 1 (A), Sai câu 2 (B), bỏ qua câu 3, Sai câu 4 (B), bỏ qua câu 5
+      fireEvent.click(within(mapPanel).getByTestId('map-filter-all'));
+      expect(screen.getByTestId('practice-nav-hint')).toHaveTextContent('1-4chọn ·←→chuyển câu');
+      fireEvent.click(screen.getByTestId('quiz-option-A')); // Q1 đúng
+      fireEvent.click(screen.getByTestId('next-question-btn')); // -> Q2
+      fireEvent.click(screen.getByTestId('quiz-option-B')); // Q2 sai
+      fireEvent.click(screen.getByTestId('next-question-btn')); // -> Q3 (chưa làm)
+      fireEvent.click(screen.getByTestId('next-question-btn')); // -> Q4
+      fireEvent.click(screen.getByTestId('quiz-option-B')); // Q4 sai
+      // Nhảy về Q1 (index 0, đã làm)
+      fireEvent.click(within(mapPanel).getByTestId('practice-grid-cell-1'));
+      expect(screen.getByText('Câu NAV 1?')).toBeInTheDocument();
+
+      // 1) Lọc "Sai" (indices [1, 3] = Q2, Q4): từ Q1 nhấn → tới Q2, nhấn → tới Q4, nhấn ← quay lại Q2
+      fireEvent.click(within(mapPanel).getByTestId('map-filter-wrong'));
+      expect(screen.getByTestId('prev-question-btn')).toBeDisabled();
+      expect(screen.getByTestId('next-question-btn')).toBeEnabled();
+
+      fireEvent.click(screen.getByTestId('next-question-btn'));
+      expect(screen.getByText('Câu NAV 2?')).toBeInTheDocument();
+      expect(scrollSpy).toHaveBeenCalledWith({ block: 'nearest' });
+
+      fireEvent.keyDown(window, { key: 'ArrowRight' });
+      expect(screen.getByText('Câu NAV 4?')).toBeInTheDocument();
+      expect(screen.getByTestId('next-question-btn')).toBeDisabled();
+
+      fireEvent.keyDown(window, { key: 'ArrowLeft' });
+      expect(screen.getByText('Câu NAV 2?')).toBeInTheDocument();
+      expect(screen.getByTestId('prev-question-btn')).toBeDisabled();
+
+      // 2) Lọc "Chưa làm" (indices [2, 4] = Q3, Q5) khi đang đứng ở Q2 (đã làm, index 1)
+      fireEvent.click(within(mapPanel).getByTestId('map-filter-unanswered'));
+      expect(screen.getByTestId('practice-nav-hint')).toHaveTextContent(
+        '1-4chọn ·←→chuyển câu chưa làm',
+      );
+      expect(screen.getByTestId('prev-question-btn')).toHaveAttribute(
+        'aria-label',
+        'Câu chưa làm trước đó',
+      );
+      expect(screen.getByTestId('next-question-btn')).toHaveAttribute(
+        'aria-label',
+        'Câu chưa làm tiếp theo',
+      );
+      expect(screen.getByTestId('prev-question-btn')).toBeDisabled();
+      expect(screen.getByTestId('next-question-btn')).toBeEnabled();
+
+      // Nhấn → nhảy thẳng tới Q3 (câu chưa làm gần nhất phía sau Q2)
+      fireEvent.keyDown(window, { key: 'ArrowRight' });
+      expect(screen.getByText('Câu NAV 3?')).toBeInTheDocument();
+
+      // Trả lời xong Q3 -> Q3 bị loại khỏi danh sách "Chưa làm" (chỉ còn [4] = Q5)
+      // Nhấn → phải đi tiếp tới Q5 chứ KHÔNG nhảy ngược về đầu danh sách
+      fireEvent.click(screen.getByTestId('quiz-option-A'));
+      expect(screen.getByTestId('next-question-btn')).toBeEnabled();
+      fireEvent.keyDown(window, { key: 'ArrowRight' });
+      expect(screen.getByText('Câu NAV 5?')).toBeInTheDocument();
+      expect(screen.getByTestId('prev-question-btn')).toBeDisabled();
+      expect(screen.getByTestId('next-question-btn')).toBeDisabled();
+
+      // Trả lời nốt Q5 -> "Chưa làm" rỗng -> cả hai nút đều disable và phím mũi tên không di chuyển
+      fireEvent.click(screen.getByTestId('quiz-option-A'));
+      expect(screen.getByTestId('prev-question-btn')).toBeDisabled();
+      expect(screen.getByTestId('next-question-btn')).toBeDisabled();
+      fireEvent.keyDown(window, { key: 'ArrowLeft' });
+      expect(screen.getByText('Câu NAV 5?')).toBeInTheDocument();
+    } finally {
+      HTMLElement.prototype.scrollIntoView = origScrollIntoView;
+    }
   });
 
   it('Chế độ Thi thử A2.4 hiển thị đồng hồ 45:00, lưới số câu, cắm cờ xem lại và chấm điểm thang 10 không dùng modal che câu hỏi', () => {
