@@ -53,7 +53,7 @@ describe('Phân hệ Pháp luật đại cương (POLI1903) — Ngân hàng 334 
     window.localStorage.clear();
   });
 
-  it('nạp động pldc-quiz-bank.json đúng cấu trúc 334 câu (299 Tầng 1, 35 Bổ trợ, 14 cắm cờ, 8 chương C1–C8)', () => {
+  it('nạp động pldc-quiz-bank.json đúng cấu trúc 334 câu (299 Tầng 1, 35 Bổ trợ, 0 cắm cờ, 8 chương C1–C8)', () => {
     expect(pldcBank.meta.courseCode).toBe('POLI1903');
     expect(pldcBank.meta.courseName).toBe('Pháp luật đại cương');
     expect(pldcBank.meta.institution).toBe('HCMUE');
@@ -61,7 +61,7 @@ describe('Phân hệ Pháp luật đại cương (POLI1903) — Ngân hàng 334 
     expect(pldcBank.meta.tier1Count).toBe(299);
     expect(pldcBank.meta.tier2Count).toBe(35);
     expect(pldcBank.meta.finalFocusCount).toBe(334);
-    expect(pldcBank.meta.flaggedCount).toBe(14);
+    expect(pldcBank.meta.flaggedCount).toBe(0);
     expect(pldcBank.meta.correctedFromSourceCount).toBe(3);
     expect(pldcBank.questions).toHaveLength(334);
 

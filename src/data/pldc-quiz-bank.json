@@ -3,12 +3,12 @@
     "courseCode": "POLI1903",
     "courseName": "Pháp luật đại cương",
     "institution": "HCMUE",
-    "version": "1.0.1",
+    "version": "1.1.0",
     "totalQuestions": 334,
     "tier1Count": 299,
     "tier2Count": 35,
     "finalFocusCount": 334,
-    "flaggedCount": 14,
+    "flaggedCount": 0,
     "correctedFromSourceCount": 3,
     "parts": [
       {
@@ -157,7 +157,7 @@
         "Ba lần phân công lao động, xuất hiện tư hữu, mâu thuẫn giai cấp, xuất hiện nhà nước."
       ],
       "answerIndex": 3,
-      "explanation": "Quá trình này bám sát nhất luận điểm của Ph. Ăngghen và V.I. Lênin về sự tan rã của chế độ công xã nguyên thủy. Ba lần phân công lao động xã hội làm năng suất tăng, tạo ra của cải dư thừa và hình thành chế độ tư hữu; từ đó nảy sinh mâu thuẫn giai cấp không thể điều hòa, buộc phải có một tổ chức quyền lực đặc biệt (nhà nước) để duy trì trật tự. Lưu ý phản biện: Phương án \"Sản xuất phát triển, tư hữu hình thành, phân hóa giai cấp, xuất hiện nhà nước\" cũng đúng về mặt trật tự vĩ mô, nhưng thiếu mắt xích trực tiếp là mâu thuẫn giai cấp (nếu chỉ phân hóa mà không có mâu thuẫn đối kháng thì chưa tất yếu sinh ra nhà nước). Phương án \"Ba lần phân công lao động, phân hóa giai cấp, tư hữu xuất hiện...\" sai ở chỗ đảo ngược nhân quả giữa tư hữu và phân hóa giai cấp.",
+      "explanation": "Theo học thuyết Mác–Lênin, ba lần phân công lao động xã hội làm xuất hiện của cải dư thừa và chế độ tư hữu; từ đó nảy sinh mâu thuẫn giai cấp không thể điều hòa, dẫn tới sự ra đời tất yếu của nhà nước. Phương án chỉ nêu phân hóa giai cấp mà thiếu mâu thuẫn đối kháng là chưa đủ, còn đảo thứ tự phân hóa trước tư hữu là sai nhân quả.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -317,7 +317,7 @@
       "tier": 1,
       "sourceExam": "Ch.1 - Bản chất & Chức năng NN",
       "sourceQuestion": 7,
-      "question": "Khẳng định nào sau đây là đúng?",
+      "question": "Theo Điều 110 Hiến pháp năm 2013 (trước khi sửa đổi năm 2025), khẳng định nào sau đây là đúng về phân chia đơn vị hành chính?",
       "options": [
         "Tỉnh chia thành huyện, thành phố thuộc tỉnh và thị xã.",
         "Thành phố trực thuộc trung ương chia thành quận, huyện.",
@@ -325,10 +325,10 @@
         "Huyện chia thành xã."
       ],
       "answerIndex": 0,
-      "explanation": "Theo Điều 110 Hiến pháp 2013 (nguyên bản trước sửa đổi 2025), tỉnh chia thành huyện, thị xã và thành phố thuộc tỉnh. Các phương án còn lại đều sai hoặc thiếu thành phần.",
+      "explanation": "Điều 110 Hiến pháp năm 2013 nguyên bản quy định tỉnh chia thành huyện, thị xã và thành phố thuộc tỉnh. Từ ngày 01/7/2025 theo Nghị quyết 203/2025/QH15, Việt Nam chuyển sang mô hình chính quyền địa phương 02 cấp (cấp tỉnh và cấp dưới tỉnh do luật định), kết thúc hoạt động của cấp huyện.",
       "sourceCorrected": false,
-      "flagged": true,
-      "flaggedNote": "Cập nhật Hiến pháp 2025 (Nghị quyết 203/2025/QH15): Câu hỏi này bám Điều 110 Hiến pháp 2013 nguyên bản (mô hình 3 cấp có cấp huyện). Từ 01/7/2025, đơn vị hành chính Việt Nam tổ chức theo mô hình 02 cấp (cấp tỉnh và cấp dưới tỉnh do luật định), kết thúc hoạt động của đơn vị hành chính cấp huyện."
+      "flagged": false,
+      "flaggedNote": null
     },
     {
       "id": "pldc-013",
@@ -430,7 +430,7 @@
         "Nhà nước ra đời là một sản phẩm của xã hội có giai cấp; là một bộ máy có tính giai cấp, duy trì sự thống trị của giai cấp này với những giai cấp khác."
       ],
       "answerIndex": 3,
-      "explanation": "Phương án D khái quát đầy đủ cả nguồn gốc (sản phẩm của xã hội có giai cấp), bản chất (bộ máy có tính giai cấp) và mục đích (duy trì sự thống trị giai cấp).",
+      "explanation": "Tính giai cấp của nhà nước được khái quát đầy đủ trên cả ba phương diện: nguồn gốc (sản phẩm của xã hội có giai cấp), bản chất (bộ máy có tính giai cấp) và mục đích (duy trì sự thống trị giai cấp).",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -745,10 +745,10 @@
         "Ủy ban nhân dân cấp huyện."
       ],
       "answerIndex": 2,
-      "explanation": "Hội đồng nhân dân là cơ quan quyền lực nhà nước ở địa phương do nhân dân bầu ra. Chính phủ và Ủy ban nhân dân các cấp mới thuộc hệ thống cơ quan hành chính nhà nước.",
+      "explanation": "Hội đồng nhân dân là cơ quan quyền lực nhà nước ở địa phương do nhân dân bầu ra; chỉ có Chính phủ và Ủy ban nhân dân mới thuộc bộ máy hành chính nhà nước. (Từ ngày 01/7/2025 theo Nghị quyết 203/2025/QH15, chính quyền địa phương tổ chức theo mô hình 02 cấp, không còn UBND cấp huyện).",
       "sourceCorrected": false,
-      "flagged": true,
-      "flaggedNote": "Cập nhật 2025: Từ 01/7/2025 theo Nghị quyết 203/2025/QH15, mô hình chính quyền địa phương tổ chức 02 cấp (không còn UBND cấp huyện); tuy nhiên về phân loại thiết chế trong câu hỏi này, Hội đồng nhân dân vẫn là cơ quan quyền lực nhà nước (không thuộc bộ máy hành chính)."
+      "flagged": false,
+      "flaggedNote": null
     },
     {
       "id": "pldc-033",
@@ -761,7 +761,7 @@
       "question": "Cơ quan nào sau đây có thẩm quyền quyết định chia tách đơn vị hành chính cấp tỉnh:",
       "options": ["Quốc hội.", "Chính phủ.", "Chủ tịch nước.", "Bộ Chính trị."],
       "answerIndex": 0,
-      "explanation": "Quốc hội có thẩm quyền quyết định thành lập, giải thể, nhập, chia, điều chỉnh địa giới hành chính đối với đơn vị hành chính cấp tỉnh (tỉnh, thành phố trực thuộc trung ương). Lưu ý phân biệt: Đối với đơn vị hành chính dưới cấp tỉnh (huyện, xã) thì thẩm quyền thuộc về Ủy ban thường vụ Quốc hội.",
+      "explanation": "Quốc hội có thẩm quyền quyết định thành lập, giải thể, nhập, chia, điều chỉnh địa giới đơn vị hành chính cấp tỉnh (tỉnh, thành phố trực thuộc trung ương); còn đối với đơn vị hành chính dưới cấp tỉnh, thẩm quyền thuộc về Ủy ban thường vụ Quốc hội.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -793,7 +793,7 @@
       "question": "Bộ máy hành chính nhà nước đứng đầu là:",
       "options": ["Thủ tướng Chính phủ.", "Chính phủ.", "Quốc hội.", "Chủ tịch nước"],
       "answerIndex": 1,
-      "explanation": "Hiến pháp quy định Chính phủ là cơ quan hành chính nhà nước cao nhất, đứng đầu hệ thống bộ máy hành chính nhà nước. Lưu ý tránh nhầm lẫn: Thủ tướng Chính phủ là người đứng đầu Chính phủ (cá nhân lãnh đạo), còn đứng đầu bộ máy hành chính với tư cách một thiết chế cơ quan là Chính phủ.",
+      "explanation": "Hiến pháp quy định Chính phủ là cơ quan hành chính nhà nước cao nhất, đứng đầu hệ thống bộ máy hành chính nhà nước; còn Thủ tướng Chính phủ là cá nhân người đứng đầu Chính phủ.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -830,10 +830,10 @@
       "question": "Bộ máy hành chính của tỉnh được chia thành?",
       "options": ["Các Sở, Ban, Phòng, Hội.", "Các Sở.", "Các Phòng.", "Các Ban."],
       "answerIndex": 1,
-      "explanation": "Cơ quan chuyên môn thuộc Ủy ban nhân dân cấp tỉnh là các Sở và cơ quan tương đương Sở. Loại trừ: Các Phòng là cơ quan chuyên môn thuộc cấp huyện; Hội là tổ chức xã hội, không thuộc bộ máy hành chính nhà nước.",
+      "explanation": "Cơ quan chuyên môn thuộc Ủy ban nhân dân cấp tỉnh là các Sở và cơ quan tương đương Sở (Hội là tổ chức xã hội, còn Ban/Phòng không phải cơ cấu chuyên môn chính của tỉnh; từ 01/7/2025 không còn cấp huyện nên không còn các Phòng thuộc UBND cấp huyện).",
       "sourceCorrected": false,
-      "flagged": true,
-      "flaggedNote": "Cập nhật 2025: Các Sở vẫn là cơ quan chuyên môn thuộc UBND cấp tỉnh; lưu ý từ 01/7/2025 không còn cấp huyện (nên không còn hệ thống các Phòng thuộc UBND cấp huyện)."
+      "flagged": false,
+      "flaggedNote": null
     },
     {
       "id": "pldc-038",
@@ -846,7 +846,7 @@
       "question": "Cơ quan nào sau đây là cơ quan tư pháp?",
       "options": ["Thanh tra Chính phủ.", "Bộ Công an.", "Bộ Tư pháp.", "Viện kiểm sát nhân dân."],
       "answerIndex": 3,
-      "explanation": "Trong bộ máy nhà nước Việt Nam, hệ thống cơ quan tư pháp gồm Tòa án nhân dân (xét xử) và Viện kiểm sát nhân dân (thực hành quyền công tố, kiểm sát hoạt động tư pháp). Lưu ý bẫy: Bộ Tư pháp, Bộ Công an và Thanh tra Chính phủ tuy có tên gọi hoặc hoạt động liên quan đến pháp luật nhưng đều là cơ quan hành chính nhà nước trực thuộc Chính phủ.",
+      "explanation": "Trong bộ máy nhà nước Việt Nam, hệ thống cơ quan tư pháp gồm Tòa án nhân dân (xét xử) và Viện kiểm sát nhân dân (thực hành quyền công tố, kiểm sát hoạt động tư pháp). Bộ Tư pháp, Bộ Công an và Thanh tra Chính phủ đều thuộc hệ thống cơ quan hành chính nhà nước.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -1182,16 +1182,16 @@
       "sourceQuestion": 5,
       "question": "Chế tài kỷ luật là",
       "options": [
-        "biện pháp cưỡng chế của Nhà nước áp dụng cho những chủ thể vi phạm pháp luật.",
+        "biện pháp xử lý do người đứng đầu cơ quan, tổ chức áp dụng đối với cá nhân vi phạm kỷ luật công vụ, lao động hoặc học tập trong nội bộ cơ quan, tổ chức.",
         "sự trừng phạt của Nhà nước dành cho mọi chủ thể vi phạm pháp luật.",
         "sự trừng phạt dành cho các cơ quan Nhà nước làm sai mệnh lệnh hành chính.",
         "biện pháp cưỡng chế có tính nghiêm khắc áp dụng cho một tổ chức vi phạm pháp luật."
       ],
       "answerIndex": 0,
-      "explanation": "Xét bằng phương pháp loại trừ, ba phương án còn lại đều sai về đối tượng áp dụng (chế tài kỷ luật không áp dụng cho mọi chủ thể, không phải chỉ dành cho cơ quan Nhà nước, và không chỉ áp dụng cho tổ chức). Lưu ý phản biện: Cách diễn đạt của đáp án này trong đề thi thực chất hơi rộng (giống định nghĩa chung của chế tài). Chính xác hơn, chế tài kỷ luật chỉ áp dụng đối với cá nhân (cán bộ, công chức, viên chức, người lao động, học sinh, sinh viên) có hành vi vi phạm kỷ luật công vụ, lao động hoặc học tập trong nội bộ cơ quan, tổ chức.",
+      "explanation": "Chế tài kỷ luật chỉ áp dụng đối với cá nhân (cán bộ, công chức, viên chức, người lao động, học sinh, sinh viên) có hành vi vi phạm kỷ luật nội bộ cơ quan, tổ chức, không áp dụng cho mọi chủ thể hay chỉ cho cơ quan, tổ chức.",
       "sourceCorrected": false,
-      "flagged": true,
-      "flaggedNote": "Lưu ý diễn đạt đề gốc: Đáp án A của đề diễn đạt rộng giống khái niệm chung của chế tài; chính xác hơn, chế tài kỷ luật chỉ áp dụng cho cá nhân (cán bộ, công chức, viên chức, người lao động, học sinh, sinh viên) vi phạm kỷ luật nội bộ cơ quan, tổ chức."
+      "flagged": false,
+      "flaggedNote": null
     },
     {
       "id": "pldc-056",
@@ -1299,7 +1299,7 @@
         "Chủ thể, khách thể, mặt khách quan, mặt chủ quan, quyền và nghĩa vụ của chủ thể."
       ],
       "answerIndex": 0,
-      "explanation": "Đây là 3 yếu tố cơ bản cấu thành quan hệ pháp luật. Phương án \"mặt khách quan, mặt chủ quan\" là cấu thành của vi phạm pháp luật, không phải quan hệ pháp luật. (Lưu ý: \"quyền và nghĩa vụ của chủ thể\" chính là biểu hiện của yếu tố \"nội dung\", nhưng gọi đúng tên cấu trúc chuẩn trong giáo trình là \"Chủ thể, khách thể và nội dung\").",
+      "explanation": "Quan hệ pháp luật được cấu thành từ 3 yếu tố cơ bản: chủ thể, khách thể và nội dung (gồm quyền và nghĩa vụ của các chủ thể). Mặt khách quan và mặt chủ quan thuộc cấu thành của vi phạm pháp luật.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -1710,7 +1710,7 @@
       "question": "Dấu hiệu nào không có trong mặt khách quan của vi phạm pháp luật?",
       "options": ["Lỗi.", "Hành vi trái pháp luật.", "Hậu quả.", "Mối quan hệ nhân-quả."],
       "answerIndex": 0,
-      "explanation": "Lỗi thuộc mặt chủ quan, không thuộc mặt khách quan.",
+      "explanation": "Mặt khách quan của vi phạm pháp luật gồm hành vi trái pháp luật, hậu quả và mối quan hệ nhân quả; còn yếu tố lỗi thuộc về mặt chủ quan.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -1763,7 +1763,7 @@
       "question": "Yếu tố nào sau đây thuộc mặt chủ quan của vi phạm pháp luật?",
       "options": ["Hành vi trái pháp luật", "Động cơ", "Hậu quả", "Quan hệ pháp luật bị xâm hại"],
       "answerIndex": 1,
-      "explanation": "Mặt chủ quan gồm: lỗi, động cơ, mục đích.",
+      "explanation": "Mặt chủ quan của vi phạm pháp luật gồm ba yếu tố tâm lý bên trong là lỗi, động cơ và mục đích; hành vi và hậu quả thuộc mặt khách quan.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -1784,7 +1784,7 @@
         "Hằng tông phải người đi bộ khi lái oto trên cao tốc."
       ],
       "answerIndex": 0,
-      "explanation": "Hội tụ đủ: hành vi trái luật, có lỗi vô ý và có năng lực trách nhiệm pháp lý; các câu B, C chưa rõ năng lực chủ thể/hoàn cảnh, câu D có thể là sự kiện bất ngờ.",
+      "explanation": "Trường hợp Nam hội tụ đầy đủ cả 4 dấu hiệu của vi phạm pháp luật: hành vi trái luật (đi ngược chiều), có lỗi vô ý và có đầy đủ năng lực trách nhiệm pháp lý. Các trường hợp còn lại chưa xác định rõ năng lực trách nhiệm pháp lý, hoàn cảnh phòng vệ hay sự kiện bất ngờ.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -1842,7 +1842,7 @@
         "Hành vi đó không trái pháp luật."
       ],
       "answerIndex": 3,
-      "explanation": "Phòng vệ chính đáng là quyền được pháp luật cho phép.",
+      "explanation": "Phòng vệ chính đáng là quyền được pháp luật cho phép để chống trả cần thiết hành vi xâm phạm đang diễn ra, nên hành vi gây thiệt hại trong giới hạn phòng vệ chính đáng không trái pháp luật.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -1863,7 +1863,7 @@
         "Hành vi cư xử không lịch sự."
       ],
       "answerIndex": 0,
-      "explanation": "B không có năng lực chủ thể; C mới dừng ở ý định; D là vi phạm đạo đức.",
+      "explanation": "Trốn thuế hội tụ đủ dấu hiệu hành vi trái luật và có lỗi; người tâm thần không có năng lực trách nhiệm pháp lý, ý định cướp chưa biểu hiện thành hành vi thực tế, còn cư xử thiếu lịch sự chỉ là vi phạm đạo đức.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -1884,7 +1884,7 @@
         "Trách nhiệm pháp lý là chế tài của một quy phạm pháp luật."
       ],
       "answerIndex": 2,
-      "explanation": "Cơ sở thực tế bắt buộc để truy cứu trách nhiệm pháp lý là phải có hành vi vi phạm pháp luật; A sai với người tâm thần, B sai vì có biện pháp cưỡng chế phòng ngừa như cách ly y tế, D sai vì chế tài chỉ là bộ phận dự kiến trong quy phạm.",
+      "explanation": "Cơ sở thực tế bắt buộc để truy cứu trách nhiệm pháp lý là phải có hành vi vi phạm pháp luật. Người mất khả năng nhận thức không chịu trách nhiệm pháp lý, cưỡng chế còn dùng trong phòng ngừa (như cách ly y tế), còn chế tài chỉ là bộ phận dự kiến trong quy phạm.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -1968,7 +1968,7 @@
         "cơ quan quyền lực nhà nước cao nhất của nước Cộng hòa xã hội chủ nghĩa Việt Nam."
       ],
       "answerIndex": 3,
-      "explanation": "Điều 69 Hiến pháp 2013; A sai từ \"tổ chức\", B sai từ \"Dân tộc\" thay vì \"Nhân dân\", C là của Chính phủ.",
+      "explanation": "Theo Điều 69 Hiến pháp năm 2013, Quốc hội là cơ quan đại biểu cao nhất của Nhân dân, cơ quan quyền lực nhà nước cao nhất của nước Cộng hòa xã hội chủ nghĩa Việt Nam (không dùng từ \"tổ chức\" hay \"Dân tộc\", còn cơ quan hành chính nhà nước cao nhất là Chính phủ).",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -1984,7 +1984,7 @@
       "question": "Theo Hiến pháp năm 2013, thành phần kinh tế nào giữ vai trò chủ đạo?",
       "options": ["Nhà nước.", "Tư nhân.", "Xã hội chủ nghĩa.", "Dân doanh."],
       "answerIndex": 0,
-      "explanation": "Điều 51: kinh tế nhà nước giữ vai trò chủ đạo.",
+      "explanation": "Theo khoản 1 Điều 51 Hiến pháp năm 2013, trong nền kinh tế thị trường định hướng xã hội chủ nghĩa Việt Nam, kinh tế nhà nước giữ vai trò chủ đạo.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -2021,7 +2021,7 @@
       "question": "Tất cả quyền lực nhà nước thuộc về ai?",
       "options": ["Nhà nước.", "Đảng Cộng sản Việt Nam.", "Quốc hội.", "Nhân dân."],
       "answerIndex": 3,
-      "explanation": "Điều 2: tất cả quyền lực nhà nước thuộc về Nhân dân.",
+      "explanation": "Theo khoản 2 Điều 2 Hiến pháp năm 2013, nước Cộng hòa xã hội chủ nghĩa Việt Nam do Nhân dân làm chủ; tất cả quyền lực nhà nước thuộc về Nhân dân.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -2042,7 +2042,7 @@
         "Quyết định tổng động viên hoặc động viên cục bộ; ban bố, bãi bỏ tình trạng khẩn cấp trong cả nước hoặc ở từng địa phương."
       ],
       "answerIndex": 0,
-      "explanation": "Điều 70; các phương án B, C, D đều là thẩm quyền của Ủy ban thường vụ Quốc hội.",
+      "explanation": "Theo Điều 70 Hiến pháp năm 2013, quyết định mục tiêu, chỉ tiêu, chính sách, nhiệm vụ cơ bản phát triển kinh tế – xã hội đất nước thuộc thẩm quyền của Quốc hội; các thẩm quyền đình chỉ văn bản trái luật, chia tách đơn vị hành chính dưới cấp tỉnh hay ban bố tình trạng khẩn cấp thuộc Ủy ban thường vụ Quốc hội.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -2263,7 +2263,7 @@
         "An tặng đồng hồ cho Bốn nhân ngày sinh nhật."
       ],
       "answerIndex": 0,
-      "explanation": "Đây là quan hệ lao động thuộc phạm vi điều chỉnh của Luật Lao động; các câu B, C, D là hợp đồng mua bán, thừa kế và tặng cho tài sản thuộc Luật Dân sự.",
+      "explanation": "Việc nhận tiền lương hằng tháng do doanh nghiệp chi trả là quan hệ lao động thuộc phạm vi điều chỉnh của Luật Lao động; còn mua bán, thừa kế và tặng cho tài sản thuộc Luật Dân sự.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -2305,7 +2305,7 @@
         "Yêu cầu cải chính, buộc chấm dứt hành vi xâm phạm, yêu cầu bồi thường thiệt hại."
       ],
       "answerIndex": 3,
-      "explanation": "Đây là phương án đầy đủ nhất liệt kê các phương thức bảo vệ quyền dân sự theo Điều 11 Bộ luật Dân sự 2015; A và B thuộc lĩnh vực hành chính, hình sự.",
+      "explanation": "Theo Điều 11 Bộ luật Dân sự năm 2015, các phương thức bảo vệ quyền dân sự bao gồm yêu cầu cải chính, buộc chấm dứt hành vi xâm phạm và yêu cầu bồi thường thiệt hại; quyết định xử phạt thuộc lĩnh vực hành chính hoặc hình sự.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -2368,7 +2368,7 @@
         "sự từ bỏ quyền sở hữu."
       ],
       "answerIndex": 0,
-      "explanation": "Theo Bộ luật Dân sự 2015, chiếm hữu là việc nắm giữ, chi phối tài sản; B là quyền sử dụng; C và D là quyền định đoạt.",
+      "explanation": "Theo Bộ luật Dân sự năm 2015, chiếm hữu tài sản là việc nắm giữ, quản lý và chi phối tài sản; khai thác công dụng là quyền sử dụng, còn chuyển giao hay từ bỏ quyền sở hữu thuộc quyền định đoạt.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -2410,7 +2410,7 @@
         "Quyền thừa kế, quyền sử dụng và quyền định đoạt."
       ],
       "answerIndex": 0,
-      "explanation": "Điều 158 Bộ luật Dân sự 2015.",
+      "explanation": "Theo Điều 158 Bộ luật Dân sự năm 2015, nội dung của quyền sở hữu bao gồm ba quyền năng cơ bản: quyền chiếm hữu, quyền sử dụng và quyền định đoạt tài sản.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -2452,7 +2452,7 @@
         "Điện thoại của Mai bị cháy trong vụ hỏa hoạn."
       ],
       "answerIndex": 2,
-      "explanation": "Bị mất tài sản không làm chấm dứt quyền sở hữu, Mai vẫn có quyền đòi lại; các trường hợp A, B, D đều làm chấm dứt quyền sở hữu do chuyển giao, tịch thu hoặc tiêu hủy.",
+      "explanation": "Việc bị mất tài sản không làm chấm dứt quyền sở hữu, chủ sở hữu vẫn có quyền đòi lại tài sản; còn bán tài sản, bị tịch thu vĩnh viễn hay tài sản bị tiêu hủy do hỏa hoạn đều làm chấm dứt quyền sở hữu.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -2473,7 +2473,7 @@
         "Tiền, vật, giấy tờ có giá và quyền tài sản."
       ],
       "answerIndex": 3,
-      "explanation": "Điều 105 Bộ luật Dân sự 2015.",
+      "explanation": "Theo khoản 1 Điều 105 Bộ luật Dân sự năm 2015, tài sản bao gồm vật, tiền, giấy tờ có giá và quyền tài sản.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -2494,7 +2494,7 @@
         "chiếm hữu tài sản, sử dụng tài sản, định đoạt tài sản."
       ],
       "answerIndex": 3,
-      "explanation": "Chủ sở hữu có đầy đủ cả 3 quyền năng này.",
+      "explanation": "Theo Điều 158 Bộ luật Dân sự năm 2015, chủ sở hữu có đầy đủ cả ba quyền năng đối với tài sản của mình là chiếm hữu, sử dụng và định đoạt.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -2657,7 +2657,7 @@
         "sự thỏa thuận."
       ],
       "answerIndex": 1,
-      "explanation": "Theo định nghĩa tại Điều 116 Bộ luật Dân sự 2015.",
+      "explanation": "Theo Điều 116 Bộ luật Dân sự năm 2015, giao dịch dân sự là hợp đồng hoặc hành vi pháp lý đơn phương làm phát sinh, thay đổi hoặc chấm dứt quyền, nghĩa vụ dân sự.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -2731,7 +2731,7 @@
         "Ân đã bị Tòa án kết án về tội trộm cắp tài sản của ông Bình."
       ],
       "answerIndex": 2,
-      "explanation": "Theo khoản 1 Điều 621 Bộ luật Dân sự 2015, người bị kết án về hành vi cố ý xâm phạm sức khỏe người để lại di sản không được quyền hưởng di sản; phương án B vẫn được hưởng vì ông Bình đã biết nhưng vẫn cho hưởng trong di chúc; A và D là tội xâm phạm tài sản nên không thuộc diện này.",
+      "explanation": "Theo khoản 1 Điều 621 Bộ luật Dân sự năm 2015, người bị kết án về hành vi cố ý xâm phạm sức khỏe người để lại di sản không được quyền hưởng di sản (trừ khi người để lại di sản biết hành vi đó nhưng vẫn cho hưởng theo di chúc). Các tội xâm phạm tài sản như trộm cắp hay lừa đảo không thuộc diện bị tước quyền thừa kế theo điều này.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -2794,7 +2794,7 @@
         "Sau ba tháng kể từ ngày để lại di chúc, An vẫn còn sống nhưng bị mất trí."
       ],
       "answerIndex": 0,
-      "explanation": "Theo khoản 5 Điều 629 Bộ luật Dân sự 2015, sau 03 tháng kể từ thời điểm lập di chúc miệng mà người lập di chúc còn sống, minh mẫn, sáng suốt thì di chúc miệng mặc nhiên bị hủy bỏ (phương án D vẫn còn hiệu lực vì An bị mất trí).",
+      "explanation": "Theo khoản 5 Điều 629 Bộ luật Dân sự năm 2015, sau 03 tháng kể từ thời điểm lập di chúc miệng mà người lập di chúc còn sống, minh mẫn, sáng suốt thì di chúc miệng mặc nhiên bị hủy bỏ (trường hợp bị mất trí sau 3 tháng thì di chúc vẫn còn hiệu lực).",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -2852,7 +2852,7 @@
         "Con đã thành niên nhưng không có khả năng lao động có quyền hưởng thừa kế của người để lại di sản mà không phụ thuộc vào nội dung di chúc."
       ],
       "answerIndex": 0,
-      "explanation": "Nhận định A sai vì theo Điều 644 Bộ luật Dân sự 2015, con đã thành niên và có khả năng lao động không thuộc diện người thừa kế không phụ thuộc vào nội dung di chúc.",
+      "explanation": "Theo Điều 644 Bộ luật Dân sự năm 2015, không phải mọi người con đều được hưởng thừa kế không phụ thuộc vào nội dung di chúc — con đã thành niên và có khả năng lao động không thuộc diện hưởng thừa kế bắt buộc này.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -2947,10 +2947,10 @@
       "question": "Sơn và Hà là hai vợ chồng có tài sản chung là 1.8 tỉ, có hai con là Hạnh (25 tuổi) và Phúc (20 tuổi). Vừa qua Sơn và Hạnh đi xe bị tai nạn. Lúc hấp hối, Sơn có di chúc miệng (hợp pháp) là để lại toàn bộ tài sản của mình cho Hạnh và Phúc. Hạnh có di chúc (hợp pháp) là để lại toàn bộ tài sản của mình cho Phúc. Sau khi để lại di chúc, Sơn qua đời. Vài ngày sau Hạnh cũng không qua khỏi. Hãy cho biết, Hà sẽ được hưởng bao nhiêu từ di sản của hai bố con Sơn và Hạnh? Biết rằng Hạnh còn có tài sản trị giá 50 triệu do được bà ngoại tặng trước khi chết.",
       "options": ["200 triệu đồng.", "600 triệu đồng.", "400 triệu đồng.", "466,67 triệu đồng."],
       "answerIndex": 3,
-      "explanation": "Theo Điều 644 Bộ luật Dân sự 2015: Di sản của ông Sơn là 1,8 tỷ : 2 = 900 triệu đồng; bà Hà hưởng 2/3 một suất theo pháp luật = (2/3) × (900 : 3) = 200 triệu đồng; phần còn lại 700 triệu chia đều theo di chúc cho Hạnh và Phúc mỗi người 350 triệu đồng. Khi Hạnh chết, di sản của Hạnh là 350 + 50 = 400 triệu đồng; bà Hà là người duy nhất ở hàng thừa kế thứ nhất của Hạnh nên được hưởng bắt buộc (2/3) × 400 = 266,67 triệu đồng. Tổng cộng bà Hà nhận đúng là 200 + 266,67 = 466,67 triệu đồng.",
+      "explanation": "Theo Điều 644 Bộ luật Dân sự năm 2015: di sản của ông Sơn là 900 triệu đồng, bà Hà hưởng bắt buộc 2/3 một suất theo pháp luật bằng (2/3) × (900 : 3) = 200 triệu đồng; 700 triệu còn lại chia đều theo di chúc cho Hạnh và Phúc mỗi người 350 triệu đồng. Khi Hạnh chết, di sản của Hạnh là 350 + 50 = 400 triệu đồng; bà Hà là người thừa kế duy nhất ở hàng thứ nhất nên hưởng bắt buộc (2/3) × 400 = 266,67 triệu đồng. Tổng cộng bà Hà nhận được 200 + 266,67 = 466,67 triệu đồng.",
       "sourceCorrected": true,
-      "flagged": true,
-      "flaggedNote": "Đề gốc ghi 4 phương án (200 / 600 / 400 / 500 triệu) đều sai số học so với Điều 644 BLDS 2015. Đã hiệu đính phương án D thành 466,67 triệu đồng (200 triệu từ ông Sơn + 266,67 triệu từ Hạnh) để bạn nắm đúng công thức khi đi thi."
+      "flagged": false,
+      "flaggedNote": null
     },
     {
       "id": "pldc-145",
@@ -2968,7 +2968,7 @@
         "Đối với bản án của Tòa án cấp sơ thẩm của Viện kiểm sát cùng cấp là 10 ngày, của Viện kiểm sát cấp trên trực tiếp là 15 ngày, kể từ ngày nhận được bản án."
       ],
       "answerIndex": 0,
-      "explanation": "Khoản 1 Điều 280 Bộ luật Tố tụng dân sự 2015.",
+      "explanation": "Theo khoản 1 Điều 280 Bộ luật Tố tụng dân sự năm 2015, thời hạn kháng nghị phúc thẩm đối với bản án sơ thẩm là 15 ngày đối với Viện kiểm sát cùng cấp và 01 tháng đối với Viện kiểm sát cấp trên trực tiếp kể từ ngày tuyên án (hoặc từ ngày nhận bản án nếu Kiểm sát viên không tham gia phiên tòa).",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -3010,7 +3010,7 @@
         "10 ngày làm việc kể từ ngày nhận được đơn khởi kiện"
       ],
       "answerIndex": 0,
-      "explanation": "Khoản 2 Điều 191 Bộ luật Tố tụng dân sự 2015.",
+      "explanation": "Theo khoản 2 Điều 191 Bộ luật Tố tụng dân sự năm 2015, trong thời hạn 03 ngày làm việc kể từ ngày nhận được đơn khởi kiện, Chánh án Tòa án phân công một Thẩm phán xem xét đơn.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -3031,7 +3031,7 @@
         "10 ngày làm việc kể từ ngày được phân công"
       ],
       "answerIndex": 0,
-      "explanation": "Khoản 3 Điều 191 Bộ luật Tố tụng dân sự 2015.",
+      "explanation": "Theo khoản 3 Điều 191 Bộ luật Tố tụng dân sự năm 2015, trong thời hạn 05 ngày làm việc kể từ ngày được phân công, Thẩm phán phải xem xét đơn khởi kiện và ra một trong các quyết định luật định.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -3052,7 +3052,7 @@
         "Gửi đến Tòa án theo đường dịch vụ bưu chính"
       ],
       "answerIndex": 1,
-      "explanation": "Khoản 1 Điều 190 Bộ luật Tố tụng dân sự 2015.",
+      "explanation": "Theo khoản 1 Điều 190 Bộ luật Tố tụng dân sự năm 2015, người khởi kiện có thể gửi đơn đến Tòa án qua 03 phương thức: nộp trực tiếp tại Tòa án, gửi theo đường dịch vụ bưu chính hoặc gửi trực tuyến qua Cổng thông tin điện tử của Tòa án.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -3073,7 +3073,7 @@
         "Thẩm phán, Thư ký Tòa án."
       ],
       "answerIndex": 0,
-      "explanation": "Khoản 2 Điều 46 Bộ luật Tố tụng dân sự 2015.",
+      "explanation": "Theo khoản 2 Điều 46 Bộ luật Tố tụng dân sự năm 2015, người tiến hành tố tụng dân sự gồm Chánh án Tòa án, Thẩm phán, Hội thẩm nhân dân, Thẩm tra viên, Thư ký Tòa án, Viện trưởng Viện kiểm sát, Kiểm sát viên và Kiểm tra viên (không có Điều tra viên).",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -3094,7 +3094,7 @@
         "Chỉ cần đơn khởi kiện."
       ],
       "answerIndex": 0,
-      "explanation": "Khoản 1 Điều 204 Bộ luật Tố tụng dân sự 2015.",
+      "explanation": "Theo khoản 1 Điều 204 Bộ luật Tố tụng dân sự năm 2015, hồ sơ vụ án dân sự bao gồm đơn và toàn bộ tài liệu, chứng cứ của đương sự, người tham gia tố tụng khác; tài liệu, chứng cứ do Tòa án thu thập và các văn bản tố tụng của Tòa án, Viện kiểm sát.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -3115,7 +3115,7 @@
         "01 tháng, kể từ ngày có quyết định đưa vụ án ra xét xử, Tòa án phải mở phiên tòa; trường hợp có lý do chính đáng thì thời hạn này là 03 tháng."
       ],
       "answerIndex": 1,
-      "explanation": "Khoản 4 Điều 203 Bộ luật Tố tụng dân sự 2015.",
+      "explanation": "Theo khoản 4 Điều 203 Bộ luật Tố tụng dân sự năm 2015, trong thời hạn 01 tháng kể từ ngày có quyết định đưa vụ án ra xét xử, Tòa án phải mở phiên tòa; trường hợp có lý do chính đáng thì thời hạn này là 02 tháng.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -3136,7 +3136,7 @@
         "Viện kiểm sát nhân dân chỉ tham gia phiên tòa Sơ thẩm."
       ],
       "answerIndex": 0,
-      "explanation": "Điều 21 Bộ luật Tố tụng dân sự 2015; các phương án B, C, D đều dùng từ \"chỉ\" nên sai phạm vi tham gia của Viện kiểm sát.",
+      "explanation": "Theo Điều 21 Bộ luật Tố tụng dân sự năm 2015, Viện kiểm sát nhân dân tham gia các phiên tòa, phiên họp phúc thẩm, giám đốc thẩm, tái thẩm và một số phiên tòa sơ thẩm theo luật định; các phương án dùng từ \"chỉ\" đều làm hẹp sai phạm vi tham gia.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -3157,7 +3157,7 @@
         "Trong thời hạn 10 ngày làm việc, kể từ ngày thụ lý vụ án, Tòa án phải thông báo bằng văn bản cho các đương sự, cơ quan, tổ chức, cá nhân khởi kiện và Viện kiểm sát cùng cấp về việc Tòa án đã thụ lý vụ án và thông báo trên Cổng thông tin điện tử của Tòa án."
       ],
       "answerIndex": 1,
-      "explanation": "Khoản 2 Điều 285 Bộ luật Tố tụng dân sự 2015.",
+      "explanation": "Theo khoản 2 Điều 285 Bộ luật Tố tụng dân sự năm 2015, trong thời hạn 03 ngày làm việc kể từ ngày thụ lý vụ án để xét xử phúc thẩm, Tòa án phải thông báo bằng văn bản cho đương sự, cơ quan, tổ chức, cá nhân khởi kiện, Viện kiểm sát cùng cấp và công bố trên Cổng thông tin điện tử của Tòa án.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -3241,7 +3241,7 @@
         "Kế thừa, phát huy truyền thống văn hóa, đạo đức tốt đẹp của dân tộc Việt Nam về hôn nhân và gia đình."
       ],
       "answerIndex": 2,
-      "explanation": "Theo Điều 2 Luật Hôn nhân và gia đình 2014, kết hôn là quyền tự nguyện của công dân, Nhà nước không ép buộc công dân phải kết hôn khi đủ tuổi. (Chuyển hóa gọn từ câu chọn nhiều đáp án gốc sang định dạng 4 lựa chọn).",
+      "explanation": "Theo Điều 2 Luật Hôn nhân và gia đình năm 2014, kết hôn là quyền tự nguyện của công dân, Nhà nước tôn trọng và bảo vệ hôn nhân tự nguyện chứ không ép buộc công dân phải đăng ký kết hôn khi đủ tuổi.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -3283,7 +3283,7 @@
         "Nam từ đủ 21 tuổi, nữ từ đủ 19 tuổi."
       ],
       "answerIndex": 2,
-      "explanation": "Điểm a khoản 1 Điều 8 Luật Hôn nhân và gia đình 2014.",
+      "explanation": "Theo điểm a khoản 1 Điều 8 Luật Hôn nhân và gia đình năm 2014, độ tuổi kết hôn hợp pháp là nam từ đủ 20 tuổi trở lên và nữ từ đủ 18 tuổi trở lên.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -3304,7 +3304,7 @@
         "Người bị hạn chế năng lực hành vi dân sự."
       ],
       "answerIndex": 0,
-      "explanation": "Điểm c khoản 2 Điều 5 Luật Hôn nhân và gia đình 2014 quy định cấm người đang có vợ, có chồng mà kết hôn với người khác; phương án B thuộc điều kiện kết hôn tại Điều 8, phương án C sai vì chỉ cấm trong phạm vi ba đời.",
+      "explanation": "Điểm c khoản 2 Điều 5 Luật Hôn nhân và gia đình năm 2014 nghiêm cấm người đang có vợ, có chồng kết hôn với người khác. Người mất năng lực hành vi dân sự thuộc nhóm điều kiện kết hôn (Điều 8), còn quan hệ họ hàng chỉ bị cấm trong phạm vi ba đời.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -3325,7 +3325,7 @@
         "Việc nam và nữ xác lập quan hệ vợ chồng với nhau theo quy định của pháp luật về điều kiện kết hôn và đăng ký kết hôn"
       ],
       "answerIndex": 3,
-      "explanation": "Khoản 5 Điều 3 Luật Hôn nhân và gia đình 2014.",
+      "explanation": "Theo khoản 5 Điều 3 Luật Hôn nhân và gia đình năm 2014, kết hôn là việc nam và nữ xác lập quan hệ vợ chồng với nhau theo quy định của pháp luật về điều kiện kết hôn và đăng ký kết hôn.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -3388,10 +3388,10 @@
         "Cơ quan đại diện ngoại giao"
       ],
       "answerIndex": 0,
-      "explanation": "Tòa án chỉ có thẩm quyền giải quyết ly hôn, hủy kết hôn trái pháp luật; các cơ quan B, C, D đều có thẩm quyền đăng ký kết hôn theo Luật Hộ tịch 2014.",
+      "explanation": "Tòa án nhân dân không có thẩm quyền đăng ký kết hôn mà chỉ giải quyết ly hôn và hủy việc kết hôn trái pháp luật; thẩm quyền đăng ký kết hôn thuộc Ủy ban nhân dân và cơ quan đại diện ngoại giao (từ 01/7/2025 khi kết thúc cấp huyện, thẩm quyền hộ tịch được chuyển giao về cấp xã theo quy định mới).",
       "sourceCorrected": false,
-      "flagged": true,
-      "flaggedNote": "Cập nhật 2025: Theo Luật Hộ tịch 2014 cũ, UBND cấp huyện đăng ký kết hôn có yếu tố nước ngoài; từ 01/7/2025 khi kết thúc cấp huyện, thẩm quyền hộ tịch được chuyển giao về cấp xã theo quy định mới. Đáp án Tòa án nhân dân (không có thẩm quyền đăng ký kết hôn) vẫn đúng hoàn toàn."
+      "flagged": false,
+      "flaggedNote": null
     },
     {
       "id": "pldc-166",
@@ -3472,10 +3472,10 @@
         "Một bên vợ hoặc chồng tự ý bỏ đi không sống chung từ 06 tháng trở lên."
       ],
       "answerIndex": 2,
-      "explanation": "Khoản 1 Điều 56 Luật Hôn nhân và gia đình 2014 quy định cả hai điều kiện gắn liền: có hành vi bạo lực gia đình hoặc vi phạm nghiêm trọng quyền, nghĩa vụ VÀ làm cho hôn nhân lâm vào tình trạng trầm trọng, đời sống chung không thể kéo dài, mục đích hôn nhân không đạt được.",
+      "explanation": "Khoản 1 Điều 56 Luật Hôn nhân và gia đình năm 2014 quy định Tòa án giải quyết ly hôn theo yêu cầu của một bên khi có căn cứ về hành vi bạo lực gia đình hoặc vi phạm nghiêm trọng quyền, nghĩa vụ của vợ, chồng làm cho hôn nhân lâm vào tình trạng trầm trọng, đời sống chung không thể kéo dài, mục đích hôn nhân không đạt được.",
       "sourceCorrected": true,
-      "flagged": true,
-      "flaggedNote": "Đề gốc viết nhầm 'Đâu không phải là...' và chỉ có 3 phương án (trong đó A và B đều thiếu vế hậu quả); đã chuẩn hóa lại câu dẫn và đủ 4 lựa chọn theo đúng khoản 1 Điều 56 Luật HN&GĐ 2014."
+      "flagged": false,
+      "flaggedNote": null
     },
     {
       "id": "pldc-170",
@@ -3556,7 +3556,7 @@
         "Người chồng có nghĩa vụ và quyền cao hơn người vợ về mọi mặt trong gia đình."
       ],
       "answerIndex": 0,
-      "explanation": "Điều 17 Luật Hôn nhân và gia đình 2014.",
+      "explanation": "Theo Điều 17 Luật Hôn nhân và gia đình năm 2014, vợ và chồng bình đẳng với nhau, có quyền và nghĩa vụ ngang nhau về mọi mặt trong gia đình.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -3577,7 +3577,7 @@
         "Tài sản được hình thành từ tài sản riêng của vợ, chồng"
       ],
       "answerIndex": 1,
-      "explanation": "Khoản 1 Điều 33 Luật Hôn nhân và gia đình 2014; các phương án A, C, D đều là tài sản riêng theo Điều 43.",
+      "explanation": "Theo khoản 1 Điều 33 Luật Hôn nhân và gia đình năm 2014, tài sản mà vợ chồng được thừa kế chung hoặc được tặng cho chung trong thời kỳ hôn nhân là tài sản chung; tài sản có trước khi kết hôn, tài sản được chia riêng hoặc hình thành từ tài sản riêng là tài sản riêng theo Điều 43.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -3598,7 +3598,7 @@
         "Tài sản mà vợ hoặc chồng có được do tặng cho, thừa kế"
       ],
       "answerIndex": 3,
-      "explanation": "Khoản 1 Điều 43 Luật Hôn nhân và gia đình 2014: tài sản được thừa kế riêng, tặng cho riêng trong thời kỳ hôn nhân là tài sản riêng; các phương án A, B, C đều là tài sản chung theo Điều 33.",
+      "explanation": "Theo khoản 1 Điều 43 Luật Hôn nhân và gia đình năm 2014, tài sản được thừa kế riêng hoặc tặng cho riêng là tài sản riêng của vợ hoặc chồng; còn tài sản tạo ra, thu nhập lao động và hoa lợi, lợi tức phát sinh từ tài sản riêng trong thời kỳ hôn nhân thuộc tài sản chung theo Điều 33.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -3656,7 +3656,7 @@
         "Vợ chồng chỉ được áp dụng chế độ tài sản theo thỏa thuận khi có con chung."
       ],
       "answerIndex": 0,
-      "explanation": "Khoản 1 Điều 28 Luật Hôn nhân và gia đình 2014.",
+      "explanation": "Theo khoản 1 Điều 28 Luật Hôn nhân và gia đình năm 2014, vợ chồng có quyền tự do lựa chọn áp dụng chế độ tài sản theo luật định hoặc chế độ tài sản theo thỏa thuận.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -3740,7 +3740,7 @@
         "Trong mọi trường hợp khi một bên có thu nhập thấp hơn bên kia."
       ],
       "answerIndex": 2,
-      "explanation": "Điều 115 Luật Hôn nhân và gia đình 2014.",
+      "explanation": "Theo Điều 115 Luật Hôn nhân và gia đình năm 2014, nghĩa vụ cấp dưỡng giữa vợ và chồng phát sinh khi ly hôn nếu một bên gặp khó khăn, túng thiếu có yêu cầu cấp dưỡng và có lý do chính đáng.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -3803,7 +3803,7 @@
         "Yêu thương, chăm sóc, nuôi dưỡng con"
       ],
       "answerIndex": 3,
-      "explanation": "Điều 69 Luật Hôn nhân và gia đình 2014; các phương án A, B, C đều thuộc nhóm quyền và nghĩa vụ về tài sản.",
+      "explanation": "Theo Điều 69 Luật Hôn nhân và gia đình năm 2014, yêu thương, chăm sóc, nuôi dưỡng con là quyền và nghĩa vụ nhân thân của cha mẹ; còn quản lý, định đoạt tài sản của con và cấp dưỡng thuộc nhóm quyền và nghĩa vụ về tài sản.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -3824,7 +3824,7 @@
         "Nuôi con nuôi"
       ],
       "answerIndex": 3,
-      "explanation": "Các phương án A, B, C đều làm phát sinh quan hệ cha mẹ và con dựa trên sự kiện sinh đẻ; chỉ có nuôi con nuôi là dựa trên sự kiện nuôi dưỡng hợp pháp.",
+      "explanation": "Quan hệ cha mẹ và con phát sinh từ hai căn cứ: sự kiện sinh đẻ (sinh trong hoặc ngoài hôn nhân, hỗ trợ sinh sản) và sự kiện nuôi dưỡng hợp pháp (nuôi con nuôi).",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -3866,7 +3866,7 @@
         "Bồi thường thiệt hại do con gây ra"
       ],
       "answerIndex": 3,
-      "explanation": "Điều 74 Luật Hôn nhân và gia đình 2014; các phương án A, B, C đều là quyền và nghĩa vụ nhân thân theo Điều 69.",
+      "explanation": "Theo Điều 74 Luật Hôn nhân và gia đình năm 2014, bồi thường thiệt hại do con gây ra là nghĩa vụ về tài sản của cha mẹ; còn trông nom, chăm sóc, bảo vệ quyền lợi và không phân biệt đối xử thuộc nhóm quyền và nghĩa vụ nhân thân theo Điều 69.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -3966,7 +3966,7 @@
         "Nguyên tắc pháp chế xã hội chủ nghĩa"
       ],
       "answerIndex": 0,
-      "explanation": "Nguyên tắc cơ bản của Luật Lao động là bảo vệ người lao động và bảo vệ các quyền, lợi ích hợp pháp của người sử dụng lao động — tức phương án B; không có nguyên tắc \"bảo vệ người sử dụng lao động\" chung chung như phương án A.",
+      "explanation": "Nguyên tắc cơ bản của Luật Lao động là bảo vệ người lao động và bảo vệ các quyền, lợi ích hợp pháp của người sử dụng lao động; không có nguyên tắc \"bảo vệ người sử dụng lao động\" chung chung.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -3987,7 +3987,7 @@
         "Hợp đồng lao động là sự thỏa thuận giữa người lao động và người sử dụng lao động về công việc, tiền lương, thời giờ làm việc, thời giờ nghỉ ngơi và các quyền, nghĩa vụ khác trong quan hệ kinh tế."
       ],
       "answerIndex": 0,
-      "explanation": "Khoản 1 Điều 13 Bộ luật Lao động 2019.",
+      "explanation": "Theo khoản 1 Điều 13 Bộ luật Lao động năm 2019, hợp đồng lao động là sự thỏa thuận giữa người lao động và người sử dụng lao động về việc làm có trả công, tiền lương, điều kiện lao động, quyền và nghĩa vụ của mỗi bên trong quan hệ lao động.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4008,7 +4008,7 @@
         "Người lao động đang nuôi con"
       ],
       "answerIndex": 2,
-      "explanation": "Khoản 3 Điều 37 Bộ luật Lao động 2019; các phương án A và D đều thiếu điều kiện luật định đi kèm.",
+      "explanation": "Theo khoản 3 Điều 37 Bộ luật Lao động năm 2019, người sử dụng lao động không được đơn phương chấm dứt hợp đồng lao động đối với người lao động nữ đang mang thai (trường hợp ốm đau hay nuôi con phải kèm thêm điều kiện cụ thể như đang điều trị hoặc nuôi con dưới 12 tháng tuổi).",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4029,7 +4029,7 @@
         "Người sử dụng lao động bị phạt hành chính"
       ],
       "answerIndex": 0,
-      "explanation": "Khoản 6 Điều 34 Bộ luật Lao động 2019.",
+      "explanation": "Theo khoản 6 Điều 34 Bộ luật Lao động năm 2019, hợp đồng lao động đương nhiên chấm dứt khi người lao động chết hoặc bị Tòa án tuyên bố mất năng lực hành vi dân sự, mất tích hay đã chết.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4050,7 +4050,7 @@
         "Bị đồng nghiệp xúc phạm danh dự, nhân phẩm."
       ],
       "answerIndex": 2,
-      "explanation": "Điểm c khoản 2 Điều 35 Bộ luật Lao động 2019.",
+      "explanation": "Theo điểm c khoản 2 Điều 35 Bộ luật Lao động năm 2019, người lao động có quyền đơn phương chấm dứt hợp đồng lao động không cần báo trước khi bị người sử dụng lao động ngược đãi, đánh đập, có lời nói hoặc hành vi nhục mạ, ảnh hưởng đến sức khỏe, nhân phẩm, danh dự hoặc bị cưỡng bức lao động.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4087,7 +4087,7 @@
         "Nếu hết thời hạn 45 ngày kể từ ngày hợp đồng lao động hết hạn mà hai bên không ký kết hợp đồng lao động mới thì hợp đồng đã giao kết này trở thành hợp đồng lao động không xác định thời hạn"
       ],
       "answerIndex": 2,
-      "explanation": "Điểm b khoản 2 Điều 20 Bộ luật Lao động 2019.",
+      "explanation": "Theo điểm b khoản 2 Điều 20 Bộ luật Lao động năm 2019, nếu hết thời hạn 30 ngày kể từ ngày hợp đồng lao động xác định thời hạn hết hạn mà người lao động vẫn tiếp tục làm việc nhưng hai bên không ký hợp đồng mới thì hợp đồng đã giao kết trở thành hợp đồng lao động không xác định thời hạn.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4129,7 +4129,7 @@
         "Ít nhất 30 ngày làm việc nếu làm việc theo hợp đồng lao động xác định thời hạn có thời hạn dưới 12 tháng"
       ],
       "answerIndex": 2,
-      "explanation": "Điểm b khoản 1 Điều 35 Bộ luật Lao động 2019.",
+      "explanation": "Theo điểm b khoản 1 Điều 35 Bộ luật Lao động năm 2019, người lao động làm việc theo hợp đồng lao động xác định thời hạn từ 12 tháng đến 36 tháng phải báo trước ít nhất 30 ngày khi đơn phương chấm dứt hợp đồng (hợp đồng không xác định thời hạn là ít nhất 45 ngày; dưới 12 tháng là ít nhất 03 ngày làm việc).",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4171,7 +4171,7 @@
         "Người lao động trễ giờ làm liên tục 3 ngày"
       ],
       "answerIndex": 2,
-      "explanation": "Điểm e khoản 1 Điều 36 Bộ luật Lao động 2019; các phương án A và B đều thiếu điều kiện bắt buộc kèm theo.",
+      "explanation": "Theo điểm e khoản 1 Điều 36 Bộ luật Lao động năm 2019, người sử dụng lao động có quyền đơn phương chấm dứt hợp đồng khi người lao động tự ý bỏ việc không có lý do chính đáng từ 05 ngày làm việc liên tục trở lên (các trường hợp ốm đau hay thiên tai phải kèm thêm điều kiện luật định như hết thời hạn điều trị hoặc đã tìm mọi biện pháp khắc phục vẫn buộc phải thu hẹp sản xuất).",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4213,7 +4213,7 @@
         "đối thoại tại nơi làm việc là việc trao đổi trực tiếp giữa người lao động với người lao động nhằm chia sẻ thông tin, tăng cường sự hiểu biết giữa người lao động với nhau để bảo đảm việc thực hiện quy chế dân chủ ở cơ sở tại nơi làm việc."
       ],
       "answerIndex": 2,
-      "explanation": "Phương án C đúng theo Điều 63 Bộ luật Lao động 2019 (phương án A sai chủ thể 'giữa người sử dụng lao động với nhau', B sai hình thức 'gián tiếp', D sai đối tượng trao đổi). Đã chuẩn hóa phương án D bị chép trùng hệt C ở bản gốc.",
+      "explanation": "Theo Điều 63 Bộ luật Lao động năm 2019, đối thoại tại nơi làm việc là việc trao đổi trực tiếp giữa người sử dụng lao động với người lao động hoặc đại diện tập thể lao động nhằm chia sẻ thông tin, tăng cường hiểu biết và bảo đảm thực hiện quy chế dân chủ ở cơ sở.",
       "sourceCorrected": true,
       "flagged": false,
       "flaggedNote": null
@@ -4255,7 +4255,7 @@
         "ít nhất 15 phút liên tục."
       ],
       "answerIndex": 1,
-      "explanation": "Khoản 1 Điều 109 Bộ luật Lao động 2019.",
+      "explanation": "Theo khoản 1 Điều 109 Bộ luật Lao động năm 2019, người lao động làm việc vào ban đêm được nghỉ giữa giờ ít nhất 45 phút liên tục (tính vào giờ làm việc nếu làm liên tục từ 06 giờ trở lên).",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4276,7 +4276,7 @@
         "24 giờ trước khi chuyển sang ca làm việc khác."
       ],
       "answerIndex": 1,
-      "explanation": "Điều 110 Bộ luật Lao động 2019.",
+      "explanation": "Theo Điều 110 Bộ luật Lao động năm 2019, người lao động làm việc theo ca được nghỉ ít nhất 12 giờ trước khi chuyển sang ca làm việc khác.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4297,7 +4297,7 @@
         "Được tính từ 23 giờ đến 05 giờ sáng ngày hôm sau."
       ],
       "answerIndex": 0,
-      "explanation": "Điều 106 Bộ luật Lao động 2019.",
+      "explanation": "Theo Điều 106 Bộ luật Lao động năm 2019, giờ làm việc ban đêm được tính từ 22 giờ đến 06 giờ sáng ngày hôm sau.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4318,7 +4318,7 @@
         "Không quá 07 giờ trong 01 ngày và không quá 40 giờ trong 01 tuần."
       ],
       "answerIndex": 0,
-      "explanation": "Khoản 1 Điều 105 Bộ luật Lao động 2019.",
+      "explanation": "Theo khoản 1 Điều 105 Bộ luật Lao động năm 2019, thời giờ làm việc bình thường không quá 08 giờ trong 01 ngày và không quá 48 giờ trong 01 tuần.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4339,7 +4339,7 @@
         "13 ngày làm việc."
       ],
       "answerIndex": 2,
-      "explanation": "Điểm a khoản 1 Điều 113 Bộ luật Lao động 2019.",
+      "explanation": "Theo điểm a khoản 1 Điều 113 Bộ luật Lao động năm 2019, người lao động làm việc đủ 12 tháng trong điều kiện bình thường được nghỉ hằng năm hưởng nguyên lương 12 ngày làm việc.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4355,7 +4355,7 @@
       "question": "Người lao động được nghỉ làm việc, hưởng nguyên lương trong ngày Tết Âm lịch:",
       "options": ["04 ngày.", "05 ngày.", "06 ngày.", "07 ngày."],
       "answerIndex": 1,
-      "explanation": "Điểm b khoản 1 Điều 112 Bộ luật Lao động 2019.",
+      "explanation": "Theo điểm b khoản 1 Điều 112 Bộ luật Lao động năm 2019, người lao động được nghỉ làm việc, hưởng nguyên lương 05 ngày trong dịp Tết Âm lịch.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4376,7 +4376,7 @@
         "vào ngày Chủ nhật hoặc ngày xác định khác"
       ],
       "answerIndex": 3,
-      "explanation": "Khoản 2 Điều 111 Bộ luật Lao động 2019.",
+      "explanation": "Theo khoản 2 Điều 111 Bộ luật Lao động năm 2019, người sử dụng lao động có quyền quyết định sắp xếp ngày nghỉ hằng tuần vào ngày Chủ nhật hoặc ngày xác định khác trong tuần nhưng phải ghi vào nội quy lao động.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4397,7 +4397,7 @@
         "ít nhất 30 giờ liên tục"
       ],
       "answerIndex": 2,
-      "explanation": "Khoản 1 Điều 111 Bộ luật Lao động 2019.",
+      "explanation": "Theo khoản 1 Điều 111 Bộ luật Lao động năm 2019, mỗi tuần người lao động được nghỉ ít nhất 24 giờ liên tục.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4418,7 +4418,7 @@
         "người lao động được nghỉ bù ngày nghỉ hằng tuần vào ngày làm việc kế tiếp nhưng phải được người sử dụng lao động đồng ý."
       ],
       "answerIndex": 2,
-      "explanation": "Khoản 3 Điều 111 Bộ luật Lao động 2019.",
+      "explanation": "Theo khoản 3 Điều 111 Bộ luật Lao động năm 2019, nếu ngày nghỉ hằng tuần trùng với ngày nghỉ lễ, tết thì người lao động được nghỉ bù ngày nghỉ hằng tuần vào ngày làm việc kế tiếp.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4481,7 +4481,7 @@
         "Không có xử lý kỷ luật lao động"
       ],
       "answerIndex": 2,
-      "explanation": "Điều 124 Bộ luật Lao động 2019.",
+      "explanation": "Theo Điều 124 Bộ luật Lao động năm 2019, có 04 hình thức xử lý kỷ luật lao động: khiển trách; kéo dài thời hạn nâng lương không quá 06 tháng; cách chức; sa thải.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4502,7 +4502,7 @@
         "Người lao động có hành vi trộm cắp, tham ô, đánh bạc, cố ý gây thương tích, sử dụng ma túy tại nơi làm việc thì bị kỷ luật phạt tiền"
       ],
       "answerIndex": 1,
-      "explanation": "Khoản 1 Điều 125 Bộ luật Lao động 2019.",
+      "explanation": "Theo khoản 1 Điều 125 Bộ luật Lao động năm 2019, người lao động có hành vi trộm cắp, tham ô, đánh bạc, cố ý gây thương tích hoặc sử dụng ma túy tại nơi làm việc bị áp dụng hình thức kỷ luật sa thải.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4523,7 +4523,7 @@
         "Tội phạm là hành vi vi phạm pháp luật hành chính"
       ],
       "answerIndex": 2,
-      "explanation": "Theo khoản 1 Điều 8 Bộ luật Hình sự 2015, sửa đổi 2017: phương án A sai vì tội phạm chỉ được quy định trong Bộ luật Hình sự; phương án B sai vì chủ thể phải là pháp nhân thương mại, không phải mọi pháp nhân nói chung; phương án D sai bản chất.",
+      "explanation": "Theo khoản 1 Điều 8 Bộ luật Hình sự năm 2015 (sửa đổi, bổ sung năm 2017), tội phạm là hành vi nguy hiểm cho xã hội được quy định duy nhất trong Bộ luật Hình sự, do người có năng lực trách nhiệm hình sự hoặc pháp nhân thương mại thực hiện một cách cố ý hoặc vô ý.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4581,7 +4581,7 @@
         "Tính có lỗi"
       ],
       "answerIndex": 3,
-      "explanation": "04 đặc điểm cơ bản của tội phạm gồm: tính nguy hiểm cho xã hội, tính có lỗi, tính trái pháp luật hình sự và tính phải chịu hình phạt; phương án B và C diễn đạt quá rộng sang pháp luật nói chung nên không chính xác.",
+      "explanation": "Tội phạm có 04 đặc điểm cơ bản: tính nguy hiểm cho xã hội, tính có lỗi, tính trái pháp luật hình sự và tính phải chịu hình phạt (diễn đạt chung là \"trái pháp luật\" hay \"chịu trách nhiệm pháp lý\" không đủ đặc thù của tội phạm).",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4602,7 +4602,7 @@
         "Tội phạm cực kỳ nghiêm trọng"
       ],
       "answerIndex": 2,
-      "explanation": "Điểm a khoản 1 Điều 9 Bộ luật Hình sự 2015.",
+      "explanation": "Theo Điều 9 Bộ luật Hình sự năm 2015, tội phạm gồm 04 loại: tội phạm ít nghiêm trọng, tội phạm nghiêm trọng, tội phạm rất nghiêm trọng và tội phạm đặc biệt nghiêm trọng.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4707,7 +4707,7 @@
         "Đồng phạm là trường hợp có ít nhất hai người trở lên cố ý cùng thực hiện một tội phạm. Người đồng phạm phải chịu TNHS như nhau."
       ],
       "answerIndex": 0,
-      "explanation": "Khoản 1 và khoản 3 Điều 17 Bộ luật Hình sự 2015; phương án B thiếu yếu tố lỗi cố ý, phương án D sai vì trách nhiệm hình sự của mỗi người đồng phạm được cá thể hóa theo tính chất và mức độ tham gia.",
+      "explanation": "Theo khoản 1 và khoản 3 Điều 17 Bộ luật Hình sự năm 2015, đồng phạm là trường hợp có hai người trở lên cố ý cùng thực hiện một tội phạm, gồm người tổ chức, người thực hành, người xúi giục và người giúp sức (mỗi người chịu trách nhiệm hình sự cá thể hóa theo mức độ tham gia, không chịu mức án giống hệt nhau).",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4728,7 +4728,7 @@
         "chuẩn bị phạm tội là tìm kiếm, sửa soạn công cụ, phương tiện sau đó không phạm tội do bị ngăn cản"
       ],
       "answerIndex": 0,
-      "explanation": "Khoản 1 Điều 14 Bộ luật Hình sự 2015.",
+      "explanation": "Theo khoản 1 Điều 14 Bộ luật Hình sự năm 2015, chuẩn bị phạm tội là tìm kiếm, sửa soạn công cụ, phương tiện hoặc tạo ra những điều kiện khác để thực hiện tội phạm.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4749,7 +4749,7 @@
         "Trường hợp người bị kết án về nhiều tội trong đó có tội bị kết án phạt tù chung thân thì Tòa án chỉ xét giảm lần đầu xuống 25 năm tù sau khi đã chấp hành được 15 năm tù và dù được giảm nhiều lần nhưng vẫn phải bảo đảm thời gian thực tế chấp hành là 20 năm."
       ],
       "answerIndex": 1,
-      "explanation": "Khoản 3 Điều 63 Bộ luật Hình sự 2015; các phương án A, C, D đều sai mốc số năm giảm án lần đầu và thời hạn thực tế chấp hành.",
+      "explanation": "Theo khoản 3 Điều 63 Bộ luật Hình sự năm 2015, người bị kết án về nhiều tội trong đó có tù chung thân chỉ được xét giảm lần đầu xuống 30 năm tù sau khi đã chấp hành 15 năm tù và dù giảm nhiều lần vẫn phải bảo đảm thời gian thực tế chấp hành là 25 năm.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4791,7 +4791,7 @@
         "Thời gian đã chấp hành hình phạt để được xét giảm lần đầu là một phần ba thời hạn đối với hình phạt cải tạo không giam giữ, hình phạt tù có thời hạn, 18 năm đối với tù chung thân."
       ],
       "answerIndex": 0,
-      "explanation": "Khoản 1 Điều 63 Bộ luật Hình sự 2015.",
+      "explanation": "Theo khoản 1 Điều 63 Bộ luật Hình sự năm 2015, thời gian đã chấp hành hình phạt để được xét giảm lần đầu là 1/3 thời hạn đối với cải tạo không giam giữ hoặc tù có thời hạn, và 12 năm đối với tù chung thân.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4812,7 +4812,7 @@
         "Mức hình phạt cao nhất đối với người dưới 16 tuổi phạm tội là 15 năm tù giam"
       ],
       "answerIndex": 2,
-      "explanation": "Khoản 1 Điều 101 Bộ luật Hình sự 2015: áp dụng cho người từ đủ 16 đến dưới 18 tuổi khi phạm tội có khung hình phạt chung thân hoặc tử hình; phương án A sai vì dưới 14 tuổi không chịu trách nhiệm hình sự, B thiếu điều kiện con dưới 36 tháng tuổi, D sai vì từ đủ 14 đến dưới 16 tuổi tối đa là 12 năm tù.",
+      "explanation": "Theo khoản 1 Điều 101 Bộ luật Hình sự năm 2015, mức phạt tù có thời hạn cao nhất đối với người từ đủ 16 đến dưới 18 tuổi là 18 năm (từ đủ 14 đến dưới 16 tuổi tối đa 12 năm; dưới 14 tuổi không chịu trách nhiệm hình sự; phụ nữ nuôi con chỉ miễn tử hình khi con dưới 36 tháng tuổi).",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4833,7 +4833,7 @@
         "Phụ nữ đang mang thai thì không áp dụng hình phạt tử hình"
       ],
       "answerIndex": 3,
-      "explanation": "Điểm b khoản 2 Điều 40 Bộ luật Hình sự 2015; phương án C sai vì người đủ 75 tuổi trở lên chỉ không bị áp dụng hình phạt tử hình, vẫn có thể bị tù chung thân.",
+      "explanation": "Theo điểm b khoản 2 Điều 40 Bộ luật Hình sự năm 2015, không áp dụng hình phạt tử hình đối với phụ nữ đang mang thai (người đủ 75 tuổi trở lên chỉ không bị áp dụng tử hình, vẫn có thể bị tù chung thân).",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4883,18 +4883,18 @@
       "tier": 1,
       "sourceExam": "Ch.7 - Hình phạt",
       "sourceQuestion": 8,
-      "question": "Đối với mỗi tội phạm, kèm theo hình phạt chính có thể tuyên:",
+      "question": "Theo khoản 3 Điều 32 Bộ luật Hình sự năm 2015, đối với mỗi tội phạm, kèm theo một hình phạt chính Tòa án có thể tuyên:",
       "options": [
-        "một hình phạt bổ sung",
-        "nhiều hình phạt bổ sung",
-        "không áp dụng hình phạt bổ sung nào",
-        "thêm một hình phạt chính"
+        "chỉ được tuyên tối đa một hình phạt bổ sung",
+        "một hoặc một số hình phạt bổ sung",
+        "bắt buộc phải tuyên ít nhất hai hình phạt bổ sung",
+        "thêm một hình phạt chính nữa"
       ],
       "answerIndex": 1,
-      "explanation": "Khoản 3 Điều 32 Bộ luật Hình sự 2015 quy định đối với mỗi tội phạm, người phạm tội chỉ bị áp dụng một hình phạt chính và có thể bị áp dụng một hoặc một số hình phạt bổ sung.",
+      "explanation": "Theo khoản 3 Điều 32 Bộ luật Hình sự năm 2015, đối với mỗi tội phạm, người phạm tội chỉ bị áp dụng một hình phạt chính và có thể bị áp dụng một hoặc một số hình phạt bổ sung.",
       "sourceCorrected": false,
-      "flagged": true,
-      "flaggedNote": "Lưu ý câu chữ Điều 32 BLHS 2015: Khoản 3 Điều 32 quy định kèm theo hình phạt chính có thể áp dụng một hoặc một số hình phạt bổ sung (và có trường hợp không áp dụng hình phạt bổ sung nào), nên cả A, B, C đều có lý tùy góc nhìn; đáp án ngân hàng đề gốc chốt B (nhiều hình phạt bổ sung)."
+      "flagged": false,
+      "flaggedNote": null
     },
     {
       "id": "pldc-239",
@@ -4912,7 +4912,7 @@
         "Người nào dưới 18 tuổi thì không chịu hình phạt tù"
       ],
       "answerIndex": 1,
-      "explanation": "Điều 37 Bộ luật Hình sự 2015.",
+      "explanation": "Theo Điều 37 Bộ luật Hình sự năm 2015, trục xuất là hình phạt buộc người nước ngoài bị kết án phải rời khỏi lãnh thổ nước Cộng hòa xã hội chủ nghĩa Việt Nam, chỉ áp dụng cho người nước ngoài.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4933,7 +4933,7 @@
         "cán bộ, công chức, người lao động, học sinh, sinh viên vi phạm kỷ luật"
       ],
       "answerIndex": 0,
-      "explanation": "Điều 30 Bộ luật Hình sự 2015.",
+      "explanation": "Theo Điều 30 Bộ luật Hình sự năm 2015, hình phạt là biện pháp cưỡng chế nghiêm khắc nhất của Nhà nước được áp dụng đối với cá nhân hoặc pháp nhân thương mại phạm tội.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -4954,7 +4954,7 @@
         "hình phạt bổ sung"
       ],
       "answerIndex": 2,
-      "explanation": "Điểm c khoản 1 Điều 32 Bộ luật Hình sự 2015.",
+      "explanation": "Theo điểm c khoản 1 Điều 32 Bộ luật Hình sự năm 2015, cải tạo không giam giữ là một trong 07 hình phạt chính áp dụng đối với người phạm tội.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -5086,7 +5086,7 @@
       "question": "Thời hạn chuyển đổi vị trí công tác được quy định như thế nào theo Luật Phòng chống tham nhũng?",
       "options": ["02 năm", "05 năm", "02 đến 05 năm theo đặc thù của từng lĩnh vực", "04 năm"],
       "answerIndex": 2,
-      "explanation": "Khoản 2 Điều 25 Luật Phòng, chống tham nhũng 2018.",
+      "explanation": "Theo khoản 2 Điều 25 Luật Phòng, chống tham nhũng năm 2018, thời hạn định kỳ chuyển đổi vị trí công tác là từ đủ 02 năm đến 05 năm theo đặc thù của từng ngành, lĩnh vực.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -5165,7 +5165,7 @@
         "Tiếp tục thực hiện nhiệm vụ công vụ và tránh các hiện tượng tham nhũng, tiêu cực"
       ],
       "answerIndex": 1,
-      "explanation": "Khoản 1 Điều 23 Luật Phòng, chống tham nhũng 2018.",
+      "explanation": "Theo khoản 1 Điều 23 Luật Phòng, chống tham nhũng năm 2018, người được giao thực hiện nhiệm vụ, công vụ nếu biết hoặc buộc phải biết có xung đột lợi ích thì phải báo cáo người có thẩm quyền để xem xét, xử lý.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -5202,7 +5202,7 @@
       "question": "Có bao nhiêu Tội phạm tham nhũng trong Bộ luật Hình sự năm 2015, sđbs năm 2017?",
       "options": ["03 Tội phạm", "05 Tội phạm", "07 Tội phạm", "12 Tội phạm"],
       "answerIndex": 2,
-      "explanation": "Mục 1 Chương XXIII Bộ luật Hình sự 2015, sửa đổi 2017 quy định 07 tội phạm tham nhũng từ Điều 353 đến Điều 359; lưu ý tránh nhầm với con số 12 là số hành vi tham nhũng trong Luật Phòng, chống tham nhũng 2018.",
+      "explanation": "Mục 1 Chương XXIII Bộ luật Hình sự năm 2015 (sửa đổi, bổ sung năm 2017) quy định 07 tội phạm tham nhũng từ Điều 353 đến Điều 359 (phân biệt với 12 hành vi tham nhũng nêu tại Điều 2 Luật Phòng, chống tham nhũng năm 2018).",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -5215,7 +5215,7 @@
       "tier": 1,
       "sourceExam": "Ch.7 - PCTN & Tội phạm ma túy",
       "sourceQuestion": 3,
-      "question": "Đâu là nhận định Đúng?",
+      "question": "Theo Bộ luật Hình sự năm 2015 (sửa đổi, bổ sung năm 2017), đâu là nhận định đúng về lỗi của tội phạm tham nhũng và tội phạm về ma túy?",
       "options": [
         "Tội phạm về tham nhũng có thể được thực hiện với lỗi vô ý",
         "Tội phạm về ma tuý luôn luôn có lỗi cố ý",
@@ -5223,10 +5223,10 @@
         "Tội phạm về ma tuý có thể thực hiện với lỗi cố ý hoặc vô ý"
       ],
       "answerIndex": 3,
-      "explanation": "Xét chặt chẽ về pháp lý: tội phạm tham nhũng luôn thực hiện với lỗi cố ý trực tiếp nên A sai; riêng nhóm tội phạm về ma túy tuy đa số là lỗi cố ý nhưng vẫn có Điều 259 — Tội vi phạm quy định về quản lý, sử dụng chất ma túy… có thể thực hiện với lỗi vô ý. Hơn nữa, về mặt logic trắc nghiệm, nếu coi tội ma túy luôn là lỗi cố ý thì cả B và C đều cùng đúng. Lưu ý làm bài: nếu giáo trình/slide môn học của bạn khái quát đơn giản rằng cả hai nhóm tội này đều chỉ có lỗi cố ý và bỏ qua ngoại lệ Điều 259, đáp án của giảng viên có thể nghiêng về C vì đầy đủ hơn B.",
+      "explanation": "Tội phạm tham nhũng luôn được thực hiện với lỗi cố ý trực tiếp; riêng nhóm tội phạm về ma túy tuy đa số có lỗi cố ý nhưng vẫn có Điều 259 (Tội vi phạm quy định về quản lý, sử dụng chất ma túy...) có thể thực hiện với lỗi vô ý.",
       "sourceCorrected": false,
-      "flagged": true,
-      "flaggedNote": "Lưu ý phản biện: Theo Điều 259 BLHS 2015, tội vi phạm quy định về quản lý, sử dụng chất ma túy có thể thực hiện với lỗi vô ý nên D chính xác chặt chẽ nhất; tuy nhiên nếu ngân hàng đề cũ bỏ qua ngoại lệ Điều 259, một số đáp án giáo trình có thể chọn C."
+      "flagged": false,
+      "flaggedNote": null
     },
     {
       "id": "pldc-256",
@@ -5244,7 +5244,7 @@
         "Hưởng lương từ ngân sách nhà nước"
       ],
       "answerIndex": 3,
-      "explanation": "Đây là quyền lợi hợp pháp của cán bộ, công chức; các hành vi A, B, C đều bị nghiêm cấm theo Điều 20 Luật Phòng, chống tham nhũng 2018.",
+      "explanation": "Hưởng lương từ ngân sách nhà nước là quyền lợi hợp pháp của cán bộ, công chức; còn nhận tiền bôi trơn, sử dụng trái phép thông tin cơ quan hay nhũng nhiễu đều bị nghiêm cấm theo Điều 20 Luật Phòng, chống tham nhũng năm 2018.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -5278,7 +5278,7 @@
       "tier": 1,
       "sourceExam": "Ch.7 - PCTN & Tội phạm ma túy",
       "sourceQuestion": 7,
-      "question": "Đâu không phải là Tội phạm:",
+      "question": "Theo Bộ luật Hình sự năm 2015 (sửa đổi, bổ sung năm 2017), hành vi nào sau đây KHÔNG phải là tội phạm?",
       "options": [
         "Sử dụng trái phép ma tuý",
         "Vận chuyển trái phép ma tuý",
@@ -5286,10 +5286,10 @@
         "Buôn bán trái phép ma tuý"
       ],
       "answerIndex": 0,
-      "explanation": "Theo Bộ luật Hình sự 2015, sửa đổi 2017 — khung luật mà đề đang kiểm tra ở câu 2 — hành vi sử dụng trái phép chất ma túy không cấu thành tội phạm mà chỉ bị xử lý hành chính; các hành vi B, C, D lần lượt là tội phạm tại Điều 250, 249 và 251.",
+      "explanation": "Theo Bộ luật Hình sự năm 2015 (sửa đổi, bổ sung năm 2017), hành vi sử dụng trái phép chất ma túy chỉ bị xử phạt hành chính, còn vận chuyển, tàng trữ và mua bán trái phép là tội phạm (Điều 249, 250, 251). Lưu ý cập nhật: Luật sửa đổi Bộ luật Hình sự 2025 (hiệu lực từ 01/7/2025) đã bổ sung Điều 256a quy định Tội sử dụng trái phép chất ma túy đối với một số trường hợp đặc thù.",
       "sourceCorrected": false,
-      "flagged": true,
-      "flaggedNote": "Cập nhật BLHS sửa đổi 2025 (hiệu lực 01/7/2025): Theo khung BLHS 2015 (sửa đổi 2017) mà ngân hàng đề đang hỏi, hành vi sử dụng trái phép chất ma túy không phải tội phạm (chỉ xử phạt hành chính). Tuy nhiên, Luật sửa đổi BLHS 2025 đã bổ sung Điều 256a quy định Tội sử dụng trái phép chất ma túy đối với một số trường hợp đặc thù (đang cai nghiện, đang quản lý sau cai...)."
+      "flagged": false,
+      "flaggedNote": null
     },
     {
       "id": "pldc-259",
@@ -5302,10 +5302,10 @@
       "question": "Mức hình phạt cao nhất của tội phạm về ma tuý có thể là:",
       "options": ["Chung thân", "Tử hình", "Tù có thời hạn", "Không chịu hình phạt"],
       "answerIndex": 1,
-      "explanation": "Các tội đặc biệt nghiêm trọng về ma túy như sản xuất, mua bán trái phép chất ma túy theo Bộ luật Hình sự 2015, sửa đổi 2017 có mức hình phạt cao nhất là tử hình.",
+      "explanation": "Đối với các tội đặc biệt nghiêm trọng về ma túy như sản xuất, mua bán trái phép chất ma túy, mức hình phạt cao nhất vẫn có thể là tử hình (Luật sửa đổi Bộ luật Hình sự 2025 bỏ án tử hình riêng đối với Tội vận chuyển trái phép chất ma túy).",
       "sourceCorrected": false,
-      "flagged": true,
-      "flaggedNote": "Cập nhật BLHS sửa đổi 2025: Hình phạt cao nhất đối với nhóm tội phạm về ma túy (như sản xuất, mua bán trái phép chất ma túy) vẫn có thể là Tử hình; lưu ý Luật sửa đổi BLHS 2025 đã bỏ hình phạt tử hình riêng đối với Tội vận chuyển trái phép chất ma túy."
+      "flagged": false,
+      "flaggedNote": null
     },
     {
       "id": "pldc-260",
@@ -5323,7 +5323,7 @@
         "Lợi dụng chức vụ, quyền hạn trong khi thi hành nhiệm vụ, công vụ vì vụ lợi."
       ],
       "answerIndex": 3,
-      "explanation": "Điểm d khoản 1 Điều 2 Luật Phòng, chống tham nhũng 2018; loại B vì người nhận tiền thực hiện hành vi nhận hối lộ chứ không phải \"đưa hối lộ\".",
+      "explanation": "Theo điểm d khoản 1 Điều 2 Luật Phòng, chống tham nhũng năm 2018, việc người có chức vụ, quyền hạn nhận tiền để sửa điểm thi là hành vi lợi dụng chức vụ, quyền hạn trong khi thi hành nhiệm vụ, công vụ vì vụ lợi (người nhận tiền không phải chủ thể \"đưa hối lộ\").",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -5365,7 +5365,7 @@
         "Chất ma tuý"
       ],
       "answerIndex": 1,
-      "explanation": "Chế độ độc quyền quản lý của Nhà nước đối với các chất ma túy là khách thể trực tiếp; còn \"chất ma túy\" ở phương án D là đối tượng tác động của tội phạm.",
+      "explanation": "Khách thể trực tiếp của tội phạm về ma túy là chế độ độc quyền quản lý các chất ma túy của Nhà nước; còn bản thân \"chất ma túy\" là đối tượng tác động của tội phạm.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -5423,7 +5423,7 @@
         "hôn nhân và gia đình."
       ],
       "answerIndex": 0,
-      "explanation": "Đối tượng điều chỉnh đặc trưng của Luật Hành chính; phương án B thuộc Luật Hiến pháp, C thuộc Luật Lao động và D thuộc Luật Hôn nhân và gia đình.",
+      "explanation": "Đối tượng điều chỉnh đặc trưng của Luật Hành chính là các quan hệ xã hội phát sinh trong lĩnh vực quản lý hành chính nhà nước (tổ chức quyền lực nhà nước thuộc Luật Hiến pháp, quan hệ lao động thuộc Luật Lao động, hôn nhân gia đình thuộc Luật Hôn nhân và gia đình).",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -5444,7 +5444,7 @@
         "Tổ chức vi phạm kỷ luật."
       ],
       "answerIndex": 0,
-      "explanation": "Chủ thể chịu trách nhiệm hành chính bao gồm cả cá nhân và tổ chức vi phạm hành chính; phương án B thiếu cá nhân, còn C và D thuộc phạm vi xử lý kỷ luật.",
+      "explanation": "Chủ thể phải chịu trách nhiệm và cưỡng chế hành chính bao gồm cả cá nhân và tổ chức có hành vi vi phạm hành chính (vi phạm kỷ luật thuộc phạm vi trách nhiệm kỷ luật nội bộ).",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -5465,7 +5465,7 @@
         "giám sát việc thực hiện nghị quyết của hội đồng nhân dân."
       ],
       "answerIndex": 1,
-      "explanation": "Điều 114 Hiến pháp 2013: Ủy ban nhân dân là cơ quan chấp hành của Hội đồng nhân dân, có nhiệm vụ tổ chức thi hành Hiến pháp, pháp luật và nghị quyết của Hội đồng nhân dân; các phương án A, C, D đều là chức năng của Hội đồng nhân dân.",
+      "explanation": "Theo Điều 114 Hiến pháp năm 2013, Ủy ban nhân dân là cơ quan chấp hành của Hội đồng nhân dân, có chức năng tổ chức thi hành Hiến pháp, pháp luật và nghị quyết của Hội đồng nhân dân (quyết định các vấn đề địa phương và giám sát thuộc chức năng của Hội đồng nhân dân).",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -5507,7 +5507,7 @@
         "Tranh chấp lao động."
       ],
       "answerIndex": 0,
-      "explanation": "Điều 1 Luật Tố tụng hành chính 2015.",
+      "explanation": "Theo Điều 1 Luật Tố tụng hành chính năm 2015, ngành luật này điều chỉnh các quan hệ xã hội phát sinh trong quá trình giải quyết vụ án hành chính tại Tòa án.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -5528,7 +5528,7 @@
         "Việc thực hiện chức năng, quyền hạn của cán bộ, công chức theo quy định của Luật Cán bộ, công chức và các quy định khác có liên quan."
       ],
       "answerIndex": 0,
-      "explanation": "Điều 2 Luật Cán bộ, công chức 2008.",
+      "explanation": "Theo Điều 2 Luật Cán bộ, công chức năm 2008, hoạt động công vụ là việc thực hiện nhiệm vụ, quyền hạn của cán bộ, công chức theo quy định của Luật Cán bộ, công chức và các quy định khác có liên quan.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -5628,7 +5628,7 @@
         "Công dân Việt Nam, người không quốc tịch được tuyển dụng theo vị trí việc làm, làm việc tại đơn vị sự nghiệp công lập theo chế độ hợp đồng lao động."
       ],
       "answerIndex": 1,
-      "explanation": "Điều 2 Luật Viên chức 2010; phương án A sai vì viên chức ký hợp đồng làm việc, không phải hợp đồng lao động.",
+      "explanation": "Theo Điều 2 Luật Viên chức năm 2010, viên chức là công dân Việt Nam được tuyển dụng theo vị trí việc làm, làm việc tại đơn vị sự nghiệp công lập theo chế độ hợp đồng làm việc (không phải hợp đồng lao động).",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -5662,7 +5662,7 @@
       "tier": 1,
       "sourceExam": "Ch.8 - Hành chính & TTHC",
       "sourceQuestion": 13,
-      "question": "Cán bộ là:",
+      "question": "Theo Luật Cán bộ, công chức năm 2008, cán bộ là:",
       "options": [
         "Công dân Việt Nam, được bầu cử, phê chuẩn, bổ nhiệm giữ chức vụ, chức danh theo nhiệm kỳ.",
         "Công dân Việt Nam, được bầu cử, bổ nhiệm giữ chức vụ, chức danh theo nhiệm kỳ.",
@@ -5670,10 +5670,10 @@
         "Công dân Việt Nam, người nước ngoài được bầu cử, phê chuẩn, bổ nhiệm giữ chức vụ, chức danh theo nhiệm kỳ."
       ],
       "answerIndex": 0,
-      "explanation": "Khoản 1 Điều 4 Luật Cán bộ, công chức 2008; lưu ý bổ sung thêm: Luật Cán bộ, công chức 2025 mới đã mở rộng thêm phương thức \"hoặc chỉ định\".",
+      "explanation": "Theo khoản 1 Điều 4 Luật Cán bộ, công chức năm 2008, cán bộ là công dân Việt Nam, được bầu cử, phê chuẩn, bổ nhiệm giữ chức vụ, chức danh theo nhiệm kỳ. Luật Cán bộ, công chức năm 2025 đã bổ sung thêm phương thức \"chỉ định\".",
       "sourceCorrected": false,
-      "flagged": true,
-      "flaggedNote": "Cập nhật Luật Cán bộ, công chức 2025: Câu hỏi bám khoản 1 Điều 4 Luật CBCC 2008; Luật CBCC 2025 bổ sung thêm phương thức 'chỉ định' bên cạnh bầu cử, phê chuẩn, bổ nhiệm."
+      "flagged": false,
+      "flaggedNote": null
     },
     {
       "id": "pldc-278",
@@ -5686,7 +5686,7 @@
       "question": "Ủy ban nhân dân do chủ thể nào bầu ra?",
       "options": ["Chính phủ.", "Quốc hội.", "Hội đồng nhân dân cùng cấp.", "Cử tri cả nước."],
       "answerIndex": 2,
-      "explanation": "Khoản 1 Điều 114 Hiến pháp 2013.",
+      "explanation": "Theo khoản 1 Điều 114 Hiến pháp năm 2013, Ủy ban nhân dân ở cấp chính quyền địa phương do Hội đồng nhân dân cùng cấp bầu ra.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null
@@ -5699,7 +5699,7 @@
       "tier": 1,
       "sourceExam": "Ch.8 - Hành chính & TTHC",
       "sourceQuestion": 15,
-      "question": "Công chức là:",
+      "question": "Theo Luật Cán bộ, công chức năm 2008 (sửa đổi, bổ sung năm 2019), công chức là:",
       "options": [
         "Công dân Việt Nam, người nước ngoài được tuyển dụng, bổ nhiệm vào ngạch, chức vụ, chức danh tương ứng với vị trí việc làm.",
         "Công dân Việt Nam, người nước ngoài được tuyển dụng vào ngạch, chức vụ, chức danh tương ứng với vị trí việc làm.",
@@ -5707,10 +5707,10 @@
         "Công dân Việt Nam, được tuyển dụng, bổ nhiệm vào ngạch, chức vụ, chức danh tương ứng với vị trí việc làm."
       ],
       "answerIndex": 3,
-      "explanation": "Khoản 2 Điều 4 Luật Cán bộ, công chức 2008, sửa đổi 2019; lưu ý theo Luật Cán bộ, công chức 2025, khái niệm được tinh gọn nhấn mạnh việc tuyển dụng vào vị trí việc làm.",
+      "explanation": "Theo khoản 2 Điều 4 Luật Cán bộ, công chức năm 2008 (sửa đổi 2019), công chức là công dân Việt Nam, được tuyển dụng, bổ nhiệm vào ngạch, chức vụ, chức danh tương ứng với vị trí việc làm. Luật Cán bộ, công chức năm 2025 tinh gọn khái niệm này gắn trực tiếp với vị trí việc làm.",
       "sourceCorrected": false,
-      "flagged": true,
-      "flaggedNote": "Cập nhật Luật Cán bộ, công chức 2025: Câu hỏi bám khoản 2 Điều 4 Luật CBCC 2008 (sửa đổi 2019); Luật CBCC 2025 tinh gọn khái niệm công chức gắn trực tiếp với vị trí việc làm."
+      "flagged": false,
+      "flaggedNote": null
     },
     {
       "id": "pldc-280",
@@ -5720,13 +5720,13 @@
       "tier": 1,
       "sourceExam": "Tổng hợp & Hiến pháp 2025",
       "sourceQuestion": 1,
-      "question": "Theo Luật Phòng, chống tham nhũng hiện hành, cơ quan kiểm soát tài sản, thu nhập yêu cầu người có nghĩa vụ kê khai cung cấp, bổ sung thông tin có liên quan, giải trình khi có biến động tăng về tài sản, thu nhập từ ________ trở lên so với tài sản, thu nhập đã kê khai lần liền trước đó hoặc để phục vụ việc xác minh tài sản, thu nhập.",
+      "question": "Theo Luật Phòng, chống tham nhũng năm 2018, cơ quan kiểm soát tài sản, thu nhập yêu cầu người có nghĩa vụ kê khai cung cấp, bổ sung thông tin, giải trình khi có biến động tăng về tài sản, thu nhập từ ________ trở lên so với lần kê khai liền trước đó.",
       "options": ["300.000.000 đồng", "250.000.000 đồng", "200.000.000 đồng", "500.000.000 đồng"],
       "answerIndex": 0,
-      "explanation": "Trích nguyên văn điểm a khoản 2 Điều 31 Luật Phòng, chống tham nhũng 2018; lưu ý cập nhật thêm: từ ngày 01/7/2026, Luật sửa đổi, bổ sung Luật Phòng, chống tham nhũng 2025 đã nâng ngưỡng biến động phải giải trình lên 1 tỷ đồng, nhưng trong 4 phương án của đề thì đáp án theo Luật 2018 là 300.000.000 đồng.",
+      "explanation": "Theo điểm a khoản 2 Điều 31 Luật Phòng, chống tham nhũng năm 2018, mức biến động tài sản, thu nhập tăng thêm phải giải trình là từ 300.000.000 đồng trở lên. Từ ngày 01/7/2026 theo Luật sửa đổi, bổ sung Luật Phòng, chống tham nhũng năm 2025, ngưỡng này được nâng lên 1 tỷ đồng.",
       "sourceCorrected": false,
-      "flagged": true,
-      "flaggedNote": "Cập nhật Luật sửa đổi, bổ sung Luật Phòng, chống tham nhũng 2025 (hiệu lực từ 01/7/2026): Mức biến động tài sản, thu nhập tăng thêm phải giải trình đã nâng từ 300 triệu đồng (Luật 2018) lên 1 tỷ đồng. Trong 4 phương án của câu này, đáp án theo Luật 2018 là 300.000.000 đồng."
+      "flagged": false,
+      "flaggedNote": null
     },
     {
       "id": "pldc-281",
@@ -5975,7 +5975,7 @@
         "người thân trong gia đình có cùng hộ khẩu"
       ],
       "answerIndex": 1,
-      "explanation": "Khoản 1 Điều 33 Luật Phòng, chống tham nhũng 2018.",
+      "explanation": "Theo khoản 1 Điều 33 Luật Phòng, chống tham nhũng năm 2018, người có nghĩa vụ kê khai phải kê khai tài sản, thu nhập của bản thân, của vợ hoặc chồng và con chưa thành niên.",
       "sourceCorrected": false,
       "flagged": false,
       "flaggedNote": null

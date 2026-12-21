@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   Flag,
   RotateCcw,
-  ShieldCheck,
   Sparkles,
   XCircle,
 } from 'lucide-react';
@@ -19,7 +18,7 @@ export interface QuizQuestionCardProps {
   readonly questionNumber: number;
   readonly totalQuestions: number;
   readonly selectedOption: GdhOptionIndex | null;
-  /** Hiển thị đúng/sai, giải thích, huy hiệu hiệu đính và cảnh báo câu cắm cờ. */
+  /** Hiển thị đúng/sai, giải thích và cảnh báo câu cắm cờ. */
   readonly revealAnswer: boolean;
   /** Cho phép đổi đáp án (true khi đang làm Thi thử chưa nộp, hoặc chưa chọn ở Luyện tập). */
   readonly canSelect: boolean;
@@ -74,7 +73,6 @@ export const QuizQuestionCard: FC<QuizQuestionCardProps> = ({
   const isAnswered = selectedOption !== null;
   const isUserCorrect = isAnswered && selectedOption === question.answerIndex;
   const correctLetter = OPTION_LETTERS[question.answerIndex];
-  const originalLetter = OPTION_LETTERS[question.originalAnswerIndex];
   const partMeta = parts?.find((p) => p.id === question.part);
   const partTitle =
     partMeta?.title ?? PART_SHORT_TITLES[question.part] ?? `Nội dung ${question.part}`;
@@ -361,22 +359,6 @@ export const QuizQuestionCard: FC<QuizQuestionCardProps> = ({
                       <span>Câu bỏ trống · Đáp án đúng: {correctLetter}</span>
                     </span>
                   )}
-
-                  {question.isOptionsShuffled && correctLetter !== originalLetter && (
-                    <span className="font-mono text-[13.5px] text-[var(--text-secondary)]">
-                      (vị trí gốc: {originalLetter})
-                    </span>
-                  )}
-
-                  {question.sourceCorrected && (
-                    <span
-                      data-testid="source-corrected-badge"
-                      className="inline-flex items-center gap-1 rounded-md border border-teal-700/35 bg-teal-600/12 px-2 py-0.5 text-[13.5px] font-bold text-teal-900 dark:border-teal-400/35 dark:bg-teal-400/16 dark:text-teal-200"
-                    >
-                      <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>Đã hiệu đính đáp án gốc</span>
-                    </span>
-                  )}
                 </div>
 
                 {onRetryQuestion && (
@@ -394,7 +376,7 @@ export const QuizQuestionCard: FC<QuizQuestionCardProps> = ({
 
               <div className="mt-2.5 space-y-1 text-[15px] leading-relaxed text-[var(--text-main)]">
                 <p className="text-[13.5px] font-semibold text-[var(--text-secondary)]">
-                  Giải thích và căn cứ học thuật ({question.id})
+                  Giải thích
                 </p>
                 <p className="whitespace-pre-line">{question.explanation}</p>
               </div>

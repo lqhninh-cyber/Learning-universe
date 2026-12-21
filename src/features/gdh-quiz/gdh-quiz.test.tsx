@@ -391,14 +391,15 @@ describe('GdhQuizWorkspace & Dynamic JSON Loader — Kiểm thử tích hợp UI
     window.localStorage.clear();
   });
 
-  it('nạp động gdh-quiz-bank.json đúng cấu trúc 400 câu EDUC2802 (273 câu A2.4, 250 Tầng 1, 17 cắm cờ, 100 Bổ trợ)', async () => {
+  it('nạp động gdh-quiz-bank.json đúng cấu trúc 445 câu EDUC2802 (318 câu A2.4, 250 Tầng 1, 0 cắm cờ, 100 Bổ trợ)', async () => {
     const bank = await loadGdhQuizBank();
     expect(bank.meta.courseCode).toBe('EDUC2802');
     expect(bank.meta.totalQuestions).toBe(445);
     expect(bank.questions).toHaveLength(445);
     expect(bank.questions.filter((q) => q.isFinalFocus)).toHaveLength(318);
     expect(bank.questions.filter((q) => q.tier === 1)).toHaveLength(250);
-    expect(bank.questions.filter((q) => q.flagged)).toHaveLength(24);
+    expect(bank.meta.flaggedCount).toBe(0);
+    expect(bank.questions.filter((q) => q.flagged)).toHaveLength(0);
     expect(bank.questions.filter((q) => q.sourceExam.startsWith('Bổ trợ'))).toHaveLength(100);
   });
 
@@ -446,7 +447,7 @@ describe('GdhQuizWorkspace & Dynamic JSON Loader — Kiểm thử tích hợp UI
     expect(screen.getByText(top100[0]!.question)).toBeInTheDocument();
   });
 
-  it('Chế độ Luyện tập phản hồi ngay khi bấm phím tắt 1–4 / A–D, hiện huy hiệu hiệu đính, cảnh báo hổ phách và chuyển câu bằng ← / →', () => {
+  it('Chế độ Luyện tập phản hồi ngay khi bấm phím tắt 1–4 / A–D, hiện giải thích gọn sạch, cảnh báo hổ phách và chuyển câu bằng ← / →', () => {
     const mockBank = makeMockBank([
       makeMockQuestion({
         id: 'UI-Q1',
@@ -489,10 +490,10 @@ describe('GdhQuizWorkspace & Dynamic JSON Loader — Kiểm thử tích hợp UI
 
     expect(screen.getByTestId('quiz-answer-feedback')).toBeInTheDocument();
     expect(screen.getByText(/Chính xác · Đáp án B/i)).toBeInTheDocument();
+    expect(screen.getByText('Giải thích')).toBeInTheDocument();
     expect(screen.getByText(/Trích Giáo trình Giáo dục học HCMUE trang 45/i)).toBeInTheDocument();
-    expect(screen.getByTestId('source-corrected-badge')).toHaveTextContent(
-      'Đã hiệu đính đáp án gốc',
-    );
+    expect(screen.queryByTestId('source-corrected-badge')).not.toBeInTheDocument();
+    expect(screen.queryByText(/vị trí gốc/i)).not.toBeInTheDocument();
     expect(screen.getByTestId('flagged-question-warning')).toHaveTextContent(
       'Cảnh báo thẩm định: lưu ý thuật ngữ ở phương án nhiễu.',
     );
