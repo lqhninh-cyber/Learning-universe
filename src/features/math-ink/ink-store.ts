@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { mergeInkBuckets } from '@/services/supabase/account-sync';
 import { deleteMediaAsset, isInlineImageDataUrl, storeMediaDataUrl } from '@/utils/mediaDb';
 import { safeStorage, STORAGE_KEYS } from '@/utils/safeStorage';
+import { deleteAssets } from './inkAssetDb';
 import {
   DEFAULT_PAPER_CONFIG,
   DEFAULT_PEN_PRESETS,
@@ -12,6 +13,7 @@ import {
   type InkImageItem,
   type InkNotebook,
   type InkPage,
+  type InkPdfBackground,
   type InkShapeItem,
   type InkStroke,
   type InkTextItem,
@@ -184,6 +186,13 @@ export interface InkNotebookState {
   updateVariationTable: (tableId: string, patch: Partial<InkVariationTableItem>) => void;
   setWorksheetBackground: (bg: InkWorksheetBackground | null) => void;
   addPagesWithWorksheets: (worksheets: readonly InkWorksheetBackground[]) => void;
+  addPagesWithPdfBackgrounds: (
+    pages: readonly {
+      readonly pdfBackground: InkPdfBackground;
+      readonly pageWidth: number;
+      readonly pageHeight: number;
+    }[],
+  ) => void;
   addText: (text: InkTextItem) => void;
   updateText: (textId: string, patch: Partial<InkTextItem>) => void;
   deleteText: (textId: string) => void;
@@ -479,6 +488,15 @@ export const useInkNotebookStore = create<InkNotebookState>()(
         const state = get();
         const key = state.activeAccountKey;
         const bucket = normalizeBucket(state.buckets[key]);
+        const targetNb = bucket.notebooks.find((n) => n.id === notebookId);
+        if (targetNb) {
+          const assetIds = targetNb.pages
+            .map((p) => p.pdfBackground?.assetId)
+            .filter((id): id is string => Boolean(id));
+          if (assetIds.length > 0) {
+            void deleteAssets(assetIds);
+          }
+        }
         const remaining = bucket.notebooks.filter((n) => n.id !== notebookId);
         const nextList = remaining.length > 0 ? remaining : [createDefaultNotebook()];
         const nextActiveId =
@@ -599,6 +617,17 @@ export const useInkNotebookStore = create<InkNotebookState>()(
         const state = get();
         const key = state.activeAccountKey;
         const bucket = normalizeBucket(state.buckets[key]);
+        const activeNb = bucket.notebooks.find((n) => n.id === bucket.activeNotebookId);
+        const doomedPage = activeNb?.pages[index];
+        if (doomedPage?.pdfBackground?.assetId) {
+          const stillUsedElsewhere =
+            activeNb?.pages.some(
+              (p, i) => i !== index && p.pdfBackground?.assetId === doomedPage.pdfBackground?.assetId,
+            ) ?? false;
+          if (!stillUsedElsewhere) {
+            void deleteAssets([doomedPage.pdfBackground.assetId]);
+          }
+        }
         const nowIso = new Date().toISOString();
         set({
           buckets: {
@@ -827,6 +856,65 @@ export const useInkNotebookStore = create<InkNotebookState>()(
                   ...nb,
                   pages: updatedPages,
                   activePageIndex: insertIdx,
+                  updatedAt: nowIso,
+                };
+              }),
+            },
+          },
+          undoStack: [],
+          redoStack: [],
+        });
+      },
+
+      addPagesWithPdfBackgrounds: (pdfPages) => {
+        if (pdfPages.length === 0) return;
+        const state = get();
+        const key = state.activeAccountKey;
+        const bucket = normalizeBucket(state.buckets[key]);
+        const nowIso = new Date().toISOString();
+
+        set({
+          buckets: {
+            ...state.buckets,
+            [key]: {
+              ...bucket,
+              notebooks: bucket.notebooks.map((nb) => {
+                if (nb.id !== bucket.activeNotebookId) return nb;
+                const activePg = nb.pages[nb.activePageIndex];
+                const isActiveBlank =
+                  activePg &&
+                  activePg.strokes.length === 0 &&
+                  activePg.shapes.length === 0 &&
+                  activePg.solids3d.length === 0 &&
+                  activePg.graphs.length === 0 &&
+                  (activePg.variationTables?.length ?? 0) === 0 &&
+                  (activePg.geoObjects?.length ?? 0) === 0 &&
+                  activePg.texts.length === 0 &&
+                  activePg.images.length === 0 &&
+                  !activePg.worksheetBackground &&
+                  !activePg.pdfBackground;
+
+                const createdPages: InkPage[] = pdfPages.map((entry) => ({
+                  ...createBlankInkPage(),
+                  pdfBackground: entry.pdfBackground,
+                  pageWidth: entry.pageWidth,
+                  pageHeight: entry.pageHeight,
+                }));
+
+                let nextPages: InkPage[];
+                let nextIndex: number;
+                if (isActiveBlank && nb.pages.length === 1) {
+                  nextPages = createdPages;
+                  nextIndex = 0;
+                } else {
+                  nextPages = [...nb.pages, ...createdPages];
+                  nextIndex = nb.pages.length;
+                }
+
+                return {
+                  ...nb,
+                  pages: nextPages,
+                  activePageIndex: nextIndex,
                   updatedAt: nowIso,
                 };
               }),

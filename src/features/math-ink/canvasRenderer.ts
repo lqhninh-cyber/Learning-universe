@@ -16,6 +16,7 @@ import {
 import type {
   InkGraphItem,
   InkPage,
+  InkPdfBackground,
   InkPoint,
   InkShapeItem,
   InkStroke,
@@ -861,6 +862,13 @@ export interface PageRenderOptions {
   readonly dpr?: number;
   /** Bật Chế độ bảng tối thông minh (chỉ đổi hiển thị mực tối sang sáng, không đổi dữ liệu gốc) */
   readonly smartDarkBoard?: boolean;
+  /** Bản đồ ImageBitmap / HTMLImageElement của các lát nền PDF theo assetId */
+  readonly pdfAssetCache?: ReadonlyMap<string, ImageBitmap | HTMLImageElement>;
+}
+
+export interface SpaceCutPreviewState {
+  readonly yCut: number;
+  readonly deltaY: number;
 }
 
 export interface ActiveLayerRenderOptions {
@@ -869,12 +877,62 @@ export interface ActiveLayerRenderOptions {
   readonly activeStroke: InkStroke | null;
   readonly penHoverCursor: PenHoverCursorState | null;
   readonly lassoPoints?: readonly InkPoint[];
+  readonly spaceCutPreview?: SpaceCutPreviewState | null;
   readonly isDarkSurface?: boolean;
   readonly smartDarkBoard?: boolean;
 }
 
+function drawSpaceCutPreview(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  preview: SpaceCutPreviewState,
+): void {
+  const { yCut, deltaY } = preview;
+  ctx.save();
+  if (Math.abs(deltaY) >= 2) {
+    const topY = deltaY >= 0 ? yCut : yCut + deltaY;
+    const h = Math.abs(deltaY);
+    ctx.fillStyle = deltaY >= 0 ? 'rgba(29, 78, 216, 0.12)' : 'rgba(220, 38, 38, 0.12)';
+    ctx.fillRect(0, topY, width, h);
+  }
+
+  ctx.strokeStyle = deltaY < -2 ? '#DC2626' : '#2563EB';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([8, 5]);
+  ctx.beginPath();
+  ctx.moveTo(0, yCut);
+  ctx.lineTo(width, yCut);
+  if (Math.abs(deltaY) >= 2) {
+    ctx.moveTo(0, yCut + deltaY);
+    ctx.lineTo(width, yCut + deltaY);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Nhãn delta gọn ở giữa đường cắt
+  const label =
+    Math.abs(deltaY) < 2
+      ? 'Kéo xuống để mở khe · Kéo lên để thu khe'
+      : deltaY > 0
+        ? `+${Math.round(deltaY)} px khoảng trống`
+        : `${Math.round(deltaY)} px thu gọn`;
+  ctx.font = '600 11px "JetBrains Mono Variable", monospace';
+  const tw = ctx.measureText(label).width;
+  const pillW = tw + 16;
+  const pillX = Math.max(12, (width - pillW) / 2);
+  const pillY = Math.max(8, yCut + deltaY / 2 - 11);
+  ctx.fillStyle = deltaY < -2 ? '#991B1B' : '#1E3A8A';
+  ctx.beginPath();
+  ctx.roundRect(pillX, pillY, pillW, 22, 11);
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.textAlign = 'center';
+  ctx.fillText(label, pillX + pillW / 2, pillY + 14.5);
+  ctx.restore();
+}
+
 /**
- * Kết xuất lớp động (Active Stroke Layer) 60fps: chỉ vẽ nét đang kéo, vùng khoanh Lasso và con trỏ đầu bút hover.
+ * Kết xuất lớp động (Active Stroke Layer) 60fps: chỉ vẽ nét đang kéo, vùng khoanh Lasso, đường cắt khoảng trống và con trỏ bút hover.
  */
 export function renderActiveStrokeLayer(
   ctx: CanvasRenderingContext2D,
@@ -889,6 +947,9 @@ export function renderActiveStrokeLayer(
   }
   if (opts.lassoPoints && opts.lassoPoints.length > 1) {
     renderLassoPath(ctx, opts.lassoPoints, opts.isDarkSurface || opts.smartDarkBoard);
+  }
+  if (opts.spaceCutPreview) {
+    drawSpaceCutPreview(ctx, opts.width, opts.spaceCutPreview);
   }
   if (opts.penHoverCursor) {
     renderPenHoverCursor(ctx, opts.penHoverCursor);
@@ -1512,6 +1573,58 @@ function drawWorksheetBackground(
   ctx.restore();
 }
 
+function drawPdfSlicedBackground(
+  ctx: CanvasRenderingContext2D,
+  pdfBg: InkPdfBackground,
+  source: ImageBitmap | HTMLImageElement | undefined,
+  smartDarkBoard: boolean,
+): void {
+  if (!source) return;
+  if (source instanceof HTMLImageElement && (!source.complete || source.naturalWidth <= 0)) {
+    return;
+  }
+
+  const srcScale = pdfBg.naturalWidth / Math.max(1, pdfBg.drawWidth);
+  ctx.save();
+  if (smartDarkBoard) {
+    // Giữ đề PDF dịu mắt, dễ đọc trên chế độ bảng tối mà không biến dạng hình đề
+    ctx.globalAlpha = 0.92;
+  }
+
+  for (let i = 0; i < pdfBg.slices.length; i += 1) {
+    const slice = pdfBg.slices[i]!;
+    if (slice.sh <= 0.5) continue;
+    const srcSy = Math.max(0, Math.min(pdfBg.naturalHeight, slice.sy * srcScale));
+    const srcSh = Math.max(1, Math.min(pdfBg.naturalHeight - srcSy, slice.sh * srcScale));
+    ctx.drawImage(
+      source,
+      0,
+      srcSy,
+      pdfBg.naturalWidth,
+      srcSh,
+      pdfBg.drawX,
+      slice.yCanvas,
+      pdfBg.drawWidth,
+      slice.sh,
+    );
+  }
+
+  // Đường ngăn mảnh giữa vùng đề PDF và cột nháp phải (+45%)
+  if (pdfBg.layoutMode === 'margin-right') {
+    const dividerX = pdfBg.drawX + pdfBg.drawWidth + 0.5;
+    ctx.strokeStyle = smartDarkBoard ? 'rgba(148, 163, 184, 0.35)' : 'rgba(59, 130, 246, 0.38)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(dividerX, 0);
+    ctx.lineTo(dividerX, ctx.canvas.height);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  ctx.restore();
+}
+
 /**
  * Kết xuất toàn bộ 1 trang sổ toán học lên Canvas 2D.
  */
@@ -1523,12 +1636,23 @@ export function renderInkPageToCanvas(
   const smartDarkBoard = opts.smartDarkBoard === true;
   const darkPaper = smartDarkBoard || isDarkHex(paper.backgroundColor);
 
+  // Vẽ nền giấy & lưới ô li toàn trang trước để mọi khe hở giữa các lát PdfSlice hiện giấy ô li liền mạch
   drawPaperBackground(ctx, width, height, paper, {
     dpr: opts.dpr,
     smartDarkBoard,
   });
 
-  // 0. Lớp nền phiếu bài tập / đề bài khóa cố định (nằm dưới mọi nét bút & hình vẽ)
+  // 0a. Nền trang PDF cắt lát (PdfSlice) lấy từ IndexedDB LRU cache
+  if (page.pdfBackground) {
+    drawPdfSlicedBackground(
+      ctx,
+      page.pdfBackground,
+      opts.pdfAssetCache?.get(page.pdfBackground.assetId),
+      smartDarkBoard,
+    );
+  }
+
+  // 0b. Lớp nền phiếu bài tập / đề bài khóa cũ (tương thích ngược)
   if (page.worksheetBackground) {
     drawWorksheetBackground(
       ctx,

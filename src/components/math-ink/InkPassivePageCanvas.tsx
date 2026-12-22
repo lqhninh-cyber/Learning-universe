@@ -17,6 +17,8 @@ export interface InkPassivePageCanvasProps {
   readonly isNearViewport: boolean;
   readonly imageCache: ReadonlyMap<string, HTMLImageElement>;
   readonly imageCacheTick: number;
+  readonly pdfAssetCache?: ReadonlyMap<string, ImageBitmap | HTMLImageElement>;
+  readonly pdfAssetTick?: number;
   readonly onActivate: (pageIndex: number) => void;
 }
 
@@ -36,6 +38,8 @@ export const InkPassivePageCanvas: FC<InkPassivePageCanvasProps> = ({
   isNearViewport,
   imageCache,
   imageCacheTick,
+  pdfAssetCache,
+  pdfAssetTick = 0,
   onActivate,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -64,6 +68,7 @@ export const InkPassivePageCanvas: FC<InkPassivePageCanvasProps> = ({
       paper,
       page,
       imageCache,
+      pdfAssetCache,
       dpr: scale,
       smartDarkBoard,
       skipScreenMathTexts: false,
@@ -75,6 +80,8 @@ export const InkPassivePageCanvas: FC<InkPassivePageCanvasProps> = ({
     isNearViewport,
     page,
     paper,
+    pdfAssetCache,
+    pdfAssetTick,
     smartDarkBoard,
     width,
   ]);

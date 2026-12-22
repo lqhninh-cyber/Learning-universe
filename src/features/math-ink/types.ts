@@ -484,6 +484,28 @@ export interface InkImageItem {
   readonly dataUrl: string;
 }
 
+export type PdfLayoutMode = 'fit' | 'margin-right';
+
+export interface PdfSliceItem {
+  readonly id: string;
+  /** Tung độ bắt đầu trên nguồn ảnh đã quy đổi về chiều cao vẽ (px) */
+  readonly sy: number;
+  /** Chiều cao lát (px trên mặt giấy) */
+  readonly sh: number;
+  /** Tung độ bắt đầu vẽ trên mặt giấy (px) */
+  readonly yCanvas: number;
+}
+
+export interface InkPdfBackground {
+  readonly assetId: string;
+  readonly naturalWidth: number;
+  readonly naturalHeight: number;
+  readonly drawWidth: number;
+  readonly drawX: number;
+  readonly layoutMode: PdfLayoutMode;
+  readonly slices: readonly PdfSliceItem[];
+}
+
 export interface InkPage {
   readonly id: string;
   readonly strokes: readonly InkStroke[];
@@ -497,6 +519,12 @@ export interface InkPage {
   readonly texts: readonly InkTextItem[];
   readonly images: readonly InkImageItem[];
   readonly worksheetBackground?: InkWorksheetBackground | null;
+  /** Nền trang PDF đã cắt lát lưu nhị phân trong IndexedDB (chỉ lưu assetId) */
+  readonly pdfBackground?: InkPdfBackground | null;
+  /** Chiều rộng trang tùy biến (ví dụ +45% lề nháp phải) */
+  readonly pageWidth?: number;
+  /** Chiều cao trang tự động co giãn theo các lát PdfSlice + khoảng trống đã chèn */
+  readonly pageHeight?: number;
 }
 
 export interface InkFolder {

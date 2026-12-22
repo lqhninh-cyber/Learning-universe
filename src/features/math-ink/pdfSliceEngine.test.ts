@@ -1,0 +1,152 @@
+import { describe, expect, it } from 'vitest';
+import { createBlankInkPage } from './ink-store';
+import {
+  applySpaceCut,
+  computeSafePaginationBands,
+  createInitialPdfBackground,
+  getEffectivePageHeight,
+  getEffectivePageWidth,
+} from './pdfSliceEngine';
+import type { InkPage } from './types';
+
+function makePdfPage(height = 1200, layoutMode: 'fit' | 'margin-right' = 'fit'): InkPage {
+  const { pdfBackground, pageWidth, pageHeight } = createInitialPdfBackground({
+    assetId: 'asset-pdf-1',
+    naturalWidth: 960,
+    naturalHeight: height,
+    basePageWidth: 960,
+    layoutMode,
+  });
+  return {
+    ...createBlankInkPage('pg-pdf-1'),
+    pdfBackground,
+    pageWidth,
+    pageHeight,
+    strokes: [
+      {
+        id: 'st-above',
+        penKind: 'ballpoint',
+        color: '#111827',
+        width: 2,
+        opacity: 1,
+        points: [
+          { x: 100, y: 120 },
+          { x: 200, y: 180 },
+        ],
+      },
+      {
+        id: 'st-straddle-above-center',
+        penKind: 'ballpoint',
+        color: '#111827',
+        width: 2,
+        opacity: 1,
+        points: [
+          { x: 100, y: 340 },
+          { x: 200, y: 420 }, // centerY = 380 <= 400 -> giữ nguyên
+        ],
+      },
+      {
+        id: 'st-below',
+        penKind: 'ballpoint',
+        color: '#DC2626',
+        width: 2,
+        opacity: 1,
+        points: [
+          { x: 100, y: 500 },
+          { x: 200, y: 560 }, // centerY = 530 > 400 -> dịch chuyển
+        ],
+      },
+    ],
+    texts: [
+      { id: 'txt-above', x: 80, y: 200, text: 'Câu 1', color: '#111827', fontSize: 16, isMath: false },
+      { id: 'txt-below', x: 80, y: 600, text: 'Câu 2', color: '#111827', fontSize: 16, isMath: false },
+    ],
+    geoObjects: [
+      { id: 'gp-above', kind: 'geo-point', pointMode: 'free', x: 100, y: 250, label: 'A', color: '#1D4ED8' },
+      { id: 'gp-below', kind: 'geo-point', pointMode: 'free', x: 100, y: 520, label: 'B', color: '#1D4ED8' },
+    ],
+  };
+}
+
+describe('pdfSliceEngine', () => {
+  it('hỗ trợ đúng 2 chế độ bố cục Vừa khít trang (fit) và Lề nháp phải +45% (margin-right)', () => {
+    const fitPage = makePdfPage(1200, 'fit');
+    expect(getEffectivePageWidth(fitPage)).toBe(960);
+    expect(fitPage.pdfBackground?.drawWidth).toBe(960);
+
+    const marginPage = makePdfPage(1200, 'margin-right');
+    expect(getEffectivePageWidth(marginPage)).toBe(Math.round(960 * 1.45));
+    expect(marginPage.pdfBackground?.drawWidth).toBe(960);
+    expect(marginPage.pdfBackground?.drawX).toBe(0);
+  });
+
+  it('tách lát giữa ảnh bảo toàn tổng sh, cập nhật pageHeight và dịch chính xác đối tượng tâm phía dưới yCut', () => {
+    const orig = makePdfPage(1358);
+    const expanded = applySpaceCut(orig, 400, 180);
+
+    // Tính bất biến: không mutate trang gốc
+    expect(orig.pdfBackground?.slices).toHaveLength(1);
+    expect(expanded.pdfBackground?.slices).toHaveLength(2);
+
+    const [top, bottom] = expanded.pdfBackground!.slices;
+    expect(top!.sy).toBe(0);
+    expect(top!.sh).toBe(400);
+    expect(top!.yCanvas).toBe(0);
+
+    expect(bottom!.sy).toBe(400);
+    expect(bottom!.sh).toBe(958);
+    expect(bottom!.yCanvas).toBe(580);
+    // Bảo toàn tổng chiều cao nguồn sh
+    expect(top!.sh + bottom!.sh).toBe(1358);
+
+    // Cập nhật chiều cao trang
+    expect(getEffectivePageHeight(expanded)).toBe(1538);
+
+    // Đối tượng tâm phía trên yCut giữ nguyên, tâm phía dưới dịch +180
+    expect(expanded.strokes.find((s) => s.id === 'st-above')!.points[0]!.y).toBe(120);
+    expect(expanded.strokes.find((s) => s.id === 'st-straddle-above-center')!.points[0]!.y).toBe(340);
+    expect(expanded.strokes.find((s) => s.id === 'st-below')!.points[0]!.y).toBe(680);
+
+    expect(expanded.texts.find((t) => t.id === 'txt-above')!.y).toBe(200);
+    expect(expanded.texts.find((t) => t.id === 'txt-below')!.y).toBe(780);
+
+    const gpAbove = expanded.geoObjects!.find((g) => g.id === 'gp-above');
+    const gpBelow = expanded.geoObjects!.find((g) => g.id === 'gp-below');
+    expect(gpAbove?.kind === 'geo-point' && gpAbove.pointMode === 'free' ? gpAbove.y : 0).toBe(250);
+    expect(gpBelow?.kind === 'geo-point' && gpBelow.pointMode === 'free' ? gpBelow.y : 0).toBe(700);
+  });
+
+  it('thu gọn khe trống không bao giờ cho 2 lát PDF đè lên nhau và tự hợp nhất (merge) khi khe về 0', () => {
+    const orig = makePdfPage(1358);
+    const expanded = applySpaceCut(orig, 400, 150);
+    expect(expanded.pdfBackground?.slices).toHaveLength(2);
+
+    // Thu gọn 60px -> còn khe 90px
+    const partial = applySpaceCut(expanded, 420, -60);
+    expect(partial.pdfBackground?.slices).toHaveLength(2);
+    expect(partial.pdfBackground!.slices[1]!.yCanvas).toBe(490);
+    expect(partial.strokes.find((s) => s.id === 'st-below')!.points[0]!.y).toBe(590);
+
+    // Cố thu quá đà -400px -> chỉ thu tối đa 90px còn lại về đúng 0 và tự merge lại thành 1 lát duy nhất!
+    const collapsed = applySpaceCut(partial, 420, -400);
+    expect(collapsed.pdfBackground?.slices).toHaveLength(1);
+    expect(collapsed.pdfBackground!.slices[0]!.sy).toBe(0);
+    expect(collapsed.pdfBackground!.slices[0]!.sh).toBe(1358);
+    expect(collapsed.pdfBackground!.slices[0]!.yCanvas).toBe(0);
+    // Nét phía dưới trở về đúng tung độ gốc 500
+    expect(collapsed.strokes.find((s) => s.id === 'st-below')!.points[0]!.y).toBe(500);
+    expect(getEffectivePageHeight(collapsed)).toBe(1358);
+  });
+
+  it('phân trang xuất PDF ưu tiên cắt tại khe trống giữa hai lát để không xén đôi dòng đề bài', () => {
+    const orig = makePdfPage(1358);
+    // Mở khe 400px tại y=1100 -> tổng chiều cao 1758 > 1358, khe trống nằm trong [1100, 1500] (tâm 1300)
+    const expanded = applySpaceCut(orig, 1100, 400);
+    const bands = computeSafePaginationBands(expanded, 1358);
+    expect(bands.length).toBe(2);
+    expect(bands[0]!.yStart).toBe(0);
+    expect(bands[0]!.height).toBe(1300); // Cắt đúng giữa khe trống [1100..1500]!
+    expect(bands[1]!.yStart).toBe(1300);
+    expect(bands[0]!.height + bands[1]!.height).toBe(1758);
+  });
+});

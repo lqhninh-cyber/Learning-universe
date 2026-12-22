@@ -2,6 +2,7 @@ import {
   ArrowDown,
   ArrowLeft,
   ArrowUp,
+  ArrowUpDown,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
@@ -11,6 +12,7 @@ import {
   Copy,
   Eye,
   EyeOff,
+  FileUp,
   Minus,
   Plus,
   RotateCw,
@@ -23,6 +25,7 @@ import {
 } from 'lucide-react';
 import {
   type ChangeEvent,
+  type DragEvent as ReactDragEvent,
   type PointerEvent as ReactPointerEvent,
   useCallback,
   useEffect,
@@ -41,6 +44,7 @@ import {
 } from '@/components/math-ink/InkFormulaEditorPopover';
 import { InkPassivePageCanvas } from '@/components/math-ink/InkPassivePageCanvas';
 import { ShapePickerPopover } from '@/components/math-ink/InkToolbarPopovers';
+import { PdfImportModal } from '@/components/math-ink/PdfImportModal';
 import { Solid3DPopover } from '@/components/math-ink/Solid3DPopover';
 import { InkFloatingToolbar, TeachStudioBar } from '@/components/math-ink/TeachStudioBar';
 import { ToolbarPopoverAnchor } from '@/components/math-ink/ToolbarPopoverAnchor';
@@ -49,14 +53,13 @@ import { useLayout } from '@/context/LayoutContext';
 import { buildExerciseStorageKey, useLearningStore } from '@/features/learning';
 import { InlineMathText } from '@/features/math-glossary';
 import {
-  buildMultiPagePdfBytes,
+  applySpaceCut,
   clampZoomValue,
   computeAnchoredScrollPosition,
   computeStrokePathLength,
   computeTwoFingerPinchPan,
   computeWheelZoom,
   createAdaptiveStrokeFilterState,
-  dataUrlToUint8Array,
   detectAndSnapShape,
   doesCircleHitStroke,
   doesShapeHitPoint,
@@ -67,15 +70,20 @@ import {
   duplicateStrokes,
   eraseStrokeSegment,
   evaluateGeoScene,
+  exportNotebookToPdfBytes,
   extractCoalescedCanvasPoints,
   findStrokesHitByEraserSegment,
+  getEffectivePageHeight,
+  getEffectivePageWidth,
   getSelectionBounds,
   hitTestGeoScene,
+  importImageBlobToCanvasItem,
   isPointInPolygon,
   isPointWithinHoldJitter,
   LASER_DARK_CORE_COLOR,
   LASER_LIGHT_CORE_COLOR,
   LASER_POINT_TTL_MS,
+  loadRenderableAsset,
   mapColorForSmartDarkBoard,
   nextGeoPointLabel,
   PAGE_DIMENSIONS,
@@ -122,6 +130,7 @@ import {
   type SelectionBoundingBox,
   type SelectionMode,
   type ShapeToolKind,
+  type SpaceCutPreviewState,
 } from '@/features/math-ink';
 import { cn } from '@/shared/lib/cn';
 import {
@@ -309,6 +318,7 @@ export function MathInkPage() {
   const addGraph = useInkNotebookStore((s) => s.addGraph);
   const addVariationTable = useInkNotebookStore((s) => s.addVariationTable);
   const updateVariationTable = useInkNotebookStore((s) => s.updateVariationTable);
+  const addPagesWithPdfBackgrounds = useInkNotebookStore((s) => s.addPagesWithPdfBackgrounds);
   const addText = useInkNotebookStore((s) => s.addText);
   const updateText = useInkNotebookStore((s) => s.updateText);
   const deleteText = useInkNotebookStore((s) => s.deleteText);
@@ -352,6 +362,13 @@ export function MathInkPage() {
       return next;
     });
   }, []);
+
+  // Hộp thoại nhập PDF thuần client + bộ đệm ImageBitmap LRU cho nền PDF (±2 trang)
+  const [pdfImportModalOpen, setPdfImportModalOpen] = useState(false);
+  const [droppedPdfFile, setDroppedPdfFile] = useState<File | null>(null);
+  const pdfAssetCacheRef = useRef<Map<string, ImageBitmap | HTMLImageElement>>(new Map());
+  const [pdfAssetTick, setPdfAssetTick] = useState(0);
+  const spaceCutPreviewRef = useRef<SpaceCutPreviewState | null>(null);
 
   // Trạng thái Chế độ Dựng Hình Động GeoGebra trực tiếp trên trang Bảng viết
   const [geoTool, setGeoTool] = useState<GeoToolKind>('segment');
@@ -490,6 +507,7 @@ export function MathInkPage() {
       | 'select-lasso'
       | 'drag-selected'
       | 'spacer'
+      | 'space-cut'
       | 'drag-ruler';
     startX: number;
     startY: number;
@@ -518,7 +536,100 @@ export function MathInkPage() {
     lassoDraft: [],
   });
 
-  const dims = PAGE_DIMENSIONS[activeNotebook.paper.orientation];
+  const baseDims = PAGE_DIMENSIONS[activeNotebook.paper.orientation];
+  const dims = useMemo(
+    () => ({
+      width: getEffectivePageWidth(activePage, activeNotebook.paper.orientation),
+      height: getEffectivePageHeight(activePage, activeNotebook.paper.orientation),
+    }),
+    [activeNotebook.paper.orientation, activePage],
+  );
+
+  // Tải lười ImageBitmap từ IndexedDB (`inkAssetDb`) cho các trang nằm trong vùng nhìn + vùng đệm ±2 trang
+  useEffect(() => {
+    let cancelled = false;
+    const pages = activeNotebook.pages;
+    const minIdx = Math.max(0, visiblePageIndex - 2);
+    const maxIdx = Math.min(pages.length - 1, visiblePageIndex + 2);
+
+    for (let i = minIdx; i <= maxIdx; i += 1) {
+      const assetId = pages[i]?.pdfBackground?.assetId;
+      if (!assetId || pdfAssetCacheRef.current.has(assetId)) continue;
+      void loadRenderableAsset(assetId).then((entry) => {
+        if (cancelled || !entry) return;
+        pdfAssetCacheRef.current.set(assetId, entry.source);
+        setPdfAssetTick((t) => t + 1);
+      });
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeNotebook.pages, visiblePageIndex]);
+
+  // Hỗ trợ dán ảnh trực tiếp từ Clipboard (`Ctrl+V`) lưu qua IndexedDB vào trung tâm vùng nhìn hiện tại
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      const items = Array.from(e.clipboardData?.items ?? []);
+      const imgItem = items.find((it) => it.type.startsWith('image/'));
+      if (!imgItem) return;
+      const blob = imgItem.getAsFile();
+      if (!blob) return;
+      e.preventDefault();
+      void importImageBlobToCanvasItem(blob).then((imported) => {
+        if (!imported) return;
+        const vp = scrollViewportRef.current;
+        const pageRect = paperBoxRef.current?.getBoundingClientRect();
+        let centerX = Math.round((dims.width - imported.width) / 2);
+        let centerY = 140;
+        if (vp && pageRect) {
+          const vpRect = vp.getBoundingClientRect();
+          const visMidX = (vpRect.left + vpRect.right) / 2;
+          const visMidY = (vpRect.top + vpRect.bottom) / 2;
+          centerX = Math.round(
+            Math.max(
+              16,
+              Math.min(
+                dims.width - imported.width - 16,
+                (visMidX - pageRect.left) / Math.max(0.2, zoomRef.current) - imported.width / 2,
+              ),
+            ),
+          );
+          centerY = Math.round(
+            Math.max(
+              16,
+              Math.min(
+                dims.height - imported.height - 16,
+                (visMidY - pageRect.top) / Math.max(0.2, zoomRef.current) - imported.height / 2,
+              ),
+            ),
+          );
+        }
+        const id = makeLocalId('img');
+        addImage({
+          id,
+          x: centerX,
+          y: centerY,
+          width: imported.width,
+          height: imported.height,
+          dataUrl: imported.dataUrl,
+        });
+        setActiveTool('select');
+        setSelectedIds(new Set([id]));
+      });
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, [addImage, dims.height, dims.width]);
 
   // Nạp ảnh đính kèm & nền phiếu bài tập (hỗ trợ cả DataURL và idb:// từ IndexedDB) vào bộ nhớ đệm Canvas
   useEffect(() => {
@@ -667,6 +778,7 @@ export function MathInkPage() {
         activeStroke: activeStrokeRef.current,
         penHoverCursor: penHoverCursorRef.current,
         lassoPoints: lassoPointsRef.current,
+        spaceCutPreview: spaceCutPreviewRef.current,
         isDarkSurface: smartDarkBoard || isDarkHexColor(paperBgColorRef.current),
         smartDarkBoard,
       });
@@ -758,6 +870,7 @@ export function MathInkPage() {
       activeStroke: null,
       previewShape,
       imageCache: imageCacheRef.current,
+      pdfAssetCache: pdfAssetCacheRef.current,
       selectionRect,
       selectedIds,
       spacerLineY,
@@ -793,6 +906,7 @@ export function MathInkPage() {
     geoSelectedId,
     geoTool,
     imageCacheTick,
+    pdfAssetTick,
     previewShape,
     selectedIds,
     selectionRect,
@@ -934,6 +1048,10 @@ export function MathInkPage() {
         if (activeNotebook.activePageIndex > 0) {
           selectPage(activeNotebook.activePageIndex - 1);
         }
+      } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        setOpenPopover(null);
+        setActiveTool((prev) => (prev === 'space-cut' ? 'pen' : 'space-cut'));
       } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'v') {
         e.preventDefault();
         setSelectionMode('lasso');
@@ -2222,6 +2340,21 @@ export function MathInkPage() {
       return;
     }
 
+    // 0b. Công cụ Chèn / Thu khoảng trống (Cắt lát PdfSlice 60fps -> commit 1 mốc Undo)
+    if (activeTool === 'space-cut') {
+      interactionRef.current = {
+        ...interactionRef.current,
+        mode: 'space-cut',
+        startX: rawPt.x,
+        startY: rawPt.y,
+        lastX: rawPt.x,
+        lastY: rawPt.y,
+      };
+      spaceCutPreviewRef.current = { yCut: rawPt.y, deltaY: 0 };
+      scheduleActiveLayerRender();
+      return;
+    }
+
     // 1. Công cụ chèn chữ / KaTeX
     if (activeTool === 'text') {
       setPendingTextBox({ x: rawPt.x, y: rawPt.y, text: '', isMath: true });
@@ -2527,6 +2660,16 @@ export function MathInkPage() {
       return;
     }
     if (state.mode === 'none') {
+      if (activeTool === 'space-cut') {
+        const hoverPt = toCanvasPoint(e);
+        spaceCutPreviewRef.current = { yCut: hoverPt.y, deltaY: 0 };
+        scheduleActiveLayerRender();
+        return;
+      }
+      if (spaceCutPreviewRef.current !== null) {
+        spaceCutPreviewRef.current = null;
+        scheduleActiveLayerRender();
+      }
       if (activeTool === 'select' && selectionMode !== 'spacer' && geoObjects.length > 0) {
         const hoverPt = toCanvasPoint(e);
         const hit = hitTestGeoScene(geoScene, hoverPt.x, hoverPt.y, {
@@ -2664,6 +2807,15 @@ export function MathInkPage() {
     if (state.mode === 'select-lasso') {
       state.lassoDraft = [...state.lassoDraft, rawPt];
       lassoPointsRef.current = state.lassoDraft;
+      scheduleActiveLayerRender();
+      return;
+    }
+
+    if (state.mode === 'space-cut') {
+      spaceCutPreviewRef.current = {
+        yCut: state.startY,
+        deltaY: rawPt.y - state.startY,
+      };
       scheduleActiveLayerRender();
       return;
     }
@@ -2967,6 +3119,13 @@ export function MathInkPage() {
       setSelectedIds(picked);
       lassoPointsRef.current = [];
       scheduleActiveLayerRender();
+    } else if (state.mode === 'space-cut') {
+      const deltaY = rawPt.y - state.startY;
+      spaceCutPreviewRef.current = null;
+      scheduleActiveLayerRender();
+      if (Math.abs(deltaY) >= 6) {
+        commitPageMutation((page) => applySpaceCut(page, state.startY, deltaY, baseDims.height));
+      }
     } else if (state.mode === 'spacer') {
       const dy = rawPt.y - state.startY;
       if (Math.abs(dy) >= 12) {
@@ -3071,6 +3230,7 @@ export function MathInkPage() {
       paper: activeNotebook.paper,
       page: activePage,
       imageCache: imageCacheRef.current,
+      pdfAssetCache: pdfAssetCacheRef.current,
       skipScreenMathTexts: false,
     });
     return offscreen.toDataURL('image/png');
@@ -3109,52 +3269,54 @@ export function MathInkPage() {
         });
       };
 
-      const isLandscape = activeNotebook.paper.orientation === 'landscape';
-      const pageWidthPt = isLandscape ? 841.89 : 595.28;
-      const pageHeightPt = isLandscape ? 595.28 : 841.89;
-      const scale = 1.5;
+      const pdfBytes = await exportNotebookToPdfBytes({
+        notebook: activeNotebook,
+        imageCache: imageCacheRef.current,
+        preloadPageImages: async (pg) => {
+          const tasks: Promise<void>[] = pg.images.map((im) => loadImage(im.id, im.dataUrl));
+          if (pg.worksheetBackground) {
+            tasks.push(loadImage(pg.worksheetBackground.id, pg.worksheetBackground.dataUrl));
+          }
+          if (tasks.length > 0) await Promise.all(tasks);
+        },
+      });
 
-      const offscreen = document.createElement('canvas');
-      offscreen.width = Math.round(dims.width * scale);
-      offscreen.height = Math.round(dims.height * scale);
-      const offCtx = offscreen.getContext('2d');
-      if (!offCtx) return;
-
-      const pdfPages = [];
-      for (const pg of activeNotebook.pages) {
-        const preloadTasks: Promise<void>[] = pg.images.map((im) => loadImage(im.id, im.dataUrl));
-        if (pg.worksheetBackground) {
-          preloadTasks.push(loadImage(pg.worksheetBackground.id, pg.worksheetBackground.dataUrl));
-        }
-        if (preloadTasks.length > 0) {
-          await Promise.all(preloadTasks);
-        }
-
-        offCtx.setTransform(scale, 0, 0, scale, 0, 0);
-        renderInkPageToCanvas(offCtx, {
-          width: dims.width,
-          height: dims.height,
-          paper: activeNotebook.paper,
-          page: pg,
-          imageCache: imageCacheRef.current,
-        });
-
-        const jpegUrl = offscreen.toDataURL('image/jpeg', 0.92);
-        pdfPages.push({
-          jpegBytes: dataUrlToUint8Array(jpegUrl),
-          pixelWidth: offscreen.width,
-          pixelHeight: offscreen.height,
-          pageWidthPt,
-          pageHeightPt,
-        });
-      }
-
-      const pdfBytes = buildMultiPagePdfBytes(pdfPages);
       const safeTitle =
         activeNotebook.title.toLowerCase().replace(/[^a-z0-9]+/gi, '-') || 'vo-toan-hoc';
       downloadPdfFile(pdfBytes, `${safeTitle}.pdf`);
     } finally {
       setIsExportingPdf(false);
+    }
+  };
+
+  const handleCanvasDrop = (e: ReactDragEvent<HTMLDivElement>) => {
+    const files = Array.from(e.dataTransfer?.files ?? []);
+    if (files.length === 0) return;
+    e.preventDefault();
+    const pdfFile = files.find(
+      (f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'),
+    );
+    if (pdfFile) {
+      setDroppedPdfFile(pdfFile);
+      setPdfImportModalOpen(true);
+      return;
+    }
+    const imgFile = files.find((f) => f.type.startsWith('image/'));
+    if (imgFile) {
+      void importImageBlobToCanvasItem(imgFile).then((imported) => {
+        if (!imported) return;
+        const id = makeLocalId('img');
+        addImage({
+          id,
+          x: Math.round((dims.width - imported.width) / 2),
+          y: 140,
+          width: imported.width,
+          height: imported.height,
+          dataUrl: imported.dataUrl,
+        });
+        setActiveTool('select');
+        setSelectedIds(new Set([id]));
+      });
     }
   };
 
@@ -3698,6 +3860,21 @@ export function MathInkPage() {
         isZenMode={isInkZenMode}
         onToggleZenMode={toggleZenMode}
         onInsertImage={() => imageUploadRef.current?.click()}
+        pdfImportSlot={
+          <button
+            type="button"
+            data-testid="drawer-import-pdf-btn"
+            onClick={() => {
+              setIsDrawerOpen(false);
+              setDroppedPdfFile(null);
+              setPdfImportModalOpen(true);
+            }}
+            className="flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--accent-os)]/40 bg-[var(--accent-os)]/8 px-3 text-xs font-semibold text-[var(--accent-os)] transition-colors hover:bg-[var(--accent-os)]/14"
+          >
+            <FileUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Nhập tệp PDF (tự luận / lề nháp phải)</span>
+          </button>
+        }
         onExportPng={handleExportPng}
         onExportPdf={() => void handleExportNotebookPdf()}
         isExportingPdf={isExportingPdf}
@@ -3806,8 +3983,47 @@ export function MathInkPage() {
           isZenMode={isInkZenMode}
           onToggleZenMode={toggleZenMode}
           smartDarkBoard={smartDarkBoard}
+          spaceInsertSlot={
+            <button
+              type="button"
+              data-testid="ink-space-cut-btn"
+              aria-pressed={activeTool === 'space-cut'}
+              aria-label="Chèn hoặc thu khoảng trống cắt lát PDF (Phím tắt S)"
+              title="Chèn / thu khoảng trống (PdfSlice · kéo xuống mở khe, kéo lên thu khe · phím S)"
+              onClick={() => {
+                setOpenPopover(null);
+                setActiveTool((prev) => (prev === 'space-cut' ? 'pen' : 'space-cut'));
+              }}
+              className={cn(
+                'inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors',
+                activeTool === 'space-cut'
+                  ? 'bg-[var(--accent-os)] text-white'
+                  : smartDarkBoard
+                    ? 'text-slate-200 hover:bg-slate-700/70'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-main)]',
+              )}
+            >
+              <ArrowUpDown className="h-4 w-4" aria-hidden="true" />
+            </button>
+          }
         />
       )}
+
+      {/* HỘP THOẠI NHẬP PDF CLIENT-SIDE (pdfjs-dist + IndexedDB + Lề nháp phải +45%) */}
+      <PdfImportModal
+        open={pdfImportModalOpen}
+        initialFile={droppedPdfFile}
+        basePageWidth={baseDims.width}
+        onImported={(importedPages) => {
+          addPagesWithPdfBackgrounds(importedPages);
+          setPdfImportModalOpen(false);
+          setDroppedPdfFile(null);
+        }}
+        onClose={() => {
+          setPdfImportModalOpen(false);
+          setDroppedPdfFile(null);
+        }}
+      />
 
       {/* HỘP CÔNG CỤ TOÁN HỌC NỔI (Công thức / Đồ thị / Hình 3D / Bảng biến thiên / Hình 2D) */}
       {openPopover === 'formula' && (
@@ -3960,6 +4176,12 @@ export function MathInkPage() {
             ref={scrollViewportRef}
             data-testid="math-ink-scroll-viewport"
             onScroll={handleViewportScroll}
+            onDragOver={(e) => {
+              if (e.dataTransfer?.types?.includes('Files')) {
+                e.preventDefault();
+              }
+            }}
+            onDrop={handleCanvasDrop}
             className={cn(
               'os-thin-scrollbar relative flex-1 overflow-auto px-4 pb-24 sm:px-8',
               !isTeachMode && activeTool !== 'geo' ? 'pt-16' : 'pt-5',
@@ -4378,14 +4600,16 @@ export function MathInkPage() {
                       <InkPassivePageCanvas
                         page={pg}
                         pageIndex={pageIdx}
-                        width={dims.width}
-                        height={dims.height}
+                        width={getEffectivePageWidth(pg, activeNotebook.paper.orientation)}
+                        height={getEffectivePageHeight(pg, activeNotebook.paper.orientation)}
                         zoom={zoom}
                         paper={activeNotebook.paper}
                         smartDarkBoard={smartDarkBoard}
                         isNearViewport={Math.abs(pageIdx - visiblePageIndex) <= 1}
                         imageCache={imageCacheRef.current}
                         imageCacheTick={imageCacheTick}
+                        pdfAssetCache={pdfAssetCacheRef.current}
+                        pdfAssetTick={pdfAssetTick}
                         onActivate={(idx) => {
                           selectPage(idx);
                           setVisiblePageIndex(idx);
@@ -4447,8 +4671,9 @@ export function MathInkPage() {
                           }
                         }}
                         onPointerLeave={() => {
-                          if (penHoverCursorRef.current !== null) {
+                          if (penHoverCursorRef.current !== null || spaceCutPreviewRef.current !== null) {
                             penHoverCursorRef.current = null;
+                            spaceCutPreviewRef.current = null;
                             scheduleActiveLayerRender();
                           }
                           if (activeTool === 'geo' || activeTool === 'select') {
@@ -4474,6 +4699,7 @@ export function MathInkPage() {
                           activeTool === 'pen' && !isSpaceHeld && 'cursor-crosshair',
                           activeTool === 'shape' && !isSpaceHeld && 'cursor-crosshair',
                           activeTool === 'laser' && !isSpaceHeld && 'cursor-crosshair',
+                          activeTool === 'space-cut' && !isSpaceHeld && 'cursor-row-resize',
                           activeTool === 'eraser' && !isSpaceHeld && 'cursor-cell',
                           activeTool === 'select' &&
                             !isSpaceHeld &&

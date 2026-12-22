@@ -1,3 +1,12 @@
+import { renderInkPageToCanvas } from './canvasRenderer';
+import { loadRenderableAsset } from './inkAssetDb';
+import {
+  computeSafePaginationBands,
+  getEffectivePageHeight,
+  getEffectivePageWidth,
+} from './pdfSliceEngine';
+import { PAGE_DIMENSIONS, type InkNotebook } from './types';
+
 /**
  * Bộ xuất PDF đa trang chuẩn PDF 1.4 thuần TypeScript (Zero external dependency).
  * Nhúng trực tiếp ảnh JPEG HiDPI (/Filter /DCTDecode) cho từng trang vở để tạo file .pdf
@@ -149,6 +158,102 @@ export function downloadPdfFile(pdfBytes: Uint8Array, filename: string): void {
   link.click();
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+/**
+ * Xuất toàn bộ cuốn vở thành PDF đa trang sắc nét:
+ * - Tải nền PDF từ `inkAssetDb` (IndexedDB), vẽ đầy đủ lát `PdfSlice` + nét viết + công thức + hình dựng.
+ * - Với trang dài đã chèn nhiều khoảng trống vượt quá chiều cao trang chuẩn, tự động phân trang sạch
+ *   ưu tiên ngắt tại khe trống giữa 2 lát để không cắt đôi dòng chữ đề bài.
+ */
+export async function exportNotebookToPdfBytes(params: {
+  readonly notebook: InkNotebook;
+  readonly imageCache: ReadonlyMap<string, HTMLImageElement>;
+  readonly preloadPageImages?: (page: InkNotebook['pages'][number]) => Promise<void>;
+  readonly scale?: number;
+}): Promise<Uint8Array> {
+  const { notebook, imageCache, preloadPageImages } = params;
+  const scale = params.scale ?? 1.5;
+  const orientation = notebook.paper.orientation;
+  const baseDims = PAGE_DIMENSIONS[orientation];
+  const basePageWidthPt = orientation === 'landscape' ? 841.89 : 595.28;
+
+  const pdfPages: PdfPageImageSpec[] = [];
+
+  for (const pg of notebook.pages) {
+    if (preloadPageImages) {
+      await preloadPageImages(pg);
+    }
+
+    const pdfAssetCache = new Map<string, ImageBitmap | HTMLImageElement>();
+    if (pg.pdfBackground?.assetId) {
+      const loaded = await loadRenderableAsset(pg.pdfBackground.assetId);
+      if (loaded) {
+        pdfAssetCache.set(pg.pdfBackground.assetId, loaded.source);
+      }
+    }
+
+    const pageW = getEffectivePageWidth(pg, orientation);
+    const pageH = getEffectivePageHeight(pg, orientation);
+    const standardBandH = Math.round((pageW / baseDims.width) * baseDims.height);
+    const bands = computeSafePaginationBands(pg, standardBandH);
+
+    // Kết xuất toàn bộ trang lên canvas đầy đủ 1 lần rồi cắt sạch theo từng băng phân trang an toàn
+    const fullCanvas = document.createElement('canvas');
+    fullCanvas.width = Math.max(1, Math.round(pageW * scale));
+    fullCanvas.height = Math.max(1, Math.round(pageH * scale));
+    const fullCtx = fullCanvas.getContext('2d');
+    if (!fullCtx) continue;
+    fullCtx.setTransform(scale, 0, 0, scale, 0, 0);
+
+    renderInkPageToCanvas(fullCtx, {
+      width: pageW,
+      height: pageH,
+      paper: notebook.paper,
+      page: pg,
+      imageCache,
+      pdfAssetCache,
+      dpr: scale,
+      smartDarkBoard: false,
+      skipScreenMathTexts: false,
+    });
+
+    for (const band of bands) {
+      const bandCanvas = document.createElement('canvas');
+      bandCanvas.width = Math.max(1, Math.round(pageW * scale));
+      bandCanvas.height = Math.max(1, Math.round(band.height * scale));
+      const bandCtx = bandCanvas.getContext('2d');
+      if (!bandCtx) continue;
+      bandCtx.fillStyle = notebook.paper.backgroundColor;
+      bandCtx.fillRect(0, 0, bandCanvas.width, bandCanvas.height);
+      bandCtx.drawImage(
+        fullCanvas,
+        0,
+        Math.round(band.yStart * scale),
+        bandCanvas.width,
+        bandCanvas.height,
+        0,
+        0,
+        bandCanvas.width,
+        bandCanvas.height,
+      );
+
+      const jpegUrl = bandCanvas.toDataURL('image/jpeg', 0.92);
+      const pageWidthPt =
+        pageW > baseDims.width ? basePageWidthPt * (pageW / baseDims.width) : basePageWidthPt;
+      const pageHeightPt = pageWidthPt * (band.height / Math.max(1, pageW));
+
+      pdfPages.push({
+        jpegBytes: dataUrlToUint8Array(jpegUrl),
+        pixelWidth: bandCanvas.width,
+        pixelHeight: bandCanvas.height,
+        pageWidthPt,
+        pageHeightPt,
+      });
+    }
+  }
+
+  return buildMultiPagePdfBytes(pdfPages);
 }
 
 /**
