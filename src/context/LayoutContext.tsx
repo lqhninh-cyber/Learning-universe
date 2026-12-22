@@ -25,6 +25,8 @@ export interface LayoutContextValue {
   readonly closeCommandPalette: () => void;
   readonly topBarRightSlot: ReactNode;
   readonly setTopBarRightSlot: (slot: ReactNode) => void;
+  readonly isInkZenMode: boolean;
+  readonly setInkZenMode: (zen: boolean) => void;
 }
 
 const DEFAULT_LAYOUT_CONTEXT: LayoutContextValue = {
@@ -40,6 +42,8 @@ const DEFAULT_LAYOUT_CONTEXT: LayoutContextValue = {
   closeCommandPalette: () => {},
   topBarRightSlot: null,
   setTopBarRightSlot: () => {},
+  isInkZenMode: false,
+  setInkZenMode: () => {},
 };
 
 const LayoutContext = createContext<LayoutContextValue | null>(null);
@@ -82,6 +86,7 @@ const LayoutInternalProvider: FC<LayoutProviderProps> = ({ children, initialRail
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isCommandOpen, setIsCommandOpen] = useState(false);
   const [topBarRightSlot, setTopBarRightSlot] = useState<ReactNode>(null);
+  const [isInkZenMode, setIsInkZenMode] = useState(false);
 
   const isCommandOpenRef = useRef(isCommandOpen);
   useEffect(() => {
@@ -168,6 +173,8 @@ const LayoutInternalProvider: FC<LayoutProviderProps> = ({ children, initialRail
       closeCommandPalette,
       topBarRightSlot,
       setTopBarRightSlot,
+      isInkZenMode,
+      setInkZenMode: setIsInkZenMode,
     }),
     [
       isRailCollapsed,
@@ -179,6 +186,7 @@ const LayoutInternalProvider: FC<LayoutProviderProps> = ({ children, initialRail
       openCommandPalette,
       closeCommandPalette,
       topBarRightSlot,
+      isInkZenMode,
     ],
   );
 

@@ -34,7 +34,7 @@ export type ShapeToolKind =
   | 'hexagon';
 
 export type InkActiveTool =
-  'pen' | 'shape' | 'eraser' | 'select' | 'pan' | 'text' | 'stamp' | 'laser' | 'geo';
+  'pen' | 'shape' | 'eraser' | 'select' | 'pan' | 'text' | 'laser' | 'geo' | 'space-cut';
 
 export type GeoToolKind =
   | 'move'
@@ -491,7 +491,8 @@ export interface InkPage {
   readonly solids3d: readonly Ink3DSolidItem[];
   readonly graphs: readonly InkGraphItem[];
   readonly variationTables: readonly InkVariationTableItem[];
-  readonly stamps: readonly InkStampItem[];
+  /** Tương thích ngược dữ liệu vở cũ (đã thay bằng ký hiệu động GeoGebra) */
+  readonly stamps?: readonly InkStampItem[];
   readonly geoObjects?: readonly GeoObject[];
   readonly texts: readonly InkTextItem[];
   readonly images: readonly InkImageItem[];
@@ -550,15 +551,10 @@ export const DEFAULT_PAPER_CONFIG: PaperConfig = {
 };
 
 export const DEFAULT_PEN_PRESETS: readonly PenPreset[] = [
-  { id: 'pen-black', penKind: 'ballpoint', color: '#111827', width: 2.8, streamline: 0.58 },
-  { id: 'pen-blue', penKind: 'ballpoint', color: '#1D4ED8', width: 2.8, streamline: 0.58 },
-  { id: 'pen-red', penKind: 'fountain', color: '#DC2626', width: 3.0, streamline: 0.68 },
-  { id: 'pen-emerald', penKind: 'ballpoint', color: '#1B5E4A', width: 2.8, streamline: 0.58 },
-  { id: 'pen-amber', penKind: 'fountain', color: '#D97706', width: 3.0, streamline: 0.68 },
-  { id: 'pen-violet', penKind: 'ballpoint', color: '#6D28D9', width: 2.6, streamline: 0.58 },
-  { id: 'hl-green', penKind: 'highlighter', color: '#22C55E', width: 18, streamline: 0.45 },
-  { id: 'hl-amber', penKind: 'highlighter', color: '#FACC15', width: 18, streamline: 0.45 },
-  { id: 'hl-cyan', penKind: 'highlighter', color: '#06B6D4', width: 18, streamline: 0.45 },
+  { id: 'pen-black', penKind: 'ballpoint', color: '#111827', width: 1.6, streamline: 0.58 },
+  { id: 'pen-red', penKind: 'ballpoint', color: '#DC2626', width: 1.8, streamline: 0.58 },
+  { id: 'pen-blue', penKind: 'ballpoint', color: '#1D4ED8', width: 1.6, streamline: 0.58 },
+  { id: 'hl-amber', penKind: 'highlighter', color: '#FACC15', width: 14, streamline: 0.45 },
 ];
 
 export const SCRBLE_COLOR_PALETTE: readonly string[] = [

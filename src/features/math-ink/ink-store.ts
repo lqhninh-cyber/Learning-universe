@@ -13,7 +13,6 @@ import {
   type InkNotebook,
   type InkPage,
   type InkShapeItem,
-  type InkStampItem,
   type InkStroke,
   type InkTextItem,
   type InkVariationTableItem,
@@ -45,7 +44,6 @@ export function createBlankInkPage(
     solids3d: [],
     graphs: [],
     variationTables: [],
-    stamps: [],
     geoObjects: [],
     texts: [],
     images: [],
@@ -54,17 +52,12 @@ export function createBlankInkPage(
 }
 
 function normalizePage(page: InkPage): InkPage {
-  if (
-    Array.isArray(page.variationTables) &&
-    Array.isArray(page.stamps) &&
-    Array.isArray(page.geoObjects)
-  ) {
+  if (Array.isArray(page.variationTables) && Array.isArray(page.geoObjects)) {
     return page;
   }
   return {
     ...page,
     variationTables: Array.isArray(page.variationTables) ? page.variationTables : [],
-    stamps: Array.isArray(page.stamps) ? page.stamps : [],
     geoObjects: Array.isArray(page.geoObjects) ? page.geoObjects : [],
     worksheetBackground: page.worksheetBackground ?? null,
   };
@@ -176,6 +169,7 @@ export interface InkNotebookState {
   addPage: () => void;
   duplicateActivePage: () => void;
   deletePage: (index: number) => void;
+  reorderPage: (fromIndex: number, toIndex: number) => void;
   clearActivePage: () => void;
 
   // Chỉnh sửa nội dung trên trang hiện tại
@@ -188,8 +182,6 @@ export interface InkNotebookState {
   updateGraph: (graphId: string, patch: Partial<InkGraphItem>) => void;
   addVariationTable: (table: InkVariationTableItem) => void;
   updateVariationTable: (tableId: string, patch: Partial<InkVariationTableItem>) => void;
-  addStamp: (stamp: InkStampItem) => void;
-  updateStamp: (stampId: string, patch: Partial<InkStampItem>) => void;
   setWorksheetBackground: (bg: InkWorksheetBackground | null) => void;
   addPagesWithWorksheets: (worksheets: readonly InkWorksheetBackground[]) => void;
   addText: (text: InkTextItem) => void;
@@ -632,6 +624,51 @@ export const useInkNotebookStore = create<InkNotebookState>()(
         });
       },
 
+      reorderPage: (fromIndex, toIndex) => {
+        const state = get();
+        const key = state.activeAccountKey;
+        const bucket = normalizeBucket(state.buckets[key]);
+        const nowIso = new Date().toISOString();
+        set({
+          buckets: {
+            ...state.buckets,
+            [key]: {
+              ...bucket,
+              notebooks: bucket.notebooks.map((nb) => {
+                if (nb.id !== bucket.activeNotebookId) return nb;
+                if (
+                  fromIndex < 0 ||
+                  toIndex < 0 ||
+                  fromIndex >= nb.pages.length ||
+                  toIndex >= nb.pages.length ||
+                  fromIndex === toIndex
+                ) {
+                  return nb;
+                }
+                const nextPages = [...nb.pages];
+                const [moved] = nextPages.splice(fromIndex, 1);
+                if (!moved) return nb;
+                nextPages.splice(toIndex, 0, moved);
+                let nextActive = nb.activePageIndex;
+                if (nb.activePageIndex === fromIndex) {
+                  nextActive = toIndex;
+                } else if (fromIndex < nb.activePageIndex && toIndex >= nb.activePageIndex) {
+                  nextActive = nb.activePageIndex - 1;
+                } else if (fromIndex > nb.activePageIndex && toIndex <= nb.activePageIndex) {
+                  nextActive = nb.activePageIndex + 1;
+                }
+                return {
+                  ...nb,
+                  pages: nextPages,
+                  activePageIndex: nextActive,
+                  updatedAt: nowIso,
+                };
+              }),
+            },
+          },
+        });
+      },
+
       clearActivePage: () => {
         get().commitPageMutation((page) =>
           createBlankInkPage(
@@ -729,20 +766,6 @@ export const useInkNotebookStore = create<InkNotebookState>()(
           variationTables: (page.variationTables ?? []).map((t) =>
             t.id === tableId ? { ...t, ...patch } : t,
           ),
-        }));
-      },
-
-      addStamp: (stamp) => {
-        get().commitPageMutation((page) => ({
-          ...page,
-          stamps: [...(page.stamps ?? []), stamp],
-        }));
-      },
-
-      updateStamp: (stampId, patch) => {
-        get().commitPageMutation((page) => ({
-          ...page,
-          stamps: (page.stamps ?? []).map((st) => (st.id === stampId ? { ...st, ...patch } : st)),
         }));
       },
 

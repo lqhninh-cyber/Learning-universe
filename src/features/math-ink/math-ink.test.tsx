@@ -6,13 +6,11 @@ import {
   compileMathExpression,
   computeDefiniteIntegral,
   computeVariationAnchors,
-  doesStampHitPoint,
   eraseStrokeSegment,
   evaluateGeoScene,
   evaluateSolidConstructions,
   findSpecialGraphPoints,
   formatLatexToReadableMath,
-  GEOMETRY_STAMP_PRESETS,
   getSolidPresetSchema,
   hitTestGeoScene,
   hitTestSolid3DScene,
@@ -442,25 +440,6 @@ describe('Bảng Viết Toán Học (/bang-viet) — Math Ink, Thư mục đa c�
     expect(rationalAnchors[1]!.leftLabel).toBe('+∞');
     expect(rationalAnchors[1]!.rightLabel).toBe('-∞');
 
-    // Ý 4: Con dấu hình học đủ 9 mẫu và hit-test chính xác
-    expect(GEOMETRY_STAMP_PRESETS).toHaveLength(9);
-    expect(
-      doesStampHitPoint(
-        {
-          id: 'st-ra',
-          kind: 'right-angle',
-          x: 200,
-          y: 200,
-          size: 36,
-          rotationDeg: 0,
-          color: '#DC2626',
-          lineWidth: 2,
-        },
-        208,
-        205,
-      ),
-    ).toBe(true);
-
     // Ý 5: Bộ xuất PDF 1.4 đa trang sinh header, /Count 2, xref và %%EOF chuẩn xác
     const dummyJpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0xff, 0xd9]);
     const pdfBytes = buildMultiPagePdfBytes([
@@ -546,15 +525,6 @@ describe('Bảng Viết Toán Học (/bang-viet) — Math Ink, Thư mục đa c�
       'sign',
     );
 
-    // Chọn Con dấu góc vuông và chạm lên canvas để đóng dấu
-    fireEvent.click(screen.getByTestId('ink-stamps-btn'));
-    expect(screen.getByTestId('geometry-stamps-popover')).toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('stamp-preset-right-angle'));
-    expect(screen.getByTestId('ink-stamp-bar')).toBeInTheDocument();
-    fireEvent.pointerDown(screen.getByTestId('math-ink-canvas'), { clientX: 150, clientY: 180 });
-    expect(selectActiveInkPage(useInkNotebookStore.getState()).stamps).toHaveLength(1);
-    expect(selectActiveInkPage(useInkNotebookStore.getState()).stamps[0]!.kind).toBe('right-angle');
-
     // Bật Bút Laser trình chiếu: vẽ tia laser không làm tăng nét lưu trong vở
     fireEvent.click(screen.getByTestId('ink-laser-btn'));
     expect(screen.getByTestId('ink-laser-bar')).toBeInTheDocument();
@@ -562,15 +532,6 @@ describe('Bảng Viết Toán Học (/bang-viet) — Math Ink, Thư mục đa c�
     fireEvent.pointerMove(screen.getByTestId('math-ink-canvas'), { clientX: 260, clientY: 250 });
     fireEvent.pointerUp(screen.getByTestId('math-ink-canvas'), { clientX: 260, clientY: 250 });
     expect(selectActiveInkPage(useInkNotebookStore.getState()).strokes).toHaveLength(0);
-
-    // Mở hộp Phiếu bài tập nền khóa và chỉnh độ mờ / gỡ nền
-    fireEvent.click(screen.getByTestId('ink-worksheet-btn'));
-    expect(screen.getByTestId('worksheet-bg-popover')).toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('worksheet-fit-contain'));
-    expect(selectActiveInkPage(useInkNotebookStore.getState()).worksheetBackground?.fitMode).toBe(
-      'contain',
-    );
-    expect(screen.getByTestId('ink-export-pdf')).toBeInTheDocument();
   });
 
   it('Đổi tên file vở trực tiếp (sidebar & thanh công cụ), hộp Phiếu đề định vị fixed chống che khuất và Chế độ Dựng Hình Động GeoGebra', () => {

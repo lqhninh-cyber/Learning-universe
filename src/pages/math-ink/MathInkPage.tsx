@@ -1,41 +1,22 @@
 import {
+  ArrowDown,
   ArrowLeft,
-  Box,
-  Check,
+  ArrowUp,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
   Compass,
-  Download,
-  Eraser,
+  Copy,
   Eye,
   EyeOff,
-  FileDown,
-  FileImage,
-  Hand,
-  ImagePlus,
-  Maximize2,
-  Minimize2,
   Minus,
-  MousePointer2,
-  PanelLeft,
-  Pencil,
   Plus,
-  Presentation,
-  Redo2,
   RotateCw,
-  Ruler,
-  Shapes,
   Sigma,
-  SlidersHorizontal,
-  Sparkles,
-  Stamp,
   Table2,
   Trash2,
-  TrendingUp,
-  Undo2,
   X,
   ZoomIn,
   ZoomOut,
@@ -51,30 +32,19 @@ import {
   useState,
 } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { FolderNotebookSidebar } from '@/components/math-ink/FolderNotebookSidebar';
 import { FunctionGraphPopover } from '@/components/math-ink/FunctionGraphPopover';
 import { GeoGebraToolbar } from '@/components/math-ink/GeoGebraToolbar';
-import {
-  GeometryStampsPopover,
-  type StampToolConfig,
-} from '@/components/math-ink/GeometryStampsPopover';
+import { InkDrawer } from '@/components/math-ink/InkDrawer';
 import {
   InkFormulaEditorPopover,
   SmartInkMathContent,
 } from '@/components/math-ink/InkFormulaEditorPopover';
-import {
-  EraserModePopover,
-  InkModePopover,
-  PaperSettingsPopover,
-  PenSettingsPopover,
-  SelectionModePopover,
-  ShapePickerPopover,
-} from '@/components/math-ink/InkToolbarPopovers';
+import { InkPassivePageCanvas } from '@/components/math-ink/InkPassivePageCanvas';
+import { ShapePickerPopover } from '@/components/math-ink/InkToolbarPopovers';
 import { Solid3DPopover } from '@/components/math-ink/Solid3DPopover';
-import { TeachStudioBar } from '@/components/math-ink/TeachStudioBar';
+import { InkFloatingToolbar, TeachStudioBar } from '@/components/math-ink/TeachStudioBar';
 import { ToolbarPopoverAnchor } from '@/components/math-ink/ToolbarPopoverAnchor';
 import { VariationTablePopover } from '@/components/math-ink/VariationTablePopover';
-import { WorksheetBackgroundPopover } from '@/components/math-ink/WorksheetBackgroundPopover';
 import { useLayout } from '@/context/LayoutContext';
 import { buildExerciseStorageKey, useLearningStore } from '@/features/learning';
 import { InlineMathText } from '@/features/math-glossary';
@@ -90,36 +60,43 @@ import {
   detectAndSnapShape,
   doesCircleHitStroke,
   doesShapeHitPoint,
-  doesStampHitPoint,
   downloadPdfFile,
   DRAW_HOLD_DURATION_MS,
   DRAW_HOLD_MAX_JITTER_PX,
   DRAW_HOLD_MIN_STROKE_LENGTH_PX,
+  duplicateStrokes,
   eraseStrokeSegment,
   evaluateGeoScene,
   extractCoalescedCanvasPoints,
   findStrokesHitByEraserSegment,
+  getSelectionBounds,
   hitTestGeoScene,
   isPointInPolygon,
   isPointWithinHoldJitter,
   LASER_DARK_CORE_COLOR,
   LASER_LIGHT_CORE_COLOR,
   LASER_POINT_TTL_MS,
+  mapColorForSmartDarkBoard,
   nextGeoPointLabel,
   PAGE_DIMENSIONS,
   pushAdaptiveStrokePoint,
   recognizeInkGesture,
+  recolorStrokes,
   removeGeoObjectsWithCascade,
   renderActiveStrokeLayer,
   renderInkPageToCanvas,
   renderLaserOverlay,
+  scaleStrokes,
   selectActiveInkBucket,
   selectActiveInkFolders,
   selectActiveInkPage,
   selectActiveNotebook,
   selectActivePenPreset,
+  selectStrokesInLasso,
+  SMART_DARK_BOARD_BG,
   snapPointToRulerEdge,
   translateGeoObjectsByTargets,
+  translateStrokes,
   useInkNotebookStore,
   type AdaptiveStrokeFilterState,
   type EraserMode,
@@ -137,12 +114,12 @@ import {
   type InkStroke,
   type InkTextItem,
   type InkVariationTableItem,
-  type InkWorksheetBackground,
   type LaserColorPresetId,
   type LaserCursorPosition,
   type LaserTrail,
   type PenHoverCursorState,
   type RulerState,
+  type SelectionBoundingBox,
   type SelectionMode,
   type ShapeToolKind,
 } from '@/features/math-ink';
@@ -156,19 +133,16 @@ import { resolveMediaDataUrl } from '@/utils/mediaDb';
 
 type OpenPopoverKey =
   | null
-  | 'paper'
-  | 'pen'
-  | 'ink-mode'
   | 'shapes'
   | 'formula'
   | 'solid3d'
   | 'graph'
   | 'variation'
-  | 'stamps'
-  | 'worksheet'
-  | 'eraser'
-  | 'selection'
+  | 'pages'
   | 'zoom';
+
+const LASSO_QUICK_COLORS = ['#111827', '#DC2626', '#1D4ED8', '#15803D', '#D97706', '#7C3AED'] as const;
+const SMART_DARK_STORAGE_KEY = 'lu_math_ink_smart_dark_board';
 
 const LASER_COLOR_OPTIONS: readonly {
   readonly id: LaserColorPresetId;
@@ -220,7 +194,6 @@ function shiftPageItemsBelowY(page: InkPage, anchorY: number, dy: number): InkPa
     variationTables: (page.variationTables ?? []).map((t) =>
       t.y >= anchorY ? { ...t, y: t.y + dy } : t,
     ),
-    stamps: (page.stamps ?? []).map((st) => (st.y >= anchorY ? { ...st, y: st.y + dy } : st)),
     geoObjects: (page.geoObjects ?? []).map((obj) =>
       obj.kind === 'geo-point' && obj.pointMode === 'free' && obj.y >= anchorY
         ? { ...obj, y: Number((obj.y + dy).toFixed(2)) }
@@ -259,9 +232,6 @@ function translateSelectedOnPage(
     variationTables: (page.variationTables ?? []).map((t) =>
       selectedIds.has(t.id) ? { ...t, x: t.x + dx, y: t.y + dy } : t,
     ),
-    stamps: (page.stamps ?? []).map((st) =>
-      selectedIds.has(st.id) ? { ...st, x: st.x + dx, y: st.y + dy } : st,
-    ),
     geoObjects: translateGeoObjectsByTargets(page.geoObjects, selectedIds, dx, dy),
     texts: page.texts.map((t) => (selectedIds.has(t.id) ? { ...t, x: t.x + dx, y: t.y + dy } : t)),
     images: page.images.map((im) =>
@@ -272,7 +242,7 @@ function translateSelectedOnPage(
 
 export function MathInkPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { setRailCollapsed } = useLayout();
+  const { setRailCollapsed, isInkZenMode, setInkZenMode } = useLayout();
   const [pinnedExercise, setPinnedExercise] = useState<InkExerciseHandoff | null>(() =>
     readExerciseHandoff(),
   );
@@ -286,15 +256,27 @@ export function MathInkPage() {
   );
   const setExerciseStatus = useLearningStore((state) => state.setExerciseStatus);
 
-  // Tự động thu gọn LeftRail về 60px khi vào Bảng viết trên desktop để mở rộng tối đa mặt giấy
+  // Tự động thu gọn LeftRail & tự bật Zen Mode khi chạy ở chế độ Standalone PWA
   const didAutoCollapseRailRef = useRef(false);
   useEffect(() => {
     if (didAutoCollapseRailRef.current) return;
     didAutoCollapseRailRef.current = true;
-    if (typeof window !== 'undefined' && window.innerWidth >= 768) {
-      setRailCollapsed(true);
+    if (typeof window !== 'undefined') {
+      if (window.innerWidth >= 768) {
+        setRailCollapsed(true);
+      }
+      if (window.matchMedia?.('(display-mode: standalone)')?.matches) {
+        setInkZenMode(true);
+      }
     }
-  }, [setRailCollapsed]);
+  }, [setInkZenMode, setRailCollapsed]);
+
+  useEffect(() => {
+    return () => {
+      setInkZenMode(false);
+    };
+  }, [setInkZenMode]);
+
   const bucket = useInkNotebookStore(selectActiveInkBucket);
   const folders = useInkNotebookStore(selectActiveInkFolders);
   const activeNotebook = useInkNotebookStore(selectActiveNotebook);
@@ -307,7 +289,6 @@ export function MathInkPage() {
   const selectNotebook = useInkNotebookStore((s) => s.selectNotebook);
   const createNotebook = useInkNotebookStore((s) => s.createNotebook);
   const renameNotebook = useInkNotebookStore((s) => s.renameNotebook);
-  const renameActiveNotebook = useInkNotebookStore((s) => s.renameActiveNotebook);
   const deleteNotebook = useInkNotebookStore((s) => s.deleteNotebook);
   const moveNotebookToFolder = useInkNotebookStore((s) => s.moveNotebookToFolder);
   const createFolder = useInkNotebookStore((s) => s.createFolder);
@@ -318,6 +299,7 @@ export function MathInkPage() {
   const addPage = useInkNotebookStore((s) => s.addPage);
   const duplicateActivePage = useInkNotebookStore((s) => s.duplicateActivePage);
   const deletePage = useInkNotebookStore((s) => s.deletePage);
+  const reorderPage = useInkNotebookStore((s) => s.reorderPage);
   const clearActivePage = useInkNotebookStore((s) => s.clearActivePage);
   const commitPageMutation = useInkNotebookStore((s) => s.commitPageMutation);
   const addStroke = useInkNotebookStore((s) => s.addStroke);
@@ -327,9 +309,6 @@ export function MathInkPage() {
   const addGraph = useInkNotebookStore((s) => s.addGraph);
   const addVariationTable = useInkNotebookStore((s) => s.addVariationTable);
   const updateVariationTable = useInkNotebookStore((s) => s.updateVariationTable);
-  const addStamp = useInkNotebookStore((s) => s.addStamp);
-  const setWorksheetBackground = useInkNotebookStore((s) => s.setWorksheetBackground);
-  const addPagesWithWorksheets = useInkNotebookStore((s) => s.addPagesWithWorksheets);
   const addText = useInkNotebookStore((s) => s.addText);
   const updateText = useInkNotebookStore((s) => s.updateText);
   const deleteText = useInkNotebookStore((s) => s.deleteText);
@@ -340,27 +319,39 @@ export function MathInkPage() {
   const updateActivePenPreset = useInkNotebookStore((s) => s.updateActivePenPreset);
 
   const [activeTool, setActiveTool] = useState<InkActiveTool>('pen');
-  const [inkMode, setInkMode] = useState<InkRecognitionMode>('ink');
+  const [inkMode] = useState<InkRecognitionMode>('ink');
   const [activeShape, setActiveShape] = useState<ShapeToolKind>('line');
   const [eraserMode, setEraserMode] = useState<EraserMode>('stroke');
-  const [selectionMode, setSelectionMode] = useState<SelectionMode>('rect');
+  const [selectionMode, setSelectionMode] = useState<SelectionMode>('lasso');
   const [openPopover, setOpenPopover] = useState<OpenPopoverKey>(null);
   const [editingSolidId, setEditingSolidId] = useState<string | null>(null);
   const [editingTableId, setEditingTableId] = useState<string | null>(null);
   const [editingTextId, setEditingTextId] = useState<string | null>(null);
-  const [stampConfig, setStampConfig] = useState<StampToolConfig>({
-    kind: 'right-angle',
-    size: 36,
-    rotationDeg: 0,
-    color: '#DC2626',
-    label: 'A',
-  });
   const [laserColorPreset, setLaserColorPreset] = useState<LaserColorPresetId>('default');
   const [isExportingPdf, setIsExportingPdf] = useState(false);
 
-  // Đổi tên file vở trực tiếp trên thanh công cụ trên cùng
-  const [isRenamingToolbarNb, setIsRenamingToolbarNb] = useState(false);
-  const [toolbarNbTitleDraft, setToolbarNbTitleDraft] = useState('');
+  // Ngăn kéo nổi ≡ mặc định ĐÓNG để tờ giấy chiếm 100% bề rộng
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  // Chế độ bảng tối thông minh (chỉ đổi hiển thị lúc render, không đổi màu lưu trong store)
+  const [smartDarkBoard, setSmartDarkBoard] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.localStorage.getItem(SMART_DARK_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const toggleSmartDarkBoard = useCallback(() => {
+    setSmartDarkBoard((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(SMART_DARK_STORAGE_KEY, String(next));
+      } catch {
+        // Bỏ qua lỗi lưu trữ
+      }
+      return next;
+    });
+  }, []);
 
   // Trạng thái Chế độ Dựng Hình Động GeoGebra trực tiếp trên trang Bảng viết
   const [geoTool, setGeoTool] = useState<GeoToolKind>('segment');
@@ -385,21 +376,11 @@ export function MathInkPage() {
     readonly y: number;
   } | null>(null);
 
-  // Các điểm neo Popover chống che khuất bởi LeftRail / mép màn hình
-  const paperAnchorRef = useRef<HTMLDivElement>(null);
-  const penAnchorRef = useRef<HTMLDivElement>(null);
-  const inkModeAnchorRef = useRef<HTMLDivElement>(null);
-  const shapesAnchorRef = useRef<HTMLDivElement>(null);
-  const formulaAnchorRef = useRef<HTMLDivElement>(null);
-  const solid3dAnchorRef = useRef<HTMLDivElement>(null);
-  const graphAnchorRef = useRef<HTMLDivElement>(null);
-  const variationAnchorRef = useRef<HTMLDivElement>(null);
-  const stampsAnchorRef = useRef<HTMLDivElement>(null);
-  const eraserAnchorRef = useRef<HTMLDivElement>(null);
-  const selectionAnchorRef = useRef<HTMLDivElement>(null);
-  const worksheetAnchorRef = useRef<HTMLDivElement>(null);
+  const pagesPillAnchorRef = useRef<HTMLDivElement>(null);
   const zoomAnchorRef = useRef<HTMLDivElement>(null);
   const scrollViewportRef = useRef<HTMLDivElement>(null);
+  const pageWrapperRefs = useRef<Map<number, HTMLDivElement>>(new Map());
+  const [visiblePageIndex, setVisiblePageIndex] = useState<number>(activeNotebook.activePageIndex);
 
   const [resizingBox, setResizingBox] = useState<{
     readonly id: string;
@@ -410,13 +391,14 @@ export function MathInkPage() {
     readonly height: number;
   } | null>(null);
 
-  const [showPagesSidebar, setShowPagesSidebar] = useState(true);
+  // Khung biến đổi tạm thời (kéo dời / thu phóng 4 góc) cho vùng khoanh Lasso -> chốt 1 mốc Undo
+  const [lassoTransformBox, setLassoTransformBox] = useState<SelectionBoundingBox | null>(null);
+
   const [zoom, setZoom] = useState<number>(() =>
     typeof window !== 'undefined' && window.innerWidth >= 1280 ? 1.05 : 0.95,
   );
   const [zoomInputDraft, setZoomInputDraft] = useState<string | null>(null);
   const [isSpaceHeld, setIsSpaceHeld] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const [isTeachMode, setIsTeachMode] = useState<boolean>(
     () => searchParams.get('mode') === 'teach',
   );
@@ -437,7 +419,7 @@ export function MathInkPage() {
     length: 440,
   });
 
-  // Trạng thái thao tác vẽ trực tiếp trên canvas (Dual-Layer: nét đang vẽ nằm ở ref + Active Canvas)
+  // Trạng thái thao tác vẽ trực tiếp trên canvas (Dual-Layer: nét đang vẽ & Lasso nằm ở ref + Active Canvas)
   const [previewShape, setPreviewShape] = useState<InkShapeItem | null>(null);
   const [selectionRect, setSelectionRect] = useState<{
     readonly x: number;
@@ -445,7 +427,7 @@ export function MathInkPage() {
     readonly w: number;
     readonly h: number;
   } | null>(null);
-  const [lassoPoints, setLassoPoints] = useState<readonly InkPoint[]>([]);
+  const lassoPointsRef = useRef<InkPoint[]>([]);
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [spacerLineY, setSpacerLineY] = useState<number | null>(null);
   const [erasingHiddenIds, setErasingHiddenIds] = useState<ReadonlySet<string>>(() => new Set());
@@ -684,9 +666,12 @@ export function MathInkPage() {
         height: dims.height,
         activeStroke: activeStrokeRef.current,
         penHoverCursor: penHoverCursorRef.current,
+        lassoPoints: lassoPointsRef.current,
+        isDarkSurface: smartDarkBoard || isDarkHexColor(paperBgColorRef.current),
+        smartDarkBoard,
       });
     });
-  }, [dims.height, dims.width]);
+  }, [dims.height, dims.width, smartDarkBoard]);
 
   useEffect(() => {
     clearLaserOverlay();
@@ -774,10 +759,11 @@ export function MathInkPage() {
       previewShape,
       imageCache: imageCacheRef.current,
       selectionRect,
-      lassoPoints,
       selectedIds,
       spacerLineY,
       skipScreenMathTexts: true,
+      dpr: renderScale,
+      smartDarkBoard,
       hiddenEraseIds: erasingHiddenIds.size > 0 ? erasingHiddenIds : undefined,
       geoOverlay:
         activeTool === 'geo' || activeTool === 'select'
@@ -807,11 +793,11 @@ export function MathInkPage() {
     geoSelectedId,
     geoTool,
     imageCacheTick,
-    lassoPoints,
     previewShape,
     selectedIds,
     selectionRect,
     settledZoom,
+    smartDarkBoard,
     spacerLineY,
   ]);
 
@@ -910,6 +896,25 @@ export function MathInkPage() {
         return;
       }
 
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        setIsDrawerOpen((prev) => !prev);
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd' && selectedIds.size > 0) {
+        const pickedStrokes = activePage.strokes.filter((st) => selectedIds.has(st.id));
+        if (pickedStrokes.length > 0) {
+          e.preventDefault();
+          const clones = duplicateStrokes(pickedStrokes, { x: 20, y: 20 });
+          commitPageMutation((page) => ({
+            ...page,
+            strokes: [...page.strokes, ...clones],
+          }));
+          setSelectedIds(new Set(clones.map((c) => c.id)));
+          return;
+        }
+      }
+
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
         e.preventDefault();
         undo();
@@ -931,6 +936,7 @@ export function MathInkPage() {
         }
       } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'v') {
         e.preventDefault();
+        setSelectionMode('lasso');
         setActiveTool('select');
         setOpenPopover(null);
       } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'l') {
@@ -971,7 +977,6 @@ export function MathInkPage() {
           solids3d: page.solids3d.filter((s) => !selectedIds.has(s.id)),
           graphs: page.graphs.filter((g) => !selectedIds.has(g.id)),
           variationTables: (page.variationTables ?? []).filter((t) => !selectedIds.has(t.id)),
-          stamps: (page.stamps ?? []).filter((st) => !selectedIds.has(st.id)),
           geoObjects: removeGeoObjectsWithCascade(page.geoObjects, selectedIds),
           texts: page.texts.filter((t) => !selectedIds.has(t.id)),
           images: page.images.filter((im) => !selectedIds.has(im.id)),
@@ -994,6 +999,7 @@ export function MathInkPage() {
   }, [
     activeNotebook.activePageIndex,
     activeNotebook.pages.length,
+    activePage.strokes,
     activeTool,
     clampZoom,
     commitPageMutation,
@@ -1027,12 +1033,6 @@ export function MathInkPage() {
 
   const findHitObjectId = useCallback(
     (pt: InkPoint): string | null => {
-      const stamps = activePage.stamps ?? [];
-      for (let i = stamps.length - 1; i >= 0; i -= 1) {
-        if (doesStampHitPoint(stamps[i]!, pt.x, pt.y)) {
-          return stamps[i]!.id;
-        }
-      }
       for (let i = activePage.solids3d.length - 1; i >= 0; i -= 1) {
         const s = activePage.solids3d[i]!;
         if (pt.x >= s.x && pt.x <= s.x + s.width && pt.y >= s.y && pt.y <= s.y + s.height) {
@@ -1167,9 +1167,6 @@ export function MathInkPage() {
             pending.add(t.id);
           }
         }
-        for (const st of activePage.stamps ?? []) {
-          if (!pending.has(st.id) && doesStampHitPoint(st, pt.x, pt.y)) pending.add(st.id);
-        }
         for (const t of activePage.texts) {
           if (
             !pending.has(t.id) &&
@@ -1204,8 +1201,6 @@ export function MathInkPage() {
       const nextGraphs = page.graphs.filter((g) => !idsToRemove.has(g.id));
       const origTables = page.variationTables ?? [];
       const nextTables = origTables.filter((t) => !idsToRemove.has(t.id));
-      const origStamps = page.stamps ?? [];
-      const nextStamps = origStamps.filter((st) => !idsToRemove.has(st.id));
       const origGeo = page.geoObjects ?? [];
       const nextGeo =
         origGeo.length > 0 ? removeGeoObjectsWithCascade(origGeo, idsToRemove) : origGeo;
@@ -1217,7 +1212,6 @@ export function MathInkPage() {
         nextSolids.length === page.solids3d.length &&
         nextGraphs.length === page.graphs.length &&
         nextTables.length === origTables.length &&
-        nextStamps.length === origStamps.length &&
         nextGeo.length === origGeo.length &&
         nextTexts.length === page.texts.length
       ) {
@@ -1231,7 +1225,6 @@ export function MathInkPage() {
         solids3d: nextSolids,
         graphs: nextGraphs,
         variationTables: nextTables,
-        stamps: nextStamps,
         geoObjects: nextGeo,
         texts: nextTexts,
       };
@@ -2229,26 +2222,6 @@ export function MathInkPage() {
       return;
     }
 
-    // 0b. Con dấu ký hiệu Hình học phẳng (đóng dấu tức thì tại vị trí chạm)
-    if (activeTool === 'stamp') {
-      const needsLabel =
-        stampConfig.kind === 'dot-point' ||
-        stampConfig.kind === 'angle-arc-1' ||
-        stampConfig.kind === 'angle-arc-2';
-      addStamp({
-        id: makeLocalId('stamp'),
-        kind: stampConfig.kind,
-        x: Math.round(rawPt.x),
-        y: Math.round(rawPt.y),
-        size: stampConfig.size,
-        rotationDeg: stampConfig.rotationDeg,
-        color: stampConfig.color,
-        lineWidth: 2,
-        label: needsLabel ? stampConfig.label : undefined,
-      });
-      return;
-    }
-
     // 1. Công cụ chèn chữ / KaTeX
     if (activeTool === 'text') {
       setPendingTextBox({ x: rawPt.x, y: rawPt.y, text: '', isMath: true });
@@ -2453,7 +2426,8 @@ export function MathInkPage() {
           lastY: rawPt.y,
           lassoDraft: [rawPt],
         };
-        setLassoPoints([rawPt]);
+        lassoPointsRef.current = [rawPt];
+        scheduleActiveLayerRender();
       } else {
         interactionRef.current = {
           ...interactionRef.current,
@@ -2689,7 +2663,8 @@ export function MathInkPage() {
 
     if (state.mode === 'select-lasso') {
       state.lassoDraft = [...state.lassoDraft, rawPt];
-      setLassoPoints(state.lassoDraft);
+      lassoPointsRef.current = state.lassoDraft;
+      scheduleActiveLayerRender();
       return;
     }
 
@@ -2904,9 +2879,6 @@ export function MathInkPage() {
         const cy = vt.y + vt.height / 2;
         if (cx >= rx1 && cx <= rx2 && cy >= ry1 && cy <= ry2) picked.add(vt.id);
       }
-      for (const st of activePage.stamps ?? []) {
-        if (st.x >= rx1 && st.x <= rx2 && st.y >= ry1 && st.y <= ry2) picked.add(st.id);
-      }
       for (const t of activePage.texts) {
         if (t.x >= rx1 && t.x <= rx2 && t.y >= ry1 && t.y <= ry2) picked.add(t.id);
       }
@@ -2944,56 +2916,57 @@ export function MathInkPage() {
       }
       setSelectedIds(picked);
       setSelectionRect(null);
-    } else if (state.mode === 'select-lasso' && state.lassoDraft.length >= 3) {
+    } else if (state.mode === 'select-lasso') {
       const poly = state.lassoDraft;
       const picked = new Set<string>();
-      for (const st of activePage.strokes) {
-        if (st.points.some((p) => isPointInPolygon(p.x, p.y, poly))) picked.add(st.id);
-      }
-      for (const sh of activePage.shapes) {
-        if (isPointInPolygon((sh.x1 + sh.x2) / 2, (sh.y1 + sh.y2) / 2, poly)) picked.add(sh.id);
-      }
-      for (const s of activePage.solids3d) {
-        if (isPointInPolygon(s.x + s.width / 2, s.y + s.height / 2, poly)) picked.add(s.id);
-      }
-      for (const g of activePage.graphs) {
-        if (isPointInPolygon(g.x + g.width / 2, g.y + g.height / 2, poly)) picked.add(g.id);
-      }
-      for (const vt of activePage.variationTables ?? []) {
-        if (isPointInPolygon(vt.x + vt.width / 2, vt.y + vt.height / 2, poly)) picked.add(vt.id);
-      }
-      for (const st of activePage.stamps ?? []) {
-        if (isPointInPolygon(st.x, st.y, poly)) picked.add(st.id);
-      }
-      for (const t of activePage.texts) {
-        if (isPointInPolygon(t.x, t.y, poly)) picked.add(t.id);
-      }
-      for (const im of activePage.images) {
-        if (isPointInPolygon(im.x + im.width / 2, im.y + im.height / 2, poly)) picked.add(im.id);
-      }
-      if (activePage.geoObjects && activePage.geoObjects.length > 0) {
-        const gScene = evaluateGeoScene(activePage.geoObjects);
-        for (const [id, pt] of gScene.points.entries()) {
-          if (isPointInPolygon(pt.x, pt.y, poly)) picked.add(id);
+      if (poly.length >= 3) {
+        // Ray-casting + AABB hit-test chuẩn >= 60% điểm (hoặc toàn bộ nếu < 4 điểm)
+        for (const strokeId of selectStrokesInLasso(activePage.strokes, poly)) {
+          picked.add(strokeId);
         }
-        for (const [id, ln] of gScene.lines.entries()) {
-          if (
-            isPointInPolygon((ln.p1.x + ln.p2.x) / 2, (ln.p1.y + ln.p2.y) / 2, poly) ||
-            isPointInPolygon(ln.p1.x, ln.p1.y, poly) ||
-            isPointInPolygon(ln.p2.x, ln.p2.y, poly)
-          ) {
-            picked.add(id);
+        for (const sh of activePage.shapes) {
+          if (isPointInPolygon((sh.x1 + sh.x2) / 2, (sh.y1 + sh.y2) / 2, poly)) picked.add(sh.id);
+        }
+        for (const s of activePage.solids3d) {
+          if (isPointInPolygon(s.x + s.width / 2, s.y + s.height / 2, poly)) picked.add(s.id);
+        }
+        for (const g of activePage.graphs) {
+          if (isPointInPolygon(g.x + g.width / 2, g.y + g.height / 2, poly)) picked.add(g.id);
+        }
+        for (const vt of activePage.variationTables ?? []) {
+          if (isPointInPolygon(vt.x + vt.width / 2, vt.y + vt.height / 2, poly)) picked.add(vt.id);
+        }
+        for (const t of activePage.texts) {
+          if (isPointInPolygon(t.x, t.y, poly)) picked.add(t.id);
+        }
+        for (const im of activePage.images) {
+          if (isPointInPolygon(im.x + im.width / 2, im.y + im.height / 2, poly)) picked.add(im.id);
+        }
+        if (activePage.geoObjects && activePage.geoObjects.length > 0) {
+          const gScene = evaluateGeoScene(activePage.geoObjects);
+          for (const [id, pt] of gScene.points.entries()) {
+            if (isPointInPolygon(pt.x, pt.y, poly)) picked.add(id);
           }
-        }
-        for (const [id, cnObj] of gScene.conics.entries()) {
-          if (isPointInPolygon(cnObj.cx, cnObj.cy, poly)) picked.add(id);
-        }
-        for (const [id, polyObj] of gScene.polygons.entries()) {
-          if (polyObj.vertices.some((v) => isPointInPolygon(v.x, v.y, poly))) picked.add(id);
+          for (const [id, ln] of gScene.lines.entries()) {
+            if (
+              isPointInPolygon((ln.p1.x + ln.p2.x) / 2, (ln.p1.y + ln.p2.y) / 2, poly) ||
+              isPointInPolygon(ln.p1.x, ln.p1.y, poly) ||
+              isPointInPolygon(ln.p2.x, ln.p2.y, poly)
+            ) {
+              picked.add(id);
+            }
+          }
+          for (const [id, cnObj] of gScene.conics.entries()) {
+            if (isPointInPolygon(cnObj.cx, cnObj.cy, poly)) picked.add(id);
+          }
+          for (const [id, polyObj] of gScene.polygons.entries()) {
+            if (polyObj.vertices.some((v) => isPointInPolygon(v.x, v.y, poly))) picked.add(id);
+          }
         }
       }
       setSelectedIds(picked);
-      setLassoPoints([]);
+      lassoPointsRef.current = [];
+      scheduleActiveLayerRender();
     } else if (state.mode === 'spacer') {
       const dy = rawPt.y - state.startY;
       if (Math.abs(dy) >= 12) {
@@ -3080,42 +3053,6 @@ export function MathInkPage() {
     });
     setActiveTool('select');
     setSelectedIds(new Set([id]));
-  };
-
-  const handleUploadWorksheetImages = (files: FileList) => {
-    const imageFiles = Array.from(files).filter((f) => f.type.startsWith('image/'));
-    if (imageFiles.length === 0) return;
-
-    const readOne = (file: File): Promise<InkWorksheetBackground | null> =>
-      new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          if (typeof reader.result !== 'string') {
-            resolve(null);
-            return;
-          }
-          resolve({
-            id: makeLocalId('ws'),
-            title: file.name.replace(/\.[^.]+$/, ''),
-            dataUrl: reader.result,
-            opacity: 0.92,
-            fitMode: 'top-half',
-            locked: true,
-          });
-        };
-        reader.onerror = () => resolve(null);
-        reader.readAsDataURL(file);
-      });
-
-    void Promise.all(imageFiles.map(readOne)).then((results) => {
-      const valid = results.filter((w): w is InkWorksheetBackground => w !== null);
-      if (valid.length === 0) return;
-      if (valid.length === 1) {
-        setWorksheetBackground(valid[0]!);
-      } else {
-        addPagesWithWorksheets(valid);
-      }
-    });
   };
 
   const renderActivePageExportDataUrl = useCallback((): string | null => {
@@ -3221,20 +3158,60 @@ export function MathInkPage() {
     }
   };
 
-  const toggleFullscreen = () => {
-    if (typeof document === 'undefined') return;
-    if (!document.fullscreenElement) {
-      void pageHostRef.current?.requestFullscreen?.().catch(() => {});
-      setIsFullscreen(true);
-    } else {
-      void document.exitFullscreen?.().catch(() => {});
-      setIsFullscreen(false);
-    }
-  };
+  const toggleZenMode = useCallback(() => {
+    setInkZenMode(!isInkZenMode);
+  }, [isInkZenMode, setInkZenMode]);
+
+  const scrollToPageIndex = useCallback(
+    (index: number) => {
+      const clamped = Math.max(0, Math.min(activeNotebook.pages.length - 1, index));
+      selectPage(clamped);
+      setVisiblePageIndex(clamped);
+      window.requestAnimationFrame(() => {
+        const el = pageWrapperRefs.current.get(clamped);
+        if (el && typeof el.scrollIntoView === 'function') {
+          el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    },
+    [activeNotebook.pages.length, selectPage],
+  );
+
+  // Đồng bộ số trang hiện tại khi người dùng cuộn dọc qua nhiều trang
+  const scrollTrackRafRef = useRef<number | null>(null);
+  const handleViewportScroll = useCallback(() => {
+    if (scrollTrackRafRef.current !== null) return;
+    scrollTrackRafRef.current = window.requestAnimationFrame(() => {
+      scrollTrackRafRef.current = null;
+      const vp = scrollViewportRef.current;
+      if (!vp || activeNotebook.pages.length <= 1) return;
+      const vpRect = vp.getBoundingClientRect();
+      const vpCenterY = vpRect.top + vpRect.height * 0.42;
+      let bestIdx = visiblePageIndex;
+      let bestDist = Number.POSITIVE_INFINITY;
+      pageWrapperRefs.current.forEach((node, idx) => {
+        const r = node.getBoundingClientRect();
+        const centerY = (r.top + r.bottom) / 2;
+        const dist = Math.abs(centerY - vpCenterY);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = idx;
+        }
+      });
+      if (bestIdx !== visiblePageIndex) {
+        setVisiblePageIndex(bestIdx);
+      }
+    });
+  }, [activeNotebook.pages.length, visiblePageIndex]);
 
   const togglePopover = (key: OpenPopoverKey) => {
     setOpenPopover((prev) => (prev === key ? null : key));
   };
+
+  const selectedStrokes = useMemo(
+    () => activePage.strokes.filter((s) => selectedIds.has(s.id)),
+    [activePage.strokes, selectedIds],
+  );
 
   const selectedSolid = useMemo(() => {
     if (selectedIds.size !== 1) return null;
@@ -3257,12 +3234,6 @@ export function MathInkPage() {
     if (!editingTableId) return null;
     return (activePage.variationTables ?? []).find((t) => t.id === editingTableId) ?? null;
   }, [activePage.variationTables, editingTableId]);
-
-  const selectedStamp = useMemo(() => {
-    if (selectedIds.size !== 1) return null;
-    const onlyId = Array.from(selectedIds)[0];
-    return (activePage.stamps ?? []).find((st) => st.id === onlyId) ?? null;
-  }, [activePage.stamps, selectedIds]);
 
   const selectedText = useMemo<InkTextItem | null>(() => {
     if (selectedIds.size !== 1) return null;
@@ -3364,28 +3335,130 @@ export function MathInkPage() {
     }));
   };
 
-  const handleRotateSelectedStamp = (deltaDeg: number) => {
-    if (!selectedStamp) return;
+  // Các phép biến đổi Lasso (mọi thao tác gom gọn vào 1 mốc Undo/Redo)
+  const lassoBounds = useMemo(() => {
+    if (selectedStrokes.length === 0 || selectedResizable) return null;
+    return getSelectionBounds(selectedStrokes, 8);
+  }, [selectedResizable, selectedStrokes]);
+
+  const handleRecolorSelectedStrokes = useCallback(
+    (color: string) => {
+      if (selectedStrokes.length === 0) return;
+      const recolored = new Map(recolorStrokes(selectedStrokes, color).map((s) => [s.id, s]));
+      commitPageMutation((page) => ({
+        ...page,
+        strokes: page.strokes.map((st) => recolored.get(st.id) ?? st),
+      }));
+    },
+    [commitPageMutation, selectedStrokes],
+  );
+
+  const handleDuplicateSelectedStrokes = useCallback(() => {
+    if (selectedStrokes.length === 0) return;
+    const clones = duplicateStrokes(selectedStrokes, { x: 20, y: 20 });
     commitPageMutation((page) => ({
       ...page,
-      stamps: (page.stamps ?? []).map((st) =>
-        st.id === selectedStamp.id
-          ? { ...st, rotationDeg: (st.rotationDeg + deltaDeg + 360) % 360 }
-          : st,
-      ),
+      strokes: [...page.strokes, ...clones],
     }));
+    setSelectedIds(new Set(clones.map((c) => c.id)));
+  }, [commitPageMutation, selectedStrokes]);
+
+  const startLassoDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!lassoBounds) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const startClientX = e.clientX;
+    const startClientY = e.clientY;
+    const init = lassoBounds;
+    let latestBox: SelectionBoundingBox = init;
+    setLassoTransformBox(init);
+
+    const onMove = (ev: PointerEvent) => {
+      const dx = (ev.clientX - startClientX) / zoom;
+      const dy = (ev.clientY - startClientY) / zoom;
+      latestBox = {
+        minX: init.minX + dx,
+        minY: init.minY + dy,
+        maxX: init.maxX + dx,
+        maxY: init.maxY + dy,
+        width: init.width,
+        height: init.height,
+      };
+      setLassoTransformBox(latestBox);
+    };
+
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      setLassoTransformBox(null);
+      const dx = latestBox.minX - init.minX;
+      const dy = latestBox.minY - init.minY;
+      if (Math.hypot(dx, dy) >= 1.5) {
+        const moved = new Map(translateStrokes(selectedStrokes, dx, dy).map((s) => [s.id, s]));
+        commitPageMutation((page) => ({
+          ...page,
+          strokes: page.strokes.map((st) => moved.get(st.id) ?? st),
+        }));
+      }
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
   };
 
-  const handleScaleSelectedStamp = (deltaSize: number) => {
-    if (!selectedStamp) return;
-    commitPageMutation((page) => ({
-      ...page,
-      stamps: (page.stamps ?? []).map((st) =>
-        st.id === selectedStamp.id
-          ? { ...st, size: Math.min(96, Math.max(18, st.size + deltaSize)) }
-          : st,
-      ),
-    }));
+  const startLassoCornerScale = (
+    corner: 'nw' | 'ne' | 'sw' | 'se',
+    e: ReactPointerEvent<HTMLButtonElement>,
+  ) => {
+    if (!lassoBounds) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const startClientX = e.clientX;
+    const startClientY = e.clientY;
+    const init = lassoBounds;
+    let latestBox: SelectionBoundingBox = init;
+    setLassoTransformBox(init);
+
+    const onMove = (ev: PointerEvent) => {
+      const dx = (ev.clientX - startClientX) / zoom;
+      const dy = (ev.clientY - startClientY) / zoom;
+      const nextW = Math.max(18, init.width + (corner.includes('e') ? dx : -dx));
+      const nextH = Math.max(18, init.height + (corner.includes('s') ? dy : -dy));
+      const nextMinX = corner.includes('w') ? init.maxX - nextW : init.minX;
+      const nextMinY = corner.includes('n') ? init.maxY - nextH : init.minY;
+      latestBox = {
+        minX: nextMinX,
+        minY: nextMinY,
+        maxX: nextMinX + nextW,
+        maxY: nextMinY + nextH,
+        width: nextW,
+        height: nextH,
+      };
+      setLassoTransformBox(latestBox);
+    };
+
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      setLassoTransformBox(null);
+      if (
+        Math.abs(latestBox.minX - init.minX) >= 1 ||
+        Math.abs(latestBox.minY - init.minY) >= 1 ||
+        Math.abs(latestBox.width - init.width) >= 1 ||
+        Math.abs(latestBox.height - init.height) >= 1
+      ) {
+        const scaled = new Map(
+          scaleStrokes(selectedStrokes, init, latestBox).map((s) => [s.id, s]),
+        );
+        commitPageMutation((page) => ({
+          ...page,
+          strokes: page.strokes.map((st) => scaled.get(st.id) ?? st),
+        }));
+      }
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
   };
 
   const applyResizedBox = useCallback(
@@ -3588,7 +3661,11 @@ export function MathInkPage() {
     <div
       ref={pageHostRef}
       data-testid="math-ink-page"
-      className="flex h-[calc(100vh-3rem)] flex-col overflow-hidden bg-[var(--bg-shell)] text-[var(--text-main)]"
+      className={cn(
+        'relative flex flex-col overflow-hidden text-[var(--text-main)] transition-colors',
+        isInkZenMode ? 'h-[100dvh]' : 'h-[calc(100dvh-3rem)]',
+        smartDarkBoard ? 'bg-[#0B0E14]' : 'bg-[var(--bg-shell)]',
+      )}
     >
       <input
         ref={imageUploadRef}
@@ -3599,9 +3676,38 @@ export function MathInkPage() {
         aria-label="Chèn ảnh vào bảng viết"
       />
 
-      {/* ========================================================================
-          THANH CÔNG CỤ SCRBLE INK CẢI TIẾN HOẶC THANH TẬP GIẢNG & GHI HÌNH OFFLINE
-          ======================================================================== */}
+      {/* NGĂN KÉO NỔI ≡ (Mặc định ĐÓNG, position: fixed, không làm co giãn canvas) */}
+      <InkDrawer
+        open={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+        folders={folders}
+        notebooks={bucket.notebooks}
+        activeNotebook={activeNotebook}
+        onSelectNotebook={selectNotebook}
+        onCreateNotebook={createNotebook}
+        onRenameNotebook={renameNotebook}
+        onDeleteNotebook={deleteNotebook}
+        onMoveNotebook={moveNotebookToFolder}
+        onCreateFolder={createFolder}
+        onRenameFolder={renameFolder}
+        onDeleteFolder={deleteFolder}
+        paper={activeNotebook.paper}
+        onUpdatePaper={updatePaperConfig}
+        smartDarkBoard={smartDarkBoard}
+        onToggleSmartDarkBoard={toggleSmartDarkBoard}
+        isZenMode={isInkZenMode}
+        onToggleZenMode={toggleZenMode}
+        onInsertImage={() => imageUploadRef.current?.click()}
+        onExportPng={handleExportPng}
+        onExportPdf={() => void handleExportNotebookPdf()}
+        isExportingPdf={isExportingPdf}
+        onEnterTeachMode={() => {
+          setOpenPopover(null);
+          setIsTeachMode(true);
+        }}
+      />
+
+      {/* THANH NỔI 1 TẦNG 44px HOẶC THANH TẬP GIẢNG GHI HÌNH */}
       {isTeachMode ? (
         <TeachStudioBar
           notebookTitle={activeNotebook.title}
@@ -3633,7 +3739,7 @@ export function MathInkPage() {
             });
           }}
           onUndo={undo}
-          onSelectPage={selectPage}
+          onSelectPage={scrollToPageIndex}
           onAddPage={addPage}
           onExitTeachMode={() => {
             setIsTeachMode(false);
@@ -3645,894 +3751,219 @@ export function MathInkPage() {
           }}
         />
       ) : (
-        <header className="relative z-30 flex flex-col border-b border-[var(--border-hairline)] bg-[var(--bg-workspace)] shadow-2xs print:hidden">
-          {/* ====================================================================
-              TẦNG 1: THANH TÀI LIỆU, NỀN GIẤY & XUẤT BẢN (Cân đối Trái ↔ Phải)
-              ==================================================================== */}
-          <div
-            data-testid="ink-document-bar"
-            className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)]/70 px-3.5 py-1.5"
-          >
-            {/* TRÁI: Thư mục · Chọn/Đổi tên/Tạo vở | Giấy · Phiếu đề · Chèn ảnh */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setShowPagesSidebar((p) => !p)}
-                title="Ẩn/hiện thư mục & danh sách trang"
-                aria-label="Ẩn hoặc hiện thư mục và danh sách trang"
-                className={cn(
-                  'inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border transition-colors',
-                  showPagesSidebar
-                    ? 'border-[var(--accent-os)]/40 bg-[var(--bg-surface)] text-[var(--accent-os)]'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)]',
-                )}
-              >
-                <PanelLeft className="h-4 w-4" aria-hidden="true" />
-              </button>
+        <InkFloatingToolbar
+          isDrawerOpen={isDrawerOpen}
+          onToggleDrawer={() => setIsDrawerOpen((o) => !o)}
+          canUndo={undoCount > 0}
+          canRedo={redoCount > 0}
+          onUndo={undo}
+          onRedo={redo}
+          penPresets={penPresets}
+          activePenPreset={activePenPreset}
+          onSelectPenPreset={(presetId) => {
+            selectPenPreset(presetId);
+            setActiveTool('pen');
+          }}
+          onUpdateActivePenPreset={updateActivePenPreset}
+          activeTool={activeTool}
+          selectionMode={selectionMode}
+          eraserMode={eraserMode}
+          onSelectTool={(tool) => {
+            setOpenPopover(null);
+            setActiveTool(tool);
+          }}
+          onSelectLassoTool={() => {
+            setOpenPopover(null);
+            setSelectionMode('lasso');
+            setActiveTool('select');
+          }}
+          onSelectEraserMode={setEraserMode}
+          onClearActivePage={clearActivePage}
+          onOpenMathTool={(kind) => {
+            if (kind === 'geo') {
+              setOpenPopover(null);
+              setGeoPendingPts([]);
+              setGeoPendingCurveId(null);
+              setActiveTool((prev) => (prev === 'geo' ? 'pen' : 'geo'));
+            } else if (kind === 'formula') {
+              setEditingTextId(selectedText ? selectedText.id : null);
+              togglePopover('formula');
+            } else if (kind === 'graph') {
+              togglePopover('graph');
+            } else if (kind === 'solid3d') {
+              setEditingSolidId(null);
+              togglePopover('solid3d');
+            } else if (kind === 'variation') {
+              setEditingTableId(null);
+              togglePopover('variation');
+            } else if (kind === 'shapes') {
+              togglePopover('shapes');
+            } else if (kind === 'ruler') {
+              setRuler((r) => ({ ...r, visible: !r.visible }));
+            }
+          }}
+          rulerVisible={ruler.visible}
+          isZenMode={isInkZenMode}
+          onToggleZenMode={toggleZenMode}
+          smartDarkBoard={smartDarkBoard}
+        />
+      )}
 
-              {isRenamingToolbarNb ? (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (toolbarNbTitleDraft.trim()) {
-                      renameNotebook(activeNotebook.id, toolbarNbTitleDraft.trim());
-                    }
-                    setIsRenamingToolbarNb(false);
-                  }}
-                  className="flex items-center gap-1"
-                >
-                  <input
-                    type="text"
-                    autoFocus
-                    data-testid="toolbar-rename-notebook-input"
-                    value={toolbarNbTitleDraft}
-                    onChange={(e) => setToolbarNbTitleDraft(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Escape') setIsRenamingToolbarNb(false);
-                    }}
-                    onBlur={() => {
-                      if (toolbarNbTitleDraft.trim()) {
-                        renameNotebook(activeNotebook.id, toolbarNbTitleDraft.trim());
-                      }
-                      setIsRenamingToolbarNb(false);
-                    }}
-                    aria-label="Đổi tên file vở đang mở"
-                    className="h-9 w-[180px] rounded-xl border border-[var(--accent-os)] bg-[var(--bg-workspace)] px-2.5 text-[13px] font-medium text-[var(--text-main)] focus:outline-none"
-                  />
-                  <button
-                    type="submit"
-                    onMouseDown={(e) => e.preventDefault()}
-                    title="Lưu tên vở"
-                    aria-label="Lưu tên vở"
-                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-[var(--accent-os)] text-white"
-                  >
-                    <Check className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </form>
-              ) : (
-                <>
-                  <select
-                    aria-label="Chọn vở ghi chép"
-                    value={activeNotebook.id}
-                    onChange={(e) => selectNotebook(e.target.value)}
-                    className="h-9 max-w-[190px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 text-[13px] font-medium text-[var(--text-main)] focus:border-[var(--accent-os)] focus:outline-none"
-                  >
-                    {bucket.notebooks.map((nb) => (
-                      <option key={nb.id} value={nb.id}>
-                        {nb.title}
-                      </option>
-                    ))}
-                  </select>
+      {/* HỘP CÔNG CỤ TOÁN HỌC NỔI (Công thức / Đồ thị / Hình 3D / Bảng biến thiên / Hình 2D) */}
+      {openPopover === 'formula' && (
+        <div className="fixed top-15 right-3 z-40 max-h-[calc(100dvh-76px)] overflow-y-auto print:hidden">
+          <InkFormulaEditorPopover
+            key={editingText?.id ?? 'new-formula'}
+            initialItem={editingText}
+            defaultColor={activePenPreset.color}
+            onSave={(payload) => {
+              if (editingText) {
+                updateText(editingText.id, payload);
+              } else {
+                const id = makeLocalId('txt');
+                const offset = (activePage.texts.length % 6) * 28;
+                addText({
+                  id,
+                  x: Math.round(dims.width * 0.24) + (offset % 56),
+                  y: 165 + offset,
+                  ...payload,
+                });
+                setActiveTool('select');
+                setSelectedIds(new Set([id]));
+              }
+              setEditingTextId(null);
+              setOpenPopover(null);
+            }}
+            onDelete={
+              editingText
+                ? () => {
+                    deleteText(editingText.id);
+                    setSelectedIds(new Set());
+                    setEditingTextId(null);
+                    setOpenPopover(null);
+                  }
+                : undefined
+            }
+            onClose={() => {
+              setEditingTextId(null);
+              setOpenPopover(null);
+            }}
+          />
+        </div>
+      )}
 
-                  <button
-                    type="button"
-                    data-testid="toolbar-rename-notebook-btn"
-                    onClick={() => {
-                      setToolbarNbTitleDraft(activeNotebook.title);
-                      setIsRenamingToolbarNb(true);
-                    }}
-                    title="Đổi tên file vở đang mở"
-                    aria-label="Đổi tên file vở đang mở"
-                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:text-[var(--accent-os)]"
-                  >
-                    <Pencil className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </>
-              )}
+      {openPopover === 'solid3d' && (
+        <div className="fixed top-15 right-3 z-40 max-h-[calc(100dvh-76px)] overflow-y-auto print:hidden">
+          <Solid3DPopover
+            key={editingSolid?.id ?? 'new-solid'}
+            initialSolid={editingSolid}
+            onInsert={handleInsertSolid3D}
+            onUpdateExisting={(solidId, patch) => {
+              updateSolid3D(solidId, patch);
+              setEditingSolidId(null);
+            }}
+            onClose={() => {
+              setEditingSolidId(null);
+              setOpenPopover(null);
+            }}
+          />
+        </div>
+      )}
 
-              <button
-                type="button"
-                onClick={() => createNotebook(undefined, activeNotebook.folderId ?? null)}
-                title="Tạo vở mới trong thư mục hiện tại"
-                aria-label="Tạo vở ghi chép mới"
-                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:text-[var(--accent-os)]"
-              >
-                <Plus className="h-4 w-4" aria-hidden="true" />
-              </button>
+      {openPopover === 'graph' && (
+        <div className="fixed top-15 right-3 z-40 max-h-[calc(100dvh-76px)] overflow-y-auto print:hidden">
+          <FunctionGraphPopover
+            onInsert={handleInsertGraph}
+            onClose={() => setOpenPopover(null)}
+          />
+        </div>
+      )}
 
-              <div className="mx-1 h-5 w-px bg-[var(--border-hairline)]" />
+      {openPopover === 'variation' && (
+        <div className="fixed top-15 right-3 z-40 max-h-[calc(100dvh-76px)] overflow-y-auto print:hidden">
+          <VariationTablePopover
+            key={editingTable?.id ?? 'new-vt'}
+            initialTable={editingTable}
+            onInsert={handleInsertVariationTable}
+            onUpdateExisting={(tableId, patch) => {
+              updateVariationTable(tableId, patch);
+              setEditingTableId(null);
+            }}
+            onClose={() => {
+              setEditingTableId(null);
+              setOpenPopover(null);
+            }}
+          />
+        </div>
+      )}
 
-              {/* Nhóm Trang & Nền giấy: Giấy · Phiếu đề · Chèn ảnh */}
-              <div ref={paperAnchorRef} className="relative">
-                <button
-                  type="button"
-                  data-testid="ink-paper-btn"
-                  onClick={() => togglePopover('paper')}
-                  title="Kiểu giấy, ô ly, lề đỏ & hướng trang"
-                  aria-label="Cài đặt giấy vở"
-                  className={cn(
-                    'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 text-[13px] font-medium transition-colors',
-                    openPopover === 'paper'
-                      ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
-                  )}
-                >
-                  <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-                  <span className="hidden sm:inline">Giấy</span>
-                </button>
-                {openPopover === 'paper' && (
-                  <ToolbarPopoverAnchor anchorRef={paperAnchorRef} preferAlign="left">
-                    <PaperSettingsPopover
-                      paper={activeNotebook.paper}
-                      onChange={updatePaperConfig}
-                    />
-                  </ToolbarPopoverAnchor>
-                )}
-              </div>
-
-              <div ref={worksheetAnchorRef} className="relative">
-                <button
-                  type="button"
-                  data-testid="ink-worksheet-btn"
-                  onClick={() => togglePopover('worksheet')}
-                  title="Gắn ảnh phiếu bài tập hoặc nạp đề từ Xưởng Soạn Đề làm nền khóa để giải trực tiếp"
-                  className={cn(
-                    'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 text-[13px] font-medium transition-colors',
-                    openPopover === 'worksheet' || activePage.worksheetBackground
-                      ? 'border-[var(--accent-os)] bg-[var(--accent-os)]/12 text-[var(--accent-os)]'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
-                  )}
-                >
-                  <FileImage className="h-4 w-4" aria-hidden="true" />
-                  <span className="hidden sm:inline">Phiếu đề</span>
-                </button>
-                {openPopover === 'worksheet' && (
-                  <ToolbarPopoverAnchor anchorRef={worksheetAnchorRef} preferAlign="left">
-                    <WorksheetBackgroundPopover
-                      background={activePage.worksheetBackground}
-                      onUploadImages={handleUploadWorksheetImages}
-                      onUpdateBackground={(patch) => {
-                        if (!activePage.worksheetBackground) return;
-                        setWorksheetBackground({ ...activePage.worksheetBackground, ...patch });
-                      }}
-                      onRemoveBackground={() => setWorksheetBackground(null)}
-                      onClose={() => setOpenPopover(null)}
-                    />
-                  </ToolbarPopoverAnchor>
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => imageUploadRef.current?.click()}
-                title="Chèn ảnh từ máy tính"
-                aria-label="Chèn ảnh vào trang"
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2.5 text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-main)]"
-              >
-                <ImagePlus className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden xl:inline">Chèn ảnh</span>
-              </button>
-            </div>
-
-            {/* PHẢI: Tập giảng · Xuất PNG / PDF · Toàn màn hình */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                data-testid="ink-teach-mode-btn"
-                onClick={() => {
-                  setOpenPopover(null);
-                  setIsTeachMode(true);
-                }}
-                title="Bật Chế độ Tập giảng & Ghi hình bài giảng Offline (.webm) kèm Micro & bút Laser"
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-[#1B5E4A]/40 bg-[#F2F9F6] px-3 text-[13px] font-semibold text-[#1B5E4A] transition-colors hover:bg-[#E2F3EC] dark:border-[#52B394]/35 dark:bg-[#111F1A] dark:text-[#52B394]"
-              >
-                <Presentation className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden md:inline">Tập giảng</span>
-              </button>
-
-              <div className="mx-0.5 h-5 w-px bg-[var(--border-hairline)]" />
-
-              <button
-                type="button"
-                data-testid="ink-export-png"
-                onClick={handleExportPng}
-                title="Tải ảnh PNG độ nét cao của trang hiện tại"
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2.5 text-[13px] font-semibold text-[var(--text-main)] hover:border-[var(--accent-os)]"
-              >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden sm:inline">PNG</span>
-              </button>
-
-              <button
-                type="button"
-                data-testid="ink-export-pdf"
-                disabled={isExportingPdf}
-                onClick={() => void handleExportNotebookPdf()}
-                title={`Xuất toàn bộ ${activeNotebook.pages.length} trang vở thành 1 file PDF chuẩn A4`}
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-[#17332C] px-3 text-[13px] font-semibold text-white hover:bg-[#21463C] disabled:opacity-60"
-              >
-                <FileDown className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden sm:inline">{isExportingPdf ? 'Đang xuất...' : 'PDF'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={toggleFullscreen}
-                title="Chế độ toàn màn hình"
-                aria-label="Toàn màn hình"
-                className="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:text-[var(--text-main)] md:inline-flex"
-              >
-                {isFullscreen ? (
-                  <Minimize2 className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <Maximize2 className="h-4 w-4" aria-hidden="true" />
-                )}
-              </button>
-            </div>
-          </div>
-
-          {/* ====================================================================
-              TẦNG 2: THANH CÔNG CỤ VẼ & TOÁN HỌC (3 cụm chức năng tách bạch rõ ràng)
-              Cụm 1: Undo/Redo + Bút + Tẩy/Chọn/Kéo/Laser
-              Cụm 2: Nắn nét + Thước + Hình 2D + Con dấu
-              Cụm 3: Công thức + Dựng hình + Hình 3D + Đồ thị f(x) + Bảng biến thiên
-              ==================================================================== */}
-          <div
-            data-testid="ink-studio-dock"
-            className="flex flex-wrap items-center justify-center gap-2 bg-[var(--bg-surface)]/55 px-3.5 py-1.5"
-          >
-            {/* CỤM 1: Hoàn tác · Màu bút · Tẩy · Chọn · Bàn tay · Laser (cụm thao tác tần suất cao nhất nằm sát nhau) */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <div className="inline-flex items-center gap-1">
-                <button
-                  type="button"
-                  data-testid="ink-undo-btn"
-                  disabled={undoCount === 0}
-                  onClick={undo}
-                  title="Hoàn tác (Ctrl+Z)"
-                  aria-label="Hoàn tác"
-                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:text-[var(--text-main)] disabled:opacity-35"
-                >
-                  <Undo2 className="h-4 w-4" aria-hidden="true" />
-                </button>
-
-                <button
-                  type="button"
-                  data-testid="ink-redo-btn"
-                  disabled={redoCount === 0}
-                  onClick={redo}
-                  title="Làm lại (Ctrl+Y)"
-                  aria-label="Làm lại"
-                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:text-[var(--text-main)] disabled:opacity-35"
-                >
-                  <Redo2 className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
-
-              {/* Khay chấm màu bút viết */}
-              <div
-                ref={penAnchorRef}
-                className="relative flex h-9 items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2"
-              >
-                {penPresets.map((preset) => {
-                  const isSelected = activeTool === 'pen' && activePenPreset.id === preset.id;
-                  const isHighlighter = preset.penKind === 'highlighter';
-                  return (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      data-testid={`pen-preset-${preset.id}`}
-                      onClick={() => {
-                        if (isSelected) {
-                          togglePopover('pen');
-                        } else {
-                          selectPenPreset(preset.id);
-                          setActiveTool('pen');
-                          setOpenPopover(null);
-                        }
-                      }}
-                      title={
-                        isSelected
-                          ? 'Nhấn lần nữa để chỉnh ngòi (Bút thường / Bút máy), bảng màu & cỡ nét'
-                          : `Chọn ${
-                              preset.penKind === 'highlighter'
-                                ? 'dạ quang'
-                                : preset.penKind === 'fountain'
-                                  ? 'bút máy'
-                                  : preset.penKind === 'pencil'
-                                    ? 'bút chì'
-                                    : 'bút thường'
-                            }`
-                      }
-                      aria-label={`Chọn bút ${preset.id}`}
-                      className={cn(
-                        'flex cursor-pointer items-center justify-center rounded-full transition-transform',
-                        isSelected
-                          ? 'h-7 w-7 scale-105 ring-2 ring-[var(--accent-os)] ring-offset-1'
-                          : 'h-6.5 w-6.5 hover:scale-110',
-                      )}
-                    >
-                      <span
-                        style={{
-                          backgroundColor: preset.color,
-                          opacity: isHighlighter ? 0.65 : 1,
-                        }}
-                        className={cn(
-                          'rounded-full border border-black/15',
-                          isHighlighter ? 'h-4.5 w-4.5' : isSelected ? 'h-4 w-4' : 'h-3.5 w-3.5',
-                        )}
-                      />
-                    </button>
-                  );
-                })}
-
-                {openPopover === 'pen' && (
-                  <ToolbarPopoverAnchor anchorRef={penAnchorRef} preferAlign="left">
-                    <PenSettingsPopover preset={activePenPreset} onChange={updateActivePenPreset} />
-                  </ToolbarPopoverAnchor>
-                )}
-              </div>
-
-              {/* Tẩy · Chọn · Bàn tay · Laser nằm ngay kế bên bút để thao tác chuột cực ngắn */}
-              <div ref={eraserAnchorRef} className="relative">
-                <button
-                  type="button"
-                  data-testid="ink-eraser-btn"
-                  onClick={() => {
-                    if (activeTool === 'eraser') togglePopover('eraser');
-                    else {
-                      setActiveTool('eraser');
-                      setOpenPopover(null);
-                    }
-                  }}
-                  title="Tẩy nét viết & xóa trực tiếp Điểm/Đường Dựng hình (nhấn lần 2 để chọn kiểu tẩy)"
-                  aria-label="Công cụ tẩy"
-                  className={cn(
-                    'inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border transition-colors',
-                    activeTool === 'eraser' || openPopover === 'eraser'
-                      ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
-                  )}
-                >
-                  <Eraser className="h-4 w-4" aria-hidden="true" />
-                </button>
-                {openPopover === 'eraser' && (
-                  <ToolbarPopoverAnchor anchorRef={eraserAnchorRef} preferAlign="left">
-                    <EraserModePopover
-                      mode={eraserMode}
-                      onChange={(m) => {
-                        setEraserMode(m);
-                        setActiveTool('eraser');
-                        setOpenPopover(null);
-                      }}
-                      onClearPage={() => {
-                        clearActivePage();
-                        setOpenPopover(null);
-                      }}
-                    />
-                  </ToolbarPopoverAnchor>
-                )}
-              </div>
-
-              <div ref={selectionAnchorRef} className="relative">
-                <button
-                  type="button"
-                  data-testid="ink-select-btn"
-                  onClick={() => {
-                    if (activeTool === 'select') togglePopover('selection');
-                    else {
-                      setActiveTool('select');
-                      setOpenPopover(null);
-                    }
-                  }}
-                  title="Con trỏ Chọn & Di chuyển (V) — kéo trực tiếp Điểm, Đoạn thẳng, Hình hoặc khoanh vùng"
-                  aria-label="Công cụ chọn và di chuyển"
-                  className={cn(
-                    'inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border transition-colors',
-                    activeTool === 'select' || openPopover === 'selection'
-                      ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
-                  )}
-                >
-                  <MousePointer2 className="h-4 w-4" aria-hidden="true" />
-                </button>
-                {openPopover === 'selection' && (
-                  <ToolbarPopoverAnchor anchorRef={selectionAnchorRef} preferAlign="left">
-                    <SelectionModePopover
-                      mode={selectionMode}
-                      onChange={(m) => {
-                        setSelectionMode(m);
-                        setActiveTool('select');
-                        setOpenPopover(null);
-                      }}
-                    />
-                  </ToolbarPopoverAnchor>
-                )}
-              </div>
-
-              <button
-                type="button"
-                data-testid="ink-pan-btn"
-                onClick={() => {
-                  setOpenPopover(null);
-                  setActiveTool((prev) => (prev === 'pan' ? 'pen' : 'pan'));
-                }}
-                aria-pressed={activeTool === 'pan'}
-                title="Bàn tay kéo trượt trang giấy (hoặc giữ phím Space + kéo chuột bất kỳ lúc nào)"
-                aria-label="Công cụ bàn tay kéo trang"
-                className={cn(
-                  'inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border transition-colors',
-                  activeTool === 'pan' || isSpaceHeld
-                    ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
-                )}
-              >
-                <Hand className="h-4 w-4" aria-hidden="true" />
-              </button>
-
-              <button
-                type="button"
-                data-testid="ink-laser-btn"
-                onClick={() => {
-                  setOpenPopover(null);
-                  setActiveTool((prev) => (prev === 'laser' ? 'pen' : 'laser'));
-                }}
-                title="Bút Laser tự tan (Phím tắt: L — tự mờ sau 1.2 giây, không lưu vào vở)"
-                aria-pressed={activeTool === 'laser'}
-                aria-label="Bút Laser tự tan (Phím tắt L)"
-                className={cn(
-                  'inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-2.5 text-[13px] font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[1px] active:scale-[0.98]',
-                  activeTool === 'laser'
-                    ? 'border-[#FF4D4F] bg-[#FF4D4F] text-white shadow-xs dark:border-[#FF6B6B] dark:bg-[#FF6B6B] dark:text-[#111A18]'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:border-[#FF4D4F]/50 hover:text-[#FF4D4F] dark:hover:border-[#FF6B6B]/55 dark:hover:text-[#FF6B6B]',
-                )}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  aria-hidden="true"
-                  className="h-4 w-4 shrink-0"
-                >
-                  <circle cx="18" cy="6" r="2.2" fill="currentColor" />
-                  <path
-                    d="M18 1.75V3M22.25 6H21M20.85 3.15L19.95 4.05M20.85 8.85L19.95 7.95"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M15.2 8.8L4.2 19.8"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M10.8 13.2L8.4 10.8"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeOpacity="0.65"
-                  />
-                </svg>
-                <span className="hidden sm:inline">Laser</span>
-                <kbd
-                  aria-hidden="true"
-                  className={cn(
-                    'hidden rounded px-1 py-0.5 font-mono text-[10px] leading-none font-semibold xl:inline-block',
-                    activeTool === 'laser'
-                      ? 'bg-white/20 text-current dark:bg-black/15'
-                      : 'bg-[var(--bg-surface)] text-[var(--text-muted)]',
-                  )}
-                >
-                  L
-                </kbd>
-              </button>
-            </div>
-
-            <div className="hidden h-6 w-px bg-[var(--border-hairline)] lg:block" />
-
-            {/* CỤM 2: Hỗ trợ vẽ tay — Nắn nét · Thước kẻ · Hình 2D · Con dấu ký hiệu */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <div ref={inkModeAnchorRef} className="relative">
-                <button
-                  type="button"
-                  data-testid="ink-mode-btn"
-                  onClick={() => togglePopover('ink-mode')}
-                  title="Chế độ nắn nét tự động (Ink to Shape / Line)"
-                  aria-label="Chế độ nhận dạng nét mực"
-                  className={cn(
-                    'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 text-[13px] font-medium transition-colors',
-                    inkMode !== 'ink' || openPopover === 'ink-mode'
-                      ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
-                  )}
-                >
-                  <Sparkles className="h-4 w-4" aria-hidden="true" />
-                  <span className="hidden xl:inline">
-                    {inkMode === 'ink'
-                      ? 'Mực tự do'
-                      : inkMode === 'line'
-                        ? 'Nắn thẳng'
-                        : inkMode === 'shape'
-                          ? 'Nắn hình'
-                          : 'Nắn hình+đường'}
-                  </span>
-                </button>
-                {openPopover === 'ink-mode' && (
-                  <ToolbarPopoverAnchor anchorRef={inkModeAnchorRef} preferAlign="left">
-                    <InkModePopover
-                      mode={inkMode}
-                      onChange={(m) => {
-                        setInkMode(m);
-                        setActiveTool('pen');
-                        setOpenPopover(null);
-                      }}
-                    />
-                  </ToolbarPopoverAnchor>
-                )}
-              </div>
-
-              <button
-                type="button"
-                data-testid="ink-ruler-toggle"
-                onClick={() => setRuler((r) => ({ ...r, visible: !r.visible }))}
-                title="Bật/tắt Thước kẻ thẳng (vẽ sát mép thước sẽ tự hút thẳng)"
-                aria-pressed={ruler.visible}
-                className={cn(
-                  'inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border transition-colors',
-                  ruler.visible
-                    ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
-                )}
-              >
-                <Ruler className="h-4 w-4" aria-hidden="true" />
-              </button>
-
-              <div ref={shapesAnchorRef} className="relative">
-                <button
-                  type="button"
-                  data-testid="ink-shapes-btn"
-                  onClick={() => togglePopover('shapes')}
-                  title="Hình học 2D, nét đứt, vectơ & chèn chữ/KaTeX"
-                  aria-label="Công cụ hình học 2D và chữ"
-                  className={cn(
-                    'inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border transition-colors',
-                    activeTool === 'shape' || activeTool === 'text' || openPopover === 'shapes'
-                      ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
-                  )}
-                >
-                  <Shapes className="h-4 w-4" aria-hidden="true" />
-                </button>
-                {openPopover === 'shapes' && (
-                  <ToolbarPopoverAnchor anchorRef={shapesAnchorRef} preferAlign="left">
-                    <ShapePickerPopover
-                      activeShape={activeShape}
-                      onSelectShape={(kind) => {
-                        setActiveShape(kind);
-                        setActiveTool('shape');
-                        setOpenPopover(null);
-                      }}
-                      onSelectTextTool={() => {
-                        setActiveTool('text');
-                        setOpenPopover(null);
-                      }}
-                    />
-                  </ToolbarPopoverAnchor>
-                )}
-              </div>
-
-              <div ref={stampsAnchorRef} className="relative">
-                <button
-                  type="button"
-                  data-testid="ink-stamps-btn"
-                  onClick={() => togglePopover('stamps')}
-                  title="Con dấu ký hiệu hình học: góc vuông, vạch bằng nhau, cung góc, song song, điểm"
-                  aria-label="Con dấu ký hiệu hình học"
-                  className={cn(
-                    'inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border transition-colors',
-                    activeTool === 'stamp' || openPopover === 'stamps'
-                      ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
-                  )}
-                >
-                  <Stamp className="h-4 w-4" aria-hidden="true" />
-                </button>
-                {openPopover === 'stamps' && (
-                  <ToolbarPopoverAnchor anchorRef={stampsAnchorRef} preferAlign="right">
-                    <GeometryStampsPopover
-                      config={stampConfig}
-                      onChange={setStampConfig}
-                      onSelectAndActivate={(next) => {
-                        setStampConfig(next);
-                        setActiveTool('stamp');
-                        setOpenPopover(null);
-                      }}
-                      onClose={() => setOpenPopover(null)}
-                    />
-                  </ToolbarPopoverAnchor>
-                )}
-              </div>
-            </div>
-
-            <div className="hidden h-6 w-px bg-[var(--border-hairline)] lg:block" />
-
-            {/* CỤM 3: Bộ công cụ Chuyên môn Toán học — Công thức · Dựng hình · Hình 3D · Đồ thị f(x) · Bảng biến thiên */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <div ref={formulaAnchorRef} className="relative">
-                <button
-                  type="button"
-                  data-testid="ink-formula-btn"
-                  onClick={() => {
-                    setEditingTextId(selectedText ? selectedText.id : null);
-                    togglePopover('formula');
-                  }}
-                  title="Chèn hoặc chỉnh sửa Công thức Toán học trực quan (KaTeX, phân số, tích phân, hệ phương trình, ma trận)"
-                  className={cn(
-                    'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-3 text-[13px] font-semibold transition-colors',
-                    openPopover === 'formula' || activeTool === 'text'
-                      ? 'border-[#6D28D9] bg-[#6D28D9] text-white shadow-xs'
-                      : 'border-[#6D28D9]/35 bg-[#F6F3FF] text-[#6D28D9] hover:bg-[#EDE7FE] dark:border-[#A78BFA]/35 dark:bg-[#191528] dark:text-[#C4B5FD]',
-                  )}
-                >
-                  <Sigma className="h-4 w-4" aria-hidden="true" />
-                  <span>Công thức</span>
-                </button>
-                {openPopover === 'formula' && (
-                  <ToolbarPopoverAnchor anchorRef={formulaAnchorRef} preferAlign="left">
-                    <InkFormulaEditorPopover
-                      key={editingText?.id ?? 'new-formula'}
-                      initialItem={editingText}
-                      defaultColor={activePenPreset.color}
-                      onSave={(payload) => {
-                        if (editingText) {
-                          updateText(editingText.id, payload);
-                        } else {
-                          const id = makeLocalId('txt');
-                          const offset = (activePage.texts.length % 6) * 28;
-                          addText({
-                            id,
-                            x: Math.round(dims.width * 0.24) + (offset % 56),
-                            y: 165 + offset,
-                            ...payload,
-                          });
-                          setActiveTool('select');
-                          setSelectedIds(new Set([id]));
-                        }
-                        setEditingTextId(null);
-                        setOpenPopover(null);
-                      }}
-                      onDelete={
-                        editingText
-                          ? () => {
-                              deleteText(editingText.id);
-                              setSelectedIds(new Set());
-                              setEditingTextId(null);
-                              setOpenPopover(null);
-                            }
-                          : undefined
-                      }
-                      onClose={() => {
-                        setEditingTextId(null);
-                        setOpenPopover(null);
-                      }}
-                    />
-                  </ToolbarPopoverAnchor>
-                )}
-              </div>
-
-              <button
-                type="button"
-                data-testid="ink-geo-btn"
-                onClick={() => {
-                  setOpenPopover(null);
-                  setGeoPendingPts([]);
-                  setGeoPendingCurveId(null);
-                  setActiveTool((prev) => (prev === 'geo' ? 'pen' : 'geo'));
-                }}
-                title="Chế độ Dựng Hình Động GeoGebra trực tiếp trên trang giấy (Điểm, Tỉ lệ, Trung điểm, Trọng tâm, Giao điểm, Đường cao AH, Vuông góc/Song song, Đường tròn, Elip, Mặt phẳng)"
-                aria-pressed={activeTool === 'geo'}
-                className={cn(
-                  'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-3 text-[13px] font-semibold transition-colors',
-                  activeTool === 'geo'
-                    ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white shadow-xs'
-                    : 'border-[#1D4ED8]/35 bg-[#EFF5FE] text-[#1D4ED8] hover:bg-[#E0ECFD] dark:border-[#60A5FA]/35 dark:bg-[#121D2B] dark:text-[#93C5FD]',
-                )}
-              >
-                <Compass className="h-4 w-4" aria-hidden="true" />
-                <span>Dựng hình</span>
-              </button>
-
-              <div ref={solid3dAnchorRef} className="relative">
-                <button
-                  type="button"
-                  data-testid="ink-solid3d-btn"
-                  onClick={() => {
-                    setEditingSolidId(null);
-                    togglePopover('solid3d');
-                  }}
-                  title="Chèn Hình học không gian 3D tương tác (đặt tên đỉnh, hình trơn, dựng điểm tỉ lệ trượt cạnh, trọng tâm, đường cao, mặt phẳng)"
-                  className={cn(
-                    'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-3 text-[13px] font-semibold transition-colors',
-                    openPopover === 'solid3d'
-                      ? 'border-[#17332C] bg-[#17332C] text-white'
-                      : 'border-[#1D4F6E]/35 bg-[#F3F8FB] text-[#1D4F6E] hover:bg-[#E4F0F7] dark:border-[#64A8D1]/35 dark:bg-[#131C22] dark:text-[#64A8D1]',
-                  )}
-                >
-                  <Box className="h-4 w-4" aria-hidden="true" />
-                  <span>Hình 3D</span>
-                </button>
-                {openPopover === 'solid3d' && (
-                  <ToolbarPopoverAnchor anchorRef={solid3dAnchorRef} preferAlign="right">
-                    <Solid3DPopover
-                      key={editingSolid?.id ?? 'new-solid'}
-                      initialSolid={editingSolid}
-                      onInsert={handleInsertSolid3D}
-                      onUpdateExisting={(solidId, patch) => {
-                        updateSolid3D(solidId, patch);
-                        setEditingSolidId(null);
-                      }}
-                      onClose={() => {
-                        setEditingSolidId(null);
-                        setOpenPopover(null);
-                      }}
-                    />
-                  </ToolbarPopoverAnchor>
-                )}
-              </div>
-
-              <div ref={graphAnchorRef} className="relative">
-                <button
-                  type="button"
-                  data-testid="ink-graph-btn"
-                  onClick={() => togglePopover('graph')}
-                  title="Nhập biểu thức hàm số & vẽ đồ thị Oxy, điểm đặc biệt, tích phân"
-                  className={cn(
-                    'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-3 text-[13px] font-semibold transition-colors',
-                    openPopover === 'graph'
-                      ? 'border-[#17332C] bg-[#17332C] text-white'
-                      : 'border-[#1B5E4A]/35 bg-[#F2F9F6] text-[#1B5E4A] hover:bg-[#E2F3EC] dark:border-[#52B394]/35 dark:bg-[#111F1A] dark:text-[#52B394]',
-                  )}
-                >
-                  <TrendingUp className="h-4 w-4" aria-hidden="true" />
-                  <span>Đồ thị f(x)</span>
-                </button>
-                {openPopover === 'graph' && (
-                  <ToolbarPopoverAnchor anchorRef={graphAnchorRef} preferAlign="right">
-                    <FunctionGraphPopover
-                      onInsert={handleInsertGraph}
-                      onClose={() => setOpenPopover(null)}
-                    />
-                  </ToolbarPopoverAnchor>
-                )}
-              </div>
-
-              <div ref={variationAnchorRef} className="relative">
-                <button
-                  type="button"
-                  data-testid="ink-variation-btn"
-                  onClick={() => {
-                    setEditingTableId(null);
-                    togglePopover('variation');
-                  }}
-                  title="Tạo & chèn Bảng biến thiên / Bảng xét dấu chuẩn Toán THPT"
-                  className={cn(
-                    'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-3 text-[13px] font-semibold transition-colors',
-                    openPopover === 'variation'
-                      ? 'border-[#17332C] bg-[#17332C] text-white'
-                      : 'border-[#8C5828]/35 bg-[#FDF8F3] text-[#8C5828] hover:bg-[#F5EADC] dark:border-[#D4AF6A]/35 dark:bg-[#1D1813] dark:text-[#D4AF6A]',
-                  )}
-                >
-                  <Table2 className="h-4 w-4" aria-hidden="true" />
-                  <span className="hidden xl:inline">Bảng biến thiên</span>
-                  <span className="xl:hidden">BBT</span>
-                </button>
-                {openPopover === 'variation' && (
-                  <ToolbarPopoverAnchor anchorRef={variationAnchorRef} preferAlign="right">
-                    <VariationTablePopover
-                      key={editingTable?.id ?? 'new-vt'}
-                      initialTable={editingTable}
-                      onInsert={handleInsertVariationTable}
-                      onUpdateExisting={(tableId, patch) => {
-                        updateVariationTable(tableId, patch);
-                        setEditingTableId(null);
-                      }}
-                      onClose={() => {
-                        setEditingTableId(null);
-                        setOpenPopover(null);
-                      }}
-                    />
-                  </ToolbarPopoverAnchor>
-                )}
-              </div>
-            </div>
-          </div>
-        </header>
+      {openPopover === 'shapes' && (
+        <div className="fixed top-15 right-3 z-40 print:hidden">
+          <ShapePickerPopover
+            activeShape={activeShape}
+            onSelectShape={(kind) => {
+              setActiveShape(kind);
+              setActiveTool('shape');
+              setOpenPopover(null);
+            }}
+            onSelectTextTool={() => {
+              setActiveTool('text');
+              setOpenPopover(null);
+            }}
+          />
+        </div>
       )}
 
       {/* THANH CÔNG CỤ DỰNG HÌNH ĐỘNG KIỂU GEOGEBRA (HIỆN KHI BẬT CHẾ ĐỘ DỰNG HÌNH) */}
       {activeTool === 'geo' && (
-        <GeoGebraToolbar
-          activeGeoTool={geoTool}
-          onSelectGeoTool={(tool) => {
-            setGeoTool(tool);
-            setGeoPendingPts([]);
-            setGeoPendingCurveId(null);
-          }}
-          lineStyle={geoLineStyle}
-          onChangeLineStyle={setGeoLineStyle}
-          color={geoColor}
-          onChangeColor={setGeoColor}
-          stepHint={geoStepHint}
-          pendingCount={geoPendingPts.length + (geoPendingCurveId ? 1 : 0)}
-          onCancelPending={() => {
-            setGeoPendingPts([]);
-            setGeoPendingCurveId(null);
-            geoPressStartRef.current = null;
-          }}
-          onClosePolygon={closePendingGeoPolygon}
-          selectedObject={selectedGeoObject}
-          onUpdateSelected={(patch) => {
-            if (geoSelectedId) updateGeoObject(geoSelectedId, patch);
-          }}
-          onDeleteSelected={() => {
-            if (geoSelectedId) deleteGeoObject(geoSelectedId);
-          }}
-          onExitGeoMode={() => {
-            setGeoPendingPts([]);
-            setGeoPendingCurveId(null);
-            setGeoHoveredHit(null);
-            setActiveTool('pen');
-          }}
-        />
+        <div className={cn(!isTeachMode && 'pt-14')}>
+          <GeoGebraToolbar
+            activeGeoTool={geoTool}
+            onSelectGeoTool={(tool) => {
+              setGeoTool(tool);
+              setGeoPendingPts([]);
+              setGeoPendingCurveId(null);
+            }}
+            lineStyle={geoLineStyle}
+            onChangeLineStyle={setGeoLineStyle}
+            color={geoColor}
+            onChangeColor={setGeoColor}
+            stepHint={geoStepHint}
+            pendingCount={geoPendingPts.length + (geoPendingCurveId ? 1 : 0)}
+            onCancelPending={() => {
+              setGeoPendingPts([]);
+              setGeoPendingCurveId(null);
+              geoPressStartRef.current = null;
+            }}
+            onClosePolygon={closePendingGeoPolygon}
+            selectedObject={selectedGeoObject}
+            onUpdateSelected={(patch) => {
+              if (geoSelectedId) updateGeoObject(geoSelectedId, patch);
+            }}
+            onDeleteSelected={() => {
+              if (geoSelectedId) deleteGeoObject(geoSelectedId);
+            }}
+            onExitGeoMode={() => {
+              setGeoPendingPts([]);
+              setGeoPendingCurveId(null);
+              setGeoHoveredHit(null);
+              setActiveTool('pen');
+            }}
+          />
+        </div>
       )}
 
-      {/* ========================================================================
-          KHU VỰC CHÍNH: CỘT THƯ MỤC ĐA CẤP & TRANG VỞ + TRANG GIẤY VIẾT CANVAS
-          ======================================================================== */}
+      {/* KHU VỰC VIẾT TRÀN VIỀN 100% CHIỀU RỘNG + CUỘN DỌC LIỀN MẠCH */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        {/* CỘT THƯ MỤC ĐA CẤP & TRANG THUMBNAIL BÊN TRÁI (Ẩn tự động khi Tập giảng để tối đa mặt bảng) */}
-        {showPagesSidebar && !isTeachMode && (
-          <FolderNotebookSidebar
-            folders={folders}
-            notebooks={bucket.notebooks}
-            activeNotebook={activeNotebook}
-            onSelectNotebook={selectNotebook}
-            onCreateNotebook={createNotebook}
-            onRenameNotebook={renameNotebook}
-            onRenameActiveNotebook={renameActiveNotebook}
-            onDeleteNotebook={deleteNotebook}
-            onMoveNotebook={moveNotebookToFolder}
-            onCreateFolder={createFolder}
-            onRenameFolder={renameFolder}
-            onDeleteFolder={deleteFolder}
-            onSelectPage={selectPage}
-            onAddPage={addPage}
-            onDuplicatePage={(idx) => {
-              selectPage(idx);
-              duplicateActivePage();
-            }}
-            onDeletePage={deletePage}
-          />
-        )}
-
-        {/* BÀN VIẾT CANVAS TƯƠNG TÁC + THANH NỔI ZOOM & CHUYỂN TRANG GÓC DƯỚI PHẢI */}
         <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
           <div
             ref={scrollViewportRef}
             data-testid="math-ink-scroll-viewport"
-            className="os-thin-scrollbar relative flex-1 overflow-auto p-5 pb-20 sm:p-8 sm:pb-24"
+            onScroll={handleViewportScroll}
+            className={cn(
+              'os-thin-scrollbar relative flex-1 overflow-auto px-4 pb-24 sm:px-8',
+              !isTeachMode && activeTool !== 'geo' ? 'pt-16' : 'pt-5',
+            )}
           >
             {/* THẺ ĐỀ BÀI GHIM NỔI TỪ BÀI GIẢNG (Nháp trên Bảng viết ↗) */}
             {pinnedExercise && (
@@ -4769,45 +4200,8 @@ export function MathInkPage() {
               </div>
             )}
 
-            {/* Thanh nổi khi đang ở chế độ Đóng dấu Hình học */}
-            {activeTool === 'stamp' && (
-              <div
-                data-testid="ink-stamp-bar"
-                className="sticky top-2 z-20 mx-auto mb-3 flex w-fit flex-wrap items-center gap-2 rounded-full border border-[var(--accent-os)]/35 bg-[var(--bg-workspace)]/95 px-3.5 py-1.5 text-xs shadow-lg backdrop-blur-md"
-              >
-                <span className="font-semibold text-[var(--accent-os)]">
-                  Đang đóng dấu · Chạm vào giấy để gắn ({stampConfig.rotationDeg}°)
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setStampConfig((c) => ({ ...c, rotationDeg: (c.rotationDeg - 15 + 360) % 360 }))
-                  }
-                  className="cursor-pointer rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[10.5px]"
-                >
-                  -15°
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setStampConfig((c) => ({ ...c, rotationDeg: (c.rotationDeg + 15) % 360 }))
-                  }
-                  className="cursor-pointer rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[10.5px]"
-                >
-                  +15°
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTool('pen')}
-                  className="cursor-pointer rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-medium hover:text-[var(--accent-os)]"
-                >
-                  Xong
-                </button>
-              </div>
-            )}
-
             {/* Thanh nổi thao tác nhanh khi đang chọn đối tượng (Di chuyển, Thu/Phóng, Xoay, Dựng hình 3D, Bảng biến thiên, Xóa) */}
-            {selectedIds.size > 0 && (
+            {selectedIds.size > 0 && !lassoBounds && (
               <div
                 data-testid="ink-selection-bar"
                 className="sticky top-2 z-20 mx-auto mb-3 flex w-fit flex-wrap items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-workspace)]/95 px-3.5 py-1.5 text-xs shadow-lg backdrop-blur-md"
@@ -4933,39 +4327,6 @@ export function MathInkPage() {
                   </div>
                 )}
 
-                {selectedStamp && (
-                  <div className="inline-flex items-center gap-1 border-l border-[var(--border-hairline)] pl-1.5">
-                    <button
-                      type="button"
-                      onClick={() => handleScaleSelectedStamp(-6)}
-                      className="cursor-pointer rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[10.5px]"
-                    >
-                      - Cỡ
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleScaleSelectedStamp(6)}
-                      className="cursor-pointer rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[10.5px]"
-                    >
-                      + Cỡ
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleRotateSelectedStamp(-15)}
-                      className="cursor-pointer rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[10.5px]"
-                    >
-                      -15°
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleRotateSelectedStamp(15)}
-                      className="cursor-pointer rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[10.5px]"
-                    >
-                      +15°
-                    </button>
-                  </div>
-                )}
-
                 <button
                   type="button"
                   data-testid="selected-delete-btn"
@@ -4979,7 +4340,6 @@ export function MathInkPage() {
                       variationTables: (page.variationTables ?? []).filter(
                         (t) => !selectedIds.has(t.id),
                       ),
-                      stamps: (page.stamps ?? []).filter((st) => !selectedIds.has(st.id)),
                       geoObjects: removeGeoObjectsWithCascade(page.geoObjects, selectedIds),
                       texts: page.texts.filter((t) => !selectedIds.has(t.id)),
                       images: page.images.filter((im) => !selectedIds.has(im.id)),
@@ -5002,98 +4362,242 @@ export function MathInkPage() {
               </div>
             )}
 
-            {/* TỜ GIẤY VỞ Ô LY TOÁN HỌC (w-fit mx-auto giúp cuộn ngang/dọc mượt mà ở mọi mức Zoom tới 300%) */}
-            <div className="mx-auto w-fit">
-              <div
-                ref={paperBoxRef}
-                className="relative touch-none overflow-hidden rounded-lg border border-[var(--border-hairline)] shadow-[0_18px_46px_-22px_rgba(17,26,24,0.3)]"
-                style={{
-                  width: Math.round(dims.width * zoom),
-                  height: Math.round(dims.height * zoom),
-                }}
-              >
-                {/* Lớp tĩnh (Static Layer): áp CSS transform mượt 60fps trong lúc đang zoom, vẽ lại vector sau 120ms */}
-                <canvas
-                  ref={canvasRef}
-                  data-testid="math-ink-canvas"
-                  onPointerDown={handleCanvasPointerDown}
-                  onPointerMove={handleCanvasPointerMove}
-                  onPointerUp={handleCanvasPointerUp}
-                  onPointerCancel={handleCanvasPointerUp}
-                  onDoubleClick={(e) => {
-                    const host = paperBoxRef.current ?? canvasRef.current;
-                    if (!host) return;
-                    const rect = host.getBoundingClientRect();
-                    const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * dims.width;
-                    const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * dims.height;
-                    for (let i = activePage.texts.length - 1; i >= 0; i -= 1) {
-                      const t = activePage.texts[i]!;
-                      if (x >= t.x - 14 && x <= t.x + 260 && y >= t.y - 32 && y <= t.y + 36) {
-                        setSelectedIds(new Set([t.id]));
-                        setEditingTextId(t.id);
-                        setOpenPopover('formula');
-                        return;
-                      }
-                    }
-                  }}
-                  onPointerLeave={() => {
-                    if (penHoverCursorRef.current !== null) {
-                      penHoverCursorRef.current = null;
-                      scheduleActiveLayerRender();
-                    }
-                    if (activeTool === 'geo' || activeTool === 'select') {
-                      setGeoHoveredHit(null);
-                      setGeoCursor(null);
-                    }
-                  }}
-                  style={
-                    Math.abs(zoom - settledZoom) > 1e-4
-                      ? {
-                          width: dims.width * settledZoom,
-                          height: dims.height * settledZoom,
-                          transform: `scale(${zoom / settledZoom})`,
-                          transformOrigin: '0 0',
-                          willChange: 'transform',
+            {/* CUỘN DỌC LIỀN MẠCH NHIỀU TRANG (khoảng hở 20px, tọa độ cục bộ theo trang, render vùng nhìn ±1 trang) */}
+            <div className="mx-auto flex w-fit flex-col items-center gap-5">
+              {activeNotebook.pages.map((pg, pageIdx) => {
+                const isCurrentActivePage = pageIdx === activeNotebook.activePageIndex;
+                if (!isCurrentActivePage) {
+                  return (
+                    <div
+                      key={pg.id}
+                      ref={(el) => {
+                        if (el) pageWrapperRefs.current.set(pageIdx, el);
+                        else pageWrapperRefs.current.delete(pageIdx);
+                      }}
+                    >
+                      <InkPassivePageCanvas
+                        page={pg}
+                        pageIndex={pageIdx}
+                        width={dims.width}
+                        height={dims.height}
+                        zoom={zoom}
+                        paper={activeNotebook.paper}
+                        smartDarkBoard={smartDarkBoard}
+                        isNearViewport={Math.abs(pageIdx - visiblePageIndex) <= 1}
+                        imageCache={imageCacheRef.current}
+                        imageCacheTick={imageCacheTick}
+                        onActivate={(idx) => {
+                          selectPage(idx);
+                          setVisiblePageIndex(idx);
+                        }}
+                      />
+                    </div>
+                  );
+                }
+
+                const activeLassoBox = lassoTransformBox ?? lassoBounds;
+
+                return (
+                  <div
+                    key={pg.id}
+                    ref={(el) => {
+                      if (el) pageWrapperRefs.current.set(pageIdx, el);
+                      else pageWrapperRefs.current.delete(pageIdx);
+                    }}
+                  >
+                    <div
+                      ref={paperBoxRef}
+                      className="relative touch-none overflow-hidden rounded-lg border border-[var(--border-hairline)] shadow-[0_18px_46px_-22px_rgba(17,26,24,0.3)]"
+                      style={{
+                        width: Math.round(dims.width * zoom),
+                        height: Math.round(dims.height * zoom),
+                        backgroundColor: smartDarkBoard
+                          ? SMART_DARK_BOARD_BG
+                          : activeNotebook.paper.backgroundColor,
+                      }}
+                    >
+                      {/* Lớp tĩnh (Static Layer): áp CSS transform mượt 60fps trong lúc đang zoom, vẽ lại vector sau 120ms */}
+                      <canvas
+                        ref={canvasRef}
+                        data-testid="math-ink-canvas"
+                        onPointerDown={handleCanvasPointerDown}
+                        onPointerMove={handleCanvasPointerMove}
+                        onPointerUp={handleCanvasPointerUp}
+                        onPointerCancel={handleCanvasPointerUp}
+                        onDoubleClick={(e) => {
+                          const host = paperBoxRef.current ?? canvasRef.current;
+                          if (!host) return;
+                          const rect = host.getBoundingClientRect();
+                          const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * dims.width;
+                          const y =
+                            ((e.clientY - rect.top) / Math.max(1, rect.height)) * dims.height;
+                          for (let i = activePage.texts.length - 1; i >= 0; i -= 1) {
+                            const t = activePage.texts[i]!;
+                            if (
+                              x >= t.x - 14 &&
+                              x <= t.x + 260 &&
+                              y >= t.y - 32 &&
+                              y <= t.y + 36
+                            ) {
+                              setSelectedIds(new Set([t.id]));
+                              setEditingTextId(t.id);
+                              setOpenPopover('formula');
+                              return;
+                            }
+                          }
+                        }}
+                        onPointerLeave={() => {
+                          if (penHoverCursorRef.current !== null) {
+                            penHoverCursorRef.current = null;
+                            scheduleActiveLayerRender();
+                          }
+                          if (activeTool === 'geo' || activeTool === 'select') {
+                            setGeoHoveredHit(null);
+                            setGeoCursor(null);
+                          }
+                        }}
+                        style={
+                          Math.abs(zoom - settledZoom) > 1e-4
+                            ? {
+                                width: dims.width * settledZoom,
+                                height: dims.height * settledZoom,
+                                transform: `scale(${zoom / settledZoom})`,
+                                transformOrigin: '0 0',
+                                willChange: 'transform',
+                              }
+                            : undefined
                         }
-                      : undefined
-                  }
-                  className={cn(
-                    'block h-full w-full touch-none select-none',
-                    (activeTool === 'pan' || isSpaceHeld) && 'cursor-grab active:cursor-grabbing',
-                    activeTool === 'pen' && !isSpaceHeld && 'cursor-crosshair',
-                    activeTool === 'shape' && !isSpaceHeld && 'cursor-crosshair',
-                    activeTool === 'stamp' && !isSpaceHeld && 'cursor-copy',
-                    activeTool === 'laser' && !isSpaceHeld && 'cursor-crosshair',
-                    activeTool === 'eraser' && !isSpaceHeld && 'cursor-cell',
-                    activeTool === 'select' &&
-                      !isSpaceHeld &&
-                      (geoHoveredHit ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'),
-                    activeTool === 'text' && !isSpaceHeld && 'cursor-text',
-                    activeTool === 'geo' &&
-                      !isSpaceHeld &&
-                      (geoTool === 'move'
-                        ? geoHoveredHit
-                          ? 'cursor-grab active:cursor-grabbing'
-                          : 'cursor-default'
-                        : geoTool === 'eraser'
-                          ? 'cursor-cell'
-                          : 'cursor-crosshair'),
-                  )}
-                />
+                        className={cn(
+                          'block h-full w-full touch-none select-none',
+                          (activeTool === 'pan' || isSpaceHeld) &&
+                            'cursor-grab active:cursor-grabbing',
+                          activeTool === 'pen' && !isSpaceHeld && 'cursor-crosshair',
+                          activeTool === 'shape' && !isSpaceHeld && 'cursor-crosshair',
+                          activeTool === 'laser' && !isSpaceHeld && 'cursor-crosshair',
+                          activeTool === 'eraser' && !isSpaceHeld && 'cursor-cell',
+                          activeTool === 'select' &&
+                            !isSpaceHeld &&
+                            (geoHoveredHit
+                              ? 'cursor-grab active:cursor-grabbing'
+                              : selectionMode === 'lasso'
+                                ? 'cursor-crosshair'
+                                : 'cursor-default'),
+                          activeTool === 'text' && !isSpaceHeld && 'cursor-text',
+                          activeTool === 'geo' &&
+                            !isSpaceHeld &&
+                            (geoTool === 'move'
+                              ? geoHoveredHit
+                                ? 'cursor-grab active:cursor-grabbing'
+                                : 'cursor-default'
+                              : geoTool === 'eraser'
+                                ? 'cursor-cell'
+                                : 'cursor-crosshair'),
+                        )}
+                      />
 
-                {/* Lớp động (Active Stroke Layer): desynchronized 2D canvas, chỉ vẽ nét đang kéo & con trỏ đầu bút hover */}
-                <canvas
-                  ref={activeCanvasRef}
-                  data-testid="math-ink-active-canvas"
-                  className="pointer-events-none absolute inset-0 z-12 h-full w-full touch-none"
-                />
+                      {/* Lớp động (Active Stroke Layer): desynchronized 2D canvas, chỉ vẽ nét đang kéo, vùng Lasso & con trỏ bút hover */}
+                      <canvas
+                        ref={activeCanvasRef}
+                        data-testid="math-ink-active-canvas"
+                        className="pointer-events-none absolute inset-0 z-12 h-full w-full touch-none"
+                      />
 
-                {/* Lớp phủ tia Laser trình chiếu 60fps (trong suốt, không chặn con trỏ) */}
-                <canvas
-                  ref={laserCanvasRef}
-                  data-testid="math-ink-laser-canvas"
-                  className="pointer-events-none absolute inset-0 z-15 h-full w-full"
-                />
+                      {/* Lớp phủ tia Laser trình chiếu 60fps (trong suốt, không chặn con trỏ) */}
+                      <canvas
+                        ref={laserCanvasRef}
+                        data-testid="math-ink-laser-canvas"
+                        className="pointer-events-none absolute inset-0 z-15 h-full w-full"
+                      />
+
+                      {/* Khung khoanh chọn Lasso: kéo dời, thu phóng 4 góc & thanh mini đổi màu / nhân bản / xóa */}
+                      {activeLassoBox && (
+                        <div
+                          data-testid="ink-lasso-selection-box"
+                          onPointerDown={startLassoDrag}
+                          style={{
+                            left: `${(activeLassoBox.minX / dims.width) * 100}%`,
+                            top: `${(activeLassoBox.minY / dims.height) * 100}%`,
+                            width: `${(Math.max(18, activeLassoBox.width) / dims.width) * 100}%`,
+                            height: `${(Math.max(18, activeLassoBox.height) / dims.height) * 100}%`,
+                          }}
+                          className="absolute z-18 cursor-move rounded-md border-2 border-dashed border-[#2563EB] bg-[#2563EB]/6"
+                        >
+                          {/* Thanh mini nổi gọn trên khung chọn */}
+                          <div
+                            data-testid="ink-lasso-mini-bar"
+                            onPointerDown={(ev) => ev.stopPropagation()}
+                            className="absolute -top-11 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-workspace)]/96 px-2 py-1 shadow-lg backdrop-blur-md"
+                          >
+                            {LASSO_QUICK_COLORS.map((hex) => (
+                              <button
+                                key={hex}
+                                type="button"
+                                aria-label={`Đổi màu nét chọn sang ${hex}`}
+                                title="Đổi màu nhanh"
+                                onClick={() => handleRecolorSelectedStrokes(hex)}
+                                style={{ backgroundColor: hex }}
+                                className="h-4 w-4 cursor-pointer rounded-full border border-black/20 transition-transform hover:scale-120"
+                              />
+                            ))}
+                            <span className="mx-0.5 h-4 w-px bg-[var(--border-hairline)]" />
+                            <button
+                              type="button"
+                              data-testid="lasso-duplicate-btn"
+                              onClick={handleDuplicateSelectedStrokes}
+                              title="Nhân bản nét đang chọn (Ctrl+D)"
+                              aria-label="Nhân bản nét đang chọn (Ctrl+D)"
+                              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent-os)]"
+                            >
+                              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              data-testid="lasso-delete-btn"
+                              onClick={() => {
+                                commitPageMutation((page) => ({
+                                  ...page,
+                                  strokes: page.strokes.filter((s) => !selectedIds.has(s.id)),
+                                }));
+                                setSelectedIds(new Set());
+                              }}
+                              title="Xóa nét đang chọn (Delete)"
+                              aria-label="Xóa nét đang chọn"
+                              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[#DC2626] hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                          </div>
+
+                          <button
+                            type="button"
+                            data-testid="lasso-handle-nw"
+                            aria-label="Thu phóng vùng chọn góc trên trái"
+                            onPointerDown={(ev) => startLassoCornerScale('nw', ev)}
+                            className="absolute -top-2 -left-2 h-3.5 w-3.5 cursor-nwse-resize rounded-full border-2 border-white bg-[#2563EB] shadow-sm"
+                          />
+                          <button
+                            type="button"
+                            data-testid="lasso-handle-ne"
+                            aria-label="Thu phóng vùng chọn góc trên phải"
+                            onPointerDown={(ev) => startLassoCornerScale('ne', ev)}
+                            className="absolute -top-2 -right-2 h-3.5 w-3.5 cursor-nesw-resize rounded-full border-2 border-white bg-[#2563EB] shadow-sm"
+                          />
+                          <button
+                            type="button"
+                            data-testid="lasso-handle-sw"
+                            aria-label="Thu phóng vùng chọn góc dưới trái"
+                            onPointerDown={(ev) => startLassoCornerScale('sw', ev)}
+                            className="absolute -bottom-2 -left-2 h-3.5 w-3.5 cursor-nesw-resize rounded-full border-2 border-white bg-[#2563EB] shadow-sm"
+                          />
+                          <button
+                            type="button"
+                            data-testid="lasso-handle-se"
+                            aria-label="Thu phóng vùng chọn góc dưới phải"
+                            onPointerDown={(ev) => startLassoCornerScale('se', ev)}
+                            className="absolute -right-2 -bottom-2 h-3.5 w-3.5 cursor-nwse-resize rounded-full border-2 border-white bg-[#2563EB] shadow-sm"
+                          />
+                        </div>
+                      )}
 
                 {/* Khung thu/phóng trực tiếp 4 góc cho Hình 3D, Đồ thị, Ảnh & Hình 2D đang chọn */}
                 {(resizingBox ?? selectedResizable) &&
@@ -5163,7 +4667,7 @@ export function MathInkPage() {
                       style={{
                         left: `${(t.x / dims.width) * 100}%`,
                         top: `${((t.y - t.fontSize * 0.92) / dims.height) * 100}%`,
-                        color: t.color,
+                        color: mapColorForSmartDarkBoard(t.color, smartDarkBoard),
                         fontSize: `${Math.max(11, Math.round(t.fontSize * zoom))}px`,
                       }}
                       onDoubleClick={(e) => {
@@ -5336,23 +4840,43 @@ export function MathInkPage() {
                     <span className="text-[10.5px] text-[#4A5955]">Vẽ sát mép trên</span>
                   </div>
                 )}
-              </div>
+                    </div>
+                  </div>
+                );
+              })}
+
+              {/* Nút + Thêm trang gọn ở cuối dòng cuộn dọc liền mạch */}
+              <button
+                type="button"
+                data-testid="continuous-add-page-btn"
+                onClick={() => {
+                  addPage();
+                  setVisiblePageIndex(activeNotebook.pages.length);
+                }}
+                className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-workspace)]/85 px-5 text-xs font-semibold text-[var(--text-secondary)] shadow-2xs transition-colors hover:border-[var(--accent-os)] hover:text-[var(--accent-os)]"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                <span>Thêm trang mới</span>
+              </button>
             </div>
           </div>
 
-          {/* THANH NỔI GÓC DƯỚI PHẢI: CHUYỂN TRANG NHANH + ZOOM TỰ DO (35%–300%) */}
+          {/* THANH NỔI GÓC DƯỚI PHẢI: VIÊN THUỐC TRANG (< Trang 1/n > + Trang) + ZOOM TỰ DO */}
           <div
             data-testid="ink-viewport-hud"
             className="pointer-events-none absolute right-4 bottom-4 z-30 flex items-center gap-2"
           >
-            {/* Cụm Chuyển trang nhanh */}
-            <div className="pointer-events-auto flex items-center gap-0.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)]/95 p-1 shadow-lg backdrop-blur-md">
+            {/* Cụm Chuyển trang nhanh + bấm vào Trang 1/n để mở bảng quản lý / đảo thứ tự / xóa trang */}
+            <div
+              ref={pagesPillAnchorRef}
+              className="pointer-events-auto relative flex items-center gap-0.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)]/95 p-1 shadow-lg backdrop-blur-md"
+            >
               <button
                 type="button"
                 data-testid="hud-prev-page"
                 onClick={() => {
                   if (activeNotebook.activePageIndex > 0) {
-                    selectPage(activeNotebook.activePageIndex - 1);
+                    scrollToPageIndex(activeNotebook.activePageIndex - 1);
                   }
                 }}
                 disabled={activeNotebook.activePageIndex <= 0}
@@ -5362,15 +4886,23 @@ export function MathInkPage() {
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               </button>
-              <span className="min-w-[66px] px-1.5 text-center font-mono text-[12px] font-semibold text-[var(--text-main)] select-none">
-                Trang {activeNotebook.activePageIndex + 1}/{activeNotebook.pages.length}
-              </span>
+              <button
+                type="button"
+                data-testid="hud-pages-toggle"
+                onClick={() => togglePopover('pages')}
+                title="Bấm để mở danh sách trang, nhảy nhanh, đảo thứ tự hoặc xóa trang"
+                aria-label="Mở bảng quản lý trang"
+                className="min-w-[74px] cursor-pointer rounded-lg px-2 py-1 text-center font-mono text-[12px] font-semibold text-[var(--text-main)] select-none hover:bg-[var(--bg-surface)]"
+              >
+                Trang {Math.min(visiblePageIndex + 1, activeNotebook.pages.length)}/
+                {activeNotebook.pages.length}
+              </button>
               <button
                 type="button"
                 data-testid="hud-next-page"
                 onClick={() => {
                   if (activeNotebook.activePageIndex < activeNotebook.pages.length - 1) {
-                    selectPage(activeNotebook.activePageIndex + 1);
+                    scrollToPageIndex(activeNotebook.activePageIndex + 1);
                   }
                 }}
                 disabled={activeNotebook.activePageIndex >= activeNotebook.pages.length - 1}
@@ -5384,13 +4916,132 @@ export function MathInkPage() {
               <button
                 type="button"
                 data-testid="hud-add-page"
-                onClick={addPage}
+                onClick={() => {
+                  addPage();
+                  setVisiblePageIndex(activeNotebook.pages.length);
+                }}
                 className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg px-2 text-[12px] font-medium text-[var(--accent-os)] hover:bg-[var(--accent-os)]/10"
                 title="Thêm trang mới vào cuối vở"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Trang</span>
               </button>
+
+              {openPopover === 'pages' && (
+                <ToolbarPopoverAnchor
+                  anchorRef={pagesPillAnchorRef}
+                  preferAlign="right"
+                  preferPlacement="top"
+                >
+                  <div
+                    data-testid="ink-pages-popover"
+                    className="w-[280px] rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-3 text-[var(--text-main)] shadow-2xl"
+                  >
+                    <div className="mb-2 flex items-center justify-between">
+                      <span className="text-xs font-bold">
+                        Danh sách trang ({activeNotebook.pages.length})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          addPage();
+                          setVisiblePageIndex(activeNotebook.pages.length);
+                        }}
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-[var(--accent-os)] px-2 py-0.5 text-[11px] font-semibold text-white"
+                      >
+                        <Plus className="h-3 w-3" aria-hidden="true" />
+                        <span>Thêm</span>
+                      </button>
+                    </div>
+                    <div className="os-thin-scrollbar max-h-[260px] space-y-1.5 overflow-y-auto pr-0.5">
+                      {activeNotebook.pages.map((pg, idx) => {
+                        const isActive = idx === activeNotebook.activePageIndex;
+                        const count =
+                          pg.strokes.length +
+                          pg.shapes.length +
+                          pg.solids3d.length +
+                          pg.graphs.length +
+                          (pg.variationTables?.length ?? 0) +
+                          (pg.geoObjects?.length ?? 0) +
+                          pg.texts.length +
+                          pg.images.length;
+                        return (
+                          <div
+                            key={pg.id}
+                            className={cn(
+                              'flex items-center justify-between gap-1.5 rounded-xl border px-2.5 py-1.5',
+                              isActive
+                                ? 'border-[var(--accent-os)] bg-[var(--accent-os)]/8'
+                                : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]/70',
+                            )}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => {
+                                scrollToPageIndex(idx);
+                                setOpenPopover(null);
+                              }}
+                              className="flex min-w-0 flex-1 cursor-pointer flex-col text-left"
+                            >
+                              <span className="font-mono text-xs font-semibold">
+                                Trang {idx + 1}
+                              </span>
+                              <span className="text-[10.5px] text-[var(--text-muted)]">
+                                {count > 0 ? `${count} phần tử` : 'Trang trống'}
+                              </span>
+                            </button>
+                            <div className="flex items-center gap-0.5">
+                              <button
+                                type="button"
+                                disabled={idx === 0}
+                                onClick={() => reorderPage(idx, idx - 1)}
+                                aria-label={`Đưa Trang ${idx + 1} lên trên`}
+                                title="Đưa lên trên"
+                                className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-workspace)] disabled:opacity-30"
+                              >
+                                <ArrowUp className="h-3 w-3" aria-hidden="true" />
+                              </button>
+                              <button
+                                type="button"
+                                disabled={idx === activeNotebook.pages.length - 1}
+                                onClick={() => reorderPage(idx, idx + 1)}
+                                aria-label={`Đưa Trang ${idx + 1} xuống dưới`}
+                                title="Đưa xuống dưới"
+                                className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-workspace)] disabled:opacity-30"
+                              >
+                                <ArrowDown className="h-3 w-3" aria-hidden="true" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  selectPage(idx);
+                                  duplicateActivePage();
+                                }}
+                                aria-label={`Nhân bản Trang ${idx + 1}`}
+                                title="Nhân bản trang"
+                                className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-workspace)]"
+                              >
+                                <Copy className="h-3 w-3" aria-hidden="true" />
+                              </button>
+                              {activeNotebook.pages.length > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={() => deletePage(idx)}
+                                  aria-label={`Xóa Trang ${idx + 1}`}
+                                  title="Xóa trang"
+                                  className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-workspace)] hover:text-[#DC2626]"
+                                >
+                                  <Trash2 className="h-3 w-3" aria-hidden="true" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </ToolbarPopoverAnchor>
+              )}
             </div>
 
             {/* Cụm Zoom tự do 35%–300% + Popover mở hướng lên trên */}

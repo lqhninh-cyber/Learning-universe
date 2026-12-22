@@ -1,14 +1,14 @@
 {
-  "name": "Learning Universe — Không gian Học thuật Sư phạm Toán",
-  "short_name": "Learning Universe",
-  "description": "Nền tảng học tập Cấu trúc Đại số, Hình học Affine, Giải tích, Bảng viết Toán & Xưởng Soạn đề hỗ trợ học Offline.",
+  "name": "Bảng viết — Learning Universe",
+  "short_name": "Bảng viết",
+  "description": "Bảng viết Toán học tràn viền với vở ô ly, bút cảm ứng 120–240Hz, dựng hình động GeoGebra, đồ thị hàm số và PDF.",
   "lang": "vi",
-  "start_url": "/",
+  "start_url": "/bang-viet",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F7F6F1",
-  "theme_color": "#17332C",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0F172A",
   "icons": [
     {
       "src": "/favicon.svg",
@@ -31,22 +31,16 @@
       "description": "Mở vở ô ly, dựng hình GeoGebra, hình 3D & tập giảng"
     },
     {
-      "name": "Xưởng Soạn đề",
-      "short_name": "Soạn đề",
-      "url": "/soan-de",
-      "description": "Soạn đề Toán chuẩn A4 & xuất PDF/LaTeX"
+      "name": "Không gian học tập",
+      "short_name": "Học phần",
+      "url": "/learning-space",
+      "description": "Đọc bài giảng chuyên sâu các học phần Sư phạm Toán"
     },
     {
       "name": "Kho Thuật ngữ Toán học",
       "short_name": "Thuật ngữ",
       "url": "/thuat-ngu",
       "description": "Tra cứu nhanh định nghĩa và ký hiệu Toán học"
-    },
-    {
-      "name": "Không gian học tập",
-      "short_name": "Học phần",
-      "url": "/learning-space",
-      "description": "Đọc bài giảng chuyên sâu các học phần Sư phạm Toán"
     }
   ]
 }

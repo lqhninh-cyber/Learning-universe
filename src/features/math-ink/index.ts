@@ -4,9 +4,12 @@ export {
   drawInkStroke,
   drawPaperBackground,
   formatLatexToReadableMath,
+  mapColorForSmartDarkBoard,
   renderActiveStrokeLayer,
   renderFunctionGraphOnCanvas,
   renderInkPageToCanvas,
+  SMART_DARK_BOARD_BG,
+  SMART_DARK_INK_FALLBACK,
   smoothStrokePoints,
   stabilizeInkPoint,
   type ActiveLayerRenderOptions,
@@ -34,11 +37,20 @@ export {
   type Vec2,
 } from './geoEngine';
 export {
-  doesStampHitPoint,
-  GEOMETRY_STAMP_PRESETS,
-  renderGeometryStampOnCanvas,
-  type GeometryStampPreset,
-} from './geometryStampEngine';
+  computePointsAABB,
+  duplicateStrokes,
+  getSelectionBounds,
+  isPointInsidePolygon,
+  LASSO_MIN_COVERAGE_RATIO,
+  LASSO_SMALL_STROKE_THRESHOLD,
+  recolorStrokes,
+  renderLassoPath,
+  scaleStrokes,
+  selectStrokesInLasso,
+  translateStrokes,
+  type Point2D,
+  type SelectionBoundingBox,
+} from './lassoEngine';
 export {
   createBlankInkPage,
   DEFAULT_INK_FOLDERS,

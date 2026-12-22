@@ -144,8 +144,14 @@ export const AppShell: FC<AppShellProps> = ({
 }) => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { isMobileMenuOpen, setMobileMenuOpen, isCommandOpen, setCommandOpen, openCommandPalette } =
-    useLayout();
+  const {
+    isMobileMenuOpen,
+    setMobileMenuOpen,
+    isCommandOpen,
+    setCommandOpen,
+    openCommandPalette,
+    isInkZenMode,
+  } = useLayout();
   const { theme, toggleTheme, isZenMode } = useReadingSettings();
   const { user, isAuthenticated, cloudSyncStatus, openAuthModal, signOut } = useAuth();
   const isStoreAuthenticated = useLearningStore((state) => state.isAuthenticated);
@@ -188,16 +194,16 @@ export const AppShell: FC<AppShellProps> = ({
       data-testid="app-shell"
       className="flex min-h-screen bg-[var(--bg-workspace)] text-[var(--text-main)]"
     >
-      {/* THANH RAIL TRÁI (DESKTOP >= 768px) */}
-      <LeftRail hiddenInZen={isLessonPage && isZenMode} />
+      {/* THANH RAIL TRÁI (DESKTOP >= 768px — ẩn hoàn toàn trong Zen Mode / PWA Standalone Bảng viết) */}
+      <LeftRail hiddenInZen={(isLessonPage && isZenMode) || isInkZenMode} />
 
       {/* CỘT PHẢI: TOP CONTEXT BAR + NỘI DUNG CHÍNH + FOOTER */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopContextBar isLessonPage={isLessonPage} isDark={darkActive} />
+        {!isInkZenMode && <TopContextBar isLessonPage={isLessonPage} isDark={darkActive} />}
         <main id="main-content" className={cn('min-w-0 flex-1', mainClassName)}>
           {children}
         </main>
-        {footer}
+        {!isInkZenMode && footer}
       </div>
 
       {/* MOBILE NAVIGATION DRAWER (< 768px) */}

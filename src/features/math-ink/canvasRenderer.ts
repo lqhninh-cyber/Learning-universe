@@ -1,5 +1,5 @@
 import { evaluateGeoScene, renderGeoSceneOnCanvas, type GeoOverlayState } from './geoEngine';
-import { renderGeometryStampOnCanvas } from './geometryStampEngine';
+import { renderLassoPath } from './lassoEngine';
 import {
   compileMathExpression,
   computeDefiniteIntegral,
@@ -25,14 +25,46 @@ import type {
 } from './types';
 import { renderVariationTableOnCanvas } from './variationTableEngine';
 
+export const SMART_DARK_BOARD_BG = '#14181F';
+export const SMART_DARK_INK_FALLBACK = '#F1F5F9';
+
+function computeHexLuminance(hex: string): number | null {
+  const clean = hex.trim().replace('#', '');
+  let r: number;
+  let g: number;
+  let b: number;
+  if (clean.length === 3) {
+    r = Number.parseInt(clean[0]! + clean[0]!, 16);
+    g = Number.parseInt(clean[1]! + clean[1]!, 16);
+    b = Number.parseInt(clean[2]! + clean[2]!, 16);
+  } else if (clean.length === 6) {
+    r = Number.parseInt(clean.slice(0, 2), 16);
+    g = Number.parseInt(clean.slice(2, 4), 16);
+    b = Number.parseInt(clean.slice(4, 6), 16);
+  } else {
+    return null;
+  }
+  if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) return null;
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+}
+
 function isDarkHex(hex: string): boolean {
-  const clean = hex.replace('#', '');
-  if (clean.length !== 6) return false;
-  const r = Number.parseInt(clean.slice(0, 2), 16);
-  const g = Number.parseInt(clean.slice(2, 4), 16);
-  const b = Number.parseInt(clean.slice(4, 6), 16);
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return luminance < 0.45;
+  const lum = computeHexLuminance(hex);
+  return lum !== null && lum < 0.45;
+}
+
+/**
+ * Chế độ bảng tối thông minh:
+ * Chỉ ánh xạ hiển thị màu mực đen/rất tối (độ sáng < 25%) sang `#F1F5F9` lúc render,
+ * giữ nguyên toàn bộ màu nhấn (đỏ, xanh dương, xanh lá, vàng, cam...) và KHÔNG thay đổi màu lưu trong store.
+ */
+export function mapColorForSmartDarkBoard(color: string, smartDarkBoard: boolean): string {
+  if (!smartDarkBoard) return color;
+  const lum = computeHexLuminance(color);
+  if (lum !== null && lum < 0.25) {
+    return SMART_DARK_INK_FALLBACK;
+  }
+  return color;
 }
 
 export function drawPaperBackground(
@@ -40,69 +72,86 @@ export function drawPaperBackground(
   width: number,
   height: number,
   paper: PaperConfig,
+  options?: { readonly dpr?: number; readonly smartDarkBoard?: boolean },
 ): void {
+  const safeDpr = Math.max(1, Math.min(4, options?.dpr ?? 1));
+  const smartDarkBoard = options?.smartDarkBoard === true;
+  const effectiveBg = smartDarkBoard ? SMART_DARK_BOARD_BG : paper.backgroundColor;
+  const dark = smartDarkBoard || isDarkHex(effectiveBg);
+  const snap = (coord: number) => Math.round(coord * safeDpr) / safeDpr + 0.5 / safeDpr;
+  const hairline = 1 / safeDpr;
+
   ctx.save();
-  ctx.fillStyle = paper.backgroundColor;
+  ctx.fillStyle = effectiveBg;
   ctx.fillRect(0, 0, width, height);
 
-  const dark = isDarkHex(paper.backgroundColor);
-  const gridColor = dark ? 'rgba(167, 212, 198, 0.14)' : 'rgba(96, 165, 250, 0.34)';
-  const minorGridColor = dark ? 'rgba(167, 212, 198, 0.08)' : 'rgba(147, 197, 253, 0.25)';
-  const marginColor = dark ? 'rgba(248, 113, 113, 0.45)' : 'rgba(239, 68, 68, 0.46)';
+  const gridColor = dark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(96, 165, 250, 0.34)';
+  const minorGridColor = dark ? 'rgba(148, 163, 184, 0.1)' : 'rgba(147, 197, 253, 0.25)';
+  const marginColor = dark ? 'rgba(248, 113, 113, 0.38)' : 'rgba(239, 68, 68, 0.44)';
 
   if (paper.pattern === 'math' || paper.pattern === 'math-sm' || paper.pattern === 'math-lg') {
     const step = paper.pattern === 'math-sm' ? 20 : paper.pattern === 'math-lg' ? 40 : 28;
     ctx.strokeStyle = gridColor;
-    ctx.lineWidth = 1;
+    ctx.lineWidth = hairline;
     ctx.beginPath();
     for (let x = step; x < width; x += step) {
-      ctx.moveTo(x + 0.5, 0);
-      ctx.lineTo(x + 0.5, height);
+      const sx = snap(x);
+      ctx.moveTo(sx, 0);
+      ctx.lineTo(sx, height);
     }
     for (let y = step; y < height; y += step) {
-      ctx.moveTo(0, y + 0.5);
-      ctx.lineTo(width, y + 0.5);
+      const sy = snap(y);
+      ctx.moveTo(0, sy);
+      ctx.lineTo(width, sy);
     }
     ctx.stroke();
   } else if (paper.pattern === 'ruled') {
     const step = 34;
     ctx.strokeStyle = gridColor;
-    ctx.lineWidth = 1;
+    ctx.lineWidth = hairline;
     ctx.beginPath();
     for (let y = 72; y < height; y += step) {
-      ctx.moveTo(0, y + 0.5);
-      ctx.lineTo(width, y + 0.5);
+      const sy = snap(y);
+      ctx.moveTo(0, sy);
+      ctx.lineTo(width, sy);
     }
     ctx.stroke();
   } else if (paper.pattern === 'dotted') {
     const step = 28;
-    ctx.fillStyle = dark ? 'rgba(167, 212, 198, 0.3)' : 'rgba(100, 116, 139, 0.35)';
+    ctx.fillStyle = dark ? 'rgba(148, 163, 184, 0.32)' : 'rgba(100, 116, 139, 0.36)';
+    const dotR = Math.max(0.95, 1.15);
     for (let x = step; x < width; x += step) {
+      const sx = Math.round(x * safeDpr) / safeDpr;
       for (let y = step; y < height; y += step) {
+        const sy = Math.round(y * safeDpr) / safeDpr;
         ctx.beginPath();
-        ctx.arc(x, y, 1.15, 0, Math.PI * 2);
+        ctx.arc(sx, sy, dotR, 0, Math.PI * 2);
         ctx.fill();
       }
     }
   }
 
-  // Đường kẻ lề đỏ & tiêu đề giống vở ô ly Scrble Ink
+  // Đường kẻ lề đỏ & tiêu đề chuẩn pixel
   if (paper.showBorderLines && paper.pattern !== 'blank') {
     ctx.strokeStyle = marginColor;
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = Math.max(hairline, 1.1 / safeDpr);
     ctx.beginPath();
-    ctx.moveTo(76.5, 0);
-    ctx.lineTo(76.5, height);
-    ctx.moveTo(width - 42.5, 0);
-    ctx.lineTo(width - 42.5, height);
+    const leftM = snap(76);
+    const rightM = snap(width - 43);
+    ctx.moveTo(leftM, 0);
+    ctx.lineTo(leftM, height);
+    ctx.moveTo(rightM, 0);
+    ctx.lineTo(rightM, height);
     ctx.stroke();
 
     // Đường ngăn tiêu đề nét đứt nhẹ phía trên
     ctx.strokeStyle = minorGridColor;
+    ctx.lineWidth = hairline;
     ctx.setLineDash([6, 4]);
     ctx.beginPath();
-    ctx.moveTo(0, 68.5);
-    ctx.lineTo(width, 68.5);
+    const headerY = snap(68);
+    ctx.moveTo(0, headerY);
+    ctx.lineTo(width, headerY);
     ctx.stroke();
     ctx.setLineDash([]);
   }
@@ -313,19 +362,31 @@ function drawFountainCalligraphyStroke(ctx: CanvasRenderingContext2D, stroke: In
   }
 }
 
-export function drawInkStroke(ctx: CanvasRenderingContext2D, stroke: InkStroke): void {
+export function drawInkStroke(
+  ctx: CanvasRenderingContext2D,
+  stroke: InkStroke,
+  renderOpts?: { readonly isDarkSurface?: boolean; readonly smartDarkBoard?: boolean },
+): void {
   const pts = stroke.points;
   if (pts.length === 0) return;
+
+  const isDarkSurface = renderOpts?.isDarkSurface === true || renderOpts?.smartDarkBoard === true;
+  const displayColor =
+    stroke.penKind === 'highlighter'
+      ? stroke.color
+      : mapColorForSmartDarkBoard(stroke.color, renderOpts?.smartDarkBoard === true);
 
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.strokeStyle = stroke.color;
-  ctx.fillStyle = stroke.color;
+  ctx.strokeStyle = displayColor;
+  ctx.fillStyle = displayColor;
   ctx.globalAlpha = stroke.opacity;
 
   if (stroke.penKind === 'highlighter') {
     ctx.lineCap = 'butt';
+    ctx.globalCompositeOperation = isDarkSurface ? 'screen' : 'multiply';
+    ctx.globalAlpha = isDarkSurface ? Math.min(stroke.opacity, 0.28) : stroke.opacity;
   }
 
   // Bút máy thư pháp (Fountain): ngòi dẹt nghiêng thanh-đậm chuẩn thư pháp Toán học
@@ -796,6 +857,10 @@ export interface PageRenderOptions {
   readonly skipScreenMathTexts?: boolean;
   /** Danh sách ID đối tượng đang bị quẹt qua trong 1 cú tẩy Stroke Eraser (ẩn tức thì trước khi chốt Undo) */
   readonly hiddenEraseIds?: ReadonlySet<string>;
+  /** Hệ số DPR hiện tại để vẽ lưới chuẩn bán-pixel sắc nét */
+  readonly dpr?: number;
+  /** Bật Chế độ bảng tối thông minh (chỉ đổi hiển thị mực tối sang sáng, không đổi dữ liệu gốc) */
+  readonly smartDarkBoard?: boolean;
 }
 
 export interface ActiveLayerRenderOptions {
@@ -803,10 +868,13 @@ export interface ActiveLayerRenderOptions {
   readonly height: number;
   readonly activeStroke: InkStroke | null;
   readonly penHoverCursor: PenHoverCursorState | null;
+  readonly lassoPoints?: readonly InkPoint[];
+  readonly isDarkSurface?: boolean;
+  readonly smartDarkBoard?: boolean;
 }
 
 /**
- * Kết xuất lớp động (Active Stroke Layer) 60fps: chỉ vẽ nét đang kéo và con trỏ đầu bút hover.
+ * Kết xuất lớp động (Active Stroke Layer) 60fps: chỉ vẽ nét đang kéo, vùng khoanh Lasso và con trỏ đầu bút hover.
  */
 export function renderActiveStrokeLayer(
   ctx: CanvasRenderingContext2D,
@@ -814,7 +882,13 @@ export function renderActiveStrokeLayer(
 ): void {
   ctx.clearRect(0, 0, opts.width, opts.height);
   if (opts.activeStroke) {
-    drawInkStroke(ctx, opts.activeStroke);
+    drawInkStroke(ctx, opts.activeStroke, {
+      isDarkSurface: opts.isDarkSurface,
+      smartDarkBoard: opts.smartDarkBoard,
+    });
+  }
+  if (opts.lassoPoints && opts.lassoPoints.length > 1) {
+    renderLassoPath(ctx, opts.lassoPoints, opts.isDarkSurface || opts.smartDarkBoard);
   }
   if (opts.penHoverCursor) {
     renderPenHoverCursor(ctx, opts.penHoverCursor);
@@ -1446,9 +1520,13 @@ export function renderInkPageToCanvas(
   opts: PageRenderOptions,
 ): void {
   const { width, height, paper, page } = opts;
-  const darkPaper = isDarkHex(paper.backgroundColor);
+  const smartDarkBoard = opts.smartDarkBoard === true;
+  const darkPaper = smartDarkBoard || isDarkHex(paper.backgroundColor);
 
-  drawPaperBackground(ctx, width, height, paper);
+  drawPaperBackground(ctx, width, height, paper, {
+    dpr: opts.dpr,
+    smartDarkBoard,
+  });
 
   // 0. Lớp nền phiếu bài tập / đề bài khóa cố định (nằm dưới mọi nét bút & hình vẽ)
   if (page.worksheetBackground) {
@@ -1480,38 +1558,38 @@ export function renderInkPageToCanvas(
   // 2b. Bảng biến thiên & Bảng xét dấu
   for (const table of page.variationTables ?? []) {
     if (hidden?.has(table.id)) continue;
-    renderVariationTableOnCanvas(ctx, table, darkPaper);
+    renderVariationTableOnCanvas(
+      ctx,
+      smartDarkBoard
+        ? { ...table, color: mapColorForSmartDarkBoard(table.color, true) }
+        : table,
+      darkPaper,
+    );
   }
 
   // 3. Hình không gian 3D
   for (const solid of page.solids3d) {
     if (hidden?.has(solid.id)) continue;
-    renderSolid3DOnCanvas(ctx, solid);
+    renderSolid3DOnCanvas(
+      ctx,
+      smartDarkBoard
+        ? { ...solid, color: mapColorForSmartDarkBoard(solid.color, true) }
+        : solid,
+    );
   }
 
   // 4. Hình học 2D & đường thẳng / mũi tên
   for (const shape of page.shapes) {
     if (hidden?.has(shape.id)) continue;
-    drawInkShape(ctx, shape);
+    drawInkShape(
+      ctx,
+      smartDarkBoard
+        ? { ...shape, color: mapColorForSmartDarkBoard(shape.color, true) }
+        : shape,
+    );
   }
 
-  // 4b. Con dấu ký hiệu Hình học phẳng (Góc vuông, Vạch bằng nhau, Cung góc, Song song, Điểm)
-  for (const stamp of page.stamps ?? []) {
-    if (hidden?.has(stamp.id)) continue;
-    renderGeometryStampOnCanvas(ctx, stamp);
-    if (opts.selectedIds?.has(stamp.id)) {
-      ctx.save();
-      ctx.strokeStyle = '#1D4ED8';
-      ctx.lineWidth = 1.25;
-      ctx.setLineDash([4, 3]);
-      ctx.beginPath();
-      ctx.arc(stamp.x, stamp.y, Math.max(18, stamp.size * 0.62), 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
-  }
-
-  // 4c. Lớp Hình học động GeoGebra (Điểm, Tỉ lệ, Trung điểm, Giao điểm, Đường cao/Vuông góc/Song song, Đường tròn, Elip, Đa giác/Mặt phẳng)
+  // 4b. Lớp Hình học động GeoGebra (Điểm, Tỉ lệ, Trung điểm, Giao điểm, Đường cao/Vuông góc/Song song, Đường tròn, Elip, Đa giác/Mặt phẳng)
   if ((page.geoObjects && page.geoObjects.length > 0) || opts.geoOverlay?.hoveredHit) {
     const visibleGeo = hidden
       ? (page.geoObjects ?? []).filter((obj) => !hidden.has(obj.id))
@@ -1525,26 +1603,32 @@ export function renderInkPageToCanvas(
     renderGeoSceneOnCanvas(ctx, geoScene, width, height, effectiveOverlay);
   }
 
-  // 5. Các nét mực viết tay (dạ quang vẽ trước để không che chữ mực đậm)
+  // 5. Các nét mực viết tay: DẠ QUANG LUÔN VẼ TRƯỚC (dưới nét chữ, multiply/screen) rồi mới vẽ mực thường
+  const strokeRenderOpts = { isDarkSurface: darkPaper, smartDarkBoard };
   for (const stroke of page.strokes) {
     if (hidden?.has(stroke.id)) continue;
-    if (stroke.penKind === 'highlighter') drawInkStroke(ctx, stroke);
+    if (stroke.penKind === 'highlighter') drawInkStroke(ctx, stroke, strokeRenderOpts);
   }
   for (const stroke of page.strokes) {
     if (hidden?.has(stroke.id)) continue;
-    if (stroke.penKind !== 'highlighter') drawInkStroke(ctx, stroke);
+    if (stroke.penKind !== 'highlighter') drawInkStroke(ctx, stroke, strokeRenderOpts);
   }
 
   // 6. Ghi chú chữ / công thức toán định dạng đẹp trên canvas (khi xuất PNG, PDF hoặc ghi hình bài giảng)
   if (!opts.skipScreenMathTexts) {
     for (const textItem of page.texts) {
-      drawFormattedMathTextOnCanvas(ctx, textItem);
+      drawFormattedMathTextOnCanvas(
+        ctx,
+        smartDarkBoard
+          ? { ...textItem, color: mapColorForSmartDarkBoard(textItem.color, true) }
+          : textItem,
+      );
     }
   }
 
   // 7. Nét đang vẽ & hình đang kéo xem trước
   if (opts.activeStroke) {
-    drawInkStroke(ctx, opts.activeStroke);
+    drawInkStroke(ctx, opts.activeStroke, strokeRenderOpts);
   }
   if (opts.previewShape) {
     drawInkShape(ctx, opts.previewShape);
