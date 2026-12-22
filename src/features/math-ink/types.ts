@@ -310,7 +310,10 @@ export interface InkPoint {
   readonly x: number;
   readonly y: number;
   readonly pressure?: number;
+  readonly timestamp?: number;
 }
+
+export type InkPointerType = 'pen' | 'mouse' | 'touch';
 
 export interface InkStroke {
   readonly id: string;
@@ -321,6 +324,8 @@ export interface InkStroke {
   readonly points: readonly InkPoint[];
   /** Hệ số làm mượt đường cong chữ viết (0 -> 0.9, mặc định 0.55) */
   readonly streamline?: number;
+  /** Loại thiết bị đầu vào gốc (tùy chọn, tương thích ngược dữ liệu cũ) */
+  readonly pointerType?: InkPointerType;
 }
 
 export interface InkShapeItem {

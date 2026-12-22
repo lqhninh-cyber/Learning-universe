@@ -45,6 +45,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -79,22 +80,37 @@ import { buildExerciseStorageKey, useLearningStore } from '@/features/learning';
 import { InlineMathText } from '@/features/math-glossary';
 import {
   buildMultiPagePdfBytes,
+  clampZoomValue,
+  computeAnchoredScrollPosition,
+  computeStrokePathLength,
+  computeTwoFingerPinchPan,
+  computeWheelZoom,
+  createAdaptiveStrokeFilterState,
   dataUrlToUint8Array,
+  detectAndSnapShape,
   doesCircleHitStroke,
   doesShapeHitPoint,
   doesStampHitPoint,
   downloadPdfFile,
+  DRAW_HOLD_DURATION_MS,
+  DRAW_HOLD_MAX_JITTER_PX,
+  DRAW_HOLD_MIN_STROKE_LENGTH_PX,
   eraseStrokeSegment,
   evaluateGeoScene,
+  extractCoalescedCanvasPoints,
+  findStrokesHitByEraserSegment,
   hitTestGeoScene,
   isPointInPolygon,
+  isPointWithinHoldJitter,
   LASER_DARK_CORE_COLOR,
   LASER_LIGHT_CORE_COLOR,
   LASER_POINT_TTL_MS,
   nextGeoPointLabel,
   PAGE_DIMENSIONS,
+  pushAdaptiveStrokePoint,
   recognizeInkGesture,
   removeGeoObjectsWithCascade,
+  renderActiveStrokeLayer,
   renderInkPageToCanvas,
   renderLaserOverlay,
   selectActiveInkBucket,
@@ -103,9 +119,9 @@ import {
   selectActiveNotebook,
   selectActivePenPreset,
   snapPointToRulerEdge,
-  stabilizeInkPoint,
   translateGeoObjectsByTargets,
   useInkNotebookStore,
+  type AdaptiveStrokeFilterState,
   type EraserMode,
   type GeoObject,
   type GeoSceneHit,
@@ -115,6 +131,7 @@ import {
   type InkGraphItem,
   type InkPage,
   type InkPoint,
+  type InkPointerType,
   type InkRecognitionMode,
   type InkShapeItem,
   type InkStroke,
@@ -124,6 +141,7 @@ import {
   type LaserColorPresetId,
   type LaserCursorPosition,
   type LaserTrail,
+  type PenHoverCursorState,
   type RulerState,
   type SelectionMode,
   type ShapeToolKind,
@@ -419,8 +437,7 @@ export function MathInkPage() {
     length: 440,
   });
 
-  // Trạng thái thao tác vẽ trực tiếp trên canvas
-  const [activeStroke, setActiveStroke] = useState<InkStroke | null>(null);
+  // Trạng thái thao tác vẽ trực tiếp trên canvas (Dual-Layer: nét đang vẽ nằm ở ref + Active Canvas)
   const [previewShape, setPreviewShape] = useState<InkShapeItem | null>(null);
   const [selectionRect, setSelectionRect] = useState<{
     readonly x: number;
@@ -431,6 +448,8 @@ export function MathInkPage() {
   const [lassoPoints, setLassoPoints] = useState<readonly InkPoint[]>([]);
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [spacerLineY, setSpacerLineY] = useState<number | null>(null);
+  const [erasingHiddenIds, setErasingHiddenIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [settledZoom, setSettledZoom] = useState<number>(zoom);
 
   // Hộp nhập chữ / công thức KaTeX nổi trên trang
   const [pendingTextBox, setPendingTextBox] = useState<{
@@ -441,6 +460,29 @@ export function MathInkPage() {
   } | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const activeCanvasRef = useRef<HTMLCanvasElement>(null);
+  const activeCtxRef = useRef<CanvasRenderingContext2D | null>(null);
+  const activeLayerRafRef = useRef<number | null>(null);
+  const activeStrokeRef = useRef<InkStroke | null>(null);
+  const penHoverCursorRef = useRef<PenHoverCursorState | null>(null);
+  const strokeFilterStateRef = useRef<AdaptiveStrokeFilterState>(createAdaptiveStrokeFilterState());
+  const drawHoldTimerRef = useRef<number | null>(null);
+  const drawHoldAnchorRef = useRef<{ x: number; y: number } | null>(null);
+  const isPenLockedRef = useRef<boolean>(false);
+  const activeTouchesRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  const pendingEraseIdsRef = useRef<Set<string>>(new Set());
+  const paperBoxRef = useRef<HTMLDivElement>(null);
+  const zoomRef = useRef<number>(zoom);
+  const pendingZoomAnchorRef = useRef<{
+    readonly oldZoom: number;
+    readonly newZoom: number;
+    readonly clientX: number;
+    readonly clientY: number;
+    readonly pageRectLeft: number;
+    readonly pageRectTop: number;
+    readonly extraPanX?: number;
+    readonly extraPanY?: number;
+  } | null>(null);
   const laserCanvasRef = useRef<HTMLCanvasElement>(null);
   const laserTrailsRef = useRef<LaserTrail[]>([]);
   const laserPointerHeadRef = useRef<LaserCursorPosition | null>(null);
@@ -457,6 +499,7 @@ export function MathInkPage() {
     mode:
       | 'none'
       | 'pan-viewport'
+      | 'pinch-zoom'
       | 'draw-stroke'
       | 'draw-shape'
       | 'laser'
@@ -475,6 +518,9 @@ export function MathInkPage() {
     panStartClientY?: number;
     panStartScrollLeft?: number;
     panStartScrollTop?: number;
+    tempPenEraser?: boolean;
+    drawHoldSnapped?: boolean;
+    pointerType?: InkPointerType;
     strokeDraft: InkStroke | null;
     shapeDraft: InkShapeItem | null;
     lassoDraft: InkPoint[];
@@ -565,7 +611,7 @@ export function MathInkPage() {
         return;
       }
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       const targetW = Math.round(dims.width * dpr);
       const targetH = Math.round(dims.height * dpr);
       if (canvas.width !== targetW || canvas.height !== targetH) {
@@ -603,34 +649,128 @@ export function MathInkPage() {
     laserRafRef.current = window.requestAnimationFrame(tick);
   }, [dims.height, dims.width, stopLaserLoop]);
 
+  const clearDrawHoldTimer = useCallback(() => {
+    if (drawHoldTimerRef.current !== null) {
+      window.clearTimeout(drawHoldTimerRef.current);
+      drawHoldTimerRef.current = null;
+    }
+    drawHoldAnchorRef.current = null;
+  }, []);
+
+  const scheduleActiveLayerRender = useCallback(() => {
+    if (activeLayerRafRef.current !== null) return;
+    activeLayerRafRef.current = window.requestAnimationFrame(() => {
+      activeLayerRafRef.current = null;
+      const canvas = activeCanvasRef.current;
+      if (!canvas) return;
+      let ctx = activeCtxRef.current;
+      if (!ctx || ctx.canvas !== canvas) {
+        ctx = canvas.getContext('2d', { desynchronized: true }) ?? canvas.getContext('2d');
+        activeCtxRef.current = ctx;
+      }
+      if (!ctx) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const targetW = Math.round(dims.width * dpr);
+      const targetH = Math.round(dims.height * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      renderActiveStrokeLayer(ctx, {
+        width: dims.width,
+        height: dims.height,
+        activeStroke: activeStrokeRef.current,
+        penHoverCursor: penHoverCursorRef.current,
+      });
+    });
+  }, [dims.height, dims.width]);
+
   useEffect(() => {
     clearLaserOverlay();
-  }, [activeNotebook.id, activePage.id, clearLaserOverlay]);
+    clearDrawHoldTimer();
+    activeStrokeRef.current = null;
+    penHoverCursorRef.current = null;
+    scheduleActiveLayerRender();
+  }, [activeNotebook.id, activePage.id, clearDrawHoldTimer, clearLaserOverlay, scheduleActiveLayerRender]);
 
   useEffect(() => {
     return () => {
       stopLaserLoop();
+      clearDrawHoldTimer();
+      if (activeLayerRafRef.current !== null) {
+        window.cancelAnimationFrame(activeLayerRafRef.current);
+        activeLayerRafRef.current = null;
+      }
     };
-  }, [stopLaserLoop]);
+  }, [clearDrawHoldTimer, stopLaserLoop]);
 
-  // Vẽ lại toàn bộ trang Canvas HiDPI mỗi khi trạng thái thay đổi
+  // Debounce 120ms sau khi ngừng zoom để vẽ lại vector lớp tĩnh sắc nét, không răng cưa
+  useEffect(() => {
+    zoomRef.current = zoom;
+    const timer = window.setTimeout(() => {
+      setSettledZoom(zoom);
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [zoom]);
+
+  // Neo đúng tọa độ thế giới (world point) dưới vị trí con trỏ khi phóng to / thu nhỏ
+  useLayoutEffect(() => {
+    const anchor = pendingZoomAnchorRef.current;
+    if (!anchor) return;
+    pendingZoomAnchorRef.current = null;
+    const vp = scrollViewportRef.current;
+    const pageBox = paperBoxRef.current;
+    if (!vp || !pageBox) return;
+
+    const vpRect = vp.getBoundingClientRect();
+    const newPageRect = pageBox.getBoundingClientRect();
+    const nextPageContentLeft = newPageRect.left - vpRect.left + vp.scrollLeft;
+    const nextPageContentTop = newPageRect.top - vpRect.top + vp.scrollTop;
+
+    const { scrollLeft, scrollTop } = computeAnchoredScrollPosition({
+      oldZoom: anchor.oldZoom,
+      newZoom: anchor.newZoom,
+      clientX: anchor.clientX,
+      clientY: anchor.clientY,
+      viewportLeft: vpRect.left,
+      viewportTop: vpRect.top,
+      pageRectLeft: anchor.pageRectLeft,
+      pageRectTop: anchor.pageRectTop,
+      nextPageContentLeft,
+      nextPageContentTop,
+    });
+
+    vp.scrollLeft = Math.max(0, scrollLeft - (anchor.extraPanX ?? 0));
+    vp.scrollTop = Math.max(0, scrollTop - (anchor.extraPanY ?? 0));
+  }, [zoom]);
+
+  // Lớp Tĩnh (Static Layer): CHỈ vẽ lại khi commit nét, undo/redo, đổi trang, chọn đối tượng hoặc zoom dừng 120ms
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(dims.width * dpr);
-    canvas.height = Math.round(dims.height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const maxSafeScale = Math.min(4096 / dims.width, 4096 / dims.height);
+    const renderScale = Math.min(Math.max(dpr, settledZoom * dpr), 4.0, maxSafeScale);
+    const targetW = Math.round(dims.width * renderScale);
+    const targetH = Math.round(dims.height * renderScale);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
 
     renderInkPageToCanvas(ctx, {
       width: dims.width,
       height: dims.height,
       paper: activeNotebook.paper,
       page: activePage,
-      activeStroke,
+      activeStroke: null,
       previewShape,
       imageCache: imageCacheRef.current,
       selectionRect,
@@ -638,6 +778,7 @@ export function MathInkPage() {
       selectedIds,
       spacerLineY,
       skipScreenMathTexts: true,
+      hiddenEraseIds: erasingHiddenIds.size > 0 ? erasingHiddenIds : undefined,
       geoOverlay:
         activeTool === 'geo' || activeTool === 'select'
           ? {
@@ -654,10 +795,10 @@ export function MathInkPage() {
   }, [
     activeNotebook.paper,
     activePage,
-    activeStroke,
     activeTool,
     dims.height,
     dims.width,
+    erasingHiddenIds,
     geoColor,
     geoCursor,
     geoHoveredHit,
@@ -670,11 +811,12 @@ export function MathInkPage() {
     previewShape,
     selectedIds,
     selectionRect,
+    settledZoom,
     spacerLineY,
   ]);
 
   const clampZoom = useCallback((nextZoom: number): number => {
-    return Math.min(3.0, Math.max(0.35, Number(nextZoom.toFixed(2))));
+    return clampZoomValue(Number(nextZoom.toFixed(4)));
   }, []);
 
   const fitZoomToWidth = useCallback(() => {
@@ -700,19 +842,37 @@ export function MathInkPage() {
     setZoom(clampZoom(ideal));
   }, [clampZoom, dims.height, dims.width]);
 
-  // Hỗ trợ Ctrl + Lăn chuột (hoặc chụm/tách 2 ngón Trackpad) để Zoom tự do mượt mà 35% -> 300%
+  // Hỗ trợ chụm 2 ngón Windows Precision Touchpad (hàm mũ mượt) & Ctrl/Meta + Lăn chuột neo đúng tâm con trỏ
   useEffect(() => {
     const vp = scrollViewportRef.current;
     if (!vp) return;
     const onWheel = (e: WheelEvent) => {
       if (!e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
-      const factor = e.deltaY < 0 ? 1.08 : 0.925;
-      setZoom((prev) => clampZoom(prev * factor));
+      const oldZoom = zoomRef.current;
+      const nextZoom = computeWheelZoom(oldZoom, {
+        deltaY: e.deltaY,
+        deltaMode: e.deltaMode,
+        ctrlKey: e.ctrlKey,
+        pageHeight: vp.clientHeight,
+      });
+      if (Math.abs(nextZoom - oldZoom) < 1e-4) return;
+      const pageRect = paperBoxRef.current?.getBoundingClientRect();
+      if (pageRect) {
+        pendingZoomAnchorRef.current = {
+          oldZoom,
+          newZoom: nextZoom,
+          clientX: e.clientX,
+          clientY: e.clientY,
+          pageRectLeft: pageRect.left,
+          pageRectTop: pageRect.top,
+        };
+      }
+      setZoom(nextZoom);
     };
     vp.addEventListener('wheel', onWheel, { passive: false });
     return () => vp.removeEventListener('wheel', onWheel);
-  }, [clampZoom]);
+  }, []);
 
   // Phím tắt chuyên nghiệp Ctrl+Z / Ctrl+Y / Delete / Space kéo trang / Ctrl +/- / 0
   useEffect(() => {
@@ -850,12 +1010,17 @@ export function MathInkPage() {
 
   const toCanvasPoint = useCallback(
     (e: ReactPointerEvent<HTMLCanvasElement>): InkPoint => {
-      const canvas = canvasRef.current;
-      if (!canvas) return { x: 0, y: 0, pressure: e.pressure || 0.5 };
-      const rect = canvas.getBoundingClientRect();
+      const host = paperBoxRef.current ?? canvasRef.current;
+      if (!host) return { x: 0, y: 0, pressure: e.pressure || 0.5, timestamp: performance.now() };
+      const rect = host.getBoundingClientRect();
       const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * dims.width;
       const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * dims.height;
-      return { x, y, pressure: e.pressure && e.pressure > 0 ? e.pressure : 0.5 };
+      return {
+        x,
+        y,
+        pressure: e.pressure && e.pressure > 0 ? e.pressure : 0.5,
+        timestamp: e.timeStamp > 0 ? e.timeStamp : performance.now(),
+      };
     },
     [dims.height, dims.width],
   );
@@ -931,6 +1096,148 @@ export function MathInkPage() {
     [activePage],
   );
 
+  // Gom tất cả đối tượng bị quẹt qua trong 1 cú Stroke Eraser (dùng AABB + đoạn-đoạn) -> chốt 1 mốc Undo khi nhả bút
+  const sweepStrokeErase = useCallback(
+    (segA: InkPoint, segB: InkPoint) => {
+      const r = getEraserRadius('stroke');
+      const pending = pendingEraseIdsRef.current;
+      const prevSize = pending.size;
+
+      const hitStrokeIds = findStrokesHitByEraserSegment(activePage.strokes, segA, segB, r);
+      for (const id of hitStrokeIds) pending.add(id);
+
+      const samplePts = [segB];
+      if (Math.hypot(segB.x - segA.x, segB.y - segA.y) > r * 1.2) {
+        samplePts.push({ x: (segA.x + segB.x) / 2, y: (segA.y + segB.y) / 2 });
+      }
+
+      const origGeo = activePage.geoObjects ?? [];
+      const gScene = origGeo.length > 0 ? evaluateGeoScene(origGeo) : null;
+
+      for (const pt of samplePts) {
+        if (gScene) {
+          const gHit = hitTestGeoScene(gScene, pt.x, pt.y, {
+            includePolygons: true,
+            pointRadius: Math.max(16, r + 4),
+            curveRadius: Math.max(13, r + 2),
+          });
+          if (
+            gHit &&
+            (gHit.kind === 'point' ||
+              gHit.kind === 'line' ||
+              gHit.kind === 'conic' ||
+              gHit.kind === 'polygon')
+          ) {
+            pending.add(gHit.id);
+          }
+        }
+        for (const sh of activePage.shapes) {
+          if (!pending.has(sh.id) && doesShapeHitPoint(sh, pt.x, pt.y, r)) pending.add(sh.id);
+        }
+        for (const s of activePage.solids3d) {
+          if (
+            !pending.has(s.id) &&
+            pt.x >= s.x &&
+            pt.x <= s.x + s.width &&
+            pt.y >= s.y &&
+            pt.y <= s.y + s.height
+          ) {
+            pending.add(s.id);
+          }
+        }
+        for (const g of activePage.graphs) {
+          if (
+            !pending.has(g.id) &&
+            pt.x >= g.x &&
+            pt.x <= g.x + g.width &&
+            pt.y >= g.y &&
+            pt.y <= g.y + g.height
+          ) {
+            pending.add(g.id);
+          }
+        }
+        for (const t of activePage.variationTables ?? []) {
+          if (
+            !pending.has(t.id) &&
+            pt.x >= t.x &&
+            pt.x <= t.x + t.width &&
+            pt.y >= t.y &&
+            pt.y <= t.y + t.height
+          ) {
+            pending.add(t.id);
+          }
+        }
+        for (const st of activePage.stamps ?? []) {
+          if (!pending.has(st.id) && doesStampHitPoint(st, pt.x, pt.y)) pending.add(st.id);
+        }
+        for (const t of activePage.texts) {
+          if (
+            !pending.has(t.id) &&
+            pt.x >= t.x - 10 &&
+            pt.x <= t.x + 180 &&
+            pt.y >= t.y - 24 &&
+            pt.y <= t.y + 24
+          ) {
+            pending.add(t.id);
+          }
+        }
+      }
+
+      if (pending.size !== prevSize) {
+        setErasingHiddenIds(new Set(pending));
+      }
+    },
+    [activePage],
+  );
+
+  const commitPendingStrokeErase = useCallback(() => {
+    const pending = pendingEraseIdsRef.current;
+    if (pending.size === 0) return;
+    const idsToRemove = new Set(pending);
+    pendingEraseIdsRef.current = new Set();
+    setErasingHiddenIds(new Set());
+
+    commitPageMutation((page) => {
+      const nextStrokes = page.strokes.filter((st) => !idsToRemove.has(st.id));
+      const nextShapes = page.shapes.filter((sh) => !idsToRemove.has(sh.id));
+      const nextSolids = page.solids3d.filter((s) => !idsToRemove.has(s.id));
+      const nextGraphs = page.graphs.filter((g) => !idsToRemove.has(g.id));
+      const origTables = page.variationTables ?? [];
+      const nextTables = origTables.filter((t) => !idsToRemove.has(t.id));
+      const origStamps = page.stamps ?? [];
+      const nextStamps = origStamps.filter((st) => !idsToRemove.has(st.id));
+      const origGeo = page.geoObjects ?? [];
+      const nextGeo =
+        origGeo.length > 0 ? removeGeoObjectsWithCascade(origGeo, idsToRemove) : origGeo;
+      const nextTexts = page.texts.filter((t) => !idsToRemove.has(t.id));
+
+      if (
+        nextStrokes.length === page.strokes.length &&
+        nextShapes.length === page.shapes.length &&
+        nextSolids.length === page.solids3d.length &&
+        nextGraphs.length === page.graphs.length &&
+        nextTables.length === origTables.length &&
+        nextStamps.length === origStamps.length &&
+        nextGeo.length === origGeo.length &&
+        nextTexts.length === page.texts.length
+      ) {
+        return page;
+      }
+
+      return {
+        ...page,
+        strokes: nextStrokes,
+        shapes: nextShapes,
+        solids3d: nextSolids,
+        graphs: nextGraphs,
+        variationTables: nextTables,
+        stamps: nextStamps,
+        geoObjects: nextGeo,
+        texts: nextTexts,
+      };
+    });
+  }, [commitPageMutation]);
+
   const applyEraseAt = useCallback(
     (pt: InkPoint) => {
       const r = getEraserRadius(eraserMode);
@@ -953,49 +1260,6 @@ export function MathInkPage() {
           ) {
             nextGeo = removeGeoObjectsWithCascade(origGeo, [gHit.id]);
           }
-        }
-
-        if (eraserMode === 'stroke') {
-          const nextStrokes = page.strokes.filter((st) => !doesCircleHitStroke(st, pt.x, pt.y, r));
-          const nextShapes = page.shapes.filter((sh) => !doesShapeHitPoint(sh, pt.x, pt.y, r));
-          const nextSolids = page.solids3d.filter(
-            (s) => !(pt.x >= s.x && pt.x <= s.x + s.width && pt.y >= s.y && pt.y <= s.y + s.height),
-          );
-          const nextGraphs = page.graphs.filter(
-            (g) => !(pt.x >= g.x && pt.x <= g.x + g.width && pt.y >= g.y && pt.y <= g.y + g.height),
-          );
-          const origTables = page.variationTables ?? [];
-          const nextTables = origTables.filter(
-            (t) => !(pt.x >= t.x && pt.x <= t.x + t.width && pt.y >= t.y && pt.y <= t.y + t.height),
-          );
-          const origStamps = page.stamps ?? [];
-          const nextStamps = origStamps.filter((st) => !doesStampHitPoint(st, pt.x, pt.y));
-          const nextTexts = page.texts.filter(
-            (t) => !(pt.x >= t.x - 10 && pt.x <= t.x + 180 && pt.y >= t.y - 24 && pt.y <= t.y + 24),
-          );
-          if (
-            nextStrokes.length === page.strokes.length &&
-            nextShapes.length === page.shapes.length &&
-            nextSolids.length === page.solids3d.length &&
-            nextGraphs.length === page.graphs.length &&
-            nextTables.length === origTables.length &&
-            nextStamps.length === origStamps.length &&
-            nextGeo.length === origGeo.length &&
-            nextTexts.length === page.texts.length
-          ) {
-            return page;
-          }
-          return {
-            ...page,
-            strokes: nextStrokes,
-            shapes: nextShapes,
-            solids3d: nextSolids,
-            graphs: nextGraphs,
-            variationTables: nextTables,
-            stamps: nextStamps,
-            geoObjects: nextGeo,
-            texts: nextTexts,
-          };
         }
 
         // Tẩy từng đoạn nét (Segment Eraser) + xóa luôn điểm/đường dựng hình nếu chạm phải
@@ -1812,9 +2076,95 @@ export function MathInkPage() {
     setGeoHoveredHit(hit);
   };
 
+  const armDrawHoldTimer = useCallback(
+    (anchor: { x: number; y: number }) => {
+      clearDrawHoldTimer();
+      drawHoldAnchorRef.current = anchor;
+      drawHoldTimerRef.current = window.setTimeout(() => {
+        drawHoldTimerRef.current = null;
+        const st = interactionRef.current;
+        if (st.mode !== 'draw-stroke' || !st.strokeDraft || st.drawHoldSnapped) return;
+        const pts = st.strokeDraft.points;
+        if (computeStrokePathLength(pts) < DRAW_HOLD_MIN_STROKE_LENGTH_PX) return;
+        const snapped = detectAndSnapShape(pts);
+        if (!snapped) return;
+        const nextStroke: InkStroke = {
+          ...st.strokeDraft,
+          points: snapped.points,
+          streamline: 0,
+        };
+        st.strokeDraft = nextStroke;
+        st.drawHoldSnapped = true;
+        activeStrokeRef.current = nextStroke;
+        scheduleActiveLayerRender();
+      }, DRAW_HOLD_DURATION_MS);
+    },
+    [clearDrawHoldTimer, scheduleActiveLayerRender],
+  );
+
   const handleCanvasPointerDown = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     if (openPopover) setOpenPopover(null);
     e.currentTarget.setPointerCapture?.(e.pointerId);
+
+    const pointerType: InkPointerType =
+      e.pointerType === 'pen' || e.pointerType === 'touch' ? e.pointerType : 'mouse';
+
+    // Palm Rejection 3 thiết bị:
+    // - Bút (pen): khóa trạng thái bút chủ động, luôn viết/tẩy bình thường
+    // - Ngón tay (touch): khi đã phát hiện bút thì chỉ cuộn 1 ngón hoặc chụm zoom 2 ngón (chặn hoàn toàn nét lem)
+    // - Chuột (mouse): vẫn dùng bình thường cho mọi công cụ, chọn và kéo đối tượng
+    if (pointerType === 'pen') {
+      isPenLockedRef.current = true;
+      if (penHoverCursorRef.current !== null) {
+        penHoverCursorRef.current = null;
+        scheduleActiveLayerRender();
+      }
+    } else if (pointerType === 'touch') {
+      // Từ chối lòng bàn tay diện tích lớn khi đang ở chế độ bút
+      if (isPenLockedRef.current && (e.width > 36 || e.height > 36)) {
+        return;
+      }
+      activeTouchesRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      // 2 ngón chạm đồng thời -> chuyển ngay sang cử chỉ pinch-zoom + pan an toàn
+      if (activeTouchesRef.current.size >= 2) {
+        clearDrawHoldTimer();
+        if (activeStrokeRef.current) {
+          activeStrokeRef.current = null;
+          scheduleActiveLayerRender();
+        }
+        if (pendingEraseIdsRef.current.size > 0) {
+          pendingEraseIdsRef.current = new Set();
+          setErasingHiddenIds(new Set());
+        }
+        interactionRef.current = {
+          mode: 'pinch-zoom',
+          startX: 0,
+          startY: 0,
+          lastX: 0,
+          lastY: 0,
+          lastTimeMs: performance.now(),
+          strokeDraft: null,
+          shapeDraft: null,
+          lassoDraft: [],
+        };
+        return;
+      }
+
+      // 1 ngón chạm khi bút đang khóa chủ động -> chỉ cuộn trang (tuyệt đối không vẽ/tẩy)
+      if (isPenLockedRef.current) {
+        const vp = scrollViewportRef.current;
+        interactionRef.current = {
+          ...interactionRef.current,
+          mode: 'pan-viewport',
+          panStartClientX: e.clientX,
+          panStartClientY: e.clientY,
+          panStartScrollLeft: vp?.scrollLeft ?? 0,
+          panStartScrollTop: vp?.scrollTop ?? 0,
+        };
+        return;
+      }
+    }
 
     // Kéo bàn tay (Pan) khi giữ phím Space, nhấn chuột giữa, hoặc chọn công cụ Kéo trang
     if (activeTool === 'pan' || isSpaceHeld || e.button === 1) {
@@ -1831,6 +2181,26 @@ export function MathInkPage() {
     }
 
     const rawPt = toCanvasPoint(e);
+
+    // Tẩy tức thì bằng nút thân/đuôi bút Windows Ink (buttons === 32 hoặc button === 5)
+    const isPenTailEraser =
+      pointerType === 'pen' && ((e.buttons & 32) !== 0 || e.button === 5);
+    if (isPenTailEraser) {
+      pendingEraseIdsRef.current = new Set();
+      interactionRef.current = {
+        ...interactionRef.current,
+        mode: 'erase',
+        startX: rawPt.x,
+        startY: rawPt.y,
+        lastX: rawPt.x,
+        lastY: rawPt.y,
+        lastTimeMs: performance.now(),
+        tempPenEraser: true,
+        pointerType,
+      };
+      sweepStrokeErase(rawPt, rawPt);
+      return;
+    }
 
     // -1. Chế độ Dựng Hình Động GeoGebra trực tiếp trên trang giấy
     if (activeTool === 'geo') {
@@ -1885,9 +2255,32 @@ export function MathInkPage() {
       return;
     }
 
-    // 2. Công cụ Bút viết (hỗ trợ hút thẳng theo cạnh Thước kẻ & bộ ổn định nét Streamline!)
+    // 2. Công cụ Bút viết (120–240Hz coalesced sampling + bộ lọc thích ứng vận tốc + Dual-Layer Active Canvas + Draw & Hold)
     if (activeTool === 'pen') {
-      const pt = ruler.visible ? (snapPointToRulerEdge(rawPt.x, rawPt.y, ruler) ?? rawPt) : rawPt;
+      const host = paperBoxRef.current ?? canvasRef.current;
+      const samples = host
+        ? extractCoalescedCanvasPoints(
+            e.nativeEvent,
+            host.getBoundingClientRect(),
+            dims.width,
+            dims.height,
+            performance.now(),
+          )
+        : [rawPt];
+      const firstRaw = samples[0] ?? rawPt;
+      const firstCandidate = ruler.visible
+        ? (snapPointToRulerEdge(firstRaw.x, firstRaw.y, ruler) ?? firstRaw)
+        : firstRaw;
+
+      const filterState = createAdaptiveStrokeFilterState();
+      strokeFilterStateRef.current = filterState;
+      const streamlineVal = ruler.visible ? 0 : (activePenPreset.streamline ?? 0.58);
+      const firstPt =
+        pushAdaptiveStrokePoint(filterState, firstCandidate, {
+          streamline: streamlineVal,
+          pointerType,
+        }) ?? firstCandidate;
+
       const stroke: InkStroke = {
         id: makeLocalId('st'),
         penKind: activePenPreset.penKind,
@@ -1899,20 +2292,28 @@ export function MathInkPage() {
             : activePenPreset.penKind === 'pencil'
               ? 0.78
               : 1,
-        streamline: activePenPreset.streamline ?? 0.58,
-        points: [pt],
+        streamline: streamlineVal,
+        pointerType,
+        points: [firstPt],
       };
       interactionRef.current = {
         ...interactionRef.current,
         mode: 'draw-stroke',
-        startX: pt.x,
-        startY: pt.y,
-        lastX: pt.x,
-        lastY: pt.y,
-        lastTimeMs: performance.now(),
+        startX: firstPt.x,
+        startY: firstPt.y,
+        lastX: firstPt.x,
+        lastY: firstPt.y,
+        lastTimeMs: firstPt.timestamp ?? performance.now(),
+        tempPenEraser: false,
+        drawHoldSnapped: false,
+        pointerType,
         strokeDraft: stroke,
       };
-      setActiveStroke(stroke);
+      activeStrokeRef.current = stroke;
+      scheduleActiveLayerRender();
+      if (!ruler.visible) {
+        armDrawHoldTimer({ x: firstPt.x, y: firstPt.y });
+      }
       return;
     }
 
@@ -1941,8 +2342,9 @@ export function MathInkPage() {
       return;
     }
 
-    // 4. Công cụ Tẩy
+    // 4. Công cụ Tẩy (mặc định Stroke Eraser gom 1 cú quẹt vào 1 mốc Undo)
     if (activeTool === 'eraser') {
+      pendingEraseIdsRef.current = new Set();
       interactionRef.current = {
         ...interactionRef.current,
         mode: 'erase',
@@ -1950,8 +2352,14 @@ export function MathInkPage() {
         startY: rawPt.y,
         lastX: rawPt.x,
         lastY: rawPt.y,
+        tempPenEraser: false,
+        pointerType,
       };
-      applyEraseAt(rawPt);
+      if (eraserMode === 'stroke') {
+        sweepStrokeErase(rawPt, rawPt);
+      } else {
+        applyEraseAt(rawPt);
+      }
       return;
     }
 
@@ -2062,6 +2470,53 @@ export function MathInkPage() {
 
   const handleCanvasPointerMove = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     const state = interactionRef.current;
+
+    // Cử chỉ chạm 2 ngón: đồng thời tịnh tiến (pan) và thu phóng (pinch)
+    if (e.pointerType === 'touch' && activeTouchesRef.current.has(e.pointerId)) {
+      if (activeTouchesRef.current.size >= 2) {
+        const entries = Array.from(activeTouchesRef.current.entries());
+        const [idA, prevA] = entries[0]!;
+        const [idB, prevB] = entries[1]!;
+        const nextPt = { x: e.clientX, y: e.clientY };
+        const currA = e.pointerId === idA ? nextPt : prevA;
+        const currB = e.pointerId === idB ? nextPt : prevB;
+        activeTouchesRef.current.set(e.pointerId, nextPt);
+
+        const vp = scrollViewportRef.current;
+        const pageRect = paperBoxRef.current?.getBoundingClientRect();
+        if (vp && pageRect) {
+          const oldZoom = zoomRef.current;
+          const pinch = computeTwoFingerPinchPan(prevA, prevB, currA, currB, {
+            zoom: oldZoom,
+            panX: -vp.scrollLeft,
+            panY: -vp.scrollTop,
+          });
+          if (Math.abs(pinch.zoom - oldZoom) >= 1e-4) {
+            pendingZoomAnchorRef.current = {
+              oldZoom,
+              newZoom: pinch.zoom,
+              clientX: (prevA.x + prevB.x) / 2,
+              clientY: (prevA.y + prevB.y) / 2,
+              pageRectLeft: pageRect.left,
+              pageRectTop: pageRect.top,
+              extraPanX: pinch.deltaMidX,
+              extraPanY: pinch.deltaMidY,
+            };
+            setZoom(pinch.zoom);
+          } else {
+            vp.scrollLeft = Math.max(0, vp.scrollLeft - pinch.deltaMidX);
+            vp.scrollTop = Math.max(0, vp.scrollTop - pinch.deltaMidY);
+          }
+        }
+        return;
+      }
+      activeTouchesRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+
+    if (state.mode === 'pinch-zoom') {
+      return;
+    }
+
     if (state.mode === 'pan-viewport') {
       const vp = scrollViewportRef.current;
       if (vp && state.panStartClientX !== undefined && state.panStartClientY !== undefined) {
@@ -2070,6 +2525,29 @@ export function MathInkPage() {
       }
       return;
     }
+
+    // Con trỏ đầu bút hover (`pointerType === 'pen'`, `buttons === 0`): vẽ vòng tròn mảnh 1px trên lớp canvas động
+    if (e.pointerType === 'pen' && e.buttons === 0 && state.mode === 'none') {
+      isPenLockedRef.current = true;
+      const hoverPt = toCanvasPoint(e);
+      if (activeTool === 'pen' || activeTool === 'eraser') {
+        penHoverCursorRef.current = {
+          x: hoverPt.x,
+          y: hoverPt.y,
+          radius:
+            activeTool === 'eraser'
+              ? getEraserRadius(eraserMode)
+              : Math.max(2, activePenPreset.width / 2),
+          color: activePenPreset.color,
+          isEraser: activeTool === 'eraser',
+        };
+        scheduleActiveLayerRender();
+      } else if (penHoverCursorRef.current !== null) {
+        penHoverCursorRef.current = null;
+        scheduleActiveLayerRender();
+      }
+    }
+
     if (activeTool === 'geo' || geoDragStateRef.current) {
       handleGeoPointerMove(toCanvasPoint(e));
       return;
@@ -2101,28 +2579,63 @@ export function MathInkPage() {
     }
 
     if (state.mode === 'draw-stroke' && state.strokeDraft) {
-      const rawCandidate = ruler.visible
-        ? (snapPointToRulerEdge(rawPt.x, rawPt.y, ruler) ?? rawPt)
-        : rawPt;
-      const nowMs = performance.now();
-      const dtMs = Math.max(4, nowMs - (state.lastTimeMs || nowMs - 16));
-      const prevPt = state.strokeDraft.points[state.strokeDraft.points.length - 1] ?? rawCandidate;
+      // Nếu nét đã nắn sạch bằng Draw & Hold, giữ ổn định chống rung khi chuẩn bị nhấc bút
+      if (state.drawHoldSnapped) {
+        return;
+      }
+
+      const host = paperBoxRef.current ?? canvasRef.current;
+      const samples = host
+        ? extractCoalescedCanvasPoints(
+            e.nativeEvent,
+            host.getBoundingClientRect(),
+            dims.width,
+            dims.height,
+            performance.now(),
+          )
+        : [rawPt];
+
       const streamlineVal = ruler.visible ? 0 : (state.strokeDraft.streamline ?? 0.58);
-      const pt =
-        streamlineVal > 0.02
-          ? stabilizeInkPoint(prevPt, rawCandidate, streamlineVal, dtMs)
-          : rawCandidate;
-      const dist = Math.hypot(pt.x - state.lastX, pt.y - state.lastY);
-      if (dist < 1.15) return;
-      state.lastX = pt.x;
-      state.lastY = pt.y;
-      state.lastTimeMs = nowMs;
+      const pointerType = state.pointerType ?? 'mouse';
+      const filterState = strokeFilterStateRef.current;
+      const appended: InkPoint[] = [];
+
+      for (let i = 0; i < samples.length; i += 1) {
+        const sample = samples[i]!;
+        const candidate = ruler.visible
+          ? (snapPointToRulerEdge(sample.x, sample.y, ruler) ?? sample)
+          : sample;
+        const filtered = pushAdaptiveStrokePoint(filterState, candidate, {
+          streamline: streamlineVal,
+          pointerType,
+        });
+        if (filtered) {
+          appended.push(filtered);
+        }
+      }
+
+      if (appended.length === 0) return;
+
+      const latest = appended[appended.length - 1]!;
+      state.lastX = latest.x;
+      state.lastY = latest.y;
+      state.lastTimeMs = latest.timestamp ?? performance.now();
+
       const nextStroke: InkStroke = {
         ...state.strokeDraft,
-        points: [...state.strokeDraft.points, pt],
+        points: [...state.strokeDraft.points, ...appended],
       };
       state.strokeDraft = nextStroke;
-      setActiveStroke(nextStroke);
+      activeStrokeRef.current = nextStroke;
+      scheduleActiveLayerRender();
+
+      // Draw & Hold: nếu đầu bút di chuyển vượt bán kính rung 3px thì dời mốc và đếm lại 380ms
+      if (!ruler.visible) {
+        const holdAnchor = drawHoldAnchorRef.current;
+        if (!holdAnchor || !isPointWithinHoldJitter(holdAnchor, latest, DRAW_HOLD_MAX_JITTER_PX)) {
+          armDrawHoldTimer({ x: latest.x, y: latest.y });
+        }
+      }
       return;
     }
 
@@ -2143,7 +2656,14 @@ export function MathInkPage() {
     }
 
     if (state.mode === 'erase') {
-      applyEraseAt(rawPt);
+      const prevPt: InkPoint = { x: state.lastX, y: state.lastY };
+      state.lastX = rawPt.x;
+      state.lastY = rawPt.y;
+      if (state.tempPenEraser || eraserMode === 'stroke') {
+        sweepStrokeErase(prevPt, rawPt);
+      } else {
+        applyEraseAt(rawPt);
+      }
       return;
     }
 
@@ -2179,6 +2699,28 @@ export function MathInkPage() {
   };
 
   const handleCanvasPointerUp = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+    clearDrawHoldTimer();
+
+    if (e.pointerType === 'touch') {
+      activeTouchesRef.current.delete(e.pointerId);
+      if (interactionRef.current.mode === 'pinch-zoom') {
+        if (activeTouchesRef.current.size < 2) {
+          interactionRef.current = {
+            mode: 'none',
+            startX: 0,
+            startY: 0,
+            lastX: 0,
+            lastY: 0,
+            lastTimeMs: 0,
+            strokeDraft: null,
+            shapeDraft: null,
+            lassoDraft: [],
+          };
+        }
+        return;
+      }
+    }
+
     if (geoDragStateRef.current) {
       geoDragStateRef.current = null;
       return;
@@ -2282,25 +2824,33 @@ export function MathInkPage() {
       };
       return;
     }
-    if (state.mode === 'draw-stroke' && state.strokeDraft) {
-      const endCandidate = ruler.visible
-        ? (snapPointToRulerEdge(rawPt.x, rawPt.y, ruler) ?? rawPt)
-        : rawPt;
+    if (state.mode === 'erase') {
+      if (state.tempPenEraser || eraserMode === 'stroke') {
+        commitPendingStrokeErase();
+      }
+    } else if (state.mode === 'draw-stroke' && state.strokeDraft) {
       const draftPts = state.strokeDraft.points;
-      const lastDraftPt = draftPts[draftPts.length - 1];
-      const finalPoints =
-        lastDraftPt &&
-        Math.hypot(endCandidate.x - lastDraftPt.x, endCandidate.y - lastDraftPt.y) >= 1.4
-          ? [
-              ...draftPts,
-              { ...endCandidate, pressure: Math.min(0.45, lastDraftPt.pressure ?? 0.45) },
-            ]
-          : draftPts;
+      let finalPoints = draftPts;
+      if (!state.drawHoldSnapped) {
+        const endCandidate = ruler.visible
+          ? (snapPointToRulerEdge(rawPt.x, rawPt.y, ruler) ?? rawPt)
+          : rawPt;
+        const lastDraftPt = draftPts[draftPts.length - 1];
+        if (
+          lastDraftPt &&
+          Math.hypot(endCandidate.x - lastDraftPt.x, endCandidate.y - lastDraftPt.y) >= 1.4
+        ) {
+          finalPoints = [
+            ...draftPts,
+            { ...endCandidate, pressure: Math.min(0.45, lastDraftPt.pressure ?? 0.45) },
+          ];
+        }
+      }
       const finished: InkStroke = {
         ...state.strokeDraft,
         points: finalPoints,
       };
-      const recognized = recognizeInkGesture(finished.points, inkMode);
+      const recognized = state.drawHoldSnapped ? null : recognizeInkGesture(finished.points, inkMode);
       if (recognized) {
         addShape({
           id: makeLocalId('sh'),
@@ -2315,7 +2865,8 @@ export function MathInkPage() {
       } else {
         addStroke(finished);
       }
-      setActiveStroke(null);
+      activeStrokeRef.current = null;
+      scheduleActiveLayerRender();
     } else if (state.mode === 'draw-shape' && state.shapeDraft) {
       const sh = state.shapeDraft;
       if (Math.hypot(sh.x2 - sh.x1, sh.y2 - sh.y1) >= 6) {
@@ -4454,12 +5005,14 @@ export function MathInkPage() {
             {/* TỜ GIẤY VỞ Ô LY TOÁN HỌC (w-fit mx-auto giúp cuộn ngang/dọc mượt mà ở mọi mức Zoom tới 300%) */}
             <div className="mx-auto w-fit">
               <div
-                className="relative overflow-hidden rounded-lg border border-[var(--border-hairline)] shadow-[0_18px_46px_-22px_rgba(17,26,24,0.3)]"
+                ref={paperBoxRef}
+                className="relative touch-none overflow-hidden rounded-lg border border-[var(--border-hairline)] shadow-[0_18px_46px_-22px_rgba(17,26,24,0.3)]"
                 style={{
                   width: Math.round(dims.width * zoom),
                   height: Math.round(dims.height * zoom),
                 }}
               >
+                {/* Lớp tĩnh (Static Layer): áp CSS transform mượt 60fps trong lúc đang zoom, vẽ lại vector sau 120ms */}
                 <canvas
                   ref={canvasRef}
                   data-testid="math-ink-canvas"
@@ -4468,9 +5021,9 @@ export function MathInkPage() {
                   onPointerUp={handleCanvasPointerUp}
                   onPointerCancel={handleCanvasPointerUp}
                   onDoubleClick={(e) => {
-                    const canvas = canvasRef.current;
-                    if (!canvas) return;
-                    const rect = canvas.getBoundingClientRect();
+                    const host = paperBoxRef.current ?? canvasRef.current;
+                    if (!host) return;
+                    const rect = host.getBoundingClientRect();
                     const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * dims.width;
                     const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * dims.height;
                     for (let i = activePage.texts.length - 1; i >= 0; i -= 1) {
@@ -4484,13 +5037,28 @@ export function MathInkPage() {
                     }
                   }}
                   onPointerLeave={() => {
+                    if (penHoverCursorRef.current !== null) {
+                      penHoverCursorRef.current = null;
+                      scheduleActiveLayerRender();
+                    }
                     if (activeTool === 'geo' || activeTool === 'select') {
                       setGeoHoveredHit(null);
                       setGeoCursor(null);
                     }
                   }}
+                  style={
+                    Math.abs(zoom - settledZoom) > 1e-4
+                      ? {
+                          width: dims.width * settledZoom,
+                          height: dims.height * settledZoom,
+                          transform: `scale(${zoom / settledZoom})`,
+                          transformOrigin: '0 0',
+                          willChange: 'transform',
+                        }
+                      : undefined
+                  }
                   className={cn(
-                    'h-full w-full touch-none select-none',
+                    'block h-full w-full touch-none select-none',
                     (activeTool === 'pan' || isSpaceHeld) && 'cursor-grab active:cursor-grabbing',
                     activeTool === 'pen' && !isSpaceHeld && 'cursor-crosshair',
                     activeTool === 'shape' && !isSpaceHeld && 'cursor-crosshair',
@@ -4511,6 +5079,13 @@ export function MathInkPage() {
                           ? 'cursor-cell'
                           : 'cursor-crosshair'),
                   )}
+                />
+
+                {/* Lớp động (Active Stroke Layer): desynchronized 2D canvas, chỉ vẽ nét đang kéo & con trỏ đầu bút hover */}
+                <canvas
+                  ref={activeCanvasRef}
+                  data-testid="math-ink-active-canvas"
+                  className="pointer-events-none absolute inset-0 z-12 h-full w-full touch-none"
                 />
 
                 {/* Lớp phủ tia Laser trình chiếu 60fps (trong suốt, không chặn con trỏ) */}

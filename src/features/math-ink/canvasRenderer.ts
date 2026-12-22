@@ -6,6 +6,13 @@ import {
   findSpecialGraphPoints,
 } from './mathExprParser';
 import { renderSolid3DOnCanvas } from './solid3dEngine';
+import {
+  buildVariableWidthOutline,
+  fillVariableWidthOutline,
+  renderPenHoverCursor,
+  sampleMidpointQuadraticCurve,
+  type PenHoverCursorState,
+} from './strokeEngine';
 import type {
   InkGraphItem,
   InkPage,
@@ -210,159 +217,19 @@ export function smoothStrokePoints(pts: readonly InkPoint[], streamline = 0.58):
   return current;
 }
 
-/** Lấy mẫu mịn dọc đường cong сплайн bậc hai qua trung điểm để ngòi bút uốn lượn mượt mà */
-function sampleSmoothCurve(pts: readonly InkPoint[], streamline = 0.58, stepPx = 1.8): InkPoint[] {
-  if (pts.length <= 1) return [...pts];
-  const smooth = smoothStrokePoints(pts, streamline);
-  if (smooth.length === 2) {
-    const a = smooth[0]!;
-    const b = smooth[1]!;
-    const dist = Math.hypot(b.x - a.x, b.y - a.y);
-    const steps = Math.max(1, Math.ceil(dist / stepPx));
-    const sampled: InkPoint[] = [];
-    for (let s = 0; s <= steps; s += 1) {
-      const t = s / steps;
-      sampled.push({
-        x: a.x + (b.x - a.x) * t,
-        y: a.y + (b.y - a.y) * t,
-        pressure: (a.pressure ?? 0.55) + ((b.pressure ?? 0.55) - (a.pressure ?? 0.55)) * t,
-      });
-    }
-    return sampled;
-  }
-
-  const sampled: InkPoint[] = [smooth[0]!];
-  let prevX = smooth[0]!.x;
-  let prevY = smooth[0]!.y;
-  let prevP = smooth[0]!.pressure ?? 0.55;
-
-  for (let i = 1; i < smooth.length; i += 1) {
-    const ctrl = smooth[i]!;
-    const isLast = i === smooth.length - 1;
-    const endX = isLast ? ctrl.x : (ctrl.x + smooth[i + 1]!.x) / 2;
-    const endY = isLast ? ctrl.y : (ctrl.y + smooth[i + 1]!.y) / 2;
-    const endP = isLast
-      ? (ctrl.pressure ?? 0.55)
-      : ((ctrl.pressure ?? 0.55) + (smooth[i + 1]!.pressure ?? 0.55)) / 2;
-
-    const approxLen =
-      Math.hypot(ctrl.x - prevX, ctrl.y - prevY) + Math.hypot(endX - ctrl.x, endY - ctrl.y);
-    const steps = Math.max(1, Math.min(32, Math.ceil(approxLen / stepPx)));
-
-    for (let s = 1; s <= steps; s += 1) {
-      const t = s / steps;
-      const omt = 1 - t;
-      const x = omt * omt * prevX + 2 * omt * t * ctrl.x + t * t * endX;
-      const y = omt * omt * prevY + 2 * omt * t * ctrl.y + t * t * endY;
-      const pressure = prevP + (endP - prevP) * t;
-      sampled.push({ x, y, pressure });
-    }
-
-    prevX = endX;
-    prevY = endY;
-    prevP = endP;
-  }
-
-  return sampled;
-}
-
 /**
  * Kết xuất nét Bút thường / Bút Gel Toán học (Variable-Width Tapered Gel Ink):
  * - Tự động vuốt thon nhẹ ở đầu nét và đuôi nét (tapered terminals) giúp chữ viết thanh thoát.
  * - Điều biến độ dày mượt theo lực nhấn / vận tốc (±22%) trên một dải băng liên tục không ngấn.
  */
 function drawBallpointGelStroke(ctx: CanvasRenderingContext2D, stroke: InkStroke): void {
-  const dense = sampleSmoothCurve(stroke.points, stroke.streamline ?? 0.58, 1.8);
-  if (dense.length <= 2) {
-    const p0 = dense[0]!;
-    const p1 = dense[dense.length - 1]!;
-    ctx.lineWidth = stroke.width;
-    ctx.beginPath();
-    ctx.moveTo(p0.x, p0.y);
-    ctx.lineTo(p1.x, p1.y);
-    ctx.stroke();
-    return;
-  }
-
-  // Tính chiều dài tích lũy dọc nét để tạo độ vuốt thon (taper) tự nhiên ở đầu và đuôi
-  const cumLen: number[] = [0];
-  let totalLen = 0;
-  for (let i = 1; i < dense.length; i += 1) {
-    totalLen += Math.hypot(dense[i]!.x - dense[i - 1]!.x, dense[i]!.y - dense[i - 1]!.y);
-    cumLen.push(totalLen);
-  }
-
-  if (totalLen < 4.5) {
-    ctx.lineWidth = stroke.width;
-    ctx.beginPath();
-    ctx.moveTo(dense[0]!.x, dense[0]!.y);
-    for (let i = 1; i < dense.length; i += 1) {
-      ctx.lineTo(dense[i]!.x, dense[i]!.y);
-    }
-    ctx.stroke();
-    return;
-  }
-
-  const baseRadius = Math.max(0.65, stroke.width / 2);
-  const startTaperDist = Math.min(7, totalLen * 0.16);
-  const endTaperDist = Math.min(14, totalLen * 0.25);
-
-  const leftSide: { x: number; y: number }[] = [];
-  const rightSide: { x: number; y: number }[] = [];
-
-  for (let i = 0; i < dense.length; i += 1) {
-    const cur = dense[i]!;
-    const prev = dense[Math.max(0, i - 1)]!;
-    const next = dense[Math.min(dense.length - 1, i + 1)]!;
-
-    let tx = next.x - prev.x;
-    let ty = next.y - prev.y;
-    const tLen = Math.hypot(tx, ty);
-    if (tLen > 1e-4) {
-      tx /= tLen;
-      ty /= tLen;
-    } else {
-      tx = 1;
-      ty = 0;
-    }
-
-    const nx = -ty;
-    const ny = tx;
-
-    const dStart = cumLen[i]!;
-    const dEnd = totalLen - dStart;
-    const startFactor =
-      startTaperDist > 0.5 && dStart < startTaperDist ? 0.58 + 0.42 * (dStart / startTaperDist) : 1;
-    const endFactor =
-      endTaperDist > 0.5 && dEnd < endTaperDist
-        ? 0.42 + 0.58 * Math.pow(dEnd / endTaperDist, 0.85)
-        : 1;
-
-    const pFactor = 0.82 + (cur.pressure ?? 0.55) * 0.32;
-    const r = baseRadius * startFactor * endFactor * pFactor;
-
-    leftSide.push({ x: cur.x + nx * r, y: cur.y + ny * r });
-    rightSide.push({ x: cur.x - nx * r, y: cur.y - ny * r });
-  }
-
-  ctx.beginPath();
-  ctx.moveTo(leftSide[0]!.x, leftSide[0]!.y);
-  for (let i = 1; i < leftSide.length; i += 1) {
-    ctx.lineTo(leftSide[i]!.x, leftSide[i]!.y);
-  }
-  for (let i = rightSide.length - 1; i >= 0; i -= 1) {
-    ctx.lineTo(rightSide[i]!.x, rightSide[i]!.y);
-  }
-  ctx.closePath();
-  ctx.fill();
-
-  // Bo tròn hai đầu mút nét mực
-  const firstPt = dense[0]!;
-  const lastPt = dense[dense.length - 1]!;
-  ctx.beginPath();
-  ctx.arc(firstPt.x, firstPt.y, baseRadius * 0.56, 0, Math.PI * 2);
-  ctx.arc(lastPt.x, lastPt.y, baseRadius * 0.42, 0, Math.PI * 2);
-  ctx.fill();
+  const outline = buildVariableWidthOutline(stroke.points, {
+    width: stroke.width,
+    streamline: stroke.streamline ?? 0.58,
+    pointerType: stroke.pointerType,
+  });
+  if (!outline) return;
+  fillVariableWidthOutline(ctx, outline);
 }
 
 /**
@@ -377,7 +244,12 @@ function drawFountainCalligraphyStroke(ctx: CanvasRenderingContext2D, stroke: In
 
   const nibFullLength = Math.max(2.6, stroke.width * 2.08);
   const minRibbonWidth = Math.max(1.1, stroke.width * 0.4);
-  const dense = sampleSmoothCurve(stroke.points, stroke.streamline ?? 0.68, 1.45);
+  const dense = sampleMidpointQuadraticCurve(
+    stroke.points,
+    stroke.streamline ?? 0.68,
+    1.45,
+    stroke.pointerType,
+  );
 
   if (dense.length === 1) {
     const p = dense[0]!;
@@ -922,6 +794,31 @@ export interface PageRenderOptions {
    * Khi xuất PNG / PDF / Ghi hình bài giảng (mặc định `false`), động cơ sẽ vẽ công thức toán định dạng đẹp trực tiếp lên Canvas 2D.
    */
   readonly skipScreenMathTexts?: boolean;
+  /** Danh sách ID đối tượng đang bị quẹt qua trong 1 cú tẩy Stroke Eraser (ẩn tức thì trước khi chốt Undo) */
+  readonly hiddenEraseIds?: ReadonlySet<string>;
+}
+
+export interface ActiveLayerRenderOptions {
+  readonly width: number;
+  readonly height: number;
+  readonly activeStroke: InkStroke | null;
+  readonly penHoverCursor: PenHoverCursorState | null;
+}
+
+/**
+ * Kết xuất lớp động (Active Stroke Layer) 60fps: chỉ vẽ nét đang kéo và con trỏ đầu bút hover.
+ */
+export function renderActiveStrokeLayer(
+  ctx: CanvasRenderingContext2D,
+  opts: ActiveLayerRenderOptions,
+): void {
+  ctx.clearRect(0, 0, opts.width, opts.height);
+  if (opts.activeStroke) {
+    drawInkStroke(ctx, opts.activeStroke);
+  }
+  if (opts.penHoverCursor) {
+    renderPenHoverCursor(ctx, opts.penHoverCursor);
+  }
 }
 
 const LATEX_SYMBOL_MAP: ReadonlyArray<readonly [RegExp, string]> = [
@@ -1572,28 +1469,35 @@ export function renderInkPageToCanvas(
     }
   }
 
+  const hidden = opts.hiddenEraseIds;
+
   // 2. Đồ thị hàm số
   for (const graph of page.graphs) {
+    if (hidden?.has(graph.id)) continue;
     renderFunctionGraphOnCanvas(ctx, graph, darkPaper);
   }
 
   // 2b. Bảng biến thiên & Bảng xét dấu
   for (const table of page.variationTables ?? []) {
+    if (hidden?.has(table.id)) continue;
     renderVariationTableOnCanvas(ctx, table, darkPaper);
   }
 
   // 3. Hình không gian 3D
   for (const solid of page.solids3d) {
+    if (hidden?.has(solid.id)) continue;
     renderSolid3DOnCanvas(ctx, solid);
   }
 
   // 4. Hình học 2D & đường thẳng / mũi tên
   for (const shape of page.shapes) {
+    if (hidden?.has(shape.id)) continue;
     drawInkShape(ctx, shape);
   }
 
   // 4b. Con dấu ký hiệu Hình học phẳng (Góc vuông, Vạch bằng nhau, Cung góc, Song song, Điểm)
   for (const stamp of page.stamps ?? []) {
+    if (hidden?.has(stamp.id)) continue;
     renderGeometryStampOnCanvas(ctx, stamp);
     if (opts.selectedIds?.has(stamp.id)) {
       ctx.save();
@@ -1609,7 +1513,10 @@ export function renderInkPageToCanvas(
 
   // 4c. Lớp Hình học động GeoGebra (Điểm, Tỉ lệ, Trung điểm, Giao điểm, Đường cao/Vuông góc/Song song, Đường tròn, Elip, Đa giác/Mặt phẳng)
   if ((page.geoObjects && page.geoObjects.length > 0) || opts.geoOverlay?.hoveredHit) {
-    const geoScene = evaluateGeoScene(page.geoObjects);
+    const visibleGeo = hidden
+      ? (page.geoObjects ?? []).filter((obj) => !hidden.has(obj.id))
+      : page.geoObjects;
+    const geoScene = evaluateGeoScene(visibleGeo);
     const effectiveOverlay = opts.geoOverlay
       ? { ...opts.geoOverlay, selectedIds: opts.selectedIds }
       : opts.selectedIds && opts.selectedIds.size > 0
@@ -1620,9 +1527,11 @@ export function renderInkPageToCanvas(
 
   // 5. Các nét mực viết tay (dạ quang vẽ trước để không che chữ mực đậm)
   for (const stroke of page.strokes) {
+    if (hidden?.has(stroke.id)) continue;
     if (stroke.penKind === 'highlighter') drawInkStroke(ctx, stroke);
   }
   for (const stroke of page.strokes) {
+    if (hidden?.has(stroke.id)) continue;
     if (stroke.penKind !== 'highlighter') drawInkStroke(ctx, stroke);
   }
 
