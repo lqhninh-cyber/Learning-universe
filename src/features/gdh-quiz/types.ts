@@ -48,7 +48,56 @@ export interface GdhQuizBank {
   readonly questions: readonly GdhQuizQuestion[];
 }
 
-export type QuizMode = 'practice' | 'exam';
+export type QuizMode = 'practice' | 'exam' | 'study-guide';
+
+export interface StudyGuideMeta {
+  readonly courseCode: string;
+  readonly courseName: string;
+  readonly institution: string;
+  readonly examCode: string;
+  readonly examTitle: string;
+  readonly examWeight: string;
+  readonly cloFocus: readonly string[];
+  readonly version: string;
+  readonly totalParts: number;
+  readonly totalFinalQuestions: number;
+  readonly markupHint: string;
+}
+
+export interface StudyGuideTable {
+  readonly headers: readonly string[];
+  readonly rows: readonly (readonly string[])[];
+}
+
+export interface StudyGuideTrap {
+  readonly title: string;
+  readonly detail: string;
+  readonly relatedIds: readonly string[];
+}
+
+export interface StudyGuideSection {
+  readonly id: string;
+  readonly title: string;
+  readonly sourceRef: string;
+  readonly bullets: readonly string[];
+  readonly table?: StudyGuideTable;
+  readonly traps: readonly StudyGuideTrap[];
+}
+
+export interface StudyGuidePart {
+  readonly part: number;
+  readonly code: string;
+  readonly title: string;
+  readonly clo: readonly string[];
+  readonly questionCount: number;
+  readonly summary: string;
+  readonly sections: readonly StudyGuideSection[];
+}
+
+export interface StudyGuideData {
+  readonly meta: StudyGuideMeta;
+  readonly parts: readonly StudyGuidePart[];
+}
 
 export type QuizScopeFilter =
   | 'all'

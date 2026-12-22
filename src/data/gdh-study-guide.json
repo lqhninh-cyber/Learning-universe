@@ -1,0 +1,652 @@
+{
+  "meta": {
+    "courseCode": "EDUC2802",
+    "courseName": "Giáo dục học",
+    "institution": "HCMUE",
+    "examCode": "A2.4",
+    "examTitle": "Tổng hợp kiến thức trọng tâm cuối kỳ (A2.4)",
+    "examWeight": "50%",
+    "cloFocus": [
+      "CLO4",
+      "CLO5",
+      "CLO7"
+    ],
+    "version": "1.1.1",
+    "totalParts": 3,
+    "totalFinalQuestions": 318,
+    "markupHint": "Cụm từ nằm trong {{...}} là từ khóa trọng tâm hỗ trợ chế độ Che/Hiện từ khóa (Active Recall)."
+  },
+  "parts": [
+    {
+      "part": 2,
+      "code": "ND2",
+      "title": "Những vấn đề chung của Giáo dục học",
+      "clo": [
+        "CLO4"
+      ],
+      "questionCount": 128,
+      "summary": "Nắm chắc bản chất – cơ chế di sản xã hội – 4 tính chất – 3 chức năng xã hội của giáo dục, 2 thuyết sai lầm & 4 yếu tố phát triển nhân cách, cơ sở khoa học của GDH và hệ thống mục đích – nguyên lý giáo dục (Điều 2, 3 Luật GD 2019; CT GDPT 2018).",
+      "sections": [
+        {
+          "id": "nd2-1",
+          "title": "2.1. Bản chất & 4 tính chất của giáo dục",
+          "sourceRef": "Giáo trình GDH HCMUE (mục 2.1.1 – 2.1.2, tr. 12–14)",
+          "bullets": [
+            "Giáo dục là {{hiện tượng xã hội đặc biệt}}, chỉ tồn tại và phát triển trong {{xã hội loài người}} (không có ở động vật); thực hiện {{cơ chế di sản xã hội}} (một kiểu {{di truyền xã hội}}).",
+            "Bản chất (nét đặc trưng cơ bản): quá trình {{truyền thụ}} của thế hệ trước và {{lĩnh hội, sáng tạo}} của thế hệ sau về {{kinh nghiệm lịch sử – xã hội}}; chức năng trọng yếu đối với xã hội là {{hình thành và phát triển nhân cách con người}}.",
+            "Lịch sử xuất hiện: thời công xã nguyên thủy giáo dục mang tính {{tự phát}} (quan sát, bắt chước trong săn bắt, hái lượm), về sau trở thành hoạt động tự giác có tổ chức, có chương trình, kế hoạch chuyên biệt.",
+            "Lĩnh hội kinh nghiệm xã hội mang {{tính kế thừa}} (ví dụ Bohr kế thừa mẫu nguyên tử Rutherford) và {{tính sáng tạo}} (ví dụ Edison cải tiến máy điện báo của Morse)."
+          ],
+          "table": {
+            "headers": [
+              "Tính chất",
+              "Bản chất cốt lõi",
+              "Dấu hiệu nhận diện trong đề thi"
+            ],
+            "rows": [
+              [
+                "{{Phổ biến & vĩnh hằng}}",
+                "Ở đâu có con người ở đó có giáo dục; tồn tại cùng xã hội loài người.",
+                "Mọi chế độ, mọi giai đoạn lịch sử đều có giáo dục chăm sóc, dạy điều hay lẽ phải."
+              ],
+              [
+                "{{Nhân văn}}",
+                "Hướng tới cái thiện, cái đẹp, phát triển con người, cho con người, vì con người.",
+                "Dạy học sinh không bắt nạt bạn bè để phát triển đạo đức."
+              ],
+              [
+                "{{Xã hội – lịch sử}}",
+                "Chịu sự quy định của kinh tế, chính trị, văn hóa từng thời kỳ; không nhất thành bất biến.",
+                "5 nền GD theo 5 hình thái XH; cải cách GD là {{tất yếu khách quan}}; sao chép mô hình nước khác là {{phản khoa học}}."
+              ],
+              [
+                "{{Giai cấp}}",
+                "Phản ánh lợi ích, hệ tư tưởng của giai cấp thống trị (tập trung nhất ở {{mục đích giáo dục}}).",
+                "Bắc thuộc ép học chữ Hán; Pháp bỏ Nho học; học Mác – Lênin ở ĐH; nhà trường là công cụ chuyên chính vô sản theo định hướng {{XHCN}}."
+              ]
+            ]
+          },
+          "traps": [
+            {
+              "title": "Bẫy \"Chủ yếu\" vs \"Độc quyền\" ở Tính giai cấp",
+              "detail": "Giai cấp thống trị giành độc quyền về giáo dục nhưng giáo dục chỉ là phương thức cai trị {{chủ yếu}} (không phải phương thức duy nhất, vì còn nhà nước, pháp luật, quân đội).",
+              "relatedIds": [
+                "gdh-165",
+                "gdh-259"
+              ]
+            },
+            {
+              "title": "Khác biệt cơ bản giữa nền GD các nước",
+              "detail": "Yếu tố tạo nên sự khác nhau cơ bản nhất giữa nền giáo dục các quốc gia là {{truyền thống và bản sắc dân tộc}} (không phải nội dung hay phương pháp).",
+              "relatedIds": [
+                "gdh-260",
+                "gdh-311"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nd2-2",
+          "title": "2.2. Ba chức năng xã hội của giáo dục",
+          "sourceRef": "Giáo trình GDH HCMUE (mục 2.1.3, tr. 14–17) · Luật GD 2019 (Điều 3)",
+          "bullets": [
+            "Quan hệ GD – Xã hội: xã hội quyết định GD, đồng thời GD tác động tích cực trở lại và phải {{đi trước, đón đầu}} phát triển kinh tế – xã hội (cần làm tốt {{công tác dự báo}} và {{thiết kế mô hình nhân cách}} con người thời đại mới).",
+            "Vị thế hiện đại: giáo dục không chỉ thuộc {{kiến trúc thượng tầng}} mà còn là bộ phận thuộc {{hạ tầng cơ sở}}; {{Đại hội Đảng khóa VII (1991)}} khẳng định giáo dục là \"{{quốc sách hàng đầu}}\".",
+            "Nền giáo dục XHCN Việt Nam (Điều 3 Luật GD 2019) có 4 tính chất: {{nhân dân, dân tộc, khoa học, hiện đại}}; mang tính {{dân chủ}} ({{của dân, do dân, vì dân}}) và tính {{nhân đạo}} sâu sắc."
+          ],
+          "table": {
+            "headers": [
+              "Chức năng",
+              "Trọng tâm cốt lõi",
+              "Ví dụ / Từ khóa hay ra thi"
+            ],
+            "rows": [
+              [
+                "{{Kinh tế – sản xuất}}",
+                "Tái sản xuất {{sức lao động}} chất lượng cao; thể hiện đầy đủ nhất ở nhiệm vụ {{đào tạo nhân lực}}.",
+                "Đào tạo & đào tạo lại; tay nghề công nhân xưởng may tăng năng suất; nguồn vốn nhân lực thúc đẩy {{tăng trưởng kinh tế}}; giúp người lao động mở mang trí tuệ, khôi phục năng lượng làm việc."
+              ],
+              [
+                "{{Chính trị – tư tưởng}}",
+                "Truyền bá hệ tư tưởng, đường lối của giai cấp cầm quyền; tác động đến cấu trúc xã hội.",
+                "Lấy chủ nghĩa Mác – Lênin và {{tư tưởng Hồ Chí Minh}} làm nền tảng; GD XHCN xóa bỏ sự {{phân chia giai cấp}}, làm các tầng lớp xích lại gần nhau."
+              ],
+              [
+                "{{Văn hóa – xã hội}}",
+                "Nâng cao mặt bằng {{dân trí}}, bảo tồn và phát huy giá trị văn hóa truyền thống (con đường cơ bản nhất là {{dạy học}}).",
+                "Phong trào Nha Bình dân học vụ xóa mù chữ sau 2/9/1945; gói bánh chưng, múa dân gian quý trọng truyền thống."
+              ]
+            ]
+          },
+          "traps": [
+            {
+              "title": "Bẫy kinh điển: \"Mở mang trí tuệ, trau dồi nhân cách... khôi phục năng lượng làm việc\"",
+              "detail": "Đề bài có nhắc đến \"trí tuệ, nhân cách\" nên rất dễ chọn nhầm Văn hóa – xã hội, nhưng nguyên văn Giáo trình HCMUE (tr. 15) đặt câu này trong mục {{Kinh tế – sản xuất}} vì gắn với tái sản xuất sức lao động.",
+              "relatedIds": [
+                "gdh-053",
+                "gdh-410"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nd2-3",
+          "title": "2.3. Giáo dục học là một khoa học & 4 yếu tố phát triển nhân cách",
+          "sourceRef": "Giáo trình GDH HCMUE (mục 2.1.3(2) & 2.2, tr. 17–24)",
+          "bullets": [
+            "Lịch sử hình thành: từ kinh nghiệm dân gian (ca dao, tục ngữ) → tư tưởng trong {{Triết học}} (Sócrates, Aristotle, Khổng Tử) → tách thành khoa học độc lập vào {{đầu thế kỷ XVII}} gắn với {{J.A. Cômenxki}} (Phép giảng dạy vĩ đại) → phát triển qua Lôccơ, Rútxô, Pextalôgi, Usinxki → {{giữa thế kỷ XIX}} có cơ sở phương pháp luận khoa học từ {{Học thuyết Mác}} (sau này phát triển thành chủ nghĩa Mác – Lênin).",
+            "GDH là một khoa học với đủ {{5 tiêu chuẩn}}: Đối tượng nghiên cứu; Nhiệm vụ nghiên cứu (gồm giải quyết mâu thuẫn giữa {{phát triển nhanh quy mô}} và {{nâng cao chất lượng}}); Phương pháp nghiên cứu; Hệ thống khái niệm, phạm trù, lý thuyết; Ứng dụng thực tiễn.",
+            "Đối tượng nghiên cứu của GDH: {{hoạt động/quá trình giáo dục tổng thể}} (gồm dạy học + GD nghĩa hẹp + tự giáo dục). Quan hệ giữa nhà GD và người học là {{quan hệ giáo dục}}.",
+            "Liên hệ các khoa học: {{Triết học Mác – Lênin}} = cơ sở phương pháp luận; {{Sinh lý học}} = cơ sở tự nhiên; {{Tâm lý học lứa tuổi & sư phạm}} = cơ sở cơ chế tâm lý và ứng dụng nội dung/phương pháp.",
+            "3 nhóm phương pháp nghiên cứu GDH: nghiên cứu {{lý luận}} (phân tích, tổng hợp, hệ thống hóa tài liệu), nghiên cứu {{thực tiễn}} (quan sát, điều tra phỏng vấn/ankét, nghiên cứu sản phẩm, tổng kết kinh nghiệm, chuyên gia, thực nghiệm sư phạm), {{thống kê toán học}} (xử lý dữ liệu).",
+            "Hai thuyết sai lầm về phát triển cá nhân: {{Thuyết tiền định}} (tuyệt đối hóa di truyền) và {{Thuyết duy cảm}} (tuyệt đối hóa môi trường, xem trẻ như \"{{tờ giấy trắng}}\", coi giáo dục là \"{{vạn năng}}\").",
+            "Con người chỉ là {{nhân cách}} khi là {{chủ thể hoạt động và giao lưu}}; nhân cách bắt đầu hình thành ở lứa tuổi {{mầm non}} và phát triển trên 3 phương diện: {{thể chất – tâm lý – xã hội}}."
+          ],
+          "table": {
+            "headers": [
+              "Yếu tố",
+              "Vai trò chuẩn",
+              "Bản chất & Tác động điều tiết của Giáo dục"
+            ],
+            "rows": [
+              [
+                "{{Di truyền – bẩm sinh}}",
+                "{{Tiền đề vật chất}}",
+                "KHÔNG di truyền phẩm chất, năng lực nhân cách; GD phát hiện, bồi dưỡng {{tư chất, năng khiếu}} và {{khắc phục khiếm khuyết cơ thể}} (phục hồi chức năng, công cụ hỗ trợ)."
+              ],
+              [
+                "{{Môi trường}}",
+                "{{Điều kiện}}",
+                "Môi trường tự nhiên ảnh hưởng {{gián tiếp}}; tục ngữ \"Ở chọn nơi, chơi chọn bạn\"; GD giáo dục ý thức bảo vệ tự nhiên và cải tạo môi trường nhỏ ({{gia đình dân chủ}}, nhà trường thân thiện)."
+              ],
+              [
+                "{{Giáo dục}}",
+                "{{Chủ đạo}}",
+                "Định hướng, tổ chức, điều tiết các yếu tố khác nhưng {{không vạn năng}}; trong 3 lực lượng (gia đình – nhà trường – xã hội), {{giáo dục nhà trường}} giữ vai trò chủ đạo."
+              ],
+              [
+                "{{Hoạt động & giao tiếp cá nhân}}",
+                "{{Quyết định trực tiếp}}",
+                "GD tổ chức hoạt động, giao tiếp bổ ích theo hoạt động chủ đạo lứa tuổi và {{tạo tiền đề cho tự giáo dục}}."
+              ]
+            ]
+          },
+          "traps": [
+            {
+              "title": "Đặc trưng chung vs Đặc trưng riêng biệt của hoạt động giáo dục",
+              "detail": "Tính định hướng, độ lâu thời gian, vận động liên tục các trạng thái, tuân theo quy luật khách quan là {{đặc trưng chung}} của hoạt động xã hội. Sự {{tương tác thống nhất giữa nhà GD – người học}} và {{chuỗi tình huống dạy học – giáo dục}} là {{đặc trưng riêng biệt}}.",
+              "relatedIds": [
+                "gdh-044",
+                "gdh-057"
+              ]
+            },
+            {
+              "title": "4 khái niệm cốt lõi (hay ra câu ghép cặp)",
+              "detail": "{{GD nghĩa rộng}}: hình thành nhân cách tổng thể; {{GD nghĩa hẹp}}: hình thành thái độ, niềm tin, hành vi ứng xử; {{Dạy học}}: tổ chức nhận thức lĩnh hội tri thức, kỹ năng; {{Tự giáo dục}}: cá nhân tự trau dồi hoàn thiện mình.",
+              "relatedIds": [
+                "gdh-265",
+                "gdh-402"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nd2-4",
+          "title": "2.4. Mục đích, mục tiêu & Nguyên lý giáo dục Việt Nam",
+          "sourceRef": "Luật Giáo dục 2019 (Điều 2, 3) · CT GDPT 2018 · Giáo trình HCMUE (mục 2.3, tr. 24–29)",
+          "bullets": [
+            "Mục đích GD là {{mô hình nhân cách}} đáp ứng yêu cầu xã hội; quan hệ với mục tiêu là quan hệ {{bao hàm}} (3 cấp độ: {{xã hội}} tổng quát → {{nhà trường}}/cấp học → {{chuyên biệt}} môn học/bài học).",
+            "2 chức năng của mục đích GD: chức năng {{định hướng}} và chức năng {{công cụ}} (tiêu chuẩn đánh giá chất lượng sản phẩm đào tạo).",
+            "Bình diện xã hội (3 mục tiêu): {{Nâng cao dân trí}} (trình độ hiểu biết, văn hóa trong từng thời kỳ lịch sử) – {{Đào tạo nhân lực}} (lưu ý: thống kê hiện nay chất lượng việc làm VN còn {{thấp}}) – {{Bồi dưỡng nhân tài}}.",
+            "Cấu trúc của \"Tài\" gồm {{4 tầng}}: {{Năng khiếu → Năng lực → Tài năng → Thiên tài}}.",
+            "Bình diện cá nhân (Điều 2 Luật GD 2019): phát triển toàn diện con người VN có {{đạo đức, tri thức, văn hóa, sức khỏe, thẩm mỹ và nghề nghiệp}}; theo Hồ Chí Minh là \"{{vừa hồng, vừa chuyên}}\".",
+            "CT GDPT 2018 (TT 32/2018): {{5 phẩm chất}} (Yêu nước, Nhân ái, Chăm chỉ, Trung thực, Trách nhiệm), {{3 năng lực chung}} (Tự chủ và tự học; Giao tiếp và hợp tác; Giải quyết vấn đề và sáng tạo) và {{7 năng lực đặc thù}} ({{Ngôn ngữ, Tính toán, Khoa học, Công nghệ, Tin học, Thẩm mĩ, Thể chất}}).",
+            "Nguyên lý giáo dục (Khoản 2 Điều 3 Luật GD 2019): {{Học đi đôi với hành}}, {{lí luận gắn liền với thực tiễn}} (quan hệ {{biện chứng}}: \"Thực tiễn không có lí luận là thực tiễn mù quáng, lí luận không có liên hệ với thực tiễn là lí luận suông\"), {{GD nhà trường kết hợp với GD gia đình và GD xã hội}}."
+          ],
+          "traps": [
+            {
+              "title": "Phân biệt Bình diện xã hội vs Bình diện cá nhân",
+              "detail": "Nâng cao dân trí, đào tạo nhân lực, bồi dưỡng nhân tài thuộc {{bình diện xã hội}}; phát triển toàn diện nhân cách, giáo dục phẩm chất thuộc {{bình diện cá nhân}}.",
+              "relatedIds": [
+                "gdh-214",
+                "gdh-274"
+              ]
+            },
+            {
+              "title": "Chính xác câu chữ Điều 3 Luật GD 2019",
+              "detail": "Đúng là \"lí luận {{gắn liền}} với thực tiễn\" và kết hợp \"gia đình – xã hội\" (bẫy thường đổi thành \"song hành\" hoặc \"giáo dục địa phương\").",
+              "relatedIds": [
+                "gdh-144",
+                "gdh-210"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "part": 3,
+      "code": "ND3",
+      "title": "Hoạt động giáo dục trong nhà trường phổ thông",
+      "clo": [
+        "CLO5"
+      ],
+      "questionCount": 118,
+      "summary": "Thuộc lòng hệ thống GD quốc dân (Luật GD 2019), cơ cấu trường phổ thông (TT 32/2020), CT GDPT 2018 & TT 13/2022, bản chất – 4 đặc điểm – 6 nguyên tắc – 3 nhóm PPGD, đánh giá kết quả, 4 điều kiện tổ chức và quy trình 5 bước xử lý tình huống giáo dục (hỗ trợ bổ trợ CLO6).",
+      "sections": [
+        {
+          "id": "nd3-1",
+          "title": "3.1. Hệ thống giáo dục quốc dân & Các văn kiện đổi mới",
+          "sourceRef": "Luật GD 2019 (Điều 6, 23, 28, 29) · QĐ 1981/QĐ-TTg · NQ 29 & NQ 88 · Giáo trình HCMUE (mục 3.1.1–3.1.2, tr. 31–35)",
+          "bullets": [
+            "Hệ thống GD quốc dân (Điều 6 Luật GD 2019 & QĐ 1981/QĐ-TTg): hệ thống {{mở, liên thông}} gồm {{giáo dục chính quy}} và {{giáo dục thường xuyên}}.",
+            "Giáo dục phổ thông là {{nền tảng văn hóa}} của đất nước, chia 2 giai đoạn: {{giáo dục cơ bản}} (lớp 1–9, nội dung {{toàn diện và tích hợp}}) và {{giáo dục định hướng nghề nghiệp}} (lớp 10–12, nội dung {{phân hóa}}); theo mô hình {{5 – 4 – 3}} (KHÔNG gồm mầm non). THPT đóng vai trò \"{{bản lề}}\" lên trình độ cao hơn.",
+            "Đào tạo sau đại học (QĐ 1981/QĐ-TTg): Thạc sĩ {{1–2 năm}}; Tiến sĩ {{3–4 năm}}.",
+            "Văn kiện đổi mới: {{NQ 29-NQ/TW (04/11/2013)}} về đổi mới căn bản, toàn diện GD&ĐT; {{NQ 88/2014/QH13 (28/11/2014)}} chuyển nền GD nặng về {{truyền thụ kiến thức}} sang phát triển toàn diện phẩm chất, năng lực; CT GDPT 2018 triển khai từ năm học {{2020–2021}}."
+          ],
+          "table": {
+            "headers": [
+              "Cấp học",
+              "Thời gian & Tuổi / Đầu vào",
+              "Mục tiêu cốt lõi (Điều 23, 29 Luật GD 2019 & CT 2018)"
+            ],
+            "rows": [
+              [
+                "Mầm non (độc lập)",
+                "Nhà trẻ + Mẫu giáo",
+                "Hình thành {{những yếu tố đầu tiên}} của nhân cách, chuẩn bị vào lớp 1."
+              ],
+              [
+                "{{Tiểu học}}",
+                "{{5 năm}} (lớp 1–5) · Vào lớp 1: {{6 tuổi}}",
+                "Hình thành {{những cơ sở ban đầu}} về đạo đức, trí tuệ, thể chất, thẩm mỹ, năng lực/kỹ năng cơ bản."
+              ],
+              [
+                "{{THCS}}",
+                "{{4 năm}} (lớp 6–9) · Hoàn thành Tiểu học (11 tuổi)",
+                "Củng cố & phát triển kết quả Tiểu học; có {{hiểu biết cần thiết tối thiểu / ban đầu về kỹ thuật và hướng nghiệp}}."
+              ],
+              [
+                "{{THPT}}",
+                "{{3 năm}} (lớp 10–12) · Có {{bằng tốt nghiệp THCS}} (15 tuổi)",
+                "Hoàn thiện học vấn phổ thông; {{ý thức học tập suốt đời}}; {{khả năng lựa chọn nghề nghiệp}} phù hợp."
+              ]
+            ]
+          },
+          "traps": [
+            {
+              "title": "Bẫy câu chữ \"yếu tố đầu tiên\" vs \"cơ sở ban đầu\" vs \"hiểu biết ban đầu / tối thiểu\"",
+              "detail": "{{Mầm non}} = yếu tố đầu tiên của nhân cách; {{Tiểu học}} = cơ sở ban đầu cho phát triển lâu dài; {{THCS}} = hiểu biết ban đầu (Giáo trình tr. 34 / CT 2018) hoặc hiểu biết cần thiết tối thiểu (Điều 29 Luật GD 2019) về kỹ thuật và hướng nghiệp; {{THPT}} = lựa chọn nghề nghiệp & học tập suốt đời.",
+              "relatedIds": [
+                "gdh-221",
+                "gdh-275",
+                "gdh-354",
+                "gdh-428"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nd3-2",
+          "title": "3.2. Cơ cấu nhà trường & Kế hoạch GDPT 2018",
+          "sourceRef": "Thông tư 32/2020/TT-BGDĐT (Điều 9–14) · Thông tư 13/2022 · Giáo trình HCMUE (mục 3.1.3–3.1.4 & 3.3.2, tr. 35–38, 49–52)",
+          "bullets": [
+            "Cơ cấu trường trung học (Điều 9 TT 32/2020): Hội đồng trường; Hiệu trưởng & Phó Hiệu trưởng; Hội đồng TĐKT (lập {{đầu năm học}}), HĐ kỷ luật (lập theo {{từng vụ việc}}, có {{Trưởng ban đại diện CMHS trường}}), HĐ tư vấn (do {{Hiệu trưởng}} thành lập); tổ chức Đảng, {{Công đoàn}}, Đoàn TNCS HCM (Tiểu học KHÔNG có), Đội TNTP; các {{Tổ chuyên môn}} (1 tổ trưởng, {{1–2 tổ phó}}); Tổ văn phòng (sinh hoạt {{2 tuần/lần}}); lớp học.",
+            "Tổ chức lớp học (Giáo trình tr. 38): sĩ số không quá {{35 HS/lớp}} (Tiểu học) và {{45 HS/lớp}} (Trung học); mỗi lớp có 1 lớp trưởng và 1–2 lớp phó do tập thể bầu đầu mỗi học kì, đảm nhận {{không quá 2 học kì trong một cấp học}}.",
+            "Trách nhiệm lãnh đạo: {{Hiệu trưởng}} chịu trách nhiệm cao nhất về quản lý và chất lượng GD; {{Phó Hiệu trưởng}} chịu trách nhiệm trước Hiệu trưởng và cùng Hiệu trưởng chịu trách nhiệm trước cấp trên về phần việc được giao.",
+            "{{Kế hoạch giáo dục phổ thông}} quy định hệ thống môn học, hoạt động giáo dục bắt buộc, môn lựa chọn, môn tự chọn (Tiếng dân tộc thiểu số, Ngoại ngữ 2) và thời gian thực học {{35 tuần/năm}}.",
+            "Cấp THPT (TT 13/2022/TT-BGDĐT & Bảng 3.4, tr. 51–52): {{8 môn/HĐGD bắt buộc}} gồm Ngữ văn ({{105 tiết}}/năm; THCS 140 tiết), Toán (105), Ngoại ngữ 1 (105), {{Lịch sử}} (52), GDTC (70), GDQP-AN (35), {{HĐTN, HN}} (105), {{Nội dung GD địa phương}} (35). Học sinh chọn {{4 môn lựa chọn}} (trong 9 môn, gồm {{Địa lí}} — mỗi môn 70 tiết) và {{3 cụm chuyên đề học tập}} (mỗi cụm {{35 tiết/năm}}, gồm chuyên đề 10 hoặc 15 tiết). Tổng thời lượng không kể môn tự chọn: {{997 tiết/năm}} (28,5 tiết/tuần)."
+          ],
+          "table": {
+            "headers": [
+              "Tiêu chí Hội đồng trường công lập",
+              "Theo Giáo trình GDH HCMUE (tr. 37)",
+              "Theo Thông tư 32/2020/TT-BGDĐT (Điều 10)"
+            ],
+            "rows": [
+              [
+                "Số lượng thành viên",
+                "{{Từ 9 đến 13 người}}",
+                "{{Số lẻ từ 07 đến 15 người}}"
+              ],
+              [
+                "Thành phần mở rộng",
+                "KHÔNG liệt kê {{đại diện cơ quan hành chính địa phương}}",
+                "CÓ thêm đại diện chính quyền địa phương, Ban đại diện CMHS và đại diện HS"
+              ],
+              [
+                "Chức năng & Nhiệm kỳ",
+                "Quyết định phương hướng, huy động & giám sát nguồn lực",
+                "Nhiệm kỳ {{05 năm}}"
+              ]
+            ]
+          },
+          "traps": [
+            {
+              "title": "Bẫy 2 nguồn khác nhau về Hội đồng trường",
+              "detail": "Đọc kỹ câu dẫn: nếu hỏi \"Theo Giáo trình GDH (HCMUE)\" → chọn {{9–13 người}} và loại {{đại diện cơ quan hành chính địa phương}}; nếu hỏi \"Theo Điều lệ trường trung học (TT 32/2020)\" → chọn {{7–15 người (số lẻ)}} và có đủ đại diện địa phương, CMHS, HS. Lưu ý: {{Ban đại diện CMHS}} KHÔNG thuộc cơ cấu tổ chức hành chính nội bộ trường (Điều 9).",
+              "relatedIds": [
+                "gdh-028",
+                "gdh-040",
+                "gdh-360",
+                "gdh-361",
+                "gdh-363"
+              ]
+            },
+            {
+              "title": "Bẫy văn bản quy định hệ thống môn học",
+              "detail": "Hệ thống môn học bắt buộc, môn lựa chọn theo định hướng nghề nghiệp được quy định trong {{Kế hoạch giáo dục phổ thông}} (không phải CT GDPT tổng thể hay đề cương).",
+              "relatedIds": [
+                "gdh-041",
+                "gdh-134",
+                "gdh-136"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nd3-3",
+          "title": "3.3. Bản chất, 4 đặc điểm & 6 nguyên tắc hoạt động giáo dục",
+          "sourceRef": "Giáo trình GDH HCMUE (mục 3.2, tr. 39–46)",
+          "bullets": [
+            "Bản chất chung: quá trình {{xã hội hóa con người/nhân cách}}, tổ chức cuộc sống – hoạt động – giao lưu để biến yêu cầu khách quan của xã hội thành nhu cầu chủ quan của cá nhân; mang tính hai mặt ({{thống nhất biện chứng}} giữa vai trò {{chủ đạo}} của nhà GD và tính {{chủ động, tự giác}} của HS).",
+            "Phân biệt chức năng trội: {{Dạy học}} trau dồi học vấn, truyền thụ tri thức khoa học, phát triển năng lực chuyên môn đặc thù; {{Hoạt động giáo dục / HĐTN, HN}} (nghĩa hẹp) hình thành giá trị, chuẩn mực xã hội, thái độ, hành vi, kỹ năng sống.",
+            "Động lực: giải quyết {{mâu thuẫn cơ bản}} giữa yêu cầu GD ngày càng cao với trình độ được GD và khả năng tự GD còn hạn chế của HS. Thước đo nhân cách quan trọng nhất là {{hành vi đạo đức}}; khâu nắm chuẩn mực tác động trước hết đến {{ý thức}}.",
+            "4 đặc điểm hoạt động GD (mục 3.2.2, tr. 40–42): (1) {{Tính mục đích}} (xác định rõ phẩm chất, năng lực cần đạt) · (2) {{Tính phức hợp, lâu dài và liên tục}} (tác động đa chiều cả tích cực lẫn tiêu cực từ gia đình, nhà trường, xã hội) · (3) {{Tính cá biệt}} (tác động riêng phù hợp từng đối tượng, tình huống cụ thể, tránh rập khuôn) · (4) {{Sự thống nhất của hoạt động dạy học và hoạt động giáo dục, trải nghiệm, hoạt động tự giáo dục}} (hỗ trợ, thâm nhập nhưng có tính {{độc lập tương đối}})."
+          ],
+          "table": {
+            "headers": [
+              "STT",
+              "6 nguyên tắc hoạt động giáo dục (HCMUE)",
+              "Dấu hiệu nhận diện tình huống"
+            ],
+            "rows": [
+              [
+                "1",
+                "Đảm bảo {{tính mục đích}}",
+                "Nhất quán mục đích, mục tiêu từ rộng đến hẹp; mọi tác động đều hướng vào mục tiêu GD đã định."
+              ],
+              [
+                "2",
+                "{{Gắn liền với thực tiễn}} & phối hợp 3 lực lượng",
+                "Đưa ví dụ thời sự (bánh đồng xu phô mai) vào bài giảng; mở rộng ngoài nhà trường; kết hợp nhà trường – gia đình – xã hội."
+              ],
+              [
+                "3",
+                "Giáo dục {{trong tập thể và bằng tập thể}}",
+                "Xem tập thể vừa là môi trường vừa là phương tiện GD hiệu quả nhất (do {{A.S. Macarencô}} đề xuất); kết hợp hài hòa lợi ích cá nhân – tập thể."
+              ],
+              [
+                "4",
+                "{{Tôn trọng nhân cách}} kết hợp yêu cầu hợp lí",
+                "Tôn trọng, thông cảm, đánh giá đúng bản chất giúp {{nâng cao lòng tự trọng}} của HS; không xúc phạm nhưng không buông lỏng."
+              ],
+              [
+                "5",
+                "Phù hợp {{lứa tuổi và đặc điểm cá nhân}}",
+                "Kết hợp vừa sức chung và vừa sức riêng, đại trà và cá biệt; phân tích đúng nguyên nhân sai phạm, tránh cảm tính, thiên vị."
+              ],
+              [
+                "6",
+                "Tính {{hệ thống, tính liên tục}}",
+                "Nâng dần yêu cầu theo {{vòng xoáy ốc – đồng tâm}}, liên tục về {{thời gian}} và nhất quán về {{không gian}} (nhà trường – gia đình – xã hội); củng cố nối tiếp mạch kiến thức (thầy S dạy Vật lý)."
+              ]
+            ]
+          },
+          "traps": [
+            {
+              "title": "Cặp câu dễ tranh cãi: Tính mục đích vs Tính cá biệt",
+              "detail": "Cô A ghi rõ phẩm chất, năng lực cần đạt khi soạn bài \"Bạo lực học đường\" → {{Tính mục đích}} (`gdh-237`). Cô B can thiệp, nhắc nhở riêng nhóm HS bắt nạt bạn → key theo cặp đề HCMUE là {{Tính cá biệt}} (`gdh-067`), dù câu dẫn có cụm \"nhằm giúp...\" dễ liên tưởng Tính mục đích.",
+              "relatedIds": [
+                "gdh-067",
+                "gdh-226",
+                "gdh-237"
+              ]
+            },
+            {
+              "title": "Chức năng trội: Dạy học vs Hoạt động giáo dục (nghĩa hẹp)",
+              "detail": "Truyền thụ tri thức khoa học = {{Dạy học}} (`gdh-278`); lĩnh hội giá trị, chuẩn mực xã hội, thái độ, hành vi, kỹ năng sống = {{Hoạt động giáo dục (nghĩa hẹp)}} (`gdh-060`, `gdh-430`).",
+              "relatedIds": [
+                "gdh-060",
+                "gdh-278",
+                "gdh-430"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nd3-4",
+          "title": "3.4. Hình thức & Phương pháp giáo dục trong nhà trường phổ thông",
+          "sourceRef": "Giáo trình GDH HCMUE (mục 3.3.3, tr. 53–61)",
+          "bullets": [
+            "Không có phương pháp nào \"vạn năng\" hay \"ưu việt nhất\" (nhận định thuyết trình ưu việt nhất là {{Sai}}). Tiêu chí quan trọng nhất khi chọn PPGD là {{phù hợp với đối tượng giáo dục}}.",
+            "{{6 cơ sở khoa học}} lựa chọn & vận dụng PPGD (tr. 61): Mục tiêu GD; Nội dung GD; Đặc điểm PPGD; Đặc điểm lứa tuổi & cá nhân HS; Trình độ, năng lực, kinh nghiệm của nhà GD; Môi trường, tình huống và điều kiện thực tế.",
+            "3 nhóm PPGD theo HCMUE: (1) {{Sử dụng ngôn ngữ}} (Thuyết trình – giảng giải cần ngôn ngữ nói sinh động; Đàm thoại gồm {{có chuẩn bị trước}} & {{tự nhiên}}, GV là cố vấn/trọng tài khoa học và luôn phải {{đánh giá, tổng kết, rút kết luận cuối cùng}}); (2) {{Khám phá, thực hành, trải nghiệm}}; (3) {{Kích thích & điều chỉnh hoạt động}} (Thi đua kích thích {{khuynh hướng tự khẳng định mình}}; Khen thưởng cần {{linh hoạt}}, chú ý cả {{động cơ và phương thức}} đạt kết quả; Trách phạt cần 3 tính chất {{khách quan, công bằng, đúng mức}} — KHÔNG có \"nhân đạo\", không phạt thường xuyên vì gây {{sức ì tâm lí}}, không nhắc lại lỗi cũ, và theo {{Macarencô}} KHÔNG trách phạt {{tập thể học sinh}}).",
+            "Phân loại truyền thống (dựa trên {{lý thuyết hoạt động và lôgíc quá trình GD}}): (1) Hình thành ý thức (thuyết phục, giảng giải); (2) {{Tổ chức hoạt động}} (trực tiếp hình thành hành vi mới; {{tập thói quen}} đưa mẫu hành vi, phù hợp {{GD lao động}}); (3) Kích thích – điều chỉnh hành vi."
+          ],
+          "table": {
+            "headers": [
+              "Phương pháp nhóm (2)",
+              "Quy trình chuẩn (HCMUE, tr. 56–59)",
+              "Điểm nhấn & Ứng dụng"
+            ],
+            "rows": [
+              [
+                "{{Giải quyết vấn đề}}",
+                "{{4 bước}}: Nhận biết vấn đề → Lập kế hoạch → Tổ chức giải quyết → Kiểm tra, đánh giá, kết luận.",
+                "Phát biểu vấn đề dưới dạng {{mâu thuẫn nhận thức}}; KHÔNG có bước \"Thực hành\"."
+              ],
+              [
+                "{{Luyện tập, thực hành}}",
+                "Luyện tập thường xuyên trong nhiều tình huống thực tiễn đa dạng.",
+                "Hiệu quả nhất với các môn thực nghiệm như {{Hóa học}}."
+              ],
+              [
+                "{{Hợp tác trong nhóm}}",
+                "{{3 bước}}: Tổ chức nhóm học tập → Tổ chức hoạt động hợp tác → Trình bày & đánh giá kết quả.",
+                "Cân đối trình độ, giới tính; phụ thuộc tương tác tích cực; phù hợp kỹ thuật {{Khăn trải bàn, Động não}}."
+              ],
+              [
+                "{{Tổ chức dự án}}",
+                "{{3 giai đoạn}}: Chuẩn bị (chọn chủ đề, chia nhóm, lập kế hoạch) → Thực hiện dự án → Báo cáo & đánh giá.",
+                "Nhiệm vụ phức hợp kết hợp lí thuyết & thực hành, tạo {{sản phẩm cụ thể}} áp dụng thực tiễn."
+              ]
+            ]
+          },
+          "traps": [
+            {
+              "title": "Bẫy 3 yêu cầu của Trách phạt",
+              "detail": "Giáo trình HCMUE (tr. 61) nêu 3 từ khóa trực tiếp khi trách phạt là {{khách quan, công bằng, đúng mức}} — phương án gây nhiễu cần loại là {{nhân đạo}}.",
+              "relatedIds": [
+                "gdh-140",
+                "gdh-290"
+              ]
+            },
+            {
+              "title": "Bẫy bước thừa của Phương pháp GQVĐ & câu \"Tập thói quen\"",
+              "detail": "GQVĐ chỉ có 4 bước (không có bước {{Thực hành}}). Phương pháp đòi hỏi đưa ra {{mẫu hành vi}} và phù hợp {{giáo dục lao động}} là {{tập thói quen}} (không phải giao việc hay GD thẩm mỹ).",
+              "relatedIds": [
+                "gdh-107",
+                "gdh-440",
+                "gdh-441"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nd3-5",
+          "title": "3.5. Đánh giá kết quả, Điều kiện tổ chức & Xử lý tình huống giáo dục",
+          "sourceRef": "Giáo trình GDH HCMUE (mục 3.3.4 – 3.3.6, tr. 61–66) · TT 27/2020 & TT 22/2021 · Thang Bloom",
+          "bullets": [
+            "Đánh giá theo CT GDPT 2018: theo {{tiếp cận năng lực}}; mục tiêu cung cấp thông tin {{chính xác, kịp thời, có giá trị}} về mức độ đáp ứng YCCĐ và sự tiến bộ của HS; căn cứ là {{yêu cầu cần đạt}}; đối tượng là {{sản phẩm và quá trình}} học tập, rèn luyện.",
+            "Hình thức đánh giá: kết hợp {{định tính và định lượng}}, {{thường xuyên và định kỳ}}, {{nhận xét và điểm số}}; {{đánh giá thường xuyên}} là đánh giá vì sự tiến bộ (chức năng {{điều chỉnh}}). Thang Bloom: Liệt kê = Nhớ; Mô tả = Hiểu; {{Phân loại}} = Phân tích (Analysing); Thiết kế = Sáng tạo.",
+            "{{4 điều kiện tổ chức hoạt động giáo dục}} (mục 3.3.5, tr. 63–64): (1) {{Tổ chức và quản lí nhà trường}} (theo Điều lệ trường, Quy chế dân chủ cơ sở); (2) {{Đội ngũ giáo viên và cán bộ quản lí}}; (3) {{Nguồn lực kinh phí, cơ sở vật chất, thiết bị}}; (4) {{Xã hội hóa giáo dục}} (sự nghiệp của Đảng, Nhà nước và toàn dân).",
+            "Tình huống giáo dục là sự kiện, vụ việc, hoàn cảnh có {{vấn đề bức xúc}}. Quy trình {{5 bước}} xử lý tình huống giáo dục (mục 3.3.6, tr. 64–66): {{(1) Phân tích và xác định dữ kiện quan trọng}} → {{(2) Biểu đạt vấn đề cần giải quyết}} → {{(3) Nêu giả thuyết các phương án & chọn phương án tối ưu}} → {{(4) Chứng minh giả thuyết}} (lí giải cơ sở khoa học tâm lý – giáo dục) → {{(5) Rút ra kết luận sư phạm}}.",
+            "Nguyên tắc vàng xử lý tình huống sư phạm: {{bình tĩnh tìm hiểu nguyên nhân trước}} (HS vò bài, không chào thầy cô); xử lý khéo không ngắt mạch giờ dạy (đặt câu hỏi cho nhóm mất trật tự; tiếp tục giảng + quan sát khi có tiếng huýt sáo); {{trao đổi thẳng thắn với đồng nghiệp}} trước khi vượt cấp; nếu giảng sai kiến thức cơ bản thì {{thẳng thắn xin lỗi, khen HS và trực tiếp chính xác hóa kiến thức}}."
+          ],
+          "traps": [
+            {
+              "title": "Bẫy lỗi in số Thông tư đánh giá & Bước 4 quy trình xử lý tình huống",
+              "detail": "Văn bản pháp quy đúng là Tiểu học theo {{TT 27/2020/TT-BGDĐT}} và Trung học theo {{TT 22/2021/TT-BGDĐT}} (Giáo trình HCMUE tr. 61 có lỗi in nhầm thành 27/2021 và 22/2022). Ở quy trình 5 bước xử lý tình huống, bước 3 gộp cả nêu giả thuyết lẫn chọn phương án tối ưu, còn bước 4 là {{Chứng minh giả thuyết}}.",
+              "relatedIds": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "part": 4,
+      "code": "ND4",
+      "title": "Công tác chủ nhiệm lớp ở trường phổ thông",
+      "clo": [
+        "CLO7"
+      ],
+      "questionCount": 72,
+      "summary": "Phân biệt chuẩn 4 chức năng GVCN, nhiệm vụ pháp lý, quy trình tìm hiểu HS & 6 bước lập kế hoạch chủ nhiệm (hỗ trợ bổ trợ CLO8), lý luận xây dựng tập thể HS (4 đặc trưng – 3 giai đoạn – dư luận tập thể), giáo dục toàn diện, môi trường an toàn và phối hợp các lực lượng giáo dục.",
+      "sections": [
+        {
+          "id": "nd4-1",
+          "title": "4.1. Bốn chức năng, nhiệm vụ & phẩm chất của GVCN lớp",
+          "sourceRef": "Giáo trình GDH HCMUE (mục 4.1 & 4.3, tr. 66–68) · TT 32/2020 · TT 28/2020 · TT 22/2021",
+          "bullets": [
+            "GVCN có {{4 chức năng}} chính; quản lí và giáo dục là hai mặt {{thống nhất biện chứng}}. Phẩm chất hàng đầu là {{yêu thương học sinh}} (cùng sự gương mẫu, công bằng, kiên nhẫn); năng lực cốt lõi gồm tìm hiểu HS, {{lập kế hoạch giáo dục}}, tổ chức tập thể, chọn phương pháp phù hợp, giao tiếp – phối hợp và dự báo – xử lý tình huống.",
+            "Nhiệm vụ pháp lý: theo Điều 27 TT 32/2020 (được Giáo trình tr. 68 trích trong mục 4.1.2 cho THCS/THPT), GV chịu trách nhiệm về {{chất lượng, hiệu quả giáo dục}}, thực hiện quy định của pháp luật và của {{ngành Giáo dục}} (bẫy: đổi thành \"của Nhà nước\" hoặc \"công tác cán bộ địa phương\"). Nhiệm vụ đặc thù GVCN theo TT 28/2020 (Tiểu học) & TT 32/2020: nắm bắt thông tin HS, xây dựng kế hoạch lớp, phối hợp CMHS/Đoàn/Đội, tổng hợp đánh giá và {{hoàn chỉnh học bạ}}. Theo Điều 20 TT 22/2021: đánh giá kết quả rèn luyện {{từng học kỳ và cả năm học}}."
+          ],
+          "table": {
+            "headers": [
+              "STT",
+              "4 chức năng của GVCN lớp",
+              "Điểm nhấn & Ví dụ thi"
+            ],
+            "rows": [
+              [
+                "1",
+                "Thay mặt Hiệu trưởng {{quản lí – giáo dục toàn diện}} HS một lớp",
+                "Là {{chức năng đầu tiên}} (bẫy đổi \"toàn diện\" thành \"căn bản\")."
+              ],
+              [
+                "2",
+                "{{Cố vấn}} cho hoạt động tự quản của tập thể HS",
+                "Là {{chức năng đặc trưng}}; GVCN {{định hướng}}, không {{làm thay}} cũng không \"{{khoán trắng hay thả lỏng}}\"; điều kiện quan trọng nhất là xây dựng {{đội ngũ cán bộ lớp có năng lực}}."
+              ],
+              [
+                "3",
+                "{{Cầu nối}} giữa tập thể HS với lực lượng GD trong nhà trường",
+                "Tính hai chiều: truyền đạt chủ trương nhà trường xuống lớp (thông báo học phí) và phản ánh nguyện vọng lớp lên BGH/GVBM; thống nhất theo một {{chương trình hành động}}."
+              ],
+              [
+                "4",
+                "Tổ chức {{phối hợp lực lượng GD ngoài nhà trường}}",
+                "Họp phụ huynh định kỳ; liên hệ gia đình hỗ trợ HS nghiện game; cốt lõi phối hợp phụ huynh là {{thống nhất mục tiêu, yêu cầu, nội dung, biện pháp, hình thức}} GD."
+              ]
+            ]
+          },
+          "traps": [
+            {
+              "title": "Bẫy kinh điển: \"Chức năng đầu tiên\" vs \"Chức năng đặc trưng\"",
+              "detail": "Chức năng {{đầu tiên}} = thay mặt Hiệu trưởng {{quản lý – giáo dục toàn diện}} (`gdh-296`). Chức năng {{đặc trưng}} = làm {{cố vấn cho hoạt động tự quản}} (`gdh-230`).",
+              "relatedIds": [
+                "gdh-198",
+                "gdh-230",
+                "gdh-296"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nd4-2",
+          "title": "4.2. Tìm hiểu học sinh & Quy trình 6 bước lập kế hoạch chủ nhiệm",
+          "sourceRef": "Giáo trình GDH HCMUE (mục 4.2.1 – 4.2.2, tr. 69–72)",
+          "bullets": [
+            "Công việc đầu tiên khi nhận lớp mới (vừa là nội dung vừa là điều kiện quan trọng nhất của GVCN): {{tìm hiểu tình hình học sinh toàn diện}} ở cả 2 bình diện ({{tập thể HS}} và {{cá nhân HS}}) trên 3 phương diện {{thể chất – tâm lý – quan hệ xã hội}}; phải tiến hành {{thường xuyên, liên tục suốt năm học}} (không chỉ đầu năm).",
+            "Cách thức tìm hiểu HS: nghiên cứu hồ sơ ({{lí lịch cơ bản, học bạ, sổ liên lạc}} — KHÔNG có \"đơn xin chuyển lớp\"), nghiên cứu sản phẩm hoạt động, quan sát, {{trao đổi trò chuyện tâm tình}}, viết tâm thư, phiếu khảo sát (KHÔNG dùng {{bài kiểm tra lấy điểm quá trình}} hay điều tra xâm phạm đời tư).",
+            "Căn cứ lập kế hoạch chủ nhiệm: {{mục tiêu, nhiệm vụ, kế hoạch giáo dục của nhà trường}}, ngành/cấp học, tổ chức đoàn thể, tình hình địa phương, đặc điểm thực tiễn lớp học và dự báo phát triển của GVCN.",
+            "Yêu cầu kế hoạch chủ nhiệm: {{toàn diện}}, {{cụ thể}} (chi tiết từng hoạt động, yêu cầu, thời gian, nội dung, biện pháp, lực lượng, dự kiến kết quả), {{có trọng tâm, trọng điểm}}. Yêu cầu mục tiêu lớp: cụ thể, định hướng, {{đo lường được}}, vừa sức, có giới hạn thời gian (SMART).",
+            "Quy trình {{6 bước}} lập kế hoạch giáo dục lớp chủ nhiệm: {{(1) Phân tích, đánh giá tình hình lớp}} → {{(2) Xác định mục tiêu, chỉ tiêu}} → {{(3) Xây dựng nội dung}} → {{(4) Xây dựng biện pháp, điều kiện}} → {{(5) Phân công lực lượng & tiến độ}} → {{(6) Định hướng kiểm tra, đánh giá và điều chỉnh}}."
+          ],
+          "traps": [
+            {
+              "title": "Bẫy \"Lý do tìm hiểu HS\" vs \"Ý nghĩa xây dựng kế hoạch GD\"",
+              "detail": "Tìm hiểu HS giúp {{nắm tình hình lớp}}, hiểu đặc điểm tâm sinh lý từng em và làm cơ sở lập kế hoạch (phải làm liên tục cả năm). Còn \"vạch phương hướng phát triển đi lên\" và \"làm hiệu quả công tác thực hiện chương trình GD\" thuộc {{ý nghĩa của việc xây dựng kế hoạch GD}}.",
+              "relatedIds": [
+                "gdh-083",
+                "gdh-113",
+                "gdh-376"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nd4-3",
+          "title": "4.3. Xây dựng và giáo dục tập thể học sinh lớp chủ nhiệm",
+          "sourceRef": "Giáo trình GDH HCMUE (mục 4.2.3, tr. 72–76)",
+          "bullets": [
+            "Tập thể HS là {{cộng đồng xã hội đặc biệt}}, có {{4 đặc trưng}}: mục đích chung, hoạt động chung, {{hệ thống các quan hệ phức hợp}}, đội ngũ cán bộ tự quản {{do tập thể bầu chọn}} (không có \"tiêu chí chung\", không do nhà trường chỉ định). Trong 3 chức năng (tổ chức, giáo dục, kích thích), quan trọng nhất là {{chức năng giáo dục}}.",
+            "Phẩm chất xã hội hình thành trong tập thể: tinh thần tập thể, đoàn kết, cộng tác, tính kỷ luật, {{ý thức trách nhiệm}}, năng lực tự ý thức (KHÔNG phải thói quen cá nhân như \"sự ngăn nắp\").",
+            "Mạng lưới tự quản: {{Ban cán sự lớp}} hỗ trợ đắc lực nhất; cách bầu dân chủ nhất là {{toàn thể HS trong lớp bầu chọn}}; {{lớp phó kỷ luật}} theo dõi thực hiện nội quy; {{lớp phó phong trào}} phụ trách văn nghệ – thể thao – tham quan; GVCN cần quy định rõ chức năng và hướng dẫn cụ thể kỹ năng làm việc, bảo vệ uy tín cán bộ lớp.",
+            "Hệ thống mục tiêu (viễn cảnh): {{ngắn hạn}} (1 tuần/1 tháng: bài tập về nhà, trực nhật, văn nghệ tuần tới) vs {{dài hạn}} (thi tốt nghiệp THPT, cắm trại cuối năm). {{Kỷ luật tích cực}} đặt trên quyền lợi cá nhân nhưng không cưỡng bức mà dựa trên ý thức tự giác và tôn trọng HS.",
+            "{{Dư luận tập thể lành mạnh}} là quan niệm, đánh giá đúng đắn của đa số thành viên — yếu tố có tác dụng {{mạnh nhất trong điều chỉnh hành vi cá nhân}} (hình thành qua tổ chức hoạt động theo {{chủ điểm giáo dục}}, hội nghị, diễn đàn tập thể, phát huy cán bộ lớp và phần tử tích cực)."
+          ],
+          "table": {
+            "headers": [
+              "Giai đoạn phát triển tập thể",
+              "Đặc điểm tập thể",
+              "Vai trò & Cách tác động của GVCN"
+            ],
+            "rows": [
+              [
+                "{{Giai đoạn 1}} (Hình thành)",
+                "Tổ chức, kỷ luật rời rạc, chưa gắn kết (thường gặp ở lớp đầu cấp).",
+                "GVCN {{trực tiếp}} tổ chức cơ cấu ban đầu và đặt ra nội quy, yêu cầu."
+              ],
+              [
+                "{{Giai đoạn 2}} (Phát triển / Phân hóa)",
+                "Phân hóa 3 nhóm: tích cực (nòng cốt), thụ động, {{cá biệt}} (chậm tiến).",
+                "GVCN dựa vào {{các thành viên tích cực}} (cốt cán) để tác động tới cả lớp."
+              ],
+              [
+                "{{Giai đoạn 3}} (Vững mạnh / Tự quản)",
+                "Có {{dư luận tập thể lành mạnh}}, kỷ luật tự giác; yêu cầu chuyển thành {{yêu cầu của tập thể}}.",
+                "GVCN chỉ đóng vai trò {{cố vấn, chỉ đạo, định hướng}}."
+              ]
+            ]
+          },
+          "traps": [
+            {
+              "title": "Chuyển hóa yêu cầu ở Giai đoạn 3 & Chức năng quan trọng nhất của tập thể",
+              "detail": "Tập thể chỉ thực sự đạt đầy đủ ý nghĩa giáo dục học ở {{Giai đoạn 3}} khi yêu cầu của GV/cốt cán chuyển hóa thành {{yêu cầu của chính tập thể}} (`gdh-111`, `gdh-294`). Chức năng quan trọng nhất của tập thể HS là {{chức năng giáo dục}} (`gdh-292`, vì tổ chức và kích thích đều phục vụ mục tiêu này).",
+              "relatedIds": [
+                "gdh-111",
+                "gdh-292",
+                "gdh-294"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nd4-4",
+          "title": "4.4. Giáo dục toàn diện, Môi trường an toàn & Phối hợp lực lượng GD",
+          "sourceRef": "Giáo trình GDH HCMUE (mục 4.2.4 – 4.2.6, tr. 77–81)",
+          "bullets": [
+            "Giáo dục toàn diện (mục 4.2.4): xây dựng nề nếp nghiêm túc có {{tham khảo ý kiến đóng góp của HS}} để tạo hiệu quả kép (KHÔNG {{đổi mới nội quy liên tục}}); {{phát động phong trào thi đua}} (ví dụ cuộc thi nhân ngày 22/12); bồi dưỡng HS giỏi, phụ đạo HS yếu kém (khắc phục lỗ hổng kiến thức, khen kịp thời tiến bộ dù nhỏ); dùng biện pháp tâm lý – giao tiếp tích cực và dạy học hợp tác.",
+            "Tổ chức Hoạt động trải nghiệm ở lớp chủ nhiệm (tr. 79): gồm 3 loại hình bắt buộc là {{Sinh hoạt dưới cờ}}, {{Hoạt động giáo dục theo chủ đề}} và {{Sinh hoạt lớp}} (GVCN phụ trách chính tiết {{Sinh hoạt lớp}}); kết hợp hoạt động ngoại khóa mở rộng kiến thức và rèn kỹ năng sống.",
+            "Môi trường giáo dục an toàn (mục 4.2.5) gồm 2 thành tố: {{môi trường vật chất}} (diện tích, bàn ghế, ánh sáng, trang trí – bố trí không gian, học liệu linh hoạt) và {{môi trường tâm lý – xã hội}} (bầu không khí vui tươi, giao tiếp {{nhẹ nhàng, gần gũi, chỉ bảo ân cần}}, lắng nghe – tiếp thu; cấm mọi hành vi bạo lực, chửi bới, xúc phạm).",
+            "Phối hợp lực lượng trong nhà trường (mục 4.2.6): GVCN là {{hạt nhân}} tập hợp các {{giáo viên bộ môn}} tạo thành tập thể sư phạm thống nhất tác động đồng bộ; phối hợp với {{Đoàn, Đội}} (lực lượng nòng cốt) nhưng phải {{tôn trọng tính độc lập, tự quản}} của Đoàn, Đội, tuyệt đối không áp đặt hay gây mâu thuẫn."
+          ],
+          "traps": [
+            {
+              "title": "Phân biệt Môi trường vật chất vs Tâm lý – xã hội & Kĩ năng giao tiếp",
+              "detail": "Sắp xếp bàn ghế, trang trí không gian = {{môi trường vật chất}} (`gdh-384`); nhẹ nhàng, ân cần, đoàn kết = {{môi trường tâm lý – xã hội}} (`gdh-104`). Cắt ngang phụ huynh → rèn {{kĩ năng giao tiếp}} (`gdh-151`); hay quát lớn tiếng HS → rèn {{khả năng tiếp thu trong giao tiếp ứng xử sư phạm}} (`gdh-061`).",
+              "relatedIds": [
+                "gdh-061",
+                "gdh-104",
+                "gdh-151",
+                "gdh-384"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

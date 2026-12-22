@@ -1,4 +1,5 @@
 export { GdhQuizWorkspace, type GdhQuizWorkspaceProps } from './GdhQuizWorkspace';
+export { GdhStudyGuide, type GdhStudyGuideProps } from './GdhStudyGuide';
 export { MockExamReportPanel, type MockExamReportPanelProps } from './MockExamReportPanel';
 export {
   matchesMapFilter,
@@ -43,6 +44,7 @@ export {
 } from './quizCourseStore';
 export {
   GDH_COURSE_CONFIG,
+  GDH_STUDY_GUIDE,
   GDH_TOP_100_IDS,
   getMockExamDurationSeconds,
   getQuizStorageKeys,
@@ -87,5 +89,16 @@ export {
   updateQuizPreferences,
   WRONG_BOOK_GRADUATION_STREAK,
 } from './quizStorage';
+export {
+  parseStudyGuideData,
+  parseStudyGuideText,
+  stripStudyGuideMarkup,
+  type KeyedStudyGuideToken,
+  type ParsedStudyGuidePart,
+  type ParsedStudyGuideSection,
+  type ParsedStudyGuideTable,
+  type ParsedStudyGuideTrap,
+  type StudyGuideToken,
+} from './studyGuideParser';
 export type * from './types';
 export { formatExamClock, useExamCountdown } from './useExamCountdown';

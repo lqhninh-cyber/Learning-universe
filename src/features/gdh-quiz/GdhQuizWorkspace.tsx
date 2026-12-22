@@ -15,6 +15,7 @@ import { type FC, useCallback, useEffect, useMemo, useState, useSyncExternalStor
 import { Link } from 'react-router';
 import { cn } from '@/shared/lib/cn';
 import { Kbd, Skeleton } from '@/shared/ui';
+import { GdhStudyGuide } from './GdhStudyGuide';
 import { MockExamReportPanel } from './MockExamReportPanel';
 import {
   matchesMapFilter,
@@ -27,6 +28,7 @@ import {
   countQuestionsByScope,
   filterReviewItems,
   gradeMockExam,
+  matchesQuizScope,
   preparePracticeDeck,
   type RandomFn,
   resolveFilteredNavigation,
@@ -56,6 +58,7 @@ import type {
   PreparedQuizQuestion,
   QuizMode,
   QuizScopeFilter,
+  StudyGuideData,
 } from './types';
 import { formatExamClock, useExamCountdown } from './useExamCountdown';
 
@@ -69,6 +72,8 @@ export interface GdhQuizWorkspaceProps {
   readonly embedded?: boolean;
   /** Cấu hình học phần; mặc định là Giáo dục học (EDUC2802). */
   readonly config?: QuizCourseConfig;
+  /** Tài liệu tổng hợp kiến thức cuối kỳ; chỉ render tab Tổng hợp khi được truyền hoặc cấu hình. */
+  readonly studyGuide?: StudyGuideData;
 }
 
 interface ScopeChipItem {
@@ -205,7 +210,9 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   rng = Math.random,
   embedded = false,
   config = GDH_COURSE_CONFIG,
+  studyGuide,
 }) => {
+  const activeStudyGuide = studyGuide ?? config.studyGuide;
   const store = useMemo(() => createCourseQuizStore(config), [config]);
   const examDurationSeconds = getMockExamDurationSeconds(config);
   const examQuestionCount = config.mockExamConfig.questionCount;
@@ -225,7 +232,9 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   }, [store]);
 
   const featuredIds = config.featuredFilter?.ids;
-  const resolvedInitialMode: QuizMode = initialMode ?? persisted.preferences.lastMode;
+  const rawInitialMode: QuizMode = initialMode ?? persisted.preferences.lastMode;
+  const resolvedInitialMode: QuizMode =
+    rawInitialMode === 'study-guide' && !activeStudyGuide ? 'practice' : rawInitialMode;
   const rawInitialScope: QuizScopeFilter = initialScope ?? persisted.preferences.scope;
   const resolvedInitialScope: QuizScopeFilter =
     (!config.showFinalFocusFilter && rawInitialScope === 'final-focus') ||
@@ -588,6 +597,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
 
   const handleSwitchMode = (nextMode: QuizMode) => {
     if (nextMode === mode) return;
+    if (nextMode === 'study-guide' && !activeStudyGuide) return;
     setMode(nextMode);
     setConfirmEarlySubmit(false);
     setMapFilter('all');
@@ -598,6 +608,138 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       startFreshMockExam(bank, scope, hideFlagged, shuffleEnabled, persisted.wrongQuestionIds);
     }
   };
+
+  const handlePracticePartFromGuide = useCallback(
+    (part: number) => {
+      const targetScope: QuizScopeFilter =
+        Number.isInteger(part) && part >= 1 && part <= 8
+          ? (`part-${part}` as QuizScopeFilter)
+          : fallbackScope;
+
+      setMode('practice');
+      setScope(targetScope);
+      setConfirmEarlySubmit(false);
+      setMapSheetOpen(false);
+      setMapFilter('all');
+      setPersisted((prev) =>
+        store.updateQuizPreferences(prev, { lastMode: 'practice', scope: targetScope }),
+      );
+
+      if (!bank) return;
+      const nextDeck = preparePracticeDeck(
+        bank.questions,
+        {
+          scope: targetScope,
+          hideFlagged,
+          shuffleQuestions: shuffleEnabled,
+          shuffleOptions: shuffleEnabled,
+          wrongFirst,
+          featuredIds,
+        },
+        persisted.wrongQuestionIds,
+        rng,
+      );
+      setPracticeDeck(nextDeck);
+      setPracticeIndex(0);
+      setGraduatedNoticeIds({});
+    },
+    [
+      bank,
+      fallbackScope,
+      featuredIds,
+      hideFlagged,
+      persisted.wrongQuestionIds,
+      rng,
+      shuffleEnabled,
+      store,
+      wrongFirst,
+    ],
+  );
+
+  const handleJumpToQuestionFromGuide = useCallback(
+    (questionId: string) => {
+      setMode('practice');
+      setConfirmEarlySubmit(false);
+      setMapSheetOpen(false);
+      setMapFilter('all');
+
+      if (!bank) {
+        setPersisted((prev) => store.updateQuizPreferences(prev, { lastMode: 'practice' }));
+        return;
+      }
+
+      const targetQuestion = bank.questions.find((q) => q.id === questionId);
+      const wrongSet = new Set(persisted.wrongQuestionIds);
+      const featuredSet = featuredIds ? new Set(featuredIds) : undefined;
+
+      let nextScope: QuizScopeFilter = scope;
+      if (targetQuestion) {
+        const matchesCurrent = matchesQuizScope(targetQuestion, scope, wrongSet, featuredSet);
+        if (!matchesCurrent) {
+          nextScope = `part-${targetQuestion.part}` as QuizScopeFilter;
+        }
+      } else {
+        nextScope = 'all';
+      }
+
+      let nextDeck = preparePracticeDeck(
+        bank.questions,
+        {
+          scope: nextScope,
+          hideFlagged,
+          shuffleQuestions: shuffleEnabled,
+          shuffleOptions: shuffleEnabled,
+          wrongFirst,
+          featuredIds,
+        },
+        persisted.wrongQuestionIds,
+        rng,
+      );
+
+      let targetIndex = nextDeck.findIndex((q) => q.id === questionId);
+      if (targetIndex < 0 && nextScope !== 'all') {
+        nextScope = 'all';
+        nextDeck = preparePracticeDeck(
+          bank.questions,
+          {
+            scope: nextScope,
+            hideFlagged,
+            shuffleQuestions: shuffleEnabled,
+            shuffleOptions: shuffleEnabled,
+            wrongFirst,
+            featuredIds,
+          },
+          persisted.wrongQuestionIds,
+          rng,
+        );
+        targetIndex = nextDeck.findIndex((q) => q.id === questionId);
+      }
+
+      setScope(nextScope);
+      setPracticeDeck(nextDeck);
+      setPracticeIndex(targetIndex >= 0 ? targetIndex : 0);
+      setGraduatedNoticeIds({});
+      setPersisted((prev) =>
+        store.updateQuizPreferences(prev, {
+          lastMode: 'practice',
+          scope: nextScope,
+          lastPracticeQuestionId:
+            targetIndex >= 0 ? questionId : prev.preferences.lastPracticeQuestionId,
+        }),
+      );
+    },
+    [
+      bank,
+      featuredIds,
+      hideFlagged,
+      persisted.wrongQuestionIds,
+      rng,
+      scope,
+      shuffleEnabled,
+      store,
+      wrongFirst,
+    ],
+  );
 
   const handleSelectScope = (nextScope: QuizScopeFilter) => {
     setScope(nextScope);
@@ -772,7 +914,11 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   );
 
   const activeQuestion =
-    mode === 'practice' ? currentPracticeQuestion : resumeSession ? null : currentExamQuestion;
+    mode === 'practice'
+      ? currentPracticeQuestion
+      : mode === 'exam' && !resumeSession
+        ? currentExamQuestion
+        : null;
 
   const practicePersistedAnswer = currentPracticeQuestion
     ? (persisted.practiceAnswers[currentPracticeQuestion.id] ?? null)
@@ -791,6 +937,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
 
   const handleSelectOption = useCallback(
     (optionIndex: GdhOptionIndex) => {
+      if (mode === 'study-guide') return;
       if (mode === 'practice') {
         if (!currentPracticeQuestion) return;
         if (activePracticeSelectedOption !== null) return;
@@ -834,6 +981,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   );
 
   const handleGoPrev = useCallback(() => {
+    if (mode === 'study-guide') return;
     if (mode === 'practice') {
       if (practiceNavTargets.prevIndex !== null) {
         setPracticeIndex(practiceNavTargets.prevIndex);
@@ -846,6 +994,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   }, [examNavTargets.prevIndex, mode, practiceNavTargets.prevIndex]);
 
   const handleGoNext = useCallback(() => {
+    if (mode === 'study-guide') return;
     if (mode === 'practice') {
       if (practiceNavTargets.nextIndex !== null) {
         setPracticeIndex(practiceNavTargets.nextIndex);
@@ -1032,10 +1181,25 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   }
 
   const isPractice = mode === 'practice';
+  const isExam = mode === 'exam';
+  const isStudyGuide = mode === 'study-guide' && Boolean(activeStudyGuide);
   const examIsReview = examReport !== null;
-  const showAside = isDesktop && !focusMode;
-  const showMapFab = !showAside;
+  const showAside = !isStudyGuide && isDesktop && !focusMode;
+  const showMapFab = !isStudyGuide && !showAside;
   const showWrongTab = isPractice || examIsReview;
+
+  const modeTabs: readonly { readonly id: QuizMode; readonly label: string }[] = [
+    { id: 'practice', label: 'Luyện tập' },
+    { id: 'exam', label: config.mockExamConfig.label },
+    ...(activeStudyGuide
+      ? [
+          {
+            id: 'study-guide' as const,
+            label: `Tổng hợp ${activeStudyGuide.meta.examCode}`,
+          },
+        ]
+      : []),
+  ];
 
   const practiceDoneCount = practiceCells.filter((c) => c.status !== 'unanswered').length;
   const practiceProgressPercent =
@@ -1055,7 +1219,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   const timerCritical = remainingSeconds <= 60;
   const showMap =
     (isPractice && practiceDeck.length > 0) ||
-    (!isPractice && examDeck.length > 0 && !resumeSession);
+    (isExam && examDeck.length > 0 && !resumeSession);
 
   const mapPanel = showMap ? (
     <QuestionMapPanel
@@ -1151,14 +1315,9 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
         <div
           role="group"
           aria-label="Chế độ ôn tập"
-          className="inline-flex shrink-0 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-0.5"
+          className="inline-flex shrink-0 flex-wrap rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-0.5"
         >
-          {(
-            [
-              { id: 'practice', label: 'Luyện tập' },
-              { id: 'exam', label: config.mockExamConfig.label },
-            ] as const
-          ).map((tab) => (
+          {modeTabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
@@ -1177,47 +1336,49 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
           ))}
         </div>
 
-        <div
-          role="group"
-          aria-label="Phạm vi câu hỏi"
-          className="order-3 flex w-full min-w-0 items-center gap-1.5 overflow-x-auto pb-0.5 lg:order-none lg:w-auto lg:flex-1"
-        >
-          {scopeChips.map((chip) => {
-            const isSelected = scope === chip.id;
-            const count = scopeCounts ? (scopeCounts[chip.id] ?? 0) : 0;
-            return (
-              <button
-                key={chip.id}
-                type="button"
-                title={chip.tooltip}
-                data-testid={`scope-filter-${chip.id}`}
-                aria-pressed={isSelected}
-                onClick={() => handleSelectScope(chip.id)}
-                className={cn(
-                  'inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-[15px] font-semibold transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98]',
-                  isSelected
-                    ? 'border-[#8F3D35] bg-[#8F3D35] text-white dark:border-[#DF7B70] dark:bg-[#DF7B70] dark:text-[#121716]'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[#8F3D35]/40 hover:text-[var(--text-main)]',
-                )}
-              >
-                <span>{chip.label}</span>
-                <span
-                  data-testid={chip.id === 'wrong-book' ? 'wrong-book-count' : undefined}
+        {!isStudyGuide && (
+          <div
+            role="group"
+            aria-label="Phạm vi câu hỏi"
+            className="order-3 flex w-full min-w-0 items-center gap-1.5 overflow-x-auto pb-0.5 lg:order-none lg:w-auto lg:flex-1"
+          >
+            {scopeChips.map((chip) => {
+              const isSelected = scope === chip.id;
+              const count = scopeCounts ? (scopeCounts[chip.id] ?? 0) : 0;
+              return (
+                <button
+                  key={chip.id}
+                  type="button"
+                  title={chip.tooltip}
+                  data-testid={`scope-filter-${chip.id}`}
+                  aria-pressed={isSelected}
+                  onClick={() => handleSelectScope(chip.id)}
                   className={cn(
-                    'font-mono text-[13.5px] tabular-nums',
+                    'inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-[15px] font-semibold transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98]',
                     isSelected
-                      ? 'text-white/90 dark:text-[#121716]/85'
-                      : 'text-[var(--text-secondary)]',
+                      ? 'border-[#8F3D35] bg-[#8F3D35] text-white dark:border-[#DF7B70] dark:bg-[#DF7B70] dark:text-[#121716]'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[#8F3D35]/40 hover:text-[var(--text-main)]',
                   )}
                 >
-                  {count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                  <span>{chip.label}</span>
+                  <span
+                    data-testid={chip.id === 'wrong-book' ? 'wrong-book-count' : undefined}
+                    className={cn(
+                      'font-mono text-[13.5px] tabular-nums',
+                      isSelected
+                        ? 'text-white/90 dark:text-[#121716]/85'
+                        : 'text-[var(--text-secondary)]',
+                    )}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
-        <div className="ml-auto lg:ml-0">
+        <div className={cn('ml-auto', !isStudyGuide && 'lg:ml-0')}>
           <QuizOptionsPopover
             shuffleEnabled={shuffleEnabled}
             focusMode={focusMode}
@@ -1264,7 +1425,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       )}
 
       {/* Phiên thi đang làm dở: Làm tiếp / Hủy phiên cũ */}
-      {resumeSession && (
+      {resumeSession && !isStudyGuide && (
         <div
           data-testid="resume-session-banner"
           className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#8F3D35]/45 bg-[#FBF4F3] px-4 py-3 text-[15px] text-[var(--text-main)] dark:border-[#DF7B70]/45 dark:bg-[#211514]"
@@ -1326,9 +1487,20 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       )}
 
       {/* =====================================================================
+          2b. CHẾ ĐỘ TỔNG HỢP KIẾN THỨC CUỐI KỲ (A2.4) VỚI ACTIVE RECALL
+          ===================================================================== */}
+      {isStudyGuide && activeStudyGuide && (
+        <GdhStudyGuide
+          studyGuide={activeStudyGuide}
+          onPracticePart={handlePracticePartFromGuide}
+          onJumpToQuestion={handleJumpToQuestionFromGuide}
+        />
+      )}
+
+      {/* =====================================================================
           3. KHUNG 2 CỘT: câu hỏi (≤ 720px) | bản đồ số câu (288px, sticky)
           ===================================================================== */}
-      {!(mode === 'exam' && resumeSession) && (
+      {!isStudyGuide && !(isExam && resumeSession) && (
         <div
           className={cn(
             'grid gap-5',
@@ -1390,7 +1562,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
               </div>
             )}
 
-            {!isPractice && examDeck.length > 0 && (
+            {isExam && examDeck.length > 0 && (
               <div className="flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 py-1.5">
                 {examReport === null ? (
                   <>
@@ -1464,7 +1636,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
             )}
 
             {/* Hộp xác nhận nộp bài gọn (không che câu hỏi) */}
-            {!isPractice && examReport === null && confirmEarlySubmit && (
+            {isExam && examReport === null && confirmEarlySubmit && (
               <div
                 data-testid="inline-submit-confirm"
                 className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-amber-600/45 bg-amber-500/12 p-3 text-[15px]"
@@ -1708,7 +1880,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       )}
 
       {/* ---------- Màn hình nhỏ / chế độ tập trung: nút nổi + Bottom Sheet ---------- */}
-      {showMapFab && mapPanel && !(mode === 'exam' && resumeSession) && (
+      {!isStudyGuide && showMapFab && mapPanel && !(isExam && resumeSession) && (
         <>
           <button
             type="button"

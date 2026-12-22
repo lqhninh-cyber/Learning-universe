@@ -271,6 +271,9 @@ describe('Phân hệ Pháp luật đại cương (POLI1903) — Ngân hàng 334 
     expect(screen.getByText('POLI1903')).toBeInTheDocument();
     expect(screen.getByText(/Ôn tập và thi thử Pháp luật đại cương/i)).toBeInTheDocument();
     expect(screen.getByTestId('mode-tab-exam')).toHaveTextContent('Thi thử A.2.1');
+    expect(PLDC_COURSE_CONFIG.studyGuide).toBeUndefined();
+    expect(screen.queryByTestId('mode-tab-study-guide')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Tổng hợp A2\.4/i)).not.toBeInTheDocument();
 
     // Ẩn nút Trọng tâm (showFinalFocusFilter: false), hiển thị đầy đủ C1..C8, Tầng 1, Bổ trợ, Sổ tay sai
     expect(screen.queryByTestId('scope-filter-final-focus')).not.toBeInTheDocument();

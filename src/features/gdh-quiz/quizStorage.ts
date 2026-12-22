@@ -58,7 +58,7 @@ function isValidOptionIndex(value: unknown): value is GdhOptionIndex {
 }
 
 function isValidMode(value: unknown): value is QuizMode {
-  return value === 'practice' || value === 'exam';
+  return value === 'practice' || value === 'exam' || value === 'study-guide';
 }
 
 function isValidScope(value: unknown): value is QuizScopeFilter {

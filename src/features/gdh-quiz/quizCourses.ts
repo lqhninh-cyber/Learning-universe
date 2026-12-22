@@ -1,6 +1,9 @@
+import gdhStudyGuideJson from '@/data/gdh-study-guide.json';
 import { ROUTES } from '@/shared/config/routes';
 import { gdhQuizBankLoader, pldcQuizBankLoader, type QuizBankLoader } from './quizLoader';
-import type { GdhQuizBank, QuizScopeFilter } from './types';
+import type { GdhQuizBank, QuizScopeFilter, StudyGuideData } from './types';
+
+export const GDH_STUDY_GUIDE: StudyGuideData = gdhStudyGuideJson;
 
 export type QuizCourseId = 'gdh' | 'pldc';
 
@@ -153,6 +156,8 @@ export interface QuizCourseConfig {
   readonly themeSlug: 'giao-duc-hoc';
   /** Nhãn phạm vi "Tất cả" (tooltip). */
   readonly allScopeTooltip: string;
+  /** Dữ liệu tổng hợp kiến thức trọng tâm cuối kỳ (chỉ hiển thị tab khi được cấu hình). */
+  readonly studyGuide?: StudyGuideData;
   readonly loadBank: () => Promise<GdhQuizBank>;
   readonly getCachedBank: () => GdhQuizBank | null;
 }
@@ -201,6 +206,7 @@ export const GDH_COURSE_CONFIG: QuizCourseConfig = {
   defaultScope: 'final-focus',
   themeSlug: 'giao-duc-hoc',
   allScopeTooltip: 'Toàn bộ ngân hàng câu hỏi EDUC2802',
+  studyGuide: GDH_STUDY_GUIDE,
   ...fromLoader(gdhQuizBankLoader),
 };
 
