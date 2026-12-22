@@ -269,7 +269,6 @@ export function SubjectOverviewPage() {
       tabs.push({
         id: 'quiz',
         label: 'Ôn tập',
-        badge: '300 câu',
         icon: GraduationCap,
       });
     } else if (
