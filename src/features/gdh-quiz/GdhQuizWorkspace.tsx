@@ -1195,7 +1195,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       ? [
           {
             id: 'study-guide' as const,
-            label: `Tổng hợp ${activeStudyGuide.meta.examCode}`,
+            label: 'Tổng hợp kiến thức',
           },
         ]
       : []),

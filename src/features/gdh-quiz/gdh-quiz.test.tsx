@@ -732,7 +732,7 @@ describe('GdhQuizWorkspace & Dynamic JSON Loader — Kiểm thử tích hợp UI
   });
 });
 
-describe('GdhStudyGuide — Tab Tổng hợp A2.4 (ND2–ND4), Active Recall & Điều hướng Luyện tập', () => {
+describe('GdhStudyGuide — Tab Tổng hợp kiến thức (ND1–ND5), Lọc A2.4, Active Recall & Điều hướng Luyện tập', () => {
   beforeEach(() => {
     window.localStorage.clear();
   });
@@ -747,7 +747,7 @@ describe('GdhStudyGuide — Tab Tổng hợp A2.4 (ND2–ND4), Active Recall & �
     ]);
   });
 
-  it('hiển thị tab Tổng hợp A2.4 đủ 3 phần ND2 (CLO4), ND3 (CLO5), ND4 (CLO7), hỗ trợ Active Recall và ẩn hàng chip rỗng ở nd3-5', async () => {
+  it('mặc định mở ND2, hiển thị đủ 5 phần ND1–ND5 (62, 128, 118, 72, 65), hỗ trợ lọc Chỉ A2.4, Active Recall và ẩn hàng chip rỗng ở nd3-5', async () => {
     const bank = await loadGdhQuizBank();
 
     render(
@@ -762,18 +762,59 @@ describe('GdhStudyGuide — Tab Tổng hợp A2.4 (ND2–ND4), Active Recall & �
     );
 
     const studyTab = screen.getByTestId('mode-tab-study-guide');
-    expect(studyTab).toHaveTextContent('Tổng hợp A2.4');
+    expect(studyTab).toHaveTextContent('Tổng hợp kiến thức');
     fireEvent.click(studyTab);
 
     expect(screen.getByTestId('gdh-study-guide')).toBeInTheDocument();
+    expect(screen.getByTestId('study-guide-scope-note')).toHaveTextContent(/ND2, ND3, ND4/);
 
-    // Đủ 3 nút phần đọc động từ studyGuide.parts với mã CLO và số câu
+    // Mặc định mở ND2 (phần đầu tiên có isFinalFocus: true)
+    const nd1Btn = screen.getByTestId('study-guide-part-tab-1');
     const nd2Btn = screen.getByTestId('study-guide-part-tab-2');
     const nd3Btn = screen.getByTestId('study-guide-part-tab-3');
     const nd4Btn = screen.getByTestId('study-guide-part-tab-4');
-    expect(nd2Btn).toHaveTextContent(/ND2.*CLO4.*128 câu/);
-    expect(nd3Btn).toHaveTextContent(/ND3.*CLO5.*118 câu/);
-    expect(nd4Btn).toHaveTextContent(/ND4.*CLO7.*72 câu/);
+    const nd5Btn = screen.getByTestId('study-guide-part-tab-5');
+
+    expect(nd2Btn).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('study-guide-part-header-2')).toBeInTheDocument();
+    expect(screen.getByTestId('study-guide-focus-badge-2')).toHaveTextContent('Trọng tâm A2.4');
+    expect(screen.getByTestId('study-guide-part-header-2')).toHaveTextContent('CLO4');
+
+    // Kiểm tra đủ 5 phần với đúng số câu (62, 128, 118, 72, 65) và phân biệt A2.4 vs mở rộng
+    expect(nd1Btn).toHaveTextContent(/ND1.*62/);
+    expect(nd1Btn).toHaveAttribute('data-final-focus', 'false');
+    expect(nd2Btn).toHaveTextContent(/ND2.*128.*A2\.4/);
+    expect(nd2Btn).toHaveAttribute('data-final-focus', 'true');
+    expect(nd3Btn).toHaveTextContent(/ND3.*118.*A2\.4/);
+    expect(nd3Btn).toHaveAttribute('data-final-focus', 'true');
+    expect(nd4Btn).toHaveTextContent(/ND4.*72.*A2\.4/);
+    expect(nd4Btn).toHaveAttribute('data-final-focus', 'true');
+    expect(nd5Btn).toHaveTextContent(/ND5.*65/);
+    expect(nd5Btn).toHaveAttribute('data-final-focus', 'false');
+
+    // Chuyển sang ND1 (mở rộng) -> hiện badge Mở rộng toàn học phần & CLO2/CLO3
+    fireEvent.click(nd1Btn);
+    expect(nd1Btn).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('study-guide-focus-badge-1')).toHaveTextContent(
+      'Mở rộng toàn học phần',
+    );
+    expect(screen.getByTestId('study-guide-part-header-1')).toHaveTextContent('CLO2');
+    expect(screen.getByTestId('study-guide-part-header-1')).toHaveTextContent('CLO3');
+
+    // Bật công tắc "Chỉ A2.4 (ND2–ND4)" khi đang đứng ở ND1 -> ẩn ND1, ND5 và tự chuyển về ND2
+    const a24Toggle = screen.getByTestId('study-guide-a24-filter-toggle');
+    expect(a24Toggle).toHaveAttribute('aria-checked', 'false');
+    fireEvent.click(a24Toggle);
+    expect(a24Toggle).toHaveAttribute('aria-checked', 'true');
+    expect(screen.queryByTestId('study-guide-part-tab-1')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('study-guide-part-tab-5')).not.toBeInTheDocument();
+    expect(screen.getByTestId('study-guide-part-tab-2')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('study-guide-part-header-2')).toBeInTheDocument();
+
+    // Tắt lọc Chỉ A2.4 -> hiện lại đủ 5 phần
+    fireEvent.click(a24Toggle);
+    expect(screen.getByTestId('study-guide-part-tab-1')).toBeInTheDocument();
+    expect(screen.getByTestId('study-guide-part-tab-5')).toBeInTheDocument();
 
     // Bật Che từ khóa (Active Recall): toàn bộ chip bị che, click 1 chip lật mở đúng chip đó, bấm Che lại ẩn về ban đầu
     const recallSwitch = screen.getByTestId('study-guide-recall-toggle');
@@ -793,7 +834,6 @@ describe('GdhStudyGuide — Tab Tổng hợp A2.4 (ND2–ND4), Active Recall & �
       `Đã lật 0/${chips.length}`,
     );
 
-    // Click chip đầu tiên -> chỉ chip đầu lật mở, chip thứ 2 vẫn che
     fireEvent.click(chips[0]!);
     expect(chips[0]).toHaveAttribute('data-revealed', 'true');
     expect(chips[0]).not.toHaveClass('text-transparent');
@@ -802,7 +842,6 @@ describe('GdhStudyGuide — Tab Tổng hợp A2.4 (ND2–ND4), Active Recall & �
       `Đã lật 1/${chips.length}`,
     );
 
-    // Bấm Che lại -> ẩn về ban đầu
     fireEvent.click(screen.getByTestId('study-guide-hide-all'));
     expect(chips[0]).toHaveAttribute('data-revealed', 'false');
     expect(chips[0]).toHaveClass('text-transparent');
@@ -811,10 +850,12 @@ describe('GdhStudyGuide — Tab Tổng hợp A2.4 (ND2–ND4), Active Recall & �
     );
 
     // Chuyển sang ND3: kiểm tra mục nd3-5 (relatedIds: []) không render hàng nút chip rỗng và inline code ở nd3-3 render <code>
-    fireEvent.click(nd3Btn);
+    fireEvent.click(screen.getByTestId('study-guide-part-tab-3'));
     const nd3Section5 = screen.getByTestId('study-guide-section-nd3-5');
     expect(nd3Section5).toBeInTheDocument();
-    expect(within(nd3Section5).queryByTestId('study-guide-trap-links-nd3-5-0')).not.toBeInTheDocument();
+    expect(
+      within(nd3Section5).queryByTestId('study-guide-trap-links-nd3-5-0'),
+    ).not.toBeInTheDocument();
     expect(within(nd3Section5).queryByText(/Câu liên quan:/i)).not.toBeInTheDocument();
 
     const nd3Section3 = screen.getByTestId('study-guide-section-nd3-3');
@@ -833,7 +874,7 @@ describe('GdhStudyGuide — Tab Tổng hợp A2.4 (ND2–ND4), Active Recall & �
     expect(screen.getByTestId('study-guide-section-nd3-5')).toBeInTheDocument();
   });
 
-  it('click Luyện ngay phần này ở ND3 chuyển sang Luyện tập đúng ND3; click chip gdh-053 nhảy đúng câu gdh-053 (kể cả khi đang ở bộ lọc khác)', async () => {
+  it('click Luyện ngay phần này ở ND1/ND3/ND5 và click chip ND1 (gdh-003), ND2 (gdh-053), ND5 (gdh-036) nhảy đúng câu dù đang bật lọc A2.4 hoặc Top 100', async () => {
     const bank = await loadGdhQuizBank();
 
     render(
@@ -841,40 +882,71 @@ describe('GdhStudyGuide — Tab Tổng hợp A2.4 (ND2–ND4), Active Recall & �
         <GdhQuizWorkspace
           initialBank={bank}
           initialMode="study-guide"
-          initialScope="top-100"
+          initialScope="final-focus"
           studyGuide={GDH_STUDY_GUIDE}
         />
       </MemoryRouter>,
     );
 
-    // 1) Chọn ND3 rồi bấm "Luyện ngay phần này" -> chuyển sang Luyện tập đúng chương ND3
-    fireEvent.click(screen.getByTestId('study-guide-part-tab-3'));
-    fireEvent.click(screen.getByTestId('study-guide-practice-part-3'));
+    // 1) Chọn ND1 rồi bấm "Luyện ngay phần này" -> tự xả lọc Trọng tâm A2.4, chuyển sang ND1
+    fireEvent.click(screen.getByTestId('study-guide-part-tab-1'));
+    fireEvent.click(screen.getByTestId('study-guide-practice-part-1'));
 
     expect(screen.getByTestId('mode-tab-practice')).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByTestId('scope-filter-part-3')).toHaveAttribute('aria-pressed', 'true');
-    const firstNd3Question = bank.questions.find((q) => q.part === 3);
-    expect(firstNd3Question).toBeDefined();
+    expect(screen.getByTestId('scope-filter-part-1')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('scope-filter-final-focus')).toHaveAttribute('aria-pressed', 'false');
+    const firstNd1Question = bank.questions.find((q) => q.part === 1);
+    expect(firstNd1Question).toBeDefined();
     expect(screen.getByTestId('gdh-quiz-question-card')).toHaveAttribute(
       'data-question-id',
-      firstNd3Question!.id,
+      firstNd1Question!.id,
     );
 
-    // 2) Quay lại Tổng hợp A2.4 (đang lọc part-3 ở Luyện tập), click chip gdh-053 (thuộc ND2) -> nhảy đúng tới câu gdh-053
+    // 2) Bật lại lọc Trọng tâm A2.4, vào Tổng hợp kiến thức -> click chip ND1 (gdh-003) nhảy đúng tới gdh-003
+    fireEvent.click(screen.getByTestId('scope-filter-final-focus'));
+    expect(screen.getByTestId('scope-filter-final-focus')).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByTestId('mode-tab-study-guide'));
-    fireEvent.click(screen.getByTestId('study-guide-part-tab-2'));
-    fireEvent.click(screen.getByTestId('study-guide-question-chip-gdh-053'));
+    fireEvent.click(screen.getByTestId('study-guide-part-tab-1'));
+    fireEvent.click(screen.getByTestId('study-guide-question-chip-gdh-003'));
 
     expect(screen.getByTestId('mode-tab-practice')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('scope-filter-part-1')).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByTestId('gdh-quiz-question-card')).toHaveAttribute(
       'data-question-id',
-      'gdh-053',
+      'gdh-003',
     );
 
-    // 3) Khi đang lọc Top 100, click chip gdh-410 (không nằm trong Top 100) vẫn tự tắt Top 100 và nhảy đúng tới gdh-410
+    // 3) Chọn ND5 -> bấm "Luyện ngay phần này" chuyển đúng sang bộ câu hỏi ND5; click chip gdh-036 khi đang lọc A2.4 nhảy đúng tới gdh-036
+    fireEvent.click(screen.getByTestId('scope-filter-final-focus'));
+    fireEvent.click(screen.getByTestId('mode-tab-study-guide'));
+    fireEvent.click(screen.getByTestId('study-guide-part-tab-5'));
+    fireEvent.click(screen.getByTestId('study-guide-practice-part-5'));
+
+    expect(screen.getByTestId('scope-filter-part-5')).toHaveAttribute('aria-pressed', 'true');
+    const firstNd5Question = bank.questions.find((q) => q.part === 5);
+    expect(firstNd5Question).toBeDefined();
+    expect(screen.getByTestId('gdh-quiz-question-card')).toHaveAttribute(
+      'data-question-id',
+      firstNd5Question!.id,
+    );
+
+    fireEvent.click(screen.getByTestId('scope-filter-final-focus'));
+    fireEvent.click(screen.getByTestId('mode-tab-study-guide'));
+    fireEvent.click(screen.getByTestId('study-guide-part-tab-5'));
+    fireEvent.click(screen.getByTestId('study-guide-question-chip-gdh-036'));
+
+    expect(screen.getByTestId('mode-tab-practice')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('scope-filter-part-5')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('gdh-quiz-question-card')).toHaveAttribute(
+      'data-question-id',
+      'gdh-036',
+    );
+
+    // 4) Kiểm tra nhảy tới ND3 và chip gdh-053 / gdh-410 (khi đang bật Top 100)
     fireEvent.click(screen.getByTestId('scope-filter-top-100'));
     expect(screen.getByTestId('scope-filter-top-100')).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByTestId('mode-tab-study-guide'));
+    fireEvent.click(screen.getByTestId('study-guide-part-tab-2'));
     fireEvent.click(screen.getByTestId('study-guide-question-chip-gdh-410'));
 
     expect(screen.getByTestId('mode-tab-practice')).toHaveAttribute('aria-pressed', 'true');

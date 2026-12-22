@@ -61,6 +61,9 @@ export interface StudyGuideMeta {
   readonly version: string;
   readonly totalParts: number;
   readonly totalFinalQuestions: number;
+  readonly totalQuestions?: number;
+  readonly extendedClo?: readonly string[];
+  readonly scopeNote?: string;
   readonly markupHint: string;
 }
 
@@ -88,6 +91,7 @@ export interface StudyGuidePart {
   readonly part: number;
   readonly code: string;
   readonly title: string;
+  readonly isFinalFocus: boolean;
   readonly clo: readonly string[];
   readonly questionCount: number;
   readonly summary: string;

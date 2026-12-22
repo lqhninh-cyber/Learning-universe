@@ -37,6 +37,7 @@ export interface ParsedStudyGuidePart {
   readonly part: number;
   readonly code: string;
   readonly title: string;
+  readonly isFinalFocus: boolean;
   readonly clo: readonly string[];
   readonly questionCount: number;
   readonly summary: string;
@@ -165,6 +166,7 @@ function parsePart(part: StudyGuidePart): ParsedStudyGuidePart {
     part: part.part,
     code: part.code,
     title: part.title,
+    isFinalFocus: part.isFinalFocus,
     clo: part.clo,
     questionCount: part.questionCount,
     summary: part.summary,

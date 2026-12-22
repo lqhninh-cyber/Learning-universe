@@ -6,6 +6,8 @@ import {
   ChevronDown,
   Eye,
   EyeOff,
+  Filter,
+  Info,
   RotateCcw,
   Search,
   Sparkles,
@@ -287,7 +289,16 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
     [studyGuide],
   );
 
-  const [activePartNum, setActivePartNum] = useState<number>(() => studyGuide.parts[0]?.part ?? 2);
+  const defaultFocusPartNum = useMemo<number>(
+    () =>
+      studyGuide.parts.find((part) => part.isFinalFocus)?.part ??
+      studyGuide.parts[0]?.part ??
+      2,
+    [studyGuide.parts],
+  );
+
+  const [activePartNum, setActivePartNum] = useState<number>(() => defaultFocusPartNum);
+  const [a24Only, setA24Only] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [recallMode, setRecallMode] = useState<boolean>(false);
   const [revealedKeys, setRevealedKeys] = useState<ReadonlySet<string>>(() => new Set<string>());
@@ -295,9 +306,30 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
     () => new Set<string>(),
   );
 
+  const visibleParts = useMemo<readonly ParsedStudyGuidePart[]>(
+    () => (a24Only ? parsedParts.filter((part) => part.isFinalFocus) : parsedParts),
+    [a24Only, parsedParts],
+  );
+
+  const hasExtendedParts = useMemo<boolean>(
+    () => parsedParts.some((part) => !part.isFinalFocus),
+    [parsedParts],
+  );
+
+  const finalFocusRangeLabel = useMemo<string>(() => {
+    const focusParts = parsedParts.filter((part) => part.isFinalFocus);
+    if (focusParts.length === 0) return '';
+    if (focusParts.length === 1) return focusParts[0]!.code;
+    return `${focusParts[0]!.code}–${focusParts[focusParts.length - 1]!.code}`;
+  }, [parsedParts]);
+
   const activePart = useMemo<ParsedStudyGuidePart | null>(
-    () => parsedParts.find((p) => p.part === activePartNum) ?? parsedParts[0] ?? null,
-    [activePartNum, parsedParts],
+    () =>
+      visibleParts.find((p) => p.part === activePartNum) ??
+      visibleParts[0] ??
+      parsedParts[0] ??
+      null,
+    [activePartNum, parsedParts, visibleParts],
   );
 
   const visibleSections = useMemo<readonly ParsedStudyGuideSection[]>(() => {
@@ -326,6 +358,20 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
     setActivePartNum(partNumber);
     setRevealedKeys(new Set<string>());
   }, []);
+
+  const handleToggleA24Only = useCallback(() => {
+    setA24Only((prev) => {
+      const next = !prev;
+      if (next) {
+        const current = parsedParts.find((part) => part.part === activePartNum);
+        if (current && !current.isFinalFocus) {
+          setActivePartNum(defaultFocusPartNum);
+          setRevealedKeys(new Set<string>());
+        }
+      }
+      return next;
+    });
+  }, [activePartNum, defaultFocusPartNum, parsedParts]);
 
   const handleToggleRecallMode = useCallback(() => {
     setRecallMode((prev) => {
@@ -377,72 +423,131 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
 
   return (
     <div data-testid="gdh-study-guide" className="w-full space-y-4">
+      {/* Chú thích phạm vi (hiển thị gọn 1 lần ở đầu tab) */}
+      {studyGuide.meta.scopeNote && (
+        <div
+          data-testid="study-guide-scope-note"
+          className="flex items-start gap-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/80 px-3.5 py-2.5 text-[14px] leading-relaxed text-[var(--text-secondary)]"
+        >
+          <Info
+            className="mt-0.5 h-4 w-4 shrink-0 text-[#8F3D35] dark:text-[#F29B91]"
+            aria-hidden="true"
+          />
+          <p className="min-w-0 flex-1">{studyGuide.meta.scopeNote}</p>
+        </div>
+      )}
+
       {/* =====================================================================
-          1. THANH ĐIỀU KHIỂN STICKY GỌN (ND2/ND3/ND4 · TÌM KIẾM · ACTIVE RECALL)
+          1. THANH ĐIỀU KHIỂN STICKY GỌN (ND1–ND5 · LỌC A2.4 · TÌM KIẾM · ACTIVE RECALL)
           ===================================================================== */}
       <div
         data-testid="study-guide-toolbar"
         className="sticky top-2 z-20 space-y-2.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)]/95 p-3.5 shadow-[var(--shadow-card-mineral)] backdrop-blur-md"
       >
         <div className="flex flex-wrap items-center justify-between gap-2.5">
-          {/* Chọn phần động từ studyGuide.parts */}
+          {/* Chọn phần động từ studyGuide.parts (phân biệt Trọng tâm A2.4 vs Mở rộng) */}
           <div
             role="group"
-            aria-label="Chọn phần kiến thức A2.4"
+            aria-label="Chọn phần kiến thức"
             className="flex flex-wrap items-center gap-1.5"
           >
-            {parsedParts.map((part) => {
+            {visibleParts.map((part) => {
               const isSelected = part.part === activePart.part;
-              const cloLabel = part.clo.join(', ');
+              const isFocus = part.isFinalFocus;
+              const cloTooltip = part.clo.length > 0 ? ` (${part.clo.join(', ')})` : '';
               return (
                 <button
                   key={part.part}
                   type="button"
+                  title={`${part.code}: ${part.title}${cloTooltip}`}
                   data-testid={`study-guide-part-tab-${part.part}`}
+                  data-final-focus={isFocus ? 'true' : 'false'}
                   aria-pressed={isSelected}
                   onClick={() => handleSelectPart(part.part)}
                   className={cn(
                     'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[14.5px] font-semibold transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98]',
                     isSelected
-                      ? 'border-[#8F3D35] bg-[#8F3D35] text-white shadow-xs dark:border-[#DF7B70] dark:bg-[#DF7B70] dark:text-[#121716]'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-main)] hover:border-[#8F3D35]/45 hover:bg-[#FBF4F3]/70 dark:hover:border-[#DF7B70]/50 dark:hover:bg-[#241614]',
+                      ? isFocus
+                        ? 'border-[#8F3D35] bg-[#8F3D35] text-white shadow-xs dark:border-[#DF7B70] dark:bg-[#DF7B70] dark:text-[#121716]'
+                        : 'border-[var(--text-main)] bg-[var(--text-main)] text-[var(--bg-workspace)] shadow-xs'
+                      : isFocus
+                        ? 'border-[#8F3D35]/30 bg-[#FBF4F3]/75 text-[var(--text-main)] hover:border-[#8F3D35]/60 hover:bg-[#FBF4F3] dark:border-[#DF7B70]/30 dark:bg-[#241614]/80 dark:hover:border-[#DF7B70]/60 dark:hover:bg-[#2A1816]'
+                        : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-main)]',
                   )}
                 >
                   <span className="font-mono font-bold">{part.code}</span>
-                  {cloLabel && (
-                    <>
-                      <span aria-hidden="true" className="opacity-60">
-                        ·
-                      </span>
-                      <span
-                        className={cn(
-                          'rounded px-1.5 py-0.5 font-mono text-[12px] font-bold',
-                          isSelected
-                            ? 'bg-white/20 text-white dark:bg-[#121716]/18 dark:text-[#121716]'
-                            : 'bg-[var(--bg-workspace)] text-[#8F3D35] dark:text-[#F29B91]',
-                        )}
-                      >
-                        {cloLabel}
-                      </span>
-                    </>
-                  )}
+                  <span aria-hidden="true" className="opacity-50">
+                    ·
+                  </span>
                   <span
                     className={cn(
-                      'font-mono text-[13px] tabular-nums',
+                      'font-mono text-[13.5px] tabular-nums',
                       isSelected
-                        ? 'text-white/90 dark:text-[#121716]/85'
+                        ? isFocus
+                          ? 'text-white/95 dark:text-[#121716]/90'
+                          : 'opacity-90'
                         : 'text-[var(--text-secondary)]',
                     )}
                   >
-                    ({part.questionCount} câu)
+                    {part.questionCount}
                   </span>
+                  {isFocus && (
+                    <span
+                      className={cn(
+                        'rounded px-1.5 py-0.5 font-mono text-[11px] font-bold tracking-tight',
+                        isSelected
+                          ? 'bg-white/20 text-white dark:bg-[#121716]/18 dark:text-[#121716]'
+                          : 'bg-[#8F3D35]/12 text-[#8F3D35] dark:bg-[#DF7B70]/18 dark:text-[#F29B91]',
+                      )}
+                    >
+                      {studyGuide.meta.examCode}
+                    </span>
+                  )}
                 </button>
               );
             })}
           </div>
 
-          {/* Công tắc Che từ khóa (Active Recall) & điều khiển phụ */}
+          {/* Công tắc lọc Chỉ A2.4 + Che từ khóa (Active Recall) & điều khiển phụ */}
           <div className="flex flex-wrap items-center gap-1.5">
+            {hasExtendedParts && (
+              <button
+                type="button"
+                role="switch"
+                aria-checked={a24Only}
+                data-testid="study-guide-a24-filter-toggle"
+                onClick={handleToggleA24Only}
+                className={cn(
+                  'inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-[14.5px] font-semibold transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98]',
+                  a24Only
+                    ? 'border-[#8F3D35] bg-[#FBF4F3] text-[#8F3D35] dark:border-[#DF7B70] dark:bg-[#2A1816] dark:text-[#F29B91]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[#8F3D35]/45 hover:text-[var(--text-main)]',
+                )}
+              >
+                <Filter className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  Chỉ {studyGuide.meta.examCode}
+                  {finalFocusRangeLabel ? ` (${finalFocusRangeLabel})` : ''}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'relative inline-flex h-5 w-8 shrink-0 items-center rounded-full p-0.5 transition-colors duration-150',
+                    a24Only
+                      ? 'bg-[#8F3D35] dark:bg-[#DF7B70]'
+                      : 'bg-[var(--border-strong)]',
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'h-4 w-4 rounded-full bg-white shadow-xs transition-transform duration-150 dark:bg-[#121716]',
+                      a24Only ? 'translate-x-3' : 'translate-x-0',
+                    )}
+                  />
+                </span>
+              </button>
+            )}
+
             <button
               type="button"
               role="switch"
@@ -543,18 +648,45 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
       </div>
 
       {/* =====================================================================
-          2. HEADER PHẦN (ND2 / ND3 / ND4) + CTA LUYỆN NGAY PHẦN NÀY
+          2. HEADER PHẦN (ND1–ND5) + BADGE PHÂN TẦNG + CTA LUYỆN NGAY PHẦN NÀY
           ===================================================================== */}
       <header
         data-testid={`study-guide-part-header-${activePart.part}`}
-        className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-hairline)] bg-gradient-to-br from-[#FBF4F3] via-[var(--bg-workspace)] to-[var(--bg-workspace)] p-5 shadow-[var(--shadow-card-mineral)] sm:flex-row sm:items-start dark:from-[#261614] dark:via-[var(--bg-workspace)] dark:to-[var(--bg-workspace)]"
+        className={cn(
+          'flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-hairline)] bg-gradient-to-br p-5 shadow-[var(--shadow-card-mineral)] sm:flex-row sm:items-start',
+          activePart.isFinalFocus
+            ? 'from-[#FBF4F3] via-[var(--bg-workspace)] to-[var(--bg-workspace)] dark:from-[#261614] dark:via-[var(--bg-workspace)] dark:to-[var(--bg-workspace)]'
+            : 'from-[var(--bg-surface)] via-[var(--bg-workspace)] to-[var(--bg-workspace)]',
+        )}
       >
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap items-center gap-2 text-[13.5px]">
-            <span className="inline-flex items-center gap-1 rounded-md border border-[#E4CCC9] bg-[#FBF4F3] px-2 py-0.5 font-mono font-bold text-[#8F3D35] dark:border-[#3F2624] dark:bg-[#211514] dark:text-[#F29B91]">
+            <span
+              className={cn(
+                'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono font-bold',
+                activePart.isFinalFocus
+                  ? 'border-[#E4CCC9] bg-[#FBF4F3] text-[#8F3D35] dark:border-[#3F2624] dark:bg-[#211514] dark:text-[#F29B91]'
+                  : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-main)]',
+              )}
+            >
               <BookOpenText className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{activePart.code}</span>
             </span>
+
+            <span
+              data-testid={`study-guide-focus-badge-${activePart.part}`}
+              className={cn(
+                'inline-flex items-center rounded-md border px-2 py-0.5 text-[13px] font-semibold',
+                activePart.isFinalFocus
+                  ? 'border-[#8F3D35]/35 bg-[#8F3D35]/10 text-[#8F3D35] dark:border-[#DF7B70]/40 dark:bg-[#DF7B70]/15 dark:text-[#F29B91]'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)]',
+              )}
+            >
+              {activePart.isFinalFocus
+                ? `Trọng tâm ${studyGuide.meta.examCode}`
+                : 'Mở rộng toàn học phần'}
+            </span>
+
             {activePart.clo.map((cloCode) => (
               <span
                 key={cloCode}
@@ -564,7 +696,7 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
               </span>
             ))}
             <span className="font-mono text-[var(--text-secondary)] tabular-nums">
-              {activePart.questionCount} câu · {activePart.sections.length} mục trọng tâm
+              {activePart.questionCount} câu · {activePart.sections.length} mục
             </span>
           </div>
 

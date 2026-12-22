@@ -4,19 +4,259 @@
     "courseName": "Giáo dục học",
     "institution": "HCMUE",
     "examCode": "A2.4",
-    "examTitle": "Tổng hợp kiến thức trọng tâm cuối kỳ (A2.4)",
+    "examTitle": "Tổng hợp kiến thức trọng tâm học phần Giáo dục học (A2.4 + Mở rộng ND1, ND5)",
     "examWeight": "50%",
     "cloFocus": [
       "CLO4",
       "CLO5",
       "CLO7"
     ],
-    "version": "1.1.1",
-    "totalParts": 3,
+    "version": "1.2.1",
+    "totalParts": 5,
     "totalFinalQuestions": 318,
-    "markupHint": "Cụm từ nằm trong {{...}} là từ khóa trọng tâm hỗ trợ chế độ Che/Hiện từ khóa (Active Recall)."
+    "markupHint": "Cụm từ nằm trong {{...}} là từ khóa trọng tâm hỗ trợ chế độ Che/Hiện từ khóa (Active Recall).",
+    "extendedClo": [
+      "CLO1",
+      "CLO2",
+      "CLO3",
+      "CLO6",
+      "CLO8",
+      "CLO9"
+    ],
+    "scopeNote": "ND2, ND3, ND4 là trọng tâm bài thi trắc nghiệm cuối kỳ A2.4 (50%, CLO4/5/7, 318 câu); ND1 (62 câu) và ND5 (65 câu) là phần mở rộng đã hiệu đính để ôn toàn học phần (445 câu).",
+    "totalQuestions": 445
   },
   "parts": [
+    {
+      "part": 1,
+      "code": "ND1",
+      "title": "Nhập môn nghề giáo",
+      "clo": [
+        "CLO2",
+        "CLO3"
+      ],
+      "questionCount": 62,
+      "summary": "Phần mở rộng ngoài phạm vi 318 câu thi cuối kỳ A2.4 (62 câu luyện tập toàn học phần, hỗ trợ bài quá trình/tự luận A1.2): nắm vững bản chất – 5 đặc điểm – 3 tính chất của hoạt động sư phạm, tiêu chuẩn – nhiệm vụ – quyền hạn nhà giáo (Luật GD 2019, Điều lệ trường 2020), phẩm chất & 5 nhóm năng lực GV (gồm 7 bước NCKHSPUD), Chuẩn nghề nghiệp 5 tiêu chuẩn – 15 tiêu chí (TT 20/2018) và 5 định hướng phát triển nghề nghiệp.",
+      "sections": [
+        {
+          "id": "nd1-1",
+          "title": "1.1. Hoạt động sư phạm: Khái niệm, vai trò & đặc điểm",
+          "sourceRef": "Giáo trình GDH HCMUE (mục 1.1.1 & 1.1.3, tr. 1–6) · Đề cương ôn tập GDH (Chương 1)",
+          "bullets": [
+            "Từ nguyên Hán Việt: \"sư\" là {{thầy}}, \"phạm\" là {{khuôn thước, mẫu mực}}. Nghĩa thông thường chỉ người thầy mẫu mực, tấm gương sáng; nghĩa khoa học là {{khoa học giáo dục con người}}.",
+            "{{Hoạt động sư phạm}}: hoạt động được tổ chức {{có mục đích, có kế hoạch khoa học}} hướng vào {{hình thành và phát triển toàn diện nhân cách}} con người, nhằm giáo dục – đào tạo nguồn nhân lực cho xã hội.",
+            "Vai trò của giáo viên: đối với xã hội là lực lượng trực tiếp đào tạo thế hệ trẻ, \"{{dấu nối}}\" tái sản xuất văn hóa (J.A. Cômenxki gọi GV là người \"{{chuyển giao ngọn đuốc của nền văn minh}}\"); đối với nhà trường là lực lượng {{chủ đạo/nòng cốt}} (\"Chất lượng của cả hệ thống giáo dục không thể vượt qua chất lượng đội ngũ giáo viên\").",
+            "3 tính chất đặc trưng của HĐSP: {{tính khoa học}} (tri thức chuyên ngành + khoa học sư phạm – tâm lý), {{tính nghệ thuật}} (ứng xử khéo léo, vận dụng linh hoạt theo đối tượng và hoàn cảnh) và {{tính sáng tạo}} (không rập khuôn máy móc; cố Thủ tướng Phạm Văn Đồng: \"{{Nghề dạy học là một nghề sáng tạo bậc nhất trong các nghề sáng tạo}}\")."
+          ],
+          "table": {
+            "headers": [
+              "Thành tố đặc điểm",
+              "Bản chất đặc thù",
+              "Yêu cầu đối với giáo viên"
+            ],
+            "rows": [
+              [
+                "{{Mục đích}}",
+                "Hình thành, phát triển toàn diện nhân cách người học; \"sáng tạo ra con người\", tái sản xuất sức lao động xã hội.",
+                "Xác định rõ mục đích, mục tiêu và điều chỉnh kịp thời theo biến đổi của xã hội."
+              ],
+              [
+                "{{Đối tượng}}",
+                "Người học — con người năng động, sáng tạo, có tính tích cực hoạt động.",
+                "Thống nhất giữa {{giáo dục và tự giáo dục}}; nắm vững quy luật tâm lý, nhận thức, nhân cách."
+              ],
+              [
+                "{{Công cụ}}",
+                "Tri thức, kĩ năng, hoạt động – giao lưu, phương tiện DH và {{nhân cách của người giáo viên}}.",
+                "{{Nhân cách người giáo viên}} là công cụ {{quan trọng nhất, chủ yếu nhất}}."
+              ],
+              [
+                "{{Sản phẩm}}",
+                "{{Nhân cách toàn diện}} của người học (chuyển biến sâu xa về chất).",
+                "Là {{sản phẩm tinh thần quý giá nhất}}, không giống hàng hóa vật chất thông thường."
+              ],
+              [
+                "{{Môi trường & điều kiện}}",
+                "Gồm điều kiện {{vật chất}} (phòng học, thiết bị, bảng phấn) và {{phi vật chất}} (không khí lớp học, sự tích cực của HS).",
+                "Xây dựng đồng bộ cả không gian học tập an toàn lẫn bầu không khí tâm lý tích cực."
+              ]
+            ]
+          },
+          "traps": [
+            {
+              "title": "Công cụ quan trọng nhất của hoạt động sư phạm",
+              "detail": "Phương án nhiễu thường đưa ra SGK, giáo án hay thiết bị dạy học hiện đại; đáp án chuẩn trong Giáo trình HCMUE là {{nhân cách của người giáo viên}}.",
+              "relatedIds": [
+                "gdh-003",
+                "gdh-157",
+                "gdh-310"
+              ]
+            },
+            {
+              "title": "Cơ sở của tính sáng tạo trong nghề giáo",
+              "detail": "HĐSP không cho phép rập khuôn, máy móc vì {{đối tượng là mỗi học sinh}} — một nhân cách độc đáo đang hình thành và luôn biến đổi.",
+              "relatedIds": [
+                "gdh-031",
+                "gdh-305"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nd1-2",
+          "title": "1.2. Tiêu chuẩn, nhiệm vụ & quyền hạn của giáo viên phổ thông",
+          "sourceRef": "Luật GD 2019 (Điều 67) · Điều lệ trường Tiểu học & Trung học (2020) · Giáo trình GDH HCMUE (mục 1.1.2 & 1.2.1–1.2.2, tr. 3–8)",
+          "bullets": [
+            "{{4 tiêu chuẩn chung}} của nhà giáo (Điều 67 Luật GD 2019): có {{phẩm chất, tư tưởng, đạo đức tốt}}; đáp ứng {{chuẩn nghề nghiệp}} theo vị trí việc làm; có kĩ năng {{cập nhật, nâng cao năng lực}} chuyên môn, nghiệp vụ; bảo đảm {{sức khỏe}} theo yêu cầu nghề nghiệp.",
+            "Trình độ chuẩn được đào tạo (Điều lệ trường Tiểu học & Trung học 2020): có bằng {{cử nhân ngành đào tạo giáo viên}} tương ứng cấp học, HOẶC có bằng {{cử nhân chuyên ngành phù hợp}} kèm {{chứng chỉ bồi dưỡng nghiệp vụ sư phạm}} tương ứng.",
+            "Lưu ý phân biệt cấp văn bản: trích dẫn {{chung}} áp dụng theo Luật GD 2019; các quy định đặc thù (như tự chủ chuyên môn, phổ cập GD địa phương, điều kiện thỉnh giảng của GV trung học) lấy từ {{Điều lệ trường 2020}}."
+          ],
+          "table": {
+            "headers": [
+              "Nội dung",
+              "Quy định chung (Luật GD 2019)",
+              "Điểm cụ thể cấp phổ thông (Điều lệ trường 2020)"
+            ],
+            "rows": [
+              [
+                "{{Nhiệm vụ}}",
+                "GD, giảng dạy theo mục tiêu, nguyên lí GD; gương mẫu nghĩa vụ công dân, pháp luật, điều lệ; giữ uy tín, tôn trọng & công bằng với người học; không ngừng học tập, đổi mới PP, nêu gương.",
+                "Tự chủ và chịu trách nhiệm chất lượng GD; bồi dưỡng thường xuyên; {{ứng dụng CNTT}}, tự làm đồ dùng DH, tham gia chọn SGK (Tiểu học); {{phổ cập GD}} địa phương & phối hợp Đoàn – Đội – Hội (Trung học)."
+              ],
+              [
+                "{{Quyền hạn}}",
+                "Giảng dạy theo chuyên ngành; đào tạo nâng cao trình độ; hợp đồng thỉnh giảng, NCKH (khi hoàn thành nhiệm vụ chính); bảo vệ nhân phẩm, danh dự; nghỉ hè, Tết, học kì & ngày nghỉ theo luật định.",
+                "{{Tự chủ chuyên môn}} (có hỗ trợ tổ/trường); hưởng lương, phụ cấp, ưu đãi, thay đổi {{chức danh nghề nghiệp}}; hưởng nguyên lương khi cử đi bồi dưỡng; bảo vệ {{thân thể}}; thỉnh giảng/NCKH cần {{Hiệu trưởng đồng ý bằng văn bản}} (Trung học)."
+              ]
+            ]
+          },
+          "traps": [
+            {
+              "title": "Điều kiện hợp đồng thỉnh giảng, NCKH của GV trung học",
+              "detail": "Ngoài việc đảm bảo hoàn thành nhiệm vụ nơi công tác, Điều lệ trường trung học 2020 yêu cầu phải được {{sự đồng ý của Hiệu trưởng bằng văn bản}}.",
+              "relatedIds": [
+                "gdh-065",
+                "gdh-076"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nd1-3",
+          "title": "1.3. Phẩm chất & 5 nhóm năng lực nghề nghiệp của GV phổ thông",
+          "sourceRef": "Giáo trình GDH HCMUE (mục 1.2.1, tr. 6–7) · Đề cương ôn tập GDH (Chương 1)",
+          "bullets": [
+            "{{Phẩm chất nghề nghiệp}} gồm 3 nhóm: (1) {{Thế giới quan khoa học}}, lập trường tư tưởng chính trị vững vàng, thống nhất lí tưởng cách mạng – nghề nghiệp; (2) {{Tình cảm trong sáng, cao thượng}} (yêu con người, yêu nghề, yêu thương HS); (3) Phẩm chất đặc thù: gương mẫu, trách nhiệm, tận tâm, kỉ luật, khoa học.",
+            "{{Năng lực nghề nghiệp}} gồm {{5 nhóm năng lực}} cốt lõi như bảng dưới đây.",
+            "Quy trình {{7 bước}} nghiên cứu khoa học sư phạm ứng dụng ({{NCKHSPUD}}) theo đề cương: {{(1) Hiện trạng}} → {{(2) Giải pháp thay thế}} → {{(3) Vấn đề nghiên cứu}} (giả thuyết không đưa đánh giá giá trị chủ quan, kiểm chứng được bằng số liệu) → {{(4) Thiết kế}} (nhóm đối chứng – thực nghiệm, quy mô, thời gian) → {{(5) Đo lường}} → {{(6) Phân tích}} → {{(7) Kết quả}} (kết luận, khuyến nghị)."
+          ],
+          "table": {
+            "headers": [
+              "Nhóm năng lực nghề nghiệp",
+              "Thành phần cốt lõi (Giáo trình HCMUE)",
+              "Lưu ý thực hành"
+            ],
+            "rows": [
+              [
+                "1. {{Tìm hiểu & nắm vững đặc điểm HS}}",
+                "Xác định nội dung, cách thức (trực tiếp/gián tiếp); lập kế hoạch; thu thập & xử lí thông tin; vận dụng PP tác động phù hợp.",
+                "Nhớ tên HS, phối hợp PH, khảo sát nhẹ nhàng không gây khó chịu hay xâm phạm đời tư."
+              ],
+              [
+                "2. {{Tổ chức dạy học & giáo dục}}",
+                "Thiết kế kế hoạch → Tổ chức hoạt động → Đánh giá kết quả dạy học & giáo dục.",
+                "Tiến trình DH: khởi động → hình thành KT → luyện tập → vận dụng → tìm tòi mở rộng; đánh giá công bằng, không áp đặt."
+              ],
+              [
+                "3. {{Nghiên cứu khoa học sư phạm ứng dụng}}",
+                "Phát hiện vấn đề → Lập đề cương, kế hoạch → Tổ chức nghiên cứu → Trình bày, công bố, đánh giá.",
+                "Tạo tác động/can thiệp sư phạm và đo lường ảnh hưởng theo {{7 bước NCKHSPUD}}."
+              ],
+              [
+                "4. {{Hoạt động xã hội}}",
+                "Phối hợp các lực lượng GD; giao tiếp, tham vấn, tư vấn, hỗ trợ; xử lí tình huống GD.",
+                "GV chỉ có kiến thức cơ bản về tham vấn/tư vấn tâm lý nhằm {{định hướng}} học sinh."
+              ],
+              [
+                "5. {{Tự học, tự bồi dưỡng, phát triển bản thân}}",
+                "Thích ứng với thay đổi; tự bồi dưỡng chuyên môn – nghiệp vụ; kĩ năng sống; {{CNTT & ngoại ngữ}}.",
+                "Khai thác nguồn học liệu số để học tập suốt đời và nâng cao năng lực nghề nghiệp."
+              ]
+            ]
+          },
+          "traps": [
+            {
+              "title": "Bẫy viết giả thuyết ở Bước 3 NCKHSPUD",
+              "detail": "Giả thuyết nghiên cứu KHÔNG được chứa nhận định {{đánh giá giá trị mang tính chủ quan}} (khó nghiên cứu), mà phải {{kiểm chứng được bằng số liệu}}.",
+              "relatedIds": []
+            }
+          ]
+        },
+        {
+          "id": "nd1-4",
+          "title": "1.4. Chuẩn nghề nghiệp (TT 20/2018) & Định hướng phát triển nghề nghiệp",
+          "sourceRef": "Thông tư 20/2018/TT-BGDĐT · Giáo trình GDH HCMUE (mục 1.2.2 – 1.2.3, tr. 8–11)",
+          "bullets": [
+            "Chuẩn nghề nghiệp GV cơ sở GDPT ({{TT 20/2018/TT-BGDĐT}}) gồm {{5 tiêu chuẩn – 15 tiêu chí}}.",
+            "{{Phát triển nghề nghiệp GV}} là sự phát triển phẩm chất, năng lực qua học tập, nghiên cứu, tích lũy kinh nghiệm để thích ứng yêu cầu ngày càng cao — đây là {{yêu cầu và nhiệm vụ bắt buộc}}, thực hiện qua cả hoạt động {{chính thức và không chính thức}} (OECD, 2009).",
+            "{{5 định hướng}} phát triển nghề nghiệp GV (mục 1.2.3): (1) {{Tự định hướng, tự bồi dưỡng}} (tự đánh giá → đặt mục tiêu → kế hoạch cá nhân); (2) {{Sinh hoạt tổ, nhóm chuyên môn}} (nghiên cứu bài học 4 bước: xây dựng bài minh họa → dạy minh họa & dự giờ → phân tích bài học → vận dụng; sinh hoạt chuyên đề 5 bước); (3) {{Bồi dưỡng, tập huấn thường xuyên}} (hội thảo, chuyên gia, chứng chỉ); (4) {{Kết nối, hợp tác cộng đồng GV & nhóm cố vấn}}; (5) {{Ứng dụng CNTT & học liệu số}} (SGK/giáo trình/bài kiểm tra điện tử, thí nghiệm mô phỏng, Google Drive, OneDrive, Teams, Zoom)."
+          ],
+          "table": {
+            "headers": [
+              "Tiêu chuẩn (TT 20/2018)",
+              "Số tiêu chí",
+              "Các tiêu chí thành phần (1 → 15)"
+            ],
+            "rows": [
+              [
+                "TC 1: {{Phẩm chất nhà giáo}}",
+                "2 (1–2)",
+                "1. Đạo đức nhà giáo · 2. Phong cách nhà giáo."
+              ],
+              [
+                "TC 2: {{Phát triển chuyên môn, nghiệp vụ}}",
+                "5 (3–7)",
+                "3. Phát triển chuyên môn bản thân · 4. Xây dựng kế hoạch DH&GD · 5. Sử dụng PPDH&GD · 6. Kiểm tra, đánh giá · 7. Tư vấn & hỗ trợ HS (đều theo hướng phát triển {{phẩm chất, năng lực}})."
+              ],
+              [
+                "TC 3: {{Xây dựng môi trường giáo dục}}",
+                "3 (8–10)",
+                "8. Xây dựng văn hóa nhà trường · 9. Thực hiện quyền dân chủ · 10. Trường học an toàn, phòng chống {{bạo lực học đường}}."
+              ],
+              [
+                "TC 4: {{Phát triển MQH nhà trường – gia đình – xã hội}}",
+                "3 (11–13)",
+                "11. Hợp tác với CMHS/người giám hộ & các bên liên quan · 12. Phối hợp thực hiện {{dạy học}} · 13. Phối hợp giáo dục {{đạo đức, lối sống}}."
+              ],
+              [
+                "TC 5: {{Ngoại ngữ/tiếng dân tộc, CNTT & thiết bị công nghệ}}",
+                "2 (14–15)",
+                "14. Sử dụng ngoại ngữ hoặc tiếng dân tộc · 15. Ứng dụng CNTT, khai thác & sử dụng thiết bị công nghệ."
+              ]
+            ]
+          },
+          "traps": [
+            {
+              "title": "Mẹo nhớ phân bổ 5 tiêu chuẩn – 15 tiêu chí TT 20/2018",
+              "detail": "Nhớ dãy số {{2 – 5 – 3 – 3 – 2 = 15}}: Tiêu chuẩn 2 có nhiều tiêu chí nhất ({{5 tiêu chí}}, từ TC 3 đến TC 7); TC 1 & TC 5 có {{2 tiêu chí}}; TC 3 & TC 4 có {{3 tiêu chí}}.",
+              "relatedIds": [
+                "gdh-112",
+                "gdh-169"
+              ]
+            },
+            {
+              "title": "Quy trình sinh hoạt tổ chuyên môn theo nghiên cứu bài học",
+              "detail": "Gồm {{4 bước}} (khác sinh hoạt chuyên đề {{5 bước}}): xây dựng bài học minh họa → dạy học minh họa & dự giờ → phân tích bài học (trọng tâm là tác động của PP lên người học) → vận dụng kết quả vào giảng dạy.",
+              "relatedIds": [
+                "gdh-074",
+                "gdh-105"
+              ]
+            }
+          ]
+        }
+      ],
+      "isFinalFocus": false
+    },
     {
       "part": 2,
       "code": "ND2",
@@ -197,7 +437,7 @@
           "bullets": [
             "Mục đích GD là {{mô hình nhân cách}} đáp ứng yêu cầu xã hội; quan hệ với mục tiêu là quan hệ {{bao hàm}} (3 cấp độ: {{xã hội}} tổng quát → {{nhà trường}}/cấp học → {{chuyên biệt}} môn học/bài học).",
             "2 chức năng của mục đích GD: chức năng {{định hướng}} và chức năng {{công cụ}} (tiêu chuẩn đánh giá chất lượng sản phẩm đào tạo).",
-            "Bình diện xã hội (3 mục tiêu): {{Nâng cao dân trí}} (trình độ hiểu biết, văn hóa trong từng thời kỳ lịch sử) – {{Đào tạo nhân lực}} (lưu ý: thống kê hiện nay chất lượng việc làm VN còn {{thấp}}) – {{Bồi dưỡng nhân tài}}.",
+            "Bình diện xã hội (3 mục tiêu): {{Nâng cao dân trí}} (trình độ hiểu biết, văn hóa trong từng thời kỳ lịch sử; Việt Nam thực hiện phổ cập {{mầm non 5 tuổi, tiểu học và THCS}}, chưa phổ cập THPT) – {{Đào tạo nhân lực}} (lưu ý: thống kê hiện nay chất lượng việc làm VN còn {{thấp}}) – {{Bồi dưỡng nhân tài}}.",
             "Cấu trúc của \"Tài\" gồm {{4 tầng}}: {{Năng khiếu → Năng lực → Tài năng → Thiên tài}}.",
             "Bình diện cá nhân (Điều 2 Luật GD 2019): phát triển toàn diện con người VN có {{đạo đức, tri thức, văn hóa, sức khỏe, thẩm mỹ và nghề nghiệp}}; theo Hồ Chí Minh là \"{{vừa hồng, vừa chuyên}}\".",
             "CT GDPT 2018 (TT 32/2018): {{5 phẩm chất}} (Yêu nước, Nhân ái, Chăm chỉ, Trung thực, Trách nhiệm), {{3 năng lực chung}} (Tự chủ và tự học; Giao tiếp và hợp tác; Giải quyết vấn đề và sáng tạo) và {{7 năng lực đặc thù}} ({{Ngôn ngữ, Tính toán, Khoa học, Công nghệ, Tin học, Thẩm mĩ, Thể chất}}).",
@@ -222,7 +462,8 @@
             }
           ]
         }
-      ]
+      ],
+      "isFinalFocus": true
     },
     {
       "part": 3,
@@ -492,7 +733,8 @@
             }
           ]
         }
-      ]
+      ],
+      "isFinalFocus": true
     },
     {
       "part": 4,
@@ -646,7 +888,307 @@
             }
           ]
         }
-      ]
+      ],
+      "isFinalFocus": true
+    },
+    {
+      "part": 5,
+      "code": "ND5",
+      "title": "Tổ chức hoạt động trải nghiệm ở nhà trường phổ thông",
+      "clo": [
+        "CLO1",
+        "CLO9"
+      ],
+      "questionCount": 65,
+      "summary": "Phần mở rộng ngoài phạm vi 318 câu thi cuối kỳ A2.4 (65 câu luyện tập toàn học phần, hỗ trợ thực hành thiết kế/tổ chức HĐTN — A1.9c): chuẩn hóa theo CT GDPT HĐTN & HĐTN, HN (TT 32/2018) và Giáo trình HCMUE Chương 5 gồm bản chất, 3 năng lực đặc thù, 4 mạch nội dung & tỷ lệ thời lượng %, 4 phương thức (đã bổ sung đầy đủ Bước 3 Tham quan), 4 loại hình, 6 phương pháp đánh giá, 3 điều kiện và quy trình 5 bước thiết kế chủ đề.",
+      "sections": [
+        {
+          "id": "nd5-1",
+          "title": "5.1. Bản chất, mục tiêu, 3 năng lực đặc thù & 4 mạch nội dung HĐTN",
+          "sourceRef": "CT GDPT HĐTN & HĐTN, HN (TT 32/2018/TT-BGDĐT) · Giáo trình GDH HCMUE (mục 5.1 – 5.2, tr. 82–86)",
+          "bullets": [
+            "{{Hoạt động trải nghiệm}} (tiểu học) và {{Hoạt động trải nghiệm, hướng nghiệp}} (THCS, THPT) là {{hoạt động giáo dục bắt buộc}} do nhà giáo dục định hướng, thiết kế, hướng dẫn, tổ chức theo {{phương thức trải nghiệm}} (huy động kinh nghiệm sẵn có → tiếp xúc qua giác quan/thao tác → suy ngẫm, tạo xúc cảm → kiến tạo tri thức, kĩ năng, thái độ mới); vai trò GV {{chủ đạo}}, HS là {{trung tâm}}.",
+            "Khác biệt cốt lõi so với {{HĐGDNGLL (CT 2006)}} (đính chính lỗi sai trong đề cương cũ): HĐTN (CT 2018) KHÔNG chỉ \"đổi tên\", mà là chương trình riêng có chuẩn YCCĐ về phẩm chất/năng lực, thiết kế theo {{4 mạch nội dung}} (thay vì chủ điểm từng tháng), và kết quả đánh giá được ghi vào hồ sơ học tập {{tương đương một môn học}} (thay vì tự chọn, chiếm phần nhỏ đánh giá rèn luyện).",
+            "{{3 năng lực đặc thù}} của HĐTN, HN (TT 32/2018): (1) {{Năng lực thích ứng với cuộc sống}}; (2) {{Năng lực thiết kế và tổ chức hoạt động}}; (3) {{Năng lực định hướng nghề nghiệp}}.",
+            "Phát triển mục tiêu qua 3 cấp học: {{Tiểu học}} (thói quen tích cực, tự phục vụ, giao tiếp văn hóa, hợp tác nhóm); {{THCS}} (phát triển trách nhiệm cá nhân – gia đình – cộng đồng, giá trị theo chuẩn mực XH, hiểu biết & lập kế hoạch hướng nghiệp cuối GD cơ bản); {{THPT}} (thích ứng thay đổi XH hiện đại, quản lí bản thân, ra quyết định chọn nghề & lập kế hoạch rèn luyện nghề nghiệp).",
+            "{{4 mạch nội dung}} xuyên suốt lớp 1–12: (1) {{Hướng vào bản thân}} (khám phá, rèn luyện bản thân); (2) {{Hướng đến xã hội}} (chăm sóc gia đình, xây dựng nhà trường, xây dựng cộng đồng); (3) {{Hướng đến tự nhiên}} (tìm hiểu & bảo tồn cảnh quan thiên nhiên, tìm hiểu & bảo vệ môi trường); (4) {{Hướng nghiệp}} (tìm hiểu nghề nghiệp, rèn luyện PC–NL phù hợp, lựa chọn hướng & lập kế hoạch học tập). Tổng thời lượng: {{3 tiết/tuần}} ({{105 tiết/năm học}})."
+          ],
+          "table": {
+            "headers": [
+              "Mạch nội dung hoạt động",
+              "Tiểu học",
+              "THCS",
+              "THPT"
+            ],
+            "rows": [
+              [
+                "{{Hoạt động hướng vào bản thân}}",
+                "{{60%}}",
+                "{{40%}}",
+                "{{30%}}"
+              ],
+              [
+                "{{Hoạt động hướng đến xã hội}}",
+                "{{20%}}",
+                "{{25%}}",
+                "{{25%}}"
+              ],
+              [
+                "{{Hoạt động hướng đến tự nhiên}}",
+                "{{10%}}",
+                "{{15%}}",
+                "{{15%}}"
+              ],
+              [
+                "{{Hoạt động hướng nghiệp}}",
+                "{{10%}}",
+                "{{20%}}",
+                "{{30%}}"
+              ]
+            ]
+          },
+          "traps": [
+            {
+              "title": "Mẹo nhớ bảng tỷ lệ thời lượng % (TT 32/2018)",
+              "detail": "Tỉ lệ được quy định theo hướng linh hoạt (\"có thể được phân bổ theo tỉ lệ %\"): hai mạch {{xã hội (25%)}} và {{tự nhiên (15%)}} giữ nguyên ở cả THCS và THPT; mạch {{bản thân}} giảm dần ({{60% → 40% → 30%}}) còn {{hướng nghiệp}} tăng dần ({{10% → 20% → 30%}}).",
+              "relatedIds": [
+                "gdh-036",
+                "gdh-087",
+                "gdh-110",
+                "gdh-213"
+              ]
+            },
+            {
+              "title": "Đính chính nhận định sai về HĐTN vs HĐGDNGLL",
+              "detail": "KHÔNG chọn phát biểu cho rằng HĐTN \"chỉ là sự thay đổi tên gọi của HĐGDNGLL, giữ nguyên mục tiêu/phương pháp/đánh giá\". HĐTN (CT 2018) được đánh giá {{tương đương một môn học}} với hệ thống công cụ riêng.",
+              "relatedIds": [
+                "gdh-094",
+                "gdh-241"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nd5-2",
+          "title": "5.2. Bốn phương thức (hình thức) & các phương pháp tổ chức HĐTN",
+          "sourceRef": "Giáo trình GDH HCMUE (mục 5.3.1 – 5.3.4, tr. 87–106)",
+          "bullets": [
+            "4 định hướng chung khi tổ chức HĐTN: phát huy tính tích cực – chủ động – sáng tạo; tạo cơ hội trải nghiệm – giải quyết vấn đề & ra quyết định; tạo cơ hội suy nghĩ, phân tích, khái quát hóa để kiến tạo kinh nghiệm mới; phối hợp linh hoạt nhiều phương pháp GD.",
+            "Nhóm (1) {{Thể nghiệm, tương tác}}: gồm Tọa đàm/hội nghị/hội thảo chuyên đề, Diễn đàn/giao lưu, Trò chơi, Sân khấu tương tác.",
+            "Nhóm (2) {{Khám phá}}: cắm trại, thực địa, dã ngoại; đặc trưng nhất là {{Tham quan}} (yếu tố trung tâm là hướng dẫn HS {{quan sát}}). Đã bổ sung đầy đủ Bước 3 từ Giáo trình (đề cương cũ bị bỏ trống).",
+            "Nhóm (3) {{Cống hiến}}: đóng góp thực tế vì cộng đồng — nổi bật là {{Hoạt động tình nguyện}} và {{Lao động công ích}}.",
+            "Nhóm (4) {{Nghiên cứu}}: gồm {{Nghiên cứu khoa học của HS}} (tìm cái mới cho chính bản thân HS; kết thúc ở {{Bước 8: Nghiệm thu và triển khai ứng dụng}}) và {{Phương pháp tổ chức dự án}}."
+          ],
+          "table": {
+            "headers": [
+              "Nhóm phương thức",
+              "Phương pháp tiêu biểu",
+              "Quy trình chuẩn (Giáo trình HCMUE Chương 5)"
+            ],
+            "rows": [
+              [
+                "{{Thể nghiệm, tương tác}}",
+                "Tọa đàm, hội nghị, hội thảo chuyên đề",
+                "{{4 bước}}: Xây dựng kế hoạch → Chuẩn bị → Tiến hành thảo luận → Kết thúc."
+              ],
+              [
+                "{{Thể nghiệm, tương tác}}",
+                "Diễn đàn, giao lưu",
+                "{{4 bước}}: Lập kế hoạch (tên có tính mở/mâu thuẫn) → Chuẩn bị điều kiện → Thực hiện diễn đàn → Tổng kết (có biên bản)."
+              ],
+              [
+                "{{Thể nghiệm, tương tác}}",
+                "Trò chơi",
+                "{{3 bước}}: Chuẩn bị → Tiến hành (giới thiệu luật ngắn gọn, chơi nháp 1–2 lần, chơi thật) → Kết thúc & khen thưởng."
+              ],
+              [
+                "{{Thể nghiệm, tương tác}}",
+                "Sân khấu tương tác",
+                "{{5 bước}}: Kế hoạch & kịch bản → Tập luyện → Diễn phần mở đầu → {{Tương tác với khán giả}} → Tổng kết, đánh giá (có biên bản)."
+              ],
+              [
+                "{{Khám phá}}",
+                "Tham quan",
+                "{{3 bước}}: Chuẩn bị (có tiền trạm) → Tổ chức (quan sát là trung tâm, điều chỉnh linh hoạt) → {{Kết thúc}} (chỉnh lí tài liệu, thảo luận, viết báo cáo/thu hoạch/sưu tập, đánh giá)."
+              ],
+              [
+                "{{Cống hiến}}",
+                "Hoạt động tình nguyện",
+                "{{5 bước}}: Khảo sát địa bàn (tiền trạm 1) → Lập kế hoạch → Huy động nguồn lực → Triển khai thực tế → Kết thúc."
+              ],
+              [
+                "{{Cống hiến}}",
+                "Lao động công ích",
+                "{{4 bước}}: Xác định địa điểm, nội dung → Chuẩn bị (pháp lý, dụng cụ, đăng ký) → Tổ chức, hướng dẫn → Tổng kết."
+              ],
+              [
+                "{{Nghiên cứu}}",
+                "Tổ chức dự án (Chương 5)",
+                "{{5 bước}}: Chọn chủ đề & mục đích → Xây dựng kế hoạch → Thực hiện dự án → Tổng hợp & công bố sản phẩm → Đánh giá dự án."
+              ]
+            ]
+          },
+          "traps": [
+            {
+              "title": "Bẫy số bước Dự án: Chương 3 (3 giai đoạn) vs Chương 5 (5 bước)",
+              "detail": "Ở mục 3.3.3 (tr. 58–59), phương pháp dự án trình bày theo {{3 giai đoạn}} (Chuẩn bị → Thực hiện → Báo cáo & đánh giá). Ở mục 5.3.4 (tr. 105), trình bày tách chi tiết thành {{5 bước}} (Chọn chủ đề & mục đích → Lập kế hoạch → Thực hiện → Tổng hợp & công bố → Đánh giá). Chú ý đọc kỹ ngữ cảnh câu hỏi.",
+              "relatedIds": [
+                "gdh-020"
+              ]
+            },
+            {
+              "title": "Yếu tố trung tâm của Tham quan & đặc trưng Trò chơi",
+              "detail": "Yếu tố trung tâm của tham quan là {{tiến hành quan sát}}; đặc trưng cốt lõi của trò chơi là {{tự do, tự nguyện}}, không gò ép, bị giới hạn bởi không gian và thời gian.",
+              "relatedIds": [
+                "gdh-101",
+                "gdh-141",
+                "gdh-175"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nd5-3",
+          "title": "5.3. Bốn loại hình tổ chức & sáu phương pháp đánh giá HĐTN",
+          "sourceRef": "CT GDPT HĐTN & HĐTN, HN (TT 32/2018) · Giáo trình GDH HCMUE (mục 5.3.2 & 5.4, tr. 107–114)",
+          "bullets": [
+            "Mục đích đánh giá HĐTN: thu thập thông tin chính xác, kịp thời, có giá trị về mức độ đáp ứng YCCĐ (phẩm chất, năng lực chung, 3 năng lực đặc thù) và {{sự tiến bộ}} của HS; kết quả ghi vào hồ sơ học tập {{tương đương một môn học}}.",
+            "Nội dung đánh giá phân theo loại hình: với {{HĐ giáo dục theo chủ đề}} chú trọng biểu hiện PC–NL và sản phẩm; với {{Sinh hoạt dưới cờ & Sinh hoạt lớp}} chú trọng {{sự đóng góp cho tập thể, số giờ tham gia, kết quả chung}} và động cơ, thái độ, tinh thần trách nhiệm.",
+            "Hình thức đánh giá: kết hợp {{đánh giá thường xuyên}} (quá trình) và {{đánh giá định kỳ}} (giữa kỳ, cuối kỳ); phối hợp GV, {{tự đánh giá, đánh giá đồng đẳng}}, cha mẹ HS và cộng đồng."
+          ],
+          "table": {
+            "headers": [
+              "Phân loại",
+              "Tên gọi",
+              "Đặc trưng / Công cụ đánh giá chính"
+            ],
+            "rows": [
+              [
+                "Loại hình (1)",
+                "{{Sinh hoạt dưới cờ}}",
+                "Bắt buộc, quy mô {{toàn trường}}; 4 đặc điểm: tổng hợp (nghi lễ – hành chính – chủ đề), linh hoạt, định hướng, nội dung chung các khối."
+              ],
+              [
+                "Loại hình (2)",
+                "{{Sinh hoạt lớp}}",
+                "Bắt buộc, có trong TKB; gồm 2 phần ({{Phần I hành chính}} + {{Phần II HĐTN theo chủ đề}}); {{GVCN phụ trách chính}}."
+              ],
+              [
+                "Loại hình (3)",
+                "{{HĐGD theo chủ đề}}",
+                "Bắt buộc, {{chủ đạo}}; gồm {{thường xuyên}} (hàng tuần quy mô lớp, ~3–4 tuần/chủ đề) và {{định kỳ}} (1–2 lần/học kỳ, quy mô khối/trường)."
+              ],
+              [
+                "Loại hình (4)",
+                "{{Hoạt động câu lạc bộ}}",
+                "{{Ngoài giờ chính khóa}} (KHÔNG tính số tiết); theo sở thích, năng khiếu và định hướng nghề nghiệp."
+              ],
+              [
+                "PP đánh giá (1)",
+                "{{Trắc nghiệm}}",
+                "Đánh giá nhận thức về chủ đề; công cụ: tự luận ngắn, bảng {{KWLH}}, câu hỏi trắc nghiệm khách quan."
+              ],
+              [
+                "PP đánh giá (2)",
+                "{{Quan sát}}",
+                "Quan sát hành vi, thái độ (quá trình) & sản phẩm; công cụ: phiếu ghi chép, thang đo, bảng kiểm. Lưu ý yếu tố chủ quan."
+              ],
+              [
+                "PP đánh giá (3)",
+                "{{Khảo sát phản hồi HS}}",
+                "Đo mức độ nhận thức, thái độ, động cơ, hứng thú; công cụ: bảng hỏi, phiếu điều tra."
+              ],
+              [
+                "PP đánh giá (4)",
+                "{{Đánh giá sản phẩm}}",
+                "Tranh vẽ, poster, video, album ảnh, đồ vật, dự án nhỏ; công cụ: bảng kiểm, thang đánh giá, phiếu đánh giá."
+              ],
+              [
+                "PP đánh giá (5)",
+                "{{Đánh giá hồ sơ}}",
+                "Tài liệu minh chứng sự tiến bộ; HS tự chọn sản phẩm & viết cảm nghĩ; công cụ: hồ sơ học tập, {{rubric}} (so sánh trước – sau)."
+              ],
+              [
+                "PP đánh giá (6)",
+                "{{Trao đổi các bên liên quan}}",
+                "Phối hợp nhiều lực lượng làm việc trực tiếp với HS; công cụ: phiếu phỏng vấn, thang đo, bảng khảo sát, rubric."
+              ]
+            ]
+          },
+          "traps": [
+            {
+              "title": "Bẫy số tiết & tính bắt buộc của 4 loại hình HĐTN",
+              "detail": "Chỉ có 3 loại hình {{bắt buộc}} xếp trong TKB/chương trình (Sinh hoạt dưới cờ, Sinh hoạt lớp, HĐGD theo chủ đề — trong đó {{HĐGD theo chủ đề}} là chủ đạo); {{Câu lạc bộ}} thực hiện ngoài giờ chính khóa và {{không tính số tiết}}.",
+              "relatedIds": [
+                "gdh-089",
+                "gdh-092",
+                "gdh-097",
+                "gdh-248"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nd5-4",
+          "title": "5.4. Điều kiện tổ chức & Quy trình 5 bước thiết kế chủ đề HĐTN",
+          "sourceRef": "Giáo trình GDH HCMUE (mục 5.5 – 5.6, tr. 115–122) · Đề cương ôn tập GDH (Chương 5)",
+          "bullets": [
+            "{{3 điều kiện tổ chức HĐTN}} (mục 5.5): (1) {{Năng lực đội ngũ CBQL và GV}} ({{điều kiện hàng đầu}}); (2) {{Cơ sở vật chất, thiết bị, phương tiện GD}} ({{điều kiện thiết yếu}}); (3) {{Sự đồng thuận từ các lực lượng xã hội}} (gia đình, chính quyền, Đoàn – Đội – Hội).",
+            "{{Quy trình 5 bước}} thiết kế kế hoạch chủ đề HĐTN (mục 5.6): {{(1) Xác định chủ đề, mục tiêu, YCCĐ}} (YCCĐ là của HS, ngắn gọn, khả thi, quan sát – đo lường – đánh giá được) → {{(2) Thiết kế nội dung hoạt động}} → {{(3) Lựa chọn hình thức, phương pháp, phương tiện}} → {{(4) Chuẩn bị tổ chức}} (cả GV và HS cùng chuẩn bị; GV theo dõi sát sao, tránh phó mặc) → {{(5) Thiết kế tiến trình tổ chức chủ đề}}.",
+            "Mỗi hoạt động cụ thể trong chuỗi 5 hoạt động được thiết kế theo {{4 khâu tổ chức}}: {{(1) Chuyển giao nhiệm vụ}} → {{(2) Thực hiện nhiệm vụ}} → {{(3) Báo cáo, thảo luận}} → {{(4) Nhận xét, kết luận, đánh giá}}.",
+            "Sau khi thiết kế xong cần {{rà soát, kiểm tra}} lại nội dung, trình tự, thời gian, tính hợp lí – khả thi và điều chỉnh hoàn thiện thành văn bản."
+          ],
+          "table": {
+            "headers": [
+              "Chuỗi 5 hoạt động (Bước 5)",
+              "Mục tiêu & Nội dung trọng tâm",
+              "Hình thức / Kĩ thuật tiêu biểu"
+            ],
+            "rows": [
+              [
+                "1. {{Khởi động, kết nối kinh nghiệm}}",
+                "Xác định mức nhận thức, kinh nghiệm đã có; tạo tình huống có vấn đề & không khí cởi mở.",
+                "Trò chơi, câu chuyện, tình huống, văn nghệ, tranh ảnh, đố vui, câu hỏi gợi mở."
+              ],
+              [
+                "2. {{Khám phá, chiêm nghiệm}}",
+                "Huy động & đánh giá lại kinh nghiệm → phát hiện, phân tích, khái quát thành {{giá trị mới}}, rút bài học.",
+                "Phỏng vấn nhanh, {{tia chớp}}, trò chơi giá trị sống, thảo luận nhóm, tiểu phẩm, đóng vai."
+              ],
+              [
+                "3. {{Thực hành, luyện tập}}",
+                "Quan sát mẫu và luyện tập kĩ năng qua trải nghiệm trực tiếp để điều chỉnh nhận thức, kĩ năng, thái độ.",
+                "Định hướng hoặc làm mẫu để HS thực hành rèn kĩ năng đúng cách."
+              ],
+              [
+                "4. {{Vận dụng, mở rộng}}",
+                "Áp dụng kiến thức, kĩ năng mới vào {{tình huống/bối cảnh mới}} của đời sống; phát huy sáng tạo.",
+                "Thiết kế tình huống thực tiễn mới, dự án nhỏ, hoạt động ở nhà/cộng đồng."
+              ],
+              [
+                "5. {{Đánh giá và kết thúc chủ đề}}",
+                "Đối chiếu mức độ đạt được so với YCCĐ; nhận ra điểm mạnh/yếu để lập kế hoạch rèn tiếp.",
+                "Đa dạng công cụ đánh giá; phối hợp PH giám sát ở nhà. Có thể lồng {{đánh giá nhỏ sau mỗi HĐ 2, 3, 4}}."
+              ]
+            ]
+          },
+          "traps": [
+            {
+              "title": "Phân biệt 3 điều kiện tổ chức HĐTN (Ch.5) vs 4 điều kiện HĐGD (Ch.3)",
+              "detail": "Chương 5 gom {{3 điều kiện}} (năng lực CBQL & GV là {{hàng đầu}}; CSVC – thiết bị là {{thiết yếu}}; sự đồng thuận xã hội). Chương 3 (mục 3.3.5) tách {{4 điều kiện}} (thêm {{Tổ chức & quản lí nhà trường}}).",
+              "relatedIds": []
+            },
+            {
+              "title": "Vị trí linh hoạt của Hoạt động 5 (Đánh giá)",
+              "detail": "Không nhất thiết dồn toàn bộ đánh giá về cuối chủ đề — Giáo trình HCMUE (tr. 121) lưu ý có thể thiết kế {{hoạt động đánh giá sau mỗi hoạt động 2, 3, 4}}.",
+              "relatedIds": [
+                "gdh-194"
+              ]
+            }
+          ]
+        }
+      ],
+      "isFinalFocus": false
     }
   ]
 }
