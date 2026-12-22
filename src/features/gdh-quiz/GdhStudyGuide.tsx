@@ -50,7 +50,7 @@ const StudyGuideTokenRun: FC<TokenRunProps> = ({
         return (
           <code
             key={`c-${idx}`}
-            className="mx-0.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[13px] font-medium text-[var(--text-main)]"
+            className="mx-0.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[14px] font-medium text-[var(--text-main)]"
           >
             {token.value}
           </code>
@@ -131,11 +131,11 @@ const StudyGuideSectionCard: FC<SectionCardProps> = ({
       <div className="min-w-0 space-y-1">
         <h3
           id={`study-guide-heading-${section.id}`}
-          className="font-serif text-[17px] leading-snug font-bold text-[var(--text-main)] sm:text-lg"
+          className="font-serif text-lg leading-snug font-bold text-[var(--text-main)] sm:text-xl"
         >
           {section.title}
         </h3>
-        <p className="text-[13px] leading-normal text-[var(--text-secondary)]">
+        <p className="text-[14px] leading-normal text-[var(--text-secondary)] sm:text-[14.5px]">
           {section.sourceRef}
         </p>
       </div>
@@ -149,14 +149,14 @@ const StudyGuideSectionCard: FC<SectionCardProps> = ({
     </button>
 
     {!isCollapsed && (
-      <div className="space-y-4 border-t border-[var(--border-hairline)] px-4 py-4 sm:px-5 sm:py-5">
+      <div className="space-y-5 border-t border-[var(--border-hairline)] px-5 py-5 sm:px-6 sm:py-6">
         {/* Danh sách ý chính */}
-        <ul className="space-y-2.5 text-[15px] leading-relaxed text-[var(--text-main)]">
+        <ul className="space-y-3 text-base leading-[1.75] text-[var(--text-main)] sm:text-[16.5px]">
           {section.bullets.map((bulletTokens, bulletIdx) => (
-            <li key={`${section.id}-b-${bulletIdx}`} className="flex items-start gap-2.5">
+            <li key={`${section.id}-b-${bulletIdx}`} className="flex items-start gap-3">
               <span
                 aria-hidden="true"
-                className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#8F3D35] dark:bg-[#DF7B70]"
+                className="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-[#8F3D35] dark:bg-[#DF7B70]"
               />
               <span className="min-w-0 flex-1">
                 <StudyGuideTokenRun
@@ -173,14 +173,14 @@ const StudyGuideSectionCard: FC<SectionCardProps> = ({
         {/* Bảng so sánh (nếu có) */}
         {section.table && (
           <div className="overflow-x-auto rounded-xl border border-[var(--border-hairline)]">
-            <table className="w-full min-w-[540px] border-collapse text-left text-[14.5px] leading-relaxed">
+            <table className="w-full min-w-[560px] border-collapse text-left text-[15.5px] leading-relaxed sm:text-base">
               <thead>
                 <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]">
                   {section.table.headers.map((header, hIdx) => (
                     <th
                       key={`${section.id}-h-${hIdx}`}
                       scope="col"
-                      className="px-3.5 py-2.5 font-semibold text-[var(--text-main)]"
+                      className="px-4 py-3 font-semibold text-[var(--text-main)]"
                     >
                       {header}
                     </th>
@@ -196,7 +196,7 @@ const StudyGuideSectionCard: FC<SectionCardProps> = ({
                     {row.map((cellTokens, cellIdx) => (
                       <td
                         key={`${section.id}-c-${rowIdx}-${cellIdx}`}
-                        className="px-3.5 py-2.5 align-top text-[var(--text-main)]"
+                        className="px-4 py-3 align-top text-[var(--text-main)]"
                       >
                         <StudyGuideTokenRun
                           tokens={cellTokens}
@@ -217,24 +217,26 @@ const StudyGuideSectionCard: FC<SectionCardProps> = ({
         {section.traps.length > 0 && (
           <div
             data-testid={`study-guide-traps-${section.id}`}
-            className="space-y-3 rounded-xl border border-amber-600/35 bg-amber-500/[0.08] p-4 dark:border-amber-400/30 dark:bg-amber-400/[0.08]"
+            className="space-y-3.5 rounded-xl border border-amber-600/35 bg-amber-500/[0.08] p-4 sm:p-5 dark:border-amber-400/30 dark:bg-amber-400/[0.08]"
           >
-            <div className="flex items-center gap-2 text-[14px] font-bold tracking-wide text-amber-900 uppercase dark:text-amber-300">
+            <div className="flex items-center gap-2 text-[14.5px] font-bold tracking-wide text-amber-900 uppercase dark:text-amber-300">
               <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Cảnh báo bẫy thi</span>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-3.5">
               {section.traps.map((trap, trapIdx) => (
                 <div
                   key={`${section.id}-trap-${trapIdx}`}
                   className={cn(
                     'space-y-2',
-                    trapIdx > 0 && 'border-t border-amber-600/20 pt-3 dark:border-amber-400/20',
+                    trapIdx > 0 && 'border-t border-amber-600/20 pt-3.5 dark:border-amber-400/20',
                   )}
                 >
-                  <p className="text-[15px] font-bold text-[var(--text-main)]">{trap.title}</p>
-                  <p className="text-[14.5px] leading-relaxed text-[var(--text-main)]">
+                  <p className="text-base font-bold text-[var(--text-main)] sm:text-[16.5px]">
+                    {trap.title}
+                  </p>
+                  <p className="text-[15.5px] leading-relaxed text-[var(--text-main)] sm:text-base">
                     <StudyGuideTokenRun
                       tokens={trap.detailTokens}
                       recallMode={recallMode}
@@ -246,9 +248,9 @@ const StudyGuideSectionCard: FC<SectionCardProps> = ({
                   {trap.relatedIds.length > 0 && (
                     <div
                       data-testid={`study-guide-trap-links-${section.id}-${trapIdx}`}
-                      className="flex flex-wrap items-center gap-1.5 pt-0.5"
+                      className="flex flex-wrap items-center gap-2 pt-0.5"
                     >
-                      <span className="text-[13px] font-medium text-[var(--text-secondary)]">
+                      <span className="text-[14px] font-medium text-[var(--text-secondary)]">
                         Câu liên quan:
                       </span>
                       {trap.relatedIds.map((questionId) => (
@@ -257,10 +259,10 @@ const StudyGuideSectionCard: FC<SectionCardProps> = ({
                           type="button"
                           data-testid={`study-guide-question-chip-${questionId}`}
                           onClick={() => onJumpToQuestion(questionId)}
-                          className="inline-flex min-h-7 cursor-pointer items-center gap-1 rounded-md border border-[#8F3D35]/35 bg-[var(--bg-workspace)] px-2 py-0.5 font-mono text-[13px] font-semibold text-[#8F3D35] transition-all duration-150 hover:-translate-y-[1px] hover:border-[#8F3D35] hover:bg-[#FBF4F3] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] dark:border-[#DF7B70]/40 dark:text-[#F29B91] dark:hover:border-[#DF7B70] dark:hover:bg-[#2A1816]"
+                          className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-md border border-[#8F3D35]/35 bg-[var(--bg-workspace)] px-2.5 py-0.5 font-mono text-[13.5px] font-semibold text-[#8F3D35] transition-all duration-150 hover:-translate-y-[1px] hover:border-[#8F3D35] hover:bg-[#FBF4F3] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] dark:border-[#DF7B70]/40 dark:text-[#F29B91] dark:hover:border-[#DF7B70] dark:hover:bg-[#2A1816]"
                         >
                           <span>{questionId}</span>
-                          <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         </button>
                       ))}
                     </div>
@@ -374,13 +376,13 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
   const trimmedQuery = searchQuery.trim();
 
   return (
-    <div data-testid="gdh-study-guide" className="mx-auto w-full max-w-[980px] space-y-4">
+    <div data-testid="gdh-study-guide" className="w-full space-y-4">
       {/* =====================================================================
           1. THANH ĐIỀU KHIỂN STICKY GỌN (ND2/ND3/ND4 · TÌM KIẾM · ACTIVE RECALL)
           ===================================================================== */}
       <div
         data-testid="study-guide-toolbar"
-        className="sticky top-2 z-20 space-y-2.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)]/95 p-3 shadow-[var(--shadow-card-mineral)] backdrop-blur-md"
+        className="sticky top-2 z-20 space-y-2.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)]/95 p-3.5 shadow-[var(--shadow-card-mineral)] backdrop-blur-md"
       >
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           {/* Chọn phần động từ studyGuide.parts */}
@@ -524,7 +526,7 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
             data-testid="study-guide-search-input"
             aria-label={`Tìm nhanh kiến thức trong ${activePart.code}`}
             placeholder={`Tìm nhanh trong ${activePart.code} (từ khóa, bẫy thi, mã câu gdh-...)`}
-            className="min-h-10 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] py-2 pr-10 pl-9 text-[14.5px] text-[var(--text-main)] placeholder:text-[var(--text-secondary)]/75 focus:border-[#8F3D35] focus:bg-[var(--bg-workspace)] focus:ring-2 focus:ring-[#8F3D35]/20 focus:outline-none dark:focus:border-[#DF7B70] dark:focus:ring-[#DF7B70]/25"
+            className="min-h-11 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] py-2 pr-10 pl-9 text-[15.5px] text-[var(--text-main)] placeholder:text-[var(--text-secondary)]/75 focus:border-[#8F3D35] focus:bg-[var(--bg-workspace)] focus:ring-2 focus:ring-[#8F3D35]/20 focus:outline-none dark:focus:border-[#DF7B70] dark:focus:ring-[#DF7B70]/25"
           />
           {searchQuery.length > 0 && (
             <button
@@ -566,10 +568,10 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
             </span>
           </div>
 
-          <h2 className="font-serif text-xl font-bold text-[var(--text-main)] sm:text-2xl">
+          <h2 className="font-serif text-2xl font-bold text-[var(--text-main)] sm:text-[26px]">
             {activePart.title}
           </h2>
-          <p className="text-[15px] leading-relaxed text-[var(--text-secondary)]">
+          <p className="text-base leading-relaxed text-[var(--text-secondary)] sm:text-[16.5px]">
             {activePart.summary}
           </p>
         </div>
