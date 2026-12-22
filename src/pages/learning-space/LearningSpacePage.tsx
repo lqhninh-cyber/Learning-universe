@@ -1,10 +1,10 @@
-import type { ManifestChapter, ManifestSubject } from '@schemas/index';
 import { ArrowRight, BookOpen, FolderKanban, Layers, Search, Sparkles, X } from 'lucide-react';
 import { type FormEvent, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { AtmosphericCanopy } from '@/components/atmosphere/AtmosphericCanopy';
 import { LearningSpaceHeroCanvas } from '@/components/home/LearningSpaceHeroCanvas';
 import { LearningSpaceHub } from '@/components/home/LearningSpaceHub';
+import { filterQuizOnlyCourses, QUIZ_ONLY_COURSES } from '@/components/home/quizOnlyCourses';
 import { getSubjects } from '@/content-runtime';
 import { InlineMathText, KatexMath, searchGlossary } from '@/features/math-glossary';
 import { searchContent } from '@/features/search';
@@ -35,11 +35,27 @@ const HERO_SUBJECT_ORBITS: ReadonlyArray<{
     color: '#1B5E4A',
   },
   { slug: 'giao-duc-hoc', code: 'GDH', label: 'Giáo dục học', color: '#8F3D35' },
+  {
+    slug: 'phap-luat-dai-cuong',
+    code: 'PLĐC',
+    label: 'Pháp luật đại cương',
+    color: '#4A3D6E',
+  },
 ];
 
-interface ChapterSearchHit {
-  readonly subject: ManifestSubject;
-  readonly chapter: ManifestChapter;
+interface UnifiedSubjectSearchHit {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+  readonly href: string;
+}
+
+interface UnifiedChapterSearchHit {
+  readonly id: string;
+  readonly number: number;
+  readonly title: string;
+  readonly subjectTitle: string;
+  readonly metaLabel: string;
   readonly href: string;
 }
 
@@ -93,22 +109,56 @@ export function LearningSpacePage() {
   const hasSearchQuery = hubQuery.trim().length > 0;
   const instantSearchResults = useMemo(() => searchContent(hubQuery, 12), [hubQuery]);
 
-  const subjectHits = useMemo(
-    () => instantSearchResults.filter((item) => item.kind === 'subject').slice(0, 4),
-    [instantSearchResults],
-  );
-
-  const chapterHits = useMemo<readonly ChapterSearchHit[]>(() => {
+  const subjectHits = useMemo<readonly UnifiedSubjectSearchHit[]>(() => {
     if (!hasSearchQuery) return [];
-    const hits: ChapterSearchHit[] = [];
+    const manifestHits: UnifiedSubjectSearchHit[] = instantSearchResults
+      .filter((item) => item.kind === 'subject')
+      .map((item) => ({
+        id: item.subject.id,
+        title: item.subject.title,
+        description: item.subject.description,
+        href: item.href,
+      }));
+    const quizHits: UnifiedSubjectSearchHit[] = filterQuizOnlyCourses('all', hubQuery).map(
+      (course) => ({
+        id: course.id,
+        title: course.title,
+        description: course.description,
+        href: course.quizPath,
+      }),
+    );
+    return [...manifestHits, ...quizHits].slice(0, 5);
+  }, [hasSearchQuery, hubQuery, instantSearchResults]);
+
+  const chapterHits = useMemo<readonly UnifiedChapterSearchHit[]>(() => {
+    if (!hasSearchQuery) return [];
+    const hits: UnifiedChapterSearchHit[] = [];
     for (const sub of subjects) {
       for (const ch of sub.chapters) {
         const hay = `Chương ${ch.number} ${ch.title} ${ch.description ?? ''} ${sub.title}`;
         if (matchesVietnameseQuery(hay, hubQuery)) {
           hits.push({
-            subject: sub,
-            chapter: ch,
+            id: ch.id,
+            number: ch.number,
+            title: ch.title,
+            subjectTitle: sub.title,
+            metaLabel: `${ch.lessons.length} bài`,
             href: `${ROUTES.subjectOverview(sub.slug)}?chapter=${ch.slug}`,
+          });
+        }
+      }
+    }
+    for (const course of QUIZ_ONLY_COURSES) {
+      for (const ch of course.chapters) {
+        const hay = `Chương ${ch.id} ${ch.code} ${ch.title} ${course.title} ${course.courseCode}`;
+        if (matchesVietnameseQuery(hay, hubQuery)) {
+          hits.push({
+            id: `${course.id}-part-${ch.id}`,
+            number: ch.id,
+            title: ch.title,
+            subjectTitle: course.title,
+            metaLabel: `${ch.questionCount} câu`,
+            href: `${course.quizPath}?scope=part-${ch.id}`,
           });
         }
       }
@@ -294,7 +344,7 @@ export function LearningSpacePage() {
                           </p>
                           <ul className="space-y-1">
                             {subjectHits.map((result) => (
-                              <li key={`subject-${result.subject.id}`}>
+                              <li key={`subject-${result.id}`}>
                                 <Link
                                   to={result.href}
                                   onClick={() => setIsSearchDropdownOpen(false)}
@@ -307,12 +357,12 @@ export function LearningSpacePage() {
                                     <div className="min-w-0">
                                       <div className="flex items-center gap-2">
                                         <span className="text-sm font-semibold text-[var(--text-main)]">
-                                          {result.subject.title}
+                                          {result.title}
                                         </span>
                                         <Badge variant="neutral">Môn học</Badge>
                                       </div>
                                       <p className="mt-0.5 line-clamp-1 text-xs text-[var(--text-secondary)]">
-                                        {result.subject.description}
+                                        {result.description}
                                       </p>
                                     </div>
                                   </div>
@@ -334,7 +384,7 @@ export function LearningSpacePage() {
                           </p>
                           <ul className="space-y-1">
                             {chapterHits.map((ch) => (
-                              <li key={`chapter-${ch.chapter.id}`}>
+                              <li key={`chapter-${ch.id}`}>
                                 <Link
                                   to={ch.href}
                                   onClick={() => setIsSearchDropdownOpen(false)}
@@ -346,10 +396,10 @@ export function LearningSpacePage() {
                                     </div>
                                     <div className="min-w-0">
                                       <span className="block truncate text-xs font-semibold text-[var(--text-main)]">
-                                        Chương {ch.chapter.number}: {ch.chapter.title}
+                                        Chương {ch.number}: {ch.title}
                                       </span>
                                       <span className="font-mono text-[10.5px] text-[var(--text-muted)]">
-                                        {ch.subject.title} · {ch.chapter.lessons.length} bài
+                                        {ch.subjectTitle} · {ch.metaLabel}
                                       </span>
                                     </div>
                                   </div>

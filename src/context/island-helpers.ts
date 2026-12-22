@@ -1,7 +1,7 @@
 import { resolveLessonShortcut } from '@/content-runtime';
 import type { ReadingFontSize } from '@/context/ReadingSettingsContext';
 
-export type IslandSubjectCode = 'CTĐS' | 'HHAVE' | 'GTHMB' | 'GDH';
+export type IslandSubjectCode = 'CTĐS' | 'HHAVE' | 'GTHMB' | 'GDH' | 'PLĐC';
 
 export interface IslandSubjectMeta {
   readonly id: string;
@@ -39,6 +39,13 @@ export const ISLAND_SUBJECT_CATALOG: readonly IslandSubjectMeta[] = [
     code: 'GDH',
     name: 'Giáo dục học',
     accentColor: '#8F3D35',
+  },
+  {
+    id: 'pldc',
+    slug: 'phap-luat-dai-cuong',
+    code: 'PLĐC',
+    name: 'Pháp luật đại cương',
+    accentColor: '#4A3D6E',
   },
 ] as const;
 

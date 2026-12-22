@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { PLDC_CHAPTER_SUMMARIES } from '@/data/curriculumMetadata';
 import type { SyncSafeStorage } from '@/utils/safeStorage';
 import {
   countQuestionsByScope,
@@ -65,11 +66,27 @@ describe('Phân hệ Pháp luật đại cương (POLI1903) — Ngân hàng 334 
     expect(pldcBank.meta.correctedFromSourceCount).toBe(3);
     expect(pldcBank.questions).toHaveLength(334);
 
-    // Đồng bộ cấu hình tóm tắt trên thẻ /learning-space
+    // Đồng bộ cấu hình tóm tắt & danh mục 8 chương trên thẻ /learning-space
     expect(PLDC_COURSE_CONFIG.bankSummary).toEqual({
       totalQuestions: 334,
       partCount: 8,
     });
+    expect(PLDC_CHAPTER_SUMMARIES).toHaveLength(8);
+    expect(
+      PLDC_CHAPTER_SUMMARIES.map((ch) => ({
+        id: ch.id,
+        code: ch.code,
+        title: ch.title,
+        count: ch.questionCount,
+      })),
+    ).toEqual(
+      pldcBank.meta.parts.map((p) => ({
+        id: p.id,
+        code: p.code,
+        title: p.title,
+        count: p.count,
+      })),
+    );
 
     // Kiểm tra 8 chương C1..C8
     expect(pldcBank.meta.parts).toHaveLength(8);

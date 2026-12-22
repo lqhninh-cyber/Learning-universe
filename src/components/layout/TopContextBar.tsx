@@ -18,6 +18,7 @@ import {
   resolveLessonShortcut,
   type LessonLocation,
 } from '@/content-runtime/manifest';
+import { getIslandSubjectByIdOrSlug } from '@/context/island-helpers';
 import { useIsland } from '@/context/IslandContext';
 import { useLayout } from '@/context/LayoutContext';
 import { usePomodoroState } from '@/context/PomodoroContext';
@@ -98,10 +99,11 @@ function buildContextBreadcrumbs(pathname: string): readonly BreadcrumbSegment[]
   const quizMatch = pathname.match(/^(?:\/(?:mon-hoc|courses))?\/([^/]+)\/trac-nghiem\/?$/);
   if (quizMatch?.[1]) {
     const subject = getSubjectBySlug(quizMatch[1]);
+    const islandMeta = subject ? null : getIslandSubjectByIdOrSlug(quizMatch[1]);
     return [
       { label: 'Không gian học tập', to: ROUTES.learningSpace },
       {
-        label: subject?.title ?? quizMatch[1],
+        label: subject?.title ?? islandMeta?.name ?? quizMatch[1],
         to: subject ? ROUTES.subjectOverview(subject.slug) : undefined,
       },
       { label: 'Ôn tập & Thi thử' },

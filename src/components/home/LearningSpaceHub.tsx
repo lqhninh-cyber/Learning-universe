@@ -4,20 +4,22 @@ import {
   BookOpen,
   CheckCircle2,
   ChevronDown,
+  ClipboardCheck,
   Compass,
   Play,
   Sparkles,
 } from 'lucide-react';
-import { type CSSProperties, type MouseEvent, useState } from 'react';
+import { type CSSProperties, type MouseEvent, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { getLessonById, getSubjects, getSubjectStats } from '@/content-runtime';
 import { type AcademicBranch, getCourseCinematicAsset } from '@/data/cinematicAssets';
+import { createCourseQuizStore } from '@/features/gdh-quiz/quizCourseStore';
+import { PLDC_COURSE_CONFIG } from '@/features/gdh-quiz/quizCourses';
 import { useLearningStore } from '@/features/learning';
 import { searchContent } from '@/features/search';
 import { ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { matchesVietnameseQuery } from '@/shared/lib/vietnamese';
-import { QuizOnlyCourseCards } from '@/components/home/QuizOnlyCourseCards';
 import { filterQuizOnlyCourses } from '@/components/home/quizOnlyCourses';
 import { FadeIn } from '@/shared/motion/FadeIn';
 import { ProgressRing } from '@/shared/ui';
@@ -57,6 +59,7 @@ const SUBJECT_SHORT_CODES: Record<string, string> = {
   'hinh-hoc-affine': 'HHAVE',
   'giai-tich-ham-mot-bien': 'GTHMB',
   'giao-duc-hoc': 'GDH',
+  'phap-luat-dai-cuong': 'PLĐC',
 };
 
 const DEFAULT_ATLAS_PALETTE: AtlasCardPalette = {
@@ -149,6 +152,28 @@ const ATLAS_CARD_PALETTES: Record<string, AtlasCardPalette> = {
     progressBadgeClass:
       'border-[#E4CCC9] bg-[#FBF4F3] text-[#8F3D35] dark:border-[#3F2624] dark:bg-[#211514] dark:text-[#DF7B70]',
   },
+  'phap-luat-dai-cuong': {
+    subjectRgb: '74, 61, 110',
+    darkSubjectRgb: '167, 150, 219',
+    topBarGradient: 'linear-gradient(90deg, transparent 0%, #4A3D6E 50%, transparent 100%)',
+    cardBorder:
+      'border-[var(--border-hairline)] hover:border-[#4A3D6E] dark:hover:border-[#A796DB]',
+    indexText: 'text-[#4A3D6E] dark:text-[#A796DB]',
+    badgeClass:
+      'border-[#D8D0E8] bg-[#F6F4FB] text-[#4A3D6E] dark:border-[#342B4A] dark:bg-[#1B1726] dark:text-[#A796DB]',
+    titleHover: 'hover:text-[#4A3D6E] dark:hover:text-[#A796DB]',
+    ctaClass:
+      'bg-[#4A3D6E] text-white hover:bg-[#3A2F57] dark:bg-[#A796DB] dark:text-[#121716] dark:hover:bg-[#BAADE5]',
+    secondaryBtnClass:
+      'border-[#D8D0E8] bg-[#F6F4FB] text-[#4A3D6E] hover:border-[#4A3D6E] dark:border-[#342B4A] dark:bg-[#1B1726] dark:text-[#A796DB] dark:hover:border-[#A796DB]',
+    chapterPillClass:
+      'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:border-[#4A3D6E] hover:text-[#4A3D6E] dark:hover:border-[#A796DB] dark:hover:text-[#A796DB]',
+    progressBarColor: '#4A3D6E',
+    darkProgressBarColor: '#A796DB',
+    progressBgClass: 'bg-[#4A3D6E] dark:bg-[#A796DB]',
+    progressBadgeClass:
+      'border-[#D8D0E8] bg-[#F6F4FB] text-[#4A3D6E] dark:border-[#342B4A] dark:bg-[#1B1726] dark:text-[#A796DB]',
+  },
 };
 
 /**
@@ -220,6 +245,26 @@ export function SubjectWatermarkSignature({ slug }: { readonly slug: string }) {
           strokeWidth="2.5"
           fill="none"
         />
+      </svg>
+    );
+  }
+
+  if (slug === 'phap-luat-dai-cuong') {
+    return (
+      <svg
+        data-testid={`subject-watermark-${slug}`}
+        viewBox="0 0 160 160"
+        aria-hidden="true"
+        className="pointer-events-none absolute right-4 bottom-4 h-36 w-36 text-[var(--text-main)] opacity-[0.045] select-none dark:opacity-[0.075]"
+      >
+        <g stroke="currentColor" strokeWidth="2.8" fill="none" strokeLinecap="round">
+          <line x1="80" y1="24" x2="80" y2="132" />
+          <line x1="48" y1="132" x2="112" y2="132" />
+          <line x1="34" y1="46" x2="126" y2="46" />
+          <path d="M 34 46 L 20 84 A 18 14 0 0 0 48 84 Z" />
+          <path d="M 126 46 L 112 84 A 18 14 0 0 0 140 84 Z" />
+          <circle cx="80" cy="24" r="5" fill="currentColor" />
+        </g>
       </svg>
     );
   }
@@ -731,6 +776,24 @@ export function LearningSpaceHub({ hubQuery, onResetQuery }: LearningSpaceHubPro
   const [viewMode, setViewMode] = useState<HomepageViewMode>(() => getInitialHomepageViewMode());
   const [hoveredCardSlug, setHoveredCardSlug] = useState<string | null>(null);
   const [expandedRoadmaps, setExpandedRoadmaps] = useState<Record<string, boolean>>({});
+  const [pldcAnsweredCount, setPldcAnsweredCount] = useState<number>(() => {
+    const state = createCourseQuizStore(PLDC_COURSE_CONFIG).loadState();
+    return Object.keys(state.practiceAnswers).length;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const syncPldcProgress = () => {
+      const state = createCourseQuizStore(PLDC_COURSE_CONFIG).loadState();
+      setPldcAnsweredCount(Object.keys(state.practiceAnswers).length);
+    };
+    window.addEventListener('lu_quiz_cloud_merged', syncPldcProgress);
+    window.addEventListener('storage', syncPldcProgress);
+    return () => {
+      window.removeEventListener('lu_quiz_cloud_merged', syncPldcProgress);
+      window.removeEventListener('storage', syncPldcProgress);
+    };
+  }, []);
 
   const handleCardMouseLeave = (slug: string) => {
     setHoveredCardSlug((prev) => (prev === slug ? null : prev));
@@ -880,14 +943,12 @@ export function LearningSpaceHub({ hubQuery, onResetQuery }: LearningSpaceHubPro
             </div>
 
             {viewMode === 'archival' ? (
-              <>
-                <ArchivalIndexView
-                  subjects={subjects}
-                  activeBranch={activeBranch}
-                  externalQuery={hubQuery}
-                />
-                <QuizOnlyCourseCards courses={quizOnlyCourses} />
-              </>
+              <ArchivalIndexView
+                subjects={subjects}
+                quizCourses={quizOnlyCourses}
+                activeBranch={activeBranch}
+                externalQuery={hubQuery}
+              />
             ) : (
               <>
                 {filteredSubjects.length === 0 && quizOnlyCourses.length === 0 ? (
@@ -910,21 +971,19 @@ export function LearningSpaceHub({ hubQuery, onResetQuery }: LearningSpaceHubPro
                     </button>
                   </div>
                 ) : (
-                  <>
-                    {filteredSubjects.length > 0 && (
-                      <div
-                        data-testid="atlas-subjects-grid"
-                        className="grid grid-cols-1 gap-7 md:grid-cols-2"
-                      >
-                        {filteredSubjects.map((subject, idx) => {
-                          const asset = getCourseCinematicAsset(subject.slug);
-                          const stats = getSubjectStats(subject);
-                          const palette =
-                            ATLAS_CARD_PALETTES[subject.slug] ?? DEFAULT_ATLAS_PALETTE;
-                          const isLonelyTailCard =
-                            filteredSubjects.length % 2 === 1 &&
-                            idx === filteredSubjects.length - 1;
-                          const galleryIndex = String(idx + 1).padStart(2, '0');
+                  <div
+                    data-testid="atlas-subjects-grid"
+                    className="grid grid-cols-1 gap-7 md:grid-cols-2"
+                  >
+                    {filteredSubjects.map((subject, idx) => {
+                      const asset = getCourseCinematicAsset(subject.slug);
+                      const stats = getSubjectStats(subject);
+                      const palette = ATLAS_CARD_PALETTES[subject.slug] ?? DEFAULT_ATLAS_PALETTE;
+                      const isLonelyTailCard =
+                        quizOnlyCourses.length === 0 &&
+                        filteredSubjects.length % 2 === 1 &&
+                        idx === filteredSubjects.length - 1;
+                      const galleryIndex = String(idx + 1).padStart(2, '0');
 
                           let subjectCompletedCount = 0;
                           for (const ch of subject.chapters) {
@@ -1277,10 +1336,289 @@ export function LearningSpaceHub({ hubQuery, onResetQuery }: LearningSpaceHubPro
                             </FadeIn>
                           );
                         })}
-                      </div>
-                    )}
-                    <QuizOnlyCourseCards courses={quizOnlyCourses} />
-                  </>
+                    {quizOnlyCourses.map((course, qIdx) => {
+                      const palette = ATLAS_CARD_PALETTES[course.slug] ?? DEFAULT_ATLAS_PALETTE;
+                      const answeredCount = Math.min(pldcAnsweredCount, course.questionCount);
+                      const quizPercent =
+                        course.questionCount > 0
+                          ? Math.round((answeredCount / course.questionCount) * 100)
+                          : 0;
+                      const highlightedChapters = course.chapters.slice(0, 3);
+                      const isRoadmapOpen = Boolean(expandedRoadmaps[course.slug]);
+
+                      return (
+                        <FadeIn key={course.id} delay={(filteredSubjects.length + qIdx) * 0.06}>
+                          <article
+                            id={`atlas-subject-${course.slug}`}
+                            data-testid={`atlas-subject-card-${course.slug}`}
+                            onMouseMove={(event: MouseEvent<HTMLElement>) => {
+                              const rect = event.currentTarget.getBoundingClientRect();
+                              event.currentTarget.style.setProperty(
+                                '--spot-x',
+                                `${Math.round(event.clientX - rect.left)}px`,
+                              );
+                              event.currentTarget.style.setProperty(
+                                '--spot-y',
+                                `${Math.round(event.clientY - rect.top)}px`,
+                              );
+                            }}
+                            onMouseEnter={() => setHoveredCardSlug(course.slug)}
+                            onMouseLeave={() => handleCardMouseLeave(course.slug)}
+                            style={
+                              {
+                                viewTransitionName: `subject-card-${course.slug}`,
+                                transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
+                                '--subject-rgb': palette.subjectRgb,
+                                '--spot-glow': `rgba(${palette.subjectRgb}, 0.12)`,
+                                '--spot-glow-dark': `rgba(${palette.darkSubjectRgb}, 0.18)`,
+                              } as CSSProperties & { '--subject-rgb': string }
+                            }
+                            className={cn(
+                              'lu-bento-interactive group relative flex h-full scroll-mt-16 flex-col justify-between overflow-hidden rounded-xl border bg-[var(--bg-surface)] p-6 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:bg-[var(--bg-workspace)] hover:shadow-[var(--shadow-bento-hover)]',
+                              palette.cardBorder,
+                            )}
+                          >
+                            {/* Dải sáng mảnh chạy dọc mép trên của thẻ khi hover */}
+                            <div
+                              aria-hidden="true"
+                              style={{ background: palette.topBarGradient }}
+                              className="pointer-events-none absolute top-0 right-0 left-0 z-20 h-[2px] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                            />
+
+                            <SubjectWatermarkSignature slug={course.slug} />
+
+                            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-3.5">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span
+                                  className={cn(
+                                    'inline-flex items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2 py-0.5 font-mono text-[11px] font-semibold',
+                                    palette.indexText,
+                                  )}
+                                >
+                                  <span
+                                    className={cn(
+                                      'h-2 w-2 rounded-full',
+                                      palette.progressBgClass,
+                                    )}
+                                    aria-hidden="true"
+                                  />
+                                  <span>{course.shortCode}</span>
+                                </span>
+                                <span
+                                  className={cn(
+                                    'rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider transition-colors duration-200',
+                                    palette.badgeClass,
+                                  )}
+                                >
+                                  {course.categoryLabel}
+                                </span>
+                                <span className="font-mono text-[11px] font-semibold text-[var(--text-muted)]">
+                                  {course.courseCode}
+                                </span>
+                              </div>
+
+                              <span
+                                data-testid={`subject-progress-badge-${course.slug}`}
+                                className={cn(
+                                  'rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums',
+                                  palette.progressBadgeClass,
+                                )}
+                              >
+                                {course.questionCount} câu · {course.partCount} chương
+                              </span>
+                            </div>
+
+                            <div className="relative z-10 mt-4 flex flex-1 flex-col justify-between space-y-4">
+                              <div className="space-y-4">
+                                <div className="space-y-2">
+                                  <h3 className="font-serif text-2xl font-semibold tracking-tight text-[var(--text-main)]">
+                                    <Link
+                                      to={course.quizPath}
+                                      className={cn('transition-colors', palette.titleHover)}
+                                    >
+                                      {course.title}
+                                    </Link>
+                                  </h3>
+                                  <p className="line-clamp-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+                                    {course.description}
+                                  </p>
+                                </div>
+
+                                {/* Khung xem trước chương (Ch.01 → Ch.03 + bung đầy đủ 8 chương) */}
+                                <div
+                                  data-testid={`almanac-chapter-index-${course.slug}`}
+                                  className="space-y-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-3"
+                                >
+                                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-1.5">
+                                    <span className="font-mono text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
+                                      Lộ trình chương học
+                                    </span>
+                                    <button
+                                      type="button"
+                                      aria-expanded={isRoadmapOpen}
+                                      data-testid={`roadmap-toggle-${course.slug}`}
+                                      onClick={() =>
+                                        setExpandedRoadmaps((prev) => ({
+                                          ...prev,
+                                          [course.slug]: !prev[course.slug],
+                                        }))
+                                      }
+                                      className={cn(
+                                        'inline-flex cursor-pointer items-center gap-1 rounded px-2 py-0.5 font-mono text-[10.5px] font-semibold transition-colors hover:bg-[var(--bg-surface)]',
+                                        palette.indexText,
+                                      )}
+                                    >
+                                      <span>
+                                        {isRoadmapOpen
+                                          ? 'Thu gọn lộ trình'
+                                          : 'Xem nhanh lộ trình'}
+                                      </span>
+                                      <ChevronDown
+                                        className={cn(
+                                          'h-3 w-3 transition-transform duration-200',
+                                          isRoadmapOpen && 'rotate-180',
+                                        )}
+                                        aria-hidden="true"
+                                      />
+                                    </button>
+                                  </div>
+
+                                  <div className="divide-y divide-[var(--border-hairline)]">
+                                    {highlightedChapters.map((chapter) => (
+                                      <Link
+                                        key={chapter.id}
+                                        to={`${course.quizPath}?scope=part-${chapter.id}`}
+                                        title={`Luyện Chương ${chapter.id}: ${chapter.title}`}
+                                        className="group/row flex items-baseline gap-2 py-1.5 text-xs transition-colors hover:bg-[var(--bg-surface)]"
+                                      >
+                                        <span
+                                          className={cn(
+                                            'lu-tabular-telemetry shrink-0 font-mono text-[10px] font-bold',
+                                            palette.indexText,
+                                          )}
+                                        >
+                                          Ch.{String(chapter.id).padStart(2, '0')}
+                                        </span>
+                                        <span className="max-w-[58%] truncate font-medium text-[var(--text-main)] group-hover/row:underline">
+                                          {chapter.title}
+                                        </span>
+                                        <span
+                                          aria-hidden="true"
+                                          className="mx-1 min-w-[16px] flex-1 border-b border-dotted border-[var(--border-strong)]"
+                                        />
+                                        <span className="lu-tabular-telemetry shrink-0 font-mono text-[10.5px] font-medium text-[var(--text-muted)]">
+                                          {chapter.questionCount} câu
+                                        </span>
+                                      </Link>
+                                    ))}
+                                  </div>
+
+                                  {course.chapters.length > highlightedChapters.length &&
+                                    !isRoadmapOpen && (
+                                      <div className="pt-0.5 text-right">
+                                        <button
+                                          type="button"
+                                          data-testid={`roadmap-expand-${course.slug}`}
+                                          onClick={() =>
+                                            setExpandedRoadmaps((prev) => ({
+                                              ...prev,
+                                              [course.slug]: true,
+                                            }))
+                                          }
+                                          className="inline-flex cursor-pointer items-center rounded border border-dashed border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-[10px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--text-main)] hover:text-[var(--text-main)]"
+                                        >
+                                          + Mở đầy đủ {course.chapters.length} chương
+                                        </button>
+                                      </div>
+                                    )}
+
+                                  {isRoadmapOpen && (
+                                    <div
+                                      data-testid={`roadmap-drawer-${course.slug}`}
+                                      className="mt-1 max-h-48 divide-y divide-[var(--border-hairline)] overflow-y-auto border-t border-[var(--border-hairline)] pt-1.5 pr-1"
+                                    >
+                                      {course.chapters.map((chapter) => (
+                                        <Link
+                                          key={chapter.id}
+                                          to={`${course.quizPath}?scope=part-${chapter.id}`}
+                                          className="flex items-baseline gap-2 py-1.5 text-xs transition-colors hover:bg-[var(--bg-surface)]"
+                                        >
+                                          <span
+                                            className={cn(
+                                              'lu-tabular-telemetry shrink-0 font-mono text-[10px] font-bold',
+                                              palette.indexText,
+                                            )}
+                                          >
+                                            Ch.{String(chapter.id).padStart(2, '0')}
+                                          </span>
+                                          <span className="max-w-[58%] truncate font-medium text-[var(--text-main)]">
+                                            {chapter.title}
+                                          </span>
+                                          <span
+                                            aria-hidden="true"
+                                            className="mx-1 min-w-[16px] flex-1 border-b border-dotted border-[var(--border-strong)]"
+                                          />
+                                          <span className="lu-tabular-telemetry shrink-0 font-mono text-[10.5px] text-[var(--text-muted)]">
+                                            {chapter.questionCount} câu
+                                          </span>
+                                        </Link>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* Chân thẻ đồng bộ cấu trúc: Tiến độ thực tế + Thi thử A.2.1 & Vào học phần */}
+                              <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border-hairline)] pt-4">
+                                <span
+                                  data-testid={`subject-footer-progress-${course.slug}`}
+                                  className="inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 py-1 font-mono text-[11px] font-semibold whitespace-nowrap text-[var(--text-main)] tabular-nums"
+                                >
+                                  <span
+                                    aria-hidden="true"
+                                    className={cn(
+                                      'h-2 w-2 shrink-0 rounded-full',
+                                      palette.progressBgClass,
+                                    )}
+                                  />
+                                  <span>
+                                    Tiến độ: {quizPercent}% ({answeredCount}/{course.questionCount}{' '}
+                                    câu)
+                                  </span>
+                                </span>
+
+                                <div className="ml-auto flex flex-wrap items-center gap-2">
+                                  <Link
+                                    to={`${course.quizPath}?mode=exam`}
+                                    aria-label={`${course.mockExamLabel} ${course.title}`}
+                                    className={cn(
+                                      'inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.98]',
+                                      palette.secondaryBtnClass,
+                                    )}
+                                  >
+                                    <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <span>{course.mockExamLabel}</span>
+                                  </Link>
+
+                                  <Link
+                                    to={course.quizPath}
+                                    aria-label={`Vào học phần ${course.title}`}
+                                    className={cn(
+                                      'inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold shadow-2xs transition-all duration-200 active:scale-[0.98]',
+                                      palette.ctaClass,
+                                    )}
+                                  >
+                                    <span>Vào học phần</span>
+                                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </Link>
+                                </div>
+                              </div>
+                            </div>
+                          </article>
+                        </FadeIn>
+                      );
+                    })}
+                  </div>
                 )}
               </>
             )}

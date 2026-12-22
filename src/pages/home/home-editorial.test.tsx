@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { IslandProvider } from '@/context/IslandContext';
@@ -347,13 +347,16 @@ describe('Home Editorial Components & Scholarly Upgrades', () => {
       expect(screen.getByTestId('learning-space-celestial-rings')).toBeInTheDocument();
       expect(screen.queryByTestId('orbital-subject-node-cau-truc-dai-so')).not.toBeInTheDocument();
 
-      // Lưới 4 môn học 2 cột trong chế độ Atlas
+      // Lưới học phần 2 cột trong chế độ Atlas (gồm cả Pháp luật đại cương POLI1903 ngang hàng)
       const atlasGrid = screen.getByTestId('atlas-subjects-grid');
       expect(atlasGrid).toHaveClass('grid-cols-1', 'md:grid-cols-2');
+      expect(screen.queryByTestId('quiz-only-courses')).not.toBeInTheDocument();
+      expect(screen.queryByText(/Học phần ngân hàng trắc nghiệm/i)).not.toBeInTheDocument();
       expect(screen.getByTestId('subject-watermark-cau-truc-dai-so')).toBeInTheDocument();
       expect(screen.getByTestId('subject-watermark-hinh-hoc-affine')).toBeInTheDocument();
       expect(screen.getByTestId('subject-watermark-giai-tich-ham-mot-bien')).toBeInTheDocument();
       expect(screen.getByTestId('subject-watermark-giao-duc-hoc')).toBeInTheDocument();
+      expect(screen.getByTestId('subject-watermark-phap-luat-dai-cuong')).toBeInTheDocument();
       expect(
         screen.getByRole('link', { name: /Vào học phần Cấu trúc đại số/i }),
       ).toBeInTheDocument();
@@ -364,6 +367,22 @@ describe('Home Editorial Components & Scholarly Upgrades', () => {
         screen.getByRole('link', { name: /Vào học phần Giải tích hàm một biến/i }),
       ).toBeInTheDocument();
       expect(screen.getByRole('link', { name: /Vào học phần Giáo dục học/i })).toBeInTheDocument();
+      const pldcCard = within(atlasGrid).getByTestId('atlas-subject-card-phap-luat-dai-cuong');
+      expect(
+        within(pldcCard).getByRole('link', { name: /Vào học phần Pháp luật đại cương/i }),
+      ).toHaveAttribute('href', '/mon-hoc/phap-luat-dai-cuong/trac-nghiem');
+
+      const pldcExpandBtn = within(pldcCard).getByRole('button', {
+        name: /\+ Mở đầy đủ 8 chương/i,
+      });
+      fireEvent.click(pldcExpandBtn);
+      expect(
+        within(pldcCard).getByTestId('roadmap-drawer-phap-luat-dai-cuong'),
+      ).toHaveTextContent('Ch.08');
+      fireEvent.click(within(pldcCard).getByTestId('roadmap-toggle-phap-luat-dai-cuong'));
+      expect(
+        within(pldcCard).queryByTestId('roadmap-drawer-phap-luat-dai-cuong'),
+      ).not.toBeInTheDocument();
 
       // Nút ViewModeToggle & Quick search chips & Chỉ mục chương
       expect(screen.getByTestId('homepage-view-mode-toggle')).toBeInTheDocument();

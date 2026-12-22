@@ -9,7 +9,73 @@ export interface SubjectCurriculumMetadata {
   readonly defaultClos: readonly ChapterCloItem[];
 }
 
+export interface QuizCourseChapterSummary {
+  readonly id: number;
+  readonly code: string;
+  readonly title: string;
+  readonly questionCount: number;
+  readonly clo: readonly string[];
+}
+
+/** Danh mục 8 chương của học phần Pháp luật đại cương (POLI1903) đồng bộ với meta ngân hàng câu hỏi. */
+export const PLDC_CHAPTER_SUMMARIES: readonly QuizCourseChapterSummary[] = [
+  { id: 1, code: 'C1', title: 'Những vấn đề cơ bản về Nhà nước', questionCount: 42, clo: ['CLO1'] },
+  {
+    id: 2,
+    code: 'C2',
+    title: 'Những vấn đề cơ bản về Pháp luật',
+    questionCount: 62,
+    clo: ['CLO1'],
+  },
+  { id: 3, code: 'C3', title: 'Luật Hiến pháp', questionCount: 18, clo: ['CLO2'] },
+  {
+    id: 4,
+    code: 'C4',
+    title: 'Luật Dân sự và Tố tụng dân sự',
+    questionCount: 46,
+    clo: ['CLO2'],
+  },
+  { id: 5, code: 'C5', title: 'Luật Hôn nhân và Gia đình', questionCount: 38, clo: ['CLO2'] },
+  { id: 6, code: 'C6', title: 'Luật Lao động', questionCount: 46, clo: ['CLO2'] },
+  {
+    id: 7,
+    code: 'C7',
+    title: 'Luật Hình sự, TTHS & Phòng, chống tham nhũng',
+    questionCount: 67,
+    clo: ['CLO2', 'CLO3'],
+  },
+  {
+    id: 8,
+    code: 'C8',
+    title: 'Luật Hành chính và Tố tụng hành chính',
+    questionCount: 15,
+    clo: ['CLO2'],
+  },
+];
+
 export const SUBJECT_CURRICULUM_METADATA: readonly SubjectCurriculumMetadata[] = [
+  {
+    canonicalSlug: 'phap-luat-dai-cuong',
+    aliases: ['phap-luat-dai-cuong', 'pldc', 'POLI1903'],
+    curriculumSource: 'Học phần Pháp luật đại cương (POLI1903) — HCMUE',
+    defaultDifficulty: 'Nền tảng',
+    cloFallbackDescription:
+      'Vận dụng kiến thức cơ bản về Nhà nước, Pháp luật và các ngành luật Việt Nam',
+    defaultClos: [
+      {
+        code: 'CLO 1',
+        description: 'Trình bày những vấn đề cơ bản về Nhà nước và Pháp luật',
+      },
+      {
+        code: 'CLO 2',
+        description: 'Vận dụng quy định cơ bản của các ngành luật trong hệ thống pháp luật Việt Nam',
+      },
+      {
+        code: 'CLO 3',
+        description: 'Nhận diện và phòng, chống tham nhũng trong thực tiễn đời sống và công vụ',
+      },
+    ],
+  },
   {
     canonicalSlug: 'giao-duc-hoc',
     aliases: ['giao-duc-hoc', 'pedagogy'],

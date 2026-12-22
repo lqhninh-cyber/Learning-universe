@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { routes } from '@/app/router';
@@ -150,19 +150,40 @@ describe('App routing smoke test', () => {
     expect(algebraLinks[0]).toHaveAttribute('href', '/mon-hoc/cau-truc-dai-so');
 
     const enterCourseLinks = screen.getAllByRole('link', { name: /Vào học phần/i });
-    expect(enterCourseLinks.length).toBe(4);
+    expect(enterCourseLinks.length).toBe(5);
     expect(enterCourseLinks[0]).toHaveAttribute('href', '/courses/cau-truc-dai-so');
 
-    // Học phần ngân hàng trắc nghiệm: Pháp luật đại cương (POLI1903)
-    const pldcCard = screen.getByTestId('quiz-only-course-pldc');
+    // Pháp luật đại cương (POLI1903) nằm ngang hàng trong lưới học phần chính, không còn mục tách riêng
+    expect(screen.queryByTestId('quiz-only-courses')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Học phần ngân hàng trắc nghiệm/i)).not.toBeInTheDocument();
+
+    const atlasGrid = screen.getByTestId('atlas-subjects-grid');
+    const pldcCard = within(atlasGrid).getByTestId('atlas-subject-card-phap-luat-dai-cuong');
+    expect(pldcCard).toHaveTextContent('PLĐC');
+    expect(pldcCard).toHaveTextContent('Lý luận đại cương · Pháp luật');
     expect(pldcCard).toHaveTextContent('Pháp luật đại cương');
     expect(pldcCard).toHaveTextContent('POLI1903');
-    expect(pldcCard).toHaveTextContent('334 câu trắc nghiệm');
-    expect(pldcCard).toHaveTextContent('8 chương');
-    expect(pldcCard).toHaveTextContent(/Thi thử 40 câu/i);
+    expect(pldcCard).toHaveTextContent('334 câu · 8 chương');
+    expect(pldcCard).toHaveTextContent(/Tiến độ:\s*0%\s*\(0\/334 câu\)/);
     expect(
-      screen.getByRole('link', { name: /Luyện trắc nghiệm Pháp luật đại cương/i }),
+      within(pldcCard).getByRole('link', { name: /Thi thử A\.2\.1 Pháp luật đại cương/i }),
+    ).toHaveAttribute('href', '/mon-hoc/phap-luat-dai-cuong/trac-nghiem?mode=exam');
+    expect(
+      within(pldcCard).getByRole('link', { name: /Vào học phần Pháp luật đại cương/i }),
     ).toHaveAttribute('href', '/mon-hoc/phap-luat-dai-cuong/trac-nghiem');
+
+    // Khung xem trước chương Ch.01 → Ch.03 & bung/thu gọn đầy đủ 8 chương
+    expect(pldcCard).toHaveTextContent('Ch.01');
+    expect(pldcCard).toHaveTextContent('Ch.03');
+    expect(within(pldcCard).queryByTestId('roadmap-drawer-phap-luat-dai-cuong')).not.toBeInTheDocument();
+    fireEvent.click(within(pldcCard).getByRole('button', { name: /\+ Mở đầy đủ 8 chương/i }));
+    const pldcDrawer = within(pldcCard).getByTestId('roadmap-drawer-phap-luat-dai-cuong');
+    expect(pldcDrawer).toHaveTextContent('Ch.08');
+    expect(pldcDrawer).toHaveTextContent('Luật Hành chính và Tố tụng hành chính');
+    const ch8Link = within(pldcDrawer).getByRole('link', { name: /Ch\.08/i });
+    expect(ch8Link).toHaveAttribute('href', '/mon-hoc/phap-luat-dai-cuong/trac-nghiem?scope=part-8');
+    fireEvent.click(within(pldcCard).getByTestId('roadmap-toggle-phap-luat-dai-cuong'));
+    expect(within(pldcCard).queryByTestId('roadmap-drawer-phap-luat-dai-cuong')).not.toBeInTheDocument();
 
     // Quỹ đạo học tập cá nhân + Biểu đồ Radar + Mạng lưới Liên kết Tri thức
     expect(screen.getByRole('heading', { name: /Tiếp tục học tập/i })).toBeInTheDocument();

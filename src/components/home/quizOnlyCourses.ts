@@ -1,3 +1,7 @@
+import {
+  PLDC_CHAPTER_SUMMARIES,
+  type QuizCourseChapterSummary,
+} from '@/data/curriculumMetadata';
 import { PLDC_COURSE_CONFIG } from '@/features/gdh-quiz/quizCourses';
 import { ROUTES } from '@/shared/config/routes';
 import { matchesVietnameseQuery } from '@/shared/lib/vietnamese';
@@ -6,6 +10,7 @@ export type QuizOnlyBranch = 'math' | 'pedagogy';
 
 export interface QuizOnlyCourse {
   readonly id: string;
+  readonly slug: string;
   readonly shortCode: string;
   readonly title: string;
   readonly courseCode: string;
@@ -18,15 +23,17 @@ export interface QuizOnlyCourse {
   readonly mockExamQuestionCount: number;
   readonly mockExamMinutes: number;
   readonly mockExamLabel: string;
+  readonly chapters: readonly QuizCourseChapterSummary[];
 }
 
 /**
- * Học phần hiện chỉ có Ngân hàng trắc nghiệm (chưa có bài giảng MDX) nên không nằm trong
- * manifest nội dung; hiển thị đồng bộ thiết kế Editorial và dẫn thẳng tới trang Trắc nghiệm.
+ * Học phần chính thức vận hành trên hệ thống ngân hàng trắc nghiệm (chưa có bài giảng MDX),
+ * hiển thị ngang hàng trong lưới học phần chính và dẫn thẳng tới trang luyện tập / thi thử.
  */
 export const QUIZ_ONLY_COURSES: readonly QuizOnlyCourse[] = [
   {
     id: PLDC_COURSE_CONFIG.courseId,
+    slug: 'phap-luat-dai-cuong',
     shortCode: 'PLĐC',
     title: PLDC_COURSE_CONFIG.title,
     courseCode: PLDC_COURSE_CONFIG.courseCode,
@@ -40,6 +47,7 @@ export const QUIZ_ONLY_COURSES: readonly QuizOnlyCourse[] = [
     mockExamQuestionCount: PLDC_COURSE_CONFIG.mockExamConfig.questionCount,
     mockExamMinutes: PLDC_COURSE_CONFIG.mockExamConfig.durationMinutes,
     mockExamLabel: PLDC_COURSE_CONFIG.mockExamConfig.label,
+    chapters: PLDC_CHAPTER_SUMMARIES,
   },
 ];
 
@@ -50,8 +58,9 @@ export function filterQuizOnlyCourses(
   return QUIZ_ONLY_COURSES.filter((course) => {
     if (activeBranch !== 'all' && course.branch !== activeBranch) return false;
     if (query.trim().length === 0) return true;
+    const chapterText = course.chapters.map((ch) => `${ch.code} ${ch.title}`).join(' ');
     return matchesVietnameseQuery(
-      `${course.title} ${course.shortCode} ${course.courseCode} ${course.categoryLabel} trắc nghiệm ôn tập ${course.description}`,
+      `${course.title} ${course.shortCode} ${course.courseCode} ${course.categoryLabel} trắc nghiệm ôn tập ${course.description} ${chapterText}`,
       query,
     );
   });

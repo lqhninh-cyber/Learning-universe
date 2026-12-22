@@ -14,12 +14,14 @@ import { Link } from 'react-router';
 import type { ManifestChapter, ManifestLesson, ManifestSubject } from '@schemas/index';
 import { getSubjectStats } from '@/content-runtime';
 import { type AcademicBranch, getCourseCinematicAsset } from '@/data/cinematicAssets';
+import type { QuizOnlyCourse } from '@/components/home/quizOnlyCourses';
 import { ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { matchesVietnameseQuery } from '@/shared/lib/vietnamese';
 
 export interface ArchivalIndexViewProps {
   readonly subjects: readonly ManifestSubject[];
+  readonly quizCourses?: readonly QuizOnlyCourse[];
   readonly activeBranch: 'all' | AcademicBranch;
   readonly externalQuery?: string;
 }
@@ -62,6 +64,13 @@ const ARCHIVAL_SUBJECT_STYLES: Record<string, ArchivalSubjectStyle> = {
       'border-[#E4CCC9] bg-[#FBF4F3] text-[#8F3D35] dark:border-[#3F2624] dark:bg-[#211514] dark:text-[#DF7B70]',
     accentTextClass: 'text-[#8F3D35] dark:text-[#DF7B70]',
   },
+  'phap-luat-dai-cuong': {
+    code: 'PLĐC',
+    dotHex: '#4A3D6E',
+    pillClass:
+      'border-[#D8D0E8] bg-[#F6F4FB] text-[#4A3D6E] dark:border-[#342B4A] dark:bg-[#1B1726] dark:text-[#A796DB]',
+    accentTextClass: 'text-[#4A3D6E] dark:text-[#A796DB]',
+  },
 };
 
 function getLessonArchivalCode(
@@ -99,6 +108,7 @@ function getSubjectStructureSummary(subject: ManifestSubject): string {
 
 export function ArchivalIndexView({
   subjects,
+  quizCourses = [],
   activeBranch,
   externalQuery = '',
 }: ArchivalIndexViewProps) {
@@ -123,6 +133,9 @@ export function ArchivalIndexView({
     const next: Record<string, boolean> = {};
     for (const sub of subjects) {
       next[sub.slug] = true;
+    }
+    for (const qc of quizCourses) {
+      next[qc.slug] = true;
     }
     setCollapsedSlugs(next);
   };
@@ -177,6 +190,26 @@ export function ArchivalIndexView({
       })
       .filter((mod) => mod.totalMatchedLessons > 0);
   }, [activeBranch, combinedQuery, selectedClo, subjects]);
+
+  const filteredQuizModules = useMemo(() => {
+    return quizCourses
+      .filter((course) => activeBranch === 'all' || course.branch === activeBranch)
+      .map((course) => {
+        const matchingChapters = course.chapters.filter((chapter) => {
+          if (selectedClo !== 'ALL') {
+            const hasClo = chapter.clo.some((c) => c.toUpperCase() === selectedClo.toUpperCase());
+            if (!hasClo) return false;
+          }
+          if (combinedQuery.length > 0) {
+            const searchable = `${course.title} ${course.shortCode} ${course.courseCode} ${course.categoryLabel} Chương ${chapter.id} ${chapter.code} ${chapter.title} ${chapter.clo.join(' ')}`;
+            return matchesVietnameseQuery(searchable, combinedQuery);
+          }
+          return true;
+        });
+        return { course, chapters: matchingChapters };
+      })
+      .filter((mod) => mod.chapters.length > 0);
+  }, [activeBranch, combinedQuery, quizCourses, selectedClo]);
 
   return (
     <div data-testid="archival-index-view" className="space-y-6">
@@ -252,8 +285,8 @@ export function ArchivalIndexView({
         </div>
       </div>
 
-      {/* Danh sách 4 Học phần dạng Collapsible Academic Modules */}
-      {filteredModules.length === 0 ? (
+      {/* Danh sách Học phần dạng Collapsible Academic Modules */}
+      {filteredModules.length === 0 && filteredQuizModules.length === 0 ? (
         <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-12 text-center">
           <p className="font-serif text-base font-semibold text-[var(--text-main)]">
             Không tìm thấy bài học nào khớp với tiêu chí lọc văn khố hiện tại.
@@ -427,6 +460,134 @@ export function ArchivalIndexView({
                         </div>
                       </div>
                     ))}
+                  </div>
+                )}
+              </section>
+            );
+          })}
+          {filteredQuizModules.map(({ course, chapters }) => {
+            const isCollapsed = Boolean(collapsedSlugs[course.slug]);
+            const subjectStyle = ARCHIVAL_SUBJECT_STYLES[course.slug] ?? DEFAULT_ARCHIVAL_STYLE;
+
+            return (
+              <section
+                key={course.id}
+                data-testid={`archival-module-${course.slug}`}
+                aria-label={course.title}
+                className="overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] bg-[var(--bg-shell)]/70 px-5 py-4">
+                  <button
+                    type="button"
+                    onClick={() => toggleSubjectCollapse(course.slug)}
+                    aria-expanded={!isCollapsed}
+                    className="flex flex-1 cursor-pointer items-center gap-3 text-left"
+                  >
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)]">
+                      {isCollapsed ? (
+                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                      )}
+                    </span>
+
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span
+                        data-testid={`archival-subject-badge-${course.slug}`}
+                        className={cn(
+                          'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-bold tracking-wider',
+                          subjectStyle.pillClass,
+                        )}
+                      >
+                        <span
+                          className="h-2 w-2 rounded-full"
+                          style={{ backgroundColor: subjectStyle.dotHex }}
+                          aria-hidden="true"
+                        />
+                        <span>{course.shortCode}</span>
+                        <span className="opacity-50" aria-hidden="true">
+                          ·
+                        </span>
+                        <span className="font-semibold tracking-normal">
+                          {course.categoryLabel}
+                        </span>
+                      </span>
+                      <h3 className="font-serif text-lg font-bold text-[var(--text-main)] sm:text-xl">
+                        {course.title}
+                      </h3>
+                      <span className="font-mono text-xs text-[var(--text-muted)]">
+                        ({course.courseCode} · {course.questionCount} câu · {course.partCount}{' '}
+                        chương)
+                      </span>
+                    </div>
+                  </button>
+
+                  <div className="flex items-center gap-2">
+                    <Link
+                      to={course.quizPath}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--accent-os)] hover:bg-[var(--accent-os)] hover:text-white"
+                    >
+                      <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Vào học phần</span>
+                    </Link>
+                  </div>
+                </div>
+
+                {!isCollapsed && (
+                  <div className="p-4 sm:px-6">
+                    <div className="divide-y divide-[var(--border-hairline)] overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)]">
+                      {chapters.map((chapter) => {
+                        const chapterHref = `${course.quizPath}?scope=part-${chapter.id}`;
+                        return (
+                          <div
+                            key={chapter.id}
+                            data-testid="archival-quiz-chapter-row"
+                            className="flex flex-col justify-between gap-2 px-4 py-2.5 transition-colors hover:bg-[var(--bg-surface)] sm:flex-row sm:items-center"
+                          >
+                            <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-2.5">
+                              <span
+                                className={cn(
+                                  'shrink-0 font-mono text-xs font-semibold',
+                                  subjectStyle.accentTextClass,
+                                )}
+                              >
+                                [Ch.{String(chapter.id).padStart(2, '0')}]
+                              </span>
+                              <span className="text-[var(--border-hairline)]" aria-hidden="true">
+                                ·
+                              </span>
+                              <Link
+                                to={chapterHref}
+                                className="font-serif text-sm font-medium text-[var(--text-main)] transition-colors hover:text-[var(--accent-os)] hover:underline"
+                              >
+                                {chapter.title}
+                              </Link>
+                            </div>
+
+                            <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
+                              <span className="inline-flex items-center gap-1 rounded bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                                <FileText
+                                  className="h-3 w-3 text-[var(--text-secondary)]"
+                                  aria-hidden="true"
+                                />
+                                <span>
+                                  {chapter.clo.join(', ')} · {chapter.questionCount} câu
+                                </span>
+                              </span>
+
+                              <Link
+                                to={chapterHref}
+                                aria-label={`Luyện Chương ${chapter.id}: ${chapter.title}`}
+                                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--accent-os)] hover:bg-[var(--accent-os)] hover:text-white"
+                              >
+                                <span>Luyện tập</span>
+                                <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                              </Link>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
               </section>

@@ -155,6 +155,7 @@ export const LeftRail: FC<LeftRailProps> = ({ hiddenInZen = false }) => {
     pathname.startsWith('/mon-hoc/') ||
     pathname.startsWith('/courses/') ||
     pathname.startsWith('/giao-duc-hoc/') ||
+    pathname.startsWith('/phap-luat-dai-cuong/') ||
     pathname.startsWith('/bai-hoc/');
   const isGlossaryActive = pathname === ROUTES.glossary || pathname === '/glossary';
   const isMathInkActive = pathname === ROUTES.mathInk;
