@@ -1,9 +1,26 @@
+import {
+  computeCircleTangents,
+  computeDynamicAngleGeometry,
+  computeQuickPolygonVertices,
+  computeTriangleIncircle,
+  ON_CIRCLE_TOLERANCE_PX,
+  ON_LINE_TOLERANCE_PX,
+  reflectPointAcrossLine,
+  reflectPointAcrossPoint,
+  renderDynamicAngleOnCanvas,
+  renderSegmentMarkOnCanvas,
+  resolveEffectiveSegmentMark,
+  sampleGeometricParabola,
+  type DynamicAngleGeometry,
+} from './geoDynamicMarks';
 import type {
+  GeoAngleObject,
   GeoConicObject,
   GeoLineObject,
   GeoObject,
   GeoPointObject,
   GeoPolygonObject,
+  GeoQuickPolygonPreset,
 } from './types';
 
 export interface Vec2 {
@@ -28,6 +45,8 @@ export interface EvaluatedGeoLine {
     readonly vertex: Vec2;
     readonly dir1: Vec2;
     readonly dir2: Vec2;
+    /** ID điểm neo trực tiếp khi đường vuông góc đi qua điểm đã nằm sẵn trên đường chuẩn (không sinh điểm H phụ) */
+    readonly anchorPointId?: string;
   };
   /** Đường gióng nét đứt kéo dài cạnh đáy khi chân đường cao H rơi ra ngoài đoạn thẳng đáy (tam giác tù) */
   readonly baseExtension?: {
@@ -38,12 +57,18 @@ export interface EvaluatedGeoLine {
 }
 
 export interface EvaluatedGeoConic {
-  readonly kind: 'circle' | 'ellipse';
+  readonly kind: 'circle' | 'ellipse' | 'semicircle' | 'arc' | 'parabola';
   readonly cx: number;
   readonly cy: number;
   readonly rx: number;
   readonly ry: number;
   readonly rotation: number;
+  /** Góc bắt đầu & kết thúc (rad) cho nửa đường tròn / cung tròn */
+  readonly startAngle?: number;
+  readonly endAngle?: number;
+  readonly counterclockwise?: boolean;
+  /** Chuỗi điểm mẫu mượt cho Parabol hình học */
+  readonly parabolaPoints?: readonly Vec2[];
   readonly obj: GeoConicObject;
 }
 
@@ -52,11 +77,17 @@ export interface EvaluatedGeoPolygon {
   readonly obj: GeoPolygonObject;
 }
 
+export interface EvaluatedGeoAngle {
+  readonly geometry: DynamicAngleGeometry;
+  readonly obj: GeoAngleObject;
+}
+
 export interface EvaluatedGeoScene {
   readonly points: ReadonlyMap<string, EvaluatedGeoPoint>;
   readonly lines: ReadonlyMap<string, EvaluatedGeoLine>;
   readonly conics: ReadonlyMap<string, EvaluatedGeoConic>;
   readonly polygons: ReadonlyMap<string, EvaluatedGeoPolygon>;
+  readonly angles: ReadonlyMap<string, EvaluatedGeoAngle>;
 }
 
 const NICE_FRACTIONS: readonly { readonly value: number; readonly label: string }[] = [
@@ -257,13 +288,18 @@ export function computeGeoIntersections(
     const pt = intersectLines(l1, l2);
     return pt ? [pt] : [];
   }
-  if (l1 && c2 && c2.kind === 'circle') {
+  if (l1 && c2 && (c2.kind === 'circle' || c2.kind === 'semicircle' || c2.kind === 'arc')) {
     return intersectLineCircle(l1, c2);
   }
-  if (c1 && l2 && c1.kind === 'circle') {
+  if (c1 && l2 && (c1.kind === 'circle' || c1.kind === 'semicircle' || c1.kind === 'arc')) {
     return intersectLineCircle(l2, c1);
   }
-  if (c1 && c2 && c1.kind === 'circle' && c2.kind === 'circle') {
+  if (
+    c1 &&
+    c2 &&
+    (c1.kind === 'circle' || c1.kind === 'semicircle' || c1.kind === 'arc') &&
+    (c2.kind === 'circle' || c2.kind === 'semicircle' || c2.kind === 'arc')
+  ) {
     return intersectCircles(c1, c2);
   }
   return [];
@@ -296,12 +332,13 @@ export function evaluateGeoScene(objects: readonly GeoObject[] | undefined): Eva
   const lines = new Map<string, EvaluatedGeoLine>();
   const conics = new Map<string, EvaluatedGeoConic>();
   const polygons = new Map<string, EvaluatedGeoPolygon>();
+  const angles = new Map<string, EvaluatedGeoAngle>();
 
   if (!objects || objects.length === 0) {
-    return { points, lines, conics, polygons };
+    return { points, lines, conics, polygons, angles };
   }
 
-  const sceneView: EvaluatedGeoScene = { points, lines, conics, polygons };
+  const sceneView: EvaluatedGeoScene = { points, lines, conics, polygons, angles };
 
   for (const obj of objects) {
     if (obj.kind === 'geo-point') {
@@ -315,7 +352,7 @@ export function evaluateGeoScene(objects: readonly GeoObject[] | undefined): Eva
         points.set(obj.id, { x, y, obj });
       } else if (obj.pointMode === 'on-circle') {
         const conic = conics.get(obj.targetId);
-        if (!conic) continue;
+        if (!conic || conic.kind === 'parabola') continue;
         const lx = Math.cos(obj.angleRad) * conic.rx;
         const ly = Math.sin(obj.angleRad) * conic.ry;
         const cosR = Math.cos(conic.rotation);
@@ -344,6 +381,31 @@ export function evaluateGeoScene(objects: readonly GeoObject[] | undefined): Eva
         if (!src || !line) continue;
         const { foot } = projectPointOntoLine(src, line.p1, line.p2);
         points.set(obj.id, { x: foot.x, y: foot.y, obj });
+      } else if (obj.pointMode === 'tangent-touch') {
+        const src = points.get(obj.throughPointId);
+        const circle = conics.get(obj.circleId);
+        if (!src || !circle || circle.kind !== 'circle') continue;
+        const sol = computeCircleTangents(
+          src,
+          { cx: circle.cx, cy: circle.cy, r: circle.rx },
+          ON_CIRCLE_TOLERANCE_PX,
+        );
+        if (sol.mode === 'outside') {
+          const touch = sol.branches[obj.branch].touchPoint;
+          points.set(obj.id, { x: touch.x, y: touch.y, obj });
+        }
+      } else if (obj.pointMode === 'reflect-line') {
+        const src = points.get(obj.sourcePointId);
+        const axis = lines.get(obj.axisLineId);
+        if (!src || !axis) continue;
+        const mirrored = reflectPointAcrossLine(src, axis.p1, axis.p2);
+        points.set(obj.id, { x: mirrored.x, y: mirrored.y, obj });
+      } else if (obj.pointMode === 'reflect-point') {
+        const src = points.get(obj.sourcePointId);
+        const center = points.get(obj.centerPointId);
+        if (!src || !center) continue;
+        const mirrored = reflectPointAcrossPoint(src, center);
+        points.set(obj.id, { x: mirrored.x, y: mirrored.y, obj });
       } else if (obj.pointMode === 'intersection') {
         const hits = computeGeoIntersections(sceneView, obj.obj1Id, obj.obj2Id);
         const picked = hits[obj.branch ?? 0] ?? hits[0];
@@ -394,16 +456,21 @@ export function evaluateGeoScene(objects: readonly GeoObject[] | undefined): Eva
         const { foot, t } = projectPointOntoLine(pt, ref.p1, ref.p2);
         const perpDir = { x: -ref.dir.y, y: ref.dir.x };
         const distToFoot = Math.hypot(pt.x - foot.x, pt.y - foot.y);
-        const toPt = distToFoot > 2 ? normalize2(pt.x - foot.x, pt.y - foot.y) : perpDir;
-        const isFiniteAltitude = obj.lineMode === 'altitude';
+        const isOnRefLine = distToFoot < ON_LINE_TOLERANCE_PX;
+        const toPt = isOnRefLine ? perpDir : normalize2(pt.x - foot.x, pt.y - foot.y);
+        const isFiniteAltitude = obj.lineMode === 'altitude' && !isOnRefLine;
+
+        // Khi A nằm sẵn trên d (< 2px): neo trực tiếp đường vuông góc & ký hiệu ⊥ vào chính điểm A (không sinh điểm H phụ)
+        const anchorVertex = isOnRefLine ? { x: pt.x, y: pt.y } : foot;
 
         // Hướng ký hiệu góc vuông quay vào phía tâm đoạn đáy để hình luôn cân đối chuẩn SGK
         const refMid = { x: (ref.p1.x + ref.p2.x) / 2, y: (ref.p1.y + ref.p2.y) / 2 };
-        const dotTowardMid = (refMid.x - foot.x) * ref.dir.x + (refMid.y - foot.y) * ref.dir.y;
+        const dotTowardMid =
+          (refMid.x - anchorVertex.x) * ref.dir.x + (refMid.y - anchorVertex.y) * ref.dir.y;
         const sqDir1 = dotTowardMid < -1 ? { x: -ref.dir.x, y: -ref.dir.y } : ref.dir;
 
         let baseExtension: { readonly from: Vec2; readonly to: Vec2 } | undefined;
-        if (isFiniteAltitude && !ref.infinite && !ref.ray && distToFoot > 2) {
+        if (isFiniteAltitude && !ref.infinite && !ref.ray) {
           if (t < -0.01) {
             baseExtension = { from: ref.p1, to: foot };
           } else if (t > 1.01) {
@@ -413,12 +480,17 @@ export function evaluateGeoScene(objects: readonly GeoObject[] | undefined): Eva
 
         lines.set(obj.id, {
           p1: { x: pt.x, y: pt.y },
-          p2: distToFoot <= 1e-3 ? { x: pt.x + perpDir.x * 100, y: pt.y + perpDir.y * 100 } : foot,
+          p2: isOnRefLine ? { x: pt.x + perpDir.x * 120, y: pt.y + perpDir.y * 120 } : foot,
           dir: toPt,
           infinite: !isFiniteAltitude,
           ray: false,
           vector: false,
-          rightAngleAt: { vertex: foot, dir1: sqDir1, dir2: toPt },
+          rightAngleAt: {
+            vertex: anchorVertex,
+            dir1: sqDir1,
+            dir2: toPt,
+            anchorPointId: isOnRefLine ? obj.throughPointId : undefined,
+          },
           baseExtension,
           obj,
         });
@@ -458,39 +530,60 @@ export function evaluateGeoScene(objects: readonly GeoObject[] | undefined): Eva
         const pt = points.get(obj.throughPointId);
         const circle = conics.get(obj.circleId);
         if (!pt || !circle || circle.kind !== 'circle') continue;
-        const dx = pt.x - circle.cx;
-        const dy = pt.y - circle.cy;
-        const d = Math.hypot(dx, dy);
-        if (d < circle.rx - 1) continue;
-        const baseAngle = Math.atan2(dy, dx);
-        const alpha = d <= circle.rx + 1 ? 0 : Math.acos(Math.max(-1, Math.min(1, circle.rx / d)));
-        const tangAngle = obj.branch === 0 ? baseAngle + alpha : baseAngle - alpha;
-        const touchPt: Vec2 = {
-          x: circle.cx + Math.cos(tangAngle) * circle.rx,
-          y: circle.cy + Math.sin(tangAngle) * circle.rx,
-        };
-        const dir =
-          d <= circle.rx + 1
-            ? { x: -Math.sin(baseAngle), y: Math.cos(baseAngle) }
-            : normalize2(touchPt.x - pt.x, touchPt.y - pt.y);
-        const radDir = normalize2(touchPt.x - circle.cx, touchPt.y - circle.cy);
-        lines.set(obj.id, {
-          p1: { x: pt.x, y: pt.y },
-          p2: d <= circle.rx + 1 ? { x: pt.x + dir.x * 100, y: pt.y + dir.y * 100 } : touchPt,
-          dir,
-          infinite: true,
-          ray: false,
-          vector: false,
-          rightAngleAt: { vertex: touchPt, dir1: radDir, dir2: dir },
-          obj,
-        });
+        const sol = computeCircleTangents(
+          pt,
+          { cx: circle.cx, cy: circle.cy, r: circle.rx },
+          ON_CIRCLE_TOLERANCE_PX,
+        );
+        if (sol.mode === 'inside') continue;
+
+        if (sol.mode === 'on-circle') {
+          // Điểm nằm trên biên đường tròn -> chỉ dựng đúng 1 tiếp tuyến (branch 0), neo trực tiếp vào P
+          if (obj.branch === 1) continue;
+          const { dir, radDir } = sol.branch;
+          lines.set(obj.id, {
+            p1: { x: pt.x, y: pt.y },
+            p2: { x: pt.x + dir.x * 120, y: pt.y + dir.y * 120 },
+            dir,
+            infinite: true,
+            ray: false,
+            vector: false,
+            rightAngleAt: {
+              vertex: { x: pt.x, y: pt.y },
+              dir1: { x: -radDir.x, y: -radDir.y },
+              dir2: dir,
+              anchorPointId: obj.throughPointId,
+            },
+            obj,
+          });
+        } else {
+          const br = sol.branches[obj.branch];
+          lines.set(obj.id, {
+            p1: { x: pt.x, y: pt.y },
+            p2: br.touchPoint,
+            dir: br.dir,
+            infinite: true,
+            ray: false,
+            vector: false,
+            rightAngleAt: {
+              vertex: br.touchPoint,
+              dir1: { x: -br.radDir.x, y: -br.radDir.y },
+              dir2: { x: -br.dir.x, y: -br.dir.y },
+            },
+            obj,
+          });
+        }
       }
     } else if (obj.kind === 'geo-conic') {
       if (obj.conicMode === 'circle-center-point') {
         const c = points.get(obj.centerId);
         const t = points.get(obj.throughId);
         if (!c || !t) continue;
-        const r = Math.max(4, Math.hypot(t.x - c.x, t.y - c.y));
+        const dynamicR = Math.max(4, Math.hypot(t.x - c.x, t.y - c.y));
+        const r =
+          obj.radiusLocked && typeof obj.lockedRadius === 'number' && obj.lockedRadius >= 4
+            ? obj.lockedRadius
+            : dynamicR;
         conics.set(obj.id, { kind: 'circle', cx: c.x, cy: c.y, rx: r, ry: r, rotation: 0, obj });
       } else if (obj.conicMode === 'circle-3pts') {
         const a = points.get(obj.p1Id);
@@ -506,6 +599,82 @@ export function evaluateGeoScene(objects: readonly GeoObject[] | undefined): Eva
           rx: circum.r,
           ry: circum.r,
           rotation: 0,
+          obj,
+        });
+      } else if (obj.conicMode === 'incircle') {
+        const a = points.get(obj.p1Id);
+        const b = points.get(obj.p2Id);
+        const c = points.get(obj.p3Id);
+        if (!a || !b || !c) continue;
+        const inc = computeTriangleIncircle(a, b, c);
+        if (!inc) continue;
+        conics.set(obj.id, {
+          kind: 'circle',
+          cx: inc.cx,
+          cy: inc.cy,
+          rx: inc.r,
+          ry: inc.r,
+          rotation: 0,
+          obj,
+        });
+      } else if (obj.conicMode === 'semicircle') {
+        const a = points.get(obj.p1Id);
+        const b = points.get(obj.p2Id);
+        if (!a || !b) continue;
+        const cx = (a.x + b.x) / 2;
+        const cy = (a.y + b.y) / 2;
+        const r = Math.max(4, Math.hypot(b.x - a.x, b.y - a.y) / 2);
+        const startAngle = Math.atan2(a.y - cy, a.x - cx);
+        const endAngle = startAngle + Math.PI;
+        conics.set(obj.id, {
+          kind: 'semicircle',
+          cx,
+          cy,
+          rx: r,
+          ry: r,
+          rotation: 0,
+          startAngle,
+          endAngle,
+          counterclockwise: Boolean(obj.flip),
+          obj,
+        });
+      } else if (obj.conicMode === 'arc') {
+        const o = points.get(obj.centerId);
+        const a = points.get(obj.startId);
+        const b = points.get(obj.endId);
+        if (!o || !a || !b) continue;
+        const r = Math.max(4, Math.hypot(a.x - o.x, a.y - o.y));
+        const startAngle = Math.atan2(a.y - o.y, a.x - o.x);
+        const endAngle = Math.atan2(b.y - o.y, b.x - o.x);
+        conics.set(obj.id, {
+          kind: 'arc',
+          cx: o.x,
+          cy: o.y,
+          rx: r,
+          ry: r,
+          rotation: 0,
+          startAngle,
+          endAngle,
+          counterclockwise: false,
+          obj,
+        });
+      } else if (obj.conicMode === 'parabola') {
+        const v = points.get(obj.vertexId);
+        const p = points.get(obj.passId);
+        if (!v || !p) continue;
+        const pts = sampleGeometricParabola(v, p, {
+          axisOrientation: obj.axisOrientation ?? 'vertical',
+          axisAngleDeg: obj.axisAngleDeg,
+        });
+        if (pts.length < 3) continue;
+        conics.set(obj.id, {
+          kind: 'parabola',
+          cx: v.x,
+          cy: v.y,
+          rx: Math.max(12, Math.abs(p.x - v.x)),
+          ry: Math.max(12, Math.abs(p.y - v.y)),
+          rotation: 0,
+          parabolaPoints: pts,
           obj,
         });
       } else if (obj.conicMode === 'ellipse') {
@@ -527,6 +696,15 @@ export function evaluateGeoScene(objects: readonly GeoObject[] | undefined): Eva
         .map((p) => ({ x: p.x, y: p.y }));
       if (verts.length >= 3) {
         polygons.set(obj.id, { vertices: verts, obj });
+      }
+    } else if (obj.kind === 'geo-angle') {
+      const a = points.get(obj.p1Id);
+      const v = points.get(obj.vertexId);
+      const c = points.get(obj.p3Id);
+      if (!a || !v || !c) continue;
+      const geom = computeDynamicAngleGeometry(a, v, c);
+      if (geom) {
+        angles.set(obj.id, { geometry: geom, obj });
       }
     }
   }
@@ -569,6 +747,10 @@ export type GeoSceneHit =
   | {
       readonly kind: 'polygon';
       readonly id: string;
+    }
+  | {
+      readonly kind: 'angle';
+      readonly id: string;
     };
 
 function isPointInsidePolygon2D(x: number, y: number, vertices: readonly Vec2[]): boolean {
@@ -596,6 +778,9 @@ function getDirectGeoDependencies(obj: GeoObject): readonly string[] {
     if (obj.pointMode === 'centroid') return obj.pointIds;
     if (obj.pointMode === 'intersection') return [obj.obj1Id, obj.obj2Id];
     if (obj.pointMode === 'projection') return [obj.sourcePointId, obj.lineId];
+    if (obj.pointMode === 'tangent-touch') return [obj.throughPointId, obj.circleId];
+    if (obj.pointMode === 'reflect-line') return [obj.sourcePointId, obj.axisLineId];
+    if (obj.pointMode === 'reflect-point') return [obj.sourcePointId, obj.centerPointId];
     return [];
   }
   if (obj.kind === 'geo-line') {
@@ -625,9 +810,17 @@ function getDirectGeoDependencies(obj: GeoObject): readonly string[] {
   }
   if (obj.kind === 'geo-conic') {
     if (obj.conicMode === 'circle-center-point') return [obj.centerId, obj.throughId];
-    if (obj.conicMode === 'circle-3pts') return [obj.p1Id, obj.p2Id, obj.p3Id];
+    if (obj.conicMode === 'circle-3pts' || obj.conicMode === 'incircle') {
+      return [obj.p1Id, obj.p2Id, obj.p3Id];
+    }
+    if (obj.conicMode === 'semicircle') return [obj.p1Id, obj.p2Id];
+    if (obj.conicMode === 'arc') return [obj.centerId, obj.startId, obj.endId];
+    if (obj.conicMode === 'parabola') return [obj.vertexId, obj.passId];
     if (obj.conicMode === 'ellipse') return [obj.centerId, obj.axis1Id, obj.axis2Id];
     return [];
+  }
+  if (obj.kind === 'geo-angle') {
+    return [obj.p1Id, obj.vertexId, obj.p3Id];
   }
   return obj.pointIds;
 }
@@ -833,8 +1026,25 @@ export function hitTestGeoScene(
     }
   }
 
-  // 4. Bắt Đường tròn / Elip
+  // 4. Bắt Đường tròn / Nửa đường tròn / Cung tròn / Elip / Parabol
   for (const [id, conic] of scene.conics.entries()) {
+    if (conic.kind === 'parabola' && conic.parabolaPoints && conic.parabolaPoints.length >= 2) {
+      for (let i = 0; i < conic.parabolaPoints.length - 1; i += 1) {
+        const a = conic.parabolaPoints[i]!;
+        const b = conic.parabolaPoints[i + 1]!;
+        const { foot, t } = projectPointOntoLine({ x, y }, a, b);
+        const clampedT = Math.max(0, Math.min(1, t));
+        const px = a.x + (b.x - a.x) * clampedT;
+        const py = a.y + (b.y - a.y) * clampedT;
+        const d = Math.hypot(x - px, y - py);
+        if (d <= bestCurveDist) {
+          bestCurveDist = d;
+          bestCurve = { kind: 'conic', id, projX: foot.x, projY: foot.y, angleRad: 0 };
+        }
+      }
+      continue;
+    }
+
     const dx = x - conic.cx;
     const dy = y - conic.cy;
     const cosR = Math.cos(-conic.rotation);
@@ -842,6 +1052,23 @@ export function hitTestGeoScene(
     const lx = dx * cosR - dy * sinR;
     const ly = dx * sinR + dy * cosR;
     const angleRad = Math.atan2(ly / Math.max(1, conic.ry), lx / Math.max(1, conic.rx));
+
+    // Nếu là nửa đường tròn hoặc cung tròn, kiểm tra góc có nằm trong khoảng quét không
+    if (
+      (conic.kind === 'semicircle' || conic.kind === 'arc') &&
+      conic.startAngle !== undefined &&
+      conic.endAngle !== undefined
+    ) {
+      const twoPi = Math.PI * 2;
+      const norm = (a: number) => ((a % twoPi) + twoPi) % twoPi;
+      const s = norm(conic.startAngle);
+      const e = norm(conic.endAngle);
+      const cur = norm(angleRad);
+      const span = conic.counterclockwise ? norm(s - e) : norm(e - s);
+      const offset = conic.counterclockwise ? norm(s - cur) : norm(cur - s);
+      if (offset > span + 0.12) continue;
+    }
+
     const ex = Math.cos(angleRad) * conic.rx;
     const ey = Math.sin(angleRad) * conic.ry;
     const projX = conic.cx + ex * Math.cos(conic.rotation) - ey * Math.sin(conic.rotation);
@@ -854,6 +1081,18 @@ export function hitTestGeoScene(
   }
 
   if (bestCurve) return bestCurve;
+
+  // 4b. Bắt Góc động (khi bật chọn/xóa)
+  if (opts?.includePolygons) {
+    for (const [id, angleItem] of scene.angles.entries()) {
+      const g = angleItem.geometry;
+      const anchorX = g.vertex.x + g.bisectorDir.x * 24;
+      const anchorY = g.vertex.y + g.bisectorDir.y * 24;
+      if (Math.hypot(x - anchorX, y - anchorY) <= 18) {
+        return { kind: 'angle', id };
+      }
+    }
+  }
 
   // 5. Bắt vùng trong Đa giác / Mặt phẳng (khi bật includePolygons cho Di chuyển / Chọn / Tẩy)
   if (opts?.includePolygons) {
@@ -979,29 +1218,71 @@ export function renderGeoSceneOnCanvas(
     ctx.restore();
   }
 
-  // 2. Đường tròn & Elip
+  // 2. Đường tròn, Nửa đường tròn, Cung tròn, Elip & Parabol hình học
   for (const [id, conic] of scene.conics.entries()) {
     const isSel = isIdSelected(id);
     const isHov = overlay?.hoveredHit?.kind === 'conic' && overlay.hoveredHit.id === id;
     ctx.save();
+
+    const traceConicPath = () => {
+      ctx.beginPath();
+      if (conic.kind === 'parabola' && conic.parabolaPoints && conic.parabolaPoints.length >= 2) {
+        ctx.moveTo(conic.parabolaPoints[0]!.x, conic.parabolaPoints[0]!.y);
+        for (let i = 1; i < conic.parabolaPoints.length; i += 1) {
+          ctx.lineTo(conic.parabolaPoints[i]!.x, conic.parabolaPoints[i]!.y);
+        }
+      } else if (
+        (conic.kind === 'semicircle' || conic.kind === 'arc') &&
+        conic.startAngle !== undefined &&
+        conic.endAngle !== undefined
+      ) {
+        ctx.arc(
+          conic.cx,
+          conic.cy,
+          conic.rx,
+          conic.startAngle,
+          conic.endAngle,
+          Boolean(conic.counterclockwise),
+        );
+      } else {
+        ctx.ellipse(conic.cx, conic.cy, conic.rx, conic.ry, conic.rotation, 0, Math.PI * 2);
+      }
+    };
+
     if (isSel) {
       ctx.strokeStyle = hexToRgba2D(conic.obj.color, 0.2);
       ctx.lineWidth = conic.obj.width + 6;
-      ctx.beginPath();
-      ctx.ellipse(conic.cx, conic.cy, conic.rx, conic.ry, conic.rotation, 0, Math.PI * 2);
+      traceConicPath();
       ctx.stroke();
     }
     ctx.strokeStyle = conic.obj.color;
     ctx.lineWidth = isSel || isHov ? conic.obj.width + 1.2 : conic.obj.width;
     ctx.setLineDash(conic.obj.style === 'dashed' ? [7, 5] : []);
-    ctx.beginPath();
-    ctx.ellipse(conic.cx, conic.cy, conic.rx, conic.ry, conic.rotation, 0, Math.PI * 2);
-    if (conic.obj.fillOpacity && conic.obj.fillOpacity > 0) {
+    traceConicPath();
+    if (
+      conic.kind !== 'parabola' &&
+      'fillOpacity' in conic.obj &&
+      conic.obj.fillOpacity &&
+      conic.obj.fillOpacity > 0
+    ) {
       ctx.fillStyle = hexToRgba2D(conic.obj.color, conic.obj.fillOpacity);
       ctx.fill();
     }
     ctx.stroke();
     ctx.restore();
+  }
+
+  // 2b. Góc động (tự chuyển ô vuông ⊥ khi |góc - 90°| <= 0.5°, hỗ trợ 1/2/3 cung & hiện số độ)
+  for (const [id, angleItem] of scene.angles.entries()) {
+    const isSel = isIdSelected(id);
+    const isHov = overlay?.hoveredHit?.kind === 'angle' && overlay.hoveredHit.id === id;
+    renderDynamicAngleOnCanvas(ctx, angleItem.geometry, {
+      color: angleItem.obj.color,
+      arcCount: angleItem.obj.arcCount,
+      showDegrees: angleItem.obj.showDegrees,
+      label: angleItem.obj.label,
+      selected: isSel || isHov,
+    });
   }
 
   // 3. Đường trung tuyến của các Trọng tâm (nếu bật showMedians)
@@ -1091,27 +1372,17 @@ export function renderGeoSceneOnCanvas(
       );
     }
 
-    // Ký hiệu vạch cạnh bằng nhau (1, 2, 3 vạch) trên đoạn thẳng
-    const tickMarks =
-      'tickMarks' in line.obj && typeof line.obj.tickMarks === 'number' ? line.obj.tickMarks : 0;
-    if (tickMarks > 0 && !line.infinite && !line.ray) {
-      const mx = (line.p1.x + line.p2.x) / 2;
-      const my = (line.p1.y + line.p2.y) / 2;
-      const nx = -line.dir.y;
-      const ny = line.dir.x;
-      const tickHalf = 6.5;
-      const spacing = 4.5;
-      ctx.setLineDash([]);
-      ctx.lineWidth = 1.65;
-      for (let k = 0; k < tickMarks; k += 1) {
-        const offset = (k - (tickMarks - 1) / 2) * spacing;
-        const cx = mx + line.dir.x * offset;
-        const cy = my + line.dir.y * offset;
-        ctx.beginPath();
-        ctx.moveTo(cx - nx * tickHalf, cy - ny * tickHalf);
-        ctx.lineTo(cx + nx * tickHalf, cy + ny * tickHalf);
-        ctx.stroke();
-      }
+    // Ký hiệu đoạn thẳng động (|, ||, |||, >, >>) căn giữa & xoay khớp 100% theo đoạn thẳng
+    const effectiveMark = resolveEffectiveSegmentMark(line.obj);
+    if (effectiveMark !== 'none' && !line.infinite && !line.ray) {
+      renderSegmentMarkOnCanvas(
+        ctx,
+        line.p1,
+        line.p2,
+        effectiveMark,
+        line.obj.color,
+        Math.max(1.6, line.obj.width * 0.85),
+      );
     }
 
     // Nhãn tên đoạn / đường (VD: a, b, h, d)
@@ -1180,6 +1451,64 @@ export function renderGeoSceneOnCanvas(
       if (circum) {
         ctx.beginPath();
         ctx.arc(circum.cx, circum.cy, circum.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else if (overlay.activeGeoTool === 'incircle' && pendingPts.length === 2) {
+      const inc = computeTriangleIncircle(pendingPts[0]!, pendingPts[1]!, cur);
+      if (inc) {
+        ctx.beginPath();
+        ctx.arc(inc.cx, inc.cy, inc.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else if (overlay.activeGeoTool === 'semicircle' && pendingPts.length === 1) {
+      const a = pendingPts[0]!;
+      const cx = (a.x + cur.x) / 2;
+      const cy = (a.y + cur.y) / 2;
+      const r = Math.hypot(cur.x - a.x, cur.y - a.y) / 2;
+      const startAngle = Math.atan2(a.y - cy, a.x - cx);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, startAngle, startAngle + Math.PI, false);
+      ctx.stroke();
+    } else if (overlay.activeGeoTool === 'arc' && pendingPts.length === 2) {
+      const o = pendingPts[0]!;
+      const a = pendingPts[1]!;
+      const r = Math.hypot(a.x - o.x, a.y - o.y);
+      const startAngle = Math.atan2(a.y - o.y, a.x - o.x);
+      const endAngle = Math.atan2(cur.y - o.y, cur.x - o.x);
+      ctx.beginPath();
+      ctx.arc(o.x, o.y, r, startAngle, endAngle, false);
+      ctx.stroke();
+    } else if (overlay.activeGeoTool === 'parabola' && pendingPts.length === 1) {
+      const pts = sampleGeometricParabola(pendingPts[0]!, cur, { axisOrientation: 'vertical' });
+      if (pts.length >= 2) {
+        ctx.beginPath();
+        ctx.moveTo(pts[0]!.x, pts[0]!.y);
+        for (let i = 1; i < pts.length; i += 1) {
+          ctx.lineTo(pts[i]!.x, pts[i]!.y);
+        }
+        ctx.stroke();
+      }
+    } else if (
+      (overlay.activeGeoTool === 'poly-equilateral' ||
+        overlay.activeGeoTool === 'poly-square' ||
+        overlay.activeGeoTool === 'poly-rhombus' ||
+        overlay.activeGeoTool === 'poly-trapezoid' ||
+        overlay.activeGeoTool === 'poly-hexagon') &&
+      pendingPts.length === 1
+    ) {
+      const verts = computeQuickPolygonVertices(
+        overlay.activeGeoTool as GeoQuickPolygonPreset,
+        pendingPts[0]!,
+        cur,
+      );
+      if (verts.length >= 3) {
+        ctx.beginPath();
+        ctx.moveTo(verts[0]!.x, verts[0]!.y);
+        for (let i = 1; i < verts.length; i += 1) {
+          ctx.lineTo(verts[i]!.x, verts[i]!.y);
+        }
+        ctx.closePath();
+        ctx.fill();
         ctx.stroke();
       }
     } else if (

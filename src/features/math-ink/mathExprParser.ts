@@ -412,3 +412,5 @@ export function computeDefiniteIntegral(
 
   return (sum * h) / 3;
 }
+
+export { formatMathExpressionPretty } from './geoDynamicMarks';

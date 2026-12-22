@@ -36,6 +36,21 @@ export type ShapeToolKind =
 export type InkActiveTool =
   'pen' | 'shape' | 'eraser' | 'select' | 'pan' | 'text' | 'laser' | 'geo' | 'space-cut';
 
+export type GeoSegmentMarkKind =
+  | 'none'
+  | 'tick-1'
+  | 'tick-2'
+  | 'tick-3'
+  | 'parallel-1'
+  | 'parallel-2';
+
+export type GeoQuickPolygonPreset =
+  | 'poly-equilateral'
+  | 'poly-square'
+  | 'poly-rhombus'
+  | 'poly-trapezoid'
+  | 'poly-hexagon';
+
 export type GeoToolKind =
   | 'move'
   | 'eraser'
@@ -57,7 +72,15 @@ export type GeoToolKind =
   | 'polygon'
   | 'circle-center-point'
   | 'circle-3pts'
-  | 'ellipse';
+  | 'incircle'
+  | 'semicircle'
+  | 'arc'
+  | 'parabola'
+  | 'ellipse'
+  | 'reflect-line'
+  | 'reflect-point'
+  | 'angle'
+  | GeoQuickPolygonPreset;
 
 export type GeoPointObject =
   | {
@@ -133,6 +156,37 @@ export type GeoPointObject =
       readonly label: string;
       readonly color: string;
       readonly showLabel?: boolean;
+    }
+  | {
+      readonly id: string;
+      readonly kind: 'geo-point';
+      readonly pointMode: 'tangent-touch';
+      readonly throughPointId: string;
+      readonly circleId: string;
+      readonly branch: 0 | 1;
+      readonly label: string;
+      readonly color: string;
+      readonly showLabel?: boolean;
+    }
+  | {
+      readonly id: string;
+      readonly kind: 'geo-point';
+      readonly pointMode: 'reflect-line';
+      readonly sourcePointId: string;
+      readonly axisLineId: string;
+      readonly label: string;
+      readonly color: string;
+      readonly showLabel?: boolean;
+    }
+  | {
+      readonly id: string;
+      readonly kind: 'geo-point';
+      readonly pointMode: 'reflect-point';
+      readonly sourcePointId: string;
+      readonly centerPointId: string;
+      readonly label: string;
+      readonly color: string;
+      readonly showLabel?: boolean;
     };
 
 export type GeoLineObject =
@@ -146,8 +200,10 @@ export type GeoLineObject =
       readonly color: string;
       readonly width: number;
       readonly label?: string;
-      /** Số vạch ký hiệu đoạn thẳng bằng nhau (0 = không, 1 = |, 2 = ||, 3 = |||) */
+      /** Số vạch ký hiệu đoạn thẳng bằng nhau (tương thích ngược vở cũ) */
       readonly tickMarks?: 0 | 1 | 2 | 3;
+      /** Ký hiệu đoạn thẳng động (|, ||, |||, >, >>) */
+      readonly segmentMark?: GeoSegmentMarkKind;
     }
   | {
       readonly id: string;
@@ -160,6 +216,7 @@ export type GeoLineObject =
       readonly width: number;
       readonly label?: string;
       readonly tickMarks?: 0 | 1 | 2 | 3;
+      readonly segmentMark?: GeoSegmentMarkKind;
     }
   | {
       readonly id: string;
@@ -172,6 +229,7 @@ export type GeoLineObject =
       readonly color: string;
       readonly width: number;
       readonly label?: string;
+      readonly segmentMark?: GeoSegmentMarkKind;
     }
   | {
       readonly id: string;
@@ -184,6 +242,7 @@ export type GeoLineObject =
       readonly color: string;
       readonly width: number;
       readonly label?: string;
+      readonly segmentMark?: GeoSegmentMarkKind;
     };
 
 export type GeoConicObject =
@@ -197,11 +256,14 @@ export type GeoConicObject =
       readonly color: string;
       readonly width: number;
       readonly fillOpacity?: number;
+      /** Khóa bán kính R cố định — kéo điểm trên biên chỉ xoay góc θ quanh tâm O */
+      readonly radiusLocked?: boolean;
+      readonly lockedRadius?: number;
     }
   | {
       readonly id: string;
       readonly kind: 'geo-conic';
-      readonly conicMode: 'circle-3pts';
+      readonly conicMode: 'circle-3pts' | 'incircle';
       readonly p1Id: string;
       readonly p2Id: string;
       readonly p3Id: string;
@@ -209,6 +271,44 @@ export type GeoConicObject =
       readonly color: string;
       readonly width: number;
       readonly fillOpacity?: number;
+    }
+  | {
+      readonly id: string;
+      readonly kind: 'geo-conic';
+      readonly conicMode: 'semicircle';
+      readonly p1Id: string;
+      readonly p2Id: string;
+      readonly style: 'solid' | 'dashed';
+      readonly color: string;
+      readonly width: number;
+      readonly fillOpacity?: number;
+      /** Lật chiều nửa đường tròn (mặc định chiều dương ngược kim đồng hồ) */
+      readonly flip?: boolean;
+    }
+  | {
+      readonly id: string;
+      readonly kind: 'geo-conic';
+      readonly conicMode: 'arc';
+      readonly centerId: string;
+      readonly startId: string;
+      readonly endId: string;
+      readonly style: 'solid' | 'dashed';
+      readonly color: string;
+      readonly width: number;
+      readonly fillOpacity?: number;
+    }
+  | {
+      readonly id: string;
+      readonly kind: 'geo-conic';
+      readonly conicMode: 'parabola';
+      readonly vertexId: string;
+      readonly passId: string;
+      /** Hướng trục đối xứng: 'vertical' (thẳng đứng), 'horizontal' (nằm ngang) hoặc góc quay tự do (độ) */
+      readonly axisOrientation?: 'vertical' | 'horizontal' | 'free';
+      readonly axisAngleDeg?: number;
+      readonly style: 'solid' | 'dashed';
+      readonly color: string;
+      readonly width: number;
     }
   | {
       readonly id: string;
@@ -223,6 +323,20 @@ export type GeoConicObject =
       readonly fillOpacity?: number;
     };
 
+export interface GeoAngleObject {
+  readonly id: string;
+  readonly kind: 'geo-angle';
+  readonly p1Id: string;
+  readonly vertexId: string;
+  readonly p3Id: string;
+  readonly color: string;
+  /** Số cung đồng tâm biểu thị góc bằng nhau (1, 2 hoặc 3; tự chuyển ô vuông ở 90° ± 0.5°) */
+  readonly arcCount?: 1 | 2 | 3;
+  /** Bật/tắt hiển thị số đo độ (VD: 60°, 90°) */
+  readonly showDegrees?: boolean;
+  readonly label?: string;
+}
+
 export interface GeoPolygonObject {
   readonly id: string;
   readonly kind: 'geo-polygon';
@@ -234,7 +348,12 @@ export interface GeoPolygonObject {
   readonly label?: string;
 }
 
-export type GeoObject = GeoPointObject | GeoLineObject | GeoConicObject | GeoPolygonObject;
+export type GeoObject =
+  | GeoPointObject
+  | GeoLineObject
+  | GeoConicObject
+  | GeoPolygonObject
+  | GeoAngleObject;
 
 export type VariationTableMode = 'variation' | 'sign';
 export type VariationMarkerKind = 'zero' | 'double-bar' | 'bar' | 'none';

@@ -8,7 +8,6 @@ import {
   Sparkles,
   Tag,
   Trash2,
-  X,
 } from 'lucide-react';
 import {
   type FC,
@@ -32,6 +31,7 @@ import {
   type Solid3DSceneHit,
 } from '@/features/math-ink';
 import { cn } from '@/shared/lib/cn';
+import { DockedMathPanel } from './DockedMathPanel';
 
 export interface Solid3DPopoverProps {
   /** Nếu truyền vào -> mở ở chế độ chỉnh sửa trực tiếp hình 3D đang chọn trên trang */
@@ -39,6 +39,7 @@ export interface Solid3DPopoverProps {
   readonly onInsert: (solid: Omit<Ink3DSolidItem, 'id' | 'x' | 'y'>) => void;
   readonly onUpdateExisting?: (solidId: string, patch: Partial<Ink3DSolidItem>) => void;
   readonly onClose: () => void;
+  readonly smartDarkBoard?: boolean;
 }
 
 const SOLID_COLORS = ['#111827', '#1D4ED8', '#DC2626', '#1B5E4A', '#9E763B', '#FFFFFF'] as const;
@@ -93,6 +94,7 @@ export const Solid3DPopover: FC<Solid3DPopoverProps> = ({
   onInsert,
   onUpdateExisting,
   onClose,
+  smartDarkBoard = false,
 }) => {
   const isEditing = Boolean(initialSolid && onUpdateExisting);
 
@@ -785,26 +787,15 @@ export const Solid3DPopover: FC<Solid3DPopoverProps> = ({
   };
 
   return (
-    <div
-      data-testid="solid-3d-popover"
-      className="w-[min(94vw,416px)] space-y-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-4 text-[var(--text-main)] shadow-2xl"
+    <DockedMathPanel
+      testId="solid-3d-popover"
+      title={isEditing ? 'Chỉnh sửa Hình Không Gian 3D' : 'Hình Không Gian 3D & Mặt Phẳng'}
+      subtitle="Kéo xoay 360° hoặc bấm đỉnh/cạnh dựng nhanh"
+      icon={<Box className="h-3.5 w-3.5" aria-hidden="true" />}
+      onClose={onClose}
+      closeAriaLabel="Đóng bảng hình không gian 3D"
+      smartDarkBoard={smartDarkBoard}
     >
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <Box className="h-4 w-4 text-[var(--accent-os)]" aria-hidden="true" />
-          <h3 className="font-serif text-sm font-semibold">
-            {isEditing ? 'Chỉnh sửa Hình Không Gian 3D' : 'Tạo Hình Không Gian 3D & Mặt Phẳng'}
-          </h3>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Đóng bảng hình không gian 3D"
-          className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-main)]"
-        >
-          <X className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
-      </div>
 
       {/* 9 mẫu khối & mặt phẳng chuẩn */}
       <div className="grid grid-cols-3 gap-1.5">
@@ -1747,7 +1738,7 @@ export const Solid3DPopover: FC<Solid3DPopoverProps> = ({
           </button>
         </div>
       </div>
-    </div>
+    </DockedMathPanel>
   );
 };
 

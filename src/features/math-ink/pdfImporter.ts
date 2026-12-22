@@ -76,10 +76,15 @@ export async function inspectPdfPageCount(file: File): Promise<number> {
   ]);
   pdfjsLib.GlobalWorkerOptions.workerSrc = workerMod.default;
   const data = new Uint8Array(await file.arrayBuffer());
-  const doc = await pdfjsLib.getDocument({ data }).promise;
-  const count = doc.numPages;
-  await doc.destroy();
-  return count;
+  const loadingTask = pdfjsLib.getDocument({ data });
+  try {
+    const doc = await loadingTask.promise;
+    const count = doc.numPages;
+    await doc.cleanup();
+    return count;
+  } finally {
+    await loadingTask.destroy();
+  }
 }
 
 /**
@@ -100,7 +105,8 @@ export async function importPdfFile(
 
   const basePageWidth = options.basePageWidth ?? PAGE_DIMENSIONS.portrait.width;
   const data = new Uint8Array(await file.arrayBuffer());
-  const doc = await pdfjsLib.getDocument({ data }).promise;
+  const loadingTask = pdfjsLib.getDocument({ data });
+  const doc = await loadingTask.promise;
 
   try {
     const totalPagesInPdf = doc.numPages;
@@ -170,7 +176,8 @@ export async function importPdfFile(
 
     return { pages, totalPagesInPdf };
   } finally {
-    await doc.destroy();
+    await doc.cleanup();
+    await loadingTask.destroy();
   }
 }
 

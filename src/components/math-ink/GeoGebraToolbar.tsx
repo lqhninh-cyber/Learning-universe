@@ -1,9 +1,22 @@
-import { Check, ChevronDown, Eraser, Eye, EyeOff, MousePointer2, Trash2, X } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  Eraser,
+  Eye,
+  EyeOff,
+  Lock,
+  MousePointer2,
+  Trash2,
+  Unlock,
+  X,
+} from 'lucide-react';
 import { type FC, useEffect, useRef, useState } from 'react';
 import {
   formatRatioLabel,
   parseRatioInput,
+  resolveEffectiveSegmentMark,
   type GeoObject,
+  type GeoSegmentMarkKind,
   type GeoToolKind,
 } from '@/features/math-ink';
 import { cn } from '@/shared/lib/cn';
@@ -20,9 +33,12 @@ export interface GeoGebraToolbarProps {
   readonly onCancelPending: () => void;
   readonly onClosePolygon?: () => void;
   readonly selectedObject: GeoObject | null;
+  /** Bán kính hiện tại của đường tròn đang chọn (dùng ghi `lockedRadius` khi bật Khóa R) */
+  readonly selectedCircleRadius?: number | null;
   readonly onUpdateSelected: (patch: Partial<GeoObject>) => void;
   readonly onDeleteSelected: () => void;
   readonly onExitGeoMode: () => void;
+  readonly smartDarkBoard?: boolean;
 }
 
 interface GeoToolDef {
@@ -107,34 +123,94 @@ const GEO_TOOL_GROUPS: readonly GeoToolGroup[] = [
       {
         id: 'tangent',
         label: 'Tiếp tuyến đường tròn',
-        shortHint: 'Chọn 1 điểm rồi chọn đường tròn',
+        shortHint: '1 tiếp tuyến khi P nằm trên (O), 2 tiếp tuyến PT₁, PT₂ khi P ngoài (O)',
+      },
+      {
+        id: 'angle',
+        label: 'Góc động (∠ABC · tự ⊥ 90°)',
+        shortHint: 'Chọn 3 điểm A, B, C (B là đỉnh) · tự chuyển ô vuông ở 90° ± 0.5°',
+      },
+      {
+        id: 'reflect-line',
+        label: 'Đối xứng trục',
+        shortHint: 'Chọn đối tượng (điểm / đoạn / tròn / đa giác) rồi chọn đường trục',
+      },
+      {
+        id: 'reflect-point',
+        label: 'Đối xứng tâm',
+        shortHint: 'Chọn đối tượng rồi chọn điểm tâm đối xứng O',
       },
     ],
   },
   {
     id: 'polygon',
-    label: 'Đa giác / MP',
+    label: 'Đa giác / Mẫu',
     tools: [
       {
         id: 'polygon',
-        label: 'Đa giác / Mặt phẳng tô màu',
+        label: 'Đa giác / Mặt phẳng tự do',
         shortHint: 'Chạm lần lượt các đỉnh rồi chạm đỉnh đầu (hoặc bấm Khép kín)',
+      },
+      {
+        id: 'poly-equilateral',
+        label: 'Tam giác đều',
+        shortHint: 'Chọn hoặc kéo 2 đỉnh cạnh đáy để dựng tam giác đều chuẩn',
+      },
+      {
+        id: 'poly-square',
+        label: 'Hình vuông',
+        shortHint: 'Chọn hoặc kéo 2 đỉnh cạnh đáy để dựng hình vuông',
+      },
+      {
+        id: 'poly-rhombus',
+        label: 'Hình thoi',
+        shortHint: 'Chọn hoặc kéo 2 đầu đường chéo để dựng hình thoi',
+      },
+      {
+        id: 'poly-trapezoid',
+        label: 'Hình thang cân',
+        shortHint: 'Chọn hoặc kéo 2 đầu đáy lớn để dựng hình thang cân',
+      },
+      {
+        id: 'poly-hexagon',
+        label: 'Lục giác đều',
+        shortHint: 'Chọn tâm rồi kéo tới đỉnh đầu tiên để dựng lục giác đều',
       },
     ],
   },
   {
     id: 'conics',
-    label: 'Tròn / Elip',
+    label: 'Tròn / Cung / Parabol',
     tools: [
       {
         id: 'circle-center-point',
         label: 'Đường tròn (Tâm & Điểm)',
-        shortHint: 'Chọn tâm O rồi chọn (hoặc kéo tới) 1 điểm trên đường tròn',
+        shortHint: 'Chọn tâm O rồi kéo ra biên (giữ Shift hoặc bật Khóa R để xoay góc θ)',
       },
       {
         id: 'circle-3pts',
-        label: 'Đường tròn qua 3 điểm',
-        shortHint: 'Đường tròn ngoại tiếp qua 3 điểm A, B, C',
+        label: 'Đường tròn ngoại tiếp (3 đỉnh)',
+        shortHint: 'Chọn 3 đỉnh A, B, C để dựng đường tròn ngoại tiếp tam giác',
+      },
+      {
+        id: 'incircle',
+        label: 'Đường tròn nội tiếp tam giác',
+        shortHint: 'Chọn 3 đỉnh A, B, C để dựng đường tròn nội tiếp động',
+      },
+      {
+        id: 'semicircle',
+        label: 'Nửa đường tròn',
+        shortHint: 'Chọn 2 đầu đường kính A, B (tự tính tâm trung điểm và bán kính)',
+      },
+      {
+        id: 'arc',
+        label: 'Cung tròn (O, A, B)',
+        shortHint: 'Chọn tâm O, điểm đầu A, rồi điểm cuối B xác định góc quét',
+      },
+      {
+        id: 'parabola',
+        label: 'Parabol hình học',
+        shortHint: 'Chọn đỉnh V rồi chọn 1 điểm P parabol đi qua',
       },
       {
         id: 'ellipse',
@@ -143,6 +219,19 @@ const GEO_TOOL_GROUPS: readonly GeoToolGroup[] = [
       },
     ],
   },
+];
+
+const SEGMENT_MARK_OPTIONS: ReadonlyArray<{
+  readonly id: GeoSegmentMarkKind;
+  readonly label: string;
+  readonly title: string;
+}> = [
+  { id: 'none', label: 'Không', title: 'Bỏ ký hiệu trên đoạn thẳng' },
+  { id: 'tick-1', label: '|', title: '1 vạch (đoạn bằng nhau)' },
+  { id: 'tick-2', label: '||', title: '2 vạch (đoạn bằng nhau)' },
+  { id: 'tick-3', label: '|||', title: '3 vạch (đoạn bằng nhau)' },
+  { id: 'parallel-1', label: '>', title: '1 mũi tên song song' },
+  { id: 'parallel-2', label: '>>', title: '2 mũi tên song song' },
 ];
 
 const GEO_COLORS = ['#1D4ED8', '#111827', '#DC2626', '#1B5E4A', '#D97706', '#7C3AED'] as const;
@@ -260,6 +349,96 @@ const GeoToolGlyph: FC<{ readonly tool: GeoToolKind }> = ({ tool }) => {
       </svg>
     );
   }
+  if (tool === 'angle') {
+    return (
+      <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none">
+        <path d="M16 15H4L13 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M9.8 15a5.8 5.8 0 0 0-2.1-4.5" stroke="currentColor" strokeWidth="1.5" />
+      </svg>
+    );
+  }
+  if (tool === 'semicircle' || tool === 'arc') {
+    return (
+      <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none">
+        <path
+          d={tool === 'semicircle' ? 'M3 13a7 7 0 0 1 14 0' : 'M4 14a7 7 0 0 1 11-7'}
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+        />
+        <circle cx="10" cy="13" r="1.6" fill="currentColor" />
+      </svg>
+    );
+  }
+  if (tool === 'parabola') {
+    return (
+      <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none">
+        <path
+          d="M3 4Q10 21 17 4"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+        />
+        <circle cx="10" cy="12.5" r="1.8" fill="currentColor" />
+      </svg>
+    );
+  }
+  if (tool === 'reflect-line' || tool === 'reflect-point') {
+    return (
+      <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none">
+        {tool === 'reflect-line' ? (
+          <line
+            x1="10"
+            y1="2"
+            x2="10"
+            y2="18"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeDasharray="2 2"
+          />
+        ) : (
+          <circle cx="10" cy="10" r="2" fill="currentColor" />
+        )}
+        <circle cx="4.5" cy="7" r="2.2" fill="currentColor" />
+        <circle
+          cx="15.5"
+          cy={tool === 'reflect-line' ? '7' : '13'}
+          r="2.2"
+          stroke="currentColor"
+          strokeWidth="1.5"
+        />
+      </svg>
+    );
+  }
+  if (
+    tool === 'poly-equilateral' ||
+    tool === 'poly-square' ||
+    tool === 'poly-rhombus' ||
+    tool === 'poly-trapezoid' ||
+    tool === 'poly-hexagon'
+  ) {
+    const pts =
+      tool === 'poly-equilateral'
+        ? '10,3 17,16 3,16'
+        : tool === 'poly-square'
+          ? '4,4 16,4 16,16 4,16'
+          : tool === 'poly-rhombus'
+            ? '10,3 17,10 10,17 3,10'
+            : tool === 'poly-trapezoid'
+              ? '6,5 14,5 17,15 3,15'
+              : '10,2.5 16.5,6.2 16.5,13.8 10,17.5 3.5,13.8 3.5,6.2';
+    return (
+      <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none">
+        <polygon
+          points={pts}
+          fill="currentColor"
+          fillOpacity="0.16"
+          stroke="currentColor"
+          strokeWidth="1.6"
+        />
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none">
       {tool === 'ellipse' ? (
@@ -267,7 +446,16 @@ const GeoToolGlyph: FC<{ readonly tool: GeoToolKind }> = ({ tool }) => {
       ) : (
         <circle cx="10" cy="10" r="6.5" stroke="currentColor" strokeWidth="1.6" />
       )}
-      <circle cx="10" cy="10" r="1.9" fill="currentColor" />
+      {tool === 'incircle' ? (
+        <polygon
+          points="10,2 18,16 2,16"
+          stroke="currentColor"
+          strokeWidth="1.2"
+          opacity="0.6"
+        />
+      ) : (
+        <circle cx="10" cy="10" r="1.9" fill="currentColor" />
+      )}
     </svg>
   );
 };
@@ -284,9 +472,11 @@ export const GeoGebraToolbar: FC<GeoGebraToolbarProps> = ({
   onCancelPending,
   onClosePolygon,
   selectedObject,
+  selectedCircleRadius = null,
   onUpdateSelected,
   onDeleteSelected,
   onExitGeoMode,
+  smartDarkBoard = false,
 }) => {
   const [openGroupId, setOpenGroupId] = useState<string | null>(null);
   const [ratioDraft, setRatioDraft] = useState<string | null>(null);
@@ -302,18 +492,19 @@ export const GeoGebraToolbar: FC<GeoGebraToolbarProps> = ({
     return () => window.removeEventListener('pointerdown', onDocPointerDown);
   }, []);
 
-  const currentTickMarks =
-    selectedObject?.kind === 'geo-line' &&
-    'tickMarks' in selectedObject &&
-    typeof selectedObject.tickMarks === 'number'
-      ? selectedObject.tickMarks
-      : 0;
+  const currentSegmentMark: GeoSegmentMarkKind =
+    selectedObject?.kind === 'geo-line' ? resolveEffectiveSegmentMark(selectedObject) : 'none';
 
   return (
     <div
       ref={barRef}
       data-testid="geogebra-toolbar"
-      className="relative z-40 flex flex-wrap items-center justify-between gap-2.5 border-b border-[#1D4ED8]/20 bg-[#F3F7FD] px-4 py-2 text-[13px] dark:border-[#60A5FA]/20 dark:bg-[#111B26]"
+      className={cn(
+        'relative z-40 flex flex-wrap items-center justify-between gap-2.5 border-b px-4 py-2 text-[13px]',
+        smartDarkBoard
+          ? 'border-slate-700/80 bg-[#141A24] text-slate-100'
+          : 'border-[#1D4ED8]/20 bg-[#F3F7FD] dark:border-[#60A5FA]/20 dark:bg-[#111B26]',
+      )}
     >
       {/* TRÁI: Di chuyển · Tẩy nhanh · 5 nhóm công cụ dựng hình động kiểu GeoGebra */}
       <div className="flex flex-wrap items-center gap-1.5">
@@ -609,23 +800,43 @@ export const GeoGebraToolbar: FC<GeoGebraToolbarProps> = ({
                 )}
 
                 {(selectedObject.lineMode === 'segment' ||
-                  selectedObject.lineMode === 'altitude') && (
+                  selectedObject.lineMode === 'altitude' ||
+                  selectedObject.lineMode === 'vector') && (
                   <>
-                    <button
-                      type="button"
-                      data-testid="geo-tick-marks-btn"
-                      onClick={() =>
-                        onUpdateSelected({
-                          tickMarks: ((currentTickMarks + 1) % 4) as 0 | 1 | 2 | 3,
-                        })
-                      }
-                      title="Đánh dấu vạch các đoạn thẳng bằng nhau (Không → | → || → |||)"
-                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 font-mono text-xs font-semibold text-[var(--text-main)] hover:border-[#1D4ED8]"
+                    <div
+                      data-testid="geo-segment-mark-group"
+                      className="inline-flex items-center gap-0.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-0.5"
                     >
-                      <span>
-                        Vạch: {currentTickMarks === 0 ? 'Không' : '|'.repeat(currentTickMarks)}
-                      </span>
-                    </button>
+                      {SEGMENT_MARK_OPTIONS.map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          data-testid={`geo-segment-mark-${opt.id}`}
+                          onClick={() =>
+                            onUpdateSelected({
+                              segmentMark: opt.id,
+                              tickMarks:
+                                opt.id === 'tick-1'
+                                  ? 1
+                                  : opt.id === 'tick-2'
+                                    ? 2
+                                    : opt.id === 'tick-3'
+                                      ? 3
+                                      : 0,
+                            })
+                          }
+                          title={opt.title}
+                          className={cn(
+                            'h-6 cursor-pointer rounded-md px-1.5 font-mono text-[11px] font-semibold transition-colors',
+                            currentSegmentMark === opt.id
+                              ? 'bg-[#1D4ED8] text-white'
+                              : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]',
+                          )}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
                     <input
                       type="text"
                       maxLength={6}
@@ -637,6 +848,111 @@ export const GeoGebraToolbar: FC<GeoGebraToolbarProps> = ({
                     />
                   </>
                 )}
+              </>
+            )}
+
+            {selectedObject.kind === 'geo-conic' &&
+              selectedObject.conicMode === 'circle-center-point' && (
+                <button
+                  type="button"
+                  data-testid="geo-lock-radius-btn"
+                  aria-pressed={Boolean(selectedObject.radiusLocked)}
+                  onClick={() => {
+                    const nextLocked = !selectedObject.radiusLocked;
+                    onUpdateSelected({
+                      radiusLocked: nextLocked,
+                      lockedRadius: nextLocked
+                        ? (selectedCircleRadius ?? selectedObject.lockedRadius ?? 80)
+                        : undefined,
+                    });
+                  }}
+                  title="Khóa bán kính R cố định — kéo điểm trên biên chỉ xoay góc θ (hoặc giữ Shift khi kéo)"
+                  className={cn(
+                    'inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border px-2.5 text-xs font-semibold transition-colors',
+                    selectedObject.radiusLocked
+                      ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-main)] hover:border-[#1D4ED8]',
+                  )}
+                >
+                  {selectedObject.radiusLocked ? (
+                    <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  <span>{selectedObject.radiusLocked ? 'Đã khóa R' : 'Khóa R'}</span>
+                </button>
+              )}
+
+            {selectedObject.kind === 'geo-conic' &&
+              selectedObject.conicMode === 'semicircle' && (
+                <button
+                  type="button"
+                  onClick={() => onUpdateSelected({ flip: !selectedObject.flip })}
+                  title="Đảo phía vẽ nửa đường tròn"
+                  className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 text-xs font-semibold text-[var(--text-main)] hover:border-[#1D4ED8]"
+                >
+                  Đảo chiều cung
+                </button>
+              )}
+
+            {selectedObject.kind === 'geo-conic' && selectedObject.conicMode === 'parabola' && (
+              <button
+                type="button"
+                onClick={() =>
+                  onUpdateSelected({
+                    axisOrientation:
+                      (selectedObject.axisOrientation ?? 'vertical') === 'vertical'
+                        ? 'horizontal'
+                        : 'vertical',
+                  })
+                }
+                title="Chuyển trục đối xứng Parabol giữa thẳng đứng và nằm ngang"
+                className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 text-xs font-semibold text-[var(--text-main)] hover:border-[#1D4ED8]"
+              >
+                Trục:{' '}
+                {(selectedObject.axisOrientation ?? 'vertical') === 'vertical' ? 'Đứng' : 'Ngang'}
+              </button>
+            )}
+
+            {selectedObject.kind === 'geo-angle' && (
+              <>
+                <span className="font-medium text-[var(--text-secondary)]">Cung:</span>
+                <div className="inline-flex items-center gap-0.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-0.5">
+                  {([1, 2, 3] as const).map((cnt) => (
+                    <button
+                      key={cnt}
+                      type="button"
+                      data-testid={`geo-angle-arcs-${cnt}`}
+                      onClick={() => onUpdateSelected({ arcCount: cnt })}
+                      title={`Đánh dấu ${cnt} cung đồng tâm`}
+                      className={cn(
+                        'h-6 cursor-pointer rounded-md px-2 font-mono text-[11px] font-semibold',
+                        (selectedObject.arcCount ?? 1) === cnt
+                          ? 'bg-[#1D4ED8] text-white'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]',
+                      )}
+                    >
+                      {cnt}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  data-testid="geo-angle-toggle-degrees"
+                  aria-pressed={selectedObject.showDegrees !== false}
+                  onClick={() =>
+                    onUpdateSelected({ showDegrees: selectedObject.showDegrees === false })
+                  }
+                  title="Bật/tắt hiển thị số đo độ của góc"
+                  className={cn(
+                    'inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border px-2 text-xs font-semibold',
+                    selectedObject.showDegrees !== false
+                      ? 'border-[#1D4ED8] bg-[#1D4ED8]/12 text-[#1D4ED8] dark:text-[#93C5FD]'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)]',
+                  )}
+                >
+                  {selectedObject.showDegrees !== false ? 'Hiện độ' : 'Ẩn độ'}
+                </button>
               </>
             )}
 

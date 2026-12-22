@@ -1,3 +1,9 @@
+import {
+  computeSmartLabelPosition,
+  formatMathExpressionPretty,
+  type GraphAxesBounds,
+  type LabelRect,
+} from './geoDynamicMarks';
 import { evaluateGeoScene, renderGeoSceneOnCanvas, type GeoOverlayState } from './geoEngine';
 import { renderLassoPath } from './lassoEngine';
 import {
@@ -666,6 +672,10 @@ export function renderFunctionGraphOnCanvas(
   drawArrowHead(ctx, plotX, axisY, plotX + plotW + 10, axisY, 7);
   drawArrowHead(ctx, axisX, plotY + plotH, axisX, plotY - 10, 7);
 
+  // Danh sách hộp nhãn đã đặt để thuật toán computeSmartLabelPosition chống chồng lấn tuyệt đối
+  const existingLabelBoxes: LabelRect[] = [];
+  const labelHaloColor = isDarkPaper ? 'rgba(20, 24, 31, 0.92)' : 'rgba(255, 255, 255, 0.92)';
+
   // Vạch chia số trên trục
   ctx.font = '10.5px "JetBrains Mono Variable", monospace';
   const tickStepX = Math.max(1, Math.ceil((xMax - xMin) / 10));
@@ -677,7 +687,10 @@ export function renderFunctionGraphOnCanvas(
     ctx.moveTo(px, axisY - 3);
     ctx.lineTo(px, axisY + 3);
     ctx.stroke();
-    ctx.fillText(String(gx), px - 5, axisY + 14);
+    const tickTxt = String(gx).replace('-', '−');
+    const tw = ctx.measureText(tickTxt).width;
+    ctx.fillText(tickTxt, px - tw / 2, axisY + 14);
+    existingLabelBoxes.push({ x: px - tw / 2, y: axisY + 4, width: tw, height: 12 });
   }
   for (let gy = Math.ceil(yMin / tickStepY) * tickStepY; gy <= yMax; gy += tickStepY) {
     if (gy === 0) continue;
@@ -686,15 +699,46 @@ export function renderFunctionGraphOnCanvas(
     ctx.moveTo(axisX - 3, py);
     ctx.lineTo(axisX + 3, py);
     ctx.stroke();
-    ctx.fillText(String(gy), axisX + 6, py + 3);
+    const tickTxt = String(gy).replace('-', '−');
+    const tw = ctx.measureText(tickTxt).width;
+    ctx.fillText(tickTxt, axisX + 6, py + 3);
+    existingLabelBoxes.push({ x: axisX + 6, y: py - 7, width: tw, height: 12 });
   }
 
   ctx.font = 'italic 700 13px "Times New Roman", serif';
   ctx.fillText('x', plotX + plotW + 13, axisY + 4);
   ctx.fillText('y', axisX + 7, plotY - 9);
+  existingLabelBoxes.push(
+    { x: plotX + plotW + 10, y: axisY - 8, width: 14, height: 14 },
+    { x: axisX + 4, y: plotY - 20, width: 14, height: 14 },
+  );
   if (xMin <= 0 && xMax >= 0 && yMin <= 0 && yMax >= 0) {
     ctx.fillText('O', axisX - 13, axisY + 14);
+    existingLabelBoxes.push({ x: axisX - 15, y: axisY + 2, width: 14, height: 14 });
   }
+
+  // Tính trước hộp chú thích góc trên trái để các nhãn giao điểm / cực trị tự né không đè vào
+  const legendEntries: Array<{ readonly color: string; readonly label: string }> = [];
+  ctx.font = '600 11.5px "Times New Roman", Georgia, serif';
+  let previewLegendY = y + 18;
+  for (const fnEntry of graph.functions) {
+    if (!fnEntry.visible || !fnEntry.expression.trim()) continue;
+    const pretty = formatMathExpressionPretty(fnEntry.expression);
+    const label = `y = ${pretty}`;
+    legendEntries.push({ color: fnEntry.color, label });
+    const tw = ctx.measureText(label).width;
+    existingLabelBoxes.push({ x: x + 8, y: previewLegendY - 12, width: tw + 12, height: 16 });
+    previewLegendY += 17;
+  }
+
+  const axesBounds: GraphAxesBounds = {
+    x: plotX,
+    y: plotY,
+    width: plotW,
+    height: plotH,
+    axisX,
+    axisY,
+  };
 
   // Clip vùng vẽ đồ thị để đường cong không tràn khung
   ctx.save();
@@ -736,6 +780,9 @@ export function renderFunctionGraphOnCanvas(
   // 2. Vẽ từng đường cong hàm số (tự phát hiện tiệm cận đứng)
   const samples = Math.max(240, Math.round(plotW * 0.9));
   const dx = (xMax - xMin) / samples;
+  const epsX = Math.max(1e-4, (xMax - xMin) * 0.004);
+  const scaleX = plotW / Math.max(1e-6, xMax - xMin);
+  const scaleY = plotH / Math.max(1e-6, yMax - yMin);
 
   for (const fnEntry of graph.functions) {
     if (!fnEntry.visible || !fnEntry.expression.trim()) continue;
@@ -776,37 +823,70 @@ export function renderFunctionGraphOnCanvas(
     }
     ctx.stroke();
 
-    // Đánh dấu các điểm đặc biệt (giao trục, cực trị)
+    // Đánh dấu các điểm đặc biệt (giao trục, đỉnh parabol, cực trị) kèm tự dịch nhãn tránh đè trục & đường cong
     if (graph.showSpecialPoints) {
       const pts = findSpecialGraphPoints(compiled.evaluate, xMin, xMax, yMin, yMax);
-      ctx.font = '10px "JetBrains Mono Variable", monospace';
+      ctx.font = '600 10.5px "JetBrains Mono Variable", monospace';
       for (const sp of pts) {
         const px = toCanvasX(sp.x);
         const py = toCanvasY(sp.y);
-        ctx.fillStyle = '#FFFFFF';
+        ctx.fillStyle = isDarkPaper ? '#14181F' : '#FFFFFF';
         ctx.strokeStyle = fnEntry.color;
         ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+        ctx.arc(px, py, 3.6, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
+        // Ước lượng vector tiếp tuyến đường cong tại điểm đặc biệt trên tọa độ canvas
+        const yLeft = compiled.evaluate(sp.x - epsX);
+        const yRight = compiled.evaluate(sp.x + epsX);
+        const slope =
+          Number.isFinite(yLeft) && Number.isFinite(yRight) ? (yRight - yLeft) / (2 * epsX) : 0;
+        const tangentCanvas = {
+          x: scaleX,
+          y: -Math.max(-25, Math.min(25, slope)) * scaleY,
+        };
+
+        const prettyCoord = sp.label.replace(/-/g, '−');
+        const tw = ctx.measureText(prettyCoord).width;
+        const placed = computeSmartLabelPosition(
+          { x: px, y: py },
+          tangentCanvas,
+          axesBounds,
+          existingLabelBoxes,
+          { width: tw + 4, height: 13 },
+        );
+        existingLabelBoxes.push(placed.box);
+
+        ctx.save();
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = labelHaloColor;
+        ctx.lineWidth = 3.2;
+        ctx.strokeText(prettyCoord, placed.x + 2, placed.y);
         ctx.fillStyle = axisColor;
-        ctx.fillText(sp.label, px + 6, py - 6);
+        ctx.fillText(prettyCoord, placed.x + 2, placed.y);
+        ctx.restore();
       }
     }
   }
 
   ctx.restore();
 
-  // Chú thích tên hàm & giá trị tích phân ở góc trên trái khung đồ thị
+  // Chú thích tên hàm định dạng toán học chuẩn (x², −, √, π) ở góc trên trái khung đồ thị
   let legendY = y + 18;
-  ctx.font = '600 11px "JetBrains Mono Variable", monospace';
-  for (const fnEntry of graph.functions) {
-    if (!fnEntry.visible || !fnEntry.expression.trim()) continue;
-    ctx.fillStyle = fnEntry.color;
-    ctx.fillText(`y = ${fnEntry.expression}`, x + 12, legendY);
-    legendY += 15;
+  ctx.font = 'italic 600 12px "Times New Roman", Georgia, serif';
+  for (const item of legendEntries) {
+    const tw = ctx.measureText(item.label).width;
+    ctx.save();
+    ctx.fillStyle = isDarkPaper ? 'rgba(20, 24, 31, 0.84)' : 'rgba(255, 255, 255, 0.88)';
+    ctx.beginPath();
+    ctx.roundRect(x + 8, legendY - 11.5, tw + 10, 15.5, 4);
+    ctx.fill();
+    ctx.fillStyle = item.color;
+    ctx.fillText(item.label, x + 13, legendY);
+    ctx.restore();
+    legendY += 17;
   }
 
   if (graph.integral?.enabled) {
@@ -819,12 +899,10 @@ export function renderFunctionGraphOnCanvas(
         graph.integral.to,
       );
       if (areaVal !== null) {
+        ctx.font = '600 11px "JetBrains Mono Variable", monospace';
+        const areaText = `∫[${String(graph.integral.from).replace('-', '−')}; ${String(graph.integral.to).replace('-', '−')}] ≈ ${areaVal.toFixed(3).replace('-', '−')}`;
         ctx.fillStyle = axisColor;
-        ctx.fillText(
-          `∫[${graph.integral.from}; ${graph.integral.to}] ≈ ${areaVal.toFixed(3)}`,
-          x + 12,
-          y + height - 10,
-        );
+        ctx.fillText(areaText, x + 12, y + height - 10);
       }
     }
   }

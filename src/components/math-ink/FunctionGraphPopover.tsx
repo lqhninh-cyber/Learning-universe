@@ -1,16 +1,19 @@
-import { Check, Plus, Trash2, TrendingUp, X } from 'lucide-react';
+import { Check, Plus, Trash2, TrendingUp } from 'lucide-react';
 import { type FC, useEffect, useMemo, useRef, useState } from 'react';
 import {
   compileMathExpression,
   computeDefiniteIntegral,
+  formatMathExpressionPretty,
   renderFunctionGraphOnCanvas,
   type GraphFunctionEntry,
   type InkGraphItem,
 } from '@/features/math-ink';
+import { DockedMathPanel } from './DockedMathPanel';
 
 export interface FunctionGraphPopoverProps {
   readonly onInsert: (graph: Omit<InkGraphItem, 'id' | 'x' | 'y'>) => void;
   readonly onClose: () => void;
+  readonly smartDarkBoard?: boolean;
 }
 
 const FUNC_COLORS = ['#1D4ED8', '#DC2626', '#1B5E4A', '#9333EA', '#D97706'] as const;
@@ -24,7 +27,11 @@ const FUNCTION_PRESETS: readonly { readonly label: string; readonly expr: string
   { label: 'Logarit', expr: 'ln(x)' },
 ];
 
-export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({ onInsert, onClose }) => {
+export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
+  onInsert,
+  onClose,
+  smartDarkBoard = false,
+}) => {
   const [functions, setFunctions] = useState<GraphFunctionEntry[]>([
     { id: 'fn-1', expression: 'x^3 - 3x', color: FUNC_COLORS[0], visible: true },
   ]);
@@ -58,34 +65,38 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({ onInsert, 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const w = 340;
-    const h = 210;
+    const w = 316;
+    const h = 200;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = w * dpr;
     canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    renderFunctionGraphOnCanvas(ctx, {
-      id: 'preview-graph',
-      x: 2,
-      y: 2,
-      width: w - 4,
-      height: h - 4,
-      xMin: Math.min(xMin, xMax - 1),
-      xMax: Math.max(xMax, xMin + 1),
-      yMin: Math.min(yMin, yMax - 1),
-      yMax: Math.max(yMax, yMin + 1),
-      showGrid,
-      showSpecialPoints,
-      functions,
-      integral: {
-        enabled: integralEnabled,
-        funcIndex: 0,
-        from: integralFrom,
-        to: integralTo,
+    renderFunctionGraphOnCanvas(
+      ctx,
+      {
+        id: 'preview-graph',
+        x: 2,
+        y: 2,
+        width: w - 4,
+        height: h - 4,
+        xMin: Math.min(xMin, xMax - 1),
+        xMax: Math.max(xMax, xMin + 1),
+        yMin: Math.min(yMin, yMax - 1),
+        yMax: Math.max(yMax, yMin + 1),
+        showGrid,
+        showSpecialPoints,
+        functions,
+        integral: {
+          enabled: integralEnabled,
+          funcIndex: 0,
+          from: integralFrom,
+          to: integralTo,
+        },
       },
-    });
+      smartDarkBoard,
+    );
   }, [
     functions,
     integralEnabled,
@@ -93,6 +104,7 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({ onInsert, 
     integralTo,
     showGrid,
     showSpecialPoints,
+    smartDarkBoard,
     xMax,
     xMin,
     yMax,
@@ -109,25 +121,15 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({ onInsert, 
   };
 
   return (
-    <div
-      data-testid="function-graph-popover"
-      className="w-[min(94vw,390px)] space-y-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-4 text-[var(--text-main)] shadow-2xl"
+    <DockedMathPanel
+      testId="function-graph-popover"
+      title="Đồ thị hàm số f(x)"
+      subtitle="Thu gọn để vừa chỉnh hàm vừa nhìn rõ vở"
+      icon={<TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />}
+      onClose={onClose}
+      closeAriaLabel="Đóng bảng đồ thị hàm số"
+      smartDarkBoard={smartDarkBoard}
     >
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <TrendingUp className="h-4 w-4 text-[var(--accent-os)]" aria-hidden="true" />
-          <h3 className="font-serif text-sm font-semibold">Vẽ Đồ Thị Hàm Số f(x)</h3>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Đóng bảng đồ thị hàm số"
-          className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-main)]"
-        >
-          <X className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
-      </div>
-
       {/* Mẫu hàm số nhanh */}
       <div className="flex flex-wrap items-center gap-1">
         {FUNCTION_PRESETS.map((preset) => (
@@ -139,6 +141,7 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({ onInsert, 
                 prev.map((f, idx) => (idx === 0 ? { ...f, expression: preset.expr } : f)),
               )
             }
+            title={`y = ${formatMathExpressionPretty(preset.expr)}`}
             className="cursor-pointer rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[10px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent-os)]/50 hover:text-[var(--text-main)]"
           >
             {preset.label}
@@ -146,10 +149,11 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({ onInsert, 
         ))}
       </div>
 
-      {/* Danh sách các hàm số f1(x), f2(x)... */}
+      {/* Danh sách các hàm số f1(x), f2(x)... kèm bản hiển thị toán học sạch */}
       <div className="space-y-1.5">
         {functions.map((fn, idx) => {
           const status = compiledStatuses[idx];
+          const pretty = formatMathExpressionPretty(fn.expression);
           return (
             <div key={fn.id} className="space-y-0.5">
               <div className="flex items-center gap-1.5">
@@ -178,14 +182,24 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({ onInsert, 
                     type="button"
                     aria-label={`Xóa hàm số ${idx + 1}`}
                     onClick={() => setFunctions((prev) => prev.filter((_, i) => i !== idx))}
-                    className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-[var(--text-muted)] hover:text-[#8F3D35]"
+                    className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-[var(--text-muted)] hover:text-[#DC2626]"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 )}
               </div>
+              {status?.ok && pretty && (
+                <p
+                  data-testid={`graph-fn-pretty-${idx}`}
+                  className="pl-7 font-serif text-[11.5px] italic text-[var(--text-secondary)]"
+                >
+                  Hiển thị: <span style={{ color: fn.color }}>y = {pretty}</span>
+                </p>
+              )}
               {status && !status.ok && fn.expression.trim() && (
-                <p className="pl-7 font-mono text-[10px] text-[#8F3D35]">{status.error}</p>
+                <p className="pl-7 font-mono text-[10px] text-[#DC2626] dark:text-[#FCA5A5]">
+                  {status.error}
+                </p>
               )}
             </div>
           );
@@ -204,8 +218,14 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({ onInsert, 
       </div>
 
       {/* Xem trước đồ thị trực tiếp */}
-      <div className="overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-white">
-        <canvas ref={previewCanvasRef} className="h-[210px] w-full" />
+      <div
+        className={
+          smartDarkBoard
+            ? 'overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[#14181F]'
+            : 'overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-white'
+        }
+      >
+        <canvas ref={previewCanvasRef} className="h-[200px] w-full" />
       </div>
 
       {/* Miền khảo sát + Tích phân xác định */}
@@ -340,7 +360,7 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({ onInsert, 
           <span>Chèn đồ thị vào trang</span>
         </button>
       </div>
-    </div>
+    </DockedMathPanel>
   );
 };
 

@@ -1,8 +1,9 @@
-import { Check, Sigma, Trash2, Type, X } from 'lucide-react';
+import { Check, Sigma, Trash2, Type } from 'lucide-react';
 import { type FC, useMemo, useRef, useState } from 'react';
 import { InlineMathText, KatexMath } from '@/features/math-glossary';
 import type { InkTextItem } from '@/features/math-ink';
 import { cn } from '@/shared/lib/cn';
+import { DockedMathPanel } from './DockedMathPanel';
 
 export type FormulaPadCategory = 'calculus' | 'algebra' | 'geometry' | 'matrix';
 
@@ -257,6 +258,7 @@ export interface InkFormulaEditorPopoverProps {
   }) => void;
   readonly onDelete?: () => void;
   readonly onClose: () => void;
+  readonly smartDarkBoard?: boolean;
 }
 
 export const InkFormulaEditorPopover: FC<InkFormulaEditorPopoverProps> = ({
@@ -265,6 +267,7 @@ export const InkFormulaEditorPopover: FC<InkFormulaEditorPopoverProps> = ({
   onSave,
   onDelete,
   onClose,
+  smartDarkBoard = false,
 }) => {
   const [text, setText] = useState<string>(initialItem?.text ?? '');
   const [isMath, setIsMath] = useState<boolean>(initialItem?.isMath ?? true);
@@ -308,35 +311,15 @@ export const InkFormulaEditorPopover: FC<InkFormulaEditorPopoverProps> = ({
   };
 
   return (
-    <div
-      data-testid="ink-formula-editor-popover"
-      onPointerDown={(e) => e.stopPropagation()}
-      className="w-[min(92vw,396px)] space-y-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-3.5 text-[var(--text-main)] shadow-2xl"
+    <DockedMathPanel
+      testId="ink-formula-editor-popover"
+      title={initialItem ? 'Chỉnh sửa Công thức / Nhãn' : 'Công thức Toán học (KaTeX)'}
+      subtitle="Bấm ký hiệu nhanh hoặc gõ trực tiếp LaTeX"
+      icon={<Sigma className="h-3.5 w-3.5" aria-hidden="true" />}
+      onClose={onClose}
+      closeAriaLabel="Đóng hộp công thức"
+      smartDarkBoard={smartDarkBoard}
     >
-      {/* ĐẦU HỘP CÔNG THỨC */}
-      <div className="flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-2">
-        <div className="flex items-center gap-2">
-          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[var(--accent-os)]/12 text-[var(--accent-os)]">
-            <Sigma className="h-3.5 w-3.5" aria-hidden="true" />
-          </span>
-          <div>
-            <p className="text-xs font-semibold text-[var(--text-main)]">
-              {initialItem ? 'Chỉnh sửa Công thức / Nhãn' : 'Chèn Công thức Toán học (KaTeX)'}
-            </p>
-            <p className="text-[10.5px] text-[var(--text-muted)]">
-              Bấm phím ký hiệu bên dưới hoặc gõ trực tiếp LaTeX
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Đóng hộp công thức"
-          className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-main)]"
-        >
-          <X className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
-      </div>
 
       {/* CHUYỂN CHẾ ĐỘ TOÁN / VĂN BẢN */}
       <div className="grid grid-cols-2 gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1 text-[11px]">
@@ -548,7 +531,7 @@ export const InkFormulaEditorPopover: FC<InkFormulaEditorPopoverProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </DockedMathPanel>
   );
 };
 

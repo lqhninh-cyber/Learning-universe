@@ -54,11 +54,15 @@ import { buildExerciseStorageKey, useLearningStore } from '@/features/learning';
 import { InlineMathText } from '@/features/math-glossary';
 import {
   applySpaceCut,
+  buildQuickPolygonGeoObjects,
+  buildReflectedGeoObjects,
   clampZoomValue,
   computeAnchoredScrollPosition,
+  computeCircleTangents,
   computeStrokePathLength,
   computeTwoFingerPinchPan,
   computeWheelZoom,
+  constrainPointToCircleRadius,
   createAdaptiveStrokeFilterState,
   detectAndSnapShape,
   doesCircleHitStroke,
@@ -86,6 +90,8 @@ import {
   loadRenderableAsset,
   mapColorForSmartDarkBoard,
   nextGeoPointLabel,
+  ON_CIRCLE_TOLERANCE_PX,
+  ON_LINE_TOLERANCE_PX,
   PAGE_DIMENSIONS,
   pushAdaptiveStrokePoint,
   recognizeInkGesture,
@@ -94,6 +100,7 @@ import {
   renderActiveStrokeLayer,
   renderInkPageToCanvas,
   renderLaserOverlay,
+  resolveLockedCircleConstraintForPoint,
   scaleStrokes,
   selectActiveInkBucket,
   selectActiveInkFolders,
@@ -101,6 +108,7 @@ import {
   selectActiveNotebook,
   selectActivePenPreset,
   selectStrokesInLasso,
+  shouldCreatePerpendicularFootPoint,
   SMART_DARK_BOARD_BG,
   snapPointToRulerEdge,
   translateGeoObjectsByTargets,
@@ -109,6 +117,7 @@ import {
   type AdaptiveStrokeFilterState,
   type EraserMode,
   type GeoObject,
+  type GeoQuickPolygonPreset,
   type GeoSceneHit,
   type GeoToolKind,
   type Ink3DSolidItem,
@@ -1397,6 +1406,16 @@ export function MathInkPage() {
     () => (geoSelectedId ? (geoObjects.find((o) => o.id === geoSelectedId) ?? null) : null),
     [geoObjects, geoSelectedId],
   );
+  const selectedCircleRadius = useMemo(() => {
+    if (
+      selectedGeoObject?.kind === 'geo-conic' &&
+      selectedGeoObject.conicMode === 'circle-center-point'
+    ) {
+      const evaluated = geoScene.conics.get(selectedGeoObject.id);
+      return evaluated ? evaluated.rx : null;
+    }
+    return null;
+  }, [geoScene.conics, selectedGeoObject]);
 
   const geoStepHint = useMemo(() => {
     const pCount = geoPendingPts.length;
@@ -1453,6 +1472,43 @@ export function MathInkPage() {
         : 'Chọn 1 điểm đi qua trên đường tròn';
     if (geoTool === 'circle-3pts')
       return `Chọn 3 điểm bất kỳ để dựng đường tròn ngoại tiếp (đã chọn ${pCount}/3)`;
+    if (geoTool === 'incircle')
+      return `Chọn 3 đỉnh A, B, C để dựng đường tròn nội tiếp tam giác (đã chọn ${pCount}/3)`;
+    if (geoTool === 'semicircle')
+      return pCount === 0
+        ? 'Chọn đầu đường kính thứ nhất A (hoặc kéo tới B) để dựng Nửa đường tròn'
+        : 'Chọn đầu đường kính thứ hai B';
+    if (geoTool === 'arc')
+      return pCount === 0
+        ? 'Chọn tâm O của cung tròn'
+        : pCount === 1
+          ? 'Chọn điểm đầu A trên cung tròn'
+          : 'Chọn điểm cuối B xác định góc quét cung tròn';
+    if (geoTool === 'parabola')
+      return pCount === 0
+        ? 'Chọn đỉnh V của Parabol (hoặc kéo tới điểm P đi qua)'
+        : 'Chọn 1 điểm P mà Parabol đi qua';
+    if (geoTool === 'angle')
+      return `Chọn 3 điểm A, B, C (B là đỉnh góc · tự chuyển ô vuông ở 90°) — đã chọn ${pCount}/3`;
+    if (geoTool === 'reflect-line')
+      return geoPendingCurveId
+        ? 'Chọn đường thẳng / đoạn thẳng làm trục đối xứng'
+        : 'Chọn đối tượng (điểm / đoạn / đường tròn / đa giác) cần lấy đối xứng trục';
+    if (geoTool === 'reflect-point')
+      return geoPendingCurveId
+        ? 'Chọn điểm làm tâm đối xứng O'
+        : 'Chọn đối tượng (điểm / đoạn / đường tròn / đa giác) cần lấy đối xứng tâm';
+    if (
+      geoTool === 'poly-equilateral' ||
+      geoTool === 'poly-square' ||
+      geoTool === 'poly-rhombus' ||
+      geoTool === 'poly-trapezoid' ||
+      geoTool === 'poly-hexagon'
+    ) {
+      return pCount === 0
+        ? 'Chạm điểm gốc đầu tiên (hoặc nhấn-kéo-thả tới điểm thứ hai để tạo mẫu đa giác)'
+        : 'Chạm điểm thứ hai để hoàn tất mẫu đa giác';
+    }
     if (geoTool === 'ellipse')
       return pCount === 0
         ? 'Chọn tâm O của hình Elip'
@@ -1556,7 +1612,8 @@ export function MathInkPage() {
         (hit.kind === 'point' ||
           hit.kind === 'line' ||
           hit.kind === 'conic' ||
-          hit.kind === 'polygon')
+          hit.kind === 'polygon' ||
+          hit.kind === 'angle')
       ) {
         deleteGeoObject(hit.id);
       }
@@ -1565,6 +1622,10 @@ export function MathInkPage() {
 
     // 1. Công cụ Di chuyển & Kéo nguyên đoạn thẳng AB / Đường tròn / Đa giác cùng lúc
     if (geoTool === 'move') {
+      if (hit?.kind === 'angle') {
+        setGeoSelectedId(hit.id);
+        return;
+      }
       if (hit?.kind === 'point') {
         setGeoSelectedId(hit.id);
         const ptObj = curObjects.find((o) => o.id === hit.id);
@@ -1621,10 +1682,28 @@ export function MathInkPage() {
       return ptId;
     };
 
-    // 2. Đặt điểm tự do
+    // 2. Đặt điểm tự do (tự bắt dính góc cực θ nếu chấm sát biên đường tròn/elip để giữ nguyên bán kính R!)
     if (geoTool === 'point-free') {
       const label = nextGeoPointLabel(curObjects);
       const id = makeLocalId('gp');
+      if (hit?.kind === 'conic') {
+        const conic = curScene.conics.get(hit.id);
+        if (conic && conic.kind !== 'parabola') {
+          appendGeoObjects([
+            {
+              id,
+              kind: 'geo-point',
+              pointMode: 'on-circle',
+              targetId: hit.id,
+              angleRad: hit.angleRad,
+              label,
+              color: geoColor,
+            },
+          ]);
+          setGeoSelectedId(id);
+          return;
+        }
+      }
       appendGeoObjects([
         {
           id,
@@ -1850,11 +1929,24 @@ export function MathInkPage() {
     }
 
     // 8. Đoạn vuông góc (Đường cao AH) · Đường thẳng vuông góc vô hạn · Đường song song
+    // Vá lỗi điểm H đè A: nếu khoảng cách từ A tới d < 2px thì KHÔNG sinh điểm chân H phụ, neo trực tiếp vào A!
     if (geoTool === 'altitude' || geoTool === 'perpendicular' || geoTool === 'parallel') {
       const needsFootPoint = geoTool === 'altitude' || geoTool === 'perpendicular';
       if (hit?.kind === 'line') {
         if (geoPendingPts.length > 0) {
           const throughPtId = geoPendingPts[0]!;
+          const throughPos = curScene.points.get(throughPtId);
+          const refLine = curScene.lines.get(hit.id);
+          const createFoot =
+            needsFootPoint &&
+            (!throughPos ||
+              !refLine ||
+              shouldCreatePerpendicularFootPoint(
+                throughPos,
+                refLine.p1,
+                refLine.p2,
+                ON_LINE_TOLERANCE_PX,
+              ));
           const newObjs: GeoObject[] = [
             {
               id: makeLocalId('gl'),
@@ -1867,7 +1959,7 @@ export function MathInkPage() {
               width: 2.1,
             },
           ];
-          if (needsFootPoint) {
+          if (createFoot) {
             newObjs.push({
               id: makeLocalId('gp'),
               kind: 'geo-point',
@@ -1890,6 +1982,17 @@ export function MathInkPage() {
       const created: GeoObject[] = [];
       const pid = ensurePointAtCursor(created);
       if (geoPendingCurveId) {
+        const throughPos = curScene.points.get(pid) ?? { x: rawPt.x, y: rawPt.y };
+        const refLine = curScene.lines.get(geoPendingCurveId);
+        const createFoot =
+          needsFootPoint &&
+          (!refLine ||
+            shouldCreatePerpendicularFootPoint(
+              throughPos,
+              refLine.p1,
+              refLine.p2,
+              ON_LINE_TOLERANCE_PX,
+            ));
         created.push({
           id: makeLocalId('gl'),
           kind: 'geo-line',
@@ -1900,7 +2003,7 @@ export function MathInkPage() {
           color: geoColor,
           width: 2.1,
         });
-        if (needsFootPoint) {
+        if (createFoot) {
           created.push({
             id: makeLocalId('gp'),
             kind: 'geo-point',
@@ -1948,18 +2051,77 @@ export function MathInkPage() {
       return;
     }
 
-    // 10. Tiếp tuyến đường tròn (1 điểm + 1 đường tròn)
+    // 10. Tiếp tuyến đường tròn (1 tiếp tuyến vuông góc OP khi P trên (O); 2 tiếp tuyến PT1, PT2 + 2 tiếp điểm khi P ngoài (O))
     if (geoTool === 'tangent') {
-      if (hit?.kind === 'conic') {
-        if (geoPendingPts.length > 0) {
-          const throughPtId = geoPendingPts[0]!;
-          appendGeoObjects([
+      const commitTangentsFor = (
+        throughPtId: string,
+        circleId: string,
+        extraObjects: GeoObject[],
+      ) => {
+        const ptPos = curScene.points.get(throughPtId) ?? { x: rawPt.x, y: rawPt.y };
+        const circle = curScene.conics.get(circleId);
+        if (!circle || circle.kind !== 'circle') {
+          setGeoPendingPts([]);
+          setGeoPendingCurveId(null);
+          return;
+        }
+        const sol = computeCircleTangents(
+          ptPos,
+          { cx: circle.cx, cy: circle.cy, r: circle.rx },
+          ON_CIRCLE_TOLERANCE_PX,
+        );
+        if (sol.mode === 'inside') {
+          setGeoPendingPts([]);
+          setGeoPendingCurveId(null);
+          return;
+        }
+        if (sol.mode === 'on-circle') {
+          extraObjects.push({
+            id: makeLocalId('gl'),
+            kind: 'geo-line',
+            lineMode: 'tangent',
+            throughPointId: throughPtId,
+            circleId,
+            branch: 0,
+            style: geoLineStyle,
+            color: geoColor,
+            width: 2,
+          });
+        } else {
+          const t1Label = nextGeoPointLabel([...curObjects, ...extraObjects], ['T₁', 'T', 'M']);
+          const t1Obj: GeoObject = {
+            id: makeLocalId('gp'),
+            kind: 'geo-point',
+            pointMode: 'tangent-touch',
+            throughPointId: throughPtId,
+            circleId,
+            branch: 0,
+            label: t1Label,
+            color: geoColor,
+          };
+          const t2Label = nextGeoPointLabel([...curObjects, ...extraObjects, t1Obj], [
+            'T₂',
+            'N',
+            'K',
+          ]);
+          extraObjects.push(
+            t1Obj,
+            {
+              id: makeLocalId('gp'),
+              kind: 'geo-point',
+              pointMode: 'tangent-touch',
+              throughPointId: throughPtId,
+              circleId,
+              branch: 1,
+              label: t2Label,
+              color: geoColor,
+            },
             {
               id: makeLocalId('gl'),
               kind: 'geo-line',
               lineMode: 'tangent',
               throughPointId: throughPtId,
-              circleId: hit.id,
+              circleId,
               branch: 0,
               style: geoLineStyle,
               color: geoColor,
@@ -1970,15 +2132,22 @@ export function MathInkPage() {
               kind: 'geo-line',
               lineMode: 'tangent',
               throughPointId: throughPtId,
-              circleId: hit.id,
+              circleId,
               branch: 1,
               style: geoLineStyle,
               color: geoColor,
               width: 2,
             },
-          ]);
-          setGeoPendingPts([]);
-          setGeoPendingCurveId(null);
+          );
+        }
+        appendGeoObjects(extraObjects);
+        setGeoPendingPts([]);
+        setGeoPendingCurveId(null);
+      };
+
+      if (hit?.kind === 'conic') {
+        if (geoPendingPts.length > 0) {
+          commitTangentsFor(geoPendingPts[0]!, hit.id, []);
         } else {
           setGeoPendingCurveId(hit.id);
         }
@@ -1987,36 +2156,127 @@ export function MathInkPage() {
       const created: GeoObject[] = [];
       const pid = ensurePointAtCursor(created);
       if (geoPendingCurveId) {
-        created.push(
-          {
-            id: makeLocalId('gl'),
-            kind: 'geo-line',
-            lineMode: 'tangent',
-            throughPointId: pid,
-            circleId: geoPendingCurveId,
-            branch: 0,
-            style: geoLineStyle,
-            color: geoColor,
-            width: 2,
-          },
-          {
-            id: makeLocalId('gl'),
-            kind: 'geo-line',
-            lineMode: 'tangent',
-            throughPointId: pid,
-            circleId: geoPendingCurveId,
-            branch: 1,
-            style: geoLineStyle,
-            color: geoColor,
-            width: 2,
-          },
-        );
-        appendGeoObjects(created);
-        setGeoPendingPts([]);
-        setGeoPendingCurveId(null);
+        commitTangentsFor(pid, geoPendingCurveId, created);
       } else {
         appendGeoObjects(created);
         setGeoPendingPts([pid]);
+      }
+      return;
+    }
+
+    // 10b. Góc động ∠ABC (3 điểm, đỉnh B — tự chuyển ô vuông khi |góc - 90°| <= 0.5°)
+    if (geoTool === 'angle') {
+      const created: GeoObject[] = [];
+      const pid = ensurePointAtCursor(created);
+      if (geoPendingPts.includes(pid)) return;
+      const nextPending = [...geoPendingPts, pid];
+      if (nextPending.length < 3) {
+        appendGeoObjects(created);
+        setGeoPendingPts(nextPending);
+      } else {
+        const angleId = makeLocalId('ga');
+        created.push({
+          id: angleId,
+          kind: 'geo-angle',
+          p1Id: nextPending[0]!,
+          vertexId: nextPending[1]!,
+          p3Id: nextPending[2]!,
+          color: geoColor,
+          arcCount: 1,
+          showDegrees: true,
+        });
+        appendGeoObjects(created);
+        setGeoPendingPts([]);
+        setGeoSelectedId(angleId);
+      }
+      return;
+    }
+
+    // 10c. Phép đối xứng trục & Phép đối xứng tâm (1 đối tượng + 1 trục hoặc 1 tâm O)
+    if (geoTool === 'reflect-line' || geoTool === 'reflect-point') {
+      const hitWithPolys = hitTestGeoScene(curScene, rawPt.x, rawPt.y, {
+        includePolygons: true,
+      });
+      if (!geoPendingCurveId) {
+        if (
+          hitWithPolys &&
+          (hitWithPolys.kind === 'point' ||
+            hitWithPolys.kind === 'line' ||
+            hitWithPolys.kind === 'conic' ||
+            hitWithPolys.kind === 'polygon')
+        ) {
+          setGeoPendingCurveId(hitWithPolys.id);
+        }
+        return;
+      }
+      const srcObj = curObjects.find((o) => o.id === geoPendingCurveId);
+      if (!srcObj) {
+        setGeoPendingCurveId(null);
+        return;
+      }
+      if (geoTool === 'reflect-line' && hitWithPolys?.kind === 'line' && hitWithPolys.id !== srcObj.id) {
+        const mirrored = buildReflectedGeoObjects(
+          srcObj,
+          curObjects,
+          'reflect-line',
+          hitWithPolys.id,
+          makeLocalId,
+          geoColor,
+          geoLineStyle,
+        );
+        appendGeoObjects(mirrored);
+        setGeoPendingCurveId(null);
+      } else if (
+        geoTool === 'reflect-point' &&
+        hitWithPolys?.kind === 'point' &&
+        hitWithPolys.id !== srcObj.id
+      ) {
+        const mirrored = buildReflectedGeoObjects(
+          srcObj,
+          curObjects,
+          'reflect-point',
+          hitWithPolys.id,
+          makeLocalId,
+          geoColor,
+          geoLineStyle,
+        );
+        appendGeoObjects(mirrored);
+        setGeoPendingCurveId(null);
+      }
+      return;
+    }
+
+    // 10d. Mẫu đa giác nhanh (Tam giác đều, Hình vuông, Hình thoi, Hình thang cân, Lục giác đều)
+    if (
+      geoTool === 'poly-equilateral' ||
+      geoTool === 'poly-square' ||
+      geoTool === 'poly-rhombus' ||
+      geoTool === 'poly-trapezoid' ||
+      geoTool === 'poly-hexagon'
+    ) {
+      const created: GeoObject[] = [];
+      const pid = ensurePointAtCursor(created);
+      if (geoPendingPts.length === 0) {
+        appendGeoObjects(created);
+        setGeoPendingPts([pid]);
+        geoPressStartRef.current = { ptId: pid, x: rawPt.x, y: rawPt.y };
+      } else {
+        const p1Pos = curScene.points.get(geoPendingPts[0]!) ?? { x: rawPt.x, y: rawPt.y };
+        const p2Pos = hit?.kind === 'point' ? { x: hit.x, y: hit.y } : { x: rawPt.x, y: rawPt.y };
+        const polyObjs = buildQuickPolygonGeoObjects(
+          geoTool,
+          geoPendingPts[0]!,
+          p1Pos,
+          p2Pos,
+          curObjects,
+          makeLocalId,
+          nextGeoPointLabel,
+          geoColor,
+          geoLineStyle,
+        );
+        appendGeoObjects(polyObjs);
+        setGeoPendingPts([]);
+        geoPressStartRef.current = null;
       }
       return;
     }
@@ -2064,12 +2324,64 @@ export function MathInkPage() {
       return;
     }
 
-    // 13. Đường tròn ngoại tiếp qua 3 điểm & Elip (Tâm + 2 trục)
-    if (geoTool === 'circle-3pts' || geoTool === 'ellipse') {
+    // 12b. Nửa đường tròn (2 đầu đường kính A, B) & Parabol hình học (Đỉnh V + điểm P)
+    if (geoTool === 'semicircle' || geoTool === 'parabola') {
       const created: GeoObject[] = [];
       const pid = ensurePointAtCursor(
         created,
-        geoTool === 'ellipse' && geoPendingPts.length === 0 ? ['O', 'I'] : undefined,
+        geoTool === 'parabola' && geoPendingPts.length === 0 ? ['V', 'I', 'O'] : undefined,
+      );
+      if (geoPendingPts.length === 0) {
+        appendGeoObjects(created);
+        setGeoPendingPts([pid]);
+        geoPressStartRef.current = { ptId: pid, x: rawPt.x, y: rawPt.y };
+      } else if (geoPendingPts[0] !== pid) {
+        const conicId = makeLocalId('gc');
+        created.push(
+          geoTool === 'semicircle'
+            ? {
+                id: conicId,
+                kind: 'geo-conic',
+                conicMode: 'semicircle',
+                p1Id: geoPendingPts[0]!,
+                p2Id: pid,
+                style: geoLineStyle,
+                color: geoColor,
+                width: 2.1,
+              }
+            : {
+                id: conicId,
+                kind: 'geo-conic',
+                conicMode: 'parabola',
+                vertexId: geoPendingPts[0]!,
+                passId: pid,
+                axisOrientation: 'vertical',
+                style: geoLineStyle,
+                color: geoColor,
+                width: 2.1,
+              },
+        );
+        appendGeoObjects(created);
+        setGeoPendingPts([]);
+        setGeoSelectedId(conicId);
+        geoPressStartRef.current = null;
+      }
+      return;
+    }
+
+    // 13. Đường tròn ngoại tiếp, Nội tiếp tam giác, Cung tròn (O, A, B) & Elip (Tâm + 2 trục)
+    if (
+      geoTool === 'circle-3pts' ||
+      geoTool === 'incircle' ||
+      geoTool === 'arc' ||
+      geoTool === 'ellipse'
+    ) {
+      const created: GeoObject[] = [];
+      const pid = ensurePointAtCursor(
+        created,
+        (geoTool === 'ellipse' || geoTool === 'arc') && geoPendingPts.length === 0
+          ? ['O', 'I']
+          : undefined,
       );
       if (geoPendingPts.includes(pid)) return;
       const nextPending = [...geoPendingPts, pid];
@@ -2078,11 +2390,11 @@ export function MathInkPage() {
         setGeoPendingPts(nextPending);
       } else {
         created.push(
-          geoTool === 'circle-3pts'
+          geoTool === 'circle-3pts' || geoTool === 'incircle'
             ? {
                 id: makeLocalId('gc'),
                 kind: 'geo-conic',
-                conicMode: 'circle-3pts',
+                conicMode: geoTool,
                 p1Id: nextPending[0]!,
                 p2Id: nextPending[1]!,
                 p3Id: nextPending[2]!,
@@ -2090,17 +2402,29 @@ export function MathInkPage() {
                 color: geoColor,
                 width: 2.1,
               }
-            : {
-                id: makeLocalId('gc'),
-                kind: 'geo-conic',
-                conicMode: 'ellipse',
-                centerId: nextPending[0]!,
-                axis1Id: nextPending[1]!,
-                axis2Id: nextPending[2]!,
-                style: geoLineStyle,
-                color: geoColor,
-                width: 2.1,
-              },
+            : geoTool === 'arc'
+              ? {
+                  id: makeLocalId('gc'),
+                  kind: 'geo-conic',
+                  conicMode: 'arc',
+                  centerId: nextPending[0]!,
+                  startId: nextPending[1]!,
+                  endId: nextPending[2]!,
+                  style: geoLineStyle,
+                  color: geoColor,
+                  width: 2.1,
+                }
+              : {
+                  id: makeLocalId('gc'),
+                  kind: 'geo-conic',
+                  conicMode: 'ellipse',
+                  centerId: nextPending[0]!,
+                  axis1Id: nextPending[1]!,
+                  axis2Id: nextPending[2]!,
+                  style: geoLineStyle,
+                  color: geoColor,
+                  width: 2.1,
+                },
         );
         appendGeoObjects(created);
         setGeoPendingPts([]);
@@ -2108,7 +2432,7 @@ export function MathInkPage() {
     }
   };
 
-  const handleGeoPointerMove = (rawPt: InkPoint) => {
+  const handleGeoPointerMove = (rawPt: InkPoint, shiftKey = false) => {
     setGeoCursor({ x: rawPt.x, y: rawPt.y });
 
     const drag = geoDragStateRef.current;
@@ -2120,7 +2444,8 @@ export function MathInkPage() {
           (hit.kind === 'point' ||
             hit.kind === 'line' ||
             hit.kind === 'conic' ||
-            hit.kind === 'polygon')
+            hit.kind === 'polygon' ||
+            hit.kind === 'angle')
         ) {
           deleteGeoObject(hit.id);
         }
@@ -2142,12 +2467,24 @@ export function MathInkPage() {
 
       if (drag.mode === 'single-point') {
         const dragId = drag.id;
-        const ptObj = (activePage.geoObjects ?? []).find((o) => o.id === dragId);
+        const curGeoList = activePage.geoObjects ?? [];
+        const ptObj = curGeoList.find((o) => o.id === dragId);
         if (ptObj?.kind === 'geo-point') {
           if (ptObj.pointMode === 'free') {
+            // Khóa bán kính R cố định khi đường tròn bật `Khóa R` HOẶC người dùng giữ phím Shift
+            const circleLock = resolveLockedCircleConstraintForPoint(
+              dragId,
+              curGeoList,
+              geoScene.points,
+              shiftKey,
+            );
+            const nextPos = circleLock
+              ? constrainPointToCircleRadius(circleLock.center, rawPt, circleLock.lockedRadius)
+                  .point
+              : rawPt;
             updateGeoObject(dragId, {
-              x: Number(rawPt.x.toFixed(2)),
-              y: Number(rawPt.y.toFixed(2)),
+              x: Number(nextPos.x.toFixed(2)),
+              y: Number(nextPos.y.toFixed(2)),
             });
           } else if (ptObj.pointMode === 'on-segment') {
             const line = geoScene.lines.get(ptObj.targetId);
@@ -2361,8 +2698,37 @@ export function MathInkPage() {
       return;
     }
 
-    // 2. Công cụ Bút viết (120–240Hz coalesced sampling + bộ lọc thích ứng vận tốc + Dual-Layer Active Canvas + Draw & Hold)
+    // 2. Công cụ Bút viết / Dạ quang
+    // Tương tác chuột liền mạch khi đang cầm bút: hit-test nhanh điểm hình học trong 10px -> tạm kéo không cần đổi công cụ
     if (activeTool === 'pen') {
+      if (pointerType === 'mouse' && geoObjects.length > 0) {
+        const gHit = hitTestGeoScene(geoScene, rawPt.x, rawPt.y, {
+          includePolygons: false,
+          pointRadius: 10,
+          curveRadius: 0,
+        });
+        if (gHit?.kind === 'point') {
+          setGeoSelectedId(gHit.id);
+          const ptObj = geoObjects.find((o) => o.id === gHit.id);
+          if (
+            ptObj?.kind === 'geo-point' &&
+            (ptObj.pointMode === 'free' ||
+              ptObj.pointMode === 'on-segment' ||
+              ptObj.pointMode === 'on-circle')
+          ) {
+            geoDragStateRef.current = { mode: 'single-point', id: gHit.id };
+          } else {
+            geoDragStateRef.current = {
+              mode: 'rigid-group',
+              targetId: gHit.id,
+              lastX: rawPt.x,
+              lastY: rawPt.y,
+            };
+          }
+          return;
+        }
+      }
+
       const host = paperBoxRef.current ?? canvasRef.current;
       const samples = host
         ? extractCoalescedCanvasPoints(
@@ -2656,7 +3022,7 @@ export function MathInkPage() {
     }
 
     if (activeTool === 'geo' || geoDragStateRef.current) {
-      handleGeoPointerMove(toCanvasPoint(e));
+      handleGeoPointerMove(toCanvasPoint(e), e.shiftKey);
       return;
     }
     if (state.mode === 'none') {
@@ -2669,6 +3035,16 @@ export function MathInkPage() {
       if (spaceCutPreviewRef.current !== null) {
         spaceCutPreviewRef.current = null;
         scheduleActiveLayerRender();
+      }
+      if (activeTool === 'pen' && e.pointerType === 'mouse' && geoObjects.length > 0) {
+        const hoverPt = toCanvasPoint(e);
+        const hit = hitTestGeoScene(geoScene, hoverPt.x, hoverPt.y, {
+          includePolygons: false,
+          pointRadius: 10,
+          curveRadius: 0,
+        });
+        setGeoHoveredHit(hit?.kind === 'point' ? hit : null);
+        return;
       }
       if (activeTool === 'select' && selectionMode !== 'spacer' && geoObjects.length > 0) {
         const hoverPt = toCanvasPoint(e);
@@ -2911,6 +3287,57 @@ export function MathInkPage() {
             width: 2.1,
           });
           appendGeoObjects(created);
+          setGeoPendingPts([]);
+          return;
+        }
+        if (geoTool === 'semicircle' || geoTool === 'parabola') {
+          created.push(
+            geoTool === 'semicircle'
+              ? {
+                  id: makeLocalId('gc'),
+                  kind: 'geo-conic',
+                  conicMode: 'semicircle',
+                  p1Id: press.ptId,
+                  p2Id: endPid,
+                  style: geoLineStyle,
+                  color: geoColor,
+                  width: 2.1,
+                }
+              : {
+                  id: makeLocalId('gc'),
+                  kind: 'geo-conic',
+                  conicMode: 'parabola',
+                  vertexId: press.ptId,
+                  passId: endPid,
+                  axisOrientation: 'vertical',
+                  style: geoLineStyle,
+                  color: geoColor,
+                  width: 2.1,
+                },
+          );
+          appendGeoObjects(created);
+          setGeoPendingPts([]);
+          return;
+        }
+        if (
+          geoTool === 'poly-equilateral' ||
+          geoTool === 'poly-square' ||
+          geoTool === 'poly-rhombus' ||
+          geoTool === 'poly-trapezoid' ||
+          geoTool === 'poly-hexagon'
+        ) {
+          const polyObjs = buildQuickPolygonGeoObjects(
+            geoTool as GeoQuickPolygonPreset,
+            press.ptId,
+            { x: press.x, y: press.y },
+            releasePt,
+            curObjects,
+            makeLocalId,
+            nextGeoPointLabel,
+            geoColor,
+            geoLineStyle,
+          );
+          appendGeoObjects(polyObjs);
           setGeoPendingPts([]);
           return;
         }
@@ -4025,96 +4452,92 @@ export function MathInkPage() {
         }}
       />
 
-      {/* HỘP CÔNG CỤ TOÁN HỌC NỔI (Công thức / Đồ thị / Hình 3D / Bảng biến thiên / Hình 2D) */}
+      {/* HỘP CÔNG CỤ TOÁN HỌC NEO RÌA PHẢI (Công thức / Đồ thị / Hình 3D / Bảng biến thiên — hỗ trợ thu gọn thành thanh tiêu đề) */}
       {openPopover === 'formula' && (
-        <div className="fixed top-15 right-3 z-40 max-h-[calc(100dvh-76px)] overflow-y-auto print:hidden">
-          <InkFormulaEditorPopover
-            key={editingText?.id ?? 'new-formula'}
-            initialItem={editingText}
-            defaultColor={activePenPreset.color}
-            onSave={(payload) => {
-              if (editingText) {
-                updateText(editingText.id, payload);
-              } else {
-                const id = makeLocalId('txt');
-                const offset = (activePage.texts.length % 6) * 28;
-                addText({
-                  id,
-                  x: Math.round(dims.width * 0.24) + (offset % 56),
-                  y: 165 + offset,
-                  ...payload,
-                });
-                setActiveTool('select');
-                setSelectedIds(new Set([id]));
-              }
-              setEditingTextId(null);
-              setOpenPopover(null);
-            }}
-            onDelete={
-              editingText
-                ? () => {
-                    deleteText(editingText.id);
-                    setSelectedIds(new Set());
-                    setEditingTextId(null);
-                    setOpenPopover(null);
-                  }
-                : undefined
+        <InkFormulaEditorPopover
+          key={editingText?.id ?? 'new-formula'}
+          initialItem={editingText}
+          defaultColor={activePenPreset.color}
+          smartDarkBoard={smartDarkBoard}
+          onSave={(payload) => {
+            if (editingText) {
+              updateText(editingText.id, payload);
+            } else {
+              const id = makeLocalId('txt');
+              const offset = (activePage.texts.length % 6) * 28;
+              addText({
+                id,
+                x: Math.round(dims.width * 0.24) + (offset % 56),
+                y: 165 + offset,
+                ...payload,
+              });
+              setActiveTool('select');
+              setSelectedIds(new Set([id]));
             }
-            onClose={() => {
-              setEditingTextId(null);
-              setOpenPopover(null);
-            }}
-          />
-        </div>
+            setEditingTextId(null);
+            setOpenPopover(null);
+          }}
+          onDelete={
+            editingText
+              ? () => {
+                  deleteText(editingText.id);
+                  setSelectedIds(new Set());
+                  setEditingTextId(null);
+                  setOpenPopover(null);
+                }
+              : undefined
+          }
+          onClose={() => {
+            setEditingTextId(null);
+            setOpenPopover(null);
+          }}
+        />
       )}
 
       {openPopover === 'solid3d' && (
-        <div className="fixed top-15 right-3 z-40 max-h-[calc(100dvh-76px)] overflow-y-auto print:hidden">
-          <Solid3DPopover
-            key={editingSolid?.id ?? 'new-solid'}
-            initialSolid={editingSolid}
-            onInsert={handleInsertSolid3D}
-            onUpdateExisting={(solidId, patch) => {
-              updateSolid3D(solidId, patch);
-              setEditingSolidId(null);
-            }}
-            onClose={() => {
-              setEditingSolidId(null);
-              setOpenPopover(null);
-            }}
-          />
-        </div>
+        <Solid3DPopover
+          key={editingSolid?.id ?? 'new-solid'}
+          initialSolid={editingSolid}
+          smartDarkBoard={smartDarkBoard}
+          onInsert={handleInsertSolid3D}
+          onUpdateExisting={(solidId, patch) => {
+            updateSolid3D(solidId, patch);
+            setEditingSolidId(null);
+          }}
+          onClose={() => {
+            setEditingSolidId(null);
+            setOpenPopover(null);
+          }}
+        />
       )}
 
       {openPopover === 'graph' && (
-        <div className="fixed top-15 right-3 z-40 max-h-[calc(100dvh-76px)] overflow-y-auto print:hidden">
-          <FunctionGraphPopover
-            onInsert={handleInsertGraph}
-            onClose={() => setOpenPopover(null)}
-          />
-        </div>
+        <FunctionGraphPopover
+          smartDarkBoard={smartDarkBoard}
+          onInsert={handleInsertGraph}
+          onClose={() => setOpenPopover(null)}
+        />
       )}
 
       {openPopover === 'variation' && (
-        <div className="fixed top-15 right-3 z-40 max-h-[calc(100dvh-76px)] overflow-y-auto print:hidden">
-          <VariationTablePopover
-            key={editingTable?.id ?? 'new-vt'}
-            initialTable={editingTable}
-            onInsert={handleInsertVariationTable}
-            onUpdateExisting={(tableId, patch) => {
-              updateVariationTable(tableId, patch);
-              setEditingTableId(null);
-            }}
-            onClose={() => {
-              setEditingTableId(null);
-              setOpenPopover(null);
-            }}
-          />
-        </div>
+        <VariationTablePopover
+          key={editingTable?.id ?? 'new-vt'}
+          initialTable={editingTable}
+          smartDarkBoard={smartDarkBoard}
+          onInsert={handleInsertVariationTable}
+          onUpdateExisting={(tableId, patch) => {
+            updateVariationTable(tableId, patch);
+            setEditingTableId(null);
+          }}
+          onClose={() => {
+            setEditingTableId(null);
+            setOpenPopover(null);
+          }}
+        />
       )}
 
       {openPopover === 'shapes' && (
-        <div className="fixed top-15 right-3 z-40 print:hidden">
+        <div className="fixed top-[60px] right-3 z-40 print:hidden">
           <ShapePickerPopover
             activeShape={activeShape}
             onSelectShape={(kind) => {
@@ -4153,6 +4576,8 @@ export function MathInkPage() {
             }}
             onClosePolygon={closePendingGeoPolygon}
             selectedObject={selectedGeoObject}
+            selectedCircleRadius={selectedCircleRadius}
+            smartDarkBoard={smartDarkBoard}
             onUpdateSelected={(patch) => {
               if (geoSelectedId) updateGeoObject(geoSelectedId, patch);
             }}
@@ -4676,7 +5101,7 @@ export function MathInkPage() {
                             spaceCutPreviewRef.current = null;
                             scheduleActiveLayerRender();
                           }
-                          if (activeTool === 'geo' || activeTool === 'select') {
+                          if (activeTool === 'geo' || activeTool === 'select' || activeTool === 'pen') {
                             setGeoHoveredHit(null);
                             setGeoCursor(null);
                           }
@@ -4696,7 +5121,11 @@ export function MathInkPage() {
                           'block h-full w-full touch-none select-none',
                           (activeTool === 'pan' || isSpaceHeld) &&
                             'cursor-grab active:cursor-grabbing',
-                          activeTool === 'pen' && !isSpaceHeld && 'cursor-crosshair',
+                          activeTool === 'pen' &&
+                            !isSpaceHeld &&
+                            (geoHoveredHit?.kind === 'point'
+                              ? 'cursor-grab active:cursor-grabbing'
+                              : 'cursor-crosshair'),
                           activeTool === 'shape' && !isSpaceHeld && 'cursor-crosshair',
                           activeTool === 'laser' && !isSpaceHeld && 'cursor-crosshair',
                           activeTool === 'space-cut' && !isSpaceHeld && 'cursor-row-resize',

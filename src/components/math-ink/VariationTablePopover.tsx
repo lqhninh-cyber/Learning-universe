@@ -1,4 +1,4 @@
-import { Check, Minus, Plus, Table2, X } from 'lucide-react';
+import { Check, Minus, Plus, Table2 } from 'lucide-react';
 import { type FC, useEffect, useRef, useState } from 'react';
 import {
   renderVariationTableOnCanvas,
@@ -9,12 +9,14 @@ import {
   type VariationTableMode,
 } from '@/features/math-ink';
 import { cn } from '@/shared/lib/cn';
+import { DockedMathPanel } from './DockedMathPanel';
 
 export interface VariationTablePopoverProps {
   readonly initialTable?: InkVariationTableItem | null;
   readonly onInsert: (table: Omit<InkVariationTableItem, 'id' | 'x' | 'y'>) => void;
   readonly onUpdateExisting?: (tableId: string, patch: Partial<InkVariationTableItem>) => void;
   readonly onClose: () => void;
+  readonly smartDarkBoard?: boolean;
 }
 
 const TABLE_COLORS = ['#111827', '#1D4ED8', '#1B5E4A', '#8C5828', '#DC2626'] as const;
@@ -32,6 +34,7 @@ export const VariationTablePopover: FC<VariationTablePopoverProps> = ({
   onInsert,
   onUpdateExisting,
   onClose,
+  smartDarkBoard = false,
 }) => {
   const isEditing = Boolean(initialTable && onUpdateExisting);
   const defaultPreset = VARIATION_TABLE_PRESETS[0]!;
@@ -176,24 +179,15 @@ export const VariationTablePopover: FC<VariationTablePopoverProps> = ({
   };
 
   return (
-    <div
-      data-testid="variation-table-popover"
-      className="w-[428px] max-w-[94vw] rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-3.5 shadow-2xl"
+    <DockedMathPanel
+      testId="variation-table-popover"
+      title={isEditing ? 'Chỉnh sửa Bảng biến thiên' : 'Bảng biến thiên & Xét dấu'}
+      subtitle="Chọn mẫu chuẩn hoặc chỉnh trực tiếp các mốc x, y', y"
+      icon={<Table2 className="h-3.5 w-3.5" aria-hidden="true" />}
+      onClose={onClose}
+      closeAriaLabel="Đóng hộp tạo bảng biến thiên"
+      smartDarkBoard={smartDarkBoard}
     >
-      <div className="mb-2.5 flex items-center justify-between">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-main)]">
-          <Table2 className="h-4 w-4 text-[var(--accent-os)]" aria-hidden="true" />
-          <span>{isEditing ? 'Chỉnh sửa Bảng biến thiên' : 'Chèn Bảng biến thiên & Xét dấu'}</span>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Đóng hộp tạo bảng biến thiên"
-          className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-main)]"
-        >
-          <X className="h-3.5 w-3.5" />
-        </button>
-      </div>
 
       {/* 4 mẫu chuẩn nhanh */}
       <div className="mb-2.5 grid grid-cols-4 gap-1">
@@ -429,6 +423,6 @@ export const VariationTablePopover: FC<VariationTablePopoverProps> = ({
           <span>{isEditing ? 'Cập nhật bảng' : 'Chèn vào trang'}</span>
         </button>
       </div>
-    </div>
+    </DockedMathPanel>
   );
 };
