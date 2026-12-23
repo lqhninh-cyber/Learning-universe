@@ -4,7 +4,6 @@ import {
   Diamond,
   Eraser,
   Hexagon,
-  Highlighter,
   Lasso,
   Minus,
   MoveRight,
@@ -14,13 +13,14 @@ import {
   Pentagon,
   Square,
   SquareDashed,
+  Trash2,
   Triangle,
   Type,
 } from 'lucide-react';
-import { type FC, useEffect, useRef } from 'react';
+import { type FC, useEffect, useRef, useState } from 'react';
 import {
   drawInkStroke,
-  SCRBLE_COLOR_PALETTE,
+  mapColorForSmartDarkBoard,
   type EraserMode,
   type InkRecognitionMode,
   type PaperConfig,
@@ -141,18 +141,176 @@ export const PaperSettingsPopover: FC<{
   </div>
 );
 
-const PEN_TYPES: readonly {
-  readonly id: PenKind;
+const INK_NIB_TYPES: readonly {
+  readonly id: Exclude<PenKind, 'highlighter'>;
   readonly label: string;
   readonly icon: typeof Pen;
 }[] = [
-  { id: 'ballpoint', label: 'Bút thường', icon: Pen },
+  { id: 'ballpoint', label: 'Bút gel', icon: Pen },
   { id: 'fountain', label: 'Bút máy', icon: PenTool },
   { id: 'pencil', label: 'Bút chì', icon: Pencil },
-  { id: 'highlighter', label: 'Dạ quang', icon: Highlighter },
 ];
 
-const PenStrokePreviewCanvas: FC<{ readonly preset: PenPreset }> = ({ preset }) => {
+const PEN_WIDTH_PRESETS: readonly { readonly label: string; readonly width: number }[] = [
+  { label: 'Mảnh', width: 1.2 },
+  { label: 'Vừa', width: 2 },
+  { label: 'Đậm', width: 3.5 },
+  { label: 'Rất đậm', width: 6 },
+];
+
+export const EXTENDED_TEACHING_COLORS: readonly {
+  readonly hex: string;
+  readonly label: string;
+}[] = [
+  { hex: '#0F172A', label: 'Đen mực' },
+  { hex: '#475569', label: 'Xám đá' },
+  { hex: '#FFFFFF', label: 'Trắng phấn' },
+  { hex: '#DC2626', label: 'Đỏ tươi' },
+  { hex: '#EA580C', label: 'Cam nổi bật' },
+  { hex: '#D97706', label: 'Hổ phách' },
+  { hex: '#FACC15', label: 'Vàng dạ quang' },
+  { hex: '#84CC16', label: 'Xanh cốm' },
+  { hex: '#16A34A', label: 'Xanh lá' },
+  { hex: '#0D9488', label: 'Xanh ngọc' },
+  { hex: '#0284C7', label: 'Xanh da trời' },
+  { hex: '#2563EB', label: 'Xanh dương' },
+  { hex: '#4F46E5', label: 'Chàm đậm' },
+  { hex: '#7C3AED', label: 'Tím học thuật' },
+  { hex: '#DB2777', label: 'Hồng nhấn' },
+  { hex: '#92400E', label: 'Nâu đất' },
+];
+
+function normalizeHexForInput(color: string): string {
+  const trimmed = color.trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(trimmed)) return trimmed.toLowerCase();
+  if (/^#[0-9a-fA-F]{3}$/.test(trimmed)) {
+    const r = trimmed[1]!;
+    const g = trimmed[2]!;
+    const b = trimmed[3]!;
+    return `#${r}${r}${g}${g}${b}${b}`.toLowerCase();
+  }
+  return '#0f172a';
+}
+
+function formatPxValue(value: number): string {
+  return Number.isInteger(value) ? `${value}` : value.toFixed(1);
+}
+
+export const ExpandedColorPopover: FC<{
+  readonly color: string;
+  readonly isHighlighter?: boolean;
+  readonly smartDarkBoard?: boolean;
+  readonly onChange: (hex: string) => void;
+}> = ({ color, isHighlighter = false, smartDarkBoard = false, onChange }) => {
+  const normalizedActive = color.trim().toLowerCase();
+
+  return (
+    <div
+      data-testid="expanded-color-popover"
+      className={cn(
+        'w-[256px] space-y-3 rounded-2xl border p-3.5 shadow-2xl',
+        smartDarkBoard
+          ? 'border-slate-700/80 bg-[#1B222D] text-slate-100'
+          : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-main)]',
+      )}
+    >
+      <div className="flex items-center justify-between">
+        <p
+          className={cn(
+            'font-mono text-[10px] font-semibold tracking-wider uppercase',
+            smartDarkBoard ? 'text-slate-400' : 'text-[var(--text-muted)]',
+          )}
+        >
+          Bảng màu mở rộng
+        </p>
+        <span
+          className={cn(
+            'font-mono text-[10px] uppercase',
+            smartDarkBoard ? 'text-slate-400' : 'text-[var(--text-muted)]',
+          )}
+        >
+          {normalizedActive}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-4 gap-2">
+        {EXTENDED_TEACHING_COLORS.map((swatch) => {
+          const isSelected = normalizedActive === swatch.hex.toLowerCase();
+          const previewHex =
+            !isHighlighter && smartDarkBoard
+              ? mapColorForSmartDarkBoard(swatch.hex, true)
+              : swatch.hex;
+          return (
+            <button
+              key={swatch.hex}
+              type="button"
+              title={swatch.label}
+              aria-label={`Chọn màu ${swatch.label} (${swatch.hex})`}
+              aria-pressed={isSelected}
+              onClick={() => onChange(swatch.hex)}
+              className={cn(
+                'flex h-9 w-full cursor-pointer items-center justify-center rounded-xl border transition-transform hover:scale-105 active:scale-95',
+                isSelected
+                  ? smartDarkBoard
+                    ? 'border-sky-400 bg-slate-800 ring-2 ring-sky-400/50'
+                    : 'border-[var(--accent-os)] bg-[var(--bg-surface)] ring-2 ring-[var(--accent-os)]/30'
+                  : smartDarkBoard
+                    ? 'border-slate-700/70 bg-slate-800/50 hover:bg-slate-700/70'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]/50 hover:bg-[var(--bg-surface)]',
+              )}
+            >
+              <span
+                style={{ backgroundColor: previewHex }}
+                className={cn(
+                  'h-5 w-5 rounded-full border shadow-2xs',
+                  swatch.hex.toLowerCase() === '#ffffff'
+                    ? 'border-slate-300'
+                    : smartDarkBoard
+                      ? 'border-white/25'
+                      : 'border-black/15',
+                )}
+              />
+            </button>
+          );
+        })}
+      </div>
+
+      <div
+        className={cn(
+          'flex items-center justify-between gap-2 border-t pt-2.5',
+          smartDarkBoard ? 'border-slate-700/80' : 'border-[var(--border-hairline)]',
+        )}
+      >
+        <label className="flex flex-1 cursor-pointer items-center gap-2.5 text-xs font-medium">
+          <input
+            type="color"
+            data-testid="custom-color-input"
+            value={normalizeHexForInput(color)}
+            onChange={(e) => onChange(e.target.value)}
+            aria-label="Chọn màu tùy ý từ bảng màu hệ thống"
+            className="h-7 w-9 cursor-pointer rounded-md border border-[var(--border-hairline)] bg-transparent p-0.5"
+          />
+          <span>Màu tùy ý...</span>
+        </label>
+        <span
+          className={cn(
+            'rounded-md px-1.5 py-0.5 font-mono text-[10.5px] uppercase',
+            smartDarkBoard
+              ? 'bg-slate-800 text-slate-300'
+              : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]',
+          )}
+        >
+          {normalizeHexForInput(color)}
+        </span>
+      </div>
+    </div>
+  );
+};
+
+const PenStrokePreviewCanvas: FC<{
+  readonly preset: PenPreset;
+  readonly smartDarkBoard?: boolean;
+}> = ({ preset, smartDarkBoard = false }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -161,176 +319,321 @@ const PenStrokePreviewCanvas: FC<{ readonly preset: PenPreset }> = ({ preset }) 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const w = 236;
-    const h = 40;
+    const w = 248;
+    const h = 44;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = w * dpr;
     canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    const points = Array.from({ length: 36 }, (_, i) => {
-      const t = i / 35;
+    const points = Array.from({ length: 38 }, (_, i) => {
+      const t = i / 37;
       return {
-        x: 14 + t * (w - 28),
-        y: h / 2 - Math.sin(t * Math.PI * 2.2) * 11,
-        pressure: 0.42 + 0.34 * Math.sin(t * Math.PI),
+        x: 16 + t * (w - 32),
+        y: h / 2 - Math.sin(t * Math.PI * 2.2) * 12,
+        pressure: 0.42 + 0.36 * Math.sin(t * Math.PI),
       };
     });
 
-    drawInkStroke(ctx, {
-      id: 'preview',
-      penKind: preset.penKind,
-      color: preset.color,
-      width: Math.min(18, preset.width),
-      opacity: preset.penKind === 'highlighter' ? 0.36 : preset.penKind === 'pencil' ? 0.78 : 1,
-      streamline: preset.streamline ?? 0.58,
-      points,
-    });
-  }, [preset.color, preset.penKind, preset.streamline, preset.width]);
+    const effectiveOpacity =
+      preset.opacity ??
+      (preset.penKind === 'highlighter' ? 0.34 : preset.penKind === 'pencil' ? 0.78 : 1);
+
+    drawInkStroke(
+      ctx,
+      {
+        id: 'preview',
+        penKind: preset.penKind,
+        lineStyle: preset.lineStyle ?? 'solid',
+        color: preset.color,
+        width: Math.min(20, preset.width),
+        opacity: effectiveOpacity,
+        streamline: preset.streamline ?? 0.58,
+        points,
+      },
+      { isDarkSurface: smartDarkBoard, smartDarkBoard },
+    );
+  }, [
+    preset.color,
+    preset.lineStyle,
+    preset.opacity,
+    preset.penKind,
+    preset.streamline,
+    preset.width,
+    smartDarkBoard,
+  ]);
 
   return (
     <canvas
       ref={canvasRef}
-      style={{ width: '100%', height: 40 }}
-      className="block rounded-lg bg-[var(--bg-surface)]/55"
+      style={{ width: '100%', height: 44 }}
+      className={cn(
+        'block rounded-xl border',
+        smartDarkBoard
+          ? 'border-slate-700/70 bg-[#14181F]'
+          : 'border-[var(--border-hairline)]/60 bg-[var(--bg-surface)]/65',
+      )}
     />
   );
 };
 
 export const PenSettingsPopover: FC<{
   readonly preset: PenPreset;
+  readonly smartDarkBoard?: boolean;
   readonly onChange: (patch: Partial<Omit<PenPreset, 'id'>>) => void;
-}> = ({ preset, onChange }) => (
-  <div
-    data-testid="pen-settings-popover"
-    className="w-[272px] space-y-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-3.5 text-[var(--text-main)] shadow-2xl"
-  >
-    <div className="space-y-1.5">
-      <p className="font-mono text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
-        Ngòi bút
-      </p>
-      <div className="grid grid-cols-4 gap-1">
-        {PEN_TYPES.map((item) => {
-          const Icon = item.icon;
-          const active = preset.penKind === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() =>
-                onChange({
-                  penKind: item.id,
-                  width:
-                    item.id === 'highlighter'
-                      ? Math.max(14, preset.width)
-                      : Math.min(8, preset.width),
-                })
-              }
-              className={cn(
-                'flex cursor-pointer flex-col items-center gap-1 rounded-lg border py-1.5 text-[10px] font-medium transition-colors',
-                active
-                  ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white'
-                  : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
-              )}
-            >
-              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
+}> = ({ preset, smartDarkBoard = false, onChange }) => {
+  const isHighlighter = preset.penKind === 'highlighter';
+  const isDashed = preset.lineStyle === 'dashed';
+  const highlighterOpacity = preset.opacity ?? 0.34;
 
-    <div className="space-y-1.5">
-      <p className="font-mono text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
-        Bảng màu
-      </p>
-      <div className="grid grid-cols-6 gap-1.5">
-        {SCRBLE_COLOR_PALETTE.map((hex) => (
-          <button
-            key={hex}
-            type="button"
-            aria-label={`Chọn màu mực ${hex}`}
-            onClick={() => onChange({ color: hex })}
-            style={{ backgroundColor: hex }}
+  return (
+    <div
+      data-testid="pen-settings-popover"
+      className={cn(
+        'w-[280px] space-y-3 rounded-2xl border p-3.5 shadow-2xl',
+        smartDarkBoard
+          ? 'border-slate-700/80 bg-[#1B222D] text-slate-100'
+          : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-main)]',
+      )}
+    >
+      {/* Xem trước đường nét thật */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <p
             className={cn(
-              'h-7 w-7 cursor-pointer rounded-full border transition-transform hover:scale-110',
-              preset.color === hex
-                ? 'ring-2 ring-[var(--accent-os)] ring-offset-1'
-                : 'border-[var(--border-hairline)]',
+              'font-mono text-[10px] font-semibold tracking-wider uppercase',
+              smartDarkBoard ? 'text-slate-400' : 'text-[var(--text-muted)]',
             )}
+          >
+            {isHighlighter
+              ? 'Cỡ ngòi · Bút dạ quang'
+              : isDashed
+                ? 'Cỡ ngòi · Bút nét đứt'
+                : 'Cỡ ngòi · Bút mực'}
+          </p>
+          <span className="font-mono text-[11px] font-semibold tabular-nums">
+            {formatPxValue(preset.width)} px
+          </span>
+        </div>
+
+        <PenStrokePreviewCanvas preset={preset} smartDarkBoard={smartDarkBoard} />
+
+        {/* 4 mức preset cỡ ngòi chuẩn */}
+        <div className="grid grid-cols-4 gap-1.5">
+          {PEN_WIDTH_PRESETS.map((item) => {
+            const active = Math.abs(preset.width - item.width) < 0.15;
+            const dotPx = Math.max(3, Math.min(11, Math.round(item.width * 1.7)));
+            return (
+              <button
+                key={item.label}
+                type="button"
+                data-testid={`pen-width-preset-${item.width}`}
+                aria-pressed={active}
+                onClick={() => onChange({ width: item.width })}
+                className={cn(
+                  'flex cursor-pointer flex-col items-center gap-1 rounded-xl border px-1 py-1.5 text-[10.5px] font-medium transition-colors',
+                  active
+                    ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white'
+                    : smartDarkBoard
+                      ? 'border-slate-700 bg-slate-800/70 text-slate-200 hover:bg-slate-700'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
+                )}
+              >
+                <span className="flex h-3.5 items-center justify-center">
+                  <span
+                    style={{ width: dotPx, height: dotPx }}
+                    className="rounded-full bg-current"
+                  />
+                </span>
+                <span className="leading-tight">{item.label}</span>
+                <span className="font-mono text-[9.5px] opacity-80">
+                  {formatPxValue(item.width)}px
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Thanh trượt tinh chỉnh liên tục 1px–24px */}
+        <input
+          type="range"
+          data-testid="pen-width-slider"
+          min={1}
+          max={24}
+          step={0.1}
+          value={Math.min(24, Math.max(1, preset.width))}
+          onChange={(e) => onChange({ width: Number(e.target.value) })}
+          aria-label="Tinh chỉnh cỡ ngòi từ 1px đến 24px"
+          className="w-full accent-[var(--accent-os)]"
+        />
+      </div>
+
+      {/* Thanh chỉnh độ mờ (opacity) riêng cho Bút dạ quang */}
+      {isHighlighter && (
+        <div
+          className={cn(
+            'space-y-1.5 border-t pt-2.5',
+            smartDarkBoard ? 'border-slate-700/80' : 'border-[var(--border-hairline)]',
+          )}
+        >
+          <div
+            className={cn(
+              'flex items-center justify-between font-mono text-[10px]',
+              smartDarkBoard ? 'text-slate-400' : 'text-[var(--text-muted)]',
+            )}
+          >
+            <span>Độ mờ dạ quang (Opacity)</span>
+            <span className="font-semibold tabular-nums">
+              {Math.round(highlighterOpacity * 100)}%
+            </span>
+          </div>
+          <input
+            type="range"
+            data-testid="highlighter-opacity-slider"
+            min={0.12}
+            max={0.7}
+            step={0.02}
+            value={highlighterOpacity}
+            onChange={(e) => onChange({ opacity: Number(e.target.value) })}
+            aria-label="Độ mờ bút dạ quang"
+            className="w-full accent-[var(--accent-os)]"
           />
-        ))}
-      </div>
-    </div>
+          <div className="grid grid-cols-3 gap-1">
+            {(
+              [
+                { label: 'Nhẹ 22%', val: 0.22 },
+                { label: 'Chuẩn 34%', val: 0.34 },
+                { label: 'Đậm 50%', val: 0.5 },
+              ] as const
+            ).map((opt) => {
+              const active = Math.abs(highlighterOpacity - opt.val) < 0.03;
+              return (
+                <button
+                  key={opt.label}
+                  type="button"
+                  onClick={() => onChange({ opacity: opt.val })}
+                  className={cn(
+                    'cursor-pointer rounded-lg border py-1 text-[10px] font-medium transition-colors',
+                    active
+                      ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white'
+                      : smartDarkBoard
+                        ? 'border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-700'
+                        : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
+                  )}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
-    <div className="space-y-1.5 border-t border-[var(--border-hairline)] pt-2">
-      <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-muted)]">
-        <span>Cỡ nét</span>
-        <span>{preset.width.toFixed(1)} px</span>
-      </div>
-      {/* Đường lượn sóng xem trước hình dáng ngòi thật (tròn đều vs bút máy vát chéo) */}
-      <PenStrokePreviewCanvas preset={preset} />
-      <input
-        type="range"
-        min={1}
-        max={preset.penKind === 'highlighter' ? 28 : 14}
-        step={0.5}
-        value={preset.width}
-        onChange={(e) => onChange({ width: Number(e.target.value) })}
-        aria-label="Độ dày nét bút"
-        className="w-full accent-[var(--accent-os)]"
-      />
-    </div>
+      {/* Kiểu đầu ngòi phụ cho Bút mực */}
+      {!isHighlighter && !isDashed && (
+        <div
+          className={cn(
+            'space-y-1.5 border-t pt-2.5',
+            smartDarkBoard ? 'border-slate-700/80' : 'border-[var(--border-hairline)]',
+          )}
+        >
+          <p
+            className={cn(
+              'font-mono text-[10px] font-semibold tracking-wider uppercase',
+              smartDarkBoard ? 'text-slate-400' : 'text-[var(--text-muted)]',
+            )}
+          >
+            Kiểu nét mực
+          </p>
+          <div className="grid grid-cols-3 gap-1.5">
+            {INK_NIB_TYPES.map((item) => {
+              const Icon = item.icon;
+              const active = preset.penKind === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onChange({ penKind: item.id, lineStyle: 'solid' })}
+                  className={cn(
+                    'flex cursor-pointer items-center justify-center gap-1 rounded-lg border py-1.5 text-[10.5px] font-medium transition-colors',
+                    active
+                      ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white'
+                      : smartDarkBoard
+                        ? 'border-slate-700 bg-slate-800/70 text-slate-200 hover:bg-slate-700'
+                        : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
+                  )}
+                >
+                  <Icon className="h-3 w-3" aria-hidden="true" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
-    <div className="space-y-1.5 border-t border-[var(--border-hairline)] pt-2">
-      <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-muted)]">
-        <span>Độ mượt chữ viết (Khử rung)</span>
-        <span>{Math.round((preset.streamline ?? 0.58) * 100)}%</span>
+      {/* Độ mượt chữ viết (Khử rung) */}
+      <div
+        className={cn(
+          'space-y-1.5 border-t pt-2.5',
+          smartDarkBoard ? 'border-slate-700/80' : 'border-[var(--border-hairline)]',
+        )}
+      >
+        <div
+          className={cn(
+            'flex items-center justify-between font-mono text-[10px]',
+            smartDarkBoard ? 'text-slate-400' : 'text-[var(--text-muted)]',
+          )}
+        >
+          <span>Độ mượt chữ viết (Khử rung)</span>
+          <span>{Math.round((preset.streamline ?? 0.58) * 100)}%</span>
+        </div>
+        <div className="grid grid-cols-3 gap-1">
+          {(
+            [
+              { label: 'Tự nhiên', val: 0.25 },
+              { label: 'Mượt chuẩn', val: 0.58 },
+              { label: 'Thư pháp', val: 0.82 },
+            ] as const
+          ).map((item) => {
+            const curStreamline = preset.streamline ?? 0.58;
+            const active = Math.abs(curStreamline - item.val) < 0.08;
+            return (
+              <button
+                key={item.label}
+                type="button"
+                data-testid={`pen-streamline-${Math.round(item.val * 100)}`}
+                onClick={() => onChange({ streamline: item.val })}
+                className={cn(
+                  'cursor-pointer rounded-md border py-1 text-[10px] font-medium transition-colors',
+                  active
+                    ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white'
+                    : smartDarkBoard
+                      ? 'border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-700'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
+                )}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+        <input
+          type="range"
+          data-testid="pen-streamline-slider"
+          min={0}
+          max={0.9}
+          step={0.04}
+          value={preset.streamline ?? 0.58}
+          onChange={(e) => onChange({ streamline: Number(e.target.value) })}
+          aria-label="Độ mượt chữ viết"
+          className="w-full accent-[var(--accent-os)]"
+        />
       </div>
-      <div className="grid grid-cols-3 gap-1">
-        {(
-          [
-            { label: 'Tự nhiên', val: 0.25 },
-            { label: 'Mượt chuẩn', val: 0.58 },
-            { label: 'Thư pháp', val: 0.82 },
-          ] as const
-        ).map((item) => {
-          const curStreamline = preset.streamline ?? 0.58;
-          const active = Math.abs(curStreamline - item.val) < 0.08;
-          return (
-            <button
-              key={item.label}
-              type="button"
-              data-testid={`pen-streamline-${Math.round(item.val * 100)}`}
-              onClick={() => onChange({ streamline: item.val })}
-              className={cn(
-                'cursor-pointer rounded-md border py-1 text-[10px] font-medium transition-colors',
-                active
-                  ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white'
-                  : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
-              )}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </div>
-      <input
-        type="range"
-        data-testid="pen-streamline-slider"
-        min={0}
-        max={0.9}
-        step={0.04}
-        value={preset.streamline ?? 0.58}
-        onChange={(e) => onChange({ streamline: Number(e.target.value) })}
-        aria-label="Độ mượt chữ viết"
-        className="w-full accent-[var(--accent-os)]"
-      />
     </div>
-  </div>
-);
+  );
+};
 
 export const InkModePopover: FC<{
   readonly mode: InkRecognitionMode;
@@ -445,45 +748,240 @@ export const ShapePickerPopover: FC<{
 
 export const EraserModePopover: FC<{
   readonly mode: EraserMode;
-  readonly onChange: (mode: EraserMode) => void;
+  readonly eraserSize: number;
+  readonly smartDarkBoard?: boolean;
+  readonly onChangeMode: (mode: EraserMode) => void;
+  readonly onChangeSize: (size: number) => void;
   readonly onClearPage: () => void;
-}> = ({ mode, onChange, onClearPage }) => {
-  const options: readonly { readonly id: EraserMode; readonly label: string }[] = [
-    { id: 'stroke', label: 'Tẩy nguyên nét & điểm/đường dựng hình' },
-    { id: 'segment-sm', label: 'Tẩy theo đoạn — Nhỏ' },
-    { id: 'segment-md', label: 'Tẩy theo đoạn — Vừa' },
-    { id: 'segment-lg', label: 'Tẩy theo đoạn — Lớn' },
-  ];
+}> = ({
+  mode,
+  eraserSize,
+  smartDarkBoard = false,
+  onChangeMode,
+  onChangeSize,
+  onClearPage,
+}) => {
+  const [confirmClear, setConfirmClear] = useState(false);
+  const isStrokeMode = mode === 'stroke';
+  const previewDotSize = Math.max(8, Math.min(28, Math.round(eraserSize * 0.65)));
 
   return (
     <div
       data-testid="eraser-mode-popover"
-      className="w-72 space-y-1 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-2 shadow-2xl"
+      className={cn(
+        'w-[276px] space-y-3 rounded-2xl border p-3.5 shadow-2xl',
+        smartDarkBoard
+          ? 'border-slate-700/80 bg-[#1B222D] text-slate-100'
+          : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-main)]',
+      )}
     >
-      {options.map((opt) => (
-        <button
-          key={opt.id}
-          type="button"
-          onClick={() => onChange(opt.id)}
+      <div className="space-y-1.5">
+        <p
           className={cn(
-            'flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[13px] font-medium transition-colors',
-            mode === opt.id
-              ? 'bg-[var(--accent-os)] text-white'
-              : 'text-[var(--text-main)] hover:bg-[var(--bg-surface)]',
+            'font-mono text-[10px] font-semibold tracking-wider uppercase',
+            smartDarkBoard ? 'text-slate-400' : 'text-[var(--text-muted)]',
           )}
         >
-          <Eraser className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{opt.label}</span>
-        </button>
-      ))}
-      <div className="border-t border-[var(--border-hairline)] pt-1.5">
-        <button
-          type="button"
-          onClick={onClearPage}
-          className="w-full cursor-pointer rounded-xl px-3 py-2 text-left text-[13px] font-semibold text-[#8F3D35] hover:bg-[#FBF4F3] dark:hover:bg-[#241615]"
-        >
-          Xóa sạch trang hiện tại
-        </button>
+          Chế độ tẩy
+        </p>
+        <div className="grid grid-cols-2 gap-1.5">
+          <button
+            type="button"
+            data-testid="eraser-mode-stroke"
+            aria-pressed={isStrokeMode}
+            onClick={() => onChangeMode('stroke')}
+            className={cn(
+              'flex cursor-pointer flex-col items-start gap-0.5 rounded-xl border px-2.5 py-2 text-left transition-colors',
+              isStrokeMode
+                ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white'
+                : smartDarkBoard
+                  ? 'border-slate-700 bg-slate-800/70 text-slate-200 hover:bg-slate-700'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]',
+            )}
+          >
+            <span className="flex items-center gap-1.5 text-xs font-semibold">
+              <Eraser className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Tẩy nguyên nét</span>
+            </span>
+            <span
+              className={cn(
+                'text-[10.5px]',
+                isStrokeMode
+                  ? 'text-white/85'
+                  : smartDarkBoard
+                    ? 'text-slate-400'
+                    : 'text-[var(--text-muted)]',
+              )}
+            >
+              Xóa trọn nét chạm
+            </span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="eraser-mode-partial"
+            aria-pressed={!isStrokeMode}
+            onClick={() => onChangeMode('segment-md')}
+            className={cn(
+              'flex cursor-pointer flex-col items-start gap-0.5 rounded-xl border px-2.5 py-2 text-left transition-colors',
+              !isStrokeMode
+                ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white'
+                : smartDarkBoard
+                  ? 'border-slate-700 bg-slate-800/70 text-slate-200 hover:bg-slate-700'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-main)] hover:bg-[var(--bg-surface-hover)]',
+            )}
+          >
+            <span className="flex items-center gap-1.5 text-xs font-semibold">
+              <Eraser className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Tẩy từng phần</span>
+            </span>
+            <span
+              className={cn(
+                'text-[10.5px]',
+                !isStrokeMode
+                  ? 'text-white/85'
+                  : smartDarkBoard
+                    ? 'text-slate-400'
+                    : 'text-[var(--text-muted)]',
+              )}
+            >
+              Gọt đoạn theo đầu tẩy
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {/* Thanh chọn kích thước đầu tẩy */}
+      <div
+        className={cn(
+          'space-y-1.5 border-t pt-2.5',
+          smartDarkBoard ? 'border-slate-700/80' : 'border-[var(--border-hairline)]',
+        )}
+      >
+        <div className="flex items-center justify-between">
+          <span
+            className={cn(
+              'font-mono text-[10px] font-semibold tracking-wider uppercase',
+              smartDarkBoard ? 'text-slate-400' : 'text-[var(--text-muted)]',
+            )}
+          >
+            Kích thước đầu tẩy
+          </span>
+          <span className="flex items-center gap-2 font-mono text-[11px] font-semibold tabular-nums">
+            <span
+              style={{ width: previewDotSize, height: previewDotSize }}
+              className={cn(
+                'inline-block rounded-full border-2 border-dashed',
+                smartDarkBoard
+                  ? 'border-slate-300 bg-slate-500/25'
+                  : 'border-[var(--text-secondary)] bg-[var(--bg-surface)]',
+              )}
+            />
+            <span>{eraserSize} px</span>
+          </span>
+        </div>
+
+        <input
+          type="range"
+          data-testid="eraser-size-slider"
+          min={6}
+          max={48}
+          step={2}
+          value={eraserSize}
+          onChange={(e) => onChangeSize(Number(e.target.value))}
+          aria-label="Kích thước đầu tẩy"
+          className="w-full accent-[var(--accent-os)]"
+        />
+
+        <div className="grid grid-cols-3 gap-1">
+          {(
+            [
+              { label: 'Nhỏ', val: 10 },
+              { label: 'Vừa', val: 20 },
+              { label: 'Lớn', val: 34 },
+            ] as const
+          ).map((item) => {
+            const active = Math.abs(eraserSize - item.val) <= 2;
+            return (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => onChangeSize(item.val)}
+                className={cn(
+                  'cursor-pointer rounded-lg border py-1 text-[10.5px] font-medium transition-colors',
+                  active
+                    ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white'
+                    : smartDarkBoard
+                      ? 'border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-700'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
+                )}
+              >
+                {item.label} ({item.val})
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Xóa sạch trang (có xác nhận 2 bước) */}
+      <div
+        className={cn(
+          'border-t pt-2.5',
+          smartDarkBoard ? 'border-slate-700/80' : 'border-[var(--border-hairline)]',
+        )}
+      >
+        {confirmClear ? (
+          <div
+            className={cn(
+              'space-y-2 rounded-xl border p-2.5',
+              smartDarkBoard
+                ? 'border-rose-500/40 bg-rose-950/40 text-rose-100'
+                : 'border-rose-200 bg-rose-50/80 text-rose-900 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-100',
+            )}
+          >
+            <p className="text-xs font-semibold">Xóa sạch toàn bộ nét và hình trên trang này?</p>
+            <div className="flex items-center justify-end gap-1.5">
+              <button
+                type="button"
+                onClick={() => setConfirmClear(false)}
+                className={cn(
+                  'cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium',
+                  smartDarkBoard
+                    ? 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+                    : 'bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
+                )}
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                data-testid="confirm-clear-page-btn"
+                onClick={() => {
+                  setConfirmClear(false);
+                  onClearPage();
+                }}
+                className="cursor-pointer rounded-lg bg-[#DC2626] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#B91C1C]"
+              >
+                Xác nhận xóa
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            data-testid="clear-page-btn"
+            onClick={() => setConfirmClear(true)}
+            className={cn(
+              'flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-colors',
+              smartDarkBoard
+                ? 'text-rose-300 hover:bg-rose-950/50'
+                : 'text-[#B91C1C] hover:bg-[#FBF4F3] dark:text-rose-300 dark:hover:bg-[#241615]',
+            )}
+          >
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Xóa sạch trang hiện tại</span>
+          </button>
+        )}
       </div>
     </div>
   );

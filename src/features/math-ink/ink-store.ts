@@ -140,6 +140,22 @@ function normalizeBucket(raw: UserInkBucket | undefined): UserInkBucket {
   };
 }
 
+function ensureCorePenPresets(presets: readonly PenPreset[] | undefined): readonly PenPreset[] {
+  const existing = Array.isArray(presets) && presets.length > 0 ? [...presets] : [];
+  const requiredIds = ['pen-black', 'hl-amber', 'pen-dashed'] as const;
+  let changed = existing.length === 0;
+  for (const id of requiredIds) {
+    if (!existing.some((p) => p.id === id)) {
+      const fallback = DEFAULT_PEN_PRESETS.find((p) => p.id === id);
+      if (fallback) {
+        existing.push(fallback);
+        changed = true;
+      }
+    }
+  }
+  return changed ? existing : (presets ?? DEFAULT_PEN_PRESETS);
+}
+
 export interface InkNotebookState {
   readonly activeAccountKey: string;
   readonly buckets: Readonly<Record<string, UserInkBucket>>;
@@ -1017,22 +1033,6 @@ export const useInkNotebookStore = create<InkNotebookState>()(
           redoStack: state.redoStack.slice(0, -1),
         });
       },
-
-function ensureCorePenPresets(presets: readonly PenPreset[] | undefined): readonly PenPreset[] {
-  const existing = Array.isArray(presets) && presets.length > 0 ? [...presets] : [];
-  const requiredIds = ['pen-black', 'hl-amber', 'pen-dashed'] as const;
-  let changed = existing.length === 0;
-  for (const id of requiredIds) {
-    if (!existing.some((p) => p.id === id)) {
-      const fallback = DEFAULT_PEN_PRESETS.find((p) => p.id === id);
-      if (fallback) {
-        existing.push(fallback);
-        changed = true;
-      }
-    }
-  }
-  return changed ? existing : (presets ?? DEFAULT_PEN_PRESETS);
-}
 
       selectPenPreset: (presetId) => {
         set((state) => {
