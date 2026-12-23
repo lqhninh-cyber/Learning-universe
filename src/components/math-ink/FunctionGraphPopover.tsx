@@ -11,7 +11,9 @@ import {
 import { DockedMathPanel } from './DockedMathPanel';
 
 export interface FunctionGraphPopoverProps {
+  readonly initialGraph?: InkGraphItem | null;
   readonly onInsert: (graph: Omit<InkGraphItem, 'id' | 'x' | 'y'>) => void;
+  readonly onUpdateExisting?: (graphId: string, patch: Partial<InkGraphItem>) => void;
   readonly onClose: () => void;
   readonly smartDarkBoard?: boolean;
 }
@@ -22,28 +24,45 @@ const FUNCTION_PRESETS: readonly { readonly label: string; readonly expr: string
   { label: 'Bậc 3', expr: 'x^3 - 3x' },
   { label: 'Trùng phương', expr: 'x^4 - 2x^2 - 1' },
   { label: 'Phân thức 1/1', expr: '(2x - 1)/(x - 1)' },
+  { label: 'Tiệm cận xiên', expr: '(x^2 - x + 1)/(x - 1)' },
   { label: 'Parabol', expr: 'x^2 - 2x - 3' },
   { label: 'Lượng giác', expr: '2sin(x)' },
   { label: 'Logarit', expr: 'ln(x)' },
 ];
 
 export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
+  initialGraph = null,
   onInsert,
+  onUpdateExisting,
   onClose,
   smartDarkBoard = false,
 }) => {
-  const [functions, setFunctions] = useState<GraphFunctionEntry[]>([
-    { id: 'fn-1', expression: 'x^3 - 3x', color: FUNC_COLORS[0], visible: true },
-  ]);
-  const [xMin, setXMin] = useState(-5);
-  const [xMax, setXMax] = useState(5);
-  const [yMin, setYMin] = useState(-5);
-  const [yMax, setYMax] = useState(5);
-  const [showGrid, setShowGrid] = useState(true);
-  const [showSpecialPoints, setShowSpecialPoints] = useState(true);
-  const [integralEnabled, setIntegralEnabled] = useState(false);
-  const [integralFrom, setIntegralFrom] = useState(0);
-  const [integralTo, setIntegralTo] = useState(2);
+  const [functions, setFunctions] = useState<GraphFunctionEntry[]>(() =>
+    initialGraph && initialGraph.functions.length > 0
+      ? [...initialGraph.functions]
+      : [{ id: 'fn-1', expression: 'x^3 - 3x', color: FUNC_COLORS[0], visible: true }],
+  );
+  const [xMin, setXMin] = useState<number>(() => initialGraph?.xMin ?? -5);
+  const [xMax, setXMax] = useState<number>(() => initialGraph?.xMax ?? 5);
+  const [yMin, setYMin] = useState<number>(() => initialGraph?.yMin ?? -5);
+  const [yMax, setYMax] = useState<number>(() => initialGraph?.yMax ?? 5);
+  const [showGrid, setShowGrid] = useState<boolean>(() => initialGraph?.showGrid ?? true);
+  const [showSpecialPoints, setShowSpecialPoints] = useState<boolean>(
+    () => initialGraph?.showSpecialPoints ?? true,
+  );
+  const [showAsymptotes, setShowAsymptotes] = useState<boolean>(
+    () => initialGraph?.showAsymptotes ?? true,
+  );
+  const [integralEnabled, setIntegralEnabled] = useState<boolean>(
+    () => initialGraph?.integral?.enabled ?? false,
+  );
+  const [integralFrom, setIntegralFrom] = useState<number>(() => initialGraph?.integral?.from ?? 0);
+  const [integralTo, setIntegralTo] = useState<number>(() => initialGraph?.integral?.to ?? 2);
+
+  const [tangentEnabled, setTangentEnabled] = useState<boolean>(
+    () => initialGraph?.tangent?.enabled ?? false,
+  );
+  const [tangentX0, setTangentX0] = useState<number>(() => initialGraph?.tangent?.x0 ?? 1);
 
   const previewCanvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -58,6 +77,21 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
     if (!first || !first.ok) return null;
     return computeDefiniteIntegral(first.evaluate, integralFrom, integralTo);
   }, [compiledStatuses, integralEnabled, integralFrom, integralTo]);
+
+  const tangentInfo = useMemo(() => {
+    if (!tangentEnabled) return null;
+    const first = compiledStatuses[0];
+    if (!first || !first.ok) return null;
+    const y0 = first.evaluate(tangentX0);
+    const h = 1e-4;
+    const yp = first.evaluate(tangentX0 + h);
+    const ym = first.evaluate(tangentX0 - h);
+    if (!Number.isFinite(y0) || !Number.isFinite(yp) || !Number.isFinite(ym)) return null;
+    return {
+      y0,
+      slope: (yp - ym) / (2 * h),
+    };
+  }, [compiledStatuses, tangentEnabled, tangentX0]);
 
   useEffect(() => {
     const canvas = previewCanvasRef.current;
@@ -87,12 +121,18 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
         yMax: Math.max(yMax, yMin + 1),
         showGrid,
         showSpecialPoints,
+        showAsymptotes,
         functions,
         integral: {
           enabled: integralEnabled,
           funcIndex: 0,
           from: integralFrom,
           to: integralTo,
+        },
+        tangent: {
+          enabled: tangentEnabled,
+          funcIndex: 0,
+          x0: tangentX0,
         },
       },
       smartDarkBoard,
@@ -102,9 +142,12 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
     integralEnabled,
     integralFrom,
     integralTo,
+    showAsymptotes,
     showGrid,
     showSpecialPoints,
     smartDarkBoard,
+    tangentEnabled,
+    tangentX0,
     xMax,
     xMin,
     yMax,
@@ -120,11 +163,44 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
     ]);
   };
 
+  const handleConfirm = () => {
+    const payload: Omit<InkGraphItem, 'id' | 'x' | 'y'> = {
+      width: initialGraph?.width ?? 440,
+      height: initialGraph?.height ?? 300,
+      xMin: Math.min(xMin, xMax - 1),
+      xMax: Math.max(xMax, xMin + 1),
+      yMin: Math.min(yMin, yMax - 1),
+      yMax: Math.max(yMax, yMin + 1),
+      showGrid,
+      showSpecialPoints,
+      showAsymptotes,
+      functions,
+      integral: {
+        enabled: integralEnabled,
+        funcIndex: 0,
+        from: integralFrom,
+        to: integralTo,
+      },
+      tangent: {
+        enabled: tangentEnabled,
+        funcIndex: 0,
+        x0: tangentX0,
+      },
+    };
+
+    if (initialGraph && onUpdateExisting) {
+      onUpdateExisting(initialGraph.id, payload);
+    } else {
+      onInsert(payload);
+    }
+    onClose();
+  };
+
   return (
     <DockedMathPanel
       testId="function-graph-popover"
-      title="Đồ thị hàm số f(x)"
-      subtitle="Thu gọn để vừa chỉnh hàm vừa nhìn rõ vở"
+      title={initialGraph ? 'Chỉnh sửa Đồ thị f(x)' : 'Đồ thị hàm số f(x)'}
+      subtitle="Hỗ trợ tiệm cận tự động, tiếp tuyến tại x₀ & tích phân"
       icon={<TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />}
       onClose={onClose}
       closeAriaLabel="Đóng bảng đồ thị hàm số"
@@ -149,7 +225,7 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
         ))}
       </div>
 
-      {/* Danh sách các hàm số f1(x), f2(x)... kèm bản hiển thị toán học sạch */}
+      {/* Danh sách các hàm số f1(x), f2(x)... */}
       <div className="space-y-1.5">
         {functions.map((fn, idx) => {
           const status = compiledStatuses[idx];
@@ -191,7 +267,7 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
               {status?.ok && pretty && (
                 <p
                   data-testid={`graph-fn-pretty-${idx}`}
-                  className="pl-7 font-serif text-[11.5px] italic text-[var(--text-secondary)]"
+                  className="pl-7 font-serif text-[11.5px] text-[var(--text-secondary)] italic"
                 >
                   Hiển thị: <span style={{ color: fn.color }}>y = {pretty}</span>
                 </p>
@@ -228,7 +304,7 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
         <canvas ref={previewCanvasRef} className="h-[200px] w-full" />
       </div>
 
-      {/* Miền khảo sát + Tích phân xác định */}
+      {/* Miền khảo sát */}
       <div className="grid grid-cols-4 gap-1.5 font-mono text-[10.5px]">
         <label className="space-y-0.5">
           <span className="text-[var(--text-muted)]">x min</span>
@@ -268,9 +344,9 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
         </label>
       </div>
 
-      {/* Tùy chọn hiển thị + Tích phân xác định */}
+      {/* Tùy chọn hiển thị + Tiệm cận + Tiếp tuyến + Tích phân */}
       <div className="space-y-2 text-xs text-[var(--text-secondary)]">
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="grid grid-cols-2 gap-1.5">
           <label className="inline-flex cursor-pointer items-center gap-1.5">
             <input
               type="checkbox"
@@ -292,14 +368,54 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
           <label className="inline-flex cursor-pointer items-center gap-1.5">
             <input
               type="checkbox"
+              data-testid="graph-asymptote-toggle"
+              checked={showAsymptotes}
+              onChange={(e) => setShowAsymptotes(e.target.checked)}
+              className="accent-[var(--accent-os)]"
+            />
+            <span>Đường tiệm cận</span>
+          </label>
+          <label className="inline-flex cursor-pointer items-center gap-1.5">
+            <input
+              type="checkbox"
+              data-testid="graph-tangent-toggle"
+              checked={tangentEnabled}
+              onChange={(e) => setTangentEnabled(e.target.checked)}
+              className="accent-[var(--accent-os)]"
+            />
+            <span>Tiếp tuyến tại x₀</span>
+          </label>
+          <label className="col-span-2 inline-flex cursor-pointer items-center gap-1.5">
+            <input
+              type="checkbox"
               data-testid="graph-integral-toggle"
               checked={integralEnabled}
               onChange={(e) => setIntegralEnabled(e.target.checked)}
               className="accent-[var(--accent-os)]"
             />
-            <span>Tô tích phân</span>
+            <span>Tô miền tích phân xác định</span>
           </label>
         </div>
+
+        {tangentEnabled && (
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-[11px]">
+            <span>x₀ =</span>
+            <input
+              type="number"
+              step="0.25"
+              data-testid="graph-tangent-x0-input"
+              value={tangentX0}
+              onChange={(e) => setTangentX0(Number(e.target.value))}
+              aria-label="Hoành độ tiếp điểm x0"
+              className="w-16 rounded border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-1.5 py-0.5 text-center"
+            />
+            {tangentInfo && (
+              <span className="ml-auto font-semibold text-[#B45309] dark:text-amber-300">
+                f′({tangentX0}) ≈ {tangentInfo.slope.toFixed(2)}
+              </span>
+            )}
+          </div>
+        )}
 
         {integralEnabled && (
           <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-[11px]">
@@ -334,30 +450,11 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
         <button
           type="button"
           data-testid="insert-graph-confirm"
-          onClick={() => {
-            onInsert({
-              width: 440,
-              height: 300,
-              xMin: Math.min(xMin, xMax - 1),
-              xMax: Math.max(xMax, xMin + 1),
-              yMin: Math.min(yMin, yMax - 1),
-              yMax: Math.max(yMax, yMin + 1),
-              showGrid,
-              showSpecialPoints,
-              functions,
-              integral: {
-                enabled: integralEnabled,
-                funcIndex: 0,
-                from: integralFrom,
-                to: integralTo,
-              },
-            });
-            onClose();
-          }}
+          onClick={handleConfirm}
           className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--accent-os)] px-3.5 text-xs font-semibold text-white transition-opacity hover:opacity-95"
         >
           <Check className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Chèn đồ thị vào trang</span>
+          <span>{initialGraph ? 'Cập nhật đồ thị' : 'Chèn đồ thị vào trang'}</span>
         </button>
       </div>
     </DockedMathPanel>

@@ -1,3 +1,4 @@
+import { renderAlgebraDiagramOnCanvas } from './algebraDiagramEngine';
 import {
   computeSmartLabelPosition,
   formatMathExpressionPretty,
@@ -808,6 +809,113 @@ export function renderFunctionGraphOnCanvas(
     }
   }
 
+  // 1b. Tự động phát hiện & vẽ đường tiệm cận (đứng / ngang / xiên) nếu bật
+  if (graph.showAsymptotes) {
+    for (const fnEntry of graph.functions) {
+      if (!fnEntry.visible || !fnEntry.expression.trim()) continue;
+      const compiled = compileMathExpression(fnEntry.expression);
+      if (!compiled.ok) continue;
+      const fn = compiled.evaluate;
+
+      ctx.save();
+      ctx.strokeStyle = isDarkPaper ? 'rgba(148, 163, 184, 0.65)' : 'rgba(100, 116, 139, 0.72)';
+      ctx.lineWidth = 1.25;
+      ctx.setLineDash([5, 4]);
+
+      // Tiệm cận đứng: dò điểm đổi dấu biên độ lớn & tinh chỉnh bằng chia đôi trên g(x) = 1/f(x)
+      const poleSteps = 260;
+      const poleDx = (xMax - xMin) / poleSteps;
+      const drawnPoles: number[] = [];
+      for (let i = 0; i < poleSteps; i += 1) {
+        const a = xMin + i * poleDx;
+        const b = a + poleDx;
+        const fa = fn(a);
+        const fb = fn(b);
+        const oppositeHuge =
+          Number.isFinite(fa) &&
+          Number.isFinite(fb) &&
+          fa * fb < 0 &&
+          Math.abs(fa - fb) > ySpan * 1.8;
+        const nonFiniteMid =
+          !Number.isFinite(fa) || !Number.isFinite(fb) || !Number.isFinite(fn((a + b) / 2));
+
+        if (!oppositeHuge && !nonFiniteMid) continue;
+
+        let lo = a;
+        let hi = b;
+        for (let iter = 0; iter < 22; iter += 1) {
+          const mid = (lo + hi) / 2;
+          const fLo = fn(lo);
+          const fMid = fn(mid);
+          if (!Number.isFinite(fMid)) {
+            lo = mid;
+            hi = mid;
+            break;
+          }
+          if (Number.isFinite(fLo) && fLo * fMid <= 0) {
+            hi = mid;
+          } else {
+            lo = mid;
+          }
+        }
+        const poleX = (lo + hi) / 2;
+        const nearTest = Math.abs(fn(poleX + 1e-4));
+        if (
+          (!Number.isFinite(nearTest) || nearTest > ySpan * 3.5) &&
+          !drawnPoles.some((p) => Math.abs(p - poleX) < poleDx * 1.5)
+        ) {
+          drawnPoles.push(poleX);
+          const px = toCanvasX(poleX);
+          ctx.beginPath();
+          ctx.moveTo(px, plotY);
+          ctx.lineTo(px, plotY + plotH);
+          ctx.stroke();
+        }
+      }
+
+      // Tiệm cận ngang / xiên khi |x| -> ∞
+      const probeAsymptoteLine = (
+        farX: number,
+      ): { readonly m: number; readonly b: number } | null => {
+        const x1 = farX * 0.8;
+        const x2 = farX;
+        const y1 = fn(x1);
+        const y2 = fn(x2);
+        if (!Number.isFinite(y1) || !Number.isFinite(y2)) return null;
+        const m = (y2 - y1) / (x2 - x1);
+        if (!Number.isFinite(m) || Math.abs(m) > 12) return null;
+        const b = y2 - m * x2;
+        const xCheck = farX * 0.5;
+        const yCheck = fn(xCheck);
+        if (!Number.isFinite(yCheck) || Math.abs(yCheck - (m * xCheck + b)) > 0.12) return null;
+        return { m, b };
+      };
+
+      const posAsym = probeAsymptoteLine(Math.max(80, Math.abs(xMax) * 12));
+      const negAsym = probeAsymptoteLine(-Math.max(80, Math.abs(xMin) * 12));
+      const asymLines: Array<{ readonly m: number; readonly b: number }> = [];
+      if (posAsym) asymLines.push(posAsym);
+      if (
+        negAsym &&
+        (!posAsym ||
+          Math.abs(negAsym.m - posAsym.m) > 1e-2 ||
+          Math.abs(negAsym.b - posAsym.b) > 1e-2)
+      ) {
+        asymLines.push(negAsym);
+      }
+
+      for (const line of asymLines) {
+        ctx.beginPath();
+        ctx.moveTo(toCanvasX(xMin), toCanvasY(line.m * xMin + line.b));
+        ctx.lineTo(toCanvasX(xMax), toCanvasY(line.m * xMax + line.b));
+        ctx.stroke();
+      }
+
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+  }
+
   // 2. Vẽ từng đường cong hàm số (tự phát hiện tiệm cận đứng)
   const samples = Math.max(240, Math.round(plotW * 0.9));
   const dx = (xMax - xMin) / samples;
@@ -902,6 +1010,55 @@ export function renderFunctionGraphOnCanvas(
     }
   }
 
+  // 3. Vẽ tiếp tuyến tại hoành độ x₀ nếu bật
+  let tangentReadout: string | null = null;
+  if (graph.tangent?.enabled) {
+    const tEntry = graph.functions[graph.tangent.funcIndex] ?? graph.functions[0];
+    if (tEntry && tEntry.visible && tEntry.expression.trim()) {
+      const compiled = compileMathExpression(tEntry.expression);
+      if (compiled.ok) {
+        const x0 = graph.tangent.x0;
+        const y0 = compiled.evaluate(x0);
+        const h = 1e-4;
+        const yPlus = compiled.evaluate(x0 + h);
+        const yMinus = compiled.evaluate(x0 - h);
+        if (Number.isFinite(y0) && Number.isFinite(yPlus) && Number.isFinite(yMinus)) {
+          const slope = (yPlus - yMinus) / (2 * h);
+          const intercept = y0 - slope * x0;
+          const tanColor = isDarkPaper ? '#FBBF24' : '#D97706';
+
+          ctx.save();
+          ctx.strokeStyle = tanColor;
+          ctx.lineWidth = 1.75;
+          ctx.setLineDash([7, 4]);
+          ctx.beginPath();
+          ctx.moveTo(toCanvasX(xMin), toCanvasY(slope * xMin + intercept));
+          ctx.lineTo(toCanvasX(xMax), toCanvasY(slope * xMax + intercept));
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const px0 = toCanvasX(x0);
+          const py0 = toCanvasY(y0);
+          ctx.fillStyle = tanColor;
+          ctx.strokeStyle = isDarkPaper ? '#14181F' : '#FFFFFF';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(px0, py0, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          const fmt = (v: number) => Number(v.toFixed(2)).toString().replace('-', '−');
+          const bSign = intercept >= 0 ? `+ ${fmt(intercept)}` : `− ${fmt(Math.abs(intercept))}`;
+          tangentReadout =
+            Math.abs(slope) < 1e-3
+              ? `TT tại x₀=${fmt(x0)}: y = ${fmt(y0)}`
+              : `TT tại x₀=${fmt(x0)}: y = ${fmt(slope)}x ${bSign}`;
+        }
+      }
+    }
+  }
+
   ctx.restore();
 
   // Chú thích tên hàm định dạng toán học chuẩn (x², −, √, π) ở góc trên trái khung đồ thị
@@ -920,6 +1077,7 @@ export function renderFunctionGraphOnCanvas(
     legendY += 17;
   }
 
+  let bottomNoteY = y + height - 10;
   if (graph.integral?.enabled) {
     const targetFnEntry = graph.functions[graph.integral.funcIndex];
     const compiled = targetFnEntry ? compileMathExpression(targetFnEntry.expression) : null;
@@ -933,9 +1091,16 @@ export function renderFunctionGraphOnCanvas(
         ctx.font = '600 11px "JetBrains Mono Variable", monospace';
         const areaText = `∫[${String(graph.integral.from).replace('-', '−')}; ${String(graph.integral.to).replace('-', '−')}] ≈ ${areaVal.toFixed(3).replace('-', '−')}`;
         ctx.fillStyle = axisColor;
-        ctx.fillText(areaText, x + 12, y + height - 10);
+        ctx.fillText(areaText, x + 12, bottomNoteY);
+        bottomNoteY -= 15;
       }
     }
+  }
+
+  if (tangentReadout) {
+    ctx.font = '600 10.5px "JetBrains Mono Variable", monospace';
+    ctx.fillStyle = isDarkPaper ? '#FBBF24' : '#B45309';
+    ctx.fillText(tangentReadout, x + 12, bottomNoteY);
   }
 
   ctx.restore();
@@ -1794,6 +1959,18 @@ export function renderInkPageToCanvas(
     renderVariationTableOnCanvas(
       ctx,
       smartDarkBoard ? { ...table, color: mapColorForSmartDarkBoard(table.color, true) } : table,
+      darkPaper,
+    );
+  }
+
+  // 2c. Biểu đồ giao hoán Đại số & Hệ mục tiêu Affine
+  for (const diagram of page.algebraDiagrams ?? []) {
+    if (hidden?.has(diagram.id)) continue;
+    renderAlgebraDiagramOnCanvas(
+      ctx,
+      smartDarkBoard
+        ? { ...diagram, color: mapColorForSmartDarkBoard(diagram.color, true) }
+        : diagram,
       darkPaper,
     );
   }

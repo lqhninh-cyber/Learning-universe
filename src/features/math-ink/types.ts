@@ -546,6 +546,57 @@ export interface Ink3DSolidItem {
   readonly constructions?: readonly Solid3DConstruction[];
 }
 
+export type AlgebraDiagramPresetKind =
+  'homomorphism-triangle' | 'commutative-square' | 'short-exact-seq' | 'affine-frame';
+
+export interface AlgebraDiagramNode {
+  readonly id: string;
+  /** Hoành độ chuẩn hóa [0..1] trong khung sơ đồ */
+  readonly nx: number;
+  /** Tung độ chuẩn hóa [0..1] trong khung sơ đồ */
+  readonly ny: number;
+  readonly label: string;
+}
+
+export interface AlgebraDiagramArrow {
+  readonly fromId: string;
+  readonly toId: string;
+  readonly label: string;
+  readonly style?: 'solid' | 'dashed';
+  readonly arrowKind?: 'normal' | 'epi' | 'mono' | 'iso' | 'mapsto';
+  readonly labelSide?: 'left' | 'right';
+}
+
+export interface AffineFrameConfig {
+  readonly angleDeg: number;
+  readonly gridRange: number;
+  readonly showGrid: boolean;
+  readonly originLabel: string;
+  readonly e1Label: string;
+  readonly e2Label: string;
+  readonly samplePoint?: {
+    readonly enabled: boolean;
+    readonly u: number;
+    readonly v: number;
+    readonly label: string;
+  };
+}
+
+export interface InkAlgebraDiagramItem {
+  readonly id: string;
+  readonly preset: AlgebraDiagramPresetKind;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+  readonly color: string;
+  readonly title?: string;
+  readonly showCommutativeMark?: boolean;
+  readonly nodes: readonly AlgebraDiagramNode[];
+  readonly arrows: readonly AlgebraDiagramArrow[];
+  readonly affineConfig?: AffineFrameConfig;
+}
+
 export interface GraphFunctionEntry {
   readonly id: string;
   readonly expression: string;
@@ -565,12 +616,18 @@ export interface InkGraphItem {
   readonly yMax: number;
   readonly showGrid: boolean;
   readonly showSpecialPoints: boolean;
+  readonly showAsymptotes?: boolean;
   readonly functions: readonly GraphFunctionEntry[];
   readonly integral?: {
     readonly enabled: boolean;
     readonly funcIndex: number;
     readonly from: number;
     readonly to: number;
+  };
+  readonly tangent?: {
+    readonly enabled: boolean;
+    readonly funcIndex: number;
+    readonly x0: number;
   };
 }
 
@@ -622,6 +679,8 @@ export interface InkPage {
   readonly solids3d: readonly Ink3DSolidItem[];
   readonly graphs: readonly InkGraphItem[];
   readonly variationTables: readonly InkVariationTableItem[];
+  /** Biểu đồ giao hoán Đại số & Hệ mục tiêu Affine */
+  readonly algebraDiagrams?: readonly InkAlgebraDiagramItem[];
   /** Tương thích ngược dữ liệu vở cũ (đã thay bằng ký hiệu động GeoGebra) */
   readonly stamps?: readonly InkStampItem[];
   readonly geoObjects?: readonly GeoObject[];

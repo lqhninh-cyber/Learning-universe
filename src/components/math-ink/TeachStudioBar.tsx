@@ -6,6 +6,8 @@ import {
   Circle,
   Compass,
   Eraser,
+  EyeOff,
+  GitBranch,
   Highlighter,
   Lasso,
   Maximize2,
@@ -95,10 +97,21 @@ export interface InkFloatingToolbarProps {
   readonly onChangeEraserSize: (size: number) => void;
   readonly onClearActivePage: () => void;
   readonly onOpenMathTool: (
-    kind: 'geo' | 'formula' | 'graph' | 'solid3d' | 'variation' | 'shapes' | 'ruler',
+    kind:
+      | 'geo'
+      | 'formula'
+      | 'graph'
+      | 'solid3d'
+      | 'variation'
+      | 'algebra'
+      | 'shapes'
+      | 'ruler'
+      | 'curtain',
   ) => void;
-  readonly activeMathPopover?: 'formula' | 'graph' | 'solid3d' | 'variation' | 'shapes' | null;
+  readonly activeMathPopover?:
+    'formula' | 'graph' | 'solid3d' | 'variation' | 'algebra' | 'shapes' | null;
   readonly rulerVisible: boolean;
+  readonly curtainActive?: boolean;
   readonly isZenMode: boolean;
   readonly onToggleZenMode: () => void;
   /** Slot dành sẵn cho công cụ Chèn khoảng trống ở Đợt 3 (ẩn hoàn toàn khi chưa truyền) */
@@ -163,6 +176,7 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
   onOpenMathTool,
   activeMathPopover = null,
   rulerVisible,
+  curtainActive = false,
   isZenMode,
   onToggleZenMode,
   spaceInsertSlot,
@@ -931,6 +945,39 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
                   </kbd>
                 </button>
 
+                <button
+                  type="button"
+                  data-testid="ink-algebra-btn"
+                  onClick={() => {
+                    setOpenMenu(null);
+                    onOpenMathTool('algebra');
+                  }}
+                  className={cn(
+                    'flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold transition-colors',
+                    activeMathPopover === 'algebra'
+                      ? 'bg-[var(--accent-os)] text-white'
+                      : smartDarkBoard
+                        ? 'hover:bg-slate-700/70'
+                        : 'hover:bg-[var(--bg-surface)]',
+                  )}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <GitBranch
+                      className={cn(
+                        'h-4 w-4 shrink-0',
+                        activeMathPopover === 'algebra'
+                          ? 'text-white'
+                          : 'text-[#0F766E] dark:text-teal-400',
+                      )}
+                      aria-hidden="true"
+                    />
+                    <span>Biểu đồ Đại số & Affine</span>
+                  </span>
+                  <kbd className="rounded px-1.5 py-0.5 font-mono text-[10px] opacity-65">
+                    Alt+A
+                  </kbd>
+                </button>
+
                 <div
                   className={cn(
                     'my-1 border-t',
@@ -988,6 +1035,34 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
                     )}
                   >
                     {rulerVisible ? 'BẬT' : 'TẮT'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="ink-curtain-toggle"
+                  onClick={() => {
+                    setOpenMenu(null);
+                    onOpenMathTool('curtain');
+                  }}
+                  className={cn(
+                    'flex w-full cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-medium transition-colors',
+                    smartDarkBoard ? 'hover:bg-slate-700/70' : 'hover:bg-[var(--bg-surface)]',
+                  )}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <EyeOff className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true" />
+                    <span>Màn che bài giảng</span>
+                  </span>
+                  <span
+                    className={cn(
+                      'rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold',
+                      curtainActive
+                        ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'
+                        : 'opacity-65',
+                    )}
+                  >
+                    {curtainActive ? 'BẬT' : 'Alt+R'}
                   </span>
                 </button>
               </div>

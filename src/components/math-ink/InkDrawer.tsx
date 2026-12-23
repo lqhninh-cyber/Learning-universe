@@ -8,7 +8,9 @@ import {
   Folder,
   FolderOpen,
   FolderPlus,
+  FolderUp,
   ImagePlus,
+  Keyboard,
   Maximize2,
   Minimize2,
   Moon,
@@ -50,6 +52,9 @@ export interface InkDrawerProps {
   readonly onExportPng: () => void;
   readonly onExportPdf: () => void;
   readonly isExportingPdf: boolean;
+  readonly onExportLuink?: () => void;
+  readonly onImportLuink?: () => void;
+  readonly onOpenShortcutGuide?: () => void;
   readonly onEnterTeachMode?: () => void;
 }
 
@@ -87,6 +92,9 @@ export const InkDrawer: FC<InkDrawerProps> = ({
   onExportPng,
   onExportPdf,
   isExportingPdf,
+  onExportLuink,
+  onImportLuink,
+  onOpenShortcutGuide,
   onEnterTeachMode,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -549,7 +557,10 @@ export const InkDrawer: FC<InkDrawerProps> = ({
             </div>
 
             <div className="flex h-8 items-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5">
-              <Search className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
+              <Search
+                className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]"
+                aria-hidden="true"
+              />
               <input
                 type="text"
                 value={searchQuery}
@@ -807,6 +818,54 @@ export const InkDrawer: FC<InkDrawerProps> = ({
                 <span>{isExportingPdf ? 'Đang xuất...' : 'Xuất PDF'}</span>
               </button>
             </div>
+            {(onExportLuink || onImportLuink) && (
+              <div className="grid grid-cols-2 gap-1.5">
+                {onExportLuink && (
+                  <button
+                    type="button"
+                    data-testid="ink-export-luink"
+                    onClick={() => {
+                      onClose();
+                      onExportLuink();
+                    }}
+                    title="Lưu toàn bộ vở (vector, công thức, 3D, hình động, PDF) ra tệp .luink để sao lưu hoặc chia sẻ"
+                    className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 text-xs font-semibold text-[var(--text-main)] hover:border-[var(--accent-os)] hover:text-[var(--accent-os)]"
+                  >
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Lưu vở .luink</span>
+                  </button>
+                )}
+                {onImportLuink && (
+                  <button
+                    type="button"
+                    data-testid="ink-import-luink"
+                    onClick={() => {
+                      onClose();
+                      onImportLuink();
+                    }}
+                    title="Mở tệp vở .luink đã lưu để chỉnh sửa tiếp toàn bộ vector & hình toán"
+                    className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 text-xs font-semibold text-[var(--text-main)] hover:border-[var(--accent-os)] hover:text-[var(--accent-os)]"
+                  >
+                    <FolderUp className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Mở vở .luink</span>
+                  </button>
+                )}
+              </div>
+            )}
+            {onOpenShortcutGuide && (
+              <button
+                type="button"
+                data-testid="drawer-shortcuts-btn"
+                onClick={() => {
+                  onClose();
+                  onOpenShortcutGuide();
+                }}
+                className="flex h-8.5 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/75 px-3 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent-os)] hover:text-[var(--text-main)]"
+              >
+                <Keyboard className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Bảng phím tắt & Cử chỉ (?)</span>
+              </button>
+            )}
             {onEnterTeachMode && (
               <button
                 type="button"

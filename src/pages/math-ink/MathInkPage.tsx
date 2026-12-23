@@ -8,17 +8,22 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  ClipboardPaste,
   Compass,
   Copy,
   Eye,
   EyeOff,
   FileUp,
+  GitBranch,
+  Keyboard,
   Minus,
   Plus,
   RotateCw,
+  Scissors,
   Sigma,
   Table2,
   Trash2,
+  TrendingUp,
   X,
   ZoomIn,
   ZoomOut,
@@ -35,14 +40,16 @@ import {
   useState,
 } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { AlgebraDiagramPopover } from '@/components/math-ink/AlgebraDiagramPopover';
 import { FunctionGraphPopover } from '@/components/math-ink/FunctionGraphPopover';
 import { GeoGebraToolbar } from '@/components/math-ink/GeoGebraToolbar';
 import { InkDrawer } from '@/components/math-ink/InkDrawer';
-import {
-  InkFormulaEditorPopover,
-  SmartInkMathContent,
-} from '@/components/math-ink/InkFormulaEditorPopover';
+import { InkFormulaEditorPopover } from '@/components/math-ink/InkFormulaEditorPopover';
+import { InkPageThumbnailCanvas } from '@/components/math-ink/InkPageThumbnailCanvas';
 import { InkPassivePageCanvas } from '@/components/math-ink/InkPassivePageCanvas';
+import { InkShortcutGuideModal } from '@/components/math-ink/InkShortcutGuideModal';
+import { InkTeachingCurtain } from '@/components/math-ink/InkTeachingCurtain';
+import { InkTextOverlayLayer } from '@/components/math-ink/InkTextOverlayLayer';
 import { ShapePickerPopover } from '@/components/math-ink/InkToolbarPopovers';
 import { PdfImportModal } from '@/components/math-ink/PdfImportModal';
 import { Solid3DPopover } from '@/components/math-ink/Solid3DPopover';
@@ -56,30 +63,34 @@ import {
   applySpaceCut,
   buildQuickPolygonGeoObjects,
   buildReflectedGeoObjects,
+  buildSafeLuinkFilename,
   clampZoomValue,
   computeAnchoredScrollPosition,
   computeCircleTangents,
   computeStrokePathLength,
   computeTwoFingerPinchPan,
+  computeUnifiedSelectionBounds,
   computeWheelZoom,
   constrainPointToCircleRadius,
   createAdaptiveStrokeFilterState,
+  deleteUnifiedSelectionOnPage,
   detectAndSnapShape,
   doesCircleHitStroke,
   doesShapeHitPoint,
+  downloadLuinkFile,
   downloadPdfFile,
   DRAW_HOLD_DURATION_MS,
   DRAW_HOLD_MAX_JITTER_PX,
   DRAW_HOLD_MIN_STROKE_LENGTH_PX,
-  duplicateStrokes,
+  duplicateUnifiedSelectionOnPage,
   eraseStrokeSegment,
   evaluateGeoScene,
   exportNotebookToPdfBytes,
+  extractClipboardFromSelection,
   extractCoalescedCanvasPoints,
   findStrokesHitByEraserSegment,
   getEffectivePageHeight,
   getEffectivePageWidth,
-  getSelectionBounds,
   hitTestGeoScene,
   importImageBlobToCanvasItem,
   isPointInPolygon,
@@ -88,31 +99,34 @@ import {
   LASER_LIGHT_CORE_COLOR,
   LASER_POINT_TTL_MS,
   loadRenderableAsset,
-  mapColorForSmartDarkBoard,
   nextGeoPointLabel,
   ON_CIRCLE_TOLERANCE_PX,
   ON_LINE_TOLERANCE_PX,
   PAGE_DIMENSIONS,
+  parseLuinkJsonToNotebook,
+  pasteClipboardOntoPage,
   pushAdaptiveStrokePoint,
   recognizeInkGesture,
-  recolorStrokes,
+  recolorUnifiedSelectionOnPage,
   removeGeoObjectsWithCascade,
   renderActiveStrokeLayer,
   renderInkPageToCanvas,
   renderLaserOverlay,
   resolveLockedCircleConstraintForPoint,
-  scaleStrokes,
+  rotateUnifiedSelectionOnPage,
+  scaleUnifiedSelectionOnPage,
   selectActiveInkBucket,
   selectActiveInkFolders,
   selectActiveInkPage,
   selectActiveNotebook,
   selectActivePenPreset,
   selectStrokesInLasso,
+  serializeNotebookToLuinkJson,
   shouldCreatePerpendicularFootPoint,
   SMART_DARK_BOARD_BG,
   snapPointToRulerEdge,
   translateGeoObjectsByTargets,
-  translateStrokes,
+  translateUnifiedSelectionOnPage,
   useInkNotebookStore,
   type AdaptiveStrokeFilterState,
   type EraserMode,
@@ -122,6 +136,8 @@ import {
   type GeoToolKind,
   type Ink3DSolidItem,
   type InkActiveTool,
+  type InkAlgebraDiagramItem,
+  type InkClipboardPayload,
   type InkGraphItem,
   type InkPage,
   type InkPoint,
@@ -150,7 +166,7 @@ import {
 import { resolveMediaDataUrl } from '@/utils/mediaDb';
 
 type OpenPopoverKey =
-  null | 'shapes' | 'formula' | 'solid3d' | 'graph' | 'variation' | 'pages' | 'zoom';
+  null | 'shapes' | 'formula' | 'solid3d' | 'graph' | 'variation' | 'algebra' | 'pages' | 'zoom';
 
 const LASSO_QUICK_COLORS = [
   '#111827',
@@ -205,6 +221,9 @@ function shiftPageItemsBelowY(page: InkPage, anchorY: number, dy: number): InkPa
     variationTables: (page.variationTables ?? []).map((t) =>
       t.y >= anchorY ? { ...t, y: t.y + dy } : t,
     ),
+    algebraDiagrams: (page.algebraDiagrams ?? []).map((d) =>
+      d.y >= anchorY ? { ...d, y: d.y + dy } : d,
+    ),
     geoObjects: (page.geoObjects ?? []).map((obj) =>
       obj.kind === 'geo-point' && obj.pointMode === 'free' && obj.y >= anchorY
         ? { ...obj, y: Number((obj.y + dy).toFixed(2)) }
@@ -212,42 +231,6 @@ function shiftPageItemsBelowY(page: InkPage, anchorY: number, dy: number): InkPa
     ),
     texts: page.texts.map((t) => (t.y >= anchorY ? { ...t, y: t.y + dy } : t)),
     images: page.images.map((im) => (im.y >= anchorY ? { ...im, y: im.y + dy } : im)),
-  };
-}
-
-function translateSelectedOnPage(
-  page: InkPage,
-  selectedIds: ReadonlySet<string>,
-  dx: number,
-  dy: number,
-): InkPage {
-  if (selectedIds.size === 0 || (dx === 0 && dy === 0)) return page;
-  return {
-    ...page,
-    strokes: page.strokes.map((st) =>
-      selectedIds.has(st.id)
-        ? { ...st, points: st.points.map((p) => ({ ...p, x: p.x + dx, y: p.y + dy })) }
-        : st,
-    ),
-    shapes: page.shapes.map((sh) =>
-      selectedIds.has(sh.id)
-        ? { ...sh, x1: sh.x1 + dx, y1: sh.y1 + dy, x2: sh.x2 + dx, y2: sh.y2 + dy }
-        : sh,
-    ),
-    solids3d: page.solids3d.map((s) =>
-      selectedIds.has(s.id) ? { ...s, x: s.x + dx, y: s.y + dy } : s,
-    ),
-    graphs: page.graphs.map((g) =>
-      selectedIds.has(g.id) ? { ...g, x: g.x + dx, y: g.y + dy } : g,
-    ),
-    variationTables: (page.variationTables ?? []).map((t) =>
-      selectedIds.has(t.id) ? { ...t, x: t.x + dx, y: t.y + dy } : t,
-    ),
-    geoObjects: translateGeoObjectsByTargets(page.geoObjects, selectedIds, dx, dy),
-    texts: page.texts.map((t) => (selectedIds.has(t.id) ? { ...t, x: t.x + dx, y: t.y + dy } : t)),
-    images: page.images.map((im) =>
-      selectedIds.has(im.id) ? { ...im, x: im.x + dx, y: im.y + dy } : im,
-    ),
   };
 }
 
@@ -301,6 +284,7 @@ export function MathInkPage() {
   const createNotebook = useInkNotebookStore((s) => s.createNotebook);
   const renameNotebook = useInkNotebookStore((s) => s.renameNotebook);
   const deleteNotebook = useInkNotebookStore((s) => s.deleteNotebook);
+  const importNotebookSnapshot = useInkNotebookStore((s) => s.importNotebookSnapshot);
   const moveNotebookToFolder = useInkNotebookStore((s) => s.moveNotebookToFolder);
   const createFolder = useInkNotebookStore((s) => s.createFolder);
   const renameFolder = useInkNotebookStore((s) => s.renameFolder);
@@ -318,8 +302,11 @@ export function MathInkPage() {
   const addSolid3D = useInkNotebookStore((s) => s.addSolid3D);
   const updateSolid3D = useInkNotebookStore((s) => s.updateSolid3D);
   const addGraph = useInkNotebookStore((s) => s.addGraph);
+  const updateGraph = useInkNotebookStore((s) => s.updateGraph);
   const addVariationTable = useInkNotebookStore((s) => s.addVariationTable);
   const updateVariationTable = useInkNotebookStore((s) => s.updateVariationTable);
+  const addAlgebraDiagram = useInkNotebookStore((s) => s.addAlgebraDiagram);
+  const updateAlgebraDiagram = useInkNotebookStore((s) => s.updateAlgebraDiagram);
   const addPagesWithPdfBackgrounds = useInkNotebookStore((s) => s.addPagesWithPdfBackgrounds);
   const addText = useInkNotebookStore((s) => s.addText);
   const updateText = useInkNotebookStore((s) => s.updateText);
@@ -338,8 +325,19 @@ export function MathInkPage() {
   const [selectionMode, setSelectionMode] = useState<SelectionMode>('lasso');
   const [openPopover, setOpenPopover] = useState<OpenPopoverKey>(null);
   const [editingSolidId, setEditingSolidId] = useState<string | null>(null);
+  const [editingGraphId, setEditingGraphId] = useState<string | null>(null);
   const [editingTableId, setEditingTableId] = useState<string | null>(null);
+  const [editingAlgebraId, setEditingAlgebraId] = useState<string | null>(null);
   const [editingTextId, setEditingTextId] = useState<string | null>(null);
+  const [curtainY, setCurtainY] = useState<number | null>(null);
+  const [shortcutGuideOpen, setShortcutGuideOpen] = useState<boolean>(false);
+  const [hasInternalClipboard, setHasInternalClipboard] = useState<boolean>(false);
+  const inkClipboardRef = useRef<{
+    readonly payload: InkClipboardPayload;
+    readonly sourcePageId: string;
+    pasteCount: number;
+  } | null>(null);
+  const luinkUploadRef = useRef<HTMLInputElement>(null);
   const [laserColorPreset, setLaserColorPreset] = useState<LaserColorPresetId>('default');
   const [isExportingPdf, setIsExportingPdf] = useState(false);
 
@@ -404,7 +402,7 @@ export function MathInkPage() {
 
   const [resizingBox, setResizingBox] = useState<{
     readonly id: string;
-    readonly kind: 'solid3d' | 'graph' | 'variation' | 'image' | 'shape';
+    readonly kind: 'solid3d' | 'graph' | 'variation' | 'algebra' | 'image' | 'shape';
     readonly x: number;
     readonly y: number;
     readonly width: number;
@@ -586,6 +584,8 @@ export function MathInkPage() {
       const blob = imgItem.getAsFile();
       if (!blob) return;
       e.preventDefault();
+      inkClipboardRef.current = null;
+      setHasInternalClipboard(false);
       void importImageBlobToCanvasItem(blob).then((imported) => {
         if (!imported) return;
         const vp = scrollViewportRef.current;
@@ -1022,16 +1022,49 @@ export function MathInkPage() {
         setIsDrawerOpen((prev) => !prev);
         return;
       }
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd' && selectedIds.size > 0) {
-        const pickedStrokes = activePage.strokes.filter((st) => selectedIds.has(st.id));
-        if (pickedStrokes.length > 0) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c' && selectedIds.size > 0) {
+        const clip = extractClipboardFromSelection(activePage, selectedIds);
+        if (clip) {
           e.preventDefault();
-          const clones = duplicateStrokes(pickedStrokes, { x: 20, y: 20 });
-          commitPageMutation((page) => ({
-            ...page,
-            strokes: [...page.strokes, ...clones],
-          }));
-          setSelectedIds(new Set(clones.map((c) => c.id)));
+          inkClipboardRef.current = { payload: clip, sourcePageId: activePage.id, pasteCount: 0 };
+          setHasInternalClipboard(true);
+          return;
+        }
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'x' && selectedIds.size > 0) {
+        const clip = extractClipboardFromSelection(activePage, selectedIds);
+        if (clip) {
+          e.preventDefault();
+          inkClipboardRef.current = { payload: clip, sourcePageId: activePage.id, pasteCount: 0 };
+          setHasInternalClipboard(true);
+          commitPageMutation((page) => deleteUnifiedSelectionOnPage(page, selectedIds));
+          setSelectedIds(new Set());
+          return;
+        }
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v' && inkClipboardRef.current) {
+        const entry = inkClipboardRef.current;
+        entry.pasteCount += 1;
+        const samePage = entry.sourcePageId === activePage.id;
+        const step = samePage ? entry.pasteCount * 24 : (entry.pasteCount - 1) * 20;
+        let nextSel = new Set<string>();
+        commitPageMutation((page) => {
+          const { nextPage, pastedIds } = pasteClipboardOntoPage(page, entry.payload, {
+            offset: { x: step, y: step },
+          });
+          nextSel = new Set(pastedIds);
+          return nextPage;
+        });
+        setActiveTool('select');
+        setSelectedIds(nextSel);
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd' && selectedIds.size > 0) {
+        const dup = duplicateUnifiedSelectionOnPage(activePage, selectedIds, { x: 24, y: 24 });
+        if (dup) {
+          e.preventDefault();
+          commitPageMutation(() => dup.nextPage);
+          setSelectedIds(new Set(dup.duplicatedIds));
           return;
         }
       }
@@ -1080,6 +1113,7 @@ export function MathInkPage() {
         setActiveTool((prev) => (prev === 'geo' ? 'pen' : 'geo'));
       } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'd') {
         e.preventDefault();
+        setEditingGraphId(null);
         setOpenPopover((prev) => (prev === 'graph' ? null : 'graph'));
       } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.key === '3') {
         e.preventDefault();
@@ -1089,6 +1123,16 @@ export function MathInkPage() {
         e.preventDefault();
         setEditingTableId(null);
         setOpenPopover((prev) => (prev === 'variation' ? null : 'variation'));
+      } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        setEditingAlgebraId(null);
+        setOpenPopover((prev) => (prev === 'algebra' ? null : 'algebra'));
+      } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'r') {
+        e.preventDefault();
+        setCurtainY((prev) => (prev === null ? Math.round(dims.height * 0.34) : null));
+      } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === '?') {
+        e.preventDefault();
+        setShortcutGuideOpen((prev) => !prev);
       } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'h') {
         e.preventDefault();
         setOpenPopover((prev) => (prev === 'shapes' ? null : 'shapes'));
@@ -1119,17 +1163,7 @@ export function MathInkPage() {
         setGeoSelectedId(null);
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedIds.size > 0) {
         e.preventDefault();
-        commitPageMutation((page) => ({
-          ...page,
-          strokes: page.strokes.filter((s) => !selectedIds.has(s.id)),
-          shapes: page.shapes.filter((s) => !selectedIds.has(s.id)),
-          solids3d: page.solids3d.filter((s) => !selectedIds.has(s.id)),
-          graphs: page.graphs.filter((g) => !selectedIds.has(g.id)),
-          variationTables: (page.variationTables ?? []).filter((t) => !selectedIds.has(t.id)),
-          geoObjects: removeGeoObjectsWithCascade(page.geoObjects, selectedIds),
-          texts: page.texts.filter((t) => !selectedIds.has(t.id)),
-          images: page.images.filter((im) => !selectedIds.has(im.id)),
-        }));
+        commitPageMutation((page) => deleteUnifiedSelectionOnPage(page, selectedIds));
         setSelectedIds(new Set());
         setGeoSelectedId(null);
       }
@@ -1148,10 +1182,11 @@ export function MathInkPage() {
   }, [
     activeNotebook.activePageIndex,
     activeNotebook.pages.length,
-    activePage.strokes,
+    activePage,
     activeTool,
     clampZoom,
     commitPageMutation,
+    dims.height,
     geoPendingCurveId,
     geoPendingPts.length,
     geoSelectedId,
@@ -1193,6 +1228,13 @@ export function MathInkPage() {
         const vt = variationTables[i]!;
         if (pt.x >= vt.x && pt.x <= vt.x + vt.width && pt.y >= vt.y && pt.y <= vt.y + vt.height) {
           return vt.id;
+        }
+      }
+      const algebraDiagrams = activePage.algebraDiagrams ?? [];
+      for (let i = algebraDiagrams.length - 1; i >= 0; i -= 1) {
+        const ad = algebraDiagrams[i]!;
+        if (pt.x >= ad.x && pt.x <= ad.x + ad.width && pt.y >= ad.y && pt.y <= ad.y + ad.height) {
+          return ad.id;
         }
       }
       for (let i = activePage.graphs.length - 1; i >= 0; i -= 1) {
@@ -1316,6 +1358,17 @@ export function MathInkPage() {
             pending.add(t.id);
           }
         }
+        for (const ad of activePage.algebraDiagrams ?? []) {
+          if (
+            !pending.has(ad.id) &&
+            pt.x >= ad.x &&
+            pt.x <= ad.x + ad.width &&
+            pt.y >= ad.y &&
+            pt.y <= ad.y + ad.height
+          ) {
+            pending.add(ad.id);
+          }
+        }
         for (const t of activePage.texts) {
           if (
             !pending.has(t.id) &&
@@ -1343,41 +1396,7 @@ export function MathInkPage() {
     pendingEraseIdsRef.current = new Set();
     setErasingHiddenIds(new Set());
 
-    commitPageMutation((page) => {
-      const nextStrokes = page.strokes.filter((st) => !idsToRemove.has(st.id));
-      const nextShapes = page.shapes.filter((sh) => !idsToRemove.has(sh.id));
-      const nextSolids = page.solids3d.filter((s) => !idsToRemove.has(s.id));
-      const nextGraphs = page.graphs.filter((g) => !idsToRemove.has(g.id));
-      const origTables = page.variationTables ?? [];
-      const nextTables = origTables.filter((t) => !idsToRemove.has(t.id));
-      const origGeo = page.geoObjects ?? [];
-      const nextGeo =
-        origGeo.length > 0 ? removeGeoObjectsWithCascade(origGeo, idsToRemove) : origGeo;
-      const nextTexts = page.texts.filter((t) => !idsToRemove.has(t.id));
-
-      if (
-        nextStrokes.length === page.strokes.length &&
-        nextShapes.length === page.shapes.length &&
-        nextSolids.length === page.solids3d.length &&
-        nextGraphs.length === page.graphs.length &&
-        nextTables.length === origTables.length &&
-        nextGeo.length === origGeo.length &&
-        nextTexts.length === page.texts.length
-      ) {
-        return page;
-      }
-
-      return {
-        ...page,
-        strokes: nextStrokes,
-        shapes: nextShapes,
-        solids3d: nextSolids,
-        graphs: nextGraphs,
-        variationTables: nextTables,
-        geoObjects: nextGeo,
-        texts: nextTexts,
-      };
-    });
+    commitPageMutation((page) => deleteUnifiedSelectionOnPage(page, idsToRemove));
   }, [commitPageMutation]);
 
   const applyEraseAt = useCallback(
@@ -3189,7 +3208,7 @@ export function MathInkPage() {
       if (Math.hypot(dx, dy) < 1) return;
       state.lastX = rawPt.x;
       state.lastY = rawPt.y;
-      commitPageMutation((page) => translateSelectedOnPage(page, selectedIds, dx, dy));
+      commitPageMutation((page) => translateUnifiedSelectionOnPage(page, selectedIds, dx, dy));
       return;
     }
 
@@ -3540,6 +3559,9 @@ export function MathInkPage() {
         for (const vt of activePage.variationTables ?? []) {
           if (isPointInPolygon(vt.x + vt.width / 2, vt.y + vt.height / 2, poly)) picked.add(vt.id);
         }
+        for (const ad of activePage.algebraDiagrams ?? []) {
+          if (isPointInPolygon(ad.x + ad.width / 2, ad.y + ad.height / 2, poly)) picked.add(ad.id);
+        }
         for (const t of activePage.texts) {
           if (isPointInPolygon(t.x, t.y, poly)) picked.add(t.id);
         }
@@ -3665,6 +3687,44 @@ export function MathInkPage() {
     setActiveTool('select');
     setSelectedIds(new Set([id]));
   };
+
+  const handleInsertAlgebraDiagram = (
+    diagramInput: Omit<InkAlgebraDiagramItem, 'id' | 'x' | 'y'>,
+  ) => {
+    const id = makeLocalId('alg');
+    const offset = ((activePage.algebraDiagrams?.length ?? 0) % 4) * 26;
+    addAlgebraDiagram({
+      ...diagramInput,
+      id,
+      x: Math.round(dims.width * 0.5 - diagramInput.width / 2) + offset,
+      y: 165 + offset,
+    });
+    setActiveTool('select');
+    setSelectedIds(new Set([id]));
+  };
+
+  const handleExportLuink = useCallback(async () => {
+    const json = await serializeNotebookToLuinkJson(activeNotebook);
+    downloadLuinkFile(buildSafeLuinkFilename(activeNotebook.title), json);
+  }, [activeNotebook]);
+
+  const handleImportLuinkFile = useCallback(
+    (e: ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      void file.text().then(async (rawText) => {
+        try {
+          const parsedNb = await parseLuinkJsonToNotebook(rawText);
+          importNotebookSnapshot(parsedNb, activeNotebook.folderId ?? null);
+          setVisiblePageIndex(0);
+        } catch {
+          // Bỏ qua tệp không hợp lệ
+        }
+      });
+    },
+    [activeNotebook.folderId, importNotebookSnapshot],
+  );
 
   const renderActivePageExportDataUrl = useCallback((): string | null => {
     const scale = 1.5;
@@ -3822,11 +3882,6 @@ export function MathInkPage() {
     setOpenPopover((prev) => (prev === key ? null : key));
   };
 
-  const selectedStrokes = useMemo(
-    () => activePage.strokes.filter((s) => selectedIds.has(s.id)),
-    [activePage.strokes, selectedIds],
-  );
-
   const selectedSolid = useMemo(() => {
     if (selectedIds.size !== 1) return null;
     const onlyId = Array.from(selectedIds)[0];
@@ -3848,6 +3903,28 @@ export function MathInkPage() {
     if (!editingTableId) return null;
     return (activePage.variationTables ?? []).find((t) => t.id === editingTableId) ?? null;
   }, [activePage.variationTables, editingTableId]);
+
+  const selectedGraph = useMemo(() => {
+    if (selectedIds.size !== 1) return null;
+    const onlyId = Array.from(selectedIds)[0];
+    return activePage.graphs.find((g) => g.id === onlyId) ?? null;
+  }, [activePage.graphs, selectedIds]);
+
+  const editingGraph = useMemo(() => {
+    if (!editingGraphId) return null;
+    return activePage.graphs.find((g) => g.id === editingGraphId) ?? null;
+  }, [activePage.graphs, editingGraphId]);
+
+  const selectedAlgebraDiagram = useMemo(() => {
+    if (selectedIds.size !== 1) return null;
+    const onlyId = Array.from(selectedIds)[0];
+    return (activePage.algebraDiagrams ?? []).find((d) => d.id === onlyId) ?? null;
+  }, [activePage.algebraDiagrams, selectedIds]);
+
+  const editingAlgebraDiagram = useMemo(() => {
+    if (!editingAlgebraId) return null;
+    return (activePage.algebraDiagrams ?? []).find((d) => d.id === editingAlgebraId) ?? null;
+  }, [activePage.algebraDiagrams, editingAlgebraId]);
 
   const selectedText = useMemo<InkTextItem | null>(() => {
     if (selectedIds.size !== 1) return null;
@@ -3901,6 +3978,18 @@ export function MathInkPage() {
       };
     }
 
+    const algebra = (activePage.algebraDiagrams ?? []).find((d) => d.id === onlyId);
+    if (algebra) {
+      return {
+        kind: 'algebra' as const,
+        id: algebra.id,
+        x: algebra.x,
+        y: algebra.y,
+        width: algebra.width,
+        height: algebra.height,
+      };
+    }
+
     const image = activePage.images.find((im) => im.id === onlyId);
     if (image) {
       return {
@@ -3931,6 +4020,7 @@ export function MathInkPage() {
 
     return null;
   }, [
+    activePage.algebraDiagrams,
     activePage.graphs,
     activePage.images,
     activePage.shapes,
@@ -3949,33 +4039,70 @@ export function MathInkPage() {
     }));
   };
 
-  // Các phép biến đổi Lasso (mọi thao tác gom gọn vào 1 mốc Undo/Redo)
+  // Khung biến đổi Lasso hợp nhất cho MỌI nhóm đối tượng (hoặc nét vẽ đơn/nhóm) -> chốt 1 mốc Undo
   const lassoBounds = useMemo(() => {
-    if (selectedStrokes.length === 0 || selectedResizable) return null;
-    return getSelectionBounds(selectedStrokes, 8);
-  }, [selectedResizable, selectedStrokes]);
+    if (selectedIds.size === 0) return null;
+    if (selectedIds.size === 1 && (selectedResizable || selectedText)) return null;
+    return computeUnifiedSelectionBounds(activePage, selectedIds, 8);
+  }, [activePage, selectedIds, selectedResizable, selectedText]);
 
   const handleRecolorSelectedStrokes = useCallback(
     (color: string) => {
-      if (selectedStrokes.length === 0) return;
-      const recolored = new Map(recolorStrokes(selectedStrokes, color).map((s) => [s.id, s]));
-      commitPageMutation((page) => ({
-        ...page,
-        strokes: page.strokes.map((st) => recolored.get(st.id) ?? st),
-      }));
+      if (selectedIds.size === 0) return;
+      commitPageMutation((page) => recolorUnifiedSelectionOnPage(page, selectedIds, color));
     },
-    [commitPageMutation, selectedStrokes],
+    [commitPageMutation, selectedIds],
   );
 
   const handleDuplicateSelectedStrokes = useCallback(() => {
-    if (selectedStrokes.length === 0) return;
-    const clones = duplicateStrokes(selectedStrokes, { x: 20, y: 20 });
-    commitPageMutation((page) => ({
-      ...page,
-      strokes: [...page.strokes, ...clones],
-    }));
-    setSelectedIds(new Set(clones.map((c) => c.id)));
-  }, [commitPageMutation, selectedStrokes]);
+    if (selectedIds.size === 0) return;
+    const dup = duplicateUnifiedSelectionOnPage(activePage, selectedIds, { x: 24, y: 24 });
+    if (!dup) return;
+    commitPageMutation(() => dup.nextPage);
+    setSelectedIds(new Set(dup.duplicatedIds));
+  }, [activePage, commitPageMutation, selectedIds]);
+
+  const handleCopySelection = useCallback(() => {
+    const clip = extractClipboardFromSelection(activePage, selectedIds);
+    if (!clip) return;
+    inkClipboardRef.current = { payload: clip, sourcePageId: activePage.id, pasteCount: 0 };
+    setHasInternalClipboard(true);
+  }, [activePage, selectedIds]);
+
+  const handleCutSelection = useCallback(() => {
+    const clip = extractClipboardFromSelection(activePage, selectedIds);
+    if (!clip) return;
+    inkClipboardRef.current = { payload: clip, sourcePageId: activePage.id, pasteCount: 0 };
+    setHasInternalClipboard(true);
+    commitPageMutation((page) => deleteUnifiedSelectionOnPage(page, selectedIds));
+    setSelectedIds(new Set());
+  }, [activePage, commitPageMutation, selectedIds]);
+
+  const handlePasteClipboard = useCallback(() => {
+    const entry = inkClipboardRef.current;
+    if (!entry) return;
+    entry.pasteCount += 1;
+    const samePage = entry.sourcePageId === activePage.id;
+    const step = samePage ? entry.pasteCount * 24 : (entry.pasteCount - 1) * 20;
+    let nextSel = new Set<string>();
+    commitPageMutation((page) => {
+      const { nextPage, pastedIds } = pasteClipboardOntoPage(page, entry.payload, {
+        offset: { x: step, y: step },
+      });
+      nextSel = new Set(pastedIds);
+      return nextPage;
+    });
+    setActiveTool('select');
+    setSelectedIds(nextSel);
+  }, [activePage.id, commitPageMutation]);
+
+  const handleRotateUnifiedSelection = useCallback(
+    (angleDeg: number) => {
+      if (selectedIds.size === 0) return;
+      commitPageMutation((page) => rotateUnifiedSelectionOnPage(page, selectedIds, angleDeg));
+    },
+    [commitPageMutation, selectedIds],
+  );
 
   const startLassoDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!lassoBounds) return;
@@ -4008,11 +4135,7 @@ export function MathInkPage() {
       const dx = latestBox.minX - init.minX;
       const dy = latestBox.minY - init.minY;
       if (Math.hypot(dx, dy) >= 1.5) {
-        const moved = new Map(translateStrokes(selectedStrokes, dx, dy).map((s) => [s.id, s]));
-        commitPageMutation((page) => ({
-          ...page,
-          strokes: page.strokes.map((st) => moved.get(st.id) ?? st),
-        }));
+        commitPageMutation((page) => translateUnifiedSelectionOnPage(page, selectedIds, dx, dy));
       }
     };
 
@@ -4061,13 +4184,9 @@ export function MathInkPage() {
         Math.abs(latestBox.width - init.width) >= 1 ||
         Math.abs(latestBox.height - init.height) >= 1
       ) {
-        const scaled = new Map(
-          scaleStrokes(selectedStrokes, init, latestBox).map((s) => [s.id, s]),
+        commitPageMutation((page) =>
+          scaleUnifiedSelectionOnPage(page, selectedIds, init, latestBox),
         );
-        commitPageMutation((page) => ({
-          ...page,
-          strokes: page.strokes.map((st) => scaled.get(st.id) ?? st),
-        }));
       }
     };
 
@@ -4078,7 +4197,7 @@ export function MathInkPage() {
   const applyResizedBox = useCallback(
     (box: {
       readonly id: string;
-      readonly kind: 'solid3d' | 'graph' | 'variation' | 'image' | 'shape';
+      readonly kind: 'solid3d' | 'graph' | 'variation' | 'algebra' | 'image' | 'shape';
       readonly x: number;
       readonly y: number;
       readonly width: number;
@@ -4114,6 +4233,22 @@ export function MathInkPage() {
                     height: Math.round(box.height),
                   }
                 : t,
+            ),
+          };
+        }
+        if (box.kind === 'algebra') {
+          return {
+            ...page,
+            algebraDiagrams: (page.algebraDiagrams ?? []).map((d) =>
+              d.id === box.id
+                ? {
+                    ...d,
+                    x: Math.round(box.x),
+                    y: Math.round(box.y),
+                    width: Math.round(box.width),
+                    height: Math.round(box.height),
+                  }
+                : d,
             ),
           };
         }
@@ -4289,6 +4424,20 @@ export function MathInkPage() {
         className="hidden"
         aria-label="Chèn ảnh vào bảng viết"
       />
+      <input
+        ref={luinkUploadRef}
+        type="file"
+        accept=".luink,.json,application/json"
+        onChange={handleImportLuinkFile}
+        className="hidden"
+        aria-label="Mở tệp vở Bảng viết .luink"
+      />
+
+      <InkShortcutGuideModal
+        open={shortcutGuideOpen}
+        smartDarkBoard={smartDarkBoard}
+        onClose={() => setShortcutGuideOpen(false)}
+      />
 
       {/* NGĂN KÉO NỔI ≡ (Mặc định ĐÓNG, position: fixed, không làm co giãn canvas) */}
       <InkDrawer
@@ -4330,6 +4479,9 @@ export function MathInkPage() {
         onExportPng={handleExportPng}
         onExportPdf={() => void handleExportNotebookPdf()}
         isExportingPdf={isExportingPdf}
+        onExportLuink={() => void handleExportLuink()}
+        onImportLuink={() => luinkUploadRef.current?.click()}
+        onOpenShortcutGuide={() => setShortcutGuideOpen(true)}
         onEnterTeachMode={() => {
           setOpenPopover(null);
           setIsTeachMode(true);
@@ -4415,6 +4567,7 @@ export function MathInkPage() {
             openPopover === 'graph' ||
             openPopover === 'solid3d' ||
             openPopover === 'variation' ||
+            openPopover === 'algebra' ||
             openPopover === 'shapes'
               ? openPopover
               : null
@@ -4429,6 +4582,7 @@ export function MathInkPage() {
               setEditingTextId(selectedText ? selectedText.id : null);
               togglePopover('formula');
             } else if (kind === 'graph') {
+              setEditingGraphId(selectedGraph ? selectedGraph.id : null);
               togglePopover('graph');
             } else if (kind === 'solid3d') {
               setEditingSolidId(null);
@@ -4436,13 +4590,19 @@ export function MathInkPage() {
             } else if (kind === 'variation') {
               setEditingTableId(null);
               togglePopover('variation');
+            } else if (kind === 'algebra') {
+              setEditingAlgebraId(selectedAlgebraDiagram ? selectedAlgebraDiagram.id : null);
+              togglePopover('algebra');
             } else if (kind === 'shapes') {
               togglePopover('shapes');
             } else if (kind === 'ruler') {
               setRuler((r) => ({ ...r, visible: !r.visible }));
+            } else if (kind === 'curtain') {
+              setCurtainY((prev) => (prev === null ? Math.round(dims.height * 0.34) : null));
             }
           }}
           rulerVisible={ruler.visible}
+          curtainActive={curtainY !== null}
           isZenMode={isInkZenMode}
           onToggleZenMode={toggleZenMode}
           smartDarkBoard={smartDarkBoard}
@@ -4549,9 +4709,36 @@ export function MathInkPage() {
 
       {openPopover === 'graph' && (
         <FunctionGraphPopover
+          key={editingGraph?.id ?? 'new-graph'}
+          initialGraph={editingGraph}
           smartDarkBoard={smartDarkBoard}
           onInsert={handleInsertGraph}
-          onClose={() => setOpenPopover(null)}
+          onUpdateExisting={(graphId, patch) => {
+            updateGraph(graphId, patch);
+            setEditingGraphId(null);
+          }}
+          onClose={() => {
+            setEditingGraphId(null);
+            setOpenPopover(null);
+          }}
+        />
+      )}
+
+      {openPopover === 'algebra' && (
+        <AlgebraDiagramPopover
+          key={editingAlgebraDiagram?.id ?? 'new-algebra'}
+          initialDiagram={editingAlgebraDiagram}
+          defaultColor={activePenPreset.color}
+          smartDarkBoard={smartDarkBoard}
+          onInsert={handleInsertAlgebraDiagram}
+          onUpdateExisting={(diagramId, patch) => {
+            updateAlgebraDiagram(diagramId, patch);
+            setEditingAlgebraId(null);
+          }}
+          onClose={() => {
+            setEditingAlgebraId(null);
+            setOpenPopover(null);
+          }}
         />
       )}
 
@@ -4969,6 +5156,40 @@ export function MathInkPage() {
                   </div>
                 )}
 
+                {selectedGraph && (
+                  <div className="inline-flex items-center gap-1 border-l border-[var(--border-hairline)] pl-1.5">
+                    <button
+                      type="button"
+                      data-testid="selected-edit-graph-btn"
+                      onClick={() => {
+                        setEditingGraphId(selectedGraph.id);
+                        setOpenPopover('graph');
+                      }}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[#1B5E4A]/40 bg-[#F2F9F6] px-2 py-0.5 text-[10.5px] font-semibold text-[#1B5E4A] hover:bg-[#E2F3EC] dark:border-[#52B394]/35 dark:bg-[#111F1A] dark:text-[#52B394]"
+                    >
+                      <TrendingUp className="h-3 w-3" aria-hidden="true" />
+                      <span>Chỉnh đồ thị</span>
+                    </button>
+                  </div>
+                )}
+
+                {selectedAlgebraDiagram && (
+                  <div className="inline-flex items-center gap-1 border-l border-[var(--border-hairline)] pl-1.5">
+                    <button
+                      type="button"
+                      data-testid="selected-edit-algebra-btn"
+                      onClick={() => {
+                        setEditingAlgebraId(selectedAlgebraDiagram.id);
+                        setOpenPopover('algebra');
+                      }}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[#0F766E]/40 bg-[#F0FDFA] px-2 py-0.5 text-[10.5px] font-semibold text-[#0F766E] hover:bg-[#CCFBF1] dark:border-[#2DD4BF]/35 dark:bg-[#0D211F] dark:text-[#5EEAD4]"
+                    >
+                      <GitBranch className="h-3 w-3" aria-hidden="true" />
+                      <span>Chỉnh biểu đồ</span>
+                    </button>
+                  </div>
+                )}
+
                 {selectedText && (
                   <div className="inline-flex items-center gap-1 border-l border-[var(--border-hairline)] pl-1.5">
                     <button
@@ -5010,23 +5231,33 @@ export function MathInkPage() {
                   </div>
                 )}
 
+                <div className="inline-flex items-center gap-1 border-l border-[var(--border-hairline)] pl-1.5">
+                  <button
+                    type="button"
+                    data-testid="selected-copy-btn"
+                    onClick={handleCopySelection}
+                    title="Sao chép vào Clipboard nội bộ (Ctrl+C)"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 text-[10.5px] font-medium hover:text-[var(--accent-os)]"
+                  >
+                    <Copy className="h-3 w-3" aria-hidden="true" />
+                    <span>Sao chép</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="selected-duplicate-btn"
+                    onClick={handleDuplicateSelectedStrokes}
+                    title="Nhân bản tại chỗ (Ctrl+D)"
+                    className="cursor-pointer rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 text-[10.5px] font-medium hover:text-[var(--accent-os)]"
+                  >
+                    Nhân bản
+                  </button>
+                </div>
+
                 <button
                   type="button"
                   data-testid="selected-delete-btn"
                   onClick={() => {
-                    commitPageMutation((page) => ({
-                      ...page,
-                      strokes: page.strokes.filter((s) => !selectedIds.has(s.id)),
-                      shapes: page.shapes.filter((s) => !selectedIds.has(s.id)),
-                      solids3d: page.solids3d.filter((s) => !selectedIds.has(s.id)),
-                      graphs: page.graphs.filter((g) => !selectedIds.has(g.id)),
-                      variationTables: (page.variationTables ?? []).filter(
-                        (t) => !selectedIds.has(t.id),
-                      ),
-                      geoObjects: removeGeoObjectsWithCascade(page.geoObjects, selectedIds),
-                      texts: page.texts.filter((t) => !selectedIds.has(t.id)),
-                      images: page.images.filter((im) => !selectedIds.has(im.id)),
-                    }));
+                    commitPageMutation((page) => deleteUnifiedSelectionOnPage(page, selectedIds));
                     setSelectedIds(new Set());
                   }}
                   className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-[#8F3D35] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#7A322B]"
@@ -5123,6 +5354,54 @@ export function MathInkPage() {
                               setSelectedIds(new Set([t.id]));
                               setEditingTextId(t.id);
                               setOpenPopover('formula');
+                              return;
+                            }
+                          }
+                          const algList = activePage.algebraDiagrams ?? [];
+                          for (let i = algList.length - 1; i >= 0; i -= 1) {
+                            const ad = algList[i]!;
+                            if (
+                              x >= ad.x &&
+                              x <= ad.x + ad.width &&
+                              y >= ad.y &&
+                              y <= ad.y + ad.height
+                            ) {
+                              setSelectedIds(new Set([ad.id]));
+                              setEditingAlgebraId(ad.id);
+                              setOpenPopover('algebra');
+                              return;
+                            }
+                          }
+                          for (let i = activePage.graphs.length - 1; i >= 0; i -= 1) {
+                            const g = activePage.graphs[i]!;
+                            if (x >= g.x && x <= g.x + g.width && y >= g.y && y <= g.y + g.height) {
+                              setSelectedIds(new Set([g.id]));
+                              setEditingGraphId(g.id);
+                              setOpenPopover('graph');
+                              return;
+                            }
+                          }
+                          const vtList = activePage.variationTables ?? [];
+                          for (let i = vtList.length - 1; i >= 0; i -= 1) {
+                            const vt = vtList[i]!;
+                            if (
+                              x >= vt.x &&
+                              x <= vt.x + vt.width &&
+                              y >= vt.y &&
+                              y <= vt.y + vt.height
+                            ) {
+                              setSelectedIds(new Set([vt.id]));
+                              setEditingTableId(vt.id);
+                              setOpenPopover('variation');
+                              return;
+                            }
+                          }
+                          for (let i = activePage.solids3d.length - 1; i >= 0; i -= 1) {
+                            const s = activePage.solids3d[i]!;
+                            if (x >= s.x && x <= s.x + s.width && y >= s.y && y <= s.y + s.height) {
+                              setSelectedIds(new Set([s.id]));
+                              setEditingSolidId(s.id);
+                              setOpenPopover('solid3d');
                               return;
                             }
                           }
@@ -5236,26 +5515,66 @@ export function MathInkPage() {
                             <span className="mx-0.5 h-4 w-px bg-[var(--border-hairline)]" />
                             <button
                               type="button"
-                              data-testid="lasso-duplicate-btn"
-                              onClick={handleDuplicateSelectedStrokes}
-                              title="Nhân bản nét đang chọn (Ctrl+D)"
-                              aria-label="Nhân bản nét đang chọn (Ctrl+D)"
+                              data-testid="lasso-rotate-ccw-btn"
+                              onClick={() => handleRotateUnifiedSelection(-15)}
+                              title="Xoay nét & hình chọn -15°"
+                              aria-label="Xoay vùng chọn -15 độ"
+                              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent-os)]"
+                            >
+                              <RotateCw className="h-3.5 w-3.5 -scale-x-100" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              data-testid="lasso-rotate-cw-btn"
+                              onClick={() => handleRotateUnifiedSelection(15)}
+                              title="Xoay nét & hình chọn +15°"
+                              aria-label="Xoay vùng chọn +15 độ"
+                              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent-os)]"
+                            >
+                              <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                            <span className="mx-0.5 h-4 w-px bg-[var(--border-hairline)]" />
+                            <button
+                              type="button"
+                              data-testid="lasso-copy-btn"
+                              onClick={handleCopySelection}
+                              title="Sao chép cụm chọn sang trang khác (Ctrl+C)"
+                              aria-label="Sao chép cụm chọn (Ctrl+C)"
                               className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent-os)]"
                             >
                               <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
                             <button
                               type="button"
+                              data-testid="lasso-cut-btn"
+                              onClick={handleCutSelection}
+                              title="Cắt cụm chọn (Ctrl+X)"
+                              aria-label="Cắt cụm chọn (Ctrl+X)"
+                              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent-os)]"
+                            >
+                              <Scissors className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              data-testid="lasso-duplicate-btn"
+                              onClick={handleDuplicateSelectedStrokes}
+                              title="Nhân bản cụm đang chọn (Ctrl+D)"
+                              aria-label="Nhân bản cụm đang chọn (Ctrl+D)"
+                              className="inline-flex h-6 cursor-pointer items-center justify-center rounded-md px-1.5 font-mono text-[10px] font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent-os)]"
+                            >
+                              +1
+                            </button>
+                            <button
+                              type="button"
                               data-testid="lasso-delete-btn"
                               onClick={() => {
-                                commitPageMutation((page) => ({
-                                  ...page,
-                                  strokes: page.strokes.filter((s) => !selectedIds.has(s.id)),
-                                }));
+                                commitPageMutation((page) =>
+                                  deleteUnifiedSelectionOnPage(page, selectedIds),
+                                );
                                 setSelectedIds(new Set());
                               }}
-                              title="Xóa nét đang chọn (Delete)"
-                              aria-label="Xóa nét đang chọn"
+                              title="Xóa toàn bộ cụm đang chọn (Delete)"
+                              aria-label="Xóa cụm đang chọn"
                               className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[#DC2626] hover:bg-rose-50 dark:hover:bg-rose-950/40"
                             >
                               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -5345,80 +5664,37 @@ export function MathInkPage() {
                           );
                         })()}
 
-                      {/* Lớp phủ công thức KaTeX & nhãn văn bản tương tác (nhấp đúp để sửa lại, kéo để di chuyển) */}
-                      {activePage.texts.map((t) => {
-                        const isSelected = selectedIds.has(t.id);
-                        const isInteractiveMode = activeTool === 'select' || activeTool === 'text';
-                        return (
-                          <div
-                            key={t.id}
-                            data-testid={`ink-text-chip-${t.id}`}
-                            title={
-                              isInteractiveMode
-                                ? 'Kéo để di chuyển · Nhấp đúp để chỉnh sửa công thức'
-                                : undefined
-                            }
-                            style={{
-                              left: `${(t.x / dims.width) * 100}%`,
-                              top: `${((t.y - t.fontSize * 0.92) / dims.height) * 100}%`,
-                              color: mapColorForSmartDarkBoard(t.color, smartDarkBoard),
-                              fontSize: `${Math.max(11, Math.round(t.fontSize * zoom))}px`,
-                            }}
-                            onDoubleClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedIds(new Set([t.id]));
-                              setEditingTextId(t.id);
-                              setOpenPopover('formula');
-                            }}
-                            onPointerDown={(e) => {
-                              if (!isInteractiveMode) return;
-                              e.stopPropagation();
-                              setSelectedIds(new Set([t.id]));
-                              const startClientX = e.clientX;
-                              const startClientY = e.clientY;
-                              const initX = t.x;
-                              const initY = t.y;
-                              let moved = false;
-                              let latestX = initX;
-                              let latestY = initY;
-                              const onMove = (ev: PointerEvent) => {
-                                const dx = (ev.clientX - startClientX) / zoom;
-                                const dy = (ev.clientY - startClientY) / zoom;
-                                if (Math.hypot(dx, dy) < 2 && !moved) return;
-                                moved = true;
-                                latestX = Math.max(
-                                  12,
-                                  Math.min(dims.width - 40, Math.round(initX + dx)),
-                                );
-                                latestY = Math.max(
-                                  24,
-                                  Math.min(dims.height - 20, Math.round(initY + dy)),
-                                );
-                                updateText(t.id, { x: latestX, y: latestY });
-                              };
-                              const onUp = () => {
-                                window.removeEventListener('pointermove', onMove);
-                                window.removeEventListener('pointerup', onUp);
-                              };
-                              window.addEventListener('pointermove', onMove);
-                              window.addEventListener('pointerup', onUp);
-                            }}
-                            className={cn(
-                              'absolute z-10 rounded-md px-1.5 py-0.5 transition-shadow select-none',
-                              isInteractiveMode
-                                ? 'pointer-events-auto cursor-move'
-                                : 'pointer-events-none',
-                              isSelected
-                                ? 'bg-[var(--bg-workspace)]/90 shadow-sm ring-2 ring-[var(--accent-os)]'
-                                : isInteractiveMode
-                                  ? 'hover:bg-[var(--bg-workspace)]/75 hover:ring-1 hover:ring-[var(--accent-os)]/50'
-                                  : 'bg-transparent',
-                            )}
-                          >
-                            <SmartInkMathContent text={t.text} isMath={t.isMath} />
-                          </div>
-                        );
-                      })}
+                      {/* Lớp phủ công thức KaTeX & nhãn văn bản tương tác (chống bão Undo 60Hz khi kéo) */}
+                      <InkTextOverlayLayer
+                        texts={activePage.texts}
+                        pageWidth={dims.width}
+                        pageHeight={dims.height}
+                        zoom={zoom}
+                        selectedIds={selectedIds}
+                        isInteractiveMode={activeTool === 'select' || activeTool === 'text'}
+                        smartDarkBoard={smartDarkBoard}
+                        onSelectSingle={(id) => setSelectedIds(new Set([id]))}
+                        onEditFormula={(id) => {
+                          setSelectedIds(new Set([id]));
+                          setEditingTextId(id);
+                          setOpenPopover('formula');
+                        }}
+                        onCommitMove={(id, nextX, nextY) => {
+                          updateText(id, { x: nextX, y: nextY });
+                        }}
+                      />
+
+                      {/* Màn che bài giảng từng bước (Teaching Curtain Reveal · Alt+R) */}
+                      {curtainY !== null && (
+                        <InkTeachingCurtain
+                          curtainY={curtainY}
+                          pageHeight={dims.height}
+                          zoom={zoom}
+                          smartDarkBoard={smartDarkBoard}
+                          onChangeY={setCurtainY}
+                          onClose={() => setCurtainY(null)}
+                        />
+                      )}
 
                       {/* Chỉnh sửa công thức trực tiếp khi đang ở Chế độ Tập giảng */}
                       {isTeachMode && openPopover === 'formula' && editingText && (
@@ -5563,6 +5839,20 @@ export function MathInkPage() {
             data-testid="ink-viewport-hud"
             className="pointer-events-none absolute right-4 bottom-4 z-30 flex items-center gap-2"
           >
+            {/* Nút Dán nhanh Clipboard liên trang (chỉ hiện khi đã Sao chép / Cắt) */}
+            {hasInternalClipboard && (
+              <button
+                type="button"
+                data-testid="hud-paste-clipboard-btn"
+                onClick={handlePasteClipboard}
+                title="Dán cụm đối tượng đã sao chép vào trang hiện tại (Ctrl+V)"
+                className="pointer-events-auto inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--accent-os)]/50 bg-[var(--bg-workspace)]/95 px-3 text-xs font-semibold text-[var(--accent-os)] shadow-lg backdrop-blur-md transition-transform hover:scale-103 active:scale-97"
+              >
+                <ClipboardPaste className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Dán vào trang (Ctrl+V)</span>
+              </button>
+            )}
+
             {/* Cụm Chuyển trang nhanh + bấm vào Trang 1/n để mở bảng quản lý / đảo thứ tự / xóa trang */}
             <div
               ref={pagesPillAnchorRef}
@@ -5632,7 +5922,7 @@ export function MathInkPage() {
                 >
                   <div
                     data-testid="ink-pages-popover"
-                    className="w-[280px] rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-3 text-[var(--text-main)] shadow-2xl"
+                    className="w-[312px] rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-3 text-[var(--text-main)] shadow-2xl"
                   >
                     <div className="mb-2 flex items-center justify-between">
                       <span className="text-xs font-bold">
@@ -5650,7 +5940,7 @@ export function MathInkPage() {
                         <span>Thêm</span>
                       </button>
                     </div>
-                    <div className="os-thin-scrollbar max-h-[260px] space-y-1.5 overflow-y-auto pr-0.5">
+                    <div className="os-thin-scrollbar max-h-[300px] space-y-1.5 overflow-y-auto pr-0.5">
                       {activeNotebook.pages.map((pg, idx) => {
                         const isActive = idx === activeNotebook.activePageIndex;
                         const count =
@@ -5659,6 +5949,7 @@ export function MathInkPage() {
                           pg.solids3d.length +
                           pg.graphs.length +
                           (pg.variationTables?.length ?? 0) +
+                          (pg.algebraDiagrams?.length ?? 0) +
                           (pg.geoObjects?.length ?? 0) +
                           pg.texts.length +
                           pg.images.length;
@@ -5666,7 +5957,7 @@ export function MathInkPage() {
                           <div
                             key={pg.id}
                             className={cn(
-                              'flex items-center justify-between gap-1.5 rounded-xl border px-2.5 py-1.5',
+                              'flex items-center justify-between gap-2 rounded-xl border px-2 py-1.5',
                               isActive
                                 ? 'border-[var(--accent-os)] bg-[var(--accent-os)]/8'
                                 : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]/70',
@@ -5678,13 +5969,20 @@ export function MathInkPage() {
                                 scrollToPageIndex(idx);
                                 setOpenPopover(null);
                               }}
-                              className="flex min-w-0 flex-1 cursor-pointer flex-col text-left"
+                              className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left"
                             >
-                              <span className="font-mono text-xs font-semibold">
-                                Trang {idx + 1}
-                              </span>
-                              <span className="text-[10.5px] text-[var(--text-muted)]">
-                                {count > 0 ? `${count} phần tử` : 'Trang trống'}
+                              <InkPageThumbnailCanvas
+                                page={pg}
+                                paper={activeNotebook.paper}
+                                smartDarkBoard={smartDarkBoard}
+                              />
+                              <span className="flex min-w-0 flex-col">
+                                <span className="font-mono text-xs font-semibold">
+                                  Trang {idx + 1}
+                                </span>
+                                <span className="text-[10.5px] text-[var(--text-muted)]">
+                                  {count > 0 ? `${count} phần tử` : 'Trang trống'}
+                                </span>
                               </span>
                             </button>
                             <div className="flex items-center gap-0.5">
@@ -5814,6 +6112,18 @@ export function MathInkPage() {
                 aria-label="Phóng to trang"
               >
                 <ZoomIn className="h-4 w-4" aria-hidden="true" />
+              </button>
+
+              <span className="mx-0.5 h-4 w-px bg-[var(--border-hairline)]" />
+              <button
+                type="button"
+                data-testid="hud-shortcuts-btn"
+                onClick={() => setShortcutGuideOpen(true)}
+                title="Bảng tra cứu phím tắt & cử chỉ (?)"
+                aria-label="Mở bảng tra cứu phím tắt"
+                className="inline-flex h-8 w-7 cursor-pointer items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-main)]"
+              >
+                <Keyboard className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
 
               {openPopover === 'zoom' && (

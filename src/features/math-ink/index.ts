@@ -1,4 +1,11 @@
 export {
+  ALGEBRA_DIAGRAM_PRESETS,
+  createAlgebraDiagramFromPreset,
+  formatAlgebraLabelPretty,
+  renderAlgebraDiagramOnCanvas,
+  type AlgebraDiagramPresetMeta,
+} from './algebraDiagramEngine';
+export {
   drawFormattedMathTextOnCanvas,
   drawInkShape,
   drawInkStroke,
@@ -265,10 +272,35 @@ export {
   type Vec3,
 } from './solid3dEngine';
 export {
+  buildSafeLuinkFilename,
+  downloadLuinkFile,
+  LUINK_ARCHIVE_MAGIC,
+  parseLuinkJsonToNotebook,
+  serializeNotebookToLuinkJson,
+  type EmbeddedPdfAsset,
+  type LuinkArchiveDocument,
+} from './luinkArchive';
+export {
+  computeUnifiedSelectionBounds,
+  deleteUnifiedSelectionOnPage,
+  duplicateUnifiedSelectionOnPage,
+  extractClipboardFromSelection,
+  pasteClipboardOntoPage,
+  recolorUnifiedSelectionOnPage,
+  rotateUnifiedSelectionOnPage,
+  scaleUnifiedSelectionOnPage,
+  translateUnifiedSelectionOnPage,
+  type InkClipboardPayload,
+} from './unifiedSelectionEngine';
+export {
   DEFAULT_PAPER_CONFIG,
   DEFAULT_PEN_PRESETS,
   PAGE_DIMENSIONS,
   SCRBLE_COLOR_PALETTE,
+  type AffineFrameConfig,
+  type AlgebraDiagramArrow,
+  type AlgebraDiagramNode,
+  type AlgebraDiagramPresetKind,
   type EraserMode,
   type GeoAngleObject,
   type GeoConicObject,
@@ -283,6 +315,7 @@ export {
   type GraphFunctionEntry,
   type Ink3DSolidItem,
   type InkActiveTool,
+  type InkAlgebraDiagramItem,
   type InkFolder,
   type InkGraphItem,
   type InkImageItem,

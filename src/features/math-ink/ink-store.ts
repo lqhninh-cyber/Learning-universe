@@ -8,6 +8,7 @@ import {
   DEFAULT_PAPER_CONFIG,
   DEFAULT_PEN_PRESETS,
   type Ink3DSolidItem,
+  type InkAlgebraDiagramItem,
   type InkFolder,
   type InkGraphItem,
   type InkImageItem,
@@ -46,6 +47,7 @@ export function createBlankInkPage(
     solids3d: [],
     graphs: [],
     variationTables: [],
+    algebraDiagrams: [],
     geoObjects: [],
     texts: [],
     images: [],
@@ -54,15 +56,44 @@ export function createBlankInkPage(
 }
 
 function normalizePage(page: InkPage): InkPage {
-  if (Array.isArray(page.variationTables) && Array.isArray(page.geoObjects)) {
+  if (
+    Array.isArray(page.variationTables) &&
+    Array.isArray(page.geoObjects) &&
+    Array.isArray(page.algebraDiagrams)
+  ) {
     return page;
   }
   return {
     ...page,
     variationTables: Array.isArray(page.variationTables) ? page.variationTables : [],
+    algebraDiagrams: Array.isArray(page.algebraDiagrams) ? page.algebraDiagrams : [],
     geoObjects: Array.isArray(page.geoObjects) ? page.geoObjects : [],
     worksheetBackground: page.worksheetBackground ?? null,
   };
+}
+
+export interface PageHistoryEntry {
+  readonly undo: readonly InkPage[];
+  readonly redo: readonly InkPage[];
+}
+
+const MAX_TRACKED_PAGE_HISTORIES = 10;
+
+function upsertPageHistory(
+  history: Readonly<Record<string, PageHistoryEntry>>,
+  pageId: string,
+  entry: PageHistoryEntry,
+): Readonly<Record<string, PageHistoryEntry>> {
+  const next: Record<string, PageHistoryEntry> = {};
+  const keys = Object.keys(history).filter((k) => k !== pageId);
+  const startIdx = Math.max(0, keys.length - (MAX_TRACKED_PAGE_HISTORIES - 1));
+  for (let i = startIdx; i < keys.length; i += 1) {
+    const k = keys[i]!;
+    const val = history[k];
+    if (val) next[k] = val;
+  }
+  next[pageId] = entry;
+  return next;
 }
 
 export const DEFAULT_INK_FOLDERS: readonly InkFolder[] = Object.freeze([
@@ -163,6 +194,7 @@ export interface InkNotebookState {
   readonly activePenPresetId: string;
   readonly undoStack: readonly InkPage[];
   readonly redoStack: readonly InkPage[];
+  readonly pageHistory: Readonly<Record<string, PageHistoryEntry>>;
 
   setActiveAccount: (userId: string | null) => void;
   migrateGuestInkToAccount: (userId: string) => number;
@@ -180,6 +212,7 @@ export interface InkNotebookState {
   renameNotebook: (notebookId: string, title: string) => void;
   renameActiveNotebook: (title: string) => void;
   deleteNotebook: (notebookId: string) => void;
+  importNotebookSnapshot: (notebook: InkNotebook, folderId?: string | null) => InkNotebook;
 
   // Quản lý trang vở & kiểu giấy
   updatePaperConfig: (patch: Partial<PaperConfig>) => void;
@@ -200,6 +233,8 @@ export interface InkNotebookState {
   updateGraph: (graphId: string, patch: Partial<InkGraphItem>) => void;
   addVariationTable: (table: InkVariationTableItem) => void;
   updateVariationTable: (tableId: string, patch: Partial<InkVariationTableItem>) => void;
+  addAlgebraDiagram: (diagram: InkAlgebraDiagramItem) => void;
+  updateAlgebraDiagram: (diagramId: string, patch: Partial<InkAlgebraDiagramItem>) => void;
   setWorksheetBackground: (bg: InkWorksheetBackground | null) => void;
   addPagesWithWorksheets: (worksheets: readonly InkWorksheetBackground[]) => void;
   addPagesWithPdfBackgrounds: (
@@ -264,13 +299,14 @@ export const useInkNotebookStore = create<InkNotebookState>()(
       activePenPresetId: DEFAULT_PEN_PRESETS[0]!.id,
       undoStack: [],
       redoStack: [],
+      pageHistory: {},
 
       setActiveAccount: (userId) => {
         const nextKey = userId?.trim() || INK_GUEST_ACCOUNT_KEY;
         set((state) =>
           state.activeAccountKey === nextKey
             ? state
-            : { activeAccountKey: nextKey, undoStack: [], redoStack: [] },
+            : { activeAccountKey: nextKey, undoStack: [], redoStack: [], pageHistory: {} },
         );
       },
 
@@ -531,6 +567,49 @@ export const useInkNotebookStore = create<InkNotebookState>()(
         });
       },
 
+      importNotebookSnapshot: (imported, folderId) => {
+        const state = get();
+        const key = state.activeAccountKey;
+        const bucket = normalizeBucket(state.buckets[key]);
+        const nowIso = new Date().toISOString();
+        const newId = makeId('nb');
+        const safePages =
+          Array.isArray(imported.pages) && imported.pages.length > 0
+            ? imported.pages.map((pg) =>
+                normalizePage({
+                  ...pg,
+                  id: makeId('page'),
+                }),
+              )
+            : [createBlankInkPage()];
+        const nb: InkNotebook = {
+          id: newId,
+          title: (imported.title?.trim() || 'Vở Toán nhập từ tệp').slice(0, 120),
+          folderId: folderId !== undefined ? folderId : (imported.folderId ?? null),
+          paper: {
+            ...DEFAULT_PAPER_CONFIG,
+            ...(imported.paper ?? {}),
+          },
+          pages: safePages,
+          activePageIndex: 0,
+          updatedAt: nowIso,
+        };
+        set({
+          buckets: {
+            ...state.buckets,
+            [key]: {
+              ...bucket,
+              notebooks: [nb, ...bucket.notebooks],
+              activeNotebookId: nb.id,
+            },
+          },
+          undoStack: [],
+          redoStack: [],
+          pageHistory: {},
+        });
+        return nb;
+      },
+
       updatePaperConfig: (patch) => {
         const state = get();
         const key = state.activeAccountKey;
@@ -555,20 +634,34 @@ export const useInkNotebookStore = create<InkNotebookState>()(
         const state = get();
         const key = state.activeAccountKey;
         const bucket = normalizeBucket(state.buckets[key]);
+        const activeNb =
+          bucket.notebooks.find((n) => n.id === bucket.activeNotebookId) ?? bucket.notebooks[0]!;
+        const clamped = Math.max(0, Math.min(activeNb.pages.length - 1, index));
+        const prevPage = activeNb.pages[activeNb.activePageIndex] ?? activeNb.pages[0]!;
+        const nextPage = activeNb.pages[clamped] ?? activeNb.pages[0]!;
+
+        const savedHistory = upsertPageHistory(state.pageHistory, prevPage.id, {
+          undo: state.undoStack,
+          redo: state.redoStack,
+        });
+        const targetEntry =
+          nextPage.id === prevPage.id
+            ? { undo: state.undoStack, redo: state.redoStack }
+            : (savedHistory[nextPage.id] ?? { undo: [], redo: [] });
+
         set({
           buckets: {
             ...state.buckets,
             [key]: {
               ...bucket,
-              notebooks: bucket.notebooks.map((nb) => {
-                if (nb.id !== bucket.activeNotebookId) return nb;
-                const clamped = Math.max(0, Math.min(nb.pages.length - 1, index));
-                return { ...nb, activePageIndex: clamped };
-              }),
+              notebooks: bucket.notebooks.map((nb) =>
+                nb.id === bucket.activeNotebookId ? { ...nb, activePageIndex: clamped } : nb,
+              ),
             },
           },
-          undoStack: [],
-          redoStack: [],
+          undoStack: targetEntry.undo,
+          redoStack: targetEntry.redo,
+          pageHistory: savedHistory,
         });
       },
 
@@ -576,6 +669,13 @@ export const useInkNotebookStore = create<InkNotebookState>()(
         const state = get();
         const key = state.activeAccountKey;
         const bucket = normalizeBucket(state.buckets[key]);
+        const activeNb =
+          bucket.notebooks.find((n) => n.id === bucket.activeNotebookId) ?? bucket.notebooks[0]!;
+        const prevPage = activeNb.pages[activeNb.activePageIndex] ?? activeNb.pages[0]!;
+        const savedHistory = upsertPageHistory(state.pageHistory, prevPage.id, {
+          undo: state.undoStack,
+          redo: state.redoStack,
+        });
         const nowIso = new Date().toISOString();
         set({
           buckets: {
@@ -596,6 +696,7 @@ export const useInkNotebookStore = create<InkNotebookState>()(
           },
           undoStack: [],
           redoStack: [],
+          pageHistory: savedHistory,
         });
       },
 
@@ -736,6 +837,10 @@ export const useInkNotebookStore = create<InkNotebookState>()(
 
         const nowIso = new Date().toISOString();
         const nextUndo = [...state.undoStack, currentPage].slice(-40);
+        const nextHistory = upsertPageHistory(state.pageHistory, currentPage.id, {
+          undo: nextUndo,
+          redo: [],
+        });
 
         set({
           buckets: {
@@ -754,6 +859,7 @@ export const useInkNotebookStore = create<InkNotebookState>()(
           },
           undoStack: nextUndo,
           redoStack: [],
+          pageHistory: nextHistory,
         });
       },
 
@@ -811,6 +917,22 @@ export const useInkNotebookStore = create<InkNotebookState>()(
           ...page,
           variationTables: (page.variationTables ?? []).map((t) =>
             t.id === tableId ? { ...t, ...patch } : t,
+          ),
+        }));
+      },
+
+      addAlgebraDiagram: (diagram) => {
+        get().commitPageMutation((page) => ({
+          ...page,
+          algebraDiagrams: [...(page.algebraDiagrams ?? []), diagram],
+        }));
+      },
+
+      updateAlgebraDiagram: (diagramId, patch) => {
+        get().commitPageMutation((page) => ({
+          ...page,
+          algebraDiagrams: (page.algebraDiagrams ?? []).map((d) =>
+            d.id === diagramId ? { ...d, ...patch } : d,
           ),
         }));
       },
@@ -1002,6 +1124,10 @@ export const useInkNotebookStore = create<InkNotebookState>()(
           },
           undoStack: state.undoStack.slice(0, -1),
           redoStack: [...state.redoStack, currentPage].slice(-40),
+          pageHistory: upsertPageHistory(state.pageHistory, currentPage.id, {
+            undo: state.undoStack.slice(0, -1),
+            redo: [...state.redoStack, currentPage].slice(-40),
+          }),
         });
       },
 
@@ -1032,6 +1158,10 @@ export const useInkNotebookStore = create<InkNotebookState>()(
           },
           undoStack: [...state.undoStack, currentPage].slice(-40),
           redoStack: state.redoStack.slice(0, -1),
+          pageHistory: upsertPageHistory(state.pageHistory, currentPage.id, {
+            undo: [...state.undoStack, currentPage].slice(-40),
+            redo: state.redoStack.slice(0, -1),
+          }),
         });
       },
 
@@ -1061,6 +1191,7 @@ export const useInkNotebookStore = create<InkNotebookState>()(
           activePenPresetId: DEFAULT_PEN_PRESETS[0]!.id,
           undoStack: [],
           redoStack: [],
+          pageHistory: {},
         });
       },
     }),
