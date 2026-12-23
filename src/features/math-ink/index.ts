@@ -310,6 +310,7 @@ export {
   type ShapeToolKind,
   type Solid3DConstruction,
   type Solid3DPresetKind,
+  type StrokeLineStyle,
   type VariationMarkerKind,
   type VariationSignValue,
   type VariationTableMode,

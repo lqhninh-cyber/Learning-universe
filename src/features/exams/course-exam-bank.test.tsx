@@ -366,7 +366,7 @@ describe('Ngân hàng Đề thi & Lời giải MATH1301 & MATH1302', () => {
     // Tuyệt đối không hiển thị mã tự thêm MATH1302 trên giao diện
     expect(screen.queryByText(/MATH1302/i)).not.toBeInTheDocument();
 
-    // Header 2 cột nguyên bản đề 2512MATH18221 và nút Phòng Lab 3D
+    // Header 2 cột nguyên bản đề 2512MATH18221
     expect(screen.getByText('TRƯỜNG ĐẠI HỌC SƯ PHẠM TP.HCM')).toBeInTheDocument();
     expect(screen.getByText('KHOA TOÁN – TIN HỌC')).toBeInTheDocument();
     expect(screen.getByText('Đề số 1')).toBeInTheDocument();
@@ -376,11 +376,7 @@ describe('Ngân hàng Đề thi & Lời giải MATH1301 & MATH1302', () => {
     expect(screen.getByText('Năm học: 2025-2026 — Học kỳ: 1')).toBeInTheDocument();
     expect(screen.getByText('Thời gian làm bài: 90 phút')).toBeInTheDocument();
 
-    expect(
-      screen
-        .getAllByRole('link', { name: /Phòng Lab 3D/i })
-        .some((el) => el.getAttribute('href') === '/interactive/affine-geometry.html'),
-    ).toBe(true);
+    expect(screen.queryByRole('link', { name: /Phòng Lab 3D/i })).not.toBeInTheDocument();
 
     // Nội dung nguyên bản Bài 1, Bài 2, Bài 3 *(Đề gốc ghi Bài 1)*, ---HẾT--- và Chú ý:
     expect(screen.getByText(/Bài 1 \(3\.0 điểm\)\./)).toBeInTheDocument();

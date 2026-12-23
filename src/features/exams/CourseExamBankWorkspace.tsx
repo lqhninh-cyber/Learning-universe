@@ -3,10 +3,8 @@ import {
   BarChart3,
   Calendar,
   ClipboardCheck,
-  ExternalLink,
   FileCheck2,
   GraduationCap,
-  Sparkles,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
@@ -127,21 +125,8 @@ function ExamBankWorkspaceContent({
             </h2>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-            {bank.subjectSlug === 'hinh-hoc-affine' && (
-              <Button asChild variant="outline" size="sm" className="gap-1.5 text-xs">
-                <a
-                  href="/interactive/affine-geometry.html"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Sparkles className="h-3.5 w-3.5 text-[#1B3D2F]" aria-hidden="true" />
-                  <span>Phòng Lab 3D</span>
-                  <ExternalLink className="h-3 w-3 opacity-75" aria-hidden="true" />
-                </a>
-              </Button>
-            )}
-            {showFullPageLink && (
+          {showFullPageLink && (
+            <div className="flex shrink-0 flex-wrap items-center gap-2.5">
               <Button
                 asChild
                 size="sm"
@@ -152,8 +137,8 @@ function ExamBankWorkspaceContent({
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </Button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         {/* 3 Sub-tabs Phân khu Ôn tập */}

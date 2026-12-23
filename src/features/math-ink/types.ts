@@ -11,6 +11,8 @@ export interface PaperConfig {
 
 export type PenKind = 'ballpoint' | 'fountain' | 'pencil' | 'highlighter';
 
+export type StrokeLineStyle = 'solid' | 'dashed';
+
 export type InkRecognitionMode = 'ink' | 'shape' | 'line' | 'shape-and-line';
 
 export type EraserMode = 'stroke' | 'segment-sm' | 'segment-md' | 'segment-lg';
@@ -437,6 +439,7 @@ export type InkPointerType = 'pen' | 'mouse' | 'touch';
 export interface InkStroke {
   readonly id: string;
   readonly penKind: PenKind;
+  readonly lineStyle?: StrokeLineStyle;
   readonly color: string;
   readonly width: number;
   readonly opacity: number;
@@ -669,8 +672,11 @@ export interface InkNotebook {
 export interface PenPreset {
   readonly id: string;
   readonly penKind: PenKind;
+  readonly lineStyle?: StrokeLineStyle;
   readonly color: string;
   readonly width: number;
+  /** Độ mờ của nét (chủ yếu dùng cho Bút dạ quang, 0.12 -> 0.7) */
+  readonly opacity?: number;
   /** Hệ số làm mượt & khử rung chữ viết tay (0 -> 0.9, mặc định 0.55) */
   readonly streamline?: number;
 }
@@ -698,10 +704,42 @@ export const DEFAULT_PAPER_CONFIG: PaperConfig = {
 };
 
 export const DEFAULT_PEN_PRESETS: readonly PenPreset[] = [
-  { id: 'pen-black', penKind: 'ballpoint', color: '#111827', width: 1.6, streamline: 0.58 },
-  { id: 'pen-red', penKind: 'ballpoint', color: '#DC2626', width: 1.8, streamline: 0.58 },
-  { id: 'pen-blue', penKind: 'ballpoint', color: '#1D4ED8', width: 1.6, streamline: 0.58 },
-  { id: 'hl-amber', penKind: 'highlighter', color: '#FACC15', width: 14, streamline: 0.45 },
+  {
+    id: 'pen-black',
+    penKind: 'ballpoint',
+    lineStyle: 'solid',
+    color: '#0F172A',
+    width: 1.8,
+    opacity: 1,
+    streamline: 0.58,
+  },
+  {
+    id: 'hl-amber',
+    penKind: 'highlighter',
+    lineStyle: 'solid',
+    color: '#FACC15',
+    width: 14,
+    opacity: 0.34,
+    streamline: 0.45,
+  },
+  {
+    id: 'pen-dashed',
+    penKind: 'ballpoint',
+    lineStyle: 'dashed',
+    color: '#2563EB',
+    width: 2,
+    opacity: 1,
+    streamline: 0.55,
+  },
+  {
+    id: 'pen-red',
+    penKind: 'ballpoint',
+    lineStyle: 'solid',
+    color: '#DC2626',
+    width: 1.8,
+    opacity: 1,
+    streamline: 0.58,
+  },
 ];
 
 export const SCRBLE_COLOR_PALETTE: readonly string[] = [

@@ -1144,44 +1144,6 @@ export function SubjectOverviewPage() {
                 {/* 3.3 & 3.4 Dành cho môn Cấu trúc đại số (MATH1301) & Hình học Affine (MATH1302):
               Ngân hàng Đề thi & Lời giải chuẩn 3 phân khu */}
                 {courseExamBank && <CourseExamBankWorkspace bank={courseExamBank} />}
-
-                {/* Bổ sung lối vào Phòng Lab 3D cho Hình học Affine & Euclid */}
-                {subject.slug === 'hinh-hoc-affine' && (
-                  <Card className="border-subject-200/90 bg-[var(--bg-surface)] p-5 shadow-xs sm:p-6">
-                    <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                      <div className="space-y-1.5">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Badge variant="subject">
-                            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Phòng Lab Tương tác Hình học</span>
-                          </Badge>
-                          <Badge variant="neutral">61 Bài tập · 47 Trắc nghiệm · Mô phỏng 3D</Badge>
-                        </div>
-                        <h3 className="text-base font-bold text-[var(--text-main)] sm:text-lg">
-                          Phòng Lab &amp; Ôn tập tương tác Hình học cao cấp
-                        </h3>
-                        <p className="max-w-2xl text-xs leading-relaxed text-[var(--text-muted)] sm:text-sm">
-                          Thực hành trực quan 3 chương (Không gian afin, Không gian Ơclit, Không
-                          gian xạ ảnh) cùng bộ sinh đề luyện tập tự động.
-                        </p>
-                      </div>
-                      <div className="shrink-0">
-                        <Button asChild variant="outline" size="md">
-                          <a
-                            href="/interactive/affine-geometry.html"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2"
-                          >
-                            <Sparkles className="h-4 w-4" aria-hidden="true" />
-                            <span>Mở phòng Lab &amp; Ôn tập tương tác</span>
-                            <ExternalLink className="h-4 w-4 opacity-80" aria-hidden="true" />
-                          </a>
-                        </Button>
-                      </div>
-                    </div>
-                  </Card>
-                )}
               </div>
             )}
 

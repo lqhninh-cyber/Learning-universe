@@ -1018,8 +1018,30 @@ export const useInkNotebookStore = create<InkNotebookState>()(
         });
       },
 
+function ensureCorePenPresets(presets: readonly PenPreset[] | undefined): readonly PenPreset[] {
+  const existing = Array.isArray(presets) && presets.length > 0 ? [...presets] : [];
+  const requiredIds = ['pen-black', 'hl-amber', 'pen-dashed'] as const;
+  let changed = existing.length === 0;
+  for (const id of requiredIds) {
+    if (!existing.some((p) => p.id === id)) {
+      const fallback = DEFAULT_PEN_PRESETS.find((p) => p.id === id);
+      if (fallback) {
+        existing.push(fallback);
+        changed = true;
+      }
+    }
+  }
+  return changed ? existing : (presets ?? DEFAULT_PEN_PRESETS);
+}
+
       selectPenPreset: (presetId) => {
-        set({ activePenPresetId: presetId });
+        set((state) => {
+          const normalized = ensureCorePenPresets(state.penPresets);
+          return {
+            penPresets: normalized,
+            activePenPresetId: presetId,
+          };
+        });
       },
 
       updateActivePenPreset: (patch) => {
@@ -1100,6 +1122,8 @@ export const useInkNotebookStore = create<InkNotebookState>()(
       },
       onRehydrateStorage: () => (rehydrated) => {
         if (!rehydrated) return;
+        const normalizedPresets = ensureCorePenPresets(rehydrated.penPresets);
+        const presetsChanged = normalizedPresets !== rehydrated.penPresets;
         let hasInline = false;
         for (const bucket of Object.values(rehydrated.buckets)) {
           for (const nb of bucket.notebooks) {
@@ -1114,8 +1138,11 @@ export const useInkNotebookStore = create<InkNotebookState>()(
             }
           }
         }
-        if (hasInline) {
-          useInkNotebookStore.setState((s) => ({ buckets: { ...s.buckets } }));
+        if (hasInline || presetsChanged) {
+          useInkNotebookStore.setState((s) => ({
+            ...(hasInline ? { buckets: { ...s.buckets } } : {}),
+            ...(presetsChanged ? { penPresets: normalizedPresets } : {}),
+          }));
         }
       },
     },

@@ -3,7 +3,6 @@
 content/
 tests/fixtures/content/
 raw-data/
-public/interactive/
 dist/
 node_modules/
 coverage/

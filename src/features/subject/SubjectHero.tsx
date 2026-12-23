@@ -1,5 +1,5 @@
 import type { ManifestSubject } from '@schemas/index';
-import { BookOpen, ExternalLink, FileText, Layers, PlayCircle, Sparkles } from 'lucide-react';
+import { BookOpen, ExternalLink, FileText, Layers, PlayCircle } from 'lucide-react';
 import { Link } from 'react-router';
 import { SubjectHeroCanvas } from '@/components/course/SubjectHeroCanvas';
 import { SubjectPathwayDock, SubjectProgressPill } from '@/components/course/SubjectUniverseWidget';
@@ -188,19 +188,6 @@ export function SubjectHero({
                   <BookOpen className="h-4 w-4 text-[var(--subject-accent)]" aria-hidden="true" />
                   <span>Ôn tập</span>
                 </button>
-              )}
-
-              {subject.slug === 'hinh-hoc-affine' && (
-                <a
-                  href="/interactive/affine-geometry.html"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={SECONDARY_CTA_CLASS}
-                >
-                  <Sparkles className="h-4 w-4 text-[var(--subject-accent)]" aria-hidden="true" />
-                  <span>Phòng Lab 3D</span>
-                  <ExternalLink className="h-3.5 w-3.5 opacity-75" aria-hidden="true" />
-                </a>
               )}
 
               <SubjectProgressPill

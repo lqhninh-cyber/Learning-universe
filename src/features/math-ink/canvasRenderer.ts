@@ -396,6 +396,37 @@ export function drawInkStroke(
     ctx.globalAlpha = isDarkSurface ? Math.min(stroke.opacity, 0.28) : stroke.opacity;
   }
 
+  // Bút nét đứt (đường phụ, đường gióng hình học)
+  if (stroke.lineStyle === 'dashed') {
+    if (pts.length === 1) {
+      ctx.beginPath();
+      ctx.arc(pts[0]!.x, pts[0]!.y, Math.max(1, stroke.width / 2), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+    const smooth = smoothStrokePoints(pts, stroke.streamline ?? 0.55);
+    ctx.lineWidth = stroke.width;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    ctx.moveTo(smooth[0]!.x, smooth[0]!.y);
+    for (let i = 1; i < smooth.length - 1; i += 1) {
+      const cur = smooth[i]!;
+      const next = smooth[i + 1]!;
+      const midX = (cur.x + next.x) / 2;
+      const midY = (cur.y + next.y) / 2;
+      ctx.quadraticCurveTo(cur.x, cur.y, midX, midY);
+    }
+    const last = smooth[smooth.length - 1]!;
+    ctx.lineTo(last.x, last.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+    return;
+  }
+
   // Bút máy thư pháp (Fountain): ngòi dẹt nghiêng thanh-đậm chuẩn thư pháp Toán học
   if (stroke.penKind === 'fountain') {
     drawFountainCalligraphyStroke(ctx, stroke);
