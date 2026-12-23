@@ -113,11 +113,17 @@ function buildScopeChips(
       label: 'Bổ trợ',
       tooltip: 'Bộ câu hỏi bổ sung mới, luyện tập hoặc thi thử độc lập',
     },
-    ...parts.map((part): ScopeChipItem => ({
-      id: `part-${part.id}`,
-      label: part.code,
-      tooltip: `${part.code}: ${part.title} (${part.clo.join(', ')})`,
-    })),
+    ...(parts ?? []).map((part): ScopeChipItem => {
+      const cloList = Array.isArray(part.clo) ? part.clo : [];
+      return {
+        id: `part-${part.id}`,
+        label: part.code,
+        tooltip:
+          cloList.length > 0
+            ? `${part.code}: ${part.title} (${cloList.join(', ')})`
+            : `${part.code}: ${part.title}`,
+      };
+    }),
     {
       id: 'wrong-book',
       label: 'Sổ tay sai',
@@ -1218,8 +1224,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   const timerWarn = remainingSeconds <= 300;
   const timerCritical = remainingSeconds <= 60;
   const showMap =
-    (isPractice && practiceDeck.length > 0) ||
-    (isExam && examDeck.length > 0 && !resumeSession);
+    (isPractice && practiceDeck.length > 0) || (isExam && examDeck.length > 0 && !resumeSession);
 
   const mapPanel = showMap ? (
     <QuestionMapPanel

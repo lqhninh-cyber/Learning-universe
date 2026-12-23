@@ -65,11 +65,78 @@ function isValidScope(value: unknown): value is QuizScopeFilter {
   return typeof value === 'string' && VALID_SCOPES.has(value as QuizScopeFilter);
 }
 
+function toFiniteNonNegInt(value: unknown, fallback = 0): number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0
+    ? Math.floor(value)
+    : fallback;
+}
+
+function toFiniteNumber(value: unknown, fallback = 0): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+}
+
+function sanitizeHistoryEntry(raw: unknown): MockExamHistoryEntry | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const item = raw as Partial<MockExamHistoryEntry>;
+  if (
+    typeof item.id !== 'string' ||
+    item.id.length === 0 ||
+    typeof item.scoreOn10 !== 'number' ||
+    !Number.isFinite(item.scoreOn10) ||
+    typeof item.totalQuestions !== 'number' ||
+    !Number.isFinite(item.totalQuestions) ||
+    item.totalQuestions < 0
+  ) {
+    return null;
+  }
+
+  const totalQuestions = Math.floor(item.totalQuestions);
+  const correctCount = Math.min(totalQuestions, toFiniteNonNegInt(item.correctCount, 0));
+  const wrongCount = Math.min(
+    Math.max(0, totalQuestions - correctCount),
+    toFiniteNonNegInt(item.wrongCount, 0),
+  );
+  const unansweredCount = Math.max(0, totalQuestions - correctCount - wrongCount);
+
+  return {
+    id: item.id,
+    completedAt:
+      typeof item.completedAt === 'string' && item.completedAt.length > 0
+        ? item.completedAt
+        : new Date(0).toISOString(),
+    scope: isValidScope(item.scope) ? item.scope : 'all',
+    hideFlagged: typeof item.hideFlagged === 'boolean' ? item.hideFlagged : false,
+    durationSecondsUsed: toFiniteNonNegInt(item.durationSecondsUsed, 0),
+    totalQuestions,
+    correctCount,
+    wrongCount,
+    unansweredCount,
+    scoreOn10: Math.max(0, Math.min(10, toFiniteNumber(item.scoreOn10, 0))),
+    accuracyPercent: Math.max(
+      0,
+      Math.min(
+        100,
+        toFiniteNumber(
+          item.accuracyPercent,
+          totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 1000) / 10 : 0,
+        ),
+      ),
+    ),
+    partBreakdown: Array.isArray(item.partBreakdown) ? item.partBreakdown : [],
+    cloBreakdown: Array.isArray(item.cloBreakdown) ? item.cloBreakdown : [],
+  };
+}
+
 /**
  * Đọc trạng thái trắc nghiệm GDH từ `safeStorage`, tự hồi phục an toàn nếu JSON lỗi hoặc cũ.
  */
 export function loadGdhQuizState(storage: SyncSafeStorage = safeStorage): GdhQuizPersistedState {
-  const raw = storage.getItem(GDH_QUIZ_STORAGE_KEY);
+  let raw: string | null;
+  try {
+    raw = storage.getItem(GDH_QUIZ_STORAGE_KEY);
+  } catch {
+    return createDefaultQuizPersistedState();
+  }
   if (!raw) {
     return createDefaultQuizPersistedState();
   }
@@ -147,14 +214,8 @@ export function loadGdhQuizState(storage: SyncSafeStorage = safeStorage): GdhQui
 
     const mockExamHistory = Array.isArray(parsed.mockExamHistory)
       ? parsed.mockExamHistory
-          .filter(
-            (item): item is MockExamHistoryEntry =>
-              Boolean(item) &&
-              typeof item === 'object' &&
-              typeof item.id === 'string' &&
-              typeof item.scoreOn10 === 'number' &&
-              typeof item.totalQuestions === 'number',
-          )
+          .map((item) => sanitizeHistoryEntry(item))
+          .filter((item): item is MockExamHistoryEntry => item !== null)
           .slice(0, MAX_MOCK_EXAM_HISTORY)
       : [];
 
@@ -460,7 +521,12 @@ function isOptionOrder(value: unknown): value is GdhOptionOrder {
 export function loadExamSession(
   storage: SyncSafeStorage = safeStorage,
 ): ExamSessionSnapshot | null {
-  const raw = storage.getItem(GDH_EXAM_SESSION_STORAGE_KEY);
+  let raw: string | null;
+  try {
+    raw = storage.getItem(GDH_EXAM_SESSION_STORAGE_KEY);
+  } catch {
+    return null;
+  }
   if (!raw) return null;
 
   try {

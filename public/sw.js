@@ -1,12 +1,12 @@
 /* Learning Universe — Offline Lecture-Hall Service Worker (Local-First PWA) */
-const CACHE_NAME = 'lu-academic-os-v2';
-const CORE_SHELL_URLS = [
-  '/',
-  '/index.html',
-  '/manifest.webmanifest',
-  '/favicon.svg',
-  '/logo-laxanh.png',
-];
+const CACHE_NAME = 'lu-academic-os-v3';
+const CORE_SHELL_URLS = ['/manifest.webmanifest', '/favicon.svg', '/logo-laxanh.png'];
+
+function isHtmlResponse(response) {
+  if (!response) return false;
+  const contentType = response.headers.get('content-type') || '';
+  return contentType.toLowerCase().includes('text/html');
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -42,13 +42,15 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   // Chỉ xử lý tài nguyên cùng nguồn gốc (tuyệt đối không lưu đệm các API xác thực Supabase bên ngoài)
   if (url.origin !== self.location.origin) return;
+  // Không bao giờ chặn hay lưu đệm chính tệp Service Worker
+  if (url.pathname === '/sw.js') return;
 
-  // 1. Điều hướng trang SPA (HTML): Ưu tiên mạng, rớt mạng tại giảng đường thì trả về vỏ index.html đã lưu
+  // 1. Điều hướng trang SPA (HTML): Luôn ưu tiên mạng tươi (no-cache), chỉ fallback vỏ HTML khi mất mạng
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-cache' })
         .then((networkRes) => {
-          if (networkRes && networkRes.ok) {
+          if (networkRes && networkRes.ok && isHtmlResponse(networkRes)) {
             const copy = networkRes.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put('/', copy));
           }
@@ -63,26 +65,56 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Tài nguyên tĩnh (JS chunks bài giảng, CSS, font KaTeX, hình minh họa): Stale-While-Revalidate
-  const isStaticAsset =
-    url.pathname.startsWith('/assets/') ||
-    /\.(?:js|css|woff2?|ttf|svg|png|jpe?g|webp|webmanifest)$/i.test(url.pathname);
+  // 2. Chunk bất biến đã băm nội dung (/assets/*): Chỉ dùng cache hoặc mạng khi KHÔNG phải text/html
+  // (Ngăn tuyệt đối lỗi nhiễm độc cache khi deploy bản mới và chunk cũ bị rewrite sang index.html)
+  if (url.pathname.startsWith('/assets/')) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(request).then((cachedResponse) => {
+          if (cachedResponse && !isHtmlResponse(cachedResponse)) {
+            return cachedResponse;
+          }
+          return fetch(request).then((networkResponse) => {
+            if (
+              networkResponse &&
+              networkResponse.status === 200 &&
+              !isHtmlResponse(networkResponse)
+            ) {
+              cache.put(request, networkResponse.clone());
+            }
+            return networkResponse;
+          });
+        }),
+      ),
+    );
+    return;
+  }
 
+  // 3. Tài nguyên tĩnh khác (biểu tượng, font, hình minh họa): Stale-While-Revalidate có kiểm tra MIME
+  const isStaticAsset = /\.(?:js|mjs|css|woff2?|ttf|svg|png|jpe?g|webp|webmanifest)$/i.test(
+    url.pathname,
+  );
   if (!isStaticAsset) return;
 
   event.respondWith(
     caches.open(CACHE_NAME).then((cache) =>
       cache.match(request).then((cachedResponse) => {
+        const validCached =
+          cachedResponse && !isHtmlResponse(cachedResponse) ? cachedResponse : null;
         const networkPromise = fetch(request)
           .then((networkResponse) => {
-            if (networkResponse && networkResponse.status === 200) {
+            if (
+              networkResponse &&
+              networkResponse.status === 200 &&
+              !isHtmlResponse(networkResponse)
+            ) {
               cache.put(request, networkResponse.clone());
             }
             return networkResponse;
           })
-          .catch(() => cachedResponse);
+          .catch(() => validCached || Response.error());
 
-        return cachedResponse || networkPromise;
+        return validCached || networkPromise;
       }),
     ),
   );

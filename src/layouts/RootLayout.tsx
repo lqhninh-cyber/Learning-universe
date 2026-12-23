@@ -14,7 +14,22 @@ import { Container } from '@/shared/ui';
 import { onStorageWarning } from '@/utils/safeStorage';
 
 export function RootHydrateFallback() {
-  return null;
+  return (
+    <div
+      data-testid="root-hydrate-fallback"
+      aria-busy="true"
+      aria-label="Đang tải không gian học tập"
+      className="flex min-h-screen w-full items-center justify-center bg-[var(--bg-workspace,#EEF1EE)] text-[var(--text-secondary,#475A54)]"
+    >
+      <div className="flex items-center gap-3 rounded-2xl border border-[var(--border-hairline,#D5DDD9)] bg-[var(--bg-surface,#FFFFFF)] px-5 py-3 shadow-xs">
+        <span
+          aria-hidden="true"
+          className="h-4 w-4 animate-spin rounded-full border-2 border-[#0F7656]/25 border-t-[#0F7656]"
+        />
+        <span className="font-sans text-sm font-medium">Đang tải Learning Universe…</span>
+      </div>
+    </div>
+  );
 }
 
 function RootLayoutContent() {

@@ -5,6 +5,7 @@ import {
   applyProgressBackup,
   clearExamSession,
   clearMockExamHistory,
+  createDefaultQuizPersistedState,
   GDH_EXAM_SESSION_STORAGE_KEY,
   GDH_QUIZ_STORAGE_KEY,
   loadExamSession,
@@ -99,26 +100,59 @@ export interface QuizCourseStore {
 export function createCourseQuizStore(
   config: Pick<
     QuizCourseConfig,
-    'storagePrefix' | 'backupAppId' | 'defaultScope' | 'featuredFilter'
+    'storagePrefix' | 'backupAppId' | 'defaultScope' | 'featuredFilter' | 'studyGuide'
   >,
   base: SyncSafeStorage = safeStorage,
 ): QuizCourseStore {
   const storage = createCourseStorage(config, base);
+  const normalizeScopeForCourse = (scope: GdhQuizPersistedState['preferences']['scope']) => {
+    const invalidFinalFocus = config.defaultScope !== 'final-focus' && scope === 'final-focus';
+    const invalidFeatured = !config.featuredFilter && scope === 'top-100';
+    return invalidFinalFocus || invalidFeatured ? config.defaultScope : scope;
+  };
+
   return {
     storage,
     loadState: () => {
-      const state = loadGdhQuizState(storage);
-      // Phạm vi "final-focus" hoặc "top-100" chỉ có nghĩa với học phần có bộ lọc tương ứng.
-      const invalidFinalFocus =
-        config.defaultScope !== 'final-focus' && state.preferences.scope === 'final-focus';
-      const invalidFeatured = !config.featuredFilter && state.preferences.scope === 'top-100';
-      if (invalidFinalFocus || invalidFeatured) {
-        return { ...state, preferences: { ...state.preferences, scope: config.defaultScope } };
+      try {
+        const state = loadGdhQuizState(storage);
+        const nextScope = normalizeScopeForCourse(state.preferences.scope);
+        const nextMode =
+          state.preferences.lastMode === 'study-guide' && !config.studyGuide
+            ? 'practice'
+            : state.preferences.lastMode;
+        if (nextScope !== state.preferences.scope || nextMode !== state.preferences.lastMode) {
+          return {
+            ...state,
+            preferences: { ...state.preferences, scope: nextScope, lastMode: nextMode },
+          };
+        }
+        return state;
+      } catch {
+        const fallback = createDefaultQuizPersistedState();
+        return {
+          ...fallback,
+          preferences: { ...fallback.preferences, scope: config.defaultScope },
+        };
       }
-      return state;
     },
     saveRawState: (state, silent = false) => saveGdhQuizState(state, storage, silent),
-    loadExamSession: () => loadExamSession(storage),
+    loadExamSession: () => {
+      try {
+        const session = loadExamSession(storage);
+        if (!session) return null;
+        const normalizedScope = normalizeScopeForCourse(session.config.scope);
+        if (normalizedScope !== session.config.scope) {
+          return {
+            ...session,
+            config: { ...session.config, scope: normalizedScope },
+          };
+        }
+        return session;
+      } catch {
+        return null;
+      }
+    },
     saveExamSession: (session) => saveExamSession(session, storage),
     clearExamSession: () => clearExamSession(storage),
     recordPracticeAttempt: (state, questionId, selectedOption, isCorrect) =>

@@ -84,7 +84,30 @@ export function parseEnv(input: Record<string, string | undefined>): AppEnv {
   };
 }
 
-export const env: AppEnv = parseEnv({
+function resolveRuntimeEnv(input: Record<string, string | undefined>): AppEnv {
+  try {
+    return parseEnv(input);
+  } catch (err) {
+    // Tuyệt đối không bỏ qua lỗi rò rỉ khóa bí mật (service_role / sb_secret_)
+    if (err instanceof Error && err.message.includes('BẢO MẬT')) {
+      throw err;
+    }
+    if (import.meta.env.MODE !== 'test') {
+      console.error(
+        '[Learning Universe] Biến môi trường không hợp lệ; chuyển sang chế độ khách chỉ đọc:',
+        err,
+      );
+    }
+    return {
+      supabaseUrl: undefined,
+      supabaseAnonKey: undefined,
+      siteUrl: 'http://localhost:5173',
+      isSupabaseConfigured: false,
+    };
+  }
+}
+
+export const env: AppEnv = resolveRuntimeEnv({
   VITE_SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL,
   VITE_SUPABASE_ANON_KEY: import.meta.env.VITE_SUPABASE_ANON_KEY,
   VITE_SUPABASE_PUBLISHABLE_KEY: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,

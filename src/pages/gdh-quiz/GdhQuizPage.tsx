@@ -30,7 +30,7 @@ const VALID_URL_SCOPES: ReadonlySet<QuizScopeFilter> = new Set<QuizScopeFilter>(
 ]);
 
 function parseUrlMode(raw: string | null): QuizMode | undefined {
-  if (raw === 'practice' || raw === 'exam') return raw;
+  if (raw === 'practice' || raw === 'exam' || raw === 'study-guide') return raw;
   return undefined;
 }
 

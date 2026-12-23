@@ -28,6 +28,7 @@ const katexMacros = JSON.parse(
 ) as Record<string, string>;
 
 export default defineConfig({
+  base: '/',
   plugins: [
     contentPlugin({ contentDir: 'content' }),
     {

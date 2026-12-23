@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
+import { RouteErrorBoundary } from '@/app/AppErrorBoundary';
 import { RootHydrateFallback, RootLayout } from '@/layouts/RootLayout';
 import { SubjectLayout } from '@/layouts/SubjectLayout';
 import { ROUTES } from '@/shared/config/routes';
@@ -55,6 +56,7 @@ export const routes: RouteObject[] = [
   {
     path: ROUTES.home,
     Component: RootLayout,
+    ErrorBoundary: RouteErrorBoundary,
     HydrateFallback: RootHydrateFallback,
     children: [
       {

@@ -100,6 +100,9 @@ function parsePartScope(scope: QuizScopeFilter): GdhPartId | null {
 }
 
 export function getScopeLabel(scope: QuizScopeFilter, parts?: readonly GdhQuizPartMeta[]): string {
+  if (typeof scope !== 'string' || scope.length === 0) {
+    return 'Tất cả ngân hàng';
+  }
   if (parts) {
     const partId = parsePartScope(scope);
     const meta = partId === null ? undefined : parts.find((p) => p.id === partId);
@@ -135,7 +138,7 @@ export function getScopeLabel(scope: QuizScopeFilter, parts?: readonly GdhQuizPa
 
 /** Câu thuộc bộ bổ sung mới (nhận diện qua sourceExam bắt đầu bằng Bổ trợ). */
 export function isSupplementalNewQuestion(question: GdhQuizQuestion): boolean {
-  return question.sourceExam.startsWith('Bổ trợ');
+  return typeof question.sourceExam === 'string' && question.sourceExam.startsWith('Bổ trợ');
 }
 
 export function matchesQuizScope(
@@ -564,6 +567,7 @@ export function sampleMockExamQuestions(
  * Trích xuất danh sách mã CLO chuẩn hóa (ví dụ "CLO1", "CLO4, CLO5" -> ["CLO4", "CLO5"]).
  */
 export function extractCloCodes(cloRaw: string): string[] {
+  if (typeof cloRaw !== 'string') return ['CLO'];
   const matches = cloRaw.match(/CLO\s*\d+/gi);
   if (matches && matches.length > 0) {
     const unique = new Set(matches.map((token) => token.replace(/\s+/g, '').toUpperCase()));

@@ -115,41 +115,56 @@ function attachKeywordKeys(
 
 function parseSection(section: StudyGuideSection): ParsedStudyGuideSection {
   const keywordKeys: string[] = [];
-  const searchChunks: string[] = [section.title, section.sourceRef];
+  const safeId = typeof section.id === 'string' ? section.id : 'section';
+  const safeTitle = typeof section.title === 'string' ? section.title : '';
+  const safeSourceRef = typeof section.sourceRef === 'string' ? section.sourceRef : '';
+  const searchChunks: string[] = [safeTitle, safeSourceRef];
 
-  const bullets = section.bullets.map((bullet, bulletIdx) => {
-    searchChunks.push(stripStudyGuideMarkup(bullet));
-    return attachKeywordKeys(bullet, `${section.id}:b${bulletIdx}`, keywordKeys);
+  const rawBullets = Array.isArray(section.bullets) ? section.bullets : [];
+  const bullets = rawBullets.map((bullet, bulletIdx) => {
+    const safeBullet = typeof bullet === 'string' ? bullet : '';
+    searchChunks.push(stripStudyGuideMarkup(safeBullet));
+    return attachKeywordKeys(safeBullet, `${safeId}:b${bulletIdx}`, keywordKeys);
   });
 
   let table: ParsedStudyGuideTable | undefined;
-  if (section.table) {
-    searchChunks.push(...section.table.headers);
-    const rows = section.table.rows.map((row, rowIdx) =>
-      row.map((cell, cellIdx) => {
-        searchChunks.push(stripStudyGuideMarkup(cell));
-        return attachKeywordKeys(cell, `${section.id}:t${rowIdx}-${cellIdx}`, keywordKeys);
-      }),
-    );
+  if (section.table && Array.isArray(section.table.headers) && Array.isArray(section.table.rows)) {
+    const safeHeaders = section.table.headers.map((h) => (typeof h === 'string' ? h : ''));
+    searchChunks.push(...safeHeaders);
+    const rows = section.table.rows
+      .filter((row): row is readonly string[] => Array.isArray(row))
+      .map((row, rowIdx) =>
+        row.map((cell, cellIdx) => {
+          const safeCell = typeof cell === 'string' ? cell : '';
+          searchChunks.push(stripStudyGuideMarkup(safeCell));
+          return attachKeywordKeys(safeCell, `${safeId}:t${rowIdx}-${cellIdx}`, keywordKeys);
+        }),
+      );
     table = {
-      headers: section.table.headers,
+      headers: safeHeaders,
       rows,
     };
   }
 
-  const traps: ParsedStudyGuideTrap[] = section.traps.map((trap: StudyGuideTrap, trapIdx) => {
-    searchChunks.push(trap.title, stripStudyGuideMarkup(trap.detail), ...trap.relatedIds);
+  const rawTraps = Array.isArray(section.traps) ? section.traps : [];
+  const traps: ParsedStudyGuideTrap[] = rawTraps.map((trap: StudyGuideTrap, trapIdx) => {
+    const safeTrapTitle = typeof trap?.title === 'string' ? trap.title : '';
+    const safeTrapDetail = typeof trap?.detail === 'string' ? trap.detail : '';
+    const safeRelatedIds = Array.isArray(trap?.relatedIds)
+      ? trap.relatedIds.filter((id): id is string => typeof id === 'string' && id.length > 0)
+      : [];
+    searchChunks.push(safeTrapTitle, stripStudyGuideMarkup(safeTrapDetail), ...safeRelatedIds);
     return {
-      title: trap.title,
-      detailTokens: attachKeywordKeys(trap.detail, `${section.id}:tr${trapIdx}`, keywordKeys),
-      relatedIds: trap.relatedIds,
+      title: safeTrapTitle,
+      detailTokens: attachKeywordKeys(safeTrapDetail, `${safeId}:tr${trapIdx}`, keywordKeys),
+      relatedIds: safeRelatedIds,
     };
   });
 
   return {
-    id: section.id,
-    title: section.title,
-    sourceRef: section.sourceRef,
+    id: safeId,
+    title: safeTitle,
+    sourceRef: safeSourceRef,
     bullets,
     table,
     traps,
@@ -159,17 +174,24 @@ function parseSection(section: StudyGuideSection): ParsedStudyGuideSection {
 }
 
 function parsePart(part: StudyGuidePart): ParsedStudyGuidePart {
-  const sections = part.sections.map(parseSection);
+  const rawSections = Array.isArray(part.sections) ? part.sections : [];
+  const sections = rawSections.map(parseSection);
   const keywordKeys = sections.flatMap((section) => section.keywordKeys);
+  const safeClo = Array.isArray(part.clo)
+    ? part.clo.filter((code): code is string => typeof code === 'string' && code.length > 0)
+    : [];
 
   return {
-    part: part.part,
-    code: part.code,
-    title: part.title,
-    isFinalFocus: part.isFinalFocus,
-    clo: part.clo,
-    questionCount: part.questionCount,
-    summary: part.summary,
+    part: typeof part.part === 'number' && Number.isFinite(part.part) ? part.part : 1,
+    code: typeof part.code === 'string' ? part.code : `ND${part.part ?? 1}`,
+    title: typeof part.title === 'string' ? part.title : '',
+    isFinalFocus: Boolean(part.isFinalFocus),
+    clo: safeClo,
+    questionCount:
+      typeof part.questionCount === 'number' && Number.isFinite(part.questionCount)
+        ? part.questionCount
+        : 0,
+    summary: typeof part.summary === 'string' ? part.summary : '',
     sections,
     keywordKeys,
   };
@@ -179,6 +201,9 @@ function parsePart(part: StudyGuidePart): ParsedStudyGuidePart {
  * Tiền phân tích toàn bộ dữ liệu Tổng hợp A2.4 một lần duy nhất (dùng trong `useMemo`)
  * để gắn khóa ổn định (`sectionId + vị trí`) và tránh re-parse khi lật từng chip Active Recall.
  */
-export function parseStudyGuideData(studyGuide: StudyGuideData): readonly ParsedStudyGuidePart[] {
+export function parseStudyGuideData(
+  studyGuide: StudyGuideData | null | undefined,
+): readonly ParsedStudyGuidePart[] {
+  if (!studyGuide || !Array.isArray(studyGuide.parts)) return [];
   return studyGuide.parts.map(parsePart);
 }

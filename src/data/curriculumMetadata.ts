@@ -68,7 +68,8 @@ export const SUBJECT_CURRICULUM_METADATA: readonly SubjectCurriculumMetadata[] =
       },
       {
         code: 'CLO 2',
-        description: 'Vận dụng quy định cơ bản của các ngành luật trong hệ thống pháp luật Việt Nam',
+        description:
+          'Vận dụng quy định cơ bản của các ngành luật trong hệ thống pháp luật Việt Nam',
       },
       {
         code: 'CLO 3',
@@ -160,6 +161,7 @@ const DEFAULT_CLOS: readonly ChapterCloItem[] = [
 ];
 
 function findSubjectCurriculum(slug: string): SubjectCurriculumMetadata | undefined {
+  if (typeof slug !== 'string' || slug.length === 0) return undefined;
   return SUBJECT_CURRICULUM_METADATA.find((item) => item.aliases.includes(slug));
 }
 
@@ -182,8 +184,14 @@ export function getCloFallbackDescription(slug: string): string {
   return findSubjectCurriculum(slug)?.cloFallbackDescription ?? DEFAULT_CLO_FALLBACK_DESC;
 }
 
-export function getLessonClos(tags: readonly string[], slug: string): readonly ChapterCloItem[] {
-  const cloTags = tags.filter((t) => /^CLO/i.test(t));
+export function getLessonClos(
+  tags: readonly string[] | undefined,
+  slug: string,
+): readonly ChapterCloItem[] {
+  const safeTags = Array.isArray(tags)
+    ? tags.filter((t): t is string => typeof t === 'string')
+    : [];
+  const cloTags = safeTags.filter((t) => /^CLO/i.test(t));
   if (cloTags.length > 0) {
     return cloTags.map((tag) => {
       const match = tag.match(/^CLO-?(\d+(?:\.\d+)?)(?:\s*[:-]\s*(.*))?$/i);
