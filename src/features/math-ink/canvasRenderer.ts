@@ -1793,9 +1793,7 @@ export function renderInkPageToCanvas(
     if (hidden?.has(table.id)) continue;
     renderVariationTableOnCanvas(
       ctx,
-      smartDarkBoard
-        ? { ...table, color: mapColorForSmartDarkBoard(table.color, true) }
-        : table,
+      smartDarkBoard ? { ...table, color: mapColorForSmartDarkBoard(table.color, true) } : table,
       darkPaper,
     );
   }
@@ -1805,9 +1803,7 @@ export function renderInkPageToCanvas(
     if (hidden?.has(solid.id)) continue;
     renderSolid3DOnCanvas(
       ctx,
-      smartDarkBoard
-        ? { ...solid, color: mapColorForSmartDarkBoard(solid.color, true) }
-        : solid,
+      smartDarkBoard ? { ...solid, color: mapColorForSmartDarkBoard(solid.color, true) } : solid,
     );
   }
 
@@ -1816,9 +1812,7 @@ export function renderInkPageToCanvas(
     if (hidden?.has(shape.id)) continue;
     drawInkShape(
       ctx,
-      smartDarkBoard
-        ? { ...shape, color: mapColorForSmartDarkBoard(shape.color, true) }
-        : shape,
+      smartDarkBoard ? { ...shape, color: mapColorForSmartDarkBoard(shape.color, true) } : shape,
     );
   }
 

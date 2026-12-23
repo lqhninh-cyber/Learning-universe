@@ -39,19 +39,10 @@ export type InkActiveTool =
   'pen' | 'shape' | 'eraser' | 'select' | 'pan' | 'text' | 'laser' | 'geo' | 'space-cut';
 
 export type GeoSegmentMarkKind =
-  | 'none'
-  | 'tick-1'
-  | 'tick-2'
-  | 'tick-3'
-  | 'parallel-1'
-  | 'parallel-2';
+  'none' | 'tick-1' | 'tick-2' | 'tick-3' | 'parallel-1' | 'parallel-2';
 
 export type GeoQuickPolygonPreset =
-  | 'poly-equilateral'
-  | 'poly-square'
-  | 'poly-rhombus'
-  | 'poly-trapezoid'
-  | 'poly-hexagon';
+  'poly-equilateral' | 'poly-square' | 'poly-rhombus' | 'poly-trapezoid' | 'poly-hexagon';
 
 export type GeoToolKind =
   | 'move'
@@ -351,11 +342,7 @@ export interface GeoPolygonObject {
 }
 
 export type GeoObject =
-  | GeoPointObject
-  | GeoLineObject
-  | GeoConicObject
-  | GeoPolygonObject
-  | GeoAngleObject;
+  GeoPointObject | GeoLineObject | GeoConicObject | GeoPolygonObject | GeoAngleObject;
 
 export type VariationTableMode = 'variation' | 'sign';
 export type VariationMarkerKind = 'zero' | 'double-bar' | 'bar' | 'none';

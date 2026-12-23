@@ -158,7 +158,7 @@ const PEN_WIDTH_PRESETS: readonly { readonly label: string; readonly width: numb
   { label: 'Rất đậm', width: 6 },
 ];
 
-export const EXTENDED_TEACHING_COLORS: readonly {
+const EXTENDED_TEACHING_COLORS: readonly {
   readonly hex: string;
   readonly label: string;
 }[] = [
@@ -753,14 +753,7 @@ export const EraserModePopover: FC<{
   readonly onChangeMode: (mode: EraserMode) => void;
   readonly onChangeSize: (size: number) => void;
   readonly onClearPage: () => void;
-}> = ({
-  mode,
-  eraserSize,
-  smartDarkBoard = false,
-  onChangeMode,
-  onChangeSize,
-  onClearPage,
-}) => {
+}> = ({ mode, eraserSize, smartDarkBoard = false, onChangeMode, onChangeSize, onClearPage }) => {
   const [confirmClear, setConfirmClear] = useState(false);
   const isStrokeMode = mode === 'stroke';
   const previewDotSize = Math.max(8, Math.min(28, Math.round(eraserSize * 0.65)));

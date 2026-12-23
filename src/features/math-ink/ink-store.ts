@@ -638,7 +638,8 @@ export const useInkNotebookStore = create<InkNotebookState>()(
         if (doomedPage?.pdfBackground?.assetId) {
           const stillUsedElsewhere =
             activeNb?.pages.some(
-              (p, i) => i !== index && p.pdfBackground?.assetId === doomedPage.pdfBackground?.assetId,
+              (p, i) =>
+                i !== index && p.pdfBackground?.assetId === doomedPage.pdfBackground?.assetId,
             ) ?? false;
           if (!stillUsedElsewhere) {
             void deleteAssets([doomedPage.pdfBackground.assetId]);

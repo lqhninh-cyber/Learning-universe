@@ -150,16 +150,16 @@ import {
 import { resolveMediaDataUrl } from '@/utils/mediaDb';
 
 type OpenPopoverKey =
-  | null
-  | 'shapes'
-  | 'formula'
-  | 'solid3d'
-  | 'graph'
-  | 'variation'
-  | 'pages'
-  | 'zoom';
+  null | 'shapes' | 'formula' | 'solid3d' | 'graph' | 'variation' | 'pages' | 'zoom';
 
-const LASSO_QUICK_COLORS = ['#111827', '#DC2626', '#1D4ED8', '#15803D', '#D97706', '#7C3AED'] as const;
+const LASSO_QUICK_COLORS = [
+  '#111827',
+  '#DC2626',
+  '#1D4ED8',
+  '#15803D',
+  '#D97706',
+  '#7C3AED',
+] as const;
 const SMART_DARK_STORAGE_KEY = 'lu_math_ink_smart_dark_board';
 
 const LASER_COLOR_OPTIONS: readonly {
@@ -183,13 +183,6 @@ function isDarkHexColor(hex: string): boolean {
 
 function makeLocalId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-}
-
-function getEraserRadius(mode: EraserMode): number {
-  if (mode === 'segment-sm') return 10;
-  if (mode === 'segment-md') return 20;
-  if (mode === 'segment-lg') return 34;
-  return 14;
 }
 
 function shiftPageItemsBelowY(page: InkPage, anchorY: number, dy: number): InkPage {
@@ -341,6 +334,7 @@ export function MathInkPage() {
   const [inkMode] = useState<InkRecognitionMode>('ink');
   const [activeShape, setActiveShape] = useState<ShapeToolKind>('line');
   const [eraserMode, setEraserMode] = useState<EraserMode>('stroke');
+  const [eraserSize, setEraserSize] = useState<number>(16);
   const [selectionMode, setSelectionMode] = useState<SelectionMode>('lasso');
   const [openPopover, setOpenPopover] = useState<OpenPopoverKey>(null);
   const [editingSolidId, setEditingSolidId] = useState<string | null>(null);
@@ -582,9 +576,7 @@ export function MathInkPage() {
       const target = e.target as HTMLElement | null;
       if (
         target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.isContentEditable)
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
       ) {
         return;
       }
@@ -800,7 +792,13 @@ export function MathInkPage() {
     activeStrokeRef.current = null;
     penHoverCursorRef.current = null;
     scheduleActiveLayerRender();
-  }, [activeNotebook.id, activePage.id, clearDrawHoldTimer, clearLaserOverlay, scheduleActiveLayerRender]);
+  }, [
+    activeNotebook.id,
+    activePage.id,
+    clearDrawHoldTimer,
+    clearLaserOverlay,
+    scheduleActiveLayerRender,
+  ]);
 
   useEffect(() => {
     return () => {
@@ -1070,6 +1068,30 @@ export function MathInkPage() {
         e.preventDefault();
         setOpenPopover(null);
         setActiveTool((prev) => (prev === 'laser' ? 'pen' : 'laser'));
+      } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        setEditingTextId(null);
+        setOpenPopover((prev) => (prev === 'formula' ? null : 'formula'));
+      } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'g') {
+        e.preventDefault();
+        setOpenPopover(null);
+        setGeoPendingPts([]);
+        setGeoPendingCurveId(null);
+        setActiveTool((prev) => (prev === 'geo' ? 'pen' : 'geo'));
+      } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'd') {
+        e.preventDefault();
+        setOpenPopover((prev) => (prev === 'graph' ? null : 'graph'));
+      } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.key === '3') {
+        e.preventDefault();
+        setEditingSolidId(null);
+        setOpenPopover((prev) => (prev === 'solid3d' ? null : 'solid3d'));
+      } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        setEditingTableId(null);
+        setOpenPopover((prev) => (prev === 'variation' ? null : 'variation'));
+      } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'h') {
+        e.preventDefault();
+        setOpenPopover((prev) => (prev === 'shapes' ? null : 'shapes'));
       } else if (e.key === 'Escape' && activeTool === 'laser') {
         setActiveTool('pen');
       } else if (e.key === 'Escape' && activeTool === 'geo') {
@@ -1226,7 +1248,7 @@ export function MathInkPage() {
   // Gom tất cả đối tượng bị quẹt qua trong 1 cú Stroke Eraser (dùng AABB + đoạn-đoạn) -> chốt 1 mốc Undo khi nhả bút
   const sweepStrokeErase = useCallback(
     (segA: InkPoint, segB: InkPoint) => {
-      const r = getEraserRadius('stroke');
+      const r = eraserSize;
       const pending = pendingEraseIdsRef.current;
       const prevSize = pending.size;
 
@@ -1311,7 +1333,7 @@ export function MathInkPage() {
         setErasingHiddenIds(new Set(pending));
       }
     },
-    [activePage],
+    [activePage, eraserSize],
   );
 
   const commitPendingStrokeErase = useCallback(() => {
@@ -1360,7 +1382,7 @@ export function MathInkPage() {
 
   const applyEraseAt = useCallback(
     (pt: InkPoint) => {
-      const r = getEraserRadius(eraserMode);
+      const r = eraserSize;
       commitPageMutation((page) => {
         const origGeo = page.geoObjects ?? [];
         let nextGeo = origGeo;
@@ -1394,7 +1416,7 @@ export function MathInkPage() {
         return { ...page, strokes: nextStrokes, geoObjects: nextGeo };
       });
     },
-    [commitPageMutation, eraserMode],
+    [commitPageMutation, eraserSize],
   );
 
   // ============================================================================
@@ -2099,11 +2121,10 @@ export function MathInkPage() {
             label: t1Label,
             color: geoColor,
           };
-          const t2Label = nextGeoPointLabel([...curObjects, ...extraObjects, t1Obj], [
-            'T₂',
-            'N',
-            'K',
-          ]);
+          const t2Label = nextGeoPointLabel(
+            [...curObjects, ...extraObjects, t1Obj],
+            ['T₂', 'N', 'K'],
+          );
           extraObjects.push(
             t1Obj,
             {
@@ -2214,7 +2235,11 @@ export function MathInkPage() {
         setGeoPendingCurveId(null);
         return;
       }
-      if (geoTool === 'reflect-line' && hitWithPolys?.kind === 'line' && hitWithPolys.id !== srcObj.id) {
+      if (
+        geoTool === 'reflect-line' &&
+        hitWithPolys?.kind === 'line' &&
+        hitWithPolys.id !== srcObj.id
+      ) {
         const mirrored = buildReflectedGeoObjects(
           srcObj,
           curObjects,
@@ -2631,8 +2656,7 @@ export function MathInkPage() {
     const rawPt = toCanvasPoint(e);
 
     // Tẩy tức thì bằng nút thân/đuôi bút Windows Ink (buttons === 32 hoặc button === 5)
-    const isPenTailEraser =
-      pointerType === 'pen' && ((e.buttons & 32) !== 0 || e.button === 5);
+    const isPenTailEraser = pointerType === 'pen' && ((e.buttons & 32) !== 0 || e.button === 5);
     if (isPenTailEraser) {
       pendingEraseIdsRef.current = new Set();
       interactionRef.current = {
@@ -2756,14 +2780,16 @@ export function MathInkPage() {
       const stroke: InkStroke = {
         id: makeLocalId('st'),
         penKind: activePenPreset.penKind,
+        lineStyle: activePenPreset.lineStyle ?? 'solid',
         color: activePenPreset.color,
         width: activePenPreset.width,
         opacity:
-          activePenPreset.penKind === 'highlighter'
+          activePenPreset.opacity ??
+          (activePenPreset.penKind === 'highlighter'
             ? 0.34
             : activePenPreset.penKind === 'pencil'
               ? 0.78
-              : 1,
+              : 1),
         streamline: streamlineVal,
         pointerType,
         points: [firstPt],
@@ -3007,10 +3033,7 @@ export function MathInkPage() {
         penHoverCursorRef.current = {
           x: hoverPt.x,
           y: hoverPt.y,
-          radius:
-            activeTool === 'eraser'
-              ? getEraserRadius(eraserMode)
-              : Math.max(2, activePenPreset.width / 2),
+          radius: activeTool === 'eraser' ? eraserSize : Math.max(2, activePenPreset.width / 2),
           color: activePenPreset.color,
           isEraser: activeTool === 'eraser',
         };
@@ -3404,7 +3427,9 @@ export function MathInkPage() {
         ...state.strokeDraft,
         points: finalPoints,
       };
-      const recognized = state.drawHoldSnapped ? null : recognizeInkGesture(finished.points, inkMode);
+      const recognized = state.drawHoldSnapped
+        ? null
+        : recognizeInkGesture(finished.points, inkMode);
       if (recognized) {
         addShape({
           id: makeLocalId('sh'),
@@ -4372,6 +4397,7 @@ export function MathInkPage() {
           activeTool={activeTool}
           selectionMode={selectionMode}
           eraserMode={eraserMode}
+          eraserSize={eraserSize}
           onSelectTool={(tool) => {
             setOpenPopover(null);
             setActiveTool(tool);
@@ -4382,7 +4408,17 @@ export function MathInkPage() {
             setActiveTool('select');
           }}
           onSelectEraserMode={setEraserMode}
+          onChangeEraserSize={setEraserSize}
           onClearActivePage={clearActivePage}
+          activeMathPopover={
+            openPopover === 'formula' ||
+            openPopover === 'graph' ||
+            openPopover === 'solid3d' ||
+            openPopover === 'variation' ||
+            openPopover === 'shapes'
+              ? openPopover
+              : null
+          }
           onOpenMathTool={(kind) => {
             if (kind === 'geo') {
               setOpenPopover(null);
@@ -5077,17 +5113,13 @@ export function MathInkPage() {
                           const host = paperBoxRef.current ?? canvasRef.current;
                           if (!host) return;
                           const rect = host.getBoundingClientRect();
-                          const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * dims.width;
+                          const x =
+                            ((e.clientX - rect.left) / Math.max(1, rect.width)) * dims.width;
                           const y =
                             ((e.clientY - rect.top) / Math.max(1, rect.height)) * dims.height;
                           for (let i = activePage.texts.length - 1; i >= 0; i -= 1) {
                             const t = activePage.texts[i]!;
-                            if (
-                              x >= t.x - 14 &&
-                              x <= t.x + 260 &&
-                              y >= t.y - 32 &&
-                              y <= t.y + 36
-                            ) {
+                            if (x >= t.x - 14 && x <= t.x + 260 && y >= t.y - 32 && y <= t.y + 36) {
                               setSelectedIds(new Set([t.id]));
                               setEditingTextId(t.id);
                               setOpenPopover('formula');
@@ -5096,12 +5128,19 @@ export function MathInkPage() {
                           }
                         }}
                         onPointerLeave={() => {
-                          if (penHoverCursorRef.current !== null || spaceCutPreviewRef.current !== null) {
+                          if (
+                            penHoverCursorRef.current !== null ||
+                            spaceCutPreviewRef.current !== null
+                          ) {
                             penHoverCursorRef.current = null;
                             spaceCutPreviewRef.current = null;
                             scheduleActiveLayerRender();
                           }
-                          if (activeTool === 'geo' || activeTool === 'select' || activeTool === 'pen') {
+                          if (
+                            activeTool === 'geo' ||
+                            activeTool === 'select' ||
+                            activeTool === 'pen'
+                          ) {
                             setGeoHoveredHit(null);
                             setGeoCursor(null);
                           }
@@ -5254,247 +5293,250 @@ export function MathInkPage() {
                         </div>
                       )}
 
-                {/* Khung thu/phóng trực tiếp 4 góc cho Hình 3D, Đồ thị, Ảnh & Hình 2D đang chọn */}
-                {(resizingBox ?? selectedResizable) &&
-                  (() => {
-                    const box = resizingBox ?? selectedResizable!;
-                    return (
-                      <div
-                        data-testid="ink-resize-frame"
-                        style={{
-                          left: `${(box.x / dims.width) * 100}%`,
-                          top: `${(box.y / dims.height) * 100}%`,
-                          width: `${(box.width / dims.width) * 100}%`,
-                          height: `${(box.height / dims.height) * 100}%`,
-                        }}
-                        className="pointer-events-none absolute z-10 rounded-md border-2 border-dashed border-[var(--accent-os)]/75"
-                      >
-                        {resizingBox && (
-                          <div className="absolute -top-6 left-1/2 -translate-x-1/2 rounded bg-[#17332C] px-1.5 py-0.5 font-mono text-[9.5px] whitespace-nowrap text-white shadow-sm">
-                            {Math.round(box.width)} × {Math.round(box.height)} px
-                          </div>
-                        )}
-                        <button
-                          type="button"
-                          data-testid="resize-handle-nw"
-                          aria-label="Kéo góc trên trái để thu phóng"
-                          onPointerDown={(e) => startCornerResize('nw', e)}
-                          className="pointer-events-auto absolute -top-2 -left-2 h-4 w-4 cursor-nwse-resize rounded-full border-2 border-white bg-[var(--accent-os)] shadow-md transition-transform hover:scale-125"
-                        />
-                        <button
-                          type="button"
-                          data-testid="resize-handle-ne"
-                          aria-label="Kéo góc trên phải để thu phóng"
-                          onPointerDown={(e) => startCornerResize('ne', e)}
-                          className="pointer-events-auto absolute -top-2 -right-2 h-4 w-4 cursor-nesw-resize rounded-full border-2 border-white bg-[var(--accent-os)] shadow-md transition-transform hover:scale-125"
-                        />
-                        <button
-                          type="button"
-                          data-testid="resize-handle-sw"
-                          aria-label="Kéo góc dưới trái để thu phóng"
-                          onPointerDown={(e) => startCornerResize('sw', e)}
-                          className="pointer-events-auto absolute -bottom-2 -left-2 h-4 w-4 cursor-nesw-resize rounded-full border-2 border-white bg-[var(--accent-os)] shadow-md transition-transform hover:scale-125"
-                        />
-                        <button
-                          type="button"
-                          data-testid="resize-handle-se"
-                          aria-label="Kéo góc dưới phải để thu phóng"
-                          onPointerDown={(e) => startCornerResize('se', e)}
-                          className="pointer-events-auto absolute -right-2 -bottom-2 h-4 w-4 cursor-nwse-resize rounded-full border-2 border-white bg-[var(--accent-os)] shadow-md transition-transform hover:scale-125"
-                        />
-                      </div>
-                    );
-                  })()}
-
-                {/* Lớp phủ công thức KaTeX & nhãn văn bản tương tác (nhấp đúp để sửa lại, kéo để di chuyển) */}
-                {activePage.texts.map((t) => {
-                  const isSelected = selectedIds.has(t.id);
-                  const isInteractiveMode = activeTool === 'select' || activeTool === 'text';
-                  return (
-                    <div
-                      key={t.id}
-                      data-testid={`ink-text-chip-${t.id}`}
-                      title={
-                        isInteractiveMode
-                          ? 'Kéo để di chuyển · Nhấp đúp để chỉnh sửa công thức'
-                          : undefined
-                      }
-                      style={{
-                        left: `${(t.x / dims.width) * 100}%`,
-                        top: `${((t.y - t.fontSize * 0.92) / dims.height) * 100}%`,
-                        color: mapColorForSmartDarkBoard(t.color, smartDarkBoard),
-                        fontSize: `${Math.max(11, Math.round(t.fontSize * zoom))}px`,
-                      }}
-                      onDoubleClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedIds(new Set([t.id]));
-                        setEditingTextId(t.id);
-                        setOpenPopover('formula');
-                      }}
-                      onPointerDown={(e) => {
-                        if (!isInteractiveMode) return;
-                        e.stopPropagation();
-                        setSelectedIds(new Set([t.id]));
-                        const startClientX = e.clientX;
-                        const startClientY = e.clientY;
-                        const initX = t.x;
-                        const initY = t.y;
-                        let moved = false;
-                        let latestX = initX;
-                        let latestY = initY;
-                        const onMove = (ev: PointerEvent) => {
-                          const dx = (ev.clientX - startClientX) / zoom;
-                          const dy = (ev.clientY - startClientY) / zoom;
-                          if (Math.hypot(dx, dy) < 2 && !moved) return;
-                          moved = true;
-                          latestX = Math.max(12, Math.min(dims.width - 40, Math.round(initX + dx)));
-                          latestY = Math.max(
-                            24,
-                            Math.min(dims.height - 20, Math.round(initY + dy)),
+                      {/* Khung thu/phóng trực tiếp 4 góc cho Hình 3D, Đồ thị, Ảnh & Hình 2D đang chọn */}
+                      {(resizingBox ?? selectedResizable) &&
+                        (() => {
+                          const box = resizingBox ?? selectedResizable!;
+                          return (
+                            <div
+                              data-testid="ink-resize-frame"
+                              style={{
+                                left: `${(box.x / dims.width) * 100}%`,
+                                top: `${(box.y / dims.height) * 100}%`,
+                                width: `${(box.width / dims.width) * 100}%`,
+                                height: `${(box.height / dims.height) * 100}%`,
+                              }}
+                              className="pointer-events-none absolute z-10 rounded-md border-2 border-dashed border-[var(--accent-os)]/75"
+                            >
+                              {resizingBox && (
+                                <div className="absolute -top-6 left-1/2 -translate-x-1/2 rounded bg-[#17332C] px-1.5 py-0.5 font-mono text-[9.5px] whitespace-nowrap text-white shadow-sm">
+                                  {Math.round(box.width)} × {Math.round(box.height)} px
+                                </div>
+                              )}
+                              <button
+                                type="button"
+                                data-testid="resize-handle-nw"
+                                aria-label="Kéo góc trên trái để thu phóng"
+                                onPointerDown={(e) => startCornerResize('nw', e)}
+                                className="pointer-events-auto absolute -top-2 -left-2 h-4 w-4 cursor-nwse-resize rounded-full border-2 border-white bg-[var(--accent-os)] shadow-md transition-transform hover:scale-125"
+                              />
+                              <button
+                                type="button"
+                                data-testid="resize-handle-ne"
+                                aria-label="Kéo góc trên phải để thu phóng"
+                                onPointerDown={(e) => startCornerResize('ne', e)}
+                                className="pointer-events-auto absolute -top-2 -right-2 h-4 w-4 cursor-nesw-resize rounded-full border-2 border-white bg-[var(--accent-os)] shadow-md transition-transform hover:scale-125"
+                              />
+                              <button
+                                type="button"
+                                data-testid="resize-handle-sw"
+                                aria-label="Kéo góc dưới trái để thu phóng"
+                                onPointerDown={(e) => startCornerResize('sw', e)}
+                                className="pointer-events-auto absolute -bottom-2 -left-2 h-4 w-4 cursor-nesw-resize rounded-full border-2 border-white bg-[var(--accent-os)] shadow-md transition-transform hover:scale-125"
+                              />
+                              <button
+                                type="button"
+                                data-testid="resize-handle-se"
+                                aria-label="Kéo góc dưới phải để thu phóng"
+                                onPointerDown={(e) => startCornerResize('se', e)}
+                                className="pointer-events-auto absolute -right-2 -bottom-2 h-4 w-4 cursor-nwse-resize rounded-full border-2 border-white bg-[var(--accent-os)] shadow-md transition-transform hover:scale-125"
+                              />
+                            </div>
                           );
-                          updateText(t.id, { x: latestX, y: latestY });
-                        };
-                        const onUp = () => {
-                          window.removeEventListener('pointermove', onMove);
-                          window.removeEventListener('pointerup', onUp);
-                        };
-                        window.addEventListener('pointermove', onMove);
-                        window.addEventListener('pointerup', onUp);
-                      }}
-                      className={cn(
-                        'absolute z-10 rounded-md px-1.5 py-0.5 transition-shadow select-none',
-                        isInteractiveMode
-                          ? 'pointer-events-auto cursor-move'
-                          : 'pointer-events-none',
-                        isSelected
-                          ? 'bg-[var(--bg-workspace)]/90 shadow-sm ring-2 ring-[var(--accent-os)]'
-                          : isInteractiveMode
-                            ? 'hover:bg-[var(--bg-workspace)]/75 hover:ring-1 hover:ring-[var(--accent-os)]/50'
-                            : 'bg-transparent',
+                        })()}
+
+                      {/* Lớp phủ công thức KaTeX & nhãn văn bản tương tác (nhấp đúp để sửa lại, kéo để di chuyển) */}
+                      {activePage.texts.map((t) => {
+                        const isSelected = selectedIds.has(t.id);
+                        const isInteractiveMode = activeTool === 'select' || activeTool === 'text';
+                        return (
+                          <div
+                            key={t.id}
+                            data-testid={`ink-text-chip-${t.id}`}
+                            title={
+                              isInteractiveMode
+                                ? 'Kéo để di chuyển · Nhấp đúp để chỉnh sửa công thức'
+                                : undefined
+                            }
+                            style={{
+                              left: `${(t.x / dims.width) * 100}%`,
+                              top: `${((t.y - t.fontSize * 0.92) / dims.height) * 100}%`,
+                              color: mapColorForSmartDarkBoard(t.color, smartDarkBoard),
+                              fontSize: `${Math.max(11, Math.round(t.fontSize * zoom))}px`,
+                            }}
+                            onDoubleClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedIds(new Set([t.id]));
+                              setEditingTextId(t.id);
+                              setOpenPopover('formula');
+                            }}
+                            onPointerDown={(e) => {
+                              if (!isInteractiveMode) return;
+                              e.stopPropagation();
+                              setSelectedIds(new Set([t.id]));
+                              const startClientX = e.clientX;
+                              const startClientY = e.clientY;
+                              const initX = t.x;
+                              const initY = t.y;
+                              let moved = false;
+                              let latestX = initX;
+                              let latestY = initY;
+                              const onMove = (ev: PointerEvent) => {
+                                const dx = (ev.clientX - startClientX) / zoom;
+                                const dy = (ev.clientY - startClientY) / zoom;
+                                if (Math.hypot(dx, dy) < 2 && !moved) return;
+                                moved = true;
+                                latestX = Math.max(
+                                  12,
+                                  Math.min(dims.width - 40, Math.round(initX + dx)),
+                                );
+                                latestY = Math.max(
+                                  24,
+                                  Math.min(dims.height - 20, Math.round(initY + dy)),
+                                );
+                                updateText(t.id, { x: latestX, y: latestY });
+                              };
+                              const onUp = () => {
+                                window.removeEventListener('pointermove', onMove);
+                                window.removeEventListener('pointerup', onUp);
+                              };
+                              window.addEventListener('pointermove', onMove);
+                              window.addEventListener('pointerup', onUp);
+                            }}
+                            className={cn(
+                              'absolute z-10 rounded-md px-1.5 py-0.5 transition-shadow select-none',
+                              isInteractiveMode
+                                ? 'pointer-events-auto cursor-move'
+                                : 'pointer-events-none',
+                              isSelected
+                                ? 'bg-[var(--bg-workspace)]/90 shadow-sm ring-2 ring-[var(--accent-os)]'
+                                : isInteractiveMode
+                                  ? 'hover:bg-[var(--bg-workspace)]/75 hover:ring-1 hover:ring-[var(--accent-os)]/50'
+                                  : 'bg-transparent',
+                            )}
+                          >
+                            <SmartInkMathContent text={t.text} isMath={t.isMath} />
+                          </div>
+                        );
+                      })}
+
+                      {/* Chỉnh sửa công thức trực tiếp khi đang ở Chế độ Tập giảng */}
+                      {isTeachMode && openPopover === 'formula' && editingText && (
+                        <div className="absolute top-6 left-1/2 z-30 -translate-x-1/2">
+                          <InkFormulaEditorPopover
+                            key={editingText.id}
+                            initialItem={editingText}
+                            defaultColor={activePenPreset.color}
+                            onSave={(payload) => {
+                              updateText(editingText.id, payload);
+                              setEditingTextId(null);
+                              setOpenPopover(null);
+                            }}
+                            onDelete={() => {
+                              deleteText(editingText.id);
+                              setSelectedIds(new Set());
+                              setEditingTextId(null);
+                              setOpenPopover(null);
+                            }}
+                            onClose={() => {
+                              setEditingTextId(null);
+                              setOpenPopover(null);
+                            }}
+                          />
+                        </div>
                       )}
-                    >
-                      <SmartInkMathContent text={t.text} isMath={t.isMath} />
-                    </div>
-                  );
-                })}
 
-                {/* Chỉnh sửa công thức trực tiếp khi đang ở Chế độ Tập giảng */}
-                {isTeachMode && openPopover === 'formula' && editingText && (
-                  <div className="absolute top-6 left-1/2 z-30 -translate-x-1/2">
-                    <InkFormulaEditorPopover
-                      key={editingText.id}
-                      initialItem={editingText}
-                      defaultColor={activePenPreset.color}
-                      onSave={(payload) => {
-                        updateText(editingText.id, payload);
-                        setEditingTextId(null);
-                        setOpenPopover(null);
-                      }}
-                      onDelete={() => {
-                        deleteText(editingText.id);
-                        setSelectedIds(new Set());
-                        setEditingTextId(null);
-                        setOpenPopover(null);
-                      }}
-                      onClose={() => {
-                        setEditingTextId(null);
-                        setOpenPopover(null);
-                      }}
-                    />
-                  </div>
-                )}
+                      {/* Hộp Công thức Toán học trực quan ngay tại vị trí vừa click (khi dùng công cụ Chữ / KaTeX) */}
+                      {pendingTextBox && (
+                        <div
+                          style={{
+                            left: `${Math.max(2, Math.min(48, (pendingTextBox.x / dims.width) * 100))}%`,
+                            top: `${Math.max(2, Math.min(46, (pendingTextBox.y / dims.height) * 100))}%`,
+                          }}
+                          className="absolute z-30"
+                        >
+                          <InkFormulaEditorPopover
+                            defaultColor={activePenPreset.color}
+                            onSave={(payload) => {
+                              const id = makeLocalId('txt');
+                              addText({
+                                id,
+                                x: Math.round(pendingTextBox.x),
+                                y: Math.round(pendingTextBox.y),
+                                ...payload,
+                              });
+                              setPendingTextBox(null);
+                              setSelectedIds(new Set([id]));
+                            }}
+                            onClose={() => setPendingTextBox(null)}
+                          />
+                        </div>
+                      )}
 
-                {/* Hộp Công thức Toán học trực quan ngay tại vị trí vừa click (khi dùng công cụ Chữ / KaTeX) */}
-                {pendingTextBox && (
-                  <div
-                    style={{
-                      left: `${Math.max(2, Math.min(48, (pendingTextBox.x / dims.width) * 100))}%`,
-                      top: `${Math.max(2, Math.min(46, (pendingTextBox.y / dims.height) * 100))}%`,
-                    }}
-                    className="absolute z-30"
-                  >
-                    <InkFormulaEditorPopover
-                      defaultColor={activePenPreset.color}
-                      onSave={(payload) => {
-                        const id = makeLocalId('txt');
-                        addText({
-                          id,
-                          x: Math.round(pendingTextBox.x),
-                          y: Math.round(pendingTextBox.y),
-                          ...payload,
-                        });
-                        setPendingTextBox(null);
-                        setSelectedIds(new Set([id]));
-                      }}
-                      onClose={() => setPendingTextBox(null)}
-                    />
-                  </div>
-                )}
-
-                {/* THƯỚC KẺ TƯƠNG TÁC TRÊN TRANG VIẾT (KÉO DI CHUYỂN & XOAY GÓC) */}
-                {ruler.visible && (
-                  <div
-                    data-testid="ink-canvas-ruler"
-                    style={{
-                      left: `${(ruler.x / dims.width) * 100}%`,
-                      top: `${(ruler.y / dims.height) * 100}%`,
-                      width: `${(ruler.length / dims.width) * 100}%`,
-                      transform: `translate(-50%, -50%) rotate(${ruler.angleDeg}deg)`,
-                    }}
-                    onPointerDown={(e) => {
-                      e.stopPropagation();
-                      const startClientX = e.clientX;
-                      const startClientY = e.clientY;
-                      const initX = ruler.x;
-                      const initY = ruler.y;
-                      const onMove = (ev: PointerEvent) => {
-                        const dx = (ev.clientX - startClientX) / zoom;
-                        const dy = (ev.clientY - startClientY) / zoom;
-                        setRuler((prev) => ({ ...prev, x: initX + dx, y: initY + dy }));
-                      };
-                      const onUp = () => {
-                        window.removeEventListener('pointermove', onMove);
-                        window.removeEventListener('pointerup', onUp);
-                      };
-                      window.addEventListener('pointermove', onMove);
-                      window.addEventListener('pointerup', onUp);
-                    }}
-                    className="absolute z-20 flex h-12 cursor-grab items-center justify-between rounded-md border border-[#17332C]/45 bg-[#FFFDF8]/82 px-3 font-mono text-[10px] text-[#17332C] shadow-md backdrop-blur-xs select-none active:cursor-grabbing"
-                  >
-                    <span className="font-bold">{ruler.angleDeg}°</span>
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onPointerDown={(e) => e.stopPropagation()}
-                        onClick={() =>
-                          setRuler((r) => ({ ...r, angleDeg: (r.angleDeg - 15 + 360) % 360 }))
-                        }
-                        className="cursor-pointer rounded border border-[#17332C]/25 bg-white/90 px-1.5 py-0.5 hover:bg-white"
-                      >
-                        -15°
-                      </button>
-                      <button
-                        type="button"
-                        onPointerDown={(e) => e.stopPropagation()}
-                        onClick={() => setRuler((r) => ({ ...r, angleDeg: 0 }))}
-                        className="cursor-pointer rounded border border-[#17332C]/25 bg-white/90 px-1.5 py-0.5 hover:bg-white"
-                      >
-                        0°
-                      </button>
-                      <button
-                        type="button"
-                        onPointerDown={(e) => e.stopPropagation()}
-                        onClick={() =>
-                          setRuler((r) => ({ ...r, angleDeg: (r.angleDeg + 15) % 360 }))
-                        }
-                        className="cursor-pointer rounded border border-[#17332C]/25 bg-white/90 px-1.5 py-0.5 hover:bg-white"
-                      >
-                        +15°
-                      </button>
-                    </div>
-                    <span className="text-[10.5px] text-[#4A5955]">Vẽ sát mép trên</span>
-                  </div>
-                )}
+                      {/* THƯỚC KẺ TƯƠNG TÁC TRÊN TRANG VIẾT (KÉO DI CHUYỂN & XOAY GÓC) */}
+                      {ruler.visible && (
+                        <div
+                          data-testid="ink-canvas-ruler"
+                          style={{
+                            left: `${(ruler.x / dims.width) * 100}%`,
+                            top: `${(ruler.y / dims.height) * 100}%`,
+                            width: `${(ruler.length / dims.width) * 100}%`,
+                            transform: `translate(-50%, -50%) rotate(${ruler.angleDeg}deg)`,
+                          }}
+                          onPointerDown={(e) => {
+                            e.stopPropagation();
+                            const startClientX = e.clientX;
+                            const startClientY = e.clientY;
+                            const initX = ruler.x;
+                            const initY = ruler.y;
+                            const onMove = (ev: PointerEvent) => {
+                              const dx = (ev.clientX - startClientX) / zoom;
+                              const dy = (ev.clientY - startClientY) / zoom;
+                              setRuler((prev) => ({ ...prev, x: initX + dx, y: initY + dy }));
+                            };
+                            const onUp = () => {
+                              window.removeEventListener('pointermove', onMove);
+                              window.removeEventListener('pointerup', onUp);
+                            };
+                            window.addEventListener('pointermove', onMove);
+                            window.addEventListener('pointerup', onUp);
+                          }}
+                          className="absolute z-20 flex h-12 cursor-grab items-center justify-between rounded-md border border-[#17332C]/45 bg-[#FFFDF8]/82 px-3 font-mono text-[10px] text-[#17332C] shadow-md backdrop-blur-xs select-none active:cursor-grabbing"
+                        >
+                          <span className="font-bold">{ruler.angleDeg}°</span>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onPointerDown={(e) => e.stopPropagation()}
+                              onClick={() =>
+                                setRuler((r) => ({ ...r, angleDeg: (r.angleDeg - 15 + 360) % 360 }))
+                              }
+                              className="cursor-pointer rounded border border-[#17332C]/25 bg-white/90 px-1.5 py-0.5 hover:bg-white"
+                            >
+                              -15°
+                            </button>
+                            <button
+                              type="button"
+                              onPointerDown={(e) => e.stopPropagation()}
+                              onClick={() => setRuler((r) => ({ ...r, angleDeg: 0 }))}
+                              className="cursor-pointer rounded border border-[#17332C]/25 bg-white/90 px-1.5 py-0.5 hover:bg-white"
+                            >
+                              0°
+                            </button>
+                            <button
+                              type="button"
+                              onPointerDown={(e) => e.stopPropagation()}
+                              onClick={() =>
+                                setRuler((r) => ({ ...r, angleDeg: (r.angleDeg + 15) % 360 }))
+                              }
+                              className="cursor-pointer rounded border border-[#17332C]/25 bg-white/90 px-1.5 py-0.5 hover:bg-white"
+                            >
+                              +15°
+                            </button>
+                          </div>
+                          <span className="text-[10.5px] text-[#4A5955]">Vẽ sát mép trên</span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 );
