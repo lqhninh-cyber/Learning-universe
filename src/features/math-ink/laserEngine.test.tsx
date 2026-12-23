@@ -273,6 +273,14 @@ describe('Bút Laser tự tan trên /bang-viet (laserEngine & MathInkPage)', () 
       </MemoryRouter>,
     );
 
+    // Xả khung rAF khởi tạo 1 lần của lớp Active Stroke Layer khi mount (không phải vòng lặp liên tục)
+    for (const [id, cb] of Array.from(pendingFrames.entries())) {
+      pendingFrames.delete(id);
+      cb(fakeNow);
+    }
+    expect(pendingFrames.size).toBe(0);
+    rafSpy.mockClear();
+
     // Ở trạng thái nhàn rỗi (chưa vẽ laser) -> không khởi chạy rAF
     fireEvent.keyDown(window, { key: 'l' });
     expect(rafSpy).not.toHaveBeenCalled();

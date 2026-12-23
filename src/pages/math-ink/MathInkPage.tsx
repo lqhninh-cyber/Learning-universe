@@ -5067,9 +5067,9 @@ export function MathInkPage() {
                         paper={activeNotebook.paper}
                         smartDarkBoard={smartDarkBoard}
                         isNearViewport={Math.abs(pageIdx - visiblePageIndex) <= 1}
-                        imageCache={imageCacheRef.current}
+                        imageCacheRef={imageCacheRef}
                         imageCacheTick={imageCacheTick}
-                        pdfAssetCache={pdfAssetCacheRef.current}
+                        pdfAssetCacheRef={pdfAssetCacheRef}
                         pdfAssetTick={pdfAssetTick}
                         onActivate={(idx) => {
                           selectPage(idx);

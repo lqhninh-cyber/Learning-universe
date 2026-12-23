@@ -643,11 +643,11 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
                   mode={eraserMode}
                   eraserSize={eraserSize}
                   smartDarkBoard={smartDarkBoard}
-                  onChangeMode={(m) => {
+                  onChangeMode={(m: EraserMode) => {
                     onSelectEraserMode(m);
                     onSelectTool('eraser');
                   }}
-                  onChangeSize={(sz) => {
+                  onChangeSize={(sz: number) => {
                     onChangeEraserSize(sz);
                     onSelectTool('eraser');
                   }}

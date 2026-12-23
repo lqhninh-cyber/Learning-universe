@@ -22,7 +22,11 @@ export function getEffectivePageWidth(
   page: Pick<InkPage, 'pageWidth' | 'pdfBackground'>,
   orientation: PaperOrientation = 'portrait',
 ): number {
-  if (typeof page.pageWidth === 'number' && Number.isFinite(page.pageWidth) && page.pageWidth > 100) {
+  if (
+    typeof page.pageWidth === 'number' &&
+    Number.isFinite(page.pageWidth) &&
+    page.pageWidth > 100
+  ) {
     return Math.round(page.pageWidth);
   }
   const baseW = PAGE_DIMENSIONS[orientation].width;
@@ -107,7 +111,8 @@ export function mergeContiguousSlices(slices: readonly PdfSliceItem[]): PdfSlice
   for (let i = 1; i < slices.length; i += 1) {
     const prev = merged[merged.length - 1]!;
     const cur = slices[i]!;
-    const canvasTouching = Math.abs(prev.yCanvas + prev.sh - cur.yCanvas) <= SLICE_CONTIGUITY_EPSILON;
+    const canvasTouching =
+      Math.abs(prev.yCanvas + prev.sh - cur.yCanvas) <= SLICE_CONTIGUITY_EPSILON;
     const sourceContiguous = Math.abs(prev.sy + prev.sh - cur.sy) <= SLICE_CONTIGUITY_EPSILON;
 
     if (canvasTouching && sourceContiguous) {
@@ -204,11 +209,14 @@ export function applySpaceCut(
       };
     } else {
       // Thu gọn (deltaY < 0): tìm khe trống ngay tại hoặc phía trên lát kế tiếp để thu hẹp an toàn >= 0
-      let nextSliceIdx = sorted.findIndex((sl) => sl.yCanvas >= yCut - SLICE_CONTIGUITY_EPSILON);
+      const nextSliceIdx = sorted.findIndex((sl) => sl.yCanvas >= yCut - SLICE_CONTIGUITY_EPSILON);
       if (nextSliceIdx === -1) {
         // yCut nằm dưới lát cuối cùng: chỉ cho phép thu phần lề trống cuối trang
         const last = sorted[sorted.length - 1]!;
-        const trailingSpace = Math.max(0, currentHeight - Math.max(minPageHeight, last.yCanvas + last.sh));
+        const trailingSpace = Math.max(
+          0,
+          currentHeight - Math.max(minPageHeight, last.yCanvas + last.sh),
+        );
         effectiveDelta = -Math.min(Math.abs(deltaY), trailingSpace);
       } else {
         const targetSlice = sorted[nextSliceIdx]!;
@@ -267,9 +275,7 @@ export function applySpaceCut(
     t.y + t.height / 2 > yCut ? { ...t, y: t.y + effectiveDelta } : t,
   );
 
-  const nextTexts = page.texts.map((t) =>
-    t.y > yCut ? { ...t, y: t.y + effectiveDelta } : t,
-  );
+  const nextTexts = page.texts.map((t) => (t.y > yCut ? { ...t, y: t.y + effectiveDelta } : t));
 
   const nextImages = page.images.map((im) =>
     im.y + im.height / 2 > yCut ? { ...im, y: im.y + effectiveDelta } : im,

@@ -16,8 +16,7 @@ export interface PdfImportModalProps {
   readonly onClose: () => void;
 }
 
-export const PdfImportModal: FC<PdfImportModalProps> = ({
-  open,
+const PdfImportModalContent: FC<Omit<PdfImportModalProps, 'open'>> = ({
   initialFile,
   basePageWidth,
   onImported,
@@ -30,22 +29,14 @@ export const PdfImportModal: FC<PdfImportModalProps> = ({
   const [toPage, setToPage] = useState<number>(1);
   const [layoutMode, setLayoutMode] = useState<PdfLayoutMode>('fit');
   const [isImporting, setIsImporting] = useState(false);
-  const [progress, setProgress] = useState<{ readonly current: number; readonly total: number } | null>(
-    null,
-  );
+  const [progress, setProgress] = useState<{
+    readonly current: number;
+    readonly total: number;
+  } | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!open) return;
-    setSelectedFile(initialFile);
-    setErrorMsg(null);
-    setProgress(null);
-    if (!initialFile) {
-      setTotalPages(null);
-      setFromPage(1);
-      setToPage(1);
-      return;
-    }
+    if (!initialFile) return;
     let cancelled = false;
     void inspectPdfPageCount(initialFile)
       .then((count) => {
@@ -62,9 +53,7 @@ export const PdfImportModal: FC<PdfImportModalProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [initialFile, open]);
-
-  if (!open) return null;
+  }, [initialFile]);
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] ?? null;
@@ -199,7 +188,10 @@ export const PdfImportModal: FC<PdfImportModalProps> = ({
                 value={toPage}
                 disabled={isImporting}
                 onChange={(e) => {
-                  const v = Math.max(fromPage, Math.min(totalPages, Number(e.target.value) || totalPages));
+                  const v = Math.max(
+                    fromPage,
+                    Math.min(totalPages, Number(e.target.value) || totalPages),
+                  );
                   setToPage(v);
                 }}
                 aria-label="Trang kết thúc"
@@ -265,7 +257,10 @@ export const PdfImportModal: FC<PdfImportModalProps> = ({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between font-mono text-[11px] text-[var(--text-secondary)]">
               <span className="flex items-center gap-1.5">
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--accent-os)]" aria-hidden="true" />
+                <Loader2
+                  className="h-3.5 w-3.5 animate-spin text-[var(--accent-os)]"
+                  aria-hidden="true"
+                />
                 <span>Đang kết xuất trang PDF...</span>
               </span>
               <span>
@@ -274,7 +269,9 @@ export const PdfImportModal: FC<PdfImportModalProps> = ({
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-surface)]">
               <div
-                style={{ width: `${Math.round((progress.current / Math.max(1, progress.total)) * 100)}%` }}
+                style={{
+                  width: `${Math.round((progress.current / Math.max(1, progress.total)) * 100)}%`,
+                }}
                 className="h-full rounded-full bg-[var(--accent-os)] transition-all duration-150"
               />
             </div>
@@ -282,7 +279,10 @@ export const PdfImportModal: FC<PdfImportModalProps> = ({
         )}
 
         {errorMsg && (
-          <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
+          <p
+            role="alert"
+            className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
+          >
             {errorMsg}
           </p>
         )}
@@ -310,6 +310,14 @@ export const PdfImportModal: FC<PdfImportModalProps> = ({
       </div>
     </div>
   );
+};
+
+export const PdfImportModal: FC<PdfImportModalProps> = ({ open, initialFile, ...rest }) => {
+  if (!open) return null;
+  const resetKey = initialFile
+    ? `${initialFile.name}-${initialFile.size}-${initialFile.lastModified}`
+    : 'empty';
+  return <PdfImportModalContent key={resetKey} initialFile={initialFile} {...rest} />;
 };
 
 export default PdfImportModal;

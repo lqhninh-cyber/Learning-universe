@@ -1,4 +1,4 @@
-import { type FC, useEffect, useRef } from 'react';
+import { type FC, type RefObject, useEffect, useRef } from 'react';
 import {
   renderInkPageToCanvas,
   SMART_DARK_BOARD_BG,
@@ -15,9 +15,9 @@ export interface InkPassivePageCanvasProps {
   readonly paper: PaperConfig;
   readonly smartDarkBoard: boolean;
   readonly isNearViewport: boolean;
-  readonly imageCache: ReadonlyMap<string, HTMLImageElement>;
+  readonly imageCacheRef: RefObject<ReadonlyMap<string, HTMLImageElement>>;
   readonly imageCacheTick: number;
-  readonly pdfAssetCache?: ReadonlyMap<string, ImageBitmap | HTMLImageElement>;
+  readonly pdfAssetCacheRef?: RefObject<ReadonlyMap<string, ImageBitmap | HTMLImageElement>>;
   readonly pdfAssetTick?: number;
   readonly onActivate: (pageIndex: number) => void;
 }
@@ -36,9 +36,9 @@ export const InkPassivePageCanvas: FC<InkPassivePageCanvasProps> = ({
   paper,
   smartDarkBoard,
   isNearViewport,
-  imageCache,
+  imageCacheRef,
   imageCacheTick,
-  pdfAssetCache,
+  pdfAssetCacheRef,
   pdfAssetTick = 0,
   onActivate,
 }) => {
@@ -67,20 +67,20 @@ export const InkPassivePageCanvas: FC<InkPassivePageCanvasProps> = ({
       height,
       paper,
       page,
-      imageCache,
-      pdfAssetCache,
+      imageCache: imageCacheRef.current,
+      pdfAssetCache: pdfAssetCacheRef?.current,
       dpr: scale,
       smartDarkBoard,
       skipScreenMathTexts: false,
     });
   }, [
     height,
-    imageCache,
+    imageCacheRef,
     imageCacheTick,
     isNearViewport,
     page,
     paper,
-    pdfAssetCache,
+    pdfAssetCacheRef,
     pdfAssetTick,
     smartDarkBoard,
     width,
