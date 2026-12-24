@@ -979,7 +979,7 @@ export const EraserModePopover: FC<{
 }> = ({ mode, eraserSize, smartDarkBoard = false, onChangeMode, onChangeSize, onClearPage }) => {
   const [confirmClear, setConfirmClear] = useState(false);
   const isStrokeMode = mode === 'stroke';
-  const previewDotSize = Math.max(8, Math.min(28, Math.round(eraserSize * 0.65)));
+  const previewDotSize = Math.max(8, Math.min(48, Math.round(eraserSize)));
 
   return (
     <div
@@ -1084,15 +1084,18 @@ export const EraserModePopover: FC<{
             Kích thước đầu tẩy
           </span>
           <span className="flex items-center gap-2 font-mono text-[11px] font-semibold tabular-nums">
-            <span
-              style={{ width: previewDotSize, height: previewDotSize }}
-              className={cn(
-                'inline-block rounded-full border-2 border-dashed',
-                smartDarkBoard
-                  ? 'border-slate-300 bg-slate-500/25'
-                  : 'border-[var(--text-secondary)] bg-[var(--bg-surface)]',
-              )}
-            />
+            <span className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-xl border border-[var(--border-hairline)]/60 bg-[var(--bg-surface)]/50">
+              <span
+                data-testid="eraser-preview-ring"
+                style={{ width: previewDotSize, height: previewDotSize }}
+                className={cn(
+                  'inline-block rounded-full border-2 border-dashed transition-all duration-100',
+                  smartDarkBoard
+                    ? 'border-slate-200 bg-rose-400/15'
+                    : 'border-slate-700 bg-rose-500/10',
+                )}
+              />
+            </span>
             <span>{eraserSize} px</span>
           </span>
         </div>

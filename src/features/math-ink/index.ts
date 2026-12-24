@@ -268,9 +268,11 @@ export {
   rotatePoint3D,
   SOLID_3D_PRESETS,
   type EvaluatedConstructionPoint,
+  type Solid3DCategory,
   type Solid3DPresetMeta,
   type Solid3DPresetSchema,
   type Solid3DSceneHit,
+  type Solid3DSchemaOptions,
   type Vec3,
 } from './solid3dEngine';
 export {
@@ -287,12 +289,17 @@ export {
   deleteUnifiedSelectionOnPage,
   duplicateUnifiedSelectionOnPage,
   extractClipboardFromSelection,
+  getEditableObjectKind,
+  hitTestPageObjects,
   pasteClipboardOntoPage,
   recolorUnifiedSelectionOnPage,
   rotateUnifiedSelectionOnPage,
   scaleUnifiedSelectionOnPage,
   translateUnifiedSelectionOnPage,
+  type EditableObjectPanelKind,
+  type HitObjectKind,
   type InkClipboardPayload,
+  type UnifiedHitResult,
 } from './unifiedSelectionEngine';
 export {
   DEFAULT_PAPER_CONFIG,

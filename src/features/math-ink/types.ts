@@ -406,13 +406,20 @@ export interface InkWorksheetBackground {
 export type Solid3DPresetKind =
   | 'pyramid-tri'
   | 'pyramid-quad'
+  | 'frustum-tri'
+  | 'frustum-quad'
   | 'prism-tri'
+  | 'prism-hex'
   | 'box'
+  | 'cube'
+  | 'octahedron'
   | 'cone'
+  | 'frustum-cone'
   | 'cylinder'
   | 'sphere'
   | 'oxyz'
-  | 'plane-alpha';
+  | 'plane-alpha'
+  | 'intersecting-planes';
 
 export interface InkPoint {
   readonly x: number;
@@ -544,6 +551,10 @@ export interface Ink3DSolidItem {
   readonly customLabels?: Readonly<Record<string, string>>;
   /** Danh sách các yếu tố dựng hình phụ: trung điểm, trọng tâm, đường cao, đoạn nối */
   readonly constructions?: readonly Solid3DConstruction[];
+  /** Tỉ lệ thu nhỏ đáy trên so với đáy dưới cho chóp cụt / nón cụt (0.3–0.8, mặc định 0.55) */
+  readonly frustumRatio?: number;
+  /** Góc nhị diện cho 2 mặt phẳng cắt nhau (65° nhọn hoặc 90° vuông góc) */
+  readonly dihedralAngleDeg?: number;
 }
 
 export type AlgebraDiagramPresetKind =

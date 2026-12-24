@@ -1227,7 +1227,11 @@ export function renderActiveStrokeLayer(
     drawSpaceCutPreview(ctx, opts.width, opts.spaceCutPreview);
   }
   if (opts.penHoverCursor) {
-    renderPenHoverCursor(ctx, opts.penHoverCursor);
+    renderPenHoverCursor(ctx, {
+      ...opts.penHoverCursor,
+      isDarkSurface:
+        opts.penHoverCursor.isDarkSurface ?? Boolean(opts.isDarkSurface || opts.smartDarkBoard),
+    });
   }
 }
 

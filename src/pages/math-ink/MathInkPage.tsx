@@ -18,6 +18,7 @@ import {
   GitBranch,
   Keyboard,
   Minus,
+  Pencil,
   Plus,
   RotateCw,
   Scissors,
@@ -77,7 +78,6 @@ import {
   createAdaptiveStrokeFilterState,
   deleteUnifiedSelectionOnPage,
   detectAndSnapShape,
-  doesCircleHitStroke,
   doesShapeHitPoint,
   downloadLuinkFile,
   downloadPdfFile,
@@ -91,9 +91,11 @@ import {
   extractClipboardFromSelection,
   extractCoalescedCanvasPoints,
   findStrokesHitByEraserSegment,
+  getEditableObjectKind,
   getEffectivePageHeight,
   getEffectivePageWidth,
   hitTestGeoScene,
+  hitTestPageObjects,
   importImageBlobToCanvasItem,
   isPointInPolygon,
   isPointWithinHoldJitter,
@@ -469,6 +471,8 @@ export function MathInkPage() {
   const pendingEraseIdsRef = useRef<Set<string>>(new Set());
   const partialEraseInitialPageRef = useRef<InkPage | null>(null);
   const partialEraseChangedRef = useRef<boolean>(false);
+  const dragSelectedInitialPageRef = useRef<InkPage | null>(null);
+  const dragSelectedChangedRef = useRef<boolean>(false);
   const paperBoxRef = useRef<HTMLDivElement>(null);
   const zoomRef = useRef<number>(zoom);
   const pendingZoomAnchorRef = useRef<{
@@ -1257,73 +1261,32 @@ export function MathInkPage() {
   );
 
   const findHitObjectId = useCallback(
-    (pt: InkPoint): string | null => {
-      for (let i = activePage.solids3d.length - 1; i >= 0; i -= 1) {
-        const s = activePage.solids3d[i]!;
-        if (pt.x >= s.x && pt.x <= s.x + s.width && pt.y >= s.y && pt.y <= s.y + s.height) {
-          return s.id;
-        }
+    (pt: InkPoint): string | null => hitTestPageObjects(activePage, pt)?.id ?? null,
+    [activePage],
+  );
+
+  const openInPlaceEditorForId = useCallback(
+    (id: string): boolean => {
+      const kind = getEditableObjectKind(activePage, id);
+      if (!kind) return false;
+      setSelectedIds(new Set([id]));
+      if (kind === 'formula') {
+        setEditingTextId(id);
+        setOpenPopover('formula');
+      } else if (kind === 'algebra') {
+        setEditingAlgebraId(id);
+        setOpenPopover('algebra');
+      } else if (kind === 'graph') {
+        setEditingGraphId(id);
+        setOpenPopover('graph');
+      } else if (kind === 'variation') {
+        setEditingTableId(id);
+        setOpenPopover('variation');
+      } else if (kind === 'solid3d') {
+        setEditingSolidId(id);
+        setOpenPopover('solid3d');
       }
-      const variationTables = activePage.variationTables ?? [];
-      for (let i = variationTables.length - 1; i >= 0; i -= 1) {
-        const vt = variationTables[i]!;
-        if (pt.x >= vt.x && pt.x <= vt.x + vt.width && pt.y >= vt.y && pt.y <= vt.y + vt.height) {
-          return vt.id;
-        }
-      }
-      const algebraDiagrams = activePage.algebraDiagrams ?? [];
-      for (let i = algebraDiagrams.length - 1; i >= 0; i -= 1) {
-        const ad = algebraDiagrams[i]!;
-        if (pt.x >= ad.x && pt.x <= ad.x + ad.width && pt.y >= ad.y && pt.y <= ad.y + ad.height) {
-          return ad.id;
-        }
-      }
-      for (let i = activePage.graphs.length - 1; i >= 0; i -= 1) {
-        const g = activePage.graphs[i]!;
-        if (pt.x >= g.x && pt.x <= g.x + g.width && pt.y >= g.y && pt.y <= g.y + g.height) {
-          return g.id;
-        }
-      }
-      for (let i = activePage.images.length - 1; i >= 0; i -= 1) {
-        const im = activePage.images[i]!;
-        if (pt.x >= im.x && pt.x <= im.x + im.width && pt.y >= im.y && pt.y <= im.y + im.height) {
-          return im.id;
-        }
-      }
-      for (let i = activePage.texts.length - 1; i >= 0; i -= 1) {
-        const t = activePage.texts[i]!;
-        if (pt.x >= t.x - 10 && pt.x <= t.x + 220 && pt.y >= t.y - 26 && pt.y <= t.y + 30) {
-          return t.id;
-        }
-      }
-      if (activePage.geoObjects && activePage.geoObjects.length > 0) {
-        const gScene = evaluateGeoScene(activePage.geoObjects);
-        const gHit = hitTestGeoScene(gScene, pt.x, pt.y, {
-          includePolygons: true,
-          pointRadius: 16,
-          curveRadius: 13,
-        });
-        if (
-          gHit &&
-          (gHit.kind === 'point' ||
-            gHit.kind === 'line' ||
-            gHit.kind === 'conic' ||
-            gHit.kind === 'polygon')
-        ) {
-          return gHit.id;
-        }
-      }
-      for (let i = activePage.shapes.length - 1; i >= 0; i -= 1) {
-        if (doesShapeHitPoint(activePage.shapes[i]!, pt.x, pt.y, 12)) {
-          return activePage.shapes[i]!.id;
-        }
-      }
-      for (let i = activePage.strokes.length - 1; i >= 0; i -= 1) {
-        if (doesCircleHitStroke(activePage.strokes[i]!, pt.x, pt.y, 10)) {
-          return activePage.strokes[i]!.id;
-        }
-      }
-      return null;
+      return true;
     },
     [activePage],
   );
@@ -2730,6 +2693,15 @@ export function MathInkPage() {
     const isPenTailEraser = pointerType === 'pen' && ((e.buttons & 32) !== 0 || e.button === 5);
     if (isPenTailEraser) {
       pendingEraseIdsRef.current = new Set();
+      penHoverCursorRef.current = {
+        x: rawPt.x,
+        y: rawPt.y,
+        radius: eraserSize,
+        color: '#EF4444',
+        isEraser: true,
+        isErasing: true,
+      };
+      scheduleActiveLayerRender();
       interactionRef.current = {
         ...interactionRef.current,
         mode: 'erase',
@@ -2926,6 +2898,15 @@ export function MathInkPage() {
       pendingEraseIdsRef.current = new Set();
       partialEraseInitialPageRef.current = eraserMode === 'stroke' ? null : activePage;
       partialEraseChangedRef.current = false;
+      penHoverCursorRef.current = {
+        x: rawPt.x,
+        y: rawPt.y,
+        radius: eraserSize,
+        color: '#EF4444',
+        isEraser: true,
+        isErasing: true,
+      };
+      scheduleActiveLayerRender();
       interactionRef.current = {
         ...interactionRef.current,
         mode: 'erase',
@@ -3012,6 +2993,8 @@ export function MathInkPage() {
       if (hitId) {
         const nextSet = selectedIds.has(hitId) ? selectedIds : new Set([hitId]);
         setSelectedIds(nextSet);
+        dragSelectedInitialPageRef.current = activePage;
+        dragSelectedChangedRef.current = false;
         interactionRef.current = {
           ...interactionRef.current,
           mode: 'drag-selected',
@@ -3108,23 +3091,42 @@ export function MathInkPage() {
       return;
     }
 
-    // Con trỏ đầu bút hover (`pointerType === 'pen'`, `buttons === 0`): vẽ vòng tròn mảnh 1px trên lớp canvas động
-    if (e.pointerType === 'pen' && e.buttons === 0 && state.mode === 'none') {
+    // Vòng viền đầu tẩy 1:1 liên tục cho cả chuột (`mouse`) và bút (`pen`) + nút/đuôi bút Windows Ink (`buttons & 32`)
+    const isTailEraserHover = e.pointerType === 'pen' && (e.buttons & 32) !== 0;
+    if (
+      (activeTool === 'eraser' || state.mode === 'erase' || isTailEraserHover) &&
+      e.pointerType !== 'touch' &&
+      !isSpaceHeld
+    ) {
+      const hoverPt = toCanvasPoint(e);
+      penHoverCursorRef.current = {
+        x: hoverPt.x,
+        y: hoverPt.y,
+        radius: eraserSize,
+        color: '#EF4444',
+        isEraser: true,
+        isErasing: state.mode === 'erase' || isTailEraserHover,
+      };
+      scheduleActiveLayerRender();
+    } else if (e.pointerType === 'pen' && e.buttons === 0 && state.mode === 'none') {
       isPenLockedRef.current = true;
       const hoverPt = toCanvasPoint(e);
-      if (activeTool === 'pen' || activeTool === 'eraser') {
+      if (activeTool === 'pen') {
         penHoverCursorRef.current = {
           x: hoverPt.x,
           y: hoverPt.y,
-          radius: activeTool === 'eraser' ? eraserSize : Math.max(2, activePenPreset.width / 2),
+          radius: Math.max(2, activePenPreset.width / 2),
           color: activePenPreset.color,
-          isEraser: activeTool === 'eraser',
+          isEraser: false,
         };
         scheduleActiveLayerRender();
       } else if (penHoverCursorRef.current !== null) {
         penHoverCursorRef.current = null;
         scheduleActiveLayerRender();
       }
+    } else if (penHoverCursorRef.current?.isEraser) {
+      penHoverCursorRef.current = null;
+      scheduleActiveLayerRender();
     }
 
     if (activeTool === 'geo' || geoDragStateRef.current) {
@@ -3272,7 +3274,8 @@ export function MathInkPage() {
       if (Math.hypot(dx, dy) < 1) return;
       state.lastX = rawPt.x;
       state.lastY = rawPt.y;
-      commitPageMutation((page) => translateUnifiedSelectionOnPage(page, selectedIds, dx, dy));
+      dragSelectedChangedRef.current = true;
+      updateActivePageLive((page) => translateUnifiedSelectionOnPage(page, selectedIds, dx, dy));
       return;
     }
 
@@ -3511,6 +3514,27 @@ export function MathInkPage() {
       } else {
         commitPendingPartialErase();
       }
+      if (activeTool === 'eraser' && !state.tempPenEraser && e.pointerType !== 'touch') {
+        penHoverCursorRef.current = {
+          x: rawPt.x,
+          y: rawPt.y,
+          radius: eraserSize,
+          color: '#EF4444',
+          isEraser: true,
+          isErasing: false,
+        };
+      } else {
+        penHoverCursorRef.current = null;
+      }
+      scheduleActiveLayerRender();
+    } else if (state.mode === 'drag-selected') {
+      const initSnapshot = dragSelectedInitialPageRef.current;
+      const didMove = dragSelectedChangedRef.current;
+      dragSelectedInitialPageRef.current = null;
+      dragSelectedChangedRef.current = false;
+      if (initSnapshot && didMove) {
+        commitPageSnapshotToUndo(initSnapshot);
+      }
     } else if (state.mode === 'draw-stroke' && state.strokeDraft) {
       const draftPts = state.strokeDraft.points;
       let finalPoints = draftPts;
@@ -3634,7 +3658,12 @@ export function MathInkPage() {
     } else if (state.mode === 'select-lasso') {
       const poly = state.lassoDraft;
       const picked = new Set<string>();
-      if (poly.length >= 3) {
+      const dragDist = Math.hypot(rawPt.x - state.startX, rawPt.y - state.startY);
+      if (poly.length < 3 || dragDist < 4) {
+        // Bấm đơn trong chế độ Lasso (< 4px): tự động chọn ngay đối tượng dưới con trỏ
+        const singleHit = hitTestPageObjects(activePage, rawPt);
+        if (singleHit) picked.add(singleHit.id);
+      } else {
         // Ray-casting + AABB hit-test chuẩn >= 60% điểm (hoặc toàn bộ nếu < 4 điểm)
         for (const strokeId of selectStrokesInLasso(activePage.strokes, poly)) {
           picked.add(strokeId);
@@ -5529,62 +5558,13 @@ export function MathInkPage() {
                             ((e.clientX - rect.left) / Math.max(1, rect.width)) * dims.width;
                           const y =
                             ((e.clientY - rect.top) / Math.max(1, rect.height)) * dims.height;
-                          for (let i = activePage.texts.length - 1; i >= 0; i -= 1) {
-                            const t = activePage.texts[i]!;
-                            if (x >= t.x - 14 && x <= t.x + 260 && y >= t.y - 32 && y <= t.y + 36) {
-                              setSelectedIds(new Set([t.id]));
-                              setEditingTextId(t.id);
-                              setOpenPopover('formula');
-                              return;
-                            }
-                          }
-                          const algList = activePage.algebraDiagrams ?? [];
-                          for (let i = algList.length - 1; i >= 0; i -= 1) {
-                            const ad = algList[i]!;
-                            if (
-                              x >= ad.x &&
-                              x <= ad.x + ad.width &&
-                              y >= ad.y &&
-                              y <= ad.y + ad.height
-                            ) {
-                              setSelectedIds(new Set([ad.id]));
-                              setEditingAlgebraId(ad.id);
-                              setOpenPopover('algebra');
-                              return;
-                            }
-                          }
-                          for (let i = activePage.graphs.length - 1; i >= 0; i -= 1) {
-                            const g = activePage.graphs[i]!;
-                            if (x >= g.x && x <= g.x + g.width && y >= g.y && y <= g.y + g.height) {
-                              setSelectedIds(new Set([g.id]));
-                              setEditingGraphId(g.id);
-                              setOpenPopover('graph');
-                              return;
-                            }
-                          }
-                          const vtList = activePage.variationTables ?? [];
-                          for (let i = vtList.length - 1; i >= 0; i -= 1) {
-                            const vt = vtList[i]!;
-                            if (
-                              x >= vt.x &&
-                              x <= vt.x + vt.width &&
-                              y >= vt.y &&
-                              y <= vt.y + vt.height
-                            ) {
-                              setSelectedIds(new Set([vt.id]));
-                              setEditingTableId(vt.id);
-                              setOpenPopover('variation');
-                              return;
-                            }
-                          }
-                          for (let i = activePage.solids3d.length - 1; i >= 0; i -= 1) {
-                            const s = activePage.solids3d[i]!;
-                            if (x >= s.x && x <= s.x + s.width && y >= s.y && y <= s.y + s.height) {
-                              setSelectedIds(new Set([s.id]));
-                              setEditingSolidId(s.id);
-                              setOpenPopover('solid3d');
-                              return;
-                            }
+                          const hit = hitTestPageObjects(
+                            activePage,
+                            { x, y },
+                            { includeStrokes: false },
+                          );
+                          if (hit) {
+                            openInPlaceEditorForId(hit.id);
                           }
                         }}
                         onPointerLeave={() => {
@@ -5628,7 +5608,7 @@ export function MathInkPage() {
                           activeTool === 'shape' && !isSpaceHeld && 'cursor-crosshair',
                           activeTool === 'laser' && !isSpaceHeld && 'cursor-crosshair',
                           activeTool === 'space-cut' && !isSpaceHeld && 'cursor-row-resize',
-                          activeTool === 'eraser' && !isSpaceHeld && 'cursor-cell',
+                          activeTool === 'eraser' && !isSpaceHeld && 'cursor-none',
                           activeTool === 'select' &&
                             !isSpaceHeld &&
                             (geoHoveredHit
@@ -5676,11 +5656,14 @@ export function MathInkPage() {
                           }}
                           className="absolute z-18 cursor-move rounded-md border-2 border-dashed border-[#2563EB] bg-[#2563EB]/6"
                         >
-                          {/* Thanh mini nổi gọn trên khung chọn */}
+                          {/* Thanh mini nổi gọn trên khung chọn (tự lật xuống dưới nếu sát mép trên) */}
                           <div
                             data-testid="ink-lasso-mini-bar"
                             onPointerDown={(ev) => ev.stopPropagation()}
-                            className="absolute -top-11 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-workspace)]/96 px-2 py-1 shadow-lg backdrop-blur-md"
+                            className={cn(
+                              'absolute left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-workspace)]/96 px-2 py-1 shadow-lg backdrop-blur-md',
+                              activeLassoBox.minY < 56 ? '-bottom-11' : '-top-11',
+                            )}
                           >
                             {LASSO_QUICK_COLORS.map((hex) => (
                               <button
@@ -5812,10 +5795,11 @@ export function MathInkPage() {
                         </div>
                       )}
 
-                      {/* Khung thu/phóng trực tiếp 4 góc cho Hình 3D, Đồ thị, Ảnh & Hình 2D đang chọn */}
+                      {/* Khung thu/phóng trực tiếp 4 góc + thanh mini Sửa / Nhân bản / Xóa cho đối tượng đang chọn */}
                       {(resizingBox ?? selectedResizable) &&
                         (() => {
                           const box = resizingBox ?? selectedResizable!;
+                          const canEditInPlace = Boolean(getEditableObjectKind(activePage, box.id));
                           return (
                             <div
                               data-testid="ink-resize-frame"
@@ -5827,6 +5811,54 @@ export function MathInkPage() {
                               }}
                               className="pointer-events-none absolute z-10 rounded-md border-2 border-dashed border-[var(--accent-os)]/75"
                             >
+                              {!resizingBox && (
+                                <div
+                                  data-testid="object-selection-mini-bar"
+                                  onPointerDown={(ev) => ev.stopPropagation()}
+                                  className={cn(
+                                    'pointer-events-auto absolute left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-workspace)]/96 px-2 py-1 shadow-lg backdrop-blur-md',
+                                    box.y < 52 ? '-bottom-10' : '-top-10',
+                                  )}
+                                >
+                                  {canEditInPlace && (
+                                    <button
+                                      type="button"
+                                      data-testid="object-mini-edit-btn"
+                                      onClick={() => openInPlaceEditorForId(box.id)}
+                                      title="Sửa cấu hình đối tượng tại chỗ (hoặc nhấp đúp)"
+                                      className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md bg-[var(--accent-os)]/12 px-2 text-[11px] font-semibold text-[var(--accent-os)] transition-colors hover:bg-[var(--accent-os)] hover:text-white"
+                                    >
+                                      <Pencil className="h-3 w-3" aria-hidden="true" />
+                                      <span>Sửa</span>
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    data-testid="object-mini-duplicate-btn"
+                                    onClick={handleDuplicateSelectedStrokes}
+                                    title="Nhân bản đối tượng (Ctrl+D)"
+                                    aria-label="Nhân bản đối tượng (Ctrl+D)"
+                                    className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent-os)]"
+                                  >
+                                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    data-testid="object-mini-delete-btn"
+                                    onClick={() => {
+                                      commitPageMutation((page) =>
+                                        deleteUnifiedSelectionOnPage(page, selectedIds),
+                                      );
+                                      setSelectedIds(new Set());
+                                    }}
+                                    title="Xóa đối tượng đang chọn (Delete)"
+                                    aria-label="Xóa đối tượng đang chọn"
+                                    className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[#DC2626] hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </button>
+                                </div>
+                              )}
                               {resizingBox && (
                                 <div className="absolute -top-6 left-1/2 -translate-x-1/2 rounded bg-[#17332C] px-1.5 py-0.5 font-mono text-[9.5px] whitespace-nowrap text-white shadow-sm">
                                   {Math.round(box.width)} × {Math.round(box.height)} px

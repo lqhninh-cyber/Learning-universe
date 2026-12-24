@@ -1,8 +1,10 @@
 import {
   evaluateGeoScene,
+  hitTestGeoScene,
   removeGeoObjectsWithCascade,
   translateGeoObjectsByTargets,
 } from './geoEngine';
+import { doesCircleHitStroke, doesShapeHitPoint } from './inkRecognition';
 import type { Point2D, SelectionBoundingBox } from './lassoEngine';
 import type {
   GeoConicObject,
@@ -857,4 +859,132 @@ export function duplicateUnifiedSelectionOnPage(
   if (!payload) return null;
   const { nextPage, pastedIds } = pasteClipboardOntoPage(page, payload, { offset });
   return { nextPage, duplicatedIds: pastedIds };
+}
+
+export type HitObjectKind =
+  | 'text'
+  | 'solid3d'
+  | 'variationTable'
+  | 'algebraDiagram'
+  | 'graph'
+  | 'image'
+  | 'shape'
+  | 'geo'
+  | 'stroke';
+
+export interface UnifiedHitResult {
+  readonly id: string;
+  readonly kind: HitObjectKind;
+}
+
+export type EditableObjectPanelKind = 'formula' | 'solid3d' | 'graph' | 'variation' | 'algebra';
+
+/**
+ * Hit-test hợp nhất cho MỌI loại đối tượng trên trang (ưu tiên đối tượng vẽ sau cùng / z-index cao nhất):
+ * Công thức KaTeX, Hình 3D, Bảng biến thiên, Biểu đồ Đại số / Affine, Đồ thị f(x), Ảnh chèn,
+ * Hình 2D cơ bản, Đối tượng dựng hình GeoGebra và Nét viết tay.
+ */
+export function hitTestPageObjects(
+  page: InkPage,
+  pt: Point2D,
+  opts?: { readonly includeStrokes?: boolean },
+): UnifiedHitResult | null {
+  for (let i = page.texts.length - 1; i >= 0; i -= 1) {
+    const t = page.texts[i]!;
+    const box = estimateTextItemBox(t);
+    if (
+      pt.x >= box.minX - 6 &&
+      pt.x <= box.maxX + 6 &&
+      pt.y >= box.minY - 6 &&
+      pt.y <= box.maxY + 6
+    ) {
+      return { id: t.id, kind: 'text' };
+    }
+  }
+
+  for (let i = page.solids3d.length - 1; i >= 0; i -= 1) {
+    const s = page.solids3d[i]!;
+    if (pt.x >= s.x && pt.x <= s.x + s.width && pt.y >= s.y && pt.y <= s.y + s.height) {
+      return { id: s.id, kind: 'solid3d' };
+    }
+  }
+
+  const variationTables = page.variationTables ?? [];
+  for (let i = variationTables.length - 1; i >= 0; i -= 1) {
+    const vt = variationTables[i]!;
+    if (pt.x >= vt.x && pt.x <= vt.x + vt.width && pt.y >= vt.y && pt.y <= vt.y + vt.height) {
+      return { id: vt.id, kind: 'variationTable' };
+    }
+  }
+
+  const algebraDiagrams = page.algebraDiagrams ?? [];
+  for (let i = algebraDiagrams.length - 1; i >= 0; i -= 1) {
+    const ad = algebraDiagrams[i]!;
+    if (pt.x >= ad.x && pt.x <= ad.x + ad.width && pt.y >= ad.y && pt.y <= ad.y + ad.height) {
+      return { id: ad.id, kind: 'algebraDiagram' };
+    }
+  }
+
+  for (let i = page.graphs.length - 1; i >= 0; i -= 1) {
+    const g = page.graphs[i]!;
+    if (pt.x >= g.x && pt.x <= g.x + g.width && pt.y >= g.y && pt.y <= g.y + g.height) {
+      return { id: g.id, kind: 'graph' };
+    }
+  }
+
+  for (let i = page.images.length - 1; i >= 0; i -= 1) {
+    const im = page.images[i]!;
+    if (pt.x >= im.x && pt.x <= im.x + im.width && pt.y >= im.y && pt.y <= im.y + im.height) {
+      return { id: im.id, kind: 'image' };
+    }
+  }
+
+  for (let i = page.shapes.length - 1; i >= 0; i -= 1) {
+    const sh = page.shapes[i]!;
+    if (doesShapeHitPoint(sh, pt.x, pt.y, 12)) {
+      return { id: sh.id, kind: 'shape' };
+    }
+  }
+
+  const geoObjects = page.geoObjects ?? [];
+  if (geoObjects.length > 0) {
+    const gScene = evaluateGeoScene(geoObjects);
+    const gHit = hitTestGeoScene(gScene, pt.x, pt.y, {
+      includePolygons: true,
+      pointRadius: 16,
+      curveRadius: 13,
+    });
+    if (
+      gHit &&
+      (gHit.kind === 'point' ||
+        gHit.kind === 'line' ||
+        gHit.kind === 'conic' ||
+        gHit.kind === 'polygon')
+    ) {
+      return { id: gHit.id, kind: 'geo' };
+    }
+  }
+
+  if (opts?.includeStrokes !== false) {
+    for (let i = page.strokes.length - 1; i >= 0; i -= 1) {
+      const st = page.strokes[i]!;
+      if (doesCircleHitStroke(st, pt.x, pt.y, Math.max(10, st.width / 2 + 5))) {
+        return { id: st.id, kind: 'stroke' };
+      }
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Xác định panel sửa tại chỗ (`DockedMathPanel`) tương ứng cho đối tượng đang chọn.
+ */
+export function getEditableObjectKind(page: InkPage, id: string): EditableObjectPanelKind | null {
+  if (page.texts.some((t) => t.id === id)) return 'formula';
+  if (page.solids3d.some((s) => s.id === id)) return 'solid3d';
+  if (page.graphs.some((g) => g.id === id)) return 'graph';
+  if ((page.variationTables ?? []).some((vt) => vt.id === id)) return 'variation';
+  if ((page.algebraDiagrams ?? []).some((ad) => ad.id === id)) return 'algebra';
+  return null;
 }

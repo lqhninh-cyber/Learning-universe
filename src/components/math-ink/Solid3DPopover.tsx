@@ -1,14 +1,4 @@
-import {
-  Box,
-  Check,
-  Compass,
-  Layers,
-  Plus,
-  RotateCcw,
-  Sparkles,
-  Tag,
-  Trash2,
-} from 'lucide-react';
+import { Box, Check, Compass, Layers, Plus, RotateCcw, Sparkles, Tag, Trash2 } from 'lucide-react';
 import {
   type FC,
   type PointerEvent as ReactPointerEvent,
@@ -26,6 +16,7 @@ import {
   resolveSolidVertexLabel,
   SOLID_3D_PRESETS,
   type Ink3DSolidItem,
+  type Solid3DCategory,
   type Solid3DConstruction,
   type Solid3DPresetKind,
   type Solid3DSceneHit,
@@ -57,6 +48,15 @@ type SolidTab = 'basic' | 'labels' | 'constructions';
 type ConstructionToolType = 'midpoint' | 'centroid' | 'altitude' | 'plane' | 'segment';
 type PointPlacementSource = 'edge' | 'two-points' | 'face-point';
 type CentroidSourceMode = 'face' | 'custom-points';
+
+const SOLID_CATEGORY_TABS: readonly {
+  readonly id: Solid3DCategory;
+  readonly label: string;
+}[] = [
+  { id: 'polyhedra', label: 'Đa diện & Chóp cụt' },
+  { id: 'revolution', label: 'Tròn xoay' },
+  { id: 'planes', label: 'Mặt phẳng & Oxyz' },
+];
 
 const RATIO_PRESETS: readonly { readonly label: string; readonly value: number }[] = [
   { label: '1/2 (T.điểm)', value: 0.5 },
@@ -99,6 +99,14 @@ export const Solid3DPopover: FC<Solid3DPopoverProps> = ({
   const isEditing = Boolean(initialSolid && onUpdateExisting);
 
   const [preset, setPreset] = useState<Solid3DPresetKind>(initialSolid?.preset ?? 'pyramid-quad');
+  const [presetCategory, setPresetCategory] = useState<Solid3DCategory>(() => {
+    const initialKind = initialSolid?.preset ?? 'pyramid-quad';
+    return SOLID_3D_PRESETS.find((item) => item.kind === initialKind)?.category ?? 'polyhedra';
+  });
+  const [frustumRatio, setFrustumRatio] = useState<number>(initialSolid?.frustumRatio ?? 0.55);
+  const [dihedralAngleDeg, setDihedralAngleDeg] = useState<number>(
+    initialSolid?.dihedralAngleDeg ?? 65,
+  );
   const [yaw, setYaw] = useState(initialSolid?.yaw ?? 32);
   const [pitch, setPitch] = useState(initialSolid?.pitch ?? 20);
   const [sizePx, setSizePx] = useState(initialSolid?.width ?? 300);
@@ -116,7 +124,19 @@ export const Solid3DPopover: FC<Solid3DPopoverProps> = ({
   const [activeTab, setActiveTab] = useState<SolidTab>('basic');
   const [constType, setConstType] = useState<ConstructionToolType>('midpoint');
 
-  const schema = useMemo(() => getSolidPresetSchema(preset), [preset]);
+  const isFrustumPreset =
+    preset === 'frustum-tri' || preset === 'frustum-quad' || preset === 'frustum-cone';
+  const isIntersectingPlanes = preset === 'intersecting-planes';
+
+  const filteredPresets = useMemo(
+    () => SOLID_3D_PRESETS.filter((item) => item.category === presetCategory),
+    [presetCategory],
+  );
+
+  const schema = useMemo(
+    () => getSolidPresetSchema(preset, { frustumRatio, dihedralAngleDeg }),
+    [dihedralAngleDeg, frustumRatio, preset],
+  );
   const primaryVertices = useMemo(() => schema.vertices.filter((v) => !v.aux), [schema.vertices]);
   const visibleBaseVertices = useMemo(
     () => schema.vertices.filter((v) => !v.aux || showAuxLines),
@@ -258,11 +278,17 @@ export const Solid3DPopover: FC<Solid3DPopoverProps> = ({
       dashedHidden,
       customLabels,
       constructions: previewConstructions,
+      ...(isFrustumPreset ? { frustumRatio } : {}),
+      ...(isIntersectingPlanes ? { dihedralAngleDeg } : {}),
     }),
     [
       color,
       customLabels,
       dashedHidden,
+      dihedralAngleDeg,
+      frustumRatio,
+      isFrustumPreset,
+      isIntersectingPlanes,
       pitch,
       preset,
       previewConstructions,
@@ -314,8 +340,9 @@ export const Solid3DPopover: FC<Solid3DPopoverProps> = ({
   const handleSelectPreset = (kind: Solid3DPresetKind) => {
     setPreset(kind);
     const meta = SOLID_3D_PRESETS.find((m) => m.kind === kind);
-    const nextSchema = getSolidPresetSchema(kind);
+    const nextSchema = getSolidPresetSchema(kind, { frustumRatio, dihedralAngleDeg });
     if (meta) {
+      setPresetCategory(meta.category);
       setYaw(meta.defaultYaw);
       setPitch(meta.defaultPitch);
     }
@@ -677,10 +704,25 @@ export const Solid3DPopover: FC<Solid3DPopoverProps> = ({
         { label: 'Mặt đáy (ABC)', points: ['A', 'B', 'C'], tag: 'α' },
         { label: 'Mặt bên (SBC)', points: ['S', 'B', 'C'], tag: 'β' },
       );
-    } else if (preset === 'box') {
+    } else if (preset === 'box' || preset === 'cube') {
       list.push(
         { label: "Mặt chéo (ACC'A')", points: ['A', 'C', 'C1', 'A1'], tag: 'α' },
         { label: "Thiết diện (AB'D')", points: ['A', 'B1', 'D1'], tag: 'β' },
+      );
+    } else if (preset === 'frustum-quad') {
+      list.push(
+        { label: "Mặt chéo (ACC'A')", points: ['A', 'C', 'C1', 'A1'], tag: 'α' },
+        { label: "Mặt đáy trên (A'B'C'D')", points: ['A1', 'B1', 'C1', 'D1'], tag: 'β' },
+      );
+    } else if (preset === 'frustum-tri') {
+      list.push(
+        { label: "Thiết diện (A'BC)", points: ['A1', 'B', 'C'], tag: 'α' },
+        { label: "Mặt bên (ABB'A')", points: ['A', 'B', 'B1', 'A1'], tag: 'β' },
+      );
+    } else if (preset === 'octahedron') {
+      list.push(
+        { label: 'Mặt phẳng đối xứng (ABCD)', points: ['A', 'B', 'C', 'D'], tag: 'α' },
+        { label: "Mặt chéo (SAS'C)", points: ['S', 'A', 'S1', 'C'], tag: 'β' },
       );
     } else if (preset === 'prism-tri') {
       list.push(
@@ -735,6 +777,8 @@ export const Solid3DPopover: FC<Solid3DPopoverProps> = ({
       dashedHidden,
       customLabels,
       constructions,
+      ...(isFrustumPreset ? { frustumRatio } : {}),
+      ...(isIntersectingPlanes ? { dihedralAngleDeg } : {}),
     };
 
     if (isEditing && initialSolid && onUpdateExisting) {
@@ -796,26 +840,52 @@ export const Solid3DPopover: FC<Solid3DPopoverProps> = ({
       closeAriaLabel="Đóng bảng hình không gian 3D"
       smartDarkBoard={smartDarkBoard}
     >
+      {/* 3 nhóm hình không gian nhỏ gọn */}
+      <div className="space-y-1.5">
+        <div
+          role="tablist"
+          aria-label="Nhóm hình không gian 3D"
+          className="grid grid-cols-3 gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-0.5 text-[10.5px] font-semibold"
+        >
+          {SOLID_CATEGORY_TABS.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={presetCategory === tab.id}
+              data-testid={`solid-cat-${tab.id}`}
+              onClick={() => setPresetCategory(tab.id)}
+              className={cn(
+                'cursor-pointer rounded-md px-1 py-1 text-center transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[var(--accent-os)] focus-visible:outline-none active:scale-[0.98]',
+                presetCategory === tab.id
+                  ? 'bg-[var(--accent-os)] text-white shadow-xs'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]',
+              )}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
 
-      {/* 9 mẫu khối & mặt phẳng chuẩn */}
-      <div className="grid grid-cols-3 gap-1.5">
-        {SOLID_3D_PRESETS.map((item) => (
-          <button
-            key={item.kind}
-            type="button"
-            data-testid={`solid-preset-${item.kind}`}
-            onClick={() => handleSelectPreset(item.kind)}
-            title={item.name}
-            className={cn(
-              'cursor-pointer rounded-lg border px-1.5 py-1.5 text-center font-mono text-[10px] font-semibold transition-colors',
-              preset === item.kind
-                ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white'
-                : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
-            )}
-          >
-            {item.shortName}
-          </button>
-        ))}
+        <div className="grid grid-cols-3 gap-1.5">
+          {filteredPresets.map((item) => (
+            <button
+              key={item.kind}
+              type="button"
+              data-testid={`solid-preset-${item.kind}`}
+              onClick={() => handleSelectPreset(item.kind)}
+              title={item.name}
+              className={cn(
+                'cursor-pointer rounded-lg border px-1.5 py-1.5 text-center font-mono text-[10px] font-semibold transition-all duration-150 hover:-translate-y-[1px] focus-visible:ring-2 focus-visible:ring-[var(--accent-os)] focus-visible:outline-none active:scale-[0.98]',
+                preset === item.kind
+                  ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white shadow-xs'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-os)]/40 hover:text-[var(--text-main)]',
+              )}
+            >
+              {item.shortName}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Khung xem trước kéo xoay 3D + Bấm trực tiếp lên đỉnh/cạnh kiểu GeoGebra */}
@@ -976,6 +1046,61 @@ export const Solid3DPopover: FC<Solid3DPopoverProps> = ({
               <span>Nét đứt khuất</span>
             </label>
           </div>
+
+          {isFrustumPreset && (
+            <label className="block space-y-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-2 text-[11px]">
+              <span className="flex items-center justify-between font-mono text-[10px] text-[var(--text-secondary)]">
+                <span>Tỉ lệ đáy trên / đáy dưới (r/R)</span>
+                <span className="font-semibold text-[var(--accent-os)]">
+                  {Math.round(frustumRatio * 100)}%
+                </span>
+              </span>
+              <input
+                type="range"
+                data-testid="solid-frustum-ratio-slider"
+                min={0.3}
+                max={0.8}
+                step={0.05}
+                value={frustumRatio}
+                onChange={(e) => setFrustumRatio(Number(e.target.value))}
+                className="w-full accent-[var(--accent-os)]"
+              />
+            </label>
+          )}
+
+          {isIntersectingPlanes && (
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-2 text-[11px]">
+              <span className="font-medium text-[var(--text-secondary)]">Góc nhị diện (α, β)</span>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  data-testid="solid-dihedral-65"
+                  onClick={() => setDihedralAngleDeg(65)}
+                  className={cn(
+                    'cursor-pointer rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold transition-colors',
+                    dihedralAngleDeg !== 90
+                      ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
+                  )}
+                >
+                  Nhọn 65°
+                </button>
+                <button
+                  type="button"
+                  data-testid="solid-dihedral-90"
+                  onClick={() => setDihedralAngleDeg(90)}
+                  className={cn(
+                    'cursor-pointer rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold transition-colors',
+                    dihedralAngleDeg === 90
+                      ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
+                  )}
+                >
+                  Vuông 90°
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

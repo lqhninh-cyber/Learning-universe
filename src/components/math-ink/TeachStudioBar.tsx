@@ -13,6 +13,7 @@ import {
   Menu,
   Minimize2,
   Moon,
+  MousePointer2,
   PenTool,
   Plus,
   Pointer,
@@ -699,12 +700,35 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
           )}
         </div>
 
-        {/* Công cụ Chọn vùng (Khoanh tự do Lasso ↔ Khung chữ nhật Rect · phím V) */}
+        {/* Công cụ Chọn đối tượng (Con trỏ chuẩn · phím V) + Khoanh tự do Lasso */}
+        {onSelectSelectionMode && (
+          <button
+            type="button"
+            data-testid="ink-select-pointer-btn"
+            aria-pressed={isSelectionActive && isRectSelection}
+            aria-label="Chọn & di chuyển đối tượng (Phím tắt V)"
+            title="Chọn lại, kéo di chuyển, đổi kích thước & sửa hình đã chèn (Phím tắt: V)"
+            onClick={() => {
+              setOpenMenu(null);
+              onSelectSelectionMode('rect');
+            }}
+            className={cn(
+              'inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors active:scale-95',
+              isSelectionActive && isRectSelection
+                ? 'bg-[var(--accent-os)] text-white'
+                : iconBtnIdleClass,
+            )}
+          >
+            <MousePointer2 className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
+
+        {/* Công cụ Chọn vùng (Khoanh tự do Lasso ↔ Khung chữ nhật Rect) */}
         <div ref={selectAnchorRef} className="relative flex shrink-0 items-center">
           <div
             className={cn(
               'inline-flex h-8 items-center rounded-lg transition-colors',
-              isSelectionActive || openMenu === 'select'
+              (isSelectionActive && !isRectSelection) || openMenu === 'select'
                 ? 'bg-[var(--accent-os)] text-white'
                 : iconBtnIdleClass,
             )}
@@ -718,16 +742,16 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
               }
               title={
                 isRectSelection
-                  ? 'Chọn khung chữ nhật (phím V) · Bấm lần 2 để đổi sang Lasso'
-                  : 'Khoanh chọn tự do Lasso (phím V) · Bấm lần 2 để đổi sang Khung chữ nhật'
+                  ? 'Khoanh chọn tự do Lasso · Bấm đơn lên hình để chọn nhanh'
+                  : 'Khoanh chọn tự do Lasso (bấm đơn lên hình để chọn nhanh)'
               }
               onClick={() => {
-                if (isSelectionActive && onSelectSelectionMode) {
+                if (isSelectionActive && !isRectSelection && onSelectSelectionMode) {
                   setOpenMenu((prev) => (prev === 'select' ? null : 'select'));
                 } else {
                   setOpenMenu(null);
                   if (onSelectSelectionMode) {
-                    onSelectSelectionMode(isRectSelection ? 'rect' : 'lasso');
+                    onSelectSelectionMode('lasso');
                   } else {
                     onSelectLassoTool();
                   }
@@ -751,7 +775,7 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
                 onClick={() => setOpenMenu((prev) => (prev === 'select' ? null : 'select'))}
                 className={cn(
                   'inline-flex h-8 w-4 cursor-pointer items-center justify-center rounded-r-lg transition-colors',
-                  isSelectionActive || openMenu === 'select'
+                  (isSelectionActive && !isRectSelection) || openMenu === 'select'
                     ? 'hover:bg-white/15'
                     : smartDarkBoard
                       ? 'hover:bg-slate-600/60'

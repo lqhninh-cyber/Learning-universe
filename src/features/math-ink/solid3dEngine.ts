@@ -30,12 +30,20 @@ export interface SolidFace {
   readonly vertices: readonly string[];
 }
 
+export type Solid3DCategory = 'polyhedra' | 'revolution' | 'planes';
+
 export interface Solid3DPresetMeta {
   readonly kind: Solid3DPresetKind;
+  readonly category: Solid3DCategory;
   readonly name: string;
   readonly shortName: string;
   readonly defaultYaw: number;
   readonly defaultPitch: number;
+}
+
+export interface Solid3DSchemaOptions {
+  readonly frustumRatio?: number;
+  readonly dihedralAngleDeg?: number;
 }
 
 export interface Solid3DPresetSchema {
@@ -48,8 +56,10 @@ export interface Solid3DPresetSchema {
 }
 
 export const SOLID_3D_PRESETS: readonly Solid3DPresetMeta[] = [
+  // 1. Đa diện & Chóp cụt
   {
     kind: 'pyramid-tri',
+    category: 'polyhedra',
     name: 'Hình chóp tam giác S.ABC',
     shortName: 'Chóp S.ABC',
     defaultYaw: 28,
@@ -57,34 +67,88 @@ export const SOLID_3D_PRESETS: readonly Solid3DPresetMeta[] = [
   },
   {
     kind: 'pyramid-quad',
+    category: 'polyhedra',
     name: 'Hình chóp tứ giác S.ABCD',
     shortName: 'Chóp S.ABCD',
     defaultYaw: 32,
     defaultPitch: 20,
   },
   {
+    kind: 'frustum-tri',
+    category: 'polyhedra',
+    name: "Hình chóp cụt tam giác ABC.A'B'C'",
+    shortName: 'Chóp cụt Δ',
+    defaultYaw: 28,
+    defaultPitch: 20,
+  },
+  {
+    kind: 'frustum-quad',
+    category: 'polyhedra',
+    name: "Hình chóp cụt tứ giác ABCD.A'B'C'D'",
+    shortName: 'Chóp cụt 4',
+    defaultYaw: 32,
+    defaultPitch: 20,
+  },
+  {
     kind: 'prism-tri',
+    category: 'polyhedra',
     name: "Hình lăng trụ ABC.A'B'C'",
-    shortName: 'Lăng trụ',
+    shortName: 'Lăng trụ Δ',
     defaultYaw: 24,
     defaultPitch: 18,
   },
   {
+    kind: 'prism-hex',
+    category: 'polyhedra',
+    name: "Lăng trụ lục giác đều ABCDEF.A'B'C'D'E'F'",
+    shortName: 'Lăng trụ 6',
+    defaultYaw: 22,
+    defaultPitch: 22,
+  },
+  {
     kind: 'box',
-    name: "Hình hộp / Lập phương ABCD.A'B'C'D'",
+    category: 'polyhedra',
+    name: "Hình hộp xiên / chữ nhật ABCD.A'B'C'D'",
     shortName: 'Hình hộp',
     defaultYaw: 34,
     defaultPitch: 22,
   },
   {
+    kind: 'cube',
+    category: 'polyhedra',
+    name: "Hình lập phương chuẩn ABCD.A'B'C'D' (1:1:1)",
+    shortName: 'Lập phương',
+    defaultYaw: 34,
+    defaultPitch: 22,
+  },
+  {
+    kind: 'octahedron',
+    category: 'polyhedra',
+    name: "Hình bát diện đều S.ABCD.S'",
+    shortName: 'Bát diện đều',
+    defaultYaw: 28,
+    defaultPitch: 20,
+  },
+  // 2. Tròn xoay
+  {
     kind: 'cone',
+    category: 'revolution',
     name: 'Hình nón (đỉnh S, tâm O)',
     shortName: 'Hình nón',
     defaultYaw: 20,
     defaultPitch: 22,
   },
   {
+    kind: 'frustum-cone',
+    category: 'revolution',
+    name: "Hình nón cụt (hai đáy tâm O, O')",
+    shortName: 'Nón cụt',
+    defaultYaw: 20,
+    defaultPitch: 22,
+  },
+  {
     kind: 'cylinder',
+    category: 'revolution',
     name: "Hình trụ (hai tâm O, O')",
     shortName: 'Hình trụ',
     defaultYaw: 20,
@@ -92,28 +156,45 @@ export const SOLID_3D_PRESETS: readonly Solid3DPresetMeta[] = [
   },
   {
     kind: 'sphere',
+    category: 'revolution',
     name: 'Mặt cầu tâm O bán kính R',
     shortName: 'Mặt cầu',
     defaultYaw: 25,
     defaultPitch: 18,
   },
-  {
-    kind: 'oxyz',
-    name: 'Hệ trục tọa độ Oxyz',
-    shortName: 'Hệ Oxyz',
-    defaultYaw: 35,
-    defaultPitch: 22,
-  },
+  // 3. Mặt phẳng & Oxyz
   {
     kind: 'plane-alpha',
+    category: 'planes',
     name: 'Mặt phẳng (α) & Hình chiếu vuông góc',
     shortName: 'Mặt phẳng (α)',
     defaultYaw: 28,
     defaultPitch: 24,
   },
+  {
+    kind: 'intersecting-planes',
+    category: 'planes',
+    name: 'Hai mặt phẳng (α), (β) cắt nhau theo giao tuyến d',
+    shortName: '2 mặt phẳng',
+    defaultYaw: 30,
+    defaultPitch: 22,
+  },
+  {
+    kind: 'oxyz',
+    category: 'planes',
+    name: 'Hệ trục tọa độ Oxyz',
+    shortName: 'Hệ Oxyz',
+    defaultYaw: 35,
+    defaultPitch: 22,
+  },
 ];
 
-export function getSolidPresetSchema(kind: Solid3DPresetKind): Solid3DPresetSchema {
+export function getSolidPresetSchema(
+  kind: Solid3DPresetKind,
+  opts?: Solid3DSchemaOptions,
+): Solid3DPresetSchema {
+  const frustumRatio = Math.max(0.3, Math.min(0.8, opts?.frustumRatio ?? 0.55));
+  const dihedralDeg = Math.max(25, Math.min(135, opts?.dihedralAngleDeg ?? 65));
   if (kind === 'pyramid-tri') {
     return {
       kind,
@@ -308,6 +389,308 @@ export function getSolidPresetSchema(kind: Solid3DPresetKind): Solid3DPresetSche
         { id: 'face-alpha', label: 'Mặt phẳng (α)', vertices: ['A', 'D', 'C', 'B'] },
         { id: 'face-shm', label: 'Tam giác vuông SHM', vertices: ['S', 'H', 'M'] },
       ],
+    };
+  }
+
+  if (kind === 'frustum-tri') {
+    const r = frustumRatio;
+    const baseA = { x: 0.05, z: -0.82 };
+    const baseB = { x: -0.94, z: 0.64 };
+    const baseC = { x: 0.94, z: 0.54 };
+    return {
+      kind,
+      basePlaneY: -0.78,
+      supportsConstructions: true,
+      vertices: [
+        { id: 'A', label: 'A', pos: { x: baseA.x, y: -0.78, z: baseA.z } },
+        { id: 'B', label: 'B', pos: { x: baseB.x, y: -0.78, z: baseB.z } },
+        { id: 'C', label: 'C', pos: { x: baseC.x, y: -0.78, z: baseC.z } },
+        { id: 'A1', label: "A'", pos: { x: baseA.x * r, y: 0.78, z: baseA.z * r } },
+        { id: 'B1', label: "B'", pos: { x: baseB.x * r, y: 0.78, z: baseB.z * r } },
+        { id: 'C1', label: "C'", pos: { x: baseC.x * r, y: 0.78, z: baseC.z * r } },
+      ],
+      edges: [
+        { from: 'A', to: 'B' },
+        { from: 'B', to: 'C' },
+        { from: 'C', to: 'A' },
+        { from: 'A1', to: 'B1' },
+        { from: 'B1', to: 'C1' },
+        { from: 'C1', to: 'A1' },
+        { from: 'A', to: 'A1' },
+        { from: 'B', to: 'B1' },
+        { from: 'C', to: 'C1' },
+      ],
+      faces: [
+        { id: 'face-abc', label: 'Đáy ABC', vertices: ['A', 'C', 'B'] },
+        { id: 'face-a1b1c1', label: "Đáy A'B'C'", vertices: ['A1', 'B1', 'C1'] },
+        { id: 'face-bcc1b1', label: "Mặt BCC'B'", vertices: ['B', 'C', 'C1', 'B1'] },
+        { id: 'face-caa1c1', label: "Mặt CAA'C'", vertices: ['C', 'A', 'A1', 'C1'] },
+        { id: 'face-abb1a1', label: "Mặt ABB'A'", vertices: ['A', 'B', 'B1', 'A1'] },
+      ],
+    };
+  }
+
+  if (kind === 'frustum-quad') {
+    const r = frustumRatio;
+    const d = 0.78;
+    const t = d * r;
+    return {
+      kind,
+      basePlaneY: -0.75,
+      supportsConstructions: true,
+      vertices: [
+        { id: 'A', label: 'A', pos: { x: -d, y: -0.75, z: -d } },
+        { id: 'B', label: 'B', pos: { x: -d, y: -0.75, z: d } },
+        { id: 'C', label: 'C', pos: { x: d, y: -0.75, z: d } },
+        { id: 'D', label: 'D', pos: { x: d, y: -0.75, z: -d } },
+        { id: 'A1', label: "A'", pos: { x: -t, y: 0.75, z: -t } },
+        { id: 'B1', label: "B'", pos: { x: -t, y: 0.75, z: t } },
+        { id: 'C1', label: "C'", pos: { x: t, y: 0.75, z: t } },
+        { id: 'D1', label: "D'", pos: { x: t, y: 0.75, z: -t } },
+        { id: 'O', label: 'O', pos: { x: 0, y: -0.75, z: 0 }, aux: true },
+        { id: 'O1', label: "O'", pos: { x: 0, y: 0.75, z: 0 }, aux: true },
+      ],
+      edges: [
+        { from: 'A', to: 'B' },
+        { from: 'B', to: 'C' },
+        { from: 'C', to: 'D' },
+        { from: 'D', to: 'A' },
+        { from: 'A1', to: 'B1' },
+        { from: 'B1', to: 'C1' },
+        { from: 'C1', to: 'D1' },
+        { from: 'D1', to: 'A1' },
+        { from: 'A', to: 'A1' },
+        { from: 'B', to: 'B1' },
+        { from: 'C', to: 'C1' },
+        { from: 'D', to: 'D1' },
+        { from: 'A', to: 'C', aux: true, forceDashed: true },
+        { from: 'B', to: 'D', aux: true, forceDashed: true },
+        { from: 'O', to: 'O1', aux: true, forceDashed: true },
+      ],
+      faces: [
+        { id: 'face-abcd', label: 'Đáy ABCD', vertices: ['A', 'D', 'C', 'B'] },
+        { id: 'face-top', label: "Đáy A'B'C'D'", vertices: ['A1', 'B1', 'C1', 'D1'] },
+        { id: 'face-front', label: "Mặt BCC'B'", vertices: ['B', 'C', 'C1', 'B1'] },
+        { id: 'face-right', label: "Mặt CDD'C'", vertices: ['C', 'D', 'D1', 'C1'] },
+        { id: 'face-back', label: "Mặt DAA'D'", vertices: ['D', 'A', 'A1', 'D1'] },
+        { id: 'face-left', label: "Mặt ABB'A'", vertices: ['A', 'B', 'B1', 'A1'] },
+      ],
+    };
+  }
+
+  if (kind === 'cube') {
+    const s = 0.68;
+    return {
+      kind,
+      basePlaneY: -s,
+      supportsConstructions: true,
+      vertices: [
+        { id: 'A', label: 'A', pos: { x: -s, y: -s, z: -s } },
+        { id: 'B', label: 'B', pos: { x: -s, y: -s, z: s } },
+        { id: 'C', label: 'C', pos: { x: s, y: -s, z: s } },
+        { id: 'D', label: 'D', pos: { x: s, y: -s, z: -s } },
+        { id: 'A1', label: "A'", pos: { x: -s, y: s, z: -s } },
+        { id: 'B1', label: "B'", pos: { x: -s, y: s, z: s } },
+        { id: 'C1', label: "C'", pos: { x: s, y: s, z: s } },
+        { id: 'D1', label: "D'", pos: { x: s, y: s, z: -s } },
+      ],
+      edges: [
+        { from: 'A', to: 'B' },
+        { from: 'B', to: 'C' },
+        { from: 'C', to: 'D' },
+        { from: 'D', to: 'A' },
+        { from: 'A1', to: 'B1' },
+        { from: 'B1', to: 'C1' },
+        { from: 'C1', to: 'D1' },
+        { from: 'D1', to: 'A1' },
+        { from: 'A', to: 'A1' },
+        { from: 'B', to: 'B1' },
+        { from: 'C', to: 'C1' },
+        { from: 'D', to: 'D1' },
+        { from: 'A', to: 'C', aux: true, forceDashed: true },
+        { from: 'B', to: 'D', aux: true, forceDashed: true },
+      ],
+      faces: [
+        { id: 'face-abcd', label: 'Đáy ABCD', vertices: ['A', 'D', 'C', 'B'] },
+        { id: 'face-top', label: "Đáy A'B'C'D'", vertices: ['A1', 'B1', 'C1', 'D1'] },
+        { id: 'face-front', label: "Mặt BCC'B'", vertices: ['B', 'C', 'C1', 'B1'] },
+        { id: 'face-right', label: "Mặt CDD'C'", vertices: ['C', 'D', 'D1', 'C1'] },
+        { id: 'face-back', label: "Mặt DAA'D'", vertices: ['D', 'A', 'A1', 'D1'] },
+        { id: 'face-left', label: "Mặt ABB'A'", vertices: ['A', 'B', 'B1', 'A1'] },
+      ],
+    };
+  }
+
+  if (kind === 'prism-hex') {
+    const rad = 0.84;
+    const yBot = -0.76;
+    const yTop = 0.76;
+    const baseIds = ['A', 'B', 'C', 'D', 'E', 'F'] as const;
+    const topIds = ['A1', 'B1', 'C1', 'D1', 'E1', 'F1'] as const;
+    const vertices: SolidVertex[] = [];
+    for (let k = 0; k < 6; k += 1) {
+      const ang = Math.PI / 6 + (k * Math.PI) / 3;
+      const vx = Number((Math.cos(ang) * rad).toFixed(4));
+      const vz = Number((Math.sin(ang) * rad).toFixed(4));
+      vertices.push({ id: baseIds[k]!, label: baseIds[k]!, pos: { x: vx, y: yBot, z: vz } });
+    }
+    for (let k = 0; k < 6; k += 1) {
+      const ang = Math.PI / 6 + (k * Math.PI) / 3;
+      const vx = Number((Math.cos(ang) * rad).toFixed(4));
+      const vz = Number((Math.sin(ang) * rad).toFixed(4));
+      vertices.push({ id: topIds[k]!, label: `${baseIds[k]!}'`, pos: { x: vx, y: yTop, z: vz } });
+    }
+    vertices.push(
+      { id: 'O', label: 'O', pos: { x: 0, y: yBot, z: 0 }, aux: true },
+      { id: 'O1', label: "O'", pos: { x: 0, y: yTop, z: 0 }, aux: true },
+    );
+
+    const edges: SolidEdge[] = [];
+    const faces: SolidFace[] = [
+      { id: 'face-base-bot', label: 'Đáy ABCDEF', vertices: [...baseIds] },
+      { id: 'face-base-top', label: "Đáy A'B'C'D'E'F'", vertices: [...topIds].reverse() },
+    ];
+    for (let k = 0; k < 6; k += 1) {
+      const next = (k + 1) % 6;
+      edges.push(
+        { from: baseIds[k]!, to: baseIds[next]! },
+        { from: topIds[k]!, to: topIds[next]! },
+        { from: baseIds[k]!, to: topIds[k]! },
+      );
+      faces.push({
+        id: `face-lat-${k}`,
+        label: `Mặt ${baseIds[k]!}${baseIds[next]!}${baseIds[next]!}'${baseIds[k]!}'`,
+        vertices: [baseIds[next]!, baseIds[k]!, topIds[k]!, topIds[next]!],
+      });
+    }
+    edges.push(
+      { from: 'A', to: 'D', aux: true, forceDashed: true },
+      { from: 'O', to: 'O1', aux: true, forceDashed: true },
+    );
+
+    return {
+      kind,
+      basePlaneY: yBot,
+      supportsConstructions: true,
+      vertices,
+      edges,
+      faces,
+    };
+  }
+
+  if (kind === 'octahedron') {
+    const eq = 0.78;
+    const apexY = 1.02;
+    return {
+      kind,
+      basePlaneY: 0,
+      supportsConstructions: true,
+      vertices: [
+        { id: 'S', label: 'S', pos: { x: 0, y: apexY, z: 0 } },
+        { id: 'S1', label: "S'", pos: { x: 0, y: -apexY, z: 0 } },
+        { id: 'A', label: 'A', pos: { x: -eq, y: 0, z: -eq } },
+        { id: 'B', label: 'B', pos: { x: -eq, y: 0, z: eq } },
+        { id: 'C', label: 'C', pos: { x: eq, y: 0, z: eq } },
+        { id: 'D', label: 'D', pos: { x: eq, y: 0, z: -eq } },
+        { id: 'O', label: 'O', pos: { x: 0, y: 0, z: 0 }, aux: true },
+      ],
+      edges: [
+        { from: 'S', to: 'A' },
+        { from: 'S', to: 'B' },
+        { from: 'S', to: 'C' },
+        { from: 'S', to: 'D' },
+        { from: 'S1', to: 'A' },
+        { from: 'S1', to: 'B' },
+        { from: 'S1', to: 'C' },
+        { from: 'S1', to: 'D' },
+        { from: 'A', to: 'B' },
+        { from: 'B', to: 'C' },
+        { from: 'C', to: 'D' },
+        { from: 'D', to: 'A' },
+        { from: 'S', to: 'S1', aux: true, forceDashed: true },
+        { from: 'A', to: 'C', aux: true, forceDashed: true },
+        { from: 'B', to: 'D', aux: true, forceDashed: true },
+      ],
+      faces: [
+        { id: 'face-sbc', label: 'Mặt SBC', vertices: ['S', 'B', 'C'] },
+        { id: 'face-scd', label: 'Mặt SCD', vertices: ['S', 'C', 'D'] },
+        { id: 'face-sda', label: 'Mặt SDA', vertices: ['S', 'D', 'A'] },
+        { id: 'face-sab', label: 'Mặt SAB', vertices: ['S', 'A', 'B'] },
+        { id: 'face-s1cb', label: "Mặt S'BC", vertices: ['S1', 'C', 'B'] },
+        { id: 'face-s1dc', label: "Mặt S'CD", vertices: ['S1', 'D', 'C'] },
+        { id: 'face-s1ad', label: "Mặt S'DA", vertices: ['S1', 'A', 'D'] },
+        { id: 'face-s1ba', label: "Mặt S'AB", vertices: ['S1', 'B', 'A'] },
+      ],
+    };
+  }
+
+  if (kind === 'intersecting-planes') {
+    const theta = (dihedralDeg * Math.PI) / 180;
+    const baseY = -0.34;
+    const planeLen = 1.05;
+    const bx = Number((Math.cos(theta) * planeLen).toFixed(4));
+    const by = Number((baseY + Math.sin(theta) * planeLen).toFixed(4));
+    return {
+      kind,
+      basePlaneY: baseY,
+      supportsConstructions: true,
+      vertices: [
+        // Giao tuyến d đi qua M -> N
+        { id: 'M', label: 'M', pos: { x: 0, y: baseY, z: -0.92 } },
+        { id: 'N', label: 'N', pos: { x: 0, y: baseY, z: 0.92 } },
+        // Mặt phẳng ngang (α): A-B (trước) và C-D (sau giao tuyến)
+        { id: 'A', label: 'A', pos: { x: -1.04, y: baseY, z: -0.78 } },
+        { id: 'B', label: 'B', pos: { x: -0.86, y: baseY, z: 0.84 } },
+        { id: 'C', label: 'C', pos: { x: 1.04, y: baseY, z: 0.78 } },
+        { id: 'D', label: 'D', pos: { x: 0.86, y: baseY, z: -0.84 } },
+        // Mặt phẳng nghiêng (β) xuất phát từ giao tuyến d hợp góc nhị diện θ với (α)
+        { id: 'E', label: 'E', pos: { x: bx, y: by, z: -0.86 } },
+        { id: 'F', label: 'F', pos: { x: bx, y: by, z: 0.86 } },
+        { id: 'H', label: 'H', pos: { x: 0, y: baseY, z: 0 }, aux: true },
+      ],
+      edges: [
+        // Giao tuyến d đậm liền
+        { from: 'M', to: 'N' },
+        // Viền mặt phẳng (α)
+        { from: 'M', to: 'A' },
+        { from: 'A', to: 'B' },
+        { from: 'B', to: 'N' },
+        { from: 'N', to: 'C' },
+        { from: 'C', to: 'D' },
+        { from: 'D', to: 'M', forceDashed: true },
+        // Viền mặt phẳng (β)
+        { from: 'M', to: 'E' },
+        { from: 'E', to: 'F' },
+        { from: 'F', to: 'N' },
+      ],
+      faces: [
+        { id: 'face-alpha', label: 'Mặt phẳng (α)', vertices: ['A', 'D', 'C', 'B'] },
+        { id: 'face-beta', label: 'Mặt phẳng (β)', vertices: ['M', 'N', 'F', 'E'] },
+      ],
+    };
+  }
+
+  if (kind === 'frustum-cone') {
+    const r = frustumRatio;
+    return {
+      kind,
+      basePlaneY: -0.78,
+      supportsConstructions: false,
+      vertices: [
+        { id: 'O1', label: "O'", pos: { x: 0, y: 0.78, z: 0 }, aux: true },
+        { id: 'O', label: 'O', pos: { x: 0, y: -0.78, z: 0 }, aux: true },
+        { id: 'A', label: 'A', pos: { x: 0.92, y: -0.78, z: 0 } },
+        { id: 'A1', label: "A'", pos: { x: Number((0.92 * r).toFixed(3)), y: 0.78, z: 0 } },
+        { id: 'R', label: 'R', pos: { x: 0.45, y: -0.78, z: 0 }, aux: true },
+        {
+          id: 'r',
+          label: 'r',
+          pos: { x: Number((0.45 * r).toFixed(3)), y: 0.78, z: 0 },
+          aux: true,
+        },
+      ],
+      edges: [],
+      faces: [],
     };
   }
 
@@ -655,6 +1038,74 @@ function drawCurvedSolid3D(ctx: CanvasRenderingContext2D, item: Ink3DSolidItem):
     return;
   }
 
+  if (item.preset === 'frustum-cone') {
+    const topRatio = Math.max(0.3, Math.min(0.8, item.frustumRatio ?? 0.55));
+    const topY = cy - scale * 0.76;
+    const baseY = cy + scale * 0.78;
+    const rxTop = rx * topRatio;
+    const ryTop = Math.max(6, ry * topRatio);
+
+    // Đáy trên nguyên vẹn (nét liền)
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.ellipse(cx, topY, rxTop, ryTop, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Đáy dưới nửa trước (nét liền)
+    ctx.beginPath();
+    ctx.ellipse(cx, baseY, rx, ry, 0, 0, Math.PI, false);
+    ctx.stroke();
+
+    // Đáy dưới nửa sau (nét đứt khuất)
+    ctx.setLineDash(item.dashedHidden ? [6, 5] : []);
+    ctx.beginPath();
+    ctx.ellipse(cx, baseY, rx, ry, 0, Math.PI, Math.PI * 2, false);
+    ctx.stroke();
+
+    // 2 đường sinh tiếp tuyến ngoài
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(cx - rxTop, topY);
+    ctx.lineTo(cx - rx, baseY);
+    ctx.moveTo(cx + rxTop, topY);
+    ctx.lineTo(cx + rx, baseY);
+    ctx.stroke();
+
+    if (item.showAuxLines) {
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(cx, topY);
+      ctx.lineTo(cx, baseY);
+      ctx.moveTo(cx, baseY);
+      ctx.lineTo(cx + rx, baseY);
+      ctx.moveTo(cx, topY);
+      ctx.lineTo(cx + rxTop, topY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Ký hiệu góc vuông tại tâm O
+      const sq = 9;
+      ctx.beginPath();
+      ctx.moveTo(cx, baseY - sq);
+      ctx.lineTo(cx + sq, baseY - sq);
+      ctx.lineTo(cx + sq, baseY);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, topY, 2.5, 0, Math.PI * 2);
+      ctx.arc(cx, baseY, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      drawLabel(labelOf('O1', "O'"), cx - 18, topY + 4);
+      drawLabel(labelOf('O', 'O'), cx - 16, baseY + 14);
+      drawLabel(labelOf('R', 'R'), cx + rx * 0.45, baseY - 5);
+      drawLabel(labelOf('r', 'r'), cx + rxTop * 0.42, topY - 5);
+    }
+
+    drawLabel(labelOf('A', 'A'), cx + rx + 6, baseY + 4);
+    drawLabel(labelOf('A1', "A'"), cx + rxTop + 6, topY + 4);
+    return;
+  }
+
   if (item.preset === 'cylinder') {
     const topY = cy - scale * 0.78;
     const baseY = cy + scale * 0.78;
@@ -787,13 +1238,21 @@ function drawPlaneCornerArcAndLabel(
 export function renderSolid3DOnCanvas(ctx: CanvasRenderingContext2D, item: Ink3DSolidItem): void {
   ctx.save();
 
-  if (item.preset === 'cone' || item.preset === 'cylinder' || item.preset === 'sphere') {
+  if (
+    item.preset === 'cone' ||
+    item.preset === 'frustum-cone' ||
+    item.preset === 'cylinder' ||
+    item.preset === 'sphere'
+  ) {
     drawCurvedSolid3D(ctx, item);
     ctx.restore();
     return;
   }
 
-  const schema = getSolidPresetSchema(item.preset);
+  const schema = getSolidPresetSchema(item.preset, {
+    frustumRatio: item.frustumRatio,
+    dihedralAngleDeg: item.dihedralAngleDeg,
+  });
   const cx = item.x + item.width / 2;
   const cy = item.y + item.height / 2;
   const scale = Math.min(item.width, item.height) * 0.4;
@@ -916,6 +1375,116 @@ export function renderSolid3DOnCanvas(ctx: CanvasRenderingContext2D, item: Ink3D
         ctx.stroke();
         ctx.restore();
       }
+    }
+  }
+
+  // 0a. Nếu là mẫu Hai mặt phẳng cắt nhau (α) & (β) theo giao tuyến d
+  if (item.preset === 'intersecting-planes') {
+    const pA = projectedMap.get('A');
+    const pB = projectedMap.get('B');
+    const pC = projectedMap.get('C');
+    const pD = projectedMap.get('D');
+    const pM = projectedMap.get('M');
+    const pN = projectedMap.get('N');
+    const pE = projectedMap.get('E');
+    const pF = projectedMap.get('F');
+
+    if (pA && pB && pC && pD) {
+      ctx.save();
+      ctx.fillStyle = hexToRgba('#1D4ED8', 0.1);
+      ctx.beginPath();
+      ctx.moveTo(pA.x, pA.y);
+      ctx.lineTo(pB.x, pB.y);
+      ctx.lineTo(pC.x, pC.y);
+      ctx.lineTo(pD.x, pD.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      drawPlaneCornerArcAndLabel(
+        ctx,
+        pB,
+        pA,
+        pC,
+        item.showLabels ? 'α' : undefined,
+        item.color,
+        true,
+      );
+    }
+
+    if (pM && pN && pF && pE) {
+      ctx.save();
+      ctx.fillStyle = hexToRgba('#0F766E', 0.14);
+      ctx.beginPath();
+      ctx.moveTo(pM.x, pM.y);
+      ctx.lineTo(pN.x, pN.y);
+      ctx.lineTo(pF.x, pF.y);
+      ctx.lineTo(pE.x, pE.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      drawPlaneCornerArcAndLabel(
+        ctx,
+        pF,
+        pN,
+        pE,
+        item.showLabels ? 'β' : undefined,
+        '#0F766E',
+        true,
+      );
+
+      // Nhãn giao tuyến d rõ nét ở giữa M–N
+      if (item.showLabels) {
+        ctx.save();
+        ctx.font = 'italic 700 14px "Times New Roman", Georgia, serif';
+        ctx.fillStyle = '#B91C1C';
+        ctx.fillText('d', (pM.x + pN.x) / 2 - 14, (pM.y + pN.y) / 2 + 16);
+        ctx.restore();
+      }
+    }
+
+    // Ký hiệu góc nhị diện tại tâm H của giao tuyến d khi bật đường phụ
+    if (item.showAuxLines) {
+      const theta = ((item.dihedralAngleDeg ?? 65) * Math.PI) / 180;
+      const baseY = -0.34;
+      const armLen = 0.42;
+      const hPos: Vec3 = { x: 0, y: baseY, z: 0 };
+      const pAlpha3d: Vec3 = { x: armLen, y: baseY, z: 0 };
+      const pBeta3d: Vec3 = {
+        x: Math.cos(theta) * armLen,
+        y: baseY + Math.sin(theta) * armLen,
+        z: 0,
+      };
+      const h2 = projectToBox(rotatePoint3D(hPos, item.yaw, item.pitch), cx, cy, scale);
+      const a2 = projectToBox(rotatePoint3D(pAlpha3d, item.yaw, item.pitch), cx, cy, scale);
+      const b2 = projectToBox(rotatePoint3D(pBeta3d, item.yaw, item.pitch), cx, cy, scale);
+
+      ctx.save();
+      ctx.strokeStyle = '#B91C1C';
+      ctx.lineWidth = 1.35;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(h2.x, h2.y);
+      ctx.lineTo(a2.x, a2.y);
+      ctx.moveTo(h2.x, h2.y);
+      ctx.lineTo(b2.x, b2.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (Math.abs((item.dihedralAngleDeg ?? 65) - 90) <= 1) {
+        const sqLen = 0.16;
+        const sqA: Vec3 = { x: sqLen, y: baseY, z: 0 };
+        const sqB: Vec3 = { x: 0, y: baseY + sqLen, z: 0 };
+        const sqC: Vec3 = { x: sqLen, y: baseY + sqLen, z: 0 };
+        const sqA2 = projectToBox(rotatePoint3D(sqA, item.yaw, item.pitch), cx, cy, scale);
+        const sqB2 = projectToBox(rotatePoint3D(sqB, item.yaw, item.pitch), cx, cy, scale);
+        const sqC2 = projectToBox(rotatePoint3D(sqC, item.yaw, item.pitch), cx, cy, scale);
+        ctx.beginPath();
+        ctx.moveTo(sqA2.x, sqA2.y);
+        ctx.lineTo(sqC2.x, sqC2.y);
+        ctx.lineTo(sqB2.x, sqB2.y);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
   }
 
@@ -1290,7 +1859,10 @@ export function hitTestSolid3DScene(
     return null;
   }
 
-  const schema = getSolidPresetSchema(item.preset);
+  const schema = getSolidPresetSchema(item.preset, {
+    frustumRatio: item.frustumRatio,
+    dihedralAngleDeg: item.dihedralAngleDeg,
+  });
   if (!schema.supportsConstructions) return null;
 
   const cx = item.x + item.width / 2;

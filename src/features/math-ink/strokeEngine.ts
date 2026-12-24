@@ -63,6 +63,8 @@ export interface PenHoverCursorState {
   readonly radius: number;
   readonly color: string;
   readonly isEraser?: boolean;
+  readonly isErasing?: boolean;
+  readonly isDarkSurface?: boolean;
 }
 
 export const MIN_POINT_DEDUP_DISTANCE_PX = 0.5;
@@ -113,7 +115,9 @@ export function extractCoalescedCanvasPoints(
   const baseNow =
     typeof fallbackNowMs === 'number' && Number.isFinite(fallbackNowMs)
       ? fallbackNowMs
-      : typeof event.timeStamp === 'number' && Number.isFinite(event.timeStamp) && event.timeStamp > 0
+      : typeof event.timeStamp === 'number' &&
+          Number.isFinite(event.timeStamp) &&
+          event.timeStamp > 0
         ? event.timeStamp
         : Date.now();
 
@@ -124,12 +128,12 @@ export function extractCoalescedCanvasPoints(
     const y = ((sample.clientY - rect.top) / safeH) * pageHeight;
     const rawP = sample.pressure;
     const pressure =
-      typeof rawP === 'number' && Number.isFinite(rawP) && rawP > 0 ? clamp(rawP, 0.01, 1) : undefined;
+      typeof rawP === 'number' && Number.isFinite(rawP) && rawP > 0
+        ? clamp(rawP, 0.01, 1)
+        : undefined;
     const rawTs = sample.timeStamp;
     const timestamp =
-      typeof rawTs === 'number' && Number.isFinite(rawTs) && rawTs > 0
-        ? rawTs
-        : baseNow + i * 4;
+      typeof rawTs === 'number' && Number.isFinite(rawTs) && rawTs > 0 ? rawTs : baseNow + i * 4;
     points.push({ x, y, pressure, timestamp });
   }
 
@@ -193,10 +197,7 @@ export function pushAdaptiveStrokePoint(
 
   // Khử điểm trùng < 0.5px
   const distFromRaw = Math.hypot(raw.x - state.lastRaw.x, raw.y - state.lastRaw.y);
-  const distFromFiltered = Math.hypot(
-    raw.x - state.lastFiltered.x,
-    raw.y - state.lastFiltered.y,
-  );
+  const distFromFiltered = Math.hypot(raw.x - state.lastFiltered.x, raw.y - state.lastFiltered.y);
   if (distFromRaw < minDist && distFromFiltered < minDist) {
     return null;
   }
@@ -567,9 +568,7 @@ export function buildVariableWidthOutline(
     const dEnd = totalLen - dStart;
 
     const startFactor =
-      startTaperDist > 0.5 && dStart < startTaperDist
-        ? 0.55 + 0.45 * (dStart / startTaperDist)
-        : 1;
+      startTaperDist > 0.5 && dStart < startTaperDist ? 0.55 + 0.45 * (dStart / startTaperDist) : 1;
     const endFactor =
       endTaperDist > 0.5 && dEnd < endTaperDist
         ? 0.38 + 0.62 * Math.pow(dEnd / endTaperDist, 0.85)
@@ -659,25 +658,64 @@ export function fillVariableWidthOutline(
 }
 
 /**
- * Vẽ con trỏ vòng tròn mảnh 1px của đầu bút cảm ứng trên lớp canvas động khi rê bút hover.
+ * Vẽ con trỏ vòng tròn đầu bút / vòng viền đầu tẩy 1:1 trên lớp canvas động.
+ * Với công cụ Tẩy: vẽ viền kép tương phản trên cả nền giấy sáng và bảng tối thông minh,
+ * kèm nền đỏ mờ khi đang nhấn giữ tẩy để phân biệt rõ trạng thái đang xóa.
  */
 export function renderPenHoverCursor(
   ctx: CanvasRenderingContext2D,
   cursor: PenHoverCursorState,
 ): void {
   ctx.save();
-  const radius = Math.max(2, cursor.radius);
-  ctx.beginPath();
-  ctx.arc(cursor.x, cursor.y, radius, 0, Math.PI * 2);
-  ctx.lineWidth = 1;
+  const radius = Math.max(cursor.isEraser ? 4 : 2, cursor.radius);
   if (cursor.isEraser) {
-    ctx.strokeStyle = 'rgba(185, 28, 28, 0.85)';
-    ctx.setLineDash([3, 2]);
+    const isDark = cursor.isDarkSurface === true;
+    const isErasing = cursor.isErasing === true;
+
+    // Nền đỏ mờ nhẹ khi đang ấn kéo tẩy
+    if (isErasing) {
+      ctx.beginPath();
+      ctx.arc(cursor.x, cursor.y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.10)';
+      ctx.fill();
+    }
+
+    // Viền ngoài mảnh màu tương phản ngược (1.5px) đảm bảo nổi bật trên mọi nền & mọi màu mực
+    ctx.beginPath();
+    ctx.arc(cursor.x, cursor.y, radius + 0.75, 0, Math.PI * 2);
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([]);
+    ctx.strokeStyle = isDark ? 'rgba(15, 23, 42, 0.88)' : 'rgba(255, 255, 255, 0.92)';
+    ctx.stroke();
+
+    // Viền trong nét đứt [4, 3] bám đúng bán kính hit-test thực tế
+    ctx.beginPath();
+    ctx.arc(cursor.x, cursor.y, radius, 0, Math.PI * 2);
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = isErasing
+      ? isDark
+        ? 'rgba(248, 113, 113, 0.95)'
+        : 'rgba(220, 38, 38, 0.92)'
+      : isDark
+        ? 'rgba(241, 245, 249, 0.92)'
+        : 'rgba(15, 23, 42, 0.85)';
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = 'rgba(239, 68, 68, 0.08)';
+
+    // Chấm tâm nhỏ giúp căn chuẩn tâm tẩy khi dùng cursor: none
+    ctx.beginPath();
+    ctx.arc(cursor.x, cursor.y, 1.5, 0, Math.PI * 2);
+    ctx.fillStyle = isErasing
+      ? 'rgba(239, 68, 68, 0.9)'
+      : isDark
+        ? 'rgba(241, 245, 249, 0.8)'
+        : 'rgba(15, 23, 42, 0.65)';
     ctx.fill();
   } else {
+    ctx.beginPath();
+    ctx.arc(cursor.x, cursor.y, radius, 0, Math.PI * 2);
+    ctx.lineWidth = 1;
     ctx.strokeStyle = cursor.color;
     ctx.globalAlpha = 0.85;
     ctx.stroke();
@@ -811,8 +849,7 @@ export function doesEraserSegmentHitStroke(
     const p0 = pts[i]!;
     const p1 = pts[i + 1]!;
     if (
-      segmentToSegmentDistSq(segA.x, segA.y, segB.x, segB.y, p0.x, p0.y, p1.x, p1.y) <=
-      thresholdSq
+      segmentToSegmentDistSq(segA.x, segA.y, segB.x, segB.y, p0.x, p0.y, p1.x, p1.y) <= thresholdSq
     ) {
       return true;
     }
