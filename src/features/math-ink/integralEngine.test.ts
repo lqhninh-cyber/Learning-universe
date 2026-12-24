@@ -4,22 +4,29 @@ import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { InkFloatingToolbar } from '@/components/math-ink/TeachStudioBar';
 import {
+  advanceIntegralAnimationFrame,
   applySpaceCut,
+  clearIntegralMetricsCache,
   computeIntegralMetrics,
   createBlankInkPage,
   createDefaultIntegralVisual,
+  createInitialIntegralAnimationState,
   DEFAULT_PEN_PRESETS,
   duplicateUnifiedSelectionOnPage,
   formatIntegralValue,
+  getCachedIntegralBundle,
   getEditableObjectKind,
+  getIntegralCacheSize,
   hitTestPageObjects,
   INTEGRAL_VISUAL_PRESETS,
   integrateSimpson,
   parseIntegralBound,
   renderIntegralVisual,
+  RIEMANN_ANIM_STEPS,
   scaleUnifiedSelectionOnPage,
   selectActiveInkPage,
   useInkNotebookStore,
+  type InkIntegralVisualItem,
   type InkPage,
 } from '@/features/math-ink';
 import { MathInkPage } from '@/pages/math-ink/MathInkPage';
@@ -270,5 +277,149 @@ describe('integralEngine — Ứng dụng Tích phân (S & V) & Tinh gọn menu 
     expect(inserted[0]!.mode).toBe('revolution-3d');
     expect(inserted[0]!.fExpr).toBe('sqrt(x)');
     expect(inserted[0]!.gExpr).toBe('x^2');
+
+    // Kích hoạt Chế độ Trình diễn 60fps ngay trên thẻ vừa chèn -> thanh điều khiển Portal zIndex 9990 -> tua & chốt khung hình (1 mốc Undo)
+    const undoBeforeLive = useInkNotebookStore.getState().undoStack.length;
+    fireEvent.click(screen.getByTestId('object-mini-live-btn'));
+    expect(screen.getByTestId('integral-live-stage-overlay')).toBeInTheDocument();
+
+    const controlBar = screen.getByTestId('integral-live-control-bar');
+    expect(controlBar.parentElement).toBe(document.body);
+    expect(controlBar.style.zIndex).toBe('9990');
+
+    fireEvent.click(screen.getByTestId('live-integral-speed-btn'));
+    expect(screen.getByTestId('live-integral-speed-btn')).toHaveTextContent('2×');
+
+    fireEvent.change(screen.getByTestId('live-integral-scrubber'), { target: { value: '180' } });
+    fireEvent.click(screen.getByTestId('live-integral-commit-btn'));
+
+    expect(screen.queryByTestId('integral-live-stage-overlay')).not.toBeInTheDocument();
+    const afterCommit = selectActiveInkPage(useInkNotebookStore.getState()).integralVisuals![0]!;
+    expect(afterCommit.sweepAngle).toBe(180);
+    expect(useInkNotebookStore.getState().undoStack.length).toBe(undoBeforeLive + 1);
+  });
+
+  it('formatIntegralValue: nhận diện đúng bội π và π², triệt tiêu hoàn toàn phân số giả như 22π/7 hay 101π/11', () => {
+    const piSq = formatIntegralValue(Math.PI * Math.PI, true);
+    expect(piSq).toContain('(π²)');
+    expect(piSq).not.toContain('22π/7');
+
+    expect(formatIntegralValue((Math.PI * Math.PI) / 2, true)).toContain('(π²/2)');
+    expect(formatIntegralValue((2 * Math.PI * Math.PI) / 3, true)).toContain('(2π²/3)');
+
+    // Giá trị vô tỉ không phải bội đẹp của π / π² -> chỉ hiển thị số thập phân gọn
+    const irr = formatIntegralValue(28.85, true);
+    expect(irr).toBe('28.85');
+    expect(irr).not.toContain('π');
+    expect(irr).not.toContain('101π/11');
+
+    // Các bội đẹp kinh điển của π
+    expect(formatIntegralValue((3 * Math.PI) / 10, true)).toContain('(3π/10)');
+    expect(formatIntegralValue(Math.PI / 3, true)).toContain('(π/3)');
+    expect(formatIntegralValue(4 * Math.PI, true)).toContain('(4π)');
+
+    // Kiểm tra trực tiếp trường hợp thực chiến: f(x) = sin(x) trên [0, 2π] quay quanh Ox => Vx = π² ≈ 9.87 (π²)
+    const sinVol = computeIntegralMetrics({
+      fExpr: 'sin(x)',
+      gExpr: '0',
+      aExpr: '0',
+      bExpr: '2*pi',
+      crossSectionShape: 'square',
+    });
+    expect(formatIntegralValue(sinVol.volumeOx, true)).toBe('9.87 (π²)');
+  });
+
+  it('cache mẫu hàm & metrics 60fps + bộ tiến hóa khung hình advanceIntegralAnimationFrame cho cả 3 chế độ', () => {
+    clearIntegralMetricsCache();
+    expect(getIntegralCacheSize()).toBe(0);
+
+    const revItem: InkIntegralVisualItem = {
+      id: 'anim-rev',
+      x: 0,
+      y: 0,
+      ...createDefaultIntegralVisual('washer-ox'),
+      sweepAngle: 350,
+      sliceT: 0.2,
+      yaw: 30,
+    };
+
+    const first = getCachedIntegralBundle(revItem);
+    expect(first.cacheHit).toBe(false);
+    expect(first.samples).not.toBeNull();
+    expect(getIntegralCacheSize()).toBe(1);
+
+    // Đổi góc xoay yaw/sweepAngle -> vẫn hit cache, không tính lại Simpson
+    const rotatedRev: InkIntegralVisualItem = { ...revItem, yaw: 120, sweepAngle: 90 };
+    const second = getCachedIntegralBundle(rotatedRev);
+    expect(second.cacheHit).toBe(true);
+    expect(getIntegralCacheSize()).toBe(1);
+
+    // 1. revolution-3d: sweep tăng lên 360° và giữ pause 0.8s rồi lặp về 0°
+    let anim = createInitialIntegralAnimationState();
+    const stepSweep1 = advanceIntegralAnimationFrame(revItem, anim, 0.1);
+    expect(stepSweep1.nextItem.sweepAngle).toBe(360);
+    expect(stepSweep1.nextAnim.holdSec).toBeCloseTo(0.8, 3);
+    // Sau đúng 9 nhịp 0.09s (0.81s > 0.8s hold) -> đặt lại về 0°, nhịp tiếp theo tăng lại từ 0°
+    let heldItem = stepSweep1.nextItem;
+    let heldAnim = stepSweep1.nextAnim;
+    for (let k = 0; k < 9; k += 1) {
+      const next = advanceIntegralAnimationFrame(heldItem, heldAnim, 0.09);
+      heldItem = next.nextItem;
+      heldAnim = next.nextAnim;
+    }
+    expect(heldItem.sweepAngle).toBe(0);
+    const restarted = advanceIntegralAnimationFrame(heldItem, heldAnim, 0.09);
+    expect(restarted.nextItem.sweepAngle).toBeGreaterThan(0);
+    expect(restarted.nextItem.sweepAngle).toBeLessThan(20);
+
+    // revolution-3d: slice & orbit
+    const sliceStep = advanceIntegralAnimationFrame(revItem, { ...anim, revKind: 'slice' }, 0.1);
+    expect(sliceStep.nextItem.sliceEnabled).toBe(true);
+    expect(sliceStep.nextItem.sliceT).toBeGreaterThan(revItem.sliceT!);
+
+    const orbitStep = advanceIntegralAnimationFrame(
+      revItem,
+      { ...anim, revKind: 'orbit', speed: 2 },
+      0.1,
+    );
+    expect(orbitStep.nextItem.yaw).toBeGreaterThan(revItem.yaw!);
+
+    // 2. area-2d: tự bật Riemann và tăng theo bậc RIEMANN_ANIM_STEPS
+    const areaItem: InkIntegralVisualItem = {
+      id: 'anim-area',
+      x: 0,
+      y: 0,
+      ...createDefaultIntegralVisual('sin-sign-change'),
+      riemannEnabled: false,
+      riemannCount: RIEMANN_ANIM_STEPS[0],
+    };
+    let aItem = areaItem;
+    let aAnim = createInitialIntegralAnimationState();
+    for (let k = 0; k < 8; k += 1) {
+      const next = advanceIntegralAnimationFrame(aItem, aAnim, 0.09);
+      aItem = next.nextItem;
+      aAnim = next.nextAnim;
+    }
+    expect(aItem.riemannEnabled).toBe(true);
+    expect(aItem.riemannCount).toBe(RIEMANN_ANIM_STEPS[1]);
+
+    // 3. cross-section-3d: trượt lát cắt & dựng dần revealRatio
+    const crossItem: InkIntegralVisualItem = {
+      id: 'anim-cross',
+      x: 0,
+      y: 0,
+      ...createDefaultIntegralVisual('equilateral-cross'),
+      sliceT: 0.25,
+    };
+    const crossSlice = advanceIntegralAnimationFrame(
+      crossItem,
+      { ...anim, crossKind: 'slice' },
+      0.1,
+    );
+    expect(crossSlice.nextItem.sliceT).toBeGreaterThan(0.25);
+
+    anim = { ...anim, crossKind: 'build', revealRatio: 0.2 };
+    const crossBuild = advanceIntegralAnimationFrame(crossItem, anim, 0.1);
+    expect(crossBuild.nextAnim.revealRatio).toBeGreaterThan(0.2);
   });
 });

@@ -358,6 +358,303 @@ export interface ComputedIntegralMetrics {
   readonly riemannSum: number | null;
 }
 
+export interface CachedIntegralSampleSet {
+  readonly uSamples: number;
+  readonly xs: readonly number[];
+  readonly fs: readonly number[];
+  readonly gs: readonly number[];
+  readonly maxRadiusOx: number;
+  readonly maxRadiusOy: number;
+  readonly minY: number;
+  readonly maxY: number;
+}
+
+interface IntegralCacheEntry {
+  readonly baseMetrics: ComputedIntegralMetrics;
+  readonly samples: CachedIntegralSampleSet | null;
+}
+
+const INTEGRAL_CACHE_MAX = 64;
+const integralMetricsCache = new Map<string, IntegralCacheEntry>();
+
+export function getIntegralCacheKey(
+  input: Pick<
+    InkIntegralVisualItem,
+    'fExpr' | 'gExpr' | 'aExpr' | 'bExpr' | 'mode' | 'revolutionAxis' | 'crossSectionShape'
+  >,
+): string {
+  return [
+    input.fExpr.trim(),
+    input.gExpr.trim(),
+    input.aExpr.trim(),
+    input.bExpr.trim(),
+    input.mode ?? 'area-2d',
+    input.revolutionAxis ?? 'ox',
+    input.crossSectionShape ?? 'square',
+  ].join('|');
+}
+
+export function clearIntegralMetricsCache(): void {
+  integralMetricsCache.clear();
+}
+
+export function getIntegralCacheSize(): number {
+  return integralMetricsCache.size;
+}
+
+function buildSampleSet(metrics: ComputedIntegralMetrics): CachedIntegralSampleSet | null {
+  if (!metrics.ok || !metrics.fFn || !metrics.gFn) return null;
+  const uSamples = 40;
+  const xs: number[] = [];
+  const fs: number[] = [];
+  const gs: number[] = [];
+  let maxRadiusOx = 0.25;
+  let maxRadiusOy = 0.25;
+  let minY = 0;
+  let maxY = 0;
+
+  for (let i = 0; i <= uSamples; i += 1) {
+    const x = metrics.lo + (i / uSamples) * (metrics.hi - metrics.lo);
+    const fv = metrics.fFn(x);
+    const gv = metrics.gFn(x);
+    const safeF = Number.isFinite(fv) ? Math.max(-50, Math.min(50, fv)) : 0;
+    const safeG = Number.isFinite(gv) ? Math.max(-50, Math.min(50, gv)) : 0;
+    xs.push(x);
+    fs.push(safeF);
+    gs.push(safeG);
+    maxRadiusOx = Math.max(maxRadiusOx, Math.abs(safeF), metrics.hasG ? Math.abs(safeG) : 0);
+    maxRadiusOy = Math.max(maxRadiusOy, Math.abs(x));
+    minY = Math.min(minY, safeF, metrics.hasG ? safeG : 0);
+    maxY = Math.max(maxY, safeF, metrics.hasG ? safeG : 0);
+  }
+
+  return { uSamples, xs, fs, gs, maxRadiusOx, maxRadiusOy, minY, maxY };
+}
+
+/**
+ * Lấy metrics + mẫu hàm đã cache theo khóa (fExpr|gExpr|a|b|mode|axis|crossSection)
+ * để vòng lặp rAF 60fps không phải parse lại biểu thức hay chạy lại integrateSimpson ở mỗi khung hình.
+ */
+export function getCachedIntegralBundle(
+  input: Pick<
+    InkIntegralVisualItem,
+    | 'fExpr'
+    | 'gExpr'
+    | 'aExpr'
+    | 'bExpr'
+    | 'mode'
+    | 'revolutionAxis'
+    | 'crossSectionShape'
+    | 'riemannEnabled'
+    | 'riemannCount'
+    | 'riemannRule'
+  >,
+): {
+  readonly metrics: ComputedIntegralMetrics;
+  readonly samples: CachedIntegralSampleSet | null;
+  readonly cacheHit: boolean;
+} {
+  const key = getIntegralCacheKey(input);
+  let entry = integralMetricsCache.get(key);
+  const cacheHit = Boolean(entry);
+
+  if (!entry) {
+    const baseMetrics = computeIntegralMetrics({
+      fExpr: input.fExpr,
+      gExpr: input.gExpr,
+      aExpr: input.aExpr,
+      bExpr: input.bExpr,
+      crossSectionShape: input.crossSectionShape,
+      riemannEnabled: false,
+    });
+    const samples = buildSampleSet(baseMetrics);
+    entry = { baseMetrics, samples };
+    if (integralMetricsCache.size >= INTEGRAL_CACHE_MAX) {
+      const oldest = integralMetricsCache.keys().next().value;
+      if (oldest !== undefined) integralMetricsCache.delete(oldest);
+    }
+    integralMetricsCache.set(key, entry);
+  }
+
+  const base = entry.baseMetrics;
+  if (!input.riemannEnabled || !base.ok || !base.fFn || !base.gFn) {
+    return { metrics: base, samples: entry.samples, cacheHit };
+  }
+
+  const riemannSum = computeRiemannSum(
+    base.fFn,
+    base.gFn,
+    base.a,
+    base.b,
+    input.riemannCount ?? 12,
+    input.riemannRule ?? 'mid',
+  );
+  return {
+    metrics: { ...base, riemannSum },
+    samples: entry.samples,
+    cacheHit,
+  };
+}
+
+export type IntegralRevolutionAnimKind = 'sweep' | 'slice' | 'orbit';
+export type IntegralCrossAnimKind = 'slice' | 'build';
+export type IntegralAnimSpeed = 0.5 | 1 | 2;
+
+export const RIEMANN_ANIM_STEPS = [4, 6, 8, 12, 16, 24, 36, 40] as const;
+
+export interface IntegralAnimationState {
+  readonly revKind: IntegralRevolutionAnimKind;
+  readonly crossKind: IntegralCrossAnimKind;
+  readonly speed: IntegralAnimSpeed;
+  readonly holdSec: number;
+  readonly riemannAccumSec: number;
+  readonly revealRatio: number;
+}
+
+export function createInitialIntegralAnimationState(): IntegralAnimationState {
+  return {
+    revKind: 'sweep',
+    crossKind: 'slice',
+    speed: 1,
+    holdSec: 0,
+    riemannAccumSec: 0,
+    revealRatio: 1,
+  };
+}
+
+/**
+ * Hàm thuần tiến hóa 1 bước khung hình 60fps cho cả 3 chế độ Tròn xoay 3D, Diện tích 2D (Riemann) và Thiết diện S(x).
+ */
+export function advanceIntegralAnimationFrame(
+  item: InkIntegralVisualItem,
+  anim: IntegralAnimationState,
+  rawDtSec: number,
+): {
+  readonly nextItem: InkIntegralVisualItem;
+  readonly nextAnim: IntegralAnimationState;
+} {
+  const dt = Math.max(0, Math.min(0.1, rawDtSec));
+  if (dt <= 0) return { nextItem: item, nextAnim: anim };
+
+  if (item.mode === 'revolution-3d') {
+    if (anim.revKind === 'sweep') {
+      const curSweep = item.sweepAngle ?? 0;
+      if (anim.holdSec > 0) {
+        const remaining = anim.holdSec - dt;
+        if (remaining > 0) {
+          return {
+            nextItem: { ...item, sweepAngle: 360 },
+            nextAnim: { ...anim, holdSec: remaining },
+          };
+        }
+        return {
+          nextItem: { ...item, sweepAngle: 0 },
+          nextAnim: { ...anim, holdSec: 0 },
+        };
+      }
+      const nextSweep = curSweep + 105 * dt * anim.speed;
+      if (nextSweep >= 360) {
+        return {
+          nextItem: { ...item, sweepAngle: 360 },
+          nextAnim: { ...anim, holdSec: 0.8 },
+        };
+      }
+      return {
+        nextItem: { ...item, sweepAngle: Number(nextSweep.toFixed(1)) },
+        nextAnim: anim,
+      };
+    }
+
+    if (anim.revKind === 'slice') {
+      const curT = item.sliceT ?? 0.05;
+      let nextT = curT + 0.28 * dt * anim.speed;
+      if (nextT > 0.96) nextT = 0.04;
+      return {
+        nextItem: {
+          ...item,
+          sliceEnabled: true,
+          sliceT: Number(nextT.toFixed(4)),
+        },
+        nextAnim: anim,
+      };
+    }
+
+    // 'orbit'
+    const nextYaw = ((item.yaw ?? 30) + 46 * dt * anim.speed) % 360;
+    return {
+      nextItem: { ...item, yaw: Number(nextYaw.toFixed(2)) },
+      nextAnim: anim,
+    };
+  }
+
+  if (item.mode === 'area-2d') {
+    const curCount = item.riemannCount ?? RIEMANN_ANIM_STEPS[0];
+    const stepDuration = curCount >= 40 ? 1.15 : 0.65;
+    const nextAccum = anim.riemannAccumSec + dt * anim.speed;
+    if (nextAccum < stepDuration) {
+      return {
+        nextItem: item.riemannEnabled ? item : { ...item, riemannEnabled: true },
+        nextAnim: { ...anim, riemannAccumSec: nextAccum },
+      };
+    }
+    const curIdx = RIEMANN_ANIM_STEPS.findIndex((n) => n >= curCount);
+    const nextIdx = curIdx === -1 || curIdx >= RIEMANN_ANIM_STEPS.length - 1 ? 0 : curIdx + 1;
+    return {
+      nextItem: {
+        ...item,
+        riemannEnabled: true,
+        riemannCount: RIEMANN_ANIM_STEPS[nextIdx]!,
+      },
+      nextAnim: { ...anim, riemannAccumSec: 0 },
+    };
+  }
+
+  // 'cross-section-3d'
+  if (anim.crossKind === 'build') {
+    if (anim.holdSec > 0) {
+      const remaining = anim.holdSec - dt;
+      if (remaining > 0) {
+        return {
+          nextItem: { ...item, sliceEnabled: true },
+          nextAnim: { ...anim, holdSec: remaining, revealRatio: 1 },
+        };
+      }
+      return {
+        nextItem: { ...item, sliceEnabled: true, sliceT: 0.06 },
+        nextAnim: { ...anim, holdSec: 0, revealRatio: 0.06 },
+      };
+    }
+    const nextReveal = anim.revealRatio + 0.34 * dt * anim.speed;
+    if (nextReveal >= 1) {
+      return {
+        nextItem: { ...item, sliceEnabled: true, sliceT: 0.95 },
+        nextAnim: { ...anim, revealRatio: 1, holdSec: 0.7 },
+      };
+    }
+    return {
+      nextItem: {
+        ...item,
+        sliceEnabled: true,
+        sliceT: Number(Math.max(0.05, Math.min(0.95, nextReveal)).toFixed(4)),
+      },
+      nextAnim: { ...anim, revealRatio: Number(nextReveal.toFixed(4)) },
+    };
+  }
+
+  // cross-section 'slice'
+  const curT = item.sliceT ?? 0.05;
+  let nextT = curT + 0.28 * dt * anim.speed;
+  if (nextT > 0.95) nextT = 0.05;
+  return {
+    nextItem: {
+      ...item,
+      sliceEnabled: true,
+      sliceT: Number(nextT.toFixed(4)),
+    },
+    nextAnim: { ...anim, revealRatio: 1 },
+  };
+}
+
 function isTrivialZeroExpr(expr: string): boolean {
   const cleaned = expr.trim().replace(/\s+/g, '');
   return cleaned === '' || cleaned === '0' || cleaned === '+0' || cleaned === '-0';
@@ -497,8 +794,21 @@ function gcd(a: number, b: number): number {
   return Math.max(1, x);
 }
 
+function formatSymbolicFraction(p: number, q: number, symbol: string): string {
+  const g = gcd(p, q);
+  const sp = p / g;
+  const sq = q / g;
+  const signStr = sp < 0 ? '−' : '';
+  const ap = Math.abs(sp);
+  if (sq === 1) {
+    return ap === 1 ? `${signStr}${symbol}` : `${signStr}${ap}${symbol}`;
+  }
+  return ap === 1 ? `${signStr}${symbol}/${sq}` : `${signStr}${ap}${symbol}/${sq}`;
+}
+
 /**
- * Định dạng kết quả số đẹp + tự nhận diện bội phân số đơn giản của π (VD: 12.57 (4π), 1.05 (π/3), 0.94 (3π/10)).
+ * Định dạng kết quả số đẹp + tự nhận diện chính xác bội đẹp của π (VD: 4π, π/3, 3π/10) và π² (VD: π², π²/2).
+ * Ngưỡng sai số chặt (< 5e-4) và giới hạn mẫu số/tử số để triệt tiêu hoàn toàn phân số giả như 22π/7 hay 101π/11.
  */
 export function formatIntegralValue(value: number | null, detectPiMultiple = false): string {
   if (value === null || !Number.isFinite(value)) return '—';
@@ -508,44 +818,69 @@ export function formatIntegralValue(value: number | null, detectPiMultiple = fal
     return decimalStr;
   }
 
-  const ratio = normalized / Math.PI;
-  // Kiểm tra bội phân số p/q của π với mẫu số 1..15
-  let bestMatch: { readonly err: number; readonly label: string } | null = null;
-  for (let q = 1; q <= 15; q += 1) {
-    const p = Math.round(ratio * q);
-    if (p === 0 || Math.abs(p) > 120) continue;
-    const err = Math.abs(ratio - p / q);
-    if (err < 1.8e-3 && (!bestMatch || err < bestMatch.err)) {
-      const g = gcd(p, q);
-      const sp = p / g;
-      const sq = q / g;
-      const signStr = sp < 0 ? '−' : '';
-      const ap = Math.abs(sp);
-      let label: string;
-      if (sq === 1) {
-        label = ap === 1 ? `${signStr}π` : `${signStr}${ap}π`;
-      } else {
-        label = ap === 1 ? `${signStr}π/${sq}` : `${signStr}${ap}π/${sq}`;
-      }
-      bestMatch = { err, label };
+  const TOL = 5e-4;
+
+  // 1. Kiểm tra bội phân số đẹp p/q của π (q <= 8 hoặc q = 10, |p| <= 24, sai số < 5e-4)
+  const ratioPi = normalized / Math.PI;
+  let bestPi: { readonly err: number; readonly q: number; readonly label: string } | null = null;
+  const allowedPiDenoms = [1, 2, 3, 4, 5, 6, 7, 8, 10] as const;
+  for (const q of allowedPiDenoms) {
+    const p = Math.round(ratioPi * q);
+    if (p === 0 || Math.abs(p) > 24) continue;
+    const g = gcd(p, q);
+    const sq = q / g;
+    const sp = p / g;
+    if (Math.abs(sp) > 24) continue;
+    const err = Math.abs(ratioPi - sp / sq);
+    if (
+      err < TOL &&
+      (!bestPi || err < bestPi.err - 1e-7 || (Math.abs(err - bestPi.err) <= 1e-7 && sq < bestPi.q))
+    ) {
+      bestPi = { err, q: sq, label: formatSymbolicFraction(sp, sq, 'π') };
+    }
+  }
+  if (bestPi) {
+    return `${decimalStr} (${bestPi.label})`;
+  }
+
+  // 2. Kiểm tra bội phân số đẹp p/q của π² (q <= 8, |p| <= 16, sai số < 5e-4)
+  const ratioPi2 = normalized / (Math.PI * Math.PI);
+  let bestPi2: { readonly err: number; readonly q: number; readonly label: string } | null = null;
+  for (let q = 1; q <= 8; q += 1) {
+    const p = Math.round(ratioPi2 * q);
+    if (p === 0 || Math.abs(p) > 16) continue;
+    const g = gcd(p, q);
+    const sq = q / g;
+    const sp = p / g;
+    if (Math.abs(sp) > 16) continue;
+    const err = Math.abs(ratioPi2 - sp / sq);
+    if (
+      err < TOL &&
+      (!bestPi2 ||
+        err < bestPi2.err - 1e-7 ||
+        (Math.abs(err - bestPi2.err) <= 1e-7 && sq < bestPi2.q))
+    ) {
+      bestPi2 = { err, q: sq, label: formatSymbolicFraction(sp, sq, 'π²') };
+    }
+  }
+  if (bestPi2) {
+    return `${decimalStr} (${bestPi2.label})`;
+  }
+
+  // 3. Kiểm tra các hằng căn kinh điển đi kèm π (√2π, √3π, √5π) với ngưỡng chặt < 5e-4
+  const sqrtCandidates: readonly { readonly k: number; readonly sym: string }[] = [
+    { k: Math.SQRT2, sym: '√2π' },
+    { k: Math.sqrt(3), sym: '√3π' },
+    { k: Math.sqrt(5), sym: '√5π' },
+  ];
+  for (const c of sqrtCandidates) {
+    if (Math.abs(Math.abs(ratioPi) - c.k) < TOL) {
+      const label = ratioPi < 0 ? `−${c.sym}` : c.sym;
+      return `${decimalStr} (${label})`;
     }
   }
 
-  if (!bestMatch) {
-    const sqrtCandidates: readonly { readonly k: number; readonly sym: string }[] = [
-      { k: Math.SQRT2, sym: '√2π' },
-      { k: Math.sqrt(3), sym: '√3π' },
-      { k: Math.sqrt(5), sym: '√5π' },
-    ];
-    for (const c of sqrtCandidates) {
-      if (Math.abs(Math.abs(ratio) - c.k) < 2e-3) {
-        bestMatch = { err: 0, label: ratio < 0 ? `−${c.sym}` : c.sym };
-        break;
-      }
-    }
-  }
-
-  return bestMatch ? `${decimalStr} (${bestMatch.label})` : decimalStr;
+  return decimalStr;
 }
 
 function formatTickNumber(v: number): string {
@@ -996,6 +1331,7 @@ function renderRevolution3DMode(
   ctx: CanvasRenderingContext2D,
   item: InkIntegralVisualItem,
   metrics: ComputedIntegralMetrics,
+  cachedSamples: CachedIntegralSampleSet | null,
   plotX: number,
   plotY: number,
   plotW: number,
@@ -1011,32 +1347,13 @@ function renderRevolution3DMode(
   const sweepDeg = Math.max(0, Math.min(360, item.sweepAngle ?? 300));
   const sweepRad = (sweepDeg * Math.PI) / 180;
 
-  // Lấy mẫu bán kính và biên độ 3D để chuẩn hóa vừa khít hộp
-  const uSamples = 36;
-  const xs: number[] = [];
-  const fs: number[] = [];
-  const gs: number[] = [];
-  let maxRadius = 0.25;
-  let minYVal = 0;
-  let maxYVal = 0;
-
-  for (let i = 0; i <= uSamples; i += 1) {
-    const x = lo + (i / uSamples) * (hi - lo);
-    const fv = fFn(x);
-    const gv = gFn(x);
-    const safeF = Number.isFinite(fv) ? Math.max(-50, Math.min(50, fv)) : 0;
-    const safeG = Number.isFinite(gv) ? Math.max(-50, Math.min(50, gv)) : 0;
-    xs.push(x);
-    fs.push(safeF);
-    gs.push(safeG);
-    if (axis === 'ox') {
-      maxRadius = Math.max(maxRadius, Math.abs(safeF), hasG ? Math.abs(safeG) : 0);
-    } else {
-      maxRadius = Math.max(maxRadius, Math.abs(x));
-      minYVal = Math.min(minYVal, safeF, hasG ? safeG : 0);
-      maxYVal = Math.max(maxYVal, safeF, hasG ? safeG : 0);
-    }
-  }
+  // Tái sử dụng mảng mẫu (xs, fs, gs) đã cache cho vòng lặp 60fps
+  const sampleSet = cachedSamples ?? buildSampleSet(metrics);
+  if (!sampleSet) return;
+  const { uSamples, xs, fs, gs } = sampleSet;
+  const maxRadius = axis === 'ox' ? sampleSet.maxRadiusOx : sampleSet.maxRadiusOy;
+  const minYVal = sampleSet.minY;
+  const maxYVal = sampleSet.maxY;
 
   const centerX = axis === 'ox' ? (lo + hi) / 2 : 0;
   const centerY = axis === 'ox' ? 0 : (minYVal + maxYVal) / 2;
@@ -1353,37 +1670,38 @@ function renderCrossSection3DMode(
   ctx: CanvasRenderingContext2D,
   item: InkIntegralVisualItem,
   metrics: ComputedIntegralMetrics,
+  cachedSamples: CachedIntegralSampleSet | null,
   plotX: number,
   plotY: number,
   plotW: number,
   plotH: number,
   isDarkBoard: boolean,
+  revealRatio = 1,
 ) {
   const { lo, hi, fFn, gFn, hasG } = metrics;
   if (!fFn || !gFn) return;
 
   const shape: IntegralCrossSectionShape = item.crossSectionShape ?? 'square';
   const sliceCount = Math.max(6, Math.min(24, Math.round(item.sliceCount ?? 12)));
+  const visibleSliceCount = Math.max(
+    1,
+    Math.min(sliceCount, Math.ceil(sliceCount * Math.max(0.05, Math.min(1, revealRatio)))),
+  );
   const yaw = item.yaw ?? 38;
   const pitch = item.pitch ?? 28;
 
-  // Khảo sát biên độ đáy (x, y) và chiều cao thiết diện z
-  let yMin = 0;
-  let yMax = 0;
+  // Khảo sát biên độ đáy (x, y) và chiều cao thiết diện z từ mẫu đã cache
+  const sampleSet = cachedSamples ?? buildSampleSet(metrics);
+  if (!sampleSet) return;
+  const yMin = sampleSet.minY;
+  const yMax = sampleSet.maxY;
   let maxZ = 0.5;
-  const sampleN = 48;
-  for (let i = 0; i <= sampleN; i += 1) {
-    const x = lo + (i / sampleN) * (hi - lo);
-    const fv = fFn(x);
-    const gv = gFn(x);
-    const sf = Number.isFinite(fv) ? fv : 0;
-    const sg = Number.isFinite(gv) ? gv : 0;
-    yMin = Math.min(yMin, sf, hasG ? sg : 0);
-    yMax = Math.max(yMax, sf, hasG ? sg : 0);
-    const w = Math.abs(sf - sg);
+  for (let i = 0; i <= sampleSet.uSamples; i += 1) {
+    const w = Math.abs(sampleSet.fs[i]! - sampleSet.gs[i]!);
     const h = shape === 'square' ? w : shape === 'equilateral' ? (w * Math.sqrt(3)) / 2 : w * 0.5;
     if (h > maxZ) maxZ = h;
   }
+  const sampleN = sampleSet.uSamples;
 
   const centerX = (lo + hi) / 2;
   const centerY = (yMin + yMax) / 2;
@@ -1502,7 +1820,7 @@ function renderCrossSection3DMode(
   }
 
   const slices: SlicePoly[] = [];
-  for (let i = 0; i < sliceCount; i += 1) {
+  for (let i = 0; i < visibleSliceCount; i += 1) {
     const t = (i + 0.5) / sliceCount;
     const x = lo + t * (hi - lo);
     const fv = fFn(x);
@@ -1591,18 +1909,24 @@ function renderCrossSection3DMode(
   ctx.restore();
 }
 
+export interface RenderIntegralVisualOptions {
+  /** Tỉ lệ hiển thị dần các lát thiết diện (0..1) cho kịch bản dựng dần */
+  readonly revealRatio?: number;
+}
+
 /**
- * Vẽ hoàn chỉnh đối tượng Ứng dụng Tích phân lên Canvas (dùng chung cho Live Canvas, Preview Popover và Xuất PDF).
+ * Vẽ hoàn chỉnh đối tượng Ứng dụng Tích phân lên Canvas (dùng chung cho Live Canvas 60fps, Preview Popover và Xuất PDF).
  */
 export function renderIntegralVisual(
   ctx: CanvasRenderingContext2D,
   item: InkIntegralVisualItem,
   isDarkBoard = false,
+  opts?: RenderIntegralVisualOptions,
 ): void {
   const { x, y, width, height } = item;
   if (width < 20 || height < 20) return;
 
-  const metrics = computeIntegralMetrics(item);
+  const { metrics, samples } = getCachedIntegralBundle(item);
 
   ctx.save();
   // Khung thẻ sạch có bo góc & nền tương thích Sáng / Bảng tối
@@ -1665,9 +1989,20 @@ export function renderIntegralVisual(
   if (item.mode === 'area-2d') {
     renderArea2DMode(ctx, item, metrics, plotX, plotY, plotW, plotH, isDarkBoard);
   } else if (item.mode === 'revolution-3d') {
-    renderRevolution3DMode(ctx, item, metrics, plotX, plotY, plotW, plotH, isDarkBoard);
+    renderRevolution3DMode(ctx, item, metrics, samples, plotX, plotY, plotW, plotH, isDarkBoard);
   } else {
-    renderCrossSection3DMode(ctx, item, metrics, plotX, plotY, plotW, plotH, isDarkBoard);
+    renderCrossSection3DMode(
+      ctx,
+      item,
+      metrics,
+      samples,
+      plotX,
+      plotY,
+      plotW,
+      plotH,
+      isDarkBoard,
+      opts?.revealRatio ?? 1,
+    );
   }
 
   if (item.showStats) {

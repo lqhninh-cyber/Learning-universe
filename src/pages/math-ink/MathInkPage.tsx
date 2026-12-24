@@ -18,6 +18,7 @@ import {
   Keyboard,
   Minus,
   Pencil,
+  Play,
   Plus,
   RotateCw,
   Scissors,
@@ -51,6 +52,7 @@ import { InkShortcutGuideModal } from '@/components/math-ink/InkShortcutGuideMod
 import { InkTeachingCurtain } from '@/components/math-ink/InkTeachingCurtain';
 import { InkTextOverlayLayer } from '@/components/math-ink/InkTextOverlayLayer';
 import { ShapePickerPopover } from '@/components/math-ink/InkToolbarPopovers';
+import { IntegralLiveStageOverlay } from '@/components/math-ink/IntegralLiveStageOverlay';
 import { IntegralVisualizerPopover } from '@/components/math-ink/IntegralVisualizerPopover';
 import { PdfImportModal } from '@/components/math-ink/PdfImportModal';
 import { Solid3DPopover } from '@/components/math-ink/Solid3DPopover';
@@ -332,6 +334,7 @@ export function MathInkPage() {
   const [editingGraphId, setEditingGraphId] = useState<string | null>(null);
   const [editingTableId, setEditingTableId] = useState<string | null>(null);
   const [editingIntegralId, setEditingIntegralId] = useState<string | null>(null);
+  const [liveIntegralId, setLiveIntegralId] = useState<string | null>(null);
   const [editingTextId, setEditingTextId] = useState<string | null>(null);
   const [curtainY, setCurtainY] = useState<number | null>(null);
   const [shortcutGuideOpen, setShortcutGuideOpen] = useState<boolean>(false);
@@ -870,6 +873,11 @@ export function MathInkPage() {
     }
     ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
 
+    const hiddenIds =
+      erasingHiddenIds.size > 0 || liveIntegralId
+        ? new Set([...erasingHiddenIds, ...(liveIntegralId ? [liveIntegralId] : [])])
+        : undefined;
+
     renderInkPageToCanvas(ctx, {
       width: dims.width,
       height: dims.height,
@@ -885,7 +893,7 @@ export function MathInkPage() {
       skipScreenMathTexts: true,
       dpr: renderScale,
       smartDarkBoard,
-      hiddenEraseIds: erasingHiddenIds.size > 0 ? erasingHiddenIds : undefined,
+      hiddenEraseIds: hiddenIds,
       geoOverlay:
         activeTool === 'geo' || activeTool === 'select'
           ? {
@@ -914,6 +922,7 @@ export function MathInkPage() {
     geoSelectedId,
     geoTool,
     imageCacheTick,
+    liveIntegralId,
     pdfAssetTick,
     previewShape,
     selectedIds,
@@ -4079,6 +4088,11 @@ export function MathInkPage() {
     return (activePage.integralVisuals ?? []).find((iv) => iv.id === editingIntegralId) ?? null;
   }, [activePage.integralVisuals, editingIntegralId]);
 
+  const liveIntegralVisual = useMemo(() => {
+    if (!liveIntegralId) return null;
+    return (activePage.integralVisuals ?? []).find((iv) => iv.id === liveIntegralId) ?? null;
+  }, [activePage.integralVisuals, liveIntegralId]);
+
   const selectedText = useMemo<InkTextItem | null>(() => {
     if (selectedIds.size !== 1) return null;
     const onlyId = Array.from(selectedIds)[0];
@@ -5385,8 +5399,21 @@ export function MathInkPage() {
                   <div className="inline-flex items-center gap-1 border-l border-[var(--border-hairline)] pl-1.5">
                     <button
                       type="button"
+                      data-testid="selected-live-integral-btn"
+                      onClick={() => {
+                        setOpenPopover(null);
+                        setLiveIntegralId(selectedIntegralVisual.id);
+                      }}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-50 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-400/35 dark:bg-emerald-950/40 dark:text-emerald-300"
+                    >
+                      <Play className="h-3 w-3" aria-hidden="true" />
+                      <span>Trình diễn</span>
+                    </button>
+                    <button
+                      type="button"
                       data-testid="selected-edit-integral-btn"
                       onClick={() => {
+                        setLiveIntegralId(null);
                         setEditingIntegralId(selectedIntegralVisual.id);
                         setOpenPopover('integral');
                       }}
@@ -5795,8 +5822,51 @@ export function MathInkPage() {
                         </div>
                       )}
 
+                      {/* Nút hover góc trên phải thẻ Tích phân để vào ngay Chế độ Trình diễn 60fps */}
+                      {activeTool === 'select' &&
+                        !liveIntegralVisual &&
+                        (activePage.integralVisuals ?? []).map((iv) => (
+                          <button
+                            key={`live-trigger-${iv.id}`}
+                            type="button"
+                            data-testid={`integral-corner-live-btn-${iv.id}`}
+                            onPointerDown={(ev) => ev.stopPropagation()}
+                            onClick={() => {
+                              setOpenPopover(null);
+                              setSelectedIds(new Set([iv.id]));
+                              setLiveIntegralId(iv.id);
+                            }}
+                            style={{
+                              left: `${((iv.x + iv.width - 28) / dims.width) * 100}%`,
+                              top: `${((iv.y + 3) / dims.height) * 100}%`,
+                            }}
+                            title="▶ Trình diễn chuyển động trực tiếp 60fps"
+                            aria-label="Trình diễn chuyển động trực tiếp"
+                            className="pointer-events-auto absolute z-15 inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full bg-emerald-600/85 text-white opacity-60 shadow-sm transition-all hover:scale-110 hover:opacity-100 print:hidden"
+                          >
+                            <Play className="h-2.5 w-2.5 translate-x-[0.5px]" aria-hidden="true" />
+                          </button>
+                        ))}
+
+                      {/* Sân khấu trình diễn 60fps cục bộ cho đúng 1 thẻ InkIntegralVisualItem đang Live */}
+                      {liveIntegralVisual && (
+                        <IntegralLiveStageOverlay
+                          key={liveIntegralVisual.id}
+                          item={liveIntegralVisual}
+                          pageWidth={dims.width}
+                          pageHeight={dims.height}
+                          zoom={zoom}
+                          smartDarkBoard={smartDarkBoard}
+                          onCommitAndClose={(itemId, patch) => {
+                            updateIntegralVisual(itemId, patch);
+                            setLiveIntegralId(null);
+                          }}
+                        />
+                      )}
+
                       {/* Khung thu/phóng trực tiếp 4 góc + thanh mini Sửa / Nhân bản / Xóa cho đối tượng đang chọn */}
                       {(resizingBox ?? selectedResizable) &&
+                        !liveIntegralVisual &&
                         (() => {
                           const box = resizingBox ?? selectedResizable!;
                           const canEditInPlace = Boolean(getEditableObjectKind(activePage, box.id));
@@ -5820,6 +5890,21 @@ export function MathInkPage() {
                                     box.y < 52 ? '-bottom-10' : '-top-10',
                                   )}
                                 >
+                                  {box.kind === 'integral' && (
+                                    <button
+                                      type="button"
+                                      data-testid="object-mini-live-btn"
+                                      onClick={() => {
+                                        setOpenPopover(null);
+                                        setLiveIntegralId(box.id);
+                                      }}
+                                      title="Trình diễn chuyển động 60fps & xoay 3D trực tiếp trên trang"
+                                      className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md bg-emerald-600 px-2 text-[11px] font-semibold whitespace-nowrap text-white transition-opacity hover:opacity-95"
+                                    >
+                                      <Play className="h-3 w-3" aria-hidden="true" />
+                                      <span>Trình diễn</span>
+                                    </button>
+                                  )}
                                   {canEditInPlace && (
                                     <button
                                       type="button"
