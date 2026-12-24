@@ -1,6 +1,6 @@
 import type { InkPoint } from './types';
 
-export type DrawHoldShapeKind = 'line' | 'circle' | 'ellipse' | 'rect';
+export type DrawHoldShapeKind = 'line' | 'circle' | 'ellipse' | 'rect' | 'triangle';
 
 export interface SnappedShapeResult {
   readonly kind: DrawHoldShapeKind;
@@ -156,7 +156,11 @@ function meanPressure(points: readonly InkPoint[]): number {
   return count > 0 ? Math.min(0.85, Math.max(0.35, sum / count)) : 0.56;
 }
 
-function trySnapLine(points: readonly InkPoint[], pathLen: number, pressure: number): SnappedShapeResult | null {
+function trySnapLine(
+  points: readonly InkPoint[],
+  pathLen: number,
+  pressure: number,
+): SnappedShapeResult | null {
   const start = points[0]!;
   const end = points[points.length - 1]!;
   const directDist = Math.hypot(end.x - start.x, end.y - start.y);
@@ -237,7 +241,7 @@ function measureClosedMetrics(points: readonly InkPoint[]): ClosedShapeMetrics {
   };
 }
 
-function evaluateRectFitError(
+function evaluatePolygonFitError(
   points: readonly InkPoint[],
   vertices: readonly { readonly x: number; readonly y: number }[],
 ): { readonly meanErr: number; readonly maxErr: number } {
@@ -367,7 +371,7 @@ function tryDetectRectangleVertices(
 
     // Nếu 4 cạnh gần trục ngang/dọc (<= 8°), nắn vuông góc tuyệt đối theo AABB
     const edge0 = Math.atan2(verts[1]!.y - verts[0]!.y, verts[1]!.x - verts[0]!.x);
-    const mod90Deg = Math.abs((((edge0 * 180) / Math.PI) % 90 + 90) % 90);
+    const mod90Deg = Math.abs(((((edge0 * 180) / Math.PI) % 90) + 90) % 90);
     const nearAxis = mod90Deg <= 8 || Math.abs(mod90Deg - 90) <= 8;
     if (nearAxis) {
       return [
@@ -403,11 +407,105 @@ function tryDetectRectangleVertices(
       x: m.cx + u * ex + v * fx,
       y: m.cy + u * ey + v * fy,
     });
+    return [toWorld(minU, minV), toWorld(maxU, minV), toWorld(maxU, maxV), toWorld(minU, maxV)];
+  }
+
+  return null;
+}
+
+function tryDetectTriangleVertices(
+  points: readonly InkPoint[],
+  m: ClosedShapeMetrics,
+): readonly { readonly x: number; readonly y: number }[] | null {
+  const candidateEpsilons = [
+    m.diag * 0.045,
+    m.diag * 0.065,
+    m.diag * 0.085,
+    m.diag * 0.11,
+    m.diag * 0.14,
+  ];
+  const minSide = Math.max(18, m.diag * 0.2);
+
+  for (const eps of candidateEpsilons) {
+    const simplified = rdpSimplify(points, Math.max(4, eps));
+    const verts = [...simplified];
+
+    // Khép kín: loại bỏ đỉnh cuối nếu trùng gần đỉnh đầu
+    if (
+      verts.length >= 2 &&
+      Math.hypot(
+        verts[verts.length - 1]!.x - verts[0]!.x,
+        verts[verts.length - 1]!.y - verts[0]!.y,
+      ) < Math.max(18, m.diag * 0.18)
+    ) {
+      verts.pop();
+    }
+
+    // Nếu người dùng bắt đầu vẽ từ giữa 1 cạnh thay vì góc đỉnh -> RDP sinh 4 đỉnh trong đó đỉnh 0 gần thẳng hàng
+    if (verts.length === 4) {
+      let collinearIdx = -1;
+      let maxCosDeg = 0;
+      for (let i = 0; i < 4; i += 1) {
+        const prev = verts[(i + 3) % 4]!;
+        const cur = verts[i]!;
+        const next = verts[(i + 1) % 4]!;
+        const ux = prev.x - cur.x;
+        const uy = prev.y - cur.y;
+        const vx = next.x - cur.x;
+        const vy = next.y - cur.y;
+        const lenU = Math.hypot(ux, uy);
+        const lenV = Math.hypot(vx, vy);
+        if (lenU < 1e-4 || lenV < 1e-4) continue;
+        const cosA = Math.max(-1, Math.min(1, (ux * vx + uy * vy) / (lenU * lenV)));
+        const angleDeg = (Math.acos(cosA) * 180) / Math.PI;
+        if (angleDeg >= 155 && angleDeg > maxCosDeg) {
+          maxCosDeg = angleDeg;
+          collinearIdx = i;
+        }
+      }
+      if (collinearIdx !== -1) {
+        verts.splice(collinearIdx, 1);
+      }
+    }
+
+    if (verts.length !== 3) continue;
+
+    // Kiểm tra 3 cạnh đủ dài và 3 góc trong rõ rệt trong [18°, 148°]
+    let validCorners = true;
+    for (let i = 0; i < 3; i += 1) {
+      const prev = verts[(i + 2) % 3]!;
+      const cur = verts[i]!;
+      const next = verts[(i + 1) % 3]!;
+      const ux = prev.x - cur.x;
+      const uy = prev.y - cur.y;
+      const vx = next.x - cur.x;
+      const vy = next.y - cur.y;
+      const lenU = Math.hypot(ux, uy);
+      const lenV = Math.hypot(vx, vy);
+      if (lenU < minSide || lenV < minSide) {
+        validCorners = false;
+        break;
+      }
+      const cosA = Math.max(-1, Math.min(1, (ux * vx + uy * vy) / (lenU * lenV)));
+      const angleDeg = (Math.acos(cosA) * 180) / Math.PI;
+      if (angleDeg < 18 || angleDeg > 148) {
+        validCorners = false;
+        break;
+      }
+    }
+    if (!validCorners) continue;
+
+    // Kiểm tra diện tích tam giác đủ rõ (tránh suy biến thành dải hẹp)
+    const a = verts[0]!;
+    const b = verts[1]!;
+    const c = verts[2]!;
+    const triArea = 0.5 * Math.abs((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y));
+    if (triArea < m.width * m.height * 0.18) continue;
+
     return [
-      toWorld(minU, minV),
-      toWorld(maxU, minV),
-      toWorld(maxU, maxV),
-      toWorld(minU, maxV),
+      { x: a.x, y: a.y },
+      { x: b.x, y: b.y },
+      { x: c.x, y: c.y },
     ];
   }
 
@@ -418,6 +516,7 @@ function tryDetectRectangleVertices(
  * Nhận diện và nắn hình cơ bản cho chế độ `Draw & Hold`:
  * - Đoạn thẳng (`line`, tự bắt ngang/dọc nếu lệch `<= 5°`)
  * - Đường tròn / Elip (`circle` / `ellipse`)
+ * - Tam giác (`triangle`, 3 góc chuyển hướng rõ)
  * - Khung chữ nhật (`rect`, 4 góc chuyển hướng rõ)
  * - Từ chối chữ viết tay thông thường hoặc nét quá ngắn `< 24px`.
  *
@@ -435,7 +534,7 @@ export function detectAndSnapShape(points: readonly InkPoint[]): SnappedShapeRes
   const lineResult = trySnapLine(points, pathLen, pressure);
   if (lineResult) return lineResult;
 
-  // 2. Các hình khép kín (Hình chữ nhật / Đường tròn / Elip)
+  // 2. Các hình khép kín (Tam giác / Hình chữ nhật / Đường tròn / Elip)
   if (points.length < 8) return null;
   const m = measureClosedMetrics(points);
   if (m.width < 16 || m.height < 16 || m.diag < DRAW_HOLD_MIN_STROKE_LENGTH_PX) return null;
@@ -448,7 +547,7 @@ export function detectAndSnapShape(points: readonly InkPoint[]): SnappedShapeRes
 
   // Chiều dài nét phải tương đương 1 chu vi khép kín (loại bỏ nét móc chữ cái hoặc hình số 8 ngoằn ngoèo)
   const expectedBoxPerimeter = 2 * (m.width + m.height);
-  if (pathLen < expectedBoxPerimeter * 0.58 || pathLen > expectedBoxPerimeter * 1.45) {
+  if (pathLen < expectedBoxPerimeter * 0.54 || pathLen > expectedBoxPerimeter * 1.45) {
     return null;
   }
 
@@ -460,9 +559,17 @@ export function detectAndSnapShape(points: readonly InkPoint[]): SnappedShapeRes
     return null;
   }
 
-  // Đánh giá song song Khung chữ nhật và Đường tròn/Elip rồi chọn hình khớp tốt hơn
+  // Đánh giá song song Tam giác, Khung chữ nhật và Đường tròn/Elip rồi chọn hình khớp tốt nhất
+  const triVerts = tryDetectTriangleVertices(points, m);
+  const triFit = triVerts ? evaluatePolygonFitError(points, triVerts) : null;
+  const triValid =
+    triVerts !== null &&
+    triFit !== null &&
+    triFit.meanErr <= Math.max(5.5, m.diag * 0.048) &&
+    triFit.maxErr <= Math.max(12, m.diag * 0.12);
+
   const rectVerts = tryDetectRectangleVertices(points, m);
-  const rectFit = rectVerts ? evaluateRectFitError(points, rectVerts) : null;
+  const rectFit = rectVerts ? evaluatePolygonFitError(points, rectVerts) : null;
   const rectValid =
     rectVerts !== null &&
     rectFit !== null &&
@@ -476,6 +583,17 @@ export function detectAndSnapShape(points: readonly InkPoint[]): SnappedShapeRes
     ellipseFit.meanRelErr <= 0.14 &&
     ellipseFit.maxRelErr <= 0.3 &&
     Math.min(rx, ry) / Math.max(rx, ry) >= 0.22;
+
+  if (triValid && triVerts && triFit) {
+    const beatsRect = !rectValid || !rectFit || triFit.meanErr <= rectFit.meanErr * 1.05;
+    const beatsEllipse = !ellipseValid || triFit.meanErr <= ellipseFit.meanPxErr * 1.05;
+    if (beatsRect && beatsEllipse) {
+      return {
+        kind: 'triangle',
+        points: buildPolygonStrokePoints(triVerts, pressure),
+      };
+    }
+  }
 
   if (rectValid && rectVerts && rectFit) {
     // Nếu hình chữ nhật khớp tốt hơn hẳn (hoặc ngang bằng) elip -> nắn chữ nhật

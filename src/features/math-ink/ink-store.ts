@@ -225,6 +225,8 @@ export interface InkNotebookState {
 
   // Chỉnh sửa nội dung trên trang hiện tại
   commitPageMutation: (updater: (page: InkPage) => InkPage) => void;
+  updateActivePageLive: (updater: (page: InkPage) => InkPage) => void;
+  commitPageSnapshotToUndo: (previousPage: InkPage) => void;
   addStroke: (stroke: InkStroke) => void;
   addShape: (shape: InkShapeItem) => void;
   addSolid3D: (solid: Ink3DSolidItem) => void;
@@ -817,12 +819,25 @@ export const useInkNotebookStore = create<InkNotebookState>()(
       },
 
       clearActivePage: () => {
-        get().commitPageMutation((page) =>
-          createBlankInkPage(
+        get().commitPageMutation((page) => {
+          const blank = createBlankInkPage(
             page.id,
             page.worksheetBackground?.locked ? page.worksheetBackground : null,
-          ),
-        );
+          );
+          if (
+            !page.pdfBackground &&
+            page.pageWidth === undefined &&
+            page.pageHeight === undefined
+          ) {
+            return blank;
+          }
+          return {
+            ...blank,
+            ...(page.pdfBackground ? { pdfBackground: page.pdfBackground } : {}),
+            ...(page.pageWidth !== undefined ? { pageWidth: page.pageWidth } : {}),
+            ...(page.pageHeight !== undefined ? { pageHeight: page.pageHeight } : {}),
+          };
+        });
       },
 
       commitPageMutation: (updater) => {
@@ -857,6 +872,57 @@ export const useInkNotebookStore = create<InkNotebookState>()(
               }),
             },
           },
+          undoStack: nextUndo,
+          redoStack: [],
+          pageHistory: nextHistory,
+        });
+      },
+
+      updateActivePageLive: (updater) => {
+        const state = get();
+        const key = state.activeAccountKey;
+        const bucket = normalizeBucket(state.buckets[key]);
+        const activeNb =
+          bucket.notebooks.find((n) => n.id === bucket.activeNotebookId) ?? bucket.notebooks[0]!;
+        const currentPage = activeNb.pages[activeNb.activePageIndex] ?? activeNb.pages[0]!;
+        const nextPage = updater(currentPage);
+        if (nextPage === currentPage) return;
+
+        const nowIso = new Date().toISOString();
+        set({
+          buckets: {
+            ...state.buckets,
+            [key]: {
+              ...bucket,
+              notebooks: bucket.notebooks.map((nb) => {
+                if (nb.id !== activeNb.id) return nb;
+                return {
+                  ...nb,
+                  pages: nb.pages.map((p, idx) => (idx === nb.activePageIndex ? nextPage : p)),
+                  updatedAt: nowIso,
+                };
+              }),
+            },
+          },
+        });
+      },
+
+      commitPageSnapshotToUndo: (previousPage) => {
+        const state = get();
+        const key = state.activeAccountKey;
+        const bucket = normalizeBucket(state.buckets[key]);
+        const activeNb =
+          bucket.notebooks.find((n) => n.id === bucket.activeNotebookId) ?? bucket.notebooks[0]!;
+        const currentPage = activeNb.pages[activeNb.activePageIndex] ?? activeNb.pages[0]!;
+        if (currentPage === previousPage) return;
+
+        const nextUndo = [...state.undoStack, previousPage].slice(-40);
+        const nextHistory = upsertPageHistory(state.pageHistory, currentPage.id, {
+          undo: nextUndo,
+          redo: [],
+        });
+
+        set({
           undoStack: nextUndo,
           redoStack: [],
           pageHistory: nextHistory,

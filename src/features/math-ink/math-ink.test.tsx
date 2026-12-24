@@ -953,5 +953,31 @@ describe('Bảng Viết Toán Học (/bang-viet) — Math Ink, Thư mục đa c�
     // Xóa nhanh ngay từ thanh nổi
     fireEvent.click(screen.getByTestId('ink-geo-quick-delete'));
     expect(selectActiveInkPage(useInkNotebookStore.getState()).geoObjects).toHaveLength(0);
+
+    // 4. Tẩy từng phần (segment-md) gọt nét qua nhiều nhịp pointerMove chỉ sinh đúng 1 mốc Undo khi nhả bút
+    act(() => {
+      useInkNotebookStore.getState().addStroke({
+        id: 'st-partial-batch',
+        penKind: 'ballpoint',
+        color: '#0F172A',
+        width: 2,
+        opacity: 1,
+        points: Array.from({ length: 12 }, (_, idx) => ({ x: idx * 2, y: 2 })),
+      });
+    });
+    // Nhấn phím E chọn Tẩy nguyên nét -> nhấn E lần 2 đảo sang Tẩy từng phần
+    fireEvent.keyDown(window, { key: 'e' });
+    fireEvent.keyDown(window, { key: 'e' });
+    const undoBeforePartial = useInkNotebookStore.getState().undoStack.length;
+
+    fireEvent.pointerDown(canvas, { clientX: 0, clientY: 0 });
+    fireEvent.pointerMove(canvas, { clientX: 0, clientY: 0 });
+    fireEvent.pointerMove(canvas, { clientX: 0, clientY: 0 });
+    // Trong lúc đang rê chưa nhả bút -> không đẩy bước thừa vào undoStack
+    expect(useInkNotebookStore.getState().undoStack.length).toBe(undoBeforePartial);
+
+    fireEvent.pointerUp(canvas, { clientX: 0, clientY: 0 });
+    // Khi nhả bút -> chốt đúng 1 mốc Undo duy nhất
+    expect(useInkNotebookStore.getState().undoStack.length).toBe(undoBeforePartial + 1);
   });
 });

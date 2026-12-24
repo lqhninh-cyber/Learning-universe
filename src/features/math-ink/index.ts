@@ -156,7 +156,6 @@ export {
   dataUrlToUint8Array,
   downloadPdfFile,
   exportNotebookToPdfBytes,
-  renderExamTextToWorksheetDataUrl,
   type PdfPageImageSpec,
 } from './pdfExporter';
 export {

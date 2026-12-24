@@ -75,6 +75,39 @@ function makeRectStroke(x: number, y: number, w: number, h: number): InkPoint[] 
   return pts;
 }
 
+function makeTriangleStroke(
+  v0: { x: number; y: number },
+  v1: { x: number; y: number },
+  v2: { x: number; y: number },
+  startAtMidEdge = false,
+): InkPoint[] {
+  const ordered = startAtMidEdge
+    ? [
+        { x: (v0.x + v1.x) / 2, y: (v0.y + v1.y) / 2 },
+        v1,
+        v2,
+        v0,
+        { x: (v0.x + v1.x) / 2 + 1.5, y: (v0.y + v1.y) / 2 + 1 },
+      ]
+    : [v0, v1, v2, { x: v0.x + 1.5, y: v0.y + 1 }];
+  const pts: InkPoint[] = [];
+  for (let side = 0; side < ordered.length - 1; side += 1) {
+    const a = ordered[side]!;
+    const b = ordered[side + 1]!;
+    for (let s = 0; s < 12; s += 1) {
+      const t = s / 12;
+      pts.push({
+        x: a.x + (b.x - a.x) * t + Math.sin(t * Math.PI) * 1.1,
+        y: a.y + (b.y - a.y) * t,
+        pressure: 0.6,
+      });
+    }
+  }
+  const last = ordered[ordered.length - 1]!;
+  pts.push({ x: last.x, y: last.y, pressure: 0.6 });
+  return pts;
+}
+
 describe('shapeSnap (Draw & Hold)', () => {
   it('kiểm tra đúng ngưỡng kích hoạt Draw & Hold (>= 380ms, <= 3px, >= 24px)', () => {
     expect(
@@ -154,6 +187,28 @@ describe('shapeSnap (Draw & Hold)', () => {
     const squareRaw = makeRectStroke(120, 140, 140, 140);
     const snappedSquare = detectAndSnapShape(squareRaw);
     expect(snappedSquare?.kind).toBe('rect');
+  });
+
+  it('nhận diện tam giác khép kín 3 đỉnh (cả khi bắt đầu vẽ giữa cạnh) và không nhầm với chữ nhật / đường tròn', () => {
+    // Tam giác cân vẽ từ đỉnh
+    const isoTri = makeTriangleStroke({ x: 240, y: 100 }, { x: 340, y: 260 }, { x: 140, y: 260 });
+    const snappedIso = detectAndSnapShape(isoTri);
+    expect(snappedIso?.kind).toBe('triangle');
+    expect(snappedIso!.points[0]).toEqual(snappedIso!.points[snappedIso!.points.length - 1]);
+
+    // Tam giác vuông bắt đầu vẽ từ giữa cạnh huyền
+    const rightTriMid = makeTriangleStroke(
+      { x: 120, y: 120 },
+      { x: 120, y: 280 },
+      { x: 300, y: 280 },
+      true,
+    );
+    const snappedRight = detectAndSnapShape(rightTriMid);
+    expect(snappedRight?.kind).toBe('triangle');
+
+    // Khẳng định không nhận nhầm đường tròn và hình chữ nhật thành tam giác
+    expect(detectAndSnapShape(makeEllipseStroke(300, 300, 75, 75))?.kind).toBe('circle');
+    expect(detectAndSnapShape(makeRectStroke(100, 100, 180, 120))?.kind).toBe('rect');
   });
 
   it('từ chối nét viết chữ thường (chữ s uốn lượn, số 8, móc mở, nét quá ngắn < 24px)', () => {

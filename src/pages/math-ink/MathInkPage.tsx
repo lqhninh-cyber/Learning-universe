@@ -297,6 +297,8 @@ export function MathInkPage() {
   const reorderPage = useInkNotebookStore((s) => s.reorderPage);
   const clearActivePage = useInkNotebookStore((s) => s.clearActivePage);
   const commitPageMutation = useInkNotebookStore((s) => s.commitPageMutation);
+  const updateActivePageLive = useInkNotebookStore((s) => s.updateActivePageLive);
+  const commitPageSnapshotToUndo = useInkNotebookStore((s) => s.commitPageSnapshotToUndo);
   const addStroke = useInkNotebookStore((s) => s.addStroke);
   const addShape = useInkNotebookStore((s) => s.addShape);
   const addSolid3D = useInkNotebookStore((s) => s.addSolid3D);
@@ -461,6 +463,8 @@ export function MathInkPage() {
   const isPenLockedRef = useRef<boolean>(false);
   const activeTouchesRef = useRef<Map<number, { x: number; y: number }>>(new Map());
   const pendingEraseIdsRef = useRef<Set<string>>(new Set());
+  const partialEraseInitialPageRef = useRef<InkPage | null>(null);
+  const partialEraseChangedRef = useRef<boolean>(false);
   const paperBoxRef = useRef<HTMLDivElement>(null);
   const zoomRef = useRef<number>(zoom);
   const pendingZoomAnchorRef = useRef<{
@@ -1435,7 +1439,7 @@ export function MathInkPage() {
   const applyEraseAt = useCallback(
     (pt: InkPoint) => {
       const r = eraserSize;
-      commitPageMutation((page) => {
+      updateActivePageLive((page) => {
         const origGeo = page.geoObjects ?? [];
         let nextGeo = origGeo;
         if (origGeo.length > 0) {
@@ -1456,7 +1460,7 @@ export function MathInkPage() {
           }
         }
 
-        // Tẩy từng đoạn nét (Segment Eraser) + xóa luôn điểm/đường dựng hình nếu chạm phải
+        // Tẩy từng đoạn nét (Segment Eraser): cập nhật trực tiếp mượt 60fps, chốt đúng 1 mốc Undo khi nhả bút
         let changed = nextGeo.length !== origGeo.length;
         const nextStrokes: InkStroke[] = [];
         for (const st of page.strokes) {
@@ -1465,11 +1469,22 @@ export function MathInkPage() {
           nextStrokes.push(...parts);
         }
         if (!changed) return page;
+        partialEraseChangedRef.current = true;
         return { ...page, strokes: nextStrokes, geoObjects: nextGeo };
       });
     },
-    [commitPageMutation, eraserSize],
+    [eraserSize, updateActivePageLive],
   );
+
+  const commitPendingPartialErase = useCallback(() => {
+    const initialSnapshot = partialEraseInitialPageRef.current;
+    const didChange = partialEraseChangedRef.current;
+    partialEraseInitialPageRef.current = null;
+    partialEraseChangedRef.current = false;
+    if (initialSnapshot && didChange) {
+      commitPageSnapshotToUndo(initialSnapshot);
+    }
+  }, [commitPageSnapshotToUndo]);
 
   // ============================================================================
   // ĐỘNG CƠ TƯƠNG TÁC DỰNG HÌNH ĐỘNG KIỂU GEOGEBRA TRỰC TIẾP TRÊN TRANG GIẤY
@@ -2892,9 +2907,11 @@ export function MathInkPage() {
       return;
     }
 
-    // 4. Công cụ Tẩy (mặc định Stroke Eraser gom 1 cú quẹt vào 1 mốc Undo)
+    // 4. Công cụ Tẩy (Stroke Eraser & Segment Eraser đều gom trọn 1 cú quẹt vào đúng 1 mốc Undo khi nhả bút)
     if (activeTool === 'eraser') {
       pendingEraseIdsRef.current = new Set();
+      partialEraseInitialPageRef.current = eraserMode === 'stroke' ? null : activePage;
+      partialEraseChangedRef.current = false;
       interactionRef.current = {
         ...interactionRef.current,
         mode: 'erase',
@@ -3456,6 +3473,8 @@ export function MathInkPage() {
     if (state.mode === 'erase') {
       if (state.tempPenEraser || eraserMode === 'stroke') {
         commitPendingStrokeErase();
+      } else {
+        commitPendingPartialErase();
       }
     } else if (state.mode === 'draw-stroke' && state.strokeDraft) {
       const draftPts = state.strokeDraft.points;
@@ -3534,6 +3553,11 @@ export function MathInkPage() {
         const cx = vt.x + vt.width / 2;
         const cy = vt.y + vt.height / 2;
         if (cx >= rx1 && cx <= rx2 && cy >= ry1 && cy <= ry2) picked.add(vt.id);
+      }
+      for (const ad of activePage.algebraDiagrams ?? []) {
+        const cx = ad.x + ad.width / 2;
+        const cy = ad.y + ad.height / 2;
+        if (cx >= rx1 && cx <= rx2 && cy >= ry1 && cy <= ry2) picked.add(ad.id);
       }
       for (const t of activePage.texts) {
         if (t.x >= rx1 && t.x <= rx2 && t.y >= ry1 && t.y <= ry2) picked.add(t.id);

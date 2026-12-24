@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createBlankInkPage } from './ink-store';
+import { createBlankInkPage, selectActiveInkPage, useInkNotebookStore } from './ink-store';
 import {
   applySpaceCut,
   computeSafePaginationBands,
@@ -58,12 +58,68 @@ function makePdfPage(height = 1200, layoutMode: 'fit' | 'margin-right' = 'fit'):
       },
     ],
     texts: [
-      { id: 'txt-above', x: 80, y: 200, text: 'Câu 1', color: '#111827', fontSize: 16, isMath: false },
-      { id: 'txt-below', x: 80, y: 600, text: 'Câu 2', color: '#111827', fontSize: 16, isMath: false },
+      {
+        id: 'txt-above',
+        x: 80,
+        y: 200,
+        text: 'Câu 1',
+        color: '#111827',
+        fontSize: 16,
+        isMath: false,
+      },
+      {
+        id: 'txt-below',
+        x: 80,
+        y: 600,
+        text: 'Câu 2',
+        color: '#111827',
+        fontSize: 16,
+        isMath: false,
+      },
     ],
     geoObjects: [
-      { id: 'gp-above', kind: 'geo-point', pointMode: 'free', x: 100, y: 250, label: 'A', color: '#1D4ED8' },
-      { id: 'gp-below', kind: 'geo-point', pointMode: 'free', x: 100, y: 520, label: 'B', color: '#1D4ED8' },
+      {
+        id: 'gp-above',
+        kind: 'geo-point',
+        pointMode: 'free',
+        x: 100,
+        y: 250,
+        label: 'A',
+        color: '#1D4ED8',
+      },
+      {
+        id: 'gp-below',
+        kind: 'geo-point',
+        pointMode: 'free',
+        x: 100,
+        y: 520,
+        label: 'B',
+        color: '#1D4ED8',
+      },
+    ],
+    algebraDiagrams: [
+      {
+        id: 'alg-above',
+        preset: 'homomorphism-triangle',
+        x: 120,
+        y: 80,
+        width: 240,
+        height: 120, // centerY = 140 <= 400 -> giữ nguyên
+        color: '#0F766E',
+        nodes: [],
+        arrows: [],
+      },
+      {
+        id: 'alg-below',
+        preset: 'homomorphism-triangle',
+        x: 120,
+        y: 480,
+        width: 240,
+        height: 120, // centerY = 540 > 400 -> dịch +180
+        color: '#0F766E',
+        nodes: [],
+        arrows: [],
+      },
     ],
   };
 }
@@ -104,7 +160,9 @@ describe('pdfSliceEngine', () => {
 
     // Đối tượng tâm phía trên yCut giữ nguyên, tâm phía dưới dịch +180
     expect(expanded.strokes.find((s) => s.id === 'st-above')!.points[0]!.y).toBe(120);
-    expect(expanded.strokes.find((s) => s.id === 'st-straddle-above-center')!.points[0]!.y).toBe(340);
+    expect(expanded.strokes.find((s) => s.id === 'st-straddle-above-center')!.points[0]!.y).toBe(
+      340,
+    );
     expect(expanded.strokes.find((s) => s.id === 'st-below')!.points[0]!.y).toBe(680);
 
     expect(expanded.texts.find((t) => t.id === 'txt-above')!.y).toBe(200);
@@ -114,6 +172,10 @@ describe('pdfSliceEngine', () => {
     const gpBelow = expanded.geoObjects!.find((g) => g.id === 'gp-below');
     expect(gpAbove?.kind === 'geo-point' && gpAbove.pointMode === 'free' ? gpAbove.y : 0).toBe(250);
     expect(gpBelow?.kind === 'geo-point' && gpBelow.pointMode === 'free' ? gpBelow.y : 0).toBe(700);
+
+    // Biểu đồ đại số / Affine có tâm dưới yCut phải dịch chuyển đồng bộ +180, phía trên giữ nguyên
+    expect(expanded.algebraDiagrams!.find((d) => d.id === 'alg-above')!.y).toBe(80);
+    expect(expanded.algebraDiagrams!.find((d) => d.id === 'alg-below')!.y).toBe(660);
   });
 
   it('thu gọn khe trống không bao giờ cho 2 lát PDF đè lên nhau và tự hợp nhất (merge) khi khe về 0', () => {
@@ -148,5 +210,60 @@ describe('pdfSliceEngine', () => {
     expect(bands[0]!.height).toBe(1300); // Cắt đúng giữa khe trống [1100..1500]!
     expect(bands[1]!.yStart).toBe(1300);
     expect(bands[0]!.height + bands[1]!.height).toBe(1758);
+  });
+
+  it('clearActivePage bảo toàn nền PDF, khổ lề nháp phải +45% và chỉ xóa sạch nội dung viết, kèm 1 mốc Undo', () => {
+    const store = useInkNotebookStore.getState();
+    store.resetInkStore();
+
+    const { pdfBackground, pageWidth, pageHeight } = createInitialPdfBackground({
+      assetId: 'asset-pdf-keep',
+      naturalWidth: 960,
+      naturalHeight: 1358,
+      basePageWidth: 960,
+      layoutMode: 'margin-right',
+    });
+
+    store.addPagesWithPdfBackgrounds([{ pdfBackground, pageWidth, pageHeight }]);
+    store.addStroke({
+      id: 'st-pdf-note',
+      penKind: 'ballpoint',
+      color: '#111827',
+      width: 2,
+      opacity: 1,
+      points: [
+        { x: 1000, y: 200 },
+        { x: 1120, y: 240 },
+      ],
+    });
+    store.addAlgebraDiagram({
+      id: 'alg-pdf-1',
+      preset: 'homomorphism-triangle',
+      x: 980,
+      y: 300,
+      width: 220,
+      height: 120,
+      color: '#0F766E',
+      nodes: [],
+      arrows: [],
+    });
+
+    const undoBefore = useInkNotebookStore.getState().undoStack.length;
+    store.clearActivePage();
+
+    const cleared = selectActiveInkPage(useInkNotebookStore.getState());
+    expect(cleared.strokes).toHaveLength(0);
+    expect(cleared.algebraDiagrams ?? []).toHaveLength(0);
+    expect(cleared.pdfBackground?.assetId).toBe('asset-pdf-keep');
+    expect(cleared.pageWidth).toBe(pageWidth);
+    expect(cleared.pageHeight).toBe(pageHeight);
+    expect(useInkNotebookStore.getState().undoStack.length).toBe(undoBefore + 1);
+
+    // Undo khôi phục nguyên vẹn nét viết & sơ đồ trên trang PDF
+    store.undo();
+    const restored = selectActiveInkPage(useInkNotebookStore.getState());
+    expect(restored.strokes).toHaveLength(1);
+    expect(restored.algebraDiagrams ?? []).toHaveLength(1);
+    expect(restored.pdfBackground?.assetId).toBe('asset-pdf-keep');
   });
 });
