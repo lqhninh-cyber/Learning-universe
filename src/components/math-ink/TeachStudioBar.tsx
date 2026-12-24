@@ -1,80 +1,49 @@
 import {
   Box,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Circle,
   Compass,
   Eraser,
   EyeOff,
   GitBranch,
+  Hand,
   Highlighter,
+  Keyboard,
   Lasso,
   Maximize2,
   Menu,
-  Mic,
-  MicOff,
   Minimize2,
-  Pause,
+  Moon,
   PenTool,
-  Play,
   Plus,
   Pointer,
-  Presentation,
   Redo2,
-  RotateCcw,
   Ruler,
   Shapes,
   Sigma,
-  Square,
+  SquareDashed,
+  Sun,
   Table2,
-  Timer,
   TrendingUp,
   Undo2,
-  X,
 } from 'lucide-react';
-import {
-  type FC,
-  type ReactNode,
-  type RefObject,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { type FC, type ReactNode, useEffect, useRef, useState } from 'react';
 import {
   DEFAULT_PEN_PRESETS,
-  drawFormattedMathTextOnCanvas,
   mapColorForSmartDarkBoard,
   type EraserMode,
   type InkActiveTool,
-  type InkPage,
+  type InkRecognitionMode,
   type PenPreset,
   type SelectionMode,
 } from '@/features/math-ink';
 import { cn } from '@/shared/lib/cn';
-import { EraserModePopover, ExpandedColorPopover, PenSettingsPopover } from './InkToolbarPopovers';
+import {
+  EraserModePopover,
+  ExpandedColorPopover,
+  PenSettingsPopover,
+  SelectionModePopover,
+} from './InkToolbarPopovers';
 import { ToolbarPopoverAnchor } from './ToolbarPopoverAnchor';
-
-function formatClock(totalSeconds: number): string {
-  const safe = Math.max(0, Math.floor(totalSeconds));
-  const mins = Math.floor(safe / 60);
-  const secs = safe % 60;
-  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-}
-
-function pickSupportedRecorderMimeType(): string {
-  if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') {
-    return 'video/webm';
-  }
-  const candidates = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
-  for (const mime of candidates) {
-    if (MediaRecorder.isTypeSupported(mime)) {
-      return mime;
-    }
-  }
-  return '';
-}
 
 export interface InkFloatingToolbarProps {
   readonly isDrawerOpen: boolean;
@@ -87,12 +56,15 @@ export interface InkFloatingToolbarProps {
   readonly activePenPreset: PenPreset;
   readonly onSelectPenPreset: (presetId: string) => void;
   readonly onUpdateActivePenPreset: (patch: Partial<Omit<PenPreset, 'id'>>) => void;
+  readonly inkMode?: InkRecognitionMode;
+  readonly onChangeInkMode?: (mode: InkRecognitionMode) => void;
   readonly activeTool: InkActiveTool;
   readonly selectionMode: SelectionMode;
   readonly eraserMode: EraserMode;
   readonly eraserSize: number;
   readonly onSelectTool: (tool: InkActiveTool) => void;
   readonly onSelectLassoTool: () => void;
+  readonly onSelectSelectionMode?: (mode: SelectionMode) => void;
   readonly onSelectEraserMode: (mode: EraserMode) => void;
   readonly onChangeEraserSize: (size: number) => void;
   readonly onClearActivePage: () => void;
@@ -114,7 +86,9 @@ export interface InkFloatingToolbarProps {
   readonly curtainActive?: boolean;
   readonly isZenMode: boolean;
   readonly onToggleZenMode: () => void;
-  /** Slot dành sẵn cho công cụ Chèn khoảng trống ở Đợt 3 (ẩn hoàn toàn khi chưa truyền) */
+  readonly onToggleSmartDarkBoard?: () => void;
+  readonly onOpenShortcutGuide?: () => void;
+  /** Slot dành cho công cụ Chèn / thu khoảng trống (PdfSlice) */
   readonly spaceInsertSlot?: ReactNode;
   readonly smartDarkBoard?: boolean;
 }
@@ -126,6 +100,15 @@ const QUICK_PEN_COLORS: readonly { readonly hex: string; readonly label: string 
   { hex: '#16A34A', label: 'Xanh lá' },
   { hex: '#7C3AED', label: 'Tím' },
   { hex: '#EA580C', label: 'Cam' },
+];
+
+const QUICK_HIGHLIGHTER_COLORS: readonly { readonly hex: string; readonly label: string }[] = [
+  { hex: '#FACC15', label: 'Vàng chanh' },
+  { hex: '#4ADE80', label: 'Xanh lá neon' },
+  { hex: '#F472B6', label: 'Hồng phấn' },
+  { hex: '#38BDF8', label: 'Xanh ngọc' },
+  { hex: '#FB923C', label: 'Cam sáng' },
+  { hex: '#C084FC', label: 'Tím pastel' },
 ];
 
 const DashedPenIcon: FC<{ readonly className?: string }> = ({ className }) => (
@@ -150,8 +133,8 @@ function formatNibPx(width: number): string {
 }
 
 /**
- * Thanh công cụ nổi 1 tầng cao 44px (`h-11`, bo góc 12px, `shadow-md`),
- * căn giữa sát mép trên `top-2`, hỗ trợ cuộn ngang mượt trên màn hình nhỏ.
+ * Thanh công cụ nổi 1 tầng (`min-h-11`, bo góc 12px, `shadow-md`),
+ * căn giữa sát mép trên `top-2`, ẩn thanh cuộn hệ thống để không cắt viền chọn nút.
  */
 export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
   isDrawerOpen,
@@ -164,12 +147,15 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
   activePenPreset,
   onSelectPenPreset,
   onUpdateActivePenPreset,
+  inkMode = 'ink',
+  onChangeInkMode,
   activeTool,
   selectionMode,
   eraserMode,
   eraserSize,
   onSelectTool,
   onSelectLassoTool,
+  onSelectSelectionMode,
   onSelectEraserMode,
   onChangeEraserSize,
   onClearActivePage,
@@ -179,13 +165,19 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
   curtainActive = false,
   isZenMode,
   onToggleZenMode,
+  onToggleSmartDarkBoard,
+  onOpenShortcutGuide,
   spaceInsertSlot,
   smartDarkBoard = false,
 }) => {
-  const [openMenu, setOpenMenu] = useState<null | 'color' | 'size' | 'eraser' | 'math'>(null);
+  const [openMenu, setOpenMenu] = useState<null | 'color' | 'size' | 'eraser' | 'select' | 'math'>(
+    null,
+  );
+  const [recentColors, setRecentColors] = useState<readonly string[]>([]);
   const colorAnchorRef = useRef<HTMLDivElement>(null);
   const sizeAnchorRef = useRef<HTMLDivElement>(null);
   const eraserAnchorRef = useRef<HTMLDivElement>(null);
+  const selectAnchorRef = useRef<HTMLDivElement>(null);
   const mathAnchorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -197,6 +189,7 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
         colorAnchorRef.current?.contains(target) ||
         sizeAnchorRef.current?.contains(target) ||
         eraserAnchorRef.current?.contains(target) ||
+        selectAnchorRef.current?.contains(target) ||
         mathAnchorRef.current?.contains(target)
       ) {
         return;
@@ -238,8 +231,9 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
         : 'ink';
 
   const isHighlighterActive = activePenType === 'highlighter';
+  const activeQuickColors = isHighlighterActive ? QUICK_HIGHLIGHTER_COLORS : QUICK_PEN_COLORS;
   const normalizedActiveColor = activePenPreset.color.trim().toLowerCase();
-  const isCustomColorActive = !QUICK_PEN_COLORS.some(
+  const isCustomColorActive = !activeQuickColors.some(
     (swatch) => swatch.hex.toLowerCase() === normalizedActiveColor,
   );
   const activeDisplayColor =
@@ -254,11 +248,22 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
     : dashedPreset.color;
   const nibDotPx = Math.max(4, Math.min(13, Math.round(activePenPreset.width * 1.45)));
 
-  const isLassoActive = activeTool === 'select' && selectionMode === 'lasso';
+  const isSelectionActive = activeTool === 'select';
+  const isRectSelection = selectionMode === 'rect';
   const isMathMenuHighlighted =
     openMenu === 'math' ||
     activeTool === 'geo' ||
+    curtainActive ||
     (activeMathPopover !== null && activeMathPopover !== 'formula');
+
+  const handlePickExtendedColor = (hex: string) => {
+    const normalized = hex.trim().toUpperCase();
+    onUpdateActivePenPreset({ color: hex });
+    if (activeTool !== 'pen') onSelectTool('pen');
+    setRecentColors((prev) =>
+      [normalized, ...prev.filter((c) => c.toLowerCase() !== normalized.toLowerCase())].slice(0, 6),
+    );
+  };
 
   const dividerClass = cn(
     'mx-0.5 h-5 w-px shrink-0',
@@ -278,7 +283,7 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
         role="toolbar"
         aria-label="Thanh công cụ Bảng viết"
         className={cn(
-          'os-thin-scrollbar pointer-events-auto flex h-11 items-center gap-1 overflow-x-auto rounded-xl border px-1.5 shadow-md backdrop-blur-md transition-colors',
+          'os-scrollbar-none pointer-events-auto flex min-h-11 items-center gap-1 overflow-x-auto overflow-y-hidden rounded-xl border px-2 py-1 shadow-md backdrop-blur-md transition-colors',
           smartDarkBoard
             ? 'border-slate-700/80 bg-[#1B222D]/95 text-slate-100'
             : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)]/95 text-[var(--text-main)]',
@@ -338,15 +343,15 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
 
         <span aria-hidden="true" className={dividerClass} />
 
-        {/* 3A. Nhóm Loại bút 1 chạm: Bút mực · Bút dạ quang · Bút nét đứt */}
+        {/* 3A. Nhóm Loại bút 1 chạm: Bút mực (1/P) · Bút dạ quang (2) · Bút nét đứt (3) */}
         <div role="group" aria-label="Loại bút viết" className="flex shrink-0 items-center gap-0.5">
           {/* Bút mực */}
           <button
             type="button"
             data-testid="pen-type-ink"
             aria-pressed={activeTool === 'pen' && activePenType === 'ink'}
-            aria-label={`Bút mực (${formatNibPx(inkPreset.width)}px) — nét thanh đậm theo lực nhấn`}
-            title={`Bút mực (${formatNibPx(inkPreset.width)}px) · Nét thanh–đậm theo lực nhấn`}
+            aria-label={`Bút mực (${formatNibPx(inkPreset.width)}px) — phím 1 hoặc P`}
+            title={`Bút mực (${formatNibPx(inkPreset.width)}px) · Phím tắt: 1 hoặc P`}
             onClick={() => {
               if (activeTool === 'pen' && activePenType === 'ink') {
                 setOpenMenu((prev) => (prev === 'size' ? null : 'size'));
@@ -377,8 +382,8 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
             type="button"
             data-testid="pen-type-highlighter"
             aria-pressed={activeTool === 'pen' && activePenType === 'highlighter'}
-            aria-label={`Bút dạ quang (${formatNibPx(highlighterPreset.width)}px) — tô sáng dưới mực`}
-            title={`Bút dạ quang (${formatNibPx(highlighterPreset.width)}px) · Tô sáng dưới mực (multiply)`}
+            aria-label={`Bút dạ quang (${formatNibPx(highlighterPreset.width)}px) — phím 2`}
+            title={`Bút dạ quang (${formatNibPx(highlighterPreset.width)}px) · Tô sáng dưới mực · Phím tắt: 2`}
             onClick={() => {
               if (activeTool === 'pen' && activePenType === 'highlighter') {
                 setOpenMenu((prev) => (prev === 'size' ? null : 'size'));
@@ -411,8 +416,8 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
             type="button"
             data-testid="pen-type-dashed"
             aria-pressed={activeTool === 'pen' && activePenType === 'dashed'}
-            aria-label={`Bút nét đứt (${formatNibPx(dashedPreset.width)}px) — đường phụ, đường gióng hình học`}
-            title={`Bút nét đứt (${formatNibPx(dashedPreset.width)}px) · Vẽ đường phụ, đường gióng hình học`}
+            aria-label={`Bút nét đứt (${formatNibPx(dashedPreset.width)}px) — phím 3`}
+            title={`Bút nét đứt (${formatNibPx(dashedPreset.width)}px) · Đường phụ hình học · Phím tắt: 3`}
             onClick={() => {
               if (activeTool === 'pen' && activePenType === 'dashed') {
                 setOpenMenu((prev) => (prev === 'size' ? null : 'size'));
@@ -441,14 +446,14 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
 
         <span aria-hidden="true" className={dividerClass} />
 
-        {/* 3B. Bảng màu nhanh (6 chấm dạy học) + Nút mở rộng bảng màu (+) */}
+        {/* 3B. Bảng màu nhanh thích ứng theo loại bút (Mực ↔ Dạ quang) + Nút bảng màu mở rộng (+) */}
         <div
           ref={colorAnchorRef}
           role="group"
-          aria-label="Màu mực nhanh"
+          aria-label={isHighlighterActive ? 'Màu dạ quang nhanh' : 'Màu mực nhanh'}
           className="relative flex shrink-0 items-center gap-0.5"
         >
-          {QUICK_PEN_COLORS.map((swatch) => {
+          {activeQuickColors.map((swatch) => {
             const isSelected = normalizedActiveColor === swatch.hex.toLowerCase();
             const dotColor =
               !isHighlighterActive && smartDarkBoard
@@ -496,7 +501,7 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
             data-testid="ink-color-more-btn"
             aria-expanded={openMenu === 'color'}
             aria-label="Mở bảng màu mở rộng và chọn màu tùy ý"
-            title="Bảng màu mở rộng (16 màu + chọn màu tùy ý)"
+            title="Bảng màu mở rộng & chọn màu tùy ý"
             onClick={() => setOpenMenu((prev) => (prev === 'color' ? null : 'color'))}
             style={{
               background:
@@ -537,10 +542,8 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
                   color={activePenPreset.color}
                   isHighlighter={isHighlighterActive}
                   smartDarkBoard={smartDarkBoard}
-                  onChange={(hex) => {
-                    onUpdateActivePenPreset({ color: hex });
-                    if (activeTool !== 'pen') onSelectTool('pen');
-                  }}
+                  recentColors={recentColors}
+                  onChange={handlePickExtendedColor}
                 />
               </div>
             </ToolbarPopoverAnchor>
@@ -554,7 +557,7 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
             data-testid="ink-pen-size-btn"
             aria-expanded={openMenu === 'size'}
             aria-label={`Chọn cỡ ngòi bút hiện tại ${formatNibPx(activePenPreset.width)} pixel`}
-            title={`Cỡ ngòi hiện tại: ${formatNibPx(activePenPreset.width)}px · Bấm để chỉnh preset, thanh trượt 1–24px & độ mượt`}
+            title={`Cỡ ngòi: ${formatNibPx(activePenPreset.width)}px · Chỉnh cỡ ([ / ]), độ mượt & tự nắn nét`}
             onClick={() => setOpenMenu((prev) => (prev === 'size' ? null : 'size'))}
             className={cn(
               'inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-2 text-[11px] font-semibold tabular-nums transition-colors active:scale-95',
@@ -571,12 +574,21 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
                   width: nibDotPx,
                   height: nibDotPx,
                   backgroundColor: openMenu === 'size' ? '#FFFFFF' : activeDisplayColor,
-                  opacity: isHighlighterActive ? 0.65 : 1,
+                  opacity: openMenu === 'size' ? 1 : isHighlighterActive ? 0.8 : 1,
                 }}
                 className="rounded-full shadow-2xs"
               />
             </span>
             <span className="font-mono">{formatNibPx(activePenPreset.width)}px</span>
+            {inkMode !== 'ink' && (
+              <span
+                title={inkMode === 'line' ? 'Đang bật Tự nắn thẳng' : 'Đang bật Tự nắn hình'}
+                className={cn(
+                  'h-1.5 w-1.5 rounded-full',
+                  openMenu === 'size' ? 'bg-amber-300' : 'bg-[var(--accent-os)]',
+                )}
+              />
+            )}
           </button>
 
           {openMenu === 'size' && (
@@ -585,6 +597,8 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
                 <PenSettingsPopover
                   preset={activePenPreset}
                   smartDarkBoard={smartDarkBoard}
+                  inkMode={inkMode}
+                  onChangeInkMode={onChangeInkMode}
                   onChange={onUpdateActivePenPreset}
                 />
               </div>
@@ -594,7 +608,7 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
 
         <span aria-hidden="true" className={dividerClass} />
 
-        {/* 4. Công cụ Tẩy 2 chế độ (bấm lần 1 chọn tẩy, bấm lần 2 hoặc mũi tên mở popover) */}
+        {/* 4. Công cụ Tẩy 2 chế độ (phím E; hiển thị cỡ tẩy & chế độ khi kích hoạt) */}
         <div ref={eraserAnchorRef} className="relative flex shrink-0 items-center">
           <div
             className={cn(
@@ -610,13 +624,13 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
               aria-pressed={activeTool === 'eraser'}
               aria-label={
                 eraserMode === 'stroke'
-                  ? `Tẩy nguyên nét (${eraserSize}px) — bấm lần 2 để đổi chế độ tẩy`
-                  : `Tẩy từng phần (${eraserSize}px) — bấm lần 2 để đổi chế độ tẩy`
+                  ? `Tẩy nguyên nét (${eraserSize}px) — phím E`
+                  : `Tẩy từng phần (${eraserSize}px) — phím E`
               }
               title={
                 eraserMode === 'stroke'
-                  ? `Tẩy nguyên nét (${eraserSize}px) · Bấm lần 2 để đổi sang Tẩy từng phần / chỉnh kích thước`
-                  : `Tẩy từng phần (${eraserSize}px) · Bấm lần 2 để đổi sang Tẩy nguyên nét / chỉnh kích thước`
+                  ? `Tẩy nguyên nét (${eraserSize}px) · Phím E (bấm lại để đảo chế độ)`
+                  : `Tẩy từng phần (${eraserSize}px) · Phím E (bấm lại để đảo chế độ)`
               }
               onClick={() => {
                 if (activeTool === 'eraser') {
@@ -626,9 +640,14 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
                   setOpenMenu(null);
                 }
               }}
-              className="inline-flex h-8 w-7 cursor-pointer items-center justify-center rounded-l-lg active:scale-95"
+              className="inline-flex h-8 cursor-pointer items-center justify-center gap-1 rounded-l-lg px-1.5 active:scale-95"
             >
-              <Eraser className="h-4 w-4" aria-hidden="true" />
+              <Eraser className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {activeTool === 'eraser' && (
+                <span className="font-mono text-[10px] font-semibold tabular-nums">
+                  {eraserMode === 'stroke' ? 'Nét' : `${eraserSize}px`}
+                </span>
+              )}
             </button>
             <button
               type="button"
@@ -675,25 +694,106 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
           )}
         </div>
 
+        {/* Công cụ Chọn vùng (Khoanh tự do Lasso ↔ Khung chữ nhật Rect · phím V) */}
+        <div ref={selectAnchorRef} className="relative flex shrink-0 items-center">
+          <div
+            className={cn(
+              'inline-flex h-8 items-center rounded-lg transition-colors',
+              isSelectionActive || openMenu === 'select'
+                ? 'bg-[var(--accent-os)] text-white'
+                : iconBtnIdleClass,
+            )}
+          >
+            <button
+              type="button"
+              data-testid="ink-lasso-btn"
+              aria-pressed={isSelectionActive}
+              aria-label={
+                isRectSelection ? 'Chọn khung chữ nhật (V)' : 'Khoanh chọn tự do Lasso (V)'
+              }
+              title={
+                isRectSelection
+                  ? 'Chọn khung chữ nhật (phím V) · Bấm lần 2 để đổi sang Lasso'
+                  : 'Khoanh chọn tự do Lasso (phím V) · Bấm lần 2 để đổi sang Khung chữ nhật'
+              }
+              onClick={() => {
+                if (isSelectionActive && onSelectSelectionMode) {
+                  setOpenMenu((prev) => (prev === 'select' ? null : 'select'));
+                } else {
+                  setOpenMenu(null);
+                  if (onSelectSelectionMode) {
+                    onSelectSelectionMode(isRectSelection ? 'rect' : 'lasso');
+                  } else {
+                    onSelectLassoTool();
+                  }
+                }
+              }}
+              className="inline-flex h-8 w-7 cursor-pointer items-center justify-center rounded-l-lg active:scale-95"
+            >
+              {isRectSelection ? (
+                <SquareDashed className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Lasso className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+            {onSelectSelectionMode && (
+              <button
+                type="button"
+                data-testid="ink-selection-options-btn"
+                aria-expanded={openMenu === 'select'}
+                aria-label="Đổi chế độ chọn Lasso hoặc Khung chữ nhật"
+                title="Đổi giữa Khoanh tự do (Lasso) và Khung chữ nhật"
+                onClick={() => setOpenMenu((prev) => (prev === 'select' ? null : 'select'))}
+                className={cn(
+                  'inline-flex h-8 w-4 cursor-pointer items-center justify-center rounded-r-lg transition-colors',
+                  isSelectionActive || openMenu === 'select'
+                    ? 'hover:bg-white/15'
+                    : smartDarkBoard
+                      ? 'hover:bg-slate-600/60'
+                      : 'hover:bg-black/5',
+                )}
+              >
+                <ChevronDown className="h-3 w-3 opacity-80" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
+          {openMenu === 'select' && onSelectSelectionMode && (
+            <ToolbarPopoverAnchor anchorRef={selectAnchorRef} preferAlign="left">
+              <div data-ink-toolbar-popover="true">
+                <SelectionModePopover
+                  mode={selectionMode}
+                  smartDarkBoard={smartDarkBoard}
+                  onChange={(m) => {
+                    onSelectSelectionMode(m);
+                    setOpenMenu(null);
+                  }}
+                />
+              </div>
+            </ToolbarPopoverAnchor>
+          )}
+        </div>
+
+        {/* Bàn tay kéo trang (H hoặc giữ Space) */}
         <button
           type="button"
-          data-testid="ink-lasso-btn"
-          aria-pressed={isLassoActive}
-          aria-label="Khoanh chọn tự do Lasso (V)"
-          title="Khoanh chọn tự do (Lasso Select · phím V)"
+          data-testid="ink-pan-btn"
+          aria-pressed={activeTool === 'pan'}
+          aria-label="Bàn tay kéo trang (Phím tắt H)"
+          title="Bàn tay kéo trang (Phím tắt: H hoặc giữ Space)"
           onClick={() => {
             setOpenMenu(null);
-            onSelectLassoTool();
+            onSelectTool(activeTool === 'pan' ? 'pen' : 'pan');
           }}
           className={cn(
             'inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors active:scale-95',
-            isLassoActive ? 'bg-[var(--accent-os)] text-white' : iconBtnIdleClass,
+            activeTool === 'pan' ? 'bg-[var(--accent-os)] text-white' : iconBtnIdleClass,
           )}
         >
-          <Lasso className="h-4 w-4" aria-hidden="true" />
+          <Hand className="h-4 w-4" aria-hidden="true" />
         </button>
 
-        {/* Slot sạch cho Chèn khoảng trống */}
+        {/* Slot sạch cho Chèn khoảng trống (PdfSlice) */}
         {spaceInsertSlot}
 
         <button
@@ -725,16 +825,16 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
         <button
           type="button"
           data-testid="ink-formula-btn"
-          aria-pressed={activeMathPopover === 'formula'}
+          aria-pressed={activeMathPopover === 'formula' || activeTool === 'text'}
           aria-label="Chèn Công thức Toán KaTeX (Alt+F)"
-          title="Chèn Công thức Toán KaTeX (Alt+F) — 1 chạm"
+          title="Chèn Công thức Toán KaTeX (Alt+F · nhấn T để đặt trực tiếp tại vị trí click)"
           onClick={() => {
             setOpenMenu(null);
             onOpenMathTool('formula');
           }}
           className={cn(
             'inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2 text-xs font-semibold transition-colors active:scale-95',
-            activeMathPopover === 'formula'
+            activeMathPopover === 'formula' || activeTool === 'text'
               ? 'bg-[#6D28D9] text-white'
               : smartDarkBoard
                 ? 'bg-violet-500/15 text-violet-200 hover:bg-violet-500/30'
@@ -751,7 +851,7 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
             data-testid="ink-math-menu-btn"
             aria-expanded={openMenu === 'math'}
             aria-label="Mở bộ công cụ Toán học"
-            title="Bộ công cụ Toán học: Công thức KaTeX, Dựng hình, Đồ thị, 3D, Bảng biến thiên"
+            title="Bộ công cụ Toán học: Công thức KaTeX, Dựng hình, Đồ thị, 3D, Bảng biến thiên, Sơ đồ Đại số"
             onClick={() => setOpenMenu((prev) => (prev === 'math' ? null : 'math'))}
             className={cn(
               'inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg px-2.5 text-xs font-semibold transition-colors active:scale-95',
@@ -1072,6 +1172,55 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
 
         <span aria-hidden="true" className={dividerClass} />
 
+        {/* Bảng tối thông minh 1 chạm */}
+        {onToggleSmartDarkBoard && (
+          <button
+            type="button"
+            data-testid="ink-dark-board-btn"
+            aria-pressed={smartDarkBoard}
+            aria-label={smartDarkBoard ? 'Chuyển về bảng giấy sáng' : 'Bật bảng tối thông minh'}
+            title={
+              smartDarkBoard
+                ? 'Bảng tối thông minh đang BẬT (bấm để về giấy sáng)'
+                : 'Bật bảng tối thông minh (tự đảo mực đen thành phấn trắng)'
+            }
+            onClick={() => {
+              setOpenMenu(null);
+              onToggleSmartDarkBoard();
+            }}
+            className={cn(
+              'inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors active:scale-95',
+              smartDarkBoard ? 'bg-slate-700 text-amber-300 hover:bg-slate-600' : iconBtnIdleClass,
+            )}
+          >
+            {smartDarkBoard ? (
+              <Sun className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Moon className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+        )}
+
+        {/* Bảng phím tắt (?) */}
+        {onOpenShortcutGuide && (
+          <button
+            type="button"
+            data-testid="ink-shortcuts-btn"
+            aria-label="Mở bảng tra cứu phím tắt (?)"
+            title="Phím tắt & cử chỉ nhanh (?)"
+            onClick={() => {
+              setOpenMenu(null);
+              onOpenShortcutGuide();
+            }}
+            className={cn(
+              'inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors active:scale-95',
+              iconBtnIdleClass,
+            )}
+          >
+            <Keyboard className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
+
         {/* Toàn màn hình viết (Zen Mode) */}
         <button
           type="button"
@@ -1103,548 +1252,4 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
   );
 };
 
-export interface TeachStudioBarProps {
-  readonly notebookTitle: string;
-  readonly pageIndex: number;
-  readonly pageCount: number;
-  readonly pageWidth: number;
-  readonly pageHeight: number;
-  readonly activePage: InkPage;
-  readonly mainCanvasRef: RefObject<HTMLCanvasElement | null>;
-  readonly laserCanvasRef: RefObject<HTMLCanvasElement | null>;
-  readonly penPresets: readonly PenPreset[];
-  readonly activePenPresetId: string;
-  readonly activeTool: InkActiveTool;
-  readonly canUndo: boolean;
-  readonly onSelectPen: (presetId: string) => void;
-  readonly onSelectTool: (tool: InkActiveTool) => void;
-  readonly onOpenFormulaPad: () => void;
-  readonly onUndo: () => void;
-  readonly onSelectPage: (index: number) => void;
-  readonly onAddPage: () => void;
-  readonly onExitTeachMode: () => void;
-}
-
-export const TeachStudioBar: FC<TeachStudioBarProps> = ({
-  notebookTitle,
-  pageIndex,
-  pageCount,
-  pageWidth,
-  pageHeight,
-  activePage,
-  mainCanvasRef,
-  laserCanvasRef,
-  penPresets,
-  activePenPresetId,
-  activeTool,
-  canUndo,
-  onSelectPen,
-  onSelectTool,
-  onOpenFormulaPad,
-  onUndo,
-  onSelectPage,
-  onAddPage,
-  onExitTeachMode,
-}) => {
-  // Đồng hồ bấm giờ Tập giảng (15 phút vi giảng / 45 phút tiết chuẩn)
-  const [targetMinutes, setTargetMinutes] = useState<15 | 45>(15);
-  const [timerRunning, setTimerRunning] = useState(true);
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
-
-  // Trạng thái Ghi hình bài giảng Offline (.webm)
-  const [withMic, setWithMic] = useState(true);
-  const [recordingState, setRecordingState] = useState<'idle' | 'recording' | 'paused'>('idle');
-  const [recordSeconds, setRecordSeconds] = useState(0);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
-
-  const activePageRef = useRef<InkPage>(activePage);
-  useEffect(() => {
-    activePageRef.current = activePage;
-  }, [activePage]);
-
-  const recorderRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<Blob[]>([]);
-  const composeIntervalRef = useRef<number | null>(null);
-  const micStreamRef = useRef<MediaStream | null>(null);
-  const canvasStreamRef = useRef<MediaStream | null>(null);
-
-  // Nhịp đếm giờ tập giảng 1Hz
-  useEffect(() => {
-    if (!timerRunning) return;
-    const id = window.setInterval(() => {
-      setElapsedSeconds((prev) => prev + 1);
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [timerRunning]);
-
-  // Nhịp đếm thời lượng video đang ghi
-  useEffect(() => {
-    if (recordingState !== 'recording') return;
-    const id = window.setInterval(() => {
-      setRecordSeconds((prev) => prev + 1);
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [recordingState]);
-
-  const cleanupRecordingResources = useCallback(() => {
-    if (composeIntervalRef.current !== null) {
-      window.clearInterval(composeIntervalRef.current);
-      composeIntervalRef.current = null;
-    }
-    if (micStreamRef.current) {
-      for (const track of micStreamRef.current.getTracks()) {
-        track.stop();
-      }
-      micStreamRef.current = null;
-    }
-    if (canvasStreamRef.current) {
-      for (const track of canvasStreamRef.current.getTracks()) {
-        track.stop();
-      }
-      canvasStreamRef.current = null;
-    }
-    recorderRef.current = null;
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      cleanupRecordingResources();
-    };
-  }, [cleanupRecordingResources]);
-
-  const handleStartRecording = async () => {
-    setStatusMessage(null);
-    const mainCanvas = mainCanvasRef.current;
-    if (!mainCanvas || typeof MediaRecorder === 'undefined') {
-      setStatusMessage('Trình duyệt hiện tại chưa hỗ trợ ghi hình bài giảng Offline (.webm).');
-      return;
-    }
-
-    const composite = document.createElement('canvas');
-    composite.width = pageWidth;
-    composite.height = pageHeight;
-    const compCtx = composite.getContext('2d');
-
-    const compositeWithCapture = composite as HTMLCanvasElement & {
-      captureStream?: (frameRate?: number) => MediaStream;
-    };
-
-    if (!compCtx || typeof compositeWithCapture.captureStream !== 'function') {
-      setStatusMessage('Trình duyệt hiện tại chưa hỗ trợ trích xuất luồng hình từ bảng viết.');
-      return;
-    }
-
-    const drawCompositeFrame = () => {
-      const srcMain = mainCanvasRef.current;
-      const srcLaser = laserCanvasRef.current;
-      compCtx.fillStyle = '#FCFBF7';
-      compCtx.fillRect(0, 0, pageWidth, pageHeight);
-      if (srcMain && srcMain.width > 0 && srcMain.height > 0) {
-        compCtx.drawImage(srcMain, 0, 0, pageWidth, pageHeight);
-      }
-      for (const txt of activePageRef.current.texts) {
-        drawFormattedMathTextOnCanvas(compCtx, txt);
-      }
-      if (srcLaser && srcLaser.width > 0 && srcLaser.height > 0) {
-        compCtx.drawImage(srcLaser, 0, 0, pageWidth, pageHeight);
-      }
-    };
-
-    drawCompositeFrame();
-    const videoStream = compositeWithCapture.captureStream(30);
-    canvasStreamRef.current = videoStream;
-
-    const combinedTracks: MediaStreamTrack[] = [...videoStream.getVideoTracks()];
-
-    if (withMic && typeof navigator !== 'undefined' && navigator.mediaDevices?.getUserMedia) {
-      try {
-        const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        micStreamRef.current = audioStream;
-        combinedTracks.push(...audioStream.getAudioTracks());
-      } catch {
-        setStatusMessage('Không truy cập được Micro — đang ghi hình bảng viết không âm thanh.');
-      }
-    }
-
-    const combinedStream = new MediaStream(combinedTracks);
-    const mimeType = pickSupportedRecorderMimeType();
-    let recorder: MediaRecorder;
-    try {
-      recorder = mimeType
-        ? new MediaRecorder(combinedStream, { mimeType })
-        : new MediaRecorder(combinedStream);
-    } catch {
-      cleanupRecordingResources();
-      setStatusMessage('Không khởi tạo được bộ ghi hình bài giảng trên thiết bị này.');
-      return;
-    }
-
-    chunksRef.current = [];
-    recorder.ondataavailable = (ev: BlobEvent) => {
-      if (ev.data && ev.data.size > 0) {
-        chunksRef.current.push(ev.data);
-      }
-    };
-
-    recorder.onstop = () => {
-      const recordedChunks = chunksRef.current;
-      chunksRef.current = [];
-      const finalMime = recorder.mimeType || mimeType || 'video/webm';
-      if (recordedChunks.length > 0) {
-        const blob = new Blob(recordedChunks, { type: finalMime });
-        const url = URL.createObjectURL(blob);
-        const safeName =
-          notebookTitle.toLowerCase().replace(/[^a-z0-9]+/gi, '-') || 'bai-giang-toan';
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${safeName}-tap-giang.webm`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        window.setTimeout(() => URL.revokeObjectURL(url), 4000);
-        setStatusMessage('Đã tải video bài giảng (.webm) về máy tính!');
-      }
-      cleanupRecordingResources();
-      setRecordingState('idle');
-    };
-
-    composeIntervalRef.current = window.setInterval(drawCompositeFrame, 33);
-    recorderRef.current = recorder;
-    setRecordSeconds(0);
-    setRecordingState('recording');
-    recorder.start(500);
-  };
-
-  const handleTogglePauseRecording = () => {
-    const rec = recorderRef.current;
-    if (!rec) return;
-    if (rec.state === 'recording') {
-      rec.pause();
-      setRecordingState('paused');
-    } else if (rec.state === 'paused') {
-      rec.resume();
-      setRecordingState('recording');
-    }
-  };
-
-  const handleStopRecording = () => {
-    const rec = recorderRef.current;
-    if (!rec) {
-      cleanupRecordingResources();
-      setRecordingState('idle');
-      return;
-    }
-    if (rec.state !== 'inactive') {
-      rec.stop();
-    } else {
-      cleanupRecordingResources();
-      setRecordingState('idle');
-    }
-  };
-
-  const handleExit = () => {
-    if (recorderRef.current && recorderRef.current.state !== 'inactive') {
-      recorderRef.current.stop();
-    } else {
-      cleanupRecordingResources();
-    }
-    onExitTeachMode();
-  };
-
-  const isOverTime = elapsedSeconds >= targetMinutes * 60;
-  const quickPens = penPresets.slice(0, 4);
-
-  return (
-    <div
-      data-testid="ink-teach-studio-bar"
-      className="relative z-30 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[#132923] px-3 py-2 text-white shadow-md print:hidden"
-    >
-      {/* TRÁI: Huy hiệu Tập giảng + Đồng hồ bấm giờ tiết dạy */}
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/12 px-2.5 py-1 text-xs font-semibold tracking-wide text-emerald-200">
-          <Presentation className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Tập giảng</span>
-        </span>
-
-        <div className="flex items-center gap-1 rounded-lg border border-white/15 bg-white/8 px-2 py-1 text-xs">
-          <Timer
-            className={cn('h-3.5 w-3.5', isOverTime ? 'text-amber-300' : 'text-emerald-300')}
-            aria-hidden="true"
-          />
-          <span
-            data-testid="teach-timer-readout"
-            className={cn(
-              'font-mono text-xs font-bold tabular-nums',
-              isOverTime ? 'text-amber-300' : 'text-white',
-            )}
-          >
-            {formatClock(elapsedSeconds)}
-          </span>
-          <button
-            type="button"
-            onClick={() => setTargetMinutes((m) => (m === 15 ? 45 : 15))}
-            title="Đổi mốc thời lượng tập giảng (15 phút vi giảng / 45 phút tiết chuẩn)"
-            className="cursor-pointer rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-white/80 hover:bg-white/20"
-          >
-            /{targetMinutes}p
-          </button>
-          <button
-            type="button"
-            onClick={() => setTimerRunning((r) => !r)}
-            aria-label={timerRunning ? 'Tạm dừng đồng hồ giảng' : 'Tiếp tục đồng hồ giảng'}
-            className="inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded hover:bg-white/15"
-          >
-            {timerRunning ? (
-              <Pause className="h-3 w-3" aria-hidden="true" />
-            ) : (
-              <Play className="h-3 w-3" aria-hidden="true" />
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={() => setElapsedSeconds(0)}
-            aria-label="Đặt lại đồng hồ giảng"
-            title="Đặt lại 00:00"
-            className="inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded hover:bg-white/15"
-          >
-            <RotateCcw className="h-3 w-3" aria-hidden="true" />
-          </button>
-        </div>
-      </div>
-
-      {/* GIỮA: Phấn / Bút nhanh · Laser · Công thức · Dựng hình · Tẩy · Lật trang bảng */}
-      <div className="flex flex-wrap items-center gap-1.5">
-        <div className="flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2 py-0.5">
-          {quickPens.map((preset) => {
-            const active = activeTool === 'pen' && activePenPresetId === preset.id;
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => onSelectPen(preset.id)}
-                aria-label={`Bút giảng ${preset.id}`}
-                className={cn(
-                  'flex h-6 w-6 cursor-pointer items-center justify-center rounded-full transition-transform',
-                  active ? 'scale-110 ring-2 ring-emerald-300' : 'opacity-85 hover:scale-105',
-                )}
-              >
-                <span
-                  style={{ backgroundColor: preset.color }}
-                  className="h-3.5 w-3.5 rounded-full border border-white/60"
-                />
-              </button>
-            );
-          })}
-        </div>
-
-        <button
-          type="button"
-          data-testid="teach-laser-btn"
-          onClick={() => onSelectTool(activeTool === 'laser' ? 'pen' : 'laser')}
-          title="Bút Laser tự tan (Phím tắt: L — tự mờ sau 1.2s)"
-          className={cn(
-            'inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border px-2 text-xs font-medium transition-colors',
-            activeTool === 'laser'
-              ? 'border-red-400 bg-red-600 text-white'
-              : 'border-white/15 bg-white/8 text-white/90 hover:bg-white/16',
-          )}
-        >
-          <Pointer className="h-3.5 w-3.5" aria-hidden="true" />
-          <span className="hidden lg:inline">Laser</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onOpenFormulaPad}
-          title="Chèn công thức toán KaTeX"
-          className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-white/15 bg-white/8 px-2 text-xs font-medium text-white/90 hover:bg-white/16"
-        >
-          <Sigma className="h-3.5 w-3.5" aria-hidden="true" />
-          <span className="hidden xl:inline">Công thức</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onSelectTool(activeTool === 'geo' ? 'pen' : 'geo')}
-          title="Bật/tắt thanh Dựng hình động GeoGebra"
-          className={cn(
-            'inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border px-2 text-xs font-medium transition-colors',
-            activeTool === 'geo'
-              ? 'border-blue-300 bg-blue-600 text-white'
-              : 'border-white/15 bg-white/8 text-white/90 hover:bg-white/16',
-          )}
-        >
-          <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-          <span className="hidden xl:inline">Dựng hình</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onSelectTool('eraser')}
-          aria-label="Tẩy bảng"
-          className={cn(
-            'inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border transition-colors',
-            activeTool === 'eraser'
-              ? 'border-emerald-300 bg-emerald-600 text-white'
-              : 'border-white/15 bg-white/8 text-white/90 hover:bg-white/16',
-          )}
-        >
-          <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
-
-        <button
-          type="button"
-          disabled={!canUndo}
-          onClick={onUndo}
-          aria-label="Hoàn tác nét vừa viết"
-          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-white/15 bg-white/8 text-white/90 hover:bg-white/16 disabled:opacity-35"
-        >
-          <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
-
-        {/* Bộ lật trang bảng */}
-        <div className="flex items-center gap-1 rounded-lg border border-white/15 bg-white/8 px-1.5 py-0.5 text-xs">
-          <button
-            type="button"
-            data-testid="teach-prev-page"
-            disabled={pageIndex <= 0}
-            onClick={() => onSelectPage(pageIndex - 1)}
-            aria-label="Trang trước"
-            className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded hover:bg-white/15 disabled:opacity-35"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
-          <span
-            data-testid="teach-page-indicator"
-            className="px-1 font-mono text-[11px] font-semibold tabular-nums"
-          >
-            Trang {pageIndex + 1}/{pageCount}
-          </span>
-          <button
-            type="button"
-            data-testid="teach-next-page"
-            disabled={pageIndex >= pageCount - 1}
-            onClick={() => onSelectPage(pageIndex + 1)}
-            aria-label="Trang tiếp theo"
-            className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded hover:bg-white/15 disabled:opacity-35"
-          >
-            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            data-testid="teach-add-page"
-            onClick={onAddPage}
-            title="Thêm trang bảng mới"
-            aria-label="Thêm trang bảng mới"
-            className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded bg-white/12 hover:bg-white/22"
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
-        </div>
-      </div>
-
-      {/* PHẢI: Ghi hình bài giảng Offline (.webm) + Thoát chế độ Tập giảng */}
-      <div className="flex flex-wrap items-center gap-1.5">
-        {recordingState === 'idle' ? (
-          <>
-            <button
-              type="button"
-              data-testid="teach-mic-toggle"
-              onClick={() => setWithMic((m) => !m)}
-              aria-pressed={withMic}
-              title={
-                withMic ? 'Đang bật thu âm Micro giảng bài' : 'Đang tắt Micro (chỉ ghi hình bảng)'
-              }
-              className={cn(
-                'inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border px-2 text-[11px] font-medium transition-colors',
-                withMic
-                  ? 'border-emerald-300/40 bg-emerald-500/20 text-emerald-100'
-                  : 'border-white/15 bg-white/8 text-white/70',
-              )}
-            >
-              {withMic ? (
-                <Mic className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : (
-                <MicOff className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
-              <span className="hidden sm:inline">{withMic ? 'Có Mic' : 'Tắt Mic'}</span>
-            </button>
-
-            <button
-              type="button"
-              data-testid="teach-record-start"
-              onClick={() => void handleStartRecording()}
-              className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg bg-[#DC2626] px-2.5 text-xs font-semibold text-white shadow-xs transition-transform hover:bg-[#EF4444] active:scale-[0.98]"
-            >
-              <Circle className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
-              <span>Ghi bài giảng</span>
-            </button>
-          </>
-        ) : (
-          <div className="flex items-center gap-1.5 rounded-lg border border-red-400/50 bg-red-950/60 px-2 py-0.5">
-            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-red-200 tabular-nums">
-              <span
-                className={cn(
-                  'h-2 w-2 rounded-full bg-red-400',
-                  recordingState === 'recording' && 'animate-pulse',
-                )}
-              />
-              <span>
-                {recordingState === 'paused' ? 'TẠM DỪNG' : 'REC'} {formatClock(recordSeconds)}
-              </span>
-            </span>
-
-            <button
-              type="button"
-              data-testid="teach-record-pause"
-              onClick={handleTogglePauseRecording}
-              className="cursor-pointer rounded bg-white/12 px-2 py-0.5 text-[11px] font-medium hover:bg-white/22"
-            >
-              {recordingState === 'paused' ? 'Tiếp tục' : 'Tạm dừng'}
-            </button>
-
-            <button
-              type="button"
-              data-testid="teach-record-stop"
-              onClick={handleStopRecording}
-              className="inline-flex cursor-pointer items-center gap-1 rounded bg-white px-2 py-0.5 text-[11px] font-bold text-[#991B1B] hover:bg-red-50"
-            >
-              <Square className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
-              <span>Lưu .webm</span>
-            </button>
-          </div>
-        )}
-
-        <button
-          type="button"
-          data-testid="teach-exit-btn"
-          onClick={handleExit}
-          title="Thoát chế độ Tập giảng về Bảng viết đầy đủ"
-          className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2.5 text-xs font-medium text-white hover:bg-white/20"
-        >
-          <X className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Thoát</span>
-        </button>
-      </div>
-
-      {statusMessage && (
-        <div
-          role="status"
-          data-testid="teach-status-banner"
-          className="flex w-full items-center justify-between rounded-lg bg-white/10 px-2.5 py-1 text-[11px] text-emerald-100"
-        >
-          <span>{statusMessage}</span>
-          <button
-            type="button"
-            onClick={() => setStatusMessage(null)}
-            className="ml-2 cursor-pointer text-white/75 hover:text-white"
-          >
-            Đóng
-          </button>
-        </div>
-      )}
-    </div>
-  );
-};
-
-export default TeachStudioBar;
+export default InkFloatingToolbar;

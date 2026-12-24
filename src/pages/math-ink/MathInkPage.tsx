@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ArrowUp,
   ArrowUpDown,
+  Camera,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
@@ -39,7 +40,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
 import { AlgebraDiagramPopover } from '@/components/math-ink/AlgebraDiagramPopover';
 import { FunctionGraphPopover } from '@/components/math-ink/FunctionGraphPopover';
 import { GeoGebraToolbar } from '@/components/math-ink/GeoGebraToolbar';
@@ -53,7 +54,7 @@ import { InkTextOverlayLayer } from '@/components/math-ink/InkTextOverlayLayer';
 import { ShapePickerPopover } from '@/components/math-ink/InkToolbarPopovers';
 import { PdfImportModal } from '@/components/math-ink/PdfImportModal';
 import { Solid3DPopover } from '@/components/math-ink/Solid3DPopover';
-import { InkFloatingToolbar, TeachStudioBar } from '@/components/math-ink/TeachStudioBar';
+import { InkFloatingToolbar } from '@/components/math-ink/TeachStudioBar';
 import { ToolbarPopoverAnchor } from '@/components/math-ink/ToolbarPopoverAnchor';
 import { VariationTablePopover } from '@/components/math-ink/VariationTablePopover';
 import { useLayout } from '@/context/LayoutContext';
@@ -235,7 +236,6 @@ function shiftPageItemsBelowY(page: InkPage, anchorY: number, dy: number): InkPa
 }
 
 export function MathInkPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
   const { setRailCollapsed, isInkZenMode, setInkZenMode } = useLayout();
   const [pinnedExercise, setPinnedExercise] = useState<InkExerciseHandoff | null>(() =>
     readExerciseHandoff(),
@@ -318,7 +318,7 @@ export function MathInkPage() {
   const updateActivePenPreset = useInkNotebookStore((s) => s.updateActivePenPreset);
 
   const [activeTool, setActiveTool] = useState<InkActiveTool>('pen');
-  const [inkMode] = useState<InkRecognitionMode>('ink');
+  const [inkMode, setInkMode] = useState<InkRecognitionMode>('ink');
   const [activeShape, setActiveShape] = useState<ShapeToolKind>('line');
   const [eraserMode, setEraserMode] = useState<EraserMode>('stroke');
   const [eraserSize, setEraserSize] = useState<number>(16);
@@ -417,17 +417,7 @@ export function MathInkPage() {
   );
   const [zoomInputDraft, setZoomInputDraft] = useState<string | null>(null);
   const [isSpaceHeld, setIsSpaceHeld] = useState(false);
-  const [isTeachMode, setIsTeachMode] = useState<boolean>(
-    () => searchParams.get('mode') === 'teach',
-  );
-  const urlModeParam = searchParams.get('mode');
-  const [prevUrlModeParam, setPrevUrlModeParam] = useState<string | null>(urlModeParam);
-  if (urlModeParam !== prevUrlModeParam) {
-    setPrevUrlModeParam(urlModeParam);
-    if (urlModeParam === 'teach') {
-      setIsTeachMode(true);
-    }
-  }
+  const [snapshotCopied, setSnapshotCopied] = useState(false);
 
   const [ruler, setRuler] = useState<RulerState>({
     visible: false,
@@ -1078,15 +1068,53 @@ export function MathInkPage() {
       ) {
         e.preventDefault();
         redo();
-      } else if (isTeachMode && e.key === 'PageDown') {
+      } else if (
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        (e.key === '1' || e.key.toLowerCase() === 'p')
+      ) {
         e.preventDefault();
-        if (activeNotebook.activePageIndex < activeNotebook.pages.length - 1) {
-          selectPage(activeNotebook.activePageIndex + 1);
+        setOpenPopover(null);
+        selectPenPreset('pen-black');
+        setActiveTool('pen');
+      } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === '2') {
+        e.preventDefault();
+        setOpenPopover(null);
+        selectPenPreset('hl-amber');
+        setActiveTool('pen');
+      } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === '3') {
+        e.preventDefault();
+        setOpenPopover(null);
+        selectPenPreset('pen-dashed');
+        setActiveTool('pen');
+      } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'e') {
+        e.preventDefault();
+        setOpenPopover(null);
+        if (activeTool === 'eraser') {
+          setEraserMode((prev) => (prev === 'stroke' ? 'segment-md' : 'stroke'));
+        } else {
+          setActiveTool('eraser');
         }
-      } else if (isTeachMode && e.key === 'PageUp') {
+      } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'h') {
         e.preventDefault();
-        if (activeNotebook.activePageIndex > 0) {
-          selectPage(activeNotebook.activePageIndex - 1);
+        setOpenPopover(null);
+        setActiveTool((prev) => (prev === 'pan' ? 'pen' : 'pan'));
+      } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 't') {
+        e.preventDefault();
+        setOpenPopover(null);
+        setActiveTool((prev) => (prev === 'text' ? 'pen' : 'text'));
+      } else if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === '[' || e.key === ']')) {
+        e.preventDefault();
+        const dir = e.key === ']' ? 1 : -1;
+        if (activeTool === 'eraser') {
+          setEraserSize((prev) => Math.max(6, Math.min(48, prev + dir * 4)));
+        } else {
+          const step = activePenPreset.penKind === 'highlighter' ? 2 : 0.5;
+          const nextWidth = Number(
+            Math.max(1, Math.min(24, activePenPreset.width + dir * step)).toFixed(1),
+          );
+          updateActivePenPreset({ width: nextWidth });
         }
       } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 's') {
         e.preventDefault();
@@ -1094,7 +1122,6 @@ export function MathInkPage() {
         setActiveTool((prev) => (prev === 'space-cut' ? 'pen' : 'space-cut'));
       } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'v') {
         e.preventDefault();
-        setSelectionMode('lasso');
         setActiveTool('select');
         setOpenPopover(null);
       } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'l') {
@@ -1136,7 +1163,13 @@ export function MathInkPage() {
       } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'h') {
         e.preventDefault();
         setOpenPopover((prev) => (prev === 'shapes' ? null : 'shapes'));
-      } else if (e.key === 'Escape' && activeTool === 'laser') {
+      } else if (
+        e.key === 'Escape' &&
+        (activeTool === 'laser' ||
+          activeTool === 'pan' ||
+          activeTool === 'text' ||
+          activeTool === 'space-cut')
+      ) {
         setActiveTool('pen');
       } else if (e.key === 'Escape' && activeTool === 'geo') {
         if (geoPendingPts.length > 0 || geoPendingCurveId) {
@@ -1180,9 +1213,9 @@ export function MathInkPage() {
       window.removeEventListener('keyup', onKeyUp);
     };
   }, [
-    activeNotebook.activePageIndex,
-    activeNotebook.pages.length,
     activePage,
+    activePenPreset.penKind,
+    activePenPreset.width,
     activeTool,
     clampZoom,
     commitPageMutation,
@@ -1191,11 +1224,11 @@ export function MathInkPage() {
     geoPendingPts.length,
     geoSelectedId,
     geoTool,
-    isTeachMode,
     redo,
-    selectPage,
+    selectPenPreset,
     selectedIds,
     undo,
+    updateActivePenPreset,
   ]);
 
   const toCanvasPoint = useCallback(
@@ -4104,6 +4137,78 @@ export function MathInkPage() {
     [commitPageMutation, selectedIds],
   );
 
+  const handleSnapshotSelectionPng = useCallback(() => {
+    if (!lassoBounds) return;
+    const pad = 12;
+    const cropX = Math.max(0, Math.floor(lassoBounds.minX - pad));
+    const cropY = Math.max(0, Math.floor(lassoBounds.minY - pad));
+    const cropW = Math.min(dims.width - cropX, Math.ceil(lassoBounds.width + pad * 2));
+    const cropH = Math.min(dims.height - cropY, Math.ceil(lassoBounds.height + pad * 2));
+    if (cropW < 4 || cropH < 4) return;
+
+    const scale = 2;
+    const offscreen = document.createElement('canvas');
+    offscreen.width = Math.round(cropW * scale);
+    offscreen.height = Math.round(cropH * scale);
+    const offCtx = offscreen.getContext('2d');
+    if (!offCtx) return;
+
+    offCtx.setTransform(scale, 0, 0, scale, -cropX * scale, -cropY * scale);
+    renderInkPageToCanvas(offCtx, {
+      width: dims.width,
+      height: dims.height,
+      paper: activeNotebook.paper,
+      page: activePage,
+      imageCache: imageCacheRef.current,
+      pdfAssetCache: pdfAssetCacheRef.current,
+      smartDarkBoard,
+      skipScreenMathTexts: false,
+    });
+
+    const triggerDownload = (url: string) => {
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `vung-chon-trang-${activeNotebook.activePageIndex + 1}.png`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    };
+
+    const flashCopied = () => {
+      setSnapshotCopied(true);
+      window.setTimeout(() => setSnapshotCopied(false), 1600);
+    };
+
+    if (
+      typeof offscreen.toBlob === 'function' &&
+      typeof navigator !== 'undefined' &&
+      typeof ClipboardItem !== 'undefined' &&
+      navigator.clipboard?.write
+    ) {
+      offscreen.toBlob((blob) => {
+        if (!blob) return;
+        void navigator.clipboard
+          .write([new ClipboardItem({ 'image/png': blob })])
+          .then(flashCopied)
+          .catch(() => {
+            triggerDownload(offscreen.toDataURL('image/png'));
+            flashCopied();
+          });
+      }, 'image/png');
+    } else {
+      triggerDownload(offscreen.toDataURL('image/png'));
+      flashCopied();
+    }
+  }, [
+    activeNotebook.activePageIndex,
+    activeNotebook.paper,
+    activePage,
+    dims.height,
+    dims.width,
+    lassoBounds,
+    smartDarkBoard,
+  ]);
+
   const startLassoDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!lassoBounds) return;
     e.stopPropagation();
@@ -4482,155 +4587,116 @@ export function MathInkPage() {
         onExportLuink={() => void handleExportLuink()}
         onImportLuink={() => luinkUploadRef.current?.click()}
         onOpenShortcutGuide={() => setShortcutGuideOpen(true)}
-        onEnterTeachMode={() => {
-          setOpenPopover(null);
-          setIsTeachMode(true);
-        }}
       />
 
-      {/* THANH NỔI 1 TẦNG 44px HOẶC THANH TẬP GIẢNG GHI HÌNH */}
-      {isTeachMode ? (
-        <TeachStudioBar
-          notebookTitle={activeNotebook.title}
-          pageIndex={activeNotebook.activePageIndex}
-          pageCount={activeNotebook.pages.length}
-          pageWidth={dims.width}
-          pageHeight={dims.height}
-          activePage={activePage}
-          mainCanvasRef={canvasRef}
-          laserCanvasRef={laserCanvasRef}
-          penPresets={penPresets}
-          activePenPresetId={activePenPreset.id}
-          activeTool={activeTool}
-          canUndo={undoCount > 0}
-          onSelectPen={(presetId) => {
-            selectPenPreset(presetId);
-            setActiveTool('pen');
-          }}
-          onSelectTool={(tool) => {
+      {/* THANH CÔNG CỤ NỔI 1 TẦNG */}
+      <InkFloatingToolbar
+        isDrawerOpen={isDrawerOpen}
+        onToggleDrawer={() => setIsDrawerOpen((o) => !o)}
+        canUndo={undoCount > 0}
+        canRedo={redoCount > 0}
+        onUndo={undo}
+        onRedo={redo}
+        penPresets={penPresets}
+        activePenPreset={activePenPreset}
+        onSelectPenPreset={(presetId) => {
+          selectPenPreset(presetId);
+          setActiveTool('pen');
+        }}
+        onUpdateActivePenPreset={updateActivePenPreset}
+        inkMode={inkMode}
+        onChangeInkMode={setInkMode}
+        activeTool={activeTool}
+        selectionMode={selectionMode}
+        eraserMode={eraserMode}
+        eraserSize={eraserSize}
+        onSelectTool={(tool) => {
+          setOpenPopover(null);
+          setActiveTool(tool);
+        }}
+        onSelectLassoTool={() => {
+          setOpenPopover(null);
+          setSelectionMode('lasso');
+          setActiveTool('select');
+        }}
+        onSelectSelectionMode={(mode) => {
+          setOpenPopover(null);
+          setSelectionMode(mode);
+          setActiveTool('select');
+        }}
+        onSelectEraserMode={setEraserMode}
+        onChangeEraserSize={setEraserSize}
+        onClearActivePage={clearActivePage}
+        activeMathPopover={
+          openPopover === 'formula' ||
+          openPopover === 'graph' ||
+          openPopover === 'solid3d' ||
+          openPopover === 'variation' ||
+          openPopover === 'algebra' ||
+          openPopover === 'shapes'
+            ? openPopover
+            : null
+        }
+        onOpenMathTool={(kind) => {
+          if (kind === 'geo') {
             setOpenPopover(null);
-            setActiveTool(tool);
-          }}
-          onOpenFormulaPad={() => {
-            setPendingTextBox({
-              x: Math.round(dims.width * 0.24),
-              y: 170,
-              text: '',
-              isMath: true,
-            });
-          }}
-          onUndo={undo}
-          onSelectPage={scrollToPageIndex}
-          onAddPage={addPage}
-          onExitTeachMode={() => {
-            setIsTeachMode(false);
-            if (searchParams.get('mode') === 'teach') {
-              const nextParams = new URLSearchParams(searchParams);
-              nextParams.delete('mode');
-              setSearchParams(nextParams, { replace: true });
-            }
-          }}
-        />
-      ) : (
-        <InkFloatingToolbar
-          isDrawerOpen={isDrawerOpen}
-          onToggleDrawer={() => setIsDrawerOpen((o) => !o)}
-          canUndo={undoCount > 0}
-          canRedo={redoCount > 0}
-          onUndo={undo}
-          onRedo={redo}
-          penPresets={penPresets}
-          activePenPreset={activePenPreset}
-          onSelectPenPreset={(presetId) => {
-            selectPenPreset(presetId);
-            setActiveTool('pen');
-          }}
-          onUpdateActivePenPreset={updateActivePenPreset}
-          activeTool={activeTool}
-          selectionMode={selectionMode}
-          eraserMode={eraserMode}
-          eraserSize={eraserSize}
-          onSelectTool={(tool) => {
-            setOpenPopover(null);
-            setActiveTool(tool);
-          }}
-          onSelectLassoTool={() => {
-            setOpenPopover(null);
-            setSelectionMode('lasso');
-            setActiveTool('select');
-          }}
-          onSelectEraserMode={setEraserMode}
-          onChangeEraserSize={setEraserSize}
-          onClearActivePage={clearActivePage}
-          activeMathPopover={
-            openPopover === 'formula' ||
-            openPopover === 'graph' ||
-            openPopover === 'solid3d' ||
-            openPopover === 'variation' ||
-            openPopover === 'algebra' ||
-            openPopover === 'shapes'
-              ? openPopover
-              : null
+            setGeoPendingPts([]);
+            setGeoPendingCurveId(null);
+            setActiveTool((prev) => (prev === 'geo' ? 'pen' : 'geo'));
+          } else if (kind === 'formula') {
+            setEditingTextId(selectedText ? selectedText.id : null);
+            togglePopover('formula');
+          } else if (kind === 'graph') {
+            setEditingGraphId(selectedGraph ? selectedGraph.id : null);
+            togglePopover('graph');
+          } else if (kind === 'solid3d') {
+            setEditingSolidId(null);
+            togglePopover('solid3d');
+          } else if (kind === 'variation') {
+            setEditingTableId(null);
+            togglePopover('variation');
+          } else if (kind === 'algebra') {
+            setEditingAlgebraId(selectedAlgebraDiagram ? selectedAlgebraDiagram.id : null);
+            togglePopover('algebra');
+          } else if (kind === 'shapes') {
+            togglePopover('shapes');
+          } else if (kind === 'ruler') {
+            setRuler((r) => ({ ...r, visible: !r.visible }));
+          } else if (kind === 'curtain') {
+            setCurtainY((prev) => (prev === null ? Math.round(dims.height * 0.34) : null));
           }
-          onOpenMathTool={(kind) => {
-            if (kind === 'geo') {
+        }}
+        rulerVisible={ruler.visible}
+        curtainActive={curtainY !== null}
+        isZenMode={isInkZenMode}
+        onToggleZenMode={toggleZenMode}
+        onToggleSmartDarkBoard={toggleSmartDarkBoard}
+        onOpenShortcutGuide={() => setShortcutGuideOpen(true)}
+        smartDarkBoard={smartDarkBoard}
+        spaceInsertSlot={
+          <button
+            type="button"
+            data-testid="ink-space-cut-btn"
+            aria-pressed={activeTool === 'space-cut'}
+            aria-label="Chèn hoặc thu khoảng trống cắt lát PDF (Phím tắt S)"
+            title="Chèn / thu khoảng trống (PdfSlice · kéo xuống mở khe, kéo lên thu khe · phím S)"
+            onClick={() => {
               setOpenPopover(null);
-              setGeoPendingPts([]);
-              setGeoPendingCurveId(null);
-              setActiveTool((prev) => (prev === 'geo' ? 'pen' : 'geo'));
-            } else if (kind === 'formula') {
-              setEditingTextId(selectedText ? selectedText.id : null);
-              togglePopover('formula');
-            } else if (kind === 'graph') {
-              setEditingGraphId(selectedGraph ? selectedGraph.id : null);
-              togglePopover('graph');
-            } else if (kind === 'solid3d') {
-              setEditingSolidId(null);
-              togglePopover('solid3d');
-            } else if (kind === 'variation') {
-              setEditingTableId(null);
-              togglePopover('variation');
-            } else if (kind === 'algebra') {
-              setEditingAlgebraId(selectedAlgebraDiagram ? selectedAlgebraDiagram.id : null);
-              togglePopover('algebra');
-            } else if (kind === 'shapes') {
-              togglePopover('shapes');
-            } else if (kind === 'ruler') {
-              setRuler((r) => ({ ...r, visible: !r.visible }));
-            } else if (kind === 'curtain') {
-              setCurtainY((prev) => (prev === null ? Math.round(dims.height * 0.34) : null));
-            }
-          }}
-          rulerVisible={ruler.visible}
-          curtainActive={curtainY !== null}
-          isZenMode={isInkZenMode}
-          onToggleZenMode={toggleZenMode}
-          smartDarkBoard={smartDarkBoard}
-          spaceInsertSlot={
-            <button
-              type="button"
-              data-testid="ink-space-cut-btn"
-              aria-pressed={activeTool === 'space-cut'}
-              aria-label="Chèn hoặc thu khoảng trống cắt lát PDF (Phím tắt S)"
-              title="Chèn / thu khoảng trống (PdfSlice · kéo xuống mở khe, kéo lên thu khe · phím S)"
-              onClick={() => {
-                setOpenPopover(null);
-                setActiveTool((prev) => (prev === 'space-cut' ? 'pen' : 'space-cut'));
-              }}
-              className={cn(
-                'inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors',
-                activeTool === 'space-cut'
-                  ? 'bg-[var(--accent-os)] text-white'
-                  : smartDarkBoard
-                    ? 'text-slate-200 hover:bg-slate-700/70'
-                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-main)]',
-              )}
-            >
-              <ArrowUpDown className="h-4 w-4" aria-hidden="true" />
-            </button>
-          }
-        />
-      )}
+              setActiveTool((prev) => (prev === 'space-cut' ? 'pen' : 'space-cut'));
+            }}
+            className={cn(
+              'inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors active:scale-95',
+              activeTool === 'space-cut'
+                ? 'bg-[var(--accent-os)] text-white'
+                : smartDarkBoard
+                  ? 'text-slate-200 hover:bg-slate-700/70'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-main)]',
+            )}
+          >
+            <ArrowUpDown className="h-4 w-4" aria-hidden="true" />
+          </button>
+        }
+      />
 
       {/* HỘP THOẠI NHẬP PDF CLIENT-SIDE (pdfjs-dist + IndexedDB + Lề nháp phải +45%) */}
       <PdfImportModal
@@ -4778,7 +4844,7 @@ export function MathInkPage() {
 
       {/* THANH CÔNG CỤ DỰNG HÌNH ĐỘNG KIỂU GEOGEBRA (HIỆN KHI BẬT CHẾ ĐỘ DỰNG HÌNH) */}
       {activeTool === 'geo' && (
-        <div className={cn(!isTeachMode && 'pt-14')}>
+        <div className="pt-14">
           <GeoGebraToolbar
             activeGeoTool={geoTool}
             onSelectGeoTool={(tool) => {
@@ -4832,7 +4898,7 @@ export function MathInkPage() {
             onDrop={handleCanvasDrop}
             className={cn(
               'os-thin-scrollbar relative flex-1 overflow-auto px-4 pb-24 sm:px-8',
-              !isTeachMode && activeTool !== 'geo' ? 'pt-16' : 'pt-5',
+              activeTool !== 'geo' ? 'pt-16' : 'pt-5',
             )}
           >
             {/* THẺ ĐỀ BÀI GHIM NỔI TỪ BÀI GIẢNG (Nháp trên Bảng viết ↗) */}
@@ -5066,6 +5132,29 @@ export function MathInkPage() {
                   className="cursor-pointer rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-medium transition-colors hover:text-[var(--accent-os)]"
                 >
                   Quay lại bút
+                </button>
+              </div>
+            )}
+
+            {/* Dải gợi ý công cụ đang bật (Bàn tay / Chèn chữ tại điểm click / Cắt lát khoảng trống) */}
+            {(activeTool === 'pan' || activeTool === 'text' || activeTool === 'space-cut') && (
+              <div
+                data-testid="ink-tool-hint-bar"
+                className="sticky top-2 z-20 mx-auto mb-3 flex w-fit flex-wrap items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-workspace)]/95 px-3.5 py-1.5 text-xs shadow-md backdrop-blur-md"
+              >
+                <span className="font-medium text-[var(--text-main)]">
+                  {activeTool === 'pan'
+                    ? 'Bàn tay kéo trang (H) — giữ chuột và kéo để trượt mặt giấy'
+                    : activeTool === 'text'
+                      ? 'Chèn chữ / Công thức (T) — bấm vào vị trí bất kỳ trên trang để viết'
+                      : 'Cắt lát khoảng trống (S) — kéo xuống để mở khe làm bài, kéo lên để thu gọn'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setActiveTool('pen')}
+                  className="cursor-pointer rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-medium transition-colors hover:text-[var(--accent-os)]"
+                >
+                  Quay lại bút (Esc)
                 </button>
               </div>
             )}
@@ -5566,6 +5655,25 @@ export function MathInkPage() {
                             </button>
                             <button
                               type="button"
+                              data-testid="lasso-snapshot-btn"
+                              onClick={handleSnapshotSelectionPng}
+                              title={
+                                snapshotCopied
+                                  ? 'Đã sao chép ảnh vùng chọn!'
+                                  : 'Chụp & sao chép vùng chọn thành ảnh PNG'
+                              }
+                              aria-label="Sao chép vùng chọn thành ảnh PNG"
+                              className={cn(
+                                'inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md transition-colors',
+                                snapshotCopied
+                                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
+                                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent-os)]',
+                              )}
+                            >
+                              <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
                               data-testid="lasso-delete-btn"
                               onClick={() => {
                                 commitPageMutation((page) =>
@@ -5694,32 +5802,6 @@ export function MathInkPage() {
                           onChangeY={setCurtainY}
                           onClose={() => setCurtainY(null)}
                         />
-                      )}
-
-                      {/* Chỉnh sửa công thức trực tiếp khi đang ở Chế độ Tập giảng */}
-                      {isTeachMode && openPopover === 'formula' && editingText && (
-                        <div className="absolute top-6 left-1/2 z-30 -translate-x-1/2">
-                          <InkFormulaEditorPopover
-                            key={editingText.id}
-                            initialItem={editingText}
-                            defaultColor={activePenPreset.color}
-                            onSave={(payload) => {
-                              updateText(editingText.id, payload);
-                              setEditingTextId(null);
-                              setOpenPopover(null);
-                            }}
-                            onDelete={() => {
-                              deleteText(editingText.id);
-                              setSelectedIds(new Set());
-                              setEditingTextId(null);
-                              setOpenPopover(null);
-                            }}
-                            onClose={() => {
-                              setEditingTextId(null);
-                              setOpenPopover(null);
-                            }}
-                          />
-                        </div>
                       )}
 
                       {/* Hộp Công thức Toán học trực quan ngay tại vị trí vừa click (khi dùng công cụ Chữ / KaTeX) */}

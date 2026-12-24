@@ -16,7 +16,6 @@ import {
   Moon,
   Pencil,
   Plus,
-  Presentation,
   Search,
   Sun,
   Trash2,
@@ -55,7 +54,6 @@ export interface InkDrawerProps {
   readonly onExportLuink?: () => void;
   readonly onImportLuink?: () => void;
   readonly onOpenShortcutGuide?: () => void;
-  readonly onEnterTeachMode?: () => void;
 }
 
 const FOLDER_COLORS = ['#1D4F6E', '#1B5E4A', '#8C5828', '#8F3D35', '#6D28D9', '#0F766E'] as const;
@@ -95,7 +93,6 @@ export const InkDrawer: FC<InkDrawerProps> = ({
   onExportLuink,
   onImportLuink,
   onOpenShortcutGuide,
-  onEnterTeachMode,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>(() => {
@@ -783,7 +780,7 @@ export const InkDrawer: FC<InkDrawerProps> = ({
             </button>
           </section>
 
-          {/* 4. XUẤT TỆP & TẬP GIẢNG */}
+          {/* 4. XUẤT TỆP & SAO LƯU */}
           <section
             aria-label="Xuất tệp"
             className="space-y-2 border-t border-[var(--border-hairline)] pt-3.5"
@@ -864,20 +861,6 @@ export const InkDrawer: FC<InkDrawerProps> = ({
               >
                 <Keyboard className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Bảng phím tắt & Cử chỉ (?)</span>
-              </button>
-            )}
-            {onEnterTeachMode && (
-              <button
-                type="button"
-                data-testid="ink-teach-mode-btn"
-                onClick={() => {
-                  onClose();
-                  onEnterTeachMode();
-                }}
-                className="flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#1B5E4A]/40 bg-[#F2F9F6] px-3 text-xs font-semibold text-[#1B5E4A] hover:bg-[#E2F3EC] dark:border-[#52B394]/35 dark:bg-[#111F1A] dark:text-[#52B394]"
-              >
-                <Presentation className="h-4 w-4" aria-hidden="true" />
-                <span>Chế độ Tập giảng & Ghi hình (.webm)</span>
               </button>
             )}
           </section>

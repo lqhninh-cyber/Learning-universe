@@ -373,17 +373,6 @@ export const CommandPalette: FC<CommandPaletteProps> = ({
         },
       },
       {
-        id: 'action-teach-mode',
-        group: 'actions',
-        title: 'Mở Chế độ Tập giảng & Ghi hình bài giảng (.webm)',
-        subtitle: 'Bảng giảng toàn khung kèm đồng hồ 15p/45p, bút Laser & thu âm Offline',
-        badge: 'Tập giảng',
-        dotColor: '#1B5E4A',
-        href: `${ROUTES.mathInk}?mode=teach`,
-        searchText:
-          'tap giang ghi hinh quay video bai giang micro teaching laser thuyet trinh su pham',
-      },
-      {
         id: 'action-pomodoro',
         group: 'actions',
         title: isPomodoroRunning

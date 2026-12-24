@@ -330,14 +330,5 @@ describe('Academic OS AppShell, LeftRail, TopContextBar & CommandPalette (⌘K)'
     // Phải tự chuyển activeNotebook về đúng "Vở Nháp Hình Học Affine" và điều hướng tới /bang-viet
     expect(selectActiveNotebook(useInkNotebookStore.getState()).id).toBe(customNb.id);
     expect(screen.getByTestId('location-probe')).toHaveTextContent('/bang-viet');
-
-    // Mở lại Ctrl+K và kích hoạt lệnh nhanh "Tập giảng" -> điều hướng thẳng tới /bang-viet?mode=teach
-    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
-    const input2 = await screen.findByRole('combobox');
-    fireEvent.change(input2, { target: { value: 'tap giang' } });
-    act(() => {
-      fireEvent.keyDown(input2, { key: 'Enter' });
-    });
-    expect(screen.getByTestId('location-probe')).toHaveTextContent('/bang-viet?mode=teach');
   });
 });

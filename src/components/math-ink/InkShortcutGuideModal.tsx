@@ -13,8 +13,12 @@ const SHORTCUT_SECTIONS: ReadonlyArray<{
   readonly items: ReadonlyArray<{ readonly keys: string; readonly desc: string }>;
 }> = [
   {
-    title: 'Viết tay & Cử chỉ thông minh',
+    title: 'Viết tay & Chuyển công cụ nhanh',
     items: [
+      { keys: '1 / P · 2 · 3', desc: 'Đổi nhanh Bút mực · Bút dạ quang · Bút nét đứt' },
+      { keys: 'E', desc: 'Chọn Tẩy (bấm lần 2 đảo Tẩy nguyên nét ↔ Tẩy từng phần)' },
+      { keys: '[ / ]', desc: 'Giảm / tăng nhanh cỡ ngòi bút hoặc kích thước đầu tẩy' },
+      { keys: 'H · T', desc: 'Bàn tay kéo trang (H) · Chèn chữ/công thức tại điểm bấm (T)' },
       {
         keys: 'Vẽ + Giữ 0.45s',
         desc: 'Tự nắn nét tay thành Đoạn thẳng, Tròn, Elip, Tam giác, Chữ nhật',

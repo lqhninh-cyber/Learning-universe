@@ -726,28 +726,45 @@ describe('Bảng Viết Toán Học (/bang-viet) — Math Ink, Thư mục đa c�
       'G / \\ker\\varphi \\cong \\operatorname{Im}\\varphi',
     );
 
-    // 2. C2 — Bật Chế độ Tập giảng & Ghi hình bài giảng Offline
-    fireEvent.click(screen.getByTestId('ink-teach-mode-btn'));
-    expect(screen.getByTestId('ink-teach-studio-bar')).toBeInTheDocument();
-    expect(screen.getByTestId('teach-timer-readout')).toHaveTextContent('00:00');
-    expect(screen.getByTestId('teach-page-indicator')).toHaveTextContent('Trang 1/1');
+    // 2. Xác nhận đã loại bỏ Chế độ Tập giảng & Ghi hình và kiểm thử bộ nâng cấp thanh công cụ nổi
+    expect(screen.queryByTestId('ink-teach-mode-btn')).not.toBeInTheDocument();
 
-    // Thêm trang bảng mới và lật qua lại bằng nút & phím PageUp/PageDown
-    fireEvent.click(screen.getByTestId('teach-add-page'));
-    expect(screen.getByTestId('teach-page-indicator')).toHaveTextContent('Trang 2/2');
-    fireEvent.keyDown(window, { key: 'PageUp' });
-    expect(screen.getByTestId('teach-page-indicator')).toHaveTextContent('Trang 1/2');
-    fireEvent.keyDown(window, { key: 'PageDown' });
-    expect(screen.getByTestId('teach-page-indicator')).toHaveTextContent('Trang 2/2');
+    // Bảng 6 màu nhanh tự đổi sang bộ màu Dạ quang khi chuyển sang Bút dạ quang (phím 2)
+    fireEvent.keyDown(window, { key: '2' });
+    expect(screen.getByTestId('quick-color-facc15')).toBeInTheDocument();
+    expect(screen.queryByTestId('quick-color-0f172a')).not.toBeInTheDocument();
 
-    // Trong môi trường kiểm thử không có MediaRecorder, bấm Ghi bài giảng hiển thị thông báo thân thiện không văng lỗi
-    fireEvent.click(screen.getByTestId('teach-record-start'));
-    expect(screen.getByTestId('teach-status-banner')).toBeInTheDocument();
+    // Phím tắt E chọn Tẩy & bấm lần 2 đảo Tẩy nguyên nét <-> Tẩy từng phần, phím ] tăng cỡ đầu tẩy
+    fireEvent.keyDown(window, { key: 'e' });
+    expect(screen.getByTestId('ink-eraser-btn')).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.keyDown(window, { key: 'e' });
+    expect(screen.getByTestId('ink-eraser-btn')).toHaveTextContent('16px');
+    fireEvent.keyDown(window, { key: ']' });
+    expect(screen.getByTestId('ink-eraser-btn')).toHaveTextContent('20px');
 
-    // Thoát chế độ Tập giảng quay về Bảng viết đầy đủ
-    fireEvent.click(screen.getByTestId('teach-exit-btn'));
-    expect(screen.queryByTestId('ink-teach-studio-bar')).not.toBeInTheDocument();
-    expect(screen.getByTestId('ink-teach-mode-btn')).toBeInTheDocument();
+    // Chuyển chế độ chọn vùng giữa Lasso và Khung chữ nhật từ nút tách
+    fireEvent.click(screen.getByTestId('ink-selection-options-btn'));
+    expect(screen.getByTestId('selection-mode-popover')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('selection-mode-rect'));
+    expect(screen.getByTestId('ink-lasso-btn')).toHaveAttribute('aria-pressed', 'true');
+
+    // Bật Bàn tay kéo trang (H) -> hiện dải gợi ý & Escape quay về bút
+    fireEvent.keyDown(window, { key: 'h' });
+    expect(screen.getByTestId('ink-pan-btn')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('ink-tool-hint-bar')).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.getByTestId('ink-pan-btn')).toHaveAttribute('aria-pressed', 'false');
+
+    // Bật Tự nắn thẳng trong Popover Cỡ ngòi, Bảng tối thông minh 1 chạm & Bảng phím tắt
+    fireEvent.click(screen.getByTestId('ink-pen-size-btn'));
+    fireEvent.click(screen.getByTestId('pen-ink-mode-line'));
+    expect(screen.getByTestId('pen-ink-mode-line')).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.click(screen.getByTestId('ink-dark-board-btn'));
+    expect(screen.getByTestId('ink-dark-board-btn')).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.click(screen.getByTestId('ink-shortcuts-btn'));
+    expect(screen.getByTestId('ink-shortcut-guide-modal')).toBeInTheDocument();
   });
 
   it('Tối ưu UX Bảng viết: Đoạn vuông góc (đường cao AH), kéo nguyên đoạn thẳng AB cùng lúc, tẩy ngoài chế độ Dựng hình và Zoom tự do (nhập % & Ctrl+Wheel)', () => {

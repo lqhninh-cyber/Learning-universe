@@ -1,5 +1,4 @@
 import {
-  ArrowUpDown,
   Circle,
   Diamond,
   Eraser,
@@ -196,19 +195,39 @@ function formatPxValue(value: number): string {
   return Number.isInteger(value) ? `${value}` : value.toFixed(1);
 }
 
+const EXTENDED_HIGHLIGHTER_COLORS: readonly {
+  readonly hex: string;
+  readonly label: string;
+}[] = [
+  { hex: '#FACC15', label: 'Vàng chanh' },
+  { hex: '#FDE047', label: 'Vàng nắng' },
+  { hex: '#4ADE80', label: 'Xanh lá neon' },
+  { hex: '#34D399', label: 'Ngọc bích sáng' },
+  { hex: '#38BDF8', label: 'Xanh da trời' },
+  { hex: '#22D3EE', label: 'Xanh băng' },
+  { hex: '#F472B6', label: 'Hồng phấn' },
+  { hex: '#FB7185', label: 'Hồng đào' },
+  { hex: '#FB923C', label: 'Cam đào' },
+  { hex: '#FBBF24', label: 'Hổ phách sáng' },
+  { hex: '#C084FC', label: 'Tím oải hương' },
+  { hex: '#A78BFA', label: 'Tím pastel' },
+];
+
 export const ExpandedColorPopover: FC<{
   readonly color: string;
   readonly isHighlighter?: boolean;
   readonly smartDarkBoard?: boolean;
+  readonly recentColors?: readonly string[];
   readonly onChange: (hex: string) => void;
-}> = ({ color, isHighlighter = false, smartDarkBoard = false, onChange }) => {
+}> = ({ color, isHighlighter = false, smartDarkBoard = false, recentColors = [], onChange }) => {
   const normalizedActive = color.trim().toLowerCase();
+  const palette = isHighlighter ? EXTENDED_HIGHLIGHTER_COLORS : EXTENDED_TEACHING_COLORS;
 
   return (
     <div
       data-testid="expanded-color-popover"
       className={cn(
-        'w-[256px] space-y-3 rounded-2xl border p-3.5 shadow-2xl',
+        'w-[260px] space-y-3 rounded-2xl border p-3.5 shadow-2xl',
         smartDarkBoard
           ? 'border-slate-700/80 bg-[#1B222D] text-slate-100'
           : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-main)]',
@@ -221,7 +240,7 @@ export const ExpandedColorPopover: FC<{
             smartDarkBoard ? 'text-slate-400' : 'text-[var(--text-muted)]',
           )}
         >
-          Bảng màu mở rộng
+          {isHighlighter ? 'Bảng màu Dạ quang' : 'Bảng màu mở rộng'}
         </p>
         <span
           className={cn(
@@ -234,7 +253,7 @@ export const ExpandedColorPopover: FC<{
       </div>
 
       <div className="grid grid-cols-4 gap-2">
-        {EXTENDED_TEACHING_COLORS.map((swatch) => {
+        {palette.map((swatch) => {
           const isSelected = normalizedActive === swatch.hex.toLowerCase();
           const previewHex =
             !isHighlighter && smartDarkBoard
@@ -274,6 +293,44 @@ export const ExpandedColorPopover: FC<{
           );
         })}
       </div>
+
+      {recentColors.length > 0 && (
+        <div
+          className={cn(
+            'space-y-1.5 border-t pt-2',
+            smartDarkBoard ? 'border-slate-700/80' : 'border-[var(--border-hairline)]',
+          )}
+        >
+          <p
+            className={cn(
+              'font-mono text-[9.5px] font-semibold tracking-wider uppercase',
+              smartDarkBoard ? 'text-slate-400' : 'text-[var(--text-muted)]',
+            )}
+          >
+            Màu dùng gần đây
+          </p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {recentColors.map((hex) => {
+              const isSelected = normalizedActive === hex.toLowerCase();
+              return (
+                <button
+                  key={hex}
+                  type="button"
+                  title={`Dùng lại màu ${hex}`}
+                  aria-label={`Chọn màu gần đây ${hex}`}
+                  onClick={() => onChange(hex)}
+                  style={{ backgroundColor: hex }}
+                  className={cn(
+                    'h-6 w-6 cursor-pointer rounded-full border transition-transform hover:scale-110 active:scale-95',
+                    smartDarkBoard ? 'border-white/30' : 'border-black/20',
+                    isSelected && 'ring-2 ring-[var(--accent-os)] ring-offset-1',
+                  )}
+                />
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <div
         className={cn(
@@ -381,8 +438,10 @@ const PenStrokePreviewCanvas: FC<{
 export const PenSettingsPopover: FC<{
   readonly preset: PenPreset;
   readonly smartDarkBoard?: boolean;
+  readonly inkMode?: InkRecognitionMode;
+  readonly onChangeInkMode?: (mode: InkRecognitionMode) => void;
   readonly onChange: (patch: Partial<Omit<PenPreset, 'id'>>) => void;
-}> = ({ preset, smartDarkBoard = false, onChange }) => {
+}> = ({ preset, smartDarkBoard = false, inkMode = 'ink', onChangeInkMode, onChange }) => {
   const isHighlighter = preset.penKind === 'highlighter';
   const isDashed = preset.lineStyle === 'dashed';
   const highlighterOpacity = preset.opacity ?? 0.34;
@@ -631,6 +690,65 @@ export const PenSettingsPopover: FC<{
           className="w-full accent-[var(--accent-os)]"
         />
       </div>
+
+      {/* Chế độ Tự nắn nét / Tự nắn hình */}
+      {onChangeInkMode && (
+        <div
+          className={cn(
+            'space-y-1.5 border-t pt-2.5',
+            smartDarkBoard ? 'border-slate-700/80' : 'border-[var(--border-hairline)]',
+          )}
+        >
+          <div className="flex items-center justify-between">
+            <p
+              className={cn(
+                'font-mono text-[10px] font-semibold tracking-wider uppercase',
+                smartDarkBoard ? 'text-slate-400' : 'text-[var(--text-muted)]',
+              )}
+            >
+              Tự nắn nét khi vẽ
+            </p>
+            <span
+              className={cn(
+                'font-mono text-[9.5px]',
+                smartDarkBoard ? 'text-slate-400' : 'text-[var(--text-muted)]',
+              )}
+            >
+              Hoặc giữ 0.45s
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-1">
+            {(
+              [
+                { id: 'ink', label: 'Tự do' },
+                { id: 'line', label: 'Nắn thẳng' },
+                { id: 'shape-and-line', label: 'Nắn hình' },
+              ] as const
+            ).map((opt) => {
+              const active = inkMode === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  data-testid={`pen-ink-mode-${opt.id}`}
+                  aria-pressed={active}
+                  onClick={() => onChangeInkMode(opt.id)}
+                  className={cn(
+                    'cursor-pointer rounded-md border py-1 text-[10px] font-medium transition-colors',
+                    active
+                      ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white'
+                      : smartDarkBoard
+                        ? 'border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-700'
+                        : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
+                  )}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -982,39 +1100,82 @@ export const EraserModePopover: FC<{
 
 export const SelectionModePopover: FC<{
   readonly mode: SelectionMode;
+  readonly smartDarkBoard?: boolean;
   readonly onChange: (mode: SelectionMode) => void;
-}> = ({ mode, onChange }) => {
+}> = ({ mode, smartDarkBoard = false, onChange }) => {
   const options: readonly {
-    readonly id: SelectionMode;
+    readonly id: Exclude<SelectionMode, 'spacer'>;
     readonly label: string;
+    readonly desc: string;
     readonly icon: typeof SquareDashed;
   }[] = [
-    { id: 'rect', label: 'Chọn khung chữ nhật (Mọi đối tượng)', icon: SquareDashed },
-    { id: 'lasso', label: 'Chọn tự do (Lasso)', icon: Lasso },
-    { id: 'spacer', label: 'Chèn khoảng trống (Spacer)', icon: ArrowUpDown },
+    {
+      id: 'lasso',
+      label: 'Khoanh tự do (Lasso)',
+      desc: 'Khoanh chọn linh hoạt cụm nét & hình',
+      icon: Lasso,
+    },
+    {
+      id: 'rect',
+      label: 'Khung chữ nhật',
+      desc: 'Kéo chọn nhanh khối chữ, bảng, đồ thị',
+      icon: SquareDashed,
+    },
   ];
 
   return (
     <div
       data-testid="selection-mode-popover"
-      className="w-72 space-y-1 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-2 shadow-2xl"
+      className={cn(
+        'w-64 space-y-1 rounded-2xl border p-2 shadow-2xl',
+        smartDarkBoard
+          ? 'border-slate-700/80 bg-[#1B222D] text-slate-100'
+          : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-main)]',
+      )}
     >
+      <p
+        className={cn(
+          'px-2.5 pt-1 pb-0.5 font-mono text-[10px] font-semibold tracking-wider uppercase',
+          smartDarkBoard ? 'text-slate-400' : 'text-[var(--text-muted)]',
+        )}
+      >
+        Chế độ chọn vùng (V)
+      </p>
       {options.map((opt) => {
         const Icon = opt.icon;
+        const active = mode === opt.id;
         return (
           <button
             key={opt.id}
             type="button"
+            data-testid={`selection-mode-${opt.id}`}
+            aria-pressed={active}
             onClick={() => onChange(opt.id)}
             className={cn(
-              'flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[13px] font-medium transition-colors',
-              mode === opt.id
+              'flex w-full cursor-pointer items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors',
+              active
                 ? 'bg-[var(--accent-os)] text-white'
-                : 'text-[var(--text-main)] hover:bg-[var(--bg-surface)]',
+                : smartDarkBoard
+                  ? 'text-slate-100 hover:bg-slate-700/70'
+                  : 'text-[var(--text-main)] hover:bg-[var(--bg-surface)]',
             )}
           >
-            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{opt.label}</span>
+            <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="min-w-0">
+              <span className="block text-xs font-semibold">{opt.label}</span>
+              <span
+                className={cn(
+                  'block text-[10.5px]',
+                  active
+                    ? 'text-white/85'
+                    : smartDarkBoard
+                      ? 'text-slate-400'
+                      : 'text-[var(--text-muted)]',
+                )}
+              >
+                {opt.desc}
+              </span>
+            </span>
           </button>
         );
       })}

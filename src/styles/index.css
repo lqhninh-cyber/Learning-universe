@@ -158,6 +158,16 @@
   background-color: var(--text-muted);
 }
 
+/* Ẩn thanh cuộn nhưng vẫn hỗ trợ cuộn ngang mượt trên thanh công cụ nổi */
+.os-scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.os-scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
 :root {
   /* ==========================================================================
      HỆ MÀU ACADEMIC OS: "SỨ BẠCH & THAN ĐÁ" (CERAMIC ALABASTER / OBSIDIAN STUDIO)
