@@ -657,11 +657,13 @@ describe('Bảng Viết Toán Học (/bang-viet) — Math Ink, Thư mục đa c�
       'Ôn thi Hình học Không gian',
     );
 
-    // Menu Σ Toán được bọc trong ToolbarPopoverAnchor cố định (position: fixed, zIndex: 80) chống che khuất bởi LeftRail
+    // Menu Σ Toán được render qua Portal trực tiếp vào document.body (position: fixed, zIndex: 9999) chống cắt bởi overflow thanh 44px
     fireEvent.click(screen.getByTestId('ink-math-menu-btn'));
     const mathPopover = screen.getByTestId('ink-math-menu-popover');
     expect(mathPopover.parentElement?.style.position).toBe('fixed');
-    expect(mathPopover.parentElement?.style.zIndex).toBe('80');
+    expect(mathPopover.parentElement?.style.zIndex).toBe('9999');
+    expect(mathPopover.parentElement?.parentElement).toBe(document.body);
+    expect(screen.getByTestId('ink-floating-toolbar').contains(mathPopover)).toBe(false);
 
     // Bật chế độ Dựng hình GeoGebra từ menu Σ Toán và dựng 1 đoạn thẳng AB trực tiếp trên canvas
     fireEvent.click(screen.getByTestId('ink-geo-btn'));
@@ -765,6 +767,63 @@ describe('Bảng Viết Toán Học (/bang-viet) — Math Ink, Thư mục đa c�
 
     fireEvent.click(screen.getByTestId('ink-shortcuts-btn'));
     expect(screen.getByTestId('ink-shortcut-guide-modal')).toBeInTheDocument();
+  });
+
+  it('Portal chống cắt trên thanh 44px: mở đủ popover Màu (+), Cỡ ngòi & kiểu bút (px), Tẩy (v), Σ Toán (v) và nút Dựng hình 1 chạm trong document.body', () => {
+    render(
+      <MemoryRouter initialEntries={['/bang-viet']}>
+        <MathInkPage />
+      </MemoryRouter>,
+    );
+
+    const toolbar = screen.getByTestId('ink-floating-toolbar');
+
+    // 1. Nút + (Bảng màu mở rộng) -> mount qua Portal vào document.body
+    fireEvent.click(screen.getByTestId('ink-color-more-btn'));
+    const colorPop = screen.getByTestId('expanded-color-popover');
+    expect(colorPop.closest('[data-ink-toolbar-popover="true"]')?.parentElement).toBe(
+      document.body,
+    );
+    expect(toolbar.contains(colorPop)).toBe(false);
+    expect(screen.getByTestId('custom-color-input')).toBeInTheDocument();
+
+    // 2. Nút ● Xpx (Cỡ ngòi & 4 kiểu bút) -> mount qua Portal vào document.body
+    fireEvent.click(screen.getByTestId('ink-pen-size-btn'));
+    const penPop = screen.getByTestId('pen-settings-popover');
+    expect(penPop.closest('[data-ink-toolbar-popover="true"]')?.parentElement).toBe(document.body);
+    expect(toolbar.contains(penPop)).toBe(false);
+    expect(screen.getByTestId('pen-style-fountain')).toBeInTheDocument();
+    expect(screen.getByTestId('pen-style-ballpoint')).toBeInTheDocument();
+    expect(screen.getByTestId('pen-style-highlighter')).toBeInTheDocument();
+    expect(screen.getByTestId('pen-style-dashed')).toBeInTheDocument();
+
+    // 3. Nút Tẩy v -> mount qua Portal vào document.body, đủ 2 chế độ tẩy & xóa trang
+    fireEvent.click(screen.getByTestId('ink-eraser-options-btn'));
+    const eraserPop = screen.getByTestId('eraser-mode-popover');
+    expect(eraserPop.closest('[data-ink-toolbar-popover="true"]')?.parentElement).toBe(
+      document.body,
+    );
+    expect(toolbar.contains(eraserPop)).toBe(false);
+    expect(screen.getByTestId('eraser-mode-stroke')).toBeInTheDocument();
+    expect(screen.getByTestId('eraser-mode-partial')).toBeInTheDocument();
+    expect(screen.getByTestId('clear-page-btn')).toBeInTheDocument();
+
+    // 4. Nút Σ Toán v -> mount qua Portal vào document.body, đủ toàn bộ công cụ Toán
+    fireEvent.click(screen.getByTestId('ink-math-menu-btn'));
+    const mathPop = screen.getByTestId('ink-math-menu-popover');
+    expect(mathPop.closest('[data-ink-toolbar-popover="true"]')?.parentElement).toBe(document.body);
+    expect(toolbar.contains(mathPop)).toBe(false);
+    expect(screen.getByTestId('ink-formula-menu-btn')).toBeInTheDocument();
+    expect(screen.getByTestId('ink-geo-btn')).toBeInTheDocument();
+    expect(screen.getByTestId('ink-graph-btn')).toBeInTheDocument();
+    expect(screen.getByTestId('ink-solid3d-btn')).toBeInTheDocument();
+    expect(screen.getByTestId('ink-variation-btn')).toBeInTheDocument();
+    expect(screen.getByTestId('ink-algebra-btn')).toBeInTheDocument();
+    expect(screen.getByTestId('ink-shapes-btn')).toBeInTheDocument();
+
+    // 5. Nút Dựng hình 1 chạm trên thanh nổi -> bật thẳng thanh GeoGebraToolbar
+    fireEvent.click(screen.getByTestId('ink-geo-quick-btn'));
+    expect(screen.getByTestId('geogebra-toolbar')).toBeInTheDocument();
   });
 
   it('Tối ưu UX Bảng viết: Đoạn vuông góc (đường cao AH), kéo nguyên đoạn thẳng AB cùng lúc, tẩy ngoài chế độ Dựng hình và Zoom tự do (nhập % & Ctrl+Wheel)', () => {

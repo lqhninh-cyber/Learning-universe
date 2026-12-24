@@ -157,28 +157,6 @@ const PEN_WIDTH_PRESETS: readonly { readonly label: string; readonly width: numb
   { label: 'Rất đậm', width: 6 },
 ];
 
-const EXTENDED_TEACHING_COLORS: readonly {
-  readonly hex: string;
-  readonly label: string;
-}[] = [
-  { hex: '#0F172A', label: 'Đen mực' },
-  { hex: '#475569', label: 'Xám đá' },
-  { hex: '#FFFFFF', label: 'Trắng phấn' },
-  { hex: '#DC2626', label: 'Đỏ tươi' },
-  { hex: '#EA580C', label: 'Cam nổi bật' },
-  { hex: '#D97706', label: 'Hổ phách' },
-  { hex: '#FACC15', label: 'Vàng dạ quang' },
-  { hex: '#84CC16', label: 'Xanh cốm' },
-  { hex: '#16A34A', label: 'Xanh lá' },
-  { hex: '#0D9488', label: 'Xanh ngọc' },
-  { hex: '#0284C7', label: 'Xanh da trời' },
-  { hex: '#2563EB', label: 'Xanh dương' },
-  { hex: '#4F46E5', label: 'Chàm đậm' },
-  { hex: '#7C3AED', label: 'Tím học thuật' },
-  { hex: '#DB2777', label: 'Hồng nhấn' },
-  { hex: '#92400E', label: 'Nâu đất' },
-];
-
 function normalizeHexForInput(color: string): string {
   const trimmed = color.trim();
   if (/^#[0-9a-fA-F]{6}$/.test(trimmed)) return trimmed.toLowerCase();
@@ -195,22 +173,67 @@ function formatPxValue(value: number): string {
   return Number.isInteger(value) ? `${value}` : value.toFixed(1);
 }
 
+const EXTENDED_TEACHING_COLOR_GROUPS: readonly {
+  readonly label: string;
+  readonly swatches: readonly { readonly hex: string; readonly label: string }[];
+}[] = [
+  {
+    label: 'Cơ bản',
+    swatches: [
+      { hex: '#0F172A', label: 'Đen mực' },
+      { hex: '#334155', label: 'Than chì' },
+      { hex: '#64748B', label: 'Xám đá' },
+      { hex: '#FFFFFF', label: 'Trắng phấn' },
+      { hex: '#1D4ED8', label: 'Xanh bút bi' },
+      { hex: '#2563EB', label: 'Xanh dương' },
+      { hex: '#0284C7', label: 'Xanh da trời' },
+      { hex: '#0D9488', label: 'Xanh ngọc' },
+    ],
+  },
+  {
+    label: 'Nhấn mạnh & Chứng minh',
+    swatches: [
+      { hex: '#DC2626', label: 'Đỏ tươi' },
+      { hex: '#B91C1C', label: 'Đỏ son' },
+      { hex: '#EA580C', label: 'Cam nổi bật' },
+      { hex: '#D97706', label: 'Hổ phách' },
+      { hex: '#16A34A', label: 'Xanh lá' },
+      { hex: '#15803D', label: 'Lục đậm' },
+      { hex: '#7C3AED', label: 'Tím đại số' },
+      { hex: '#DB2777', label: 'Hồng nhấn' },
+    ],
+  },
+  {
+    label: 'Học thuật & Phụ trợ',
+    swatches: [
+      { hex: '#17332C', label: 'Xanh thông' },
+      { hex: '#4F46E5', label: 'Chàm đậm' },
+      { hex: '#9333EA', label: 'Tím huế' },
+      { hex: '#92400E', label: 'Nâu đất' },
+    ],
+  },
+];
+
 const EXTENDED_HIGHLIGHTER_COLORS: readonly {
   readonly hex: string;
   readonly label: string;
 }[] = [
   { hex: '#FACC15', label: 'Vàng chanh' },
   { hex: '#FDE047', label: 'Vàng nắng' },
+  { hex: '#FEF08A', label: 'Vàng kem' },
+  { hex: '#FBBF24', label: 'Hổ phách sáng' },
   { hex: '#4ADE80', label: 'Xanh lá neon' },
+  { hex: '#86EFAC', label: 'Xanh cốm sáng' },
   { hex: '#34D399', label: 'Ngọc bích sáng' },
+  { hex: '#2DD4BF', label: 'Xanh bạc hà' },
   { hex: '#38BDF8', label: 'Xanh da trời' },
   { hex: '#22D3EE', label: 'Xanh băng' },
+  { hex: '#60A5FA', label: 'Xanh dương sáng' },
+  { hex: '#818CF8', label: 'Chàm pastel' },
   { hex: '#F472B6', label: 'Hồng phấn' },
   { hex: '#FB7185', label: 'Hồng đào' },
   { hex: '#FB923C', label: 'Cam đào' },
-  { hex: '#FBBF24', label: 'Hổ phách sáng' },
   { hex: '#C084FC', label: 'Tím oải hương' },
-  { hex: '#A78BFA', label: 'Tím pastel' },
 ];
 
 export const ExpandedColorPopover: FC<{
@@ -221,13 +244,50 @@ export const ExpandedColorPopover: FC<{
   readonly onChange: (hex: string) => void;
 }> = ({ color, isHighlighter = false, smartDarkBoard = false, recentColors = [], onChange }) => {
   const normalizedActive = color.trim().toLowerCase();
-  const palette = isHighlighter ? EXTENDED_HIGHLIGHTER_COLORS : EXTENDED_TEACHING_COLORS;
+
+  const renderSwatch = (swatch: { readonly hex: string; readonly label: string }) => {
+    const isSelected = normalizedActive === swatch.hex.toLowerCase();
+    const previewHex =
+      !isHighlighter && smartDarkBoard ? mapColorForSmartDarkBoard(swatch.hex, true) : swatch.hex;
+    return (
+      <button
+        key={swatch.hex}
+        type="button"
+        title={swatch.label}
+        aria-label={`Chọn màu ${swatch.label} (${swatch.hex})`}
+        aria-pressed={isSelected}
+        onClick={() => onChange(swatch.hex)}
+        className={cn(
+          'flex h-8 w-full cursor-pointer items-center justify-center rounded-xl border transition-transform hover:scale-105 active:scale-95',
+          isSelected
+            ? smartDarkBoard
+              ? 'border-sky-400 bg-slate-800 ring-2 ring-sky-400/50'
+              : 'border-[var(--accent-os)] bg-[var(--bg-surface)] ring-2 ring-[var(--accent-os)]/30'
+            : smartDarkBoard
+              ? 'border-slate-700/70 bg-slate-800/50 hover:bg-slate-700/70'
+              : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]/50 hover:bg-[var(--bg-surface)]',
+        )}
+      >
+        <span
+          style={{ backgroundColor: previewHex }}
+          className={cn(
+            'h-4.5 w-4.5 rounded-full border shadow-2xs',
+            swatch.hex.toLowerCase() === '#ffffff'
+              ? 'border-slate-300'
+              : smartDarkBoard
+                ? 'border-white/25'
+                : 'border-black/15',
+          )}
+        />
+      </button>
+    );
+  };
 
   return (
     <div
       data-testid="expanded-color-popover"
       className={cn(
-        'w-[260px] space-y-3 rounded-2xl border p-3.5 shadow-2xl',
+        'w-[276px] space-y-2.5 rounded-2xl border p-3.5 shadow-2xl',
         smartDarkBoard
           ? 'border-slate-700/80 bg-[#1B222D] text-slate-100'
           : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-main)]',
@@ -240,7 +300,7 @@ export const ExpandedColorPopover: FC<{
             smartDarkBoard ? 'text-slate-400' : 'text-[var(--text-muted)]',
           )}
         >
-          {isHighlighter ? 'Bảng màu Dạ quang' : 'Bảng màu mở rộng'}
+          {isHighlighter ? 'Bảng màu Dạ quang (16 màu)' : 'Bảng màu mở rộng (20 màu)'}
         </p>
         <span
           className={cn(
@@ -252,47 +312,27 @@ export const ExpandedColorPopover: FC<{
         </span>
       </div>
 
-      <div className="grid grid-cols-4 gap-2">
-        {palette.map((swatch) => {
-          const isSelected = normalizedActive === swatch.hex.toLowerCase();
-          const previewHex =
-            !isHighlighter && smartDarkBoard
-              ? mapColorForSmartDarkBoard(swatch.hex, true)
-              : swatch.hex;
-          return (
-            <button
-              key={swatch.hex}
-              type="button"
-              title={swatch.label}
-              aria-label={`Chọn màu ${swatch.label} (${swatch.hex})`}
-              aria-pressed={isSelected}
-              onClick={() => onChange(swatch.hex)}
-              className={cn(
-                'flex h-9 w-full cursor-pointer items-center justify-center rounded-xl border transition-transform hover:scale-105 active:scale-95',
-                isSelected
-                  ? smartDarkBoard
-                    ? 'border-sky-400 bg-slate-800 ring-2 ring-sky-400/50'
-                    : 'border-[var(--accent-os)] bg-[var(--bg-surface)] ring-2 ring-[var(--accent-os)]/30'
-                  : smartDarkBoard
-                    ? 'border-slate-700/70 bg-slate-800/50 hover:bg-slate-700/70'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]/50 hover:bg-[var(--bg-surface)]',
-              )}
-            >
-              <span
-                style={{ backgroundColor: previewHex }}
+      {isHighlighter ? (
+        <div className="grid grid-cols-4 gap-1.5">
+          {EXTENDED_HIGHLIGHTER_COLORS.map(renderSwatch)}
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {EXTENDED_TEACHING_COLOR_GROUPS.map((group) => (
+            <div key={group.label} className="space-y-1">
+              <p
                 className={cn(
-                  'h-5 w-5 rounded-full border shadow-2xs',
-                  swatch.hex.toLowerCase() === '#ffffff'
-                    ? 'border-slate-300'
-                    : smartDarkBoard
-                      ? 'border-white/25'
-                      : 'border-black/15',
+                  'font-mono text-[9.5px] font-medium tracking-wider uppercase',
+                  smartDarkBoard ? 'text-slate-400' : 'text-[var(--text-muted)]',
                 )}
-              />
-            </button>
-          );
-        })}
-      </div>
+              >
+                {group.label}
+              </p>
+              <div className="grid grid-cols-4 gap-1.5">{group.swatches.map(renderSwatch)}</div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {recentColors.length > 0 && (
         <div
@@ -440,11 +480,26 @@ export const PenSettingsPopover: FC<{
   readonly smartDarkBoard?: boolean;
   readonly inkMode?: InkRecognitionMode;
   readonly onChangeInkMode?: (mode: InkRecognitionMode) => void;
+  readonly onSelectPenStyle?: (style: 'fountain' | 'ballpoint' | 'highlighter' | 'dashed') => void;
   readonly onChange: (patch: Partial<Omit<PenPreset, 'id'>>) => void;
-}> = ({ preset, smartDarkBoard = false, inkMode = 'ink', onChangeInkMode, onChange }) => {
+}> = ({
+  preset,
+  smartDarkBoard = false,
+  inkMode = 'ink',
+  onChangeInkMode,
+  onSelectPenStyle,
+  onChange,
+}) => {
   const isHighlighter = preset.penKind === 'highlighter';
   const isDashed = preset.lineStyle === 'dashed';
   const highlighterOpacity = preset.opacity ?? 0.34;
+  const currentStyle: 'fountain' | 'ballpoint' | 'highlighter' | 'dashed' = isHighlighter
+    ? 'highlighter'
+    : isDashed
+      ? 'dashed'
+      : preset.penKind === 'fountain'
+        ? 'fountain'
+        : 'ballpoint';
 
   return (
     <div
@@ -514,19 +569,69 @@ export const PenSettingsPopover: FC<{
           })}
         </div>
 
-        {/* Thanh trượt tinh chỉnh liên tục 1px–24px */}
+        {/* Thanh trượt tinh chỉnh liên tục 1px–28px */}
         <input
           type="range"
           data-testid="pen-width-slider"
           min={1}
-          max={24}
+          max={28}
           step={0.1}
-          value={Math.min(24, Math.max(1, preset.width))}
+          value={Math.min(28, Math.max(1, preset.width))}
           onChange={(e) => onChange({ width: Number(e.target.value) })}
-          aria-label="Tinh chỉnh cỡ ngòi từ 1px đến 24px"
+          aria-label="Tinh chỉnh cỡ ngòi từ 1px đến 28px"
           className="w-full accent-[var(--accent-os)]"
         />
       </div>
+
+      {/* Chọn nhanh 4 kiểu ngòi chuẩn (đồng bộ trực tiếp với thanh công cụ) */}
+      {onSelectPenStyle && (
+        <div
+          className={cn(
+            'space-y-1.5 border-t pt-2.5',
+            smartDarkBoard ? 'border-slate-700/80' : 'border-[var(--border-hairline)]',
+          )}
+        >
+          <p
+            className={cn(
+              'font-mono text-[10px] font-semibold tracking-wider uppercase',
+              smartDarkBoard ? 'text-slate-400' : 'text-[var(--text-muted)]',
+            )}
+          >
+            Loại bút & kiểu ngòi
+          </p>
+          <div className="grid grid-cols-2 gap-1.5">
+            {(
+              [
+                { id: 'fountain', label: 'Bút máy (thanh–đậm)' },
+                { id: 'ballpoint', label: 'Bút bi (nét đều)' },
+                { id: 'highlighter', label: 'Dạ quang (dưới chữ)' },
+                { id: 'dashed', label: 'Bút nét đứt' },
+              ] as const
+            ).map((opt) => {
+              const active = currentStyle === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  data-testid={`pen-style-${opt.id}`}
+                  aria-pressed={active}
+                  onClick={() => onSelectPenStyle(opt.id)}
+                  className={cn(
+                    'cursor-pointer rounded-lg border px-2 py-1.5 text-left text-[10.5px] font-medium transition-colors',
+                    active
+                      ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white'
+                      : smartDarkBoard
+                        ? 'border-slate-700 bg-slate-800/70 text-slate-200 hover:bg-slate-700'
+                        : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
+                  )}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Thanh chỉnh độ mờ (opacity) riêng cho Bút dạ quang */}
       {isHighlighter && (

@@ -191,11 +191,14 @@ export {
 export {
   applySpaceCut,
   computeSafePaginationBands,
+  convertWorksheetToPdfBackground,
   createInitialPdfBackground,
   getEffectivePageHeight,
   getEffectivePageWidth,
+  getPdfSliceDisplayScale,
   MARGIN_RIGHT_WIDTH_MULTIPLIER,
   mergeContiguousSlices,
+  normalizePdfBackgroundSlices,
   SLICE_CONTIGUITY_EPSILON,
 } from './pdfSliceEngine';
 export {

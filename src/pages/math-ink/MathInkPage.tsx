@@ -73,6 +73,7 @@ import {
   computeUnifiedSelectionBounds,
   computeWheelZoom,
   constrainPointToCircleRadius,
+  convertWorksheetToPdfBackground,
   createAdaptiveStrokeFilterState,
   deleteUnifiedSelectionOnPage,
   detectAndSnapShape,
@@ -372,6 +373,9 @@ export function MathInkPage() {
   const pdfAssetCacheRef = useRef<Map<string, ImageBitmap | HTMLImageElement>>(new Map());
   const [pdfAssetTick, setPdfAssetTick] = useState(0);
   const spaceCutPreviewRef = useRef<SpaceCutPreviewState | null>(null);
+  const spaceCutInitialPageRef = useRef<InkPage | null>(null);
+  const spaceCutBasePageRef = useRef<InkPage | null>(null);
+  const spaceCutRafRef = useRef<number | null>(null);
 
   // Trạng thái Chế độ Dựng Hình Động GeoGebra trực tiếp trên trang Bảng viết
   const [geoTool, setGeoTool] = useState<GeoToolKind>('segment');
@@ -2768,8 +2772,17 @@ export function MathInkPage() {
       return;
     }
 
-    // 0b. Công cụ Chèn / Thu khoảng trống (Cắt lát PdfSlice 60fps -> commit 1 mốc Undo)
+    // 0b. Công cụ Chèn / Thu khoảng trống (Cắt lát PdfSlice live 60fps -> chốt đúng 1 mốc Undo khi thả tay)
     if (activeTool === 'space-cut') {
+      spaceCutInitialPageRef.current = activePage;
+      let basePage: InkPage = activePage;
+      if (activePage.worksheetBackground && !activePage.pdfBackground) {
+        const cachedWs = imageCacheRef.current.get(activePage.worksheetBackground.id);
+        const natW = cachedWs?.naturalWidth || dims.width;
+        const natH = cachedWs?.naturalHeight || dims.height;
+        basePage = convertWorksheetToPdfBackground(activePage, natW, natH, dims.width, dims.height);
+      }
+      spaceCutBasePageRef.current = basePage;
       interactionRef.current = {
         ...interactionRef.current,
         mode: 'space-cut',
@@ -2777,6 +2790,7 @@ export function MathInkPage() {
         startY: rawPt.y,
         lastX: rawPt.x,
         lastY: rawPt.y,
+        panStartClientY: e.clientY,
       };
       spaceCutPreviewRef.current = { yCut: rawPt.y, deltaY: 0 };
       scheduleActiveLayerRender();
@@ -3280,11 +3294,32 @@ export function MathInkPage() {
     }
 
     if (state.mode === 'space-cut') {
+      const deltaY =
+        state.panStartClientY !== undefined
+          ? (e.clientY - state.panStartClientY) / Math.max(0.1, zoomRef.current)
+          : rawPt.y - state.startY;
       spaceCutPreviewRef.current = {
         yCut: state.startY,
-        deltaY: rawPt.y - state.startY,
+        deltaY,
       };
       scheduleActiveLayerRender();
+
+      const basePage = spaceCutBasePageRef.current;
+      if (basePage && spaceCutRafRef.current === null) {
+        const cutY = state.startY;
+        const minH = baseDims.height;
+        spaceCutRafRef.current = window.requestAnimationFrame(() => {
+          spaceCutRafRef.current = null;
+          const latestPreview = spaceCutPreviewRef.current;
+          if (!latestPreview) return;
+          if (Math.abs(latestPreview.deltaY) < 2) {
+            const init = spaceCutInitialPageRef.current;
+            if (init) updateActivePageLive(() => init);
+            return;
+          }
+          updateActivePageLive(() => applySpaceCut(basePage, cutY, latestPreview.deltaY, minH));
+        });
+      }
       return;
     }
 
@@ -3651,11 +3686,26 @@ export function MathInkPage() {
       lassoPointsRef.current = [];
       scheduleActiveLayerRender();
     } else if (state.mode === 'space-cut') {
-      const deltaY = rawPt.y - state.startY;
+      if (spaceCutRafRef.current !== null) {
+        window.cancelAnimationFrame(spaceCutRafRef.current);
+        spaceCutRafRef.current = null;
+      }
+      const deltaY =
+        state.panStartClientY !== undefined
+          ? (e.clientY - state.panStartClientY) / Math.max(0.1, zoomRef.current)
+          : rawPt.y - state.startY;
+      const initialPage = spaceCutInitialPageRef.current;
+      const basePage = spaceCutBasePageRef.current;
+      spaceCutInitialPageRef.current = null;
+      spaceCutBasePageRef.current = null;
       spaceCutPreviewRef.current = null;
       scheduleActiveLayerRender();
-      if (Math.abs(deltaY) >= 6) {
-        commitPageMutation((page) => applySpaceCut(page, state.startY, deltaY, baseDims.height));
+
+      if (Math.abs(deltaY) >= 6 && initialPage && basePage) {
+        updateActivePageLive(() => applySpaceCut(basePage, state.startY, deltaY, baseDims.height));
+        commitPageSnapshotToUndo(initialPage);
+      } else if (initialPage) {
+        updateActivePageLive(() => initialPage);
       }
     } else if (state.mode === 'spacer') {
       const dy = rawPt.y - state.startY;
@@ -3678,6 +3728,24 @@ export function MathInkPage() {
     };
   };
 
+  const getVisibleInsertY = useCallback(
+    (fallbackY: number, offset: number, itemHeight = 140): number => {
+      const vp = scrollViewportRef.current;
+      const host = paperBoxRef.current;
+      if (vp && host) {
+        const vpRect = vp.getBoundingClientRect();
+        const hostRect = host.getBoundingClientRect();
+        if (vpRect.height > 40 && hostRect.height > 40) {
+          const visibleTop = Math.max(0, (vpRect.top - hostRect.top) / Math.max(0.1, zoom));
+          const maxY = Math.max(80, dims.height - itemHeight - 24);
+          return Math.round(Math.min(maxY, Math.max(80, visibleTop + 110 + offset)));
+        }
+      }
+      return fallbackY + offset;
+    },
+    [dims.height, zoom],
+  );
+
   const handleInsertSolid3D = (solidInput: Omit<Ink3DSolidItem, 'id' | 'x' | 'y'>) => {
     const id = makeLocalId('s3d');
     const offset = (activePage.solids3d.length % 4) * 28;
@@ -3685,7 +3753,7 @@ export function MathInkPage() {
       ...solidInput,
       id,
       x: Math.round(dims.width * 0.5 - solidInput.width / 2) + offset,
-      y: 150 + offset,
+      y: getVisibleInsertY(150, offset, solidInput.height),
     });
     setActiveTool('select');
     setSelectedIds(new Set([id]));
@@ -3698,7 +3766,7 @@ export function MathInkPage() {
       ...graphInput,
       id,
       x: Math.round(dims.width * 0.5 - graphInput.width / 2) + offset,
-      y: 160 + offset,
+      y: getVisibleInsertY(160, offset, graphInput.height),
     });
     setActiveTool('select');
     setSelectedIds(new Set([id]));
@@ -3739,7 +3807,7 @@ export function MathInkPage() {
       ...tableInput,
       id,
       x: Math.round(dims.width * 0.5 - tableInput.width / 2) + offset,
-      y: 160 + offset,
+      y: getVisibleInsertY(160, offset, tableInput.height),
     });
     setActiveTool('select');
     setSelectedIds(new Set([id]));
@@ -3754,7 +3822,7 @@ export function MathInkPage() {
       ...diagramInput,
       id,
       x: Math.round(dims.width * 0.5 - diagramInput.width / 2) + offset,
-      y: 165 + offset,
+      y: getVisibleInsertY(165, offset, diagramInput.height),
     });
     setActiveTool('select');
     setSelectedIds(new Set([id]));
@@ -4754,7 +4822,7 @@ export function MathInkPage() {
               addText({
                 id,
                 x: Math.round(dims.width * 0.24) + (offset % 56),
-                y: 165 + offset,
+                y: getVisibleInsertY(165, offset, 64),
                 ...payload,
               });
               setActiveTool('select');

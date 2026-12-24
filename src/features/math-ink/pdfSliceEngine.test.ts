@@ -3,9 +3,11 @@ import { createBlankInkPage, selectActiveInkPage, useInkNotebookStore } from './
 import {
   applySpaceCut,
   computeSafePaginationBands,
+  convertWorksheetToPdfBackground,
   createInitialPdfBackground,
   getEffectivePageHeight,
   getEffectivePageWidth,
+  getPdfSliceDisplayScale,
 } from './pdfSliceEngine';
 import type { InkPage } from './types';
 
@@ -265,5 +267,75 @@ describe('pdfSliceEngine', () => {
     expect(restored.strokes).toHaveLength(1);
     expect(restored.algebraDiagrams ?? []).toHaveLength(1);
     expect(restored.pdfBackground?.assetId).toBe('asset-pdf-keep');
+  });
+
+  it('applySpaceCut quy đổi đúng tọa độ nguồn 2x DPI (1600x2260 vẽ trên drawWidth=800): bảo toàn tổng sh === naturalHeight, đúng khe deltaY và tăng pageHeight', () => {
+    const { pdfBackground, pageWidth, pageHeight } = createInitialPdfBackground({
+      assetId: 'asset-pdf-2x',
+      naturalWidth: 1600,
+      naturalHeight: 2260,
+      basePageWidth: 800,
+      layoutMode: 'fit',
+    });
+
+    expect(pageWidth).toBe(800);
+    expect(pageHeight).toBe(1130);
+    expect(pdfBackground.slices).toHaveLength(1);
+    expect(pdfBackground.slices[0]!.sh).toBe(2260);
+
+    const page2x: InkPage = {
+      ...createBlankInkPage('pg-pdf-2x'),
+      pdfBackground,
+      pageWidth,
+      pageHeight,
+    };
+
+    // Cắt tại yCut = 400 (tọa độ canvas) với khe deltaY = 180, minPageHeight = 1130
+    const expanded = applySpaceCut(page2x, 400, 180, 1130);
+    const slices = expanded.pdfBackground!.slices;
+    expect(slices).toHaveLength(2);
+
+    const [top, bottom] = slices;
+    const scale = getPdfSliceDisplayScale(expanded.pdfBackground!);
+    expect(scale).toBeCloseTo(0.5, 6);
+
+    // Lát trên cắt đúng 400 / 0.5 = 800px ảnh nguồn, lát dưới giữ nguyên 1460px ảnh nguồn -> tổng đúng 2260
+    expect(top!.sy).toBeCloseTo(0, 4);
+    expect(top!.sh).toBeCloseTo(800, 4);
+    expect(top!.yCanvas).toBeCloseTo(0, 4);
+
+    expect(bottom!.sy).toBeCloseTo(800, 4);
+    expect(bottom!.sh).toBeCloseTo(1460, 4);
+    expect(bottom!.yCanvas).toBeCloseTo(580, 4);
+
+    expect(top!.sh + bottom!.sh).toBeCloseTo(2260, 4);
+    // Khe giấy trắng giữa đáy lát 1 (0 + 800 * 0.5 = 400) và đỉnh lát 2 (580) đúng bằng deltaY = 180
+    const gapCanvas = bottom!.yCanvas - (top!.yCanvas + top!.sh * scale);
+    expect(gapCanvas).toBeCloseTo(180, 4);
+    // Chiều cao trang dãn đúng +180 (1130 -> 1310)
+    expect(expanded.pageHeight).toBe(1310);
+
+    // Thu gọn khe về 0 -> hợp nhất lại 1 lát duy nhất bảo toàn đủ 2260px nguồn
+    const collapsed = applySpaceCut(expanded, 420, -250, 1130);
+    expect(collapsed.pdfBackground!.slices).toHaveLength(1);
+    expect(collapsed.pdfBackground!.slices[0]!.sh).toBeCloseTo(2260, 4);
+    expect(collapsed.pageHeight).toBe(1130);
+
+    // Chuyển đổi nền worksheetBackground cũ sang slices cũng tách đôi được bình thường
+    const wsPage: InkPage = {
+      ...createBlankInkPage('pg-ws', {
+        id: 'ws-legacy',
+        title: 'Đề cũ',
+        dataUrl: 'data:image/png;base64,iVBORw0KGgo=',
+        opacity: 1,
+        fitMode: 'contain',
+        locked: true,
+      }),
+    };
+    const converted = convertWorksheetToPdfBackground(wsPage, 1600, 2000, 960, 1358);
+    expect(converted.pdfBackground?.assetId).toBe('ws-legacy');
+    expect(converted.worksheetBackground).toBeNull();
+    const splitWs = applySpaceCut(converted, 300, 120, 1358);
+    expect(splitWs.pdfBackground?.slices).toHaveLength(2);
   });
 });

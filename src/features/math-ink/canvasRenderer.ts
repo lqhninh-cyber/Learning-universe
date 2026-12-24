@@ -12,6 +12,7 @@ import {
   computeDefiniteIntegral,
   findSpecialGraphPoints,
 } from './mathExprParser';
+import { getPdfSliceDisplayScale, normalizePdfBackgroundSlices } from './pdfSliceEngine';
 import { renderSolid3DOnCanvas } from './solid3dEngine';
 import {
   buildVariableWidthOutline,
@@ -1849,7 +1850,7 @@ function drawWorksheetBackground(
 
 function drawPdfSlicedBackground(
   ctx: CanvasRenderingContext2D,
-  pdfBg: InkPdfBackground,
+  rawPdfBg: InkPdfBackground,
   source: ImageBitmap | HTMLImageElement | undefined,
   smartDarkBoard: boolean,
 ): void {
@@ -1858,7 +1859,8 @@ function drawPdfSlicedBackground(
     return;
   }
 
-  const srcScale = pdfBg.naturalWidth / Math.max(1, pdfBg.drawWidth);
+  const pdfBg = normalizePdfBackgroundSlices(rawPdfBg);
+  const displayScale = getPdfSliceDisplayScale(pdfBg);
   ctx.save();
   if (smartDarkBoard) {
     // Giữ đề PDF dịu mắt, dễ đọc trên chế độ bảng tối mà không biến dạng hình đề
@@ -1868,8 +1870,9 @@ function drawPdfSlicedBackground(
   for (let i = 0; i < pdfBg.slices.length; i += 1) {
     const slice = pdfBg.slices[i]!;
     if (slice.sh <= 0.5) continue;
-    const srcSy = Math.max(0, Math.min(pdfBg.naturalHeight, slice.sy * srcScale));
-    const srcSh = Math.max(1, Math.min(pdfBg.naturalHeight - srcSy, slice.sh * srcScale));
+    const srcSy = Math.max(0, Math.min(pdfBg.naturalHeight, slice.sy));
+    const srcSh = Math.max(1, Math.min(pdfBg.naturalHeight - srcSy, slice.sh));
+    const dispH = srcSh * displayScale;
     ctx.drawImage(
       source,
       0,
@@ -1879,7 +1882,7 @@ function drawPdfSlicedBackground(
       pdfBg.drawX,
       slice.yCanvas,
       pdfBg.drawWidth,
-      slice.sh,
+      dispH,
     );
   }
 
@@ -1916,12 +1919,13 @@ export function renderInkPageToCanvas(
     smartDarkBoard,
   });
 
-  // 0a. Nền trang PDF cắt lát (PdfSlice) lấy từ IndexedDB LRU cache
+  // 0a. Nền trang PDF cắt lát (PdfSlice) lấy từ IndexedDB LRU cache (fallback imageCache cho nền chuyển đổi)
   if (page.pdfBackground) {
     drawPdfSlicedBackground(
       ctx,
       page.pdfBackground,
-      opts.pdfAssetCache?.get(page.pdfBackground.assetId),
+      opts.pdfAssetCache?.get(page.pdfBackground.assetId) ??
+        opts.imageCache?.get(page.pdfBackground.assetId),
       smartDarkBoard,
     );
   }

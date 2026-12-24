@@ -537,15 +537,13 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
 
           {openMenu === 'color' && (
             <ToolbarPopoverAnchor anchorRef={colorAnchorRef} preferAlign="left">
-              <div data-ink-toolbar-popover="true">
-                <ExpandedColorPopover
-                  color={activePenPreset.color}
-                  isHighlighter={isHighlighterActive}
-                  smartDarkBoard={smartDarkBoard}
-                  recentColors={recentColors}
-                  onChange={handlePickExtendedColor}
-                />
-              </div>
+              <ExpandedColorPopover
+                color={activePenPreset.color}
+                isHighlighter={isHighlighterActive}
+                smartDarkBoard={smartDarkBoard}
+                recentColors={recentColors}
+                onChange={handlePickExtendedColor}
+              />
             </ToolbarPopoverAnchor>
           )}
         </div>
@@ -593,15 +591,24 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
 
           {openMenu === 'size' && (
             <ToolbarPopoverAnchor anchorRef={sizeAnchorRef} preferAlign="left">
-              <div data-ink-toolbar-popover="true">
-                <PenSettingsPopover
-                  preset={activePenPreset}
-                  smartDarkBoard={smartDarkBoard}
-                  inkMode={inkMode}
-                  onChangeInkMode={onChangeInkMode}
-                  onChange={onUpdateActivePenPreset}
-                />
-              </div>
+              <PenSettingsPopover
+                preset={activePenPreset}
+                smartDarkBoard={smartDarkBoard}
+                inkMode={inkMode}
+                onChangeInkMode={onChangeInkMode}
+                onSelectPenStyle={(style) => {
+                  if (style === 'highlighter') {
+                    onSelectPenPreset(highlighterPreset.id);
+                  } else if (style === 'dashed') {
+                    onSelectPenPreset(dashedPreset.id);
+                  } else {
+                    onSelectPenPreset(inkPreset.id);
+                    onUpdateActivePenPreset({ penKind: style, lineStyle: 'solid' });
+                  }
+                  onSelectTool('pen');
+                }}
+                onChange={onUpdateActivePenPreset}
+              />
             </ToolbarPopoverAnchor>
           )}
         </div>
@@ -671,25 +678,23 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
 
           {openMenu === 'eraser' && (
             <ToolbarPopoverAnchor anchorRef={eraserAnchorRef} preferAlign="left">
-              <div data-ink-toolbar-popover="true">
-                <EraserModePopover
-                  mode={eraserMode}
-                  eraserSize={eraserSize}
-                  smartDarkBoard={smartDarkBoard}
-                  onChangeMode={(m: EraserMode) => {
-                    onSelectEraserMode(m);
-                    onSelectTool('eraser');
-                  }}
-                  onChangeSize={(sz: number) => {
-                    onChangeEraserSize(sz);
-                    onSelectTool('eraser');
-                  }}
-                  onClearPage={() => {
-                    onClearActivePage();
-                    setOpenMenu(null);
-                  }}
-                />
-              </div>
+              <EraserModePopover
+                mode={eraserMode}
+                eraserSize={eraserSize}
+                smartDarkBoard={smartDarkBoard}
+                onChangeMode={(m: EraserMode) => {
+                  onSelectEraserMode(m);
+                  onSelectTool('eraser');
+                }}
+                onChangeSize={(sz: number) => {
+                  onChangeEraserSize(sz);
+                  onSelectTool('eraser');
+                }}
+                onClearPage={() => {
+                  onClearActivePage();
+                  setOpenMenu(null);
+                }}
+              />
             </ToolbarPopoverAnchor>
           )}
         </div>
@@ -760,16 +765,14 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
 
           {openMenu === 'select' && onSelectSelectionMode && (
             <ToolbarPopoverAnchor anchorRef={selectAnchorRef} preferAlign="left">
-              <div data-ink-toolbar-popover="true">
-                <SelectionModePopover
-                  mode={selectionMode}
-                  smartDarkBoard={smartDarkBoard}
-                  onChange={(m) => {
-                    onSelectSelectionMode(m);
-                    setOpenMenu(null);
-                  }}
-                />
-              </div>
+              <SelectionModePopover
+                mode={selectionMode}
+                smartDarkBoard={smartDarkBoard}
+                onChange={(m) => {
+                  onSelectSelectionMode(m);
+                  setOpenMenu(null);
+                }}
+              />
             </ToolbarPopoverAnchor>
           )}
         </div>
@@ -821,7 +824,7 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
 
         <span aria-hidden="true" className={dividerClass} />
 
-        {/* 5. Lối vào nhanh 1 chạm Công thức Toán f(x) + Ngăn Σ Toán đầy đủ */}
+        {/* 5. Lối vào 1 chạm Công thức f(x) + Dựng hình GeoGebra + Ngăn Σ Toán đầy đủ */}
         <button
           type="button"
           data-testid="ink-formula-btn"
@@ -843,6 +846,29 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
         >
           <span className="font-serif text-[13px] leading-none font-bold italic">f(x)</span>
           <span className="hidden 2xl:inline">Công thức</span>
+        </button>
+
+        <button
+          type="button"
+          data-testid="ink-geo-quick-btn"
+          aria-pressed={activeTool === 'geo'}
+          aria-label="Dựng hình động GeoGebra (Alt+G)"
+          title="Dựng hình động GeoGebra 1 chạm (Alt+G)"
+          onClick={() => {
+            setOpenMenu(null);
+            onOpenMathTool('geo');
+          }}
+          className={cn(
+            'inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2 text-xs font-semibold transition-colors active:scale-95',
+            activeTool === 'geo'
+              ? 'bg-[var(--accent-os)] text-white'
+              : smartDarkBoard
+                ? 'text-sky-200 hover:bg-slate-700/70'
+                : 'text-[#1D4F6E] hover:bg-[var(--bg-surface)] dark:text-sky-300',
+          )}
+        >
+          <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span className="hidden xl:inline">Dựng hình</span>
         </button>
 
         <div ref={mathAnchorRef} className="relative shrink-0">
@@ -870,7 +896,6 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
           {openMenu === 'math' && (
             <ToolbarPopoverAnchor anchorRef={mathAnchorRef} preferAlign="right">
               <div
-                data-ink-toolbar-popover="true"
                 data-testid="ink-math-menu-popover"
                 className={cn(
                   'w-72 space-y-1 rounded-2xl border p-2 shadow-2xl',
