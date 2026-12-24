@@ -1,4 +1,4 @@
-import { renderAlgebraDiagramOnCanvas } from './algebraDiagramEngine';
+import { renderIntegralVisual } from './integralEngine';
 import {
   computeSmartLabelPosition,
   formatMathExpressionPretty,
@@ -1971,16 +1971,10 @@ export function renderInkPageToCanvas(
     );
   }
 
-  // 2c. Biểu đồ giao hoán Đại số & Hệ mục tiêu Affine
-  for (const diagram of page.algebraDiagrams ?? []) {
-    if (hidden?.has(diagram.id)) continue;
-    renderAlgebraDiagramOnCanvas(
-      ctx,
-      smartDarkBoard
-        ? { ...diagram, color: mapColorForSmartDarkBoard(diagram.color, true) }
-        : diagram,
-      darkPaper,
-    );
+  // 2c. Ứng dụng Tích phân (Diện tích phẳng 2D, Tròn xoay 3D & Thiết diện S(x))
+  for (const visual of page.integralVisuals ?? []) {
+    if (hidden?.has(visual.id)) continue;
+    renderIntegralVisual(ctx, visual, darkPaper);
   }
 
   // 3. Hình không gian 3D

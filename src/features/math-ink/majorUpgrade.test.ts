@@ -1,19 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  ALGEBRA_DIAGRAM_PRESETS,
   buildSafeLuinkFilename,
   computeUnifiedSelectionBounds,
-  createAlgebraDiagramFromPreset,
   createBlankInkPage,
+  createDefaultIntegralVisual,
   deleteUnifiedSelectionOnPage,
   duplicateUnifiedSelectionOnPage,
   extractClipboardFromSelection,
-  formatAlgebraLabelPretty,
+  INTEGRAL_VISUAL_PRESETS,
   LUINK_ARCHIVE_MAGIC,
   parseLuinkJsonToNotebook,
   pasteClipboardOntoPage,
   recolorUnifiedSelectionOnPage,
-  renderAlgebraDiagramOnCanvas,
+  renderIntegralVisual,
   rotateUnifiedSelectionOnPage,
   scaleUnifiedSelectionOnPage,
   selectActiveInkPage,
@@ -33,9 +32,12 @@ function createMockCanvas2DContext(): CanvasRenderingContext2D {
     closePath: vi.fn(),
     moveTo: vi.fn(),
     lineTo: vi.fn(),
+    quadraticCurveTo: vi.fn(),
     arc: vi.fn(),
     roundRect: vi.fn(),
     rect: vi.fn(),
+    fillRect: vi.fn(),
+    strokeRect: vi.fn(),
     clip: vi.fn(),
     fill: vi.fn(),
     stroke: vi.fn(),
@@ -108,12 +110,12 @@ describe('Nâng cấp lớn Bảng viết Toán học (4 Trụ cột)', () => {
           tangent: { enabled: true, funcIndex: 0, x0: 2 },
         },
       ],
-      algebraDiagrams: [
+      integralVisuals: [
         {
-          id: 'alg-1',
+          id: 'intg-1',
           x: 140,
           y: 440,
-          ...createAlgebraDiagramFromPreset('homomorphism-triangle', '#0F172A'),
+          ...createDefaultIntegralVisual('parabola-line'),
         },
       ],
       geoObjects: [
@@ -150,7 +152,7 @@ describe('Nâng cấp lớn Bảng viết Toán học (4 Trụ cột)', () => {
 
     it('tính khung bao hợp nhất và dịch chuyển, đổi màu, thu phóng, xoay, nhân bản, xóa trọn cụm đa đối tượng', () => {
       const page = buildRichPage();
-      const selected = new Set(['st-1', 'txt-1', 'gr-1', 'alg-1']);
+      const selected = new Set(['st-1', 'txt-1', 'gr-1', 'intg-1']);
 
       const bounds = computeUnifiedSelectionBounds(page, selected, 8);
       expect(bounds).not.toBeNull();
@@ -158,18 +160,18 @@ describe('Nâng cấp lớn Bảng viết Toán học (4 Trụ cột)', () => {
       expect(bounds!.maxX).toBeGreaterThanOrEqual(520);
       expect(bounds!.maxY).toBeGreaterThanOrEqual(680);
 
-      // Dịch chuyển cả nét + KaTeX + đồ thị + sơ đồ Đại số
+      // Dịch chuyển cả nét + KaTeX + đồ thị + Ứng dụng Tích phân
       const moved = translateUnifiedSelectionOnPage(page, selected, 30, -20);
       expect(moved.strokes[0]!.points[0]!.x).toBe(130);
       expect(moved.texts[0]!.x).toBe(150);
       expect(moved.graphs[0]!.x).toBe(230);
-      expect(moved.algebraDiagrams![0]!.y).toBe(420);
+      expect(moved.integralVisuals![0]!.y).toBe(420);
 
       // Đổi màu đồng bộ
       const recolored = recolorUnifiedSelectionOnPage(moved, selected, '#DC2626');
       expect(recolored.strokes[0]!.color).toBe('#DC2626');
       expect(recolored.texts[0]!.color).toBe('#DC2626');
-      expect(recolored.algebraDiagrams![0]!.color).toBe('#DC2626');
+      expect(recolored.integralVisuals![0]!.color).toBe('#DC2626');
 
       // Thu phóng khung chọn
       const targetBox = {
@@ -197,14 +199,14 @@ describe('Nâng cấp lớn Bảng viết Toán học (4 Trụ cột)', () => {
       expect(dup!.nextPage.strokes).toHaveLength(2);
       expect(dup!.nextPage.texts).toHaveLength(2);
       expect(dup!.nextPage.graphs).toHaveLength(2);
-      expect(dup!.nextPage.algebraDiagrams).toHaveLength(2);
+      expect(dup!.nextPage.integralVisuals).toHaveLength(2);
 
       // Xóa đồng bộ toàn bộ cụm
       const afterDelete = deleteUnifiedSelectionOnPage(page, selected);
       expect(afterDelete.strokes).toHaveLength(0);
       expect(afterDelete.texts).toHaveLength(0);
       expect(afterDelete.graphs).toHaveLength(0);
-      expect(afterDelete.algebraDiagrams).toHaveLength(0);
+      expect(afterDelete.integralVisuals).toHaveLength(0);
     });
 
     it('sao chép & dán liên trang bảo toàn đồ thị con GeoGebra với bộ ID ánh xạ mới hoàn toàn', () => {
@@ -269,16 +271,16 @@ describe('Nâng cấp lớn Bảng viết Toán học (4 Trụ cột)', () => {
       });
       expect(useInkNotebookStore.getState().undoStack).toHaveLength(2);
 
-      // Thêm Trang 2 và chèn biểu đồ Đại số trên Trang 2
+      // Thêm Trang 2 và chèn Ứng dụng Tích phân trên Trang 2
       useInkNotebookStore.getState().addPage();
       expect(selectActiveNotebook(useInkNotebookStore.getState()).activePageIndex).toBe(1);
       expect(useInkNotebookStore.getState().undoStack).toHaveLength(0);
 
-      useInkNotebookStore.getState().addAlgebraDiagram({
-        id: 'p2-alg',
+      useInkNotebookStore.getState().addIntegralVisual({
+        id: 'p2-intg',
         x: 100,
         y: 120,
-        ...createAlgebraDiagramFromPreset('affine-frame', '#0F172A'),
+        ...createDefaultIntegralVisual('washer-ox'),
       });
       expect(useInkNotebookStore.getState().undoStack).toHaveLength(1);
 
@@ -302,68 +304,78 @@ describe('Nâng cấp lớn Bảng viết Toán học (4 Trụ cột)', () => {
       // Lật lại sang Trang 2 -> lịch sử Undo của Trang 2 cũng vẫn nguyên vẹn!
       useInkNotebookStore.getState().selectPage(1);
       expect(useInkNotebookStore.getState().undoStack).toHaveLength(1);
-      expect(selectActiveInkPage(useInkNotebookStore.getState()).algebraDiagrams).toHaveLength(1);
+      expect(selectActiveInkPage(useInkNotebookStore.getState()).integralVisuals).toHaveLength(1);
     });
   });
 
-  describe('Trụ cột 2 & 3: Động cơ Biểu đồ Đại số / Affine & Đóng gói tệp vở .luink', () => {
-    it('khởi tạo và kết xuất sạch cả 4 mẫu Biểu đồ giao hoán & Hệ mục tiêu Affine lên Canvas 2D', () => {
-      expect(ALGEBRA_DIAGRAM_PRESETS).toHaveLength(4);
-      expect(
-        formatAlgebraLabelPretty(
-          '\\exists! \\overline{varphi}: G / \\ker \\varphi \\cong \\mathbb{R}',
-        ),
-      ).toBe('∃! φ̄: G / ker  φ ≅ ℝ');
+  describe('Trụ cột 2 & 3: Động cơ Ứng dụng Tích phân & Đóng gói tệp vở .luink', () => {
+    it('khởi tạo và kết xuất sạch cả 5 mẫu Ứng dụng Tích phân lên Canvas 2D', () => {
+      expect(INTEGRAL_VISUAL_PRESETS).toHaveLength(5);
 
       const ctx = createMockCanvas2DContext();
-      for (const meta of ALGEBRA_DIAGRAM_PRESETS) {
-        const diagram = {
+      for (const meta of INTEGRAL_VISUAL_PRESETS) {
+        const visual = {
           id: `test-${meta.id}`,
           x: 40,
           y: 50,
-          ...createAlgebraDiagramFromPreset(meta.id, '#0F172A'),
+          ...createDefaultIntegralVisual(meta.id),
         };
-        expect(() => renderAlgebraDiagramOnCanvas(ctx, diagram, false)).not.toThrow();
-        expect(() => renderAlgebraDiagramOnCanvas(ctx, diagram, true)).not.toThrow();
+        expect(() => renderIntegralVisual(ctx, visual, false)).not.toThrow();
+        expect(() => renderIntegralVisual(ctx, visual, true)).not.toThrow();
       }
       expect(ctx.stroke).toHaveBeenCalled();
       expect(ctx.fillText).toHaveBeenCalled();
     });
 
-    it('xuất và nhập lại trọn vẹn tệp vở .luink (round-trip) bảo toàn toàn bộ đối tượng Toán', async () => {
+    it('xuất và nhập lại trọn vẹn tệp vở .luink (round-trip) bảo toàn toàn bộ đối tượng Toán & tương thích ngược tệp cũ', async () => {
       const store = useInkNotebookStore.getState();
-      store.renameActiveNotebook('Giáo án Đại số & Hình Affine');
-      store.addAlgebraDiagram({
-        id: 'alg-iso',
+      store.renameActiveNotebook('Giáo án Tích phân & Hình học');
+      store.addIntegralVisual({
+        id: 'intg-iso',
         x: 120,
         y: 160,
-        ...createAlgebraDiagramFromPreset('homomorphism-triangle', '#0F172A'),
+        ...createDefaultIntegralVisual('washer-ox'),
       });
       store.addText({
         id: 'txt-iso',
         x: 120,
         y: 90,
-        text: 'G / \\ker\\varphi \\cong \\operatorname{Im}\\varphi',
+        text: '\\int_0^1 x^2\\,dx = \\frac{1}{3}',
         color: '#0F172A',
         fontSize: 22,
         isMath: true,
       });
 
       const activeNb = selectActiveNotebook(useInkNotebookStore.getState());
-      expect(buildSafeLuinkFilename(activeNb.title)).toBe('giao-an-dai-so-hinh-affine.luink');
+      expect(buildSafeLuinkFilename(activeNb.title)).toBe('giao-an-tich-phan-hinh-hoc.luink');
 
       const jsonText = await serializeNotebookToLuinkJson(activeNb);
       expect(jsonText).toContain(LUINK_ARCHIVE_MAGIC);
 
       const parsed = await parseLuinkJsonToNotebook(jsonText);
-      expect(parsed.title).toBe('Giáo án Đại số & Hình Affine');
+      expect(parsed.title).toBe('Giáo án Tích phân & Hình học');
       expect(parsed.pages).toHaveLength(1);
-      expect(parsed.pages[0]!.algebraDiagrams).toHaveLength(1);
+      expect(parsed.pages[0]!.integralVisuals).toHaveLength(1);
       expect(parsed.pages[0]!.texts).toHaveLength(1);
 
       const imported = useInkNotebookStore.getState().importNotebookSnapshot(parsed);
       expect(imported.id).not.toBe(activeNb.id);
-      expect(imported.pages[0]!.algebraDiagrams![0]!.preset).toBe('homomorphism-triangle');
+      expect(imported.pages[0]!.integralVisuals![0]!.mode).toBe('revolution-3d');
+
+      // Tương thích ngược: tệp .luink cũ còn trường algebraDiagrams phải nhập được không lỗi
+      const legacyJson = JSON.stringify({
+        magic: LUINK_ARCHIVE_MAGIC,
+        version: 1,
+        exportedAt: '2026-01-01T00:00:00.000Z',
+        notebook: {
+          id: 'legacy-nb',
+          title: 'Vở cũ',
+          pages: [{ id: 'p-old', strokes: [], algebraDiagrams: [{ id: 'old-alg' }] }],
+        },
+      });
+      const legacyParsed = await parseLuinkJsonToNotebook(legacyJson);
+      expect(legacyParsed.pages).toHaveLength(1);
+      expect(legacyParsed.pages[0]!.integralVisuals).toEqual([]);
 
       await expect(parseLuinkJsonToNotebook('{"invalid":true}')).rejects.toThrow();
     });

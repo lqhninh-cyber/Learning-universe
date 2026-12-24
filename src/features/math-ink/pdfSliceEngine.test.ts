@@ -99,28 +99,34 @@ function makePdfPage(height = 1200, layoutMode: 'fit' | 'margin-right' = 'fit'):
         color: '#1D4ED8',
       },
     ],
-    algebraDiagrams: [
+    integralVisuals: [
       {
-        id: 'alg-above',
-        preset: 'homomorphism-triangle',
+        id: 'intg-above',
+        mode: 'area-2d',
         x: 120,
         y: 80,
         width: 240,
         height: 120, // centerY = 140 <= 400 -> giữ nguyên
-        color: '#0F766E',
-        nodes: [],
-        arrows: [],
+        fExpr: 'x^2',
+        gExpr: '0',
+        aExpr: '0',
+        bExpr: '1',
+        color: '#2563EB',
+        showStats: true,
       },
       {
-        id: 'alg-below',
-        preset: 'homomorphism-triangle',
+        id: 'intg-below',
+        mode: 'area-2d',
         x: 120,
         y: 480,
         width: 240,
         height: 120, // centerY = 540 > 400 -> dịch +180
-        color: '#0F766E',
-        nodes: [],
-        arrows: [],
+        fExpr: 'x^2',
+        gExpr: '0',
+        aExpr: '0',
+        bExpr: '1',
+        color: '#2563EB',
+        showStats: true,
       },
     ],
   };
@@ -175,9 +181,9 @@ describe('pdfSliceEngine', () => {
     expect(gpAbove?.kind === 'geo-point' && gpAbove.pointMode === 'free' ? gpAbove.y : 0).toBe(250);
     expect(gpBelow?.kind === 'geo-point' && gpBelow.pointMode === 'free' ? gpBelow.y : 0).toBe(700);
 
-    // Biểu đồ đại số / Affine có tâm dưới yCut phải dịch chuyển đồng bộ +180, phía trên giữ nguyên
-    expect(expanded.algebraDiagrams!.find((d) => d.id === 'alg-above')!.y).toBe(80);
-    expect(expanded.algebraDiagrams!.find((d) => d.id === 'alg-below')!.y).toBe(660);
+    // Đối tượng Ứng dụng Tích phân có tâm dưới yCut phải dịch chuyển đồng bộ +180, phía trên giữ nguyên
+    expect(expanded.integralVisuals!.find((d) => d.id === 'intg-above')!.y).toBe(80);
+    expect(expanded.integralVisuals!.find((d) => d.id === 'intg-below')!.y).toBe(660);
   });
 
   it('thu gọn khe trống không bao giờ cho 2 lát PDF đè lên nhau và tự hợp nhất (merge) khi khe về 0', () => {
@@ -238,16 +244,19 @@ describe('pdfSliceEngine', () => {
         { x: 1120, y: 240 },
       ],
     });
-    store.addAlgebraDiagram({
-      id: 'alg-pdf-1',
-      preset: 'homomorphism-triangle',
+    store.addIntegralVisual({
+      id: 'intg-pdf-1',
+      mode: 'area-2d',
       x: 980,
       y: 300,
-      width: 220,
-      height: 120,
-      color: '#0F766E',
-      nodes: [],
-      arrows: [],
+      width: 240,
+      height: 160,
+      fExpr: 'x^2',
+      gExpr: '0',
+      aExpr: '0',
+      bExpr: '1',
+      color: '#2563EB',
+      showStats: true,
     });
 
     const undoBefore = useInkNotebookStore.getState().undoStack.length;
@@ -255,17 +264,17 @@ describe('pdfSliceEngine', () => {
 
     const cleared = selectActiveInkPage(useInkNotebookStore.getState());
     expect(cleared.strokes).toHaveLength(0);
-    expect(cleared.algebraDiagrams ?? []).toHaveLength(0);
+    expect(cleared.integralVisuals ?? []).toHaveLength(0);
     expect(cleared.pdfBackground?.assetId).toBe('asset-pdf-keep');
     expect(cleared.pageWidth).toBe(pageWidth);
     expect(cleared.pageHeight).toBe(pageHeight);
     expect(useInkNotebookStore.getState().undoStack.length).toBe(undoBefore + 1);
 
-    // Undo khôi phục nguyên vẹn nét viết & sơ đồ trên trang PDF
+    // Undo khôi phục nguyên vẹn nét viết & hình tích phân trên trang PDF
     store.undo();
     const restored = selectActiveInkPage(useInkNotebookStore.getState());
     expect(restored.strokes).toHaveLength(1);
-    expect(restored.algebraDiagrams ?? []).toHaveLength(1);
+    expect(restored.integralVisuals ?? []).toHaveLength(1);
     expect(restored.pdfBackground?.assetId).toBe('asset-pdf-keep');
   });
 

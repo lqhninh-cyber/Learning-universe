@@ -13,9 +13,9 @@ import type {
   GeoPointObject,
   GeoPolygonObject,
   Ink3DSolidItem,
-  InkAlgebraDiagramItem,
   InkGraphItem,
   InkImageItem,
+  InkIntegralVisualItem,
   InkPage,
   InkShapeItem,
   InkStroke,
@@ -30,7 +30,7 @@ export interface InkClipboardPayload {
   readonly graphs: readonly InkGraphItem[];
   readonly solids3d: readonly Ink3DSolidItem[];
   readonly variationTables: readonly InkVariationTableItem[];
-  readonly algebraDiagrams: readonly InkAlgebraDiagramItem[];
+  readonly integralVisuals: readonly InkIntegralVisualItem[];
   readonly images: readonly InkImageItem[];
   readonly geoObjects: readonly GeoObject[];
   readonly bounds: SelectionBoundingBox;
@@ -123,8 +123,8 @@ export function computeUnifiedSelectionBounds(
     if (selectedIds.has(vt.id)) includeRect(vt.x, vt.y, vt.width, vt.height);
   }
 
-  for (const ad of page.algebraDiagrams ?? []) {
-    if (selectedIds.has(ad.id)) includeRect(ad.x, ad.y, ad.width, ad.height);
+  for (const iv of page.integralVisuals ?? []) {
+    if (selectedIds.has(iv.id)) includeRect(iv.x, iv.y, iv.width, iv.height);
   }
 
   for (const im of page.images) {
@@ -201,8 +201,8 @@ export function translateUnifiedSelectionOnPage(
     variationTables: (page.variationTables ?? []).map((t) =>
       selectedIds.has(t.id) ? { ...t, x: t.x + dx, y: t.y + dy } : t,
     ),
-    algebraDiagrams: (page.algebraDiagrams ?? []).map((d) =>
-      selectedIds.has(d.id) ? { ...d, x: d.x + dx, y: d.y + dy } : d,
+    integralVisuals: (page.integralVisuals ?? []).map((iv) =>
+      selectedIds.has(iv.id) ? { ...iv, x: iv.x + dx, y: iv.y + dy } : iv,
     ),
     geoObjects: translateGeoObjectsByTargets(page.geoObjects, selectedIds, dx, dy),
     texts: page.texts.map((t) => (selectedIds.has(t.id) ? { ...t, x: t.x + dx, y: t.y + dy } : t)),
@@ -296,16 +296,16 @@ export function scaleUnifiedSelectionOnPage(
           }
         : vt,
     ),
-    algebraDiagrams: (page.algebraDiagrams ?? []).map((ad) =>
-      selectedIds.has(ad.id)
+    integralVisuals: (page.integralVisuals ?? []).map((iv) =>
+      selectedIds.has(iv.id)
         ? {
-            ...ad,
-            x: Math.round(mapX(ad.x)),
-            y: Math.round(mapY(ad.y)),
-            width: Math.max(180, Math.round(ad.width * sx)),
-            height: Math.max(130, Math.round(ad.height * sy)),
+            ...iv,
+            x: Math.round(mapX(iv.x)),
+            y: Math.round(mapY(iv.y)),
+            width: Math.max(240, Math.round(iv.width * sx)),
+            height: Math.max(170, Math.round(iv.height * sy)),
           }
-        : ad,
+        : iv,
     ),
     images: page.images.map((im) =>
       selectedIds.has(im.id)
@@ -406,7 +406,7 @@ export function deleteUnifiedSelectionOnPage(
     graphs: page.graphs.filter((g) => !selectedIds.has(g.id)),
     solids3d: page.solids3d.filter((s) => !selectedIds.has(s.id)),
     variationTables: (page.variationTables ?? []).filter((vt) => !selectedIds.has(vt.id)),
-    algebraDiagrams: (page.algebraDiagrams ?? []).filter((ad) => !selectedIds.has(ad.id)),
+    integralVisuals: (page.integralVisuals ?? []).filter((iv) => !selectedIds.has(iv.id)),
     images: page.images.filter((im) => !selectedIds.has(im.id)),
     geoObjects: nextGeo,
   };
@@ -430,8 +430,8 @@ export function recolorUnifiedSelectionOnPage(
     variationTables: (page.variationTables ?? []).map((vt) =>
       selectedIds.has(vt.id) ? { ...vt, color } : vt,
     ),
-    algebraDiagrams: (page.algebraDiagrams ?? []).map((ad) =>
-      selectedIds.has(ad.id) ? { ...ad, color } : ad,
+    integralVisuals: (page.integralVisuals ?? []).map((iv) =>
+      selectedIds.has(iv.id) ? { ...iv, color } : iv,
     ),
   };
 }
@@ -685,7 +685,7 @@ export function extractClipboardFromSelection(
   const graphs = page.graphs.filter((g) => selectedIds.has(g.id));
   const solids3d = page.solids3d.filter((s) => selectedIds.has(s.id));
   const variationTables = (page.variationTables ?? []).filter((vt) => selectedIds.has(vt.id));
-  const algebraDiagrams = (page.algebraDiagrams ?? []).filter((ad) => selectedIds.has(ad.id));
+  const integralVisuals = (page.integralVisuals ?? []).filter((iv) => selectedIds.has(iv.id));
   const images = page.images.filter((im) => selectedIds.has(im.id));
   const geoObjects = collectClosedGeoSubgraph(page.geoObjects ?? [], selectedIds);
 
@@ -696,7 +696,7 @@ export function extractClipboardFromSelection(
     graphs.length +
     solids3d.length +
     variationTables.length +
-    algebraDiagrams.length +
+    integralVisuals.length +
     images.length +
     geoObjects.length;
 
@@ -709,7 +709,7 @@ export function extractClipboardFromSelection(
     graphs,
     solids3d,
     variationTables,
-    algebraDiagrams,
+    integralVisuals,
     images,
     geoObjects,
     bounds,
@@ -806,14 +806,14 @@ export function pasteClipboardOntoPage(
     };
   });
 
-  const newDiagrams = payload.algebraDiagrams.map((ad) => {
-    const id = makeFreshId('alg');
+  const newIntegrals = payload.integralVisuals.map((iv) => {
+    const id = makeFreshId('intg');
     pastedIds.add(id);
     return {
-      ...ad,
+      ...iv,
       id,
-      x: Math.round(ad.x + dx),
-      y: Math.round(ad.y + dy),
+      x: Math.round(iv.x + dx),
+      y: Math.round(iv.y + dy),
     };
   });
 
@@ -839,7 +839,7 @@ export function pasteClipboardOntoPage(
     graphs: [...page.graphs, ...newGraphs],
     solids3d: [...page.solids3d, ...newSolids],
     variationTables: [...(page.variationTables ?? []), ...newTables],
-    algebraDiagrams: [...(page.algebraDiagrams ?? []), ...newDiagrams],
+    integralVisuals: [...(page.integralVisuals ?? []), ...newIntegrals],
     images: [...page.images, ...newImages],
     geoObjects: [...(page.geoObjects ?? []), ...newGeo],
   };
@@ -865,7 +865,7 @@ export type HitObjectKind =
   | 'text'
   | 'solid3d'
   | 'variationTable'
-  | 'algebraDiagram'
+  | 'integralVisual'
   | 'graph'
   | 'image'
   | 'shape'
@@ -877,7 +877,7 @@ export interface UnifiedHitResult {
   readonly kind: HitObjectKind;
 }
 
-export type EditableObjectPanelKind = 'formula' | 'solid3d' | 'graph' | 'variation' | 'algebra';
+export type EditableObjectPanelKind = 'formula' | 'solid3d' | 'graph' | 'variation' | 'integral';
 
 /**
  * Hit-test hợp nhất cho MỌI loại đối tượng trên trang (ưu tiên đối tượng vẽ sau cùng / z-index cao nhất):
@@ -917,11 +917,11 @@ export function hitTestPageObjects(
     }
   }
 
-  const algebraDiagrams = page.algebraDiagrams ?? [];
-  for (let i = algebraDiagrams.length - 1; i >= 0; i -= 1) {
-    const ad = algebraDiagrams[i]!;
-    if (pt.x >= ad.x && pt.x <= ad.x + ad.width && pt.y >= ad.y && pt.y <= ad.y + ad.height) {
-      return { id: ad.id, kind: 'algebraDiagram' };
+  const integralVisuals = page.integralVisuals ?? [];
+  for (let i = integralVisuals.length - 1; i >= 0; i -= 1) {
+    const iv = integralVisuals[i]!;
+    if (pt.x >= iv.x && pt.x <= iv.x + iv.width && pt.y >= iv.y && pt.y <= iv.y + iv.height) {
+      return { id: iv.id, kind: 'integralVisual' };
     }
   }
 
@@ -985,6 +985,6 @@ export function getEditableObjectKind(page: InkPage, id: string): EditableObject
   if (page.solids3d.some((s) => s.id === id)) return 'solid3d';
   if (page.graphs.some((g) => g.id === id)) return 'graph';
   if ((page.variationTables ?? []).some((vt) => vt.id === id)) return 'variation';
-  if ((page.algebraDiagrams ?? []).some((ad) => ad.id === id)) return 'algebra';
+  if ((page.integralVisuals ?? []).some((iv) => iv.id === id)) return 'integral';
   return null;
 }

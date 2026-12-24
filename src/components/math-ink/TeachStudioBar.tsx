@@ -4,7 +4,6 @@ import {
   Compass,
   Eraser,
   EyeOff,
-  GitBranch,
   Hand,
   Highlighter,
   Keyboard,
@@ -76,13 +75,13 @@ export interface InkFloatingToolbarProps {
       | 'graph'
       | 'solid3d'
       | 'variation'
-      | 'algebra'
+      | 'integral'
       | 'shapes'
       | 'ruler'
       | 'curtain',
   ) => void;
   readonly activeMathPopover?:
-    'formula' | 'graph' | 'solid3d' | 'variation' | 'algebra' | 'shapes' | null;
+    'formula' | 'graph' | 'solid3d' | 'variation' | 'integral' | 'shapes' | null;
   readonly rulerVisible: boolean;
   readonly curtainActive?: boolean;
   readonly isZenMode: boolean;
@@ -901,7 +900,7 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
             data-testid="ink-math-menu-btn"
             aria-expanded={openMenu === 'math'}
             aria-label="Mở bộ công cụ Toán học"
-            title="Bộ công cụ Toán học: Công thức KaTeX, Dựng hình, Đồ thị, 3D, Bảng biến thiên, Sơ đồ Đại số"
+            title="Bộ công cụ Toán học: Đồ thị f(x), Hình 3D, Bảng biến thiên, Ứng dụng Tích phân (S & V), Hình 2D"
             onClick={() => setOpenMenu((prev) => (prev === 'math' ? null : 'math'))}
             className={cn(
               'inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg px-2.5 text-xs font-semibold transition-colors active:scale-95',
@@ -936,64 +935,6 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
                 >
                   Bộ công cụ Toán học
                 </p>
-
-                <button
-                  type="button"
-                  data-testid="ink-formula-menu-btn"
-                  onClick={() => {
-                    setOpenMenu(null);
-                    onOpenMathTool('formula');
-                  }}
-                  className={cn(
-                    'flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold transition-colors',
-                    activeMathPopover === 'formula'
-                      ? 'bg-[#6D28D9] text-white'
-                      : smartDarkBoard
-                        ? 'hover:bg-slate-700/70'
-                        : 'hover:bg-[var(--bg-surface)]',
-                  )}
-                >
-                  <span className="flex items-center gap-2.5">
-                    <Sigma
-                      className={cn(
-                        'h-4 w-4 shrink-0',
-                        activeMathPopover === 'formula'
-                          ? 'text-white'
-                          : 'text-[#6D28D9] dark:text-violet-400',
-                      )}
-                      aria-hidden="true"
-                    />
-                    <span>Công thức Toán (KaTeX)</span>
-                  </span>
-                  <kbd className="rounded px-1.5 py-0.5 font-mono text-[10px] opacity-65">
-                    Alt+F
-                  </kbd>
-                </button>
-
-                <button
-                  type="button"
-                  data-testid="ink-geo-btn"
-                  onClick={() => {
-                    setOpenMenu(null);
-                    onOpenMathTool('geo');
-                  }}
-                  className={cn(
-                    'flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold transition-colors',
-                    activeTool === 'geo'
-                      ? 'bg-[var(--accent-os)] text-white'
-                      : smartDarkBoard
-                        ? 'hover:bg-slate-700/70'
-                        : 'hover:bg-[var(--bg-surface)]',
-                  )}
-                >
-                  <span className="flex items-center gap-2.5">
-                    <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Dựng hình động GeoGebra</span>
-                  </span>
-                  <kbd className="rounded px-1.5 py-0.5 font-mono text-[10px] opacity-65">
-                    Alt+G
-                  </kbd>
-                </button>
 
                 <button
                   type="button"
@@ -1096,14 +1037,14 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
 
                 <button
                   type="button"
-                  data-testid="ink-algebra-btn"
+                  data-testid="ink-integral-btn"
                   onClick={() => {
                     setOpenMenu(null);
-                    onOpenMathTool('algebra');
+                    onOpenMathTool('integral');
                   }}
                   className={cn(
                     'flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold transition-colors',
-                    activeMathPopover === 'algebra'
+                    activeMathPopover === 'integral'
                       ? 'bg-[var(--accent-os)] text-white'
                       : smartDarkBoard
                         ? 'hover:bg-slate-700/70'
@@ -1111,19 +1052,21 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
                   )}
                 >
                   <span className="flex items-center gap-2.5">
-                    <GitBranch
+                    <span
+                      aria-hidden="true"
                       className={cn(
-                        'h-4 w-4 shrink-0',
-                        activeMathPopover === 'algebra'
+                        'inline-flex h-4 w-4 shrink-0 items-center justify-center font-serif text-[16px] leading-none font-bold italic',
+                        activeMathPopover === 'integral'
                           ? 'text-white'
                           : 'text-[#0F766E] dark:text-teal-400',
                       )}
-                      aria-hidden="true"
-                    />
-                    <span>Biểu đồ Đại số & Affine</span>
+                    >
+                      ∫
+                    </span>
+                    <span>Ứng dụng Tích phân (S &amp; V)</span>
                   </span>
                   <kbd className="rounded px-1.5 py-0.5 font-mono text-[10px] opacity-65">
-                    Alt+A
+                    Alt+I
                   </kbd>
                 </button>
 
@@ -1152,7 +1095,7 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
                 >
                   <span className="flex items-center gap-2.5">
                     <Shapes className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true" />
-                    <span>Hình 2D, Nét đứt & Vectơ</span>
+                    <span>Hình 2D &amp; Vectơ nhanh</span>
                   </span>
                   <kbd className="rounded px-1.5 py-0.5 font-mono text-[10px] opacity-65">
                     Alt+H

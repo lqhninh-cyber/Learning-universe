@@ -162,7 +162,7 @@ export async function parseLuinkJsonToNotebook(jsonText: string): Promise<InkNot
       solids3d: Array.isArray(pg.solids3d) ? pg.solids3d : [],
       graphs: Array.isArray(pg.graphs) ? pg.graphs : [],
       variationTables: Array.isArray(pg.variationTables) ? pg.variationTables : [],
-      algebraDiagrams: Array.isArray(pg.algebraDiagrams) ? pg.algebraDiagrams : [],
+      integralVisuals: Array.isArray(pg.integralVisuals) ? pg.integralVisuals : [],
       geoObjects: Array.isArray(pg.geoObjects) ? pg.geoObjects : [],
       texts: Array.isArray(pg.texts) ? pg.texts : [],
       images: Array.isArray(pg.images) ? pg.images : [],

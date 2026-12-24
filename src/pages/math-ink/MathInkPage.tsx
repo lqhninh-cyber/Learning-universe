@@ -15,7 +15,6 @@ import {
   Eye,
   EyeOff,
   FileUp,
-  GitBranch,
   Keyboard,
   Minus,
   Pencil,
@@ -42,7 +41,6 @@ import {
   useState,
 } from 'react';
 import { Link } from 'react-router';
-import { AlgebraDiagramPopover } from '@/components/math-ink/AlgebraDiagramPopover';
 import { FunctionGraphPopover } from '@/components/math-ink/FunctionGraphPopover';
 import { GeoGebraToolbar } from '@/components/math-ink/GeoGebraToolbar';
 import { InkDrawer } from '@/components/math-ink/InkDrawer';
@@ -53,6 +51,7 @@ import { InkShortcutGuideModal } from '@/components/math-ink/InkShortcutGuideMod
 import { InkTeachingCurtain } from '@/components/math-ink/InkTeachingCurtain';
 import { InkTextOverlayLayer } from '@/components/math-ink/InkTextOverlayLayer';
 import { ShapePickerPopover } from '@/components/math-ink/InkToolbarPopovers';
+import { IntegralVisualizerPopover } from '@/components/math-ink/IntegralVisualizerPopover';
 import { PdfImportModal } from '@/components/math-ink/PdfImportModal';
 import { Solid3DPopover } from '@/components/math-ink/Solid3DPopover';
 import { InkFloatingToolbar } from '@/components/math-ink/TeachStudioBar';
@@ -140,9 +139,9 @@ import {
   type GeoToolKind,
   type Ink3DSolidItem,
   type InkActiveTool,
-  type InkAlgebraDiagramItem,
   type InkClipboardPayload,
   type InkGraphItem,
+  type InkIntegralVisualItem,
   type InkPage,
   type InkPoint,
   type InkPointerType,
@@ -170,7 +169,7 @@ import {
 import { resolveMediaDataUrl } from '@/utils/mediaDb';
 
 type OpenPopoverKey =
-  null | 'shapes' | 'formula' | 'solid3d' | 'graph' | 'variation' | 'algebra' | 'pages' | 'zoom';
+  null | 'shapes' | 'formula' | 'solid3d' | 'graph' | 'variation' | 'integral' | 'pages' | 'zoom';
 
 const LASSO_QUICK_COLORS = [
   '#111827',
@@ -225,8 +224,8 @@ function shiftPageItemsBelowY(page: InkPage, anchorY: number, dy: number): InkPa
     variationTables: (page.variationTables ?? []).map((t) =>
       t.y >= anchorY ? { ...t, y: t.y + dy } : t,
     ),
-    algebraDiagrams: (page.algebraDiagrams ?? []).map((d) =>
-      d.y >= anchorY ? { ...d, y: d.y + dy } : d,
+    integralVisuals: (page.integralVisuals ?? []).map((iv) =>
+      iv.y >= anchorY ? { ...iv, y: iv.y + dy } : iv,
     ),
     geoObjects: (page.geoObjects ?? []).map((obj) =>
       obj.kind === 'geo-point' && obj.pointMode === 'free' && obj.y >= anchorY
@@ -310,8 +309,8 @@ export function MathInkPage() {
   const updateGraph = useInkNotebookStore((s) => s.updateGraph);
   const addVariationTable = useInkNotebookStore((s) => s.addVariationTable);
   const updateVariationTable = useInkNotebookStore((s) => s.updateVariationTable);
-  const addAlgebraDiagram = useInkNotebookStore((s) => s.addAlgebraDiagram);
-  const updateAlgebraDiagram = useInkNotebookStore((s) => s.updateAlgebraDiagram);
+  const addIntegralVisual = useInkNotebookStore((s) => s.addIntegralVisual);
+  const updateIntegralVisual = useInkNotebookStore((s) => s.updateIntegralVisual);
   const addPagesWithPdfBackgrounds = useInkNotebookStore((s) => s.addPagesWithPdfBackgrounds);
   const addText = useInkNotebookStore((s) => s.addText);
   const updateText = useInkNotebookStore((s) => s.updateText);
@@ -332,7 +331,7 @@ export function MathInkPage() {
   const [editingSolidId, setEditingSolidId] = useState<string | null>(null);
   const [editingGraphId, setEditingGraphId] = useState<string | null>(null);
   const [editingTableId, setEditingTableId] = useState<string | null>(null);
-  const [editingAlgebraId, setEditingAlgebraId] = useState<string | null>(null);
+  const [editingIntegralId, setEditingIntegralId] = useState<string | null>(null);
   const [editingTextId, setEditingTextId] = useState<string | null>(null);
   const [curtainY, setCurtainY] = useState<number | null>(null);
   const [shortcutGuideOpen, setShortcutGuideOpen] = useState<boolean>(false);
@@ -410,7 +409,7 @@ export function MathInkPage() {
 
   const [resizingBox, setResizingBox] = useState<{
     readonly id: string;
-    readonly kind: 'solid3d' | 'graph' | 'variation' | 'algebra' | 'image' | 'shape';
+    readonly kind: 'solid3d' | 'graph' | 'variation' | 'integral' | 'image' | 'shape';
     readonly x: number;
     readonly y: number;
     readonly width: number;
@@ -1162,10 +1161,10 @@ export function MathInkPage() {
         e.preventDefault();
         setEditingTableId(null);
         setOpenPopover((prev) => (prev === 'variation' ? null : 'variation'));
-      } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'a') {
+      } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'i') {
         e.preventDefault();
-        setEditingAlgebraId(null);
-        setOpenPopover((prev) => (prev === 'algebra' ? null : 'algebra'));
+        setEditingIntegralId(null);
+        setOpenPopover((prev) => (prev === 'integral' ? null : 'integral'));
       } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'r') {
         e.preventDefault();
         setCurtainY((prev) => (prev === null ? Math.round(dims.height * 0.34) : null));
@@ -1273,9 +1272,9 @@ export function MathInkPage() {
       if (kind === 'formula') {
         setEditingTextId(id);
         setOpenPopover('formula');
-      } else if (kind === 'algebra') {
-        setEditingAlgebraId(id);
-        setOpenPopover('algebra');
+      } else if (kind === 'integral') {
+        setEditingIntegralId(id);
+        setOpenPopover('integral');
       } else if (kind === 'graph') {
         setEditingGraphId(id);
         setOpenPopover('graph');
@@ -1362,15 +1361,15 @@ export function MathInkPage() {
             pending.add(t.id);
           }
         }
-        for (const ad of activePage.algebraDiagrams ?? []) {
+        for (const iv of activePage.integralVisuals ?? []) {
           if (
-            !pending.has(ad.id) &&
-            pt.x >= ad.x &&
-            pt.x <= ad.x + ad.width &&
-            pt.y >= ad.y &&
-            pt.y <= ad.y + ad.height
+            !pending.has(iv.id) &&
+            pt.x >= iv.x &&
+            pt.x <= iv.x + iv.width &&
+            pt.y >= iv.y &&
+            pt.y <= iv.y + iv.height
           ) {
-            pending.add(ad.id);
+            pending.add(iv.id);
           }
         }
         for (const t of activePage.texts) {
@@ -3613,10 +3612,10 @@ export function MathInkPage() {
         const cy = vt.y + vt.height / 2;
         if (cx >= rx1 && cx <= rx2 && cy >= ry1 && cy <= ry2) picked.add(vt.id);
       }
-      for (const ad of activePage.algebraDiagrams ?? []) {
-        const cx = ad.x + ad.width / 2;
-        const cy = ad.y + ad.height / 2;
-        if (cx >= rx1 && cx <= rx2 && cy >= ry1 && cy <= ry2) picked.add(ad.id);
+      for (const iv of activePage.integralVisuals ?? []) {
+        const cx = iv.x + iv.width / 2;
+        const cy = iv.y + iv.height / 2;
+        if (cx >= rx1 && cx <= rx2 && cy >= ry1 && cy <= ry2) picked.add(iv.id);
       }
       for (const t of activePage.texts) {
         if (t.x >= rx1 && t.x <= rx2 && t.y >= ry1 && t.y <= ry2) picked.add(t.id);
@@ -3680,8 +3679,8 @@ export function MathInkPage() {
         for (const vt of activePage.variationTables ?? []) {
           if (isPointInPolygon(vt.x + vt.width / 2, vt.y + vt.height / 2, poly)) picked.add(vt.id);
         }
-        for (const ad of activePage.algebraDiagrams ?? []) {
-          if (isPointInPolygon(ad.x + ad.width / 2, ad.y + ad.height / 2, poly)) picked.add(ad.id);
+        for (const iv of activePage.integralVisuals ?? []) {
+          if (isPointInPolygon(iv.x + iv.width / 2, iv.y + iv.height / 2, poly)) picked.add(iv.id);
         }
         for (const t of activePage.texts) {
           if (isPointInPolygon(t.x, t.y, poly)) picked.add(t.id);
@@ -3842,16 +3841,16 @@ export function MathInkPage() {
     setSelectedIds(new Set([id]));
   };
 
-  const handleInsertAlgebraDiagram = (
-    diagramInput: Omit<InkAlgebraDiagramItem, 'id' | 'x' | 'y'>,
+  const handleInsertIntegralVisual = (
+    visualInput: Omit<InkIntegralVisualItem, 'id' | 'x' | 'y'>,
   ) => {
-    const id = makeLocalId('alg');
-    const offset = ((activePage.algebraDiagrams?.length ?? 0) % 4) * 26;
-    addAlgebraDiagram({
-      ...diagramInput,
+    const id = makeLocalId('intg');
+    const offset = ((activePage.integralVisuals?.length ?? 0) % 4) * 26;
+    addIntegralVisual({
+      ...visualInput,
       id,
-      x: Math.round(dims.width * 0.5 - diagramInput.width / 2) + offset,
-      y: getVisibleInsertY(165, offset, diagramInput.height),
+      x: Math.round(dims.width * 0.5 - visualInput.width / 2) + offset,
+      y: getVisibleInsertY(165, offset, visualInput.height),
     });
     setActiveTool('select');
     setSelectedIds(new Set([id]));
@@ -4069,16 +4068,16 @@ export function MathInkPage() {
     return activePage.graphs.find((g) => g.id === editingGraphId) ?? null;
   }, [activePage.graphs, editingGraphId]);
 
-  const selectedAlgebraDiagram = useMemo(() => {
+  const selectedIntegralVisual = useMemo(() => {
     if (selectedIds.size !== 1) return null;
     const onlyId = Array.from(selectedIds)[0];
-    return (activePage.algebraDiagrams ?? []).find((d) => d.id === onlyId) ?? null;
-  }, [activePage.algebraDiagrams, selectedIds]);
+    return (activePage.integralVisuals ?? []).find((iv) => iv.id === onlyId) ?? null;
+  }, [activePage.integralVisuals, selectedIds]);
 
-  const editingAlgebraDiagram = useMemo(() => {
-    if (!editingAlgebraId) return null;
-    return (activePage.algebraDiagrams ?? []).find((d) => d.id === editingAlgebraId) ?? null;
-  }, [activePage.algebraDiagrams, editingAlgebraId]);
+  const editingIntegralVisual = useMemo(() => {
+    if (!editingIntegralId) return null;
+    return (activePage.integralVisuals ?? []).find((iv) => iv.id === editingIntegralId) ?? null;
+  }, [activePage.integralVisuals, editingIntegralId]);
 
   const selectedText = useMemo<InkTextItem | null>(() => {
     if (selectedIds.size !== 1) return null;
@@ -4132,15 +4131,15 @@ export function MathInkPage() {
       };
     }
 
-    const algebra = (activePage.algebraDiagrams ?? []).find((d) => d.id === onlyId);
-    if (algebra) {
+    const integral = (activePage.integralVisuals ?? []).find((iv) => iv.id === onlyId);
+    if (integral) {
       return {
-        kind: 'algebra' as const,
-        id: algebra.id,
-        x: algebra.x,
-        y: algebra.y,
-        width: algebra.width,
-        height: algebra.height,
+        kind: 'integral' as const,
+        id: integral.id,
+        x: integral.x,
+        y: integral.y,
+        width: integral.width,
+        height: integral.height,
       };
     }
 
@@ -4174,9 +4173,9 @@ export function MathInkPage() {
 
     return null;
   }, [
-    activePage.algebraDiagrams,
     activePage.graphs,
     activePage.images,
+    activePage.integralVisuals,
     activePage.shapes,
     activePage.solids3d,
     activePage.variationTables,
@@ -4423,7 +4422,7 @@ export function MathInkPage() {
   const applyResizedBox = useCallback(
     (box: {
       readonly id: string;
-      readonly kind: 'solid3d' | 'graph' | 'variation' | 'algebra' | 'image' | 'shape';
+      readonly kind: 'solid3d' | 'graph' | 'variation' | 'integral' | 'image' | 'shape';
       readonly x: number;
       readonly y: number;
       readonly width: number;
@@ -4462,19 +4461,19 @@ export function MathInkPage() {
             ),
           };
         }
-        if (box.kind === 'algebra') {
+        if (box.kind === 'integral') {
           return {
             ...page,
-            algebraDiagrams: (page.algebraDiagrams ?? []).map((d) =>
-              d.id === box.id
+            integralVisuals: (page.integralVisuals ?? []).map((iv) =>
+              iv.id === box.id
                 ? {
-                    ...d,
+                    ...iv,
                     x: Math.round(box.x),
                     y: Math.round(box.y),
                     width: Math.round(box.width),
                     height: Math.round(box.height),
                   }
-                : d,
+                : iv,
             ),
           };
         }
@@ -4753,7 +4752,7 @@ export function MathInkPage() {
           openPopover === 'graph' ||
           openPopover === 'solid3d' ||
           openPopover === 'variation' ||
-          openPopover === 'algebra' ||
+          openPopover === 'integral' ||
           openPopover === 'shapes'
             ? openPopover
             : null
@@ -4776,9 +4775,9 @@ export function MathInkPage() {
           } else if (kind === 'variation') {
             setEditingTableId(null);
             togglePopover('variation');
-          } else if (kind === 'algebra') {
-            setEditingAlgebraId(selectedAlgebraDiagram ? selectedAlgebraDiagram.id : null);
-            togglePopover('algebra');
+          } else if (kind === 'integral') {
+            setEditingIntegralId(selectedIntegralVisual ? selectedIntegralVisual.id : null);
+            togglePopover('integral');
           } else if (kind === 'shapes') {
             togglePopover('shapes');
           } else if (kind === 'ruler') {
@@ -4911,19 +4910,18 @@ export function MathInkPage() {
         />
       )}
 
-      {openPopover === 'algebra' && (
-        <AlgebraDiagramPopover
-          key={editingAlgebraDiagram?.id ?? 'new-algebra'}
-          initialDiagram={editingAlgebraDiagram}
-          defaultColor={activePenPreset.color}
+      {openPopover === 'integral' && (
+        <IntegralVisualizerPopover
+          key={editingIntegralVisual?.id ?? 'new-integral'}
+          initialItem={editingIntegralVisual}
           smartDarkBoard={smartDarkBoard}
-          onInsert={handleInsertAlgebraDiagram}
-          onUpdateExisting={(diagramId, patch) => {
-            updateAlgebraDiagram(diagramId, patch);
-            setEditingAlgebraId(null);
+          onInsert={handleInsertIntegralVisual}
+          onUpdateExisting={(itemId, patch) => {
+            updateIntegralVisual(itemId, patch);
+            setEditingIntegralId(null);
           }}
           onClose={() => {
-            setEditingAlgebraId(null);
+            setEditingIntegralId(null);
             setOpenPopover(null);
           }}
         />
@@ -5383,19 +5381,21 @@ export function MathInkPage() {
                   </div>
                 )}
 
-                {selectedAlgebraDiagram && (
+                {selectedIntegralVisual && (
                   <div className="inline-flex items-center gap-1 border-l border-[var(--border-hairline)] pl-1.5">
                     <button
                       type="button"
-                      data-testid="selected-edit-algebra-btn"
+                      data-testid="selected-edit-integral-btn"
                       onClick={() => {
-                        setEditingAlgebraId(selectedAlgebraDiagram.id);
-                        setOpenPopover('algebra');
+                        setEditingIntegralId(selectedIntegralVisual.id);
+                        setOpenPopover('integral');
                       }}
                       className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[#0F766E]/40 bg-[#F0FDFA] px-2 py-0.5 text-[10.5px] font-semibold text-[#0F766E] hover:bg-[#CCFBF1] dark:border-[#2DD4BF]/35 dark:bg-[#0D211F] dark:text-[#5EEAD4]"
                     >
-                      <GitBranch className="h-3 w-3" aria-hidden="true" />
-                      <span>Chỉnh biểu đồ</span>
+                      <span aria-hidden="true" className="font-serif text-xs leading-none italic">
+                        ∫
+                      </span>
+                      <span>Chỉnh tích phân</span>
                     </button>
                   </div>
                 )}
@@ -6155,7 +6155,7 @@ export function MathInkPage() {
                           pg.solids3d.length +
                           pg.graphs.length +
                           (pg.variationTables?.length ?? 0) +
-                          (pg.algebraDiagrams?.length ?? 0) +
+                          (pg.integralVisuals?.length ?? 0) +
                           (pg.geoObjects?.length ?? 0) +
                           pg.texts.length +
                           pg.images.length;

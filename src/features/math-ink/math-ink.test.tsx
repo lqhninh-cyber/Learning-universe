@@ -6,8 +6,8 @@ import {
   compileMathExpression,
   computeDefiniteIntegral,
   computeVariationAnchors,
-  createAlgebraDiagramFromPreset,
   createBlankInkPage,
+  createDefaultIntegralVisual,
   deleteUnifiedSelectionOnPage,
   duplicateUnifiedSelectionOnPage,
   eraseStrokeSegment,
@@ -677,8 +677,8 @@ describe('Bảng Viết Toán Học (/bang-viet) — Math Ink, Thư mục đa c�
     expect(mathPopover.parentElement?.parentElement).toBe(document.body);
     expect(screen.getByTestId('ink-floating-toolbar').contains(mathPopover)).toBe(false);
 
-    // Bật chế độ Dựng hình GeoGebra từ menu Σ Toán và dựng 1 đoạn thẳng AB trực tiếp trên canvas
-    fireEvent.click(screen.getByTestId('ink-geo-btn'));
+    // Bật chế độ Dựng hình GeoGebra 1 chạm từ thanh 44px và dựng 1 đoạn thẳng AB trực tiếp trên canvas
+    fireEvent.click(screen.getByTestId('ink-geo-quick-btn'));
     expect(screen.getByTestId('geogebra-toolbar')).toBeInTheDocument();
     const canvas = screen.getByTestId('math-ink-canvas');
     fireEvent.pointerDown(canvas, { clientX: 120, clientY: 160 });
@@ -820,17 +820,18 @@ describe('Bảng Viết Toán Học (/bang-viet) — Math Ink, Thư mục đa c�
     expect(screen.getByTestId('eraser-mode-partial')).toBeInTheDocument();
     expect(screen.getByTestId('clear-page-btn')).toBeInTheDocument();
 
-    // 4. Nút Σ Toán v -> mount qua Portal vào document.body, đủ toàn bộ công cụ Toán
+    // 4. Nút Σ Toán v -> mount qua Portal vào document.body, tinh gọn không trùng Công thức/Dựng hình, có Ứng dụng Tích phân
     fireEvent.click(screen.getByTestId('ink-math-menu-btn'));
     const mathPop = screen.getByTestId('ink-math-menu-popover');
     expect(mathPop.closest('[data-ink-toolbar-popover="true"]')?.parentElement).toBe(document.body);
     expect(toolbar.contains(mathPop)).toBe(false);
-    expect(screen.getByTestId('ink-formula-menu-btn')).toBeInTheDocument();
-    expect(screen.getByTestId('ink-geo-btn')).toBeInTheDocument();
+    expect(screen.queryByTestId('ink-formula-menu-btn')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('ink-geo-btn')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('ink-algebra-btn')).not.toBeInTheDocument();
     expect(screen.getByTestId('ink-graph-btn')).toBeInTheDocument();
     expect(screen.getByTestId('ink-solid3d-btn')).toBeInTheDocument();
     expect(screen.getByTestId('ink-variation-btn')).toBeInTheDocument();
-    expect(screen.getByTestId('ink-algebra-btn')).toBeInTheDocument();
+    expect(screen.getByTestId('ink-integral-btn')).toBeInTheDocument();
     expect(screen.getByTestId('ink-shapes-btn')).toBeInTheDocument();
 
     // 5. Nút Dựng hình 1 chạm trên thanh nổi -> bật thẳng thanh GeoGebraToolbar
@@ -1052,12 +1053,12 @@ describe('Bảng Viết Toán Học (/bang-viet) — Math Ink, Thư mục đa c�
     expect(useInkNotebookStore.getState().undoStack.length).toBe(undoBeforePartial + 1);
   });
 
-  it('unifiedSelectionEngine: hit-test trúng đầy đủ algebraDiagrams, solids3d, graphs, variationTables, formulas & bảo toàn bất biến khi di chuyển/co giãn/nhân bản/xóa', () => {
+  it('unifiedSelectionEngine: hit-test trúng đầy đủ integralVisuals, solids3d, graphs, variationTables, formulas & bảo toàn bất biến khi di chuyển/co giãn/nhân bản/xóa', () => {
     const basePage = createBlankInkPage('Trang 1');
-    const algDiagram = createAlgebraDiagramFromPreset('homomorphism-triangle');
+    const intgVisual = createDefaultIntegralVisual('parabola-line');
     const pageWithAll: InkPage = {
       ...basePage,
-      algebraDiagrams: [{ ...algDiagram, id: 'alg-1', x: 40, y: 40, width: 220, height: 140 }],
+      integralVisuals: [{ ...intgVisual, id: 'intg-1', x: 40, y: 40, width: 220, height: 140 }],
       solids3d: [
         {
           id: 'solid-1',
@@ -1125,8 +1126,8 @@ describe('Bảng Viết Toán Học (/bang-viet) — Math Ink, Thư mục đa c�
 
     // Hit-test từng loại đối tượng riêng biệt
     expect(hitTestPageObjects(pageWithAll, { x: 120, y: 100 })).toEqual({
-      id: 'alg-1',
-      kind: 'algebraDiagram',
+      id: 'intg-1',
+      kind: 'integralVisual',
     });
     expect(hitTestPageObjects(pageWithAll, { x: 420, y: 120 })).toEqual({
       id: 'solid-1',
@@ -1146,7 +1147,7 @@ describe('Bảng Viết Toán Học (/bang-viet) — Math Ink, Thư mục đa c�
     });
 
     // Nhận diện đúng loại panel sửa tại chỗ
-    expect(getEditableObjectKind(pageWithAll, 'alg-1')).toBe('algebra');
+    expect(getEditableObjectKind(pageWithAll, 'intg-1')).toBe('integral');
     expect(getEditableObjectKind(pageWithAll, 'solid-1')).toBe('solid3d');
     expect(getEditableObjectKind(pageWithAll, 'graph-1')).toBe('graph');
     expect(getEditableObjectKind(pageWithAll, 'vt-1')).toBe('variation');
@@ -1155,13 +1156,13 @@ describe('Bảng Viết Toán Học (/bang-viet) — Math Ink, Thư mục đa c�
     // Bảo toàn tính bất biến (immutable) khi di chuyển, co giãn, nhân bản & xóa
     const moved = translateUnifiedSelectionOnPage(
       pageWithAll,
-      new Set(['solid-1', 'alg-1']),
+      new Set(['solid-1', 'intg-1']),
       30,
       20,
     );
     expect(pageWithAll.solids3d[0]!.x).toBe(320);
     expect(moved.solids3d[0]!.x).toBe(350);
-    expect(moved.algebraDiagrams![0]!.y).toBe(60);
+    expect(moved.integralVisuals![0]!.y).toBe(60);
 
     const fromBox = {
       minX: 350,
@@ -1183,17 +1184,17 @@ describe('Bảng Viết Toán Học (/bang-viet) — Math Ink, Thư mục đa c�
     expect(moved.solids3d[0]!.width).toBe(240);
     expect(scaled.solids3d[0]!.width).toBeCloseTo(300, 1);
 
-    const duped = duplicateUnifiedSelectionOnPage(scaled, new Set(['alg-1']), { x: 24, y: 24 });
+    const duped = duplicateUnifiedSelectionOnPage(scaled, new Set(['intg-1']), { x: 24, y: 24 });
     expect(duped).not.toBeNull();
-    expect(scaled.algebraDiagrams).toHaveLength(1);
-    expect(duped!.nextPage.algebraDiagrams).toHaveLength(2);
+    expect(scaled.integralVisuals).toHaveLength(1);
+    expect(duped!.nextPage.integralVisuals).toHaveLength(2);
     expect(duped!.duplicatedIds.size).toBe(1);
 
     const deleted = deleteUnifiedSelectionOnPage(
       duped!.nextPage,
       new Set([...duped!.duplicatedIds, 'vt-1']),
     );
-    expect(deleted.algebraDiagrams).toHaveLength(1);
+    expect(deleted.integralVisuals).toHaveLength(1);
     expect(deleted.variationTables).toHaveLength(0);
     expect(duped!.nextPage.variationTables).toHaveLength(1);
   });

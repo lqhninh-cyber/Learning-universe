@@ -557,55 +557,43 @@ export interface Ink3DSolidItem {
   readonly dihedralAngleDeg?: number;
 }
 
-export type AlgebraDiagramPresetKind =
-  'homomorphism-triangle' | 'commutative-square' | 'short-exact-seq' | 'affine-frame';
+export type IntegralVisualMode = 'area-2d' | 'revolution-3d' | 'cross-section-3d';
+export type IntegralRiemannRule = 'left' | 'right' | 'mid';
+export type IntegralRevolutionAxis = 'ox' | 'oy';
+export type IntegralCrossSectionShape = 'square' | 'equilateral' | 'semicircle' | 'rect-half';
 
-export interface AlgebraDiagramNode {
+export interface InkIntegralVisualItem {
   readonly id: string;
-  /** Hoành độ chuẩn hóa [0..1] trong khung sơ đồ */
-  readonly nx: number;
-  /** Tung độ chuẩn hóa [0..1] trong khung sơ đồ */
-  readonly ny: number;
-  readonly label: string;
-}
-
-export interface AlgebraDiagramArrow {
-  readonly fromId: string;
-  readonly toId: string;
-  readonly label: string;
-  readonly style?: 'solid' | 'dashed';
-  readonly arrowKind?: 'normal' | 'epi' | 'mono' | 'iso' | 'mapsto';
-  readonly labelSide?: 'left' | 'right';
-}
-
-export interface AffineFrameConfig {
-  readonly angleDeg: number;
-  readonly gridRange: number;
-  readonly showGrid: boolean;
-  readonly originLabel: string;
-  readonly e1Label: string;
-  readonly e2Label: string;
-  readonly samplePoint?: {
-    readonly enabled: boolean;
-    readonly u: number;
-    readonly v: number;
-    readonly label: string;
-  };
-}
-
-export interface InkAlgebraDiagramItem {
-  readonly id: string;
-  readonly preset: AlgebraDiagramPresetKind;
+  readonly mode: IntegralVisualMode;
   readonly x: number;
   readonly y: number;
   readonly width: number;
   readonly height: number;
+  readonly fExpr: string;
+  readonly gExpr: string;
+  readonly aExpr: string;
+  readonly bExpr: string;
   readonly color: string;
-  readonly title?: string;
-  readonly showCommutativeMark?: boolean;
-  readonly nodes: readonly AlgebraDiagramNode[];
-  readonly arrows: readonly AlgebraDiagramArrow[];
-  readonly affineConfig?: AffineFrameConfig;
+  readonly secondaryColor?: string;
+  readonly showStats: boolean;
+  /** Gạch sọc vi phân dx cho miền diện tích 2D */
+  readonly hatchDiff?: boolean;
+  /** Minh họa Tổng Riemann cho chế độ 2D */
+  readonly riemannEnabled?: boolean;
+  readonly riemannCount?: number;
+  readonly riemannRule?: IntegralRiemannRule;
+  /** Trục xoay & góc nhìn cho khối/mặt tròn xoay 3D */
+  readonly revolutionAxis?: IntegralRevolutionAxis;
+  readonly yaw?: number;
+  readonly pitch?: number;
+  /** Góc xoay mở 0° -> 360° */
+  readonly sweepAngle?: number;
+  /** Lát cắt vi phân động tại x0 = a + sliceT * (b - a) */
+  readonly sliceEnabled?: boolean;
+  readonly sliceT?: number;
+  /** Kiểu thiết diện S(x) & số lượng lát cho chế độ cross-section-3d */
+  readonly crossSectionShape?: IntegralCrossSectionShape;
+  readonly sliceCount?: number;
 }
 
 export interface GraphFunctionEntry {
@@ -690,8 +678,8 @@ export interface InkPage {
   readonly solids3d: readonly Ink3DSolidItem[];
   readonly graphs: readonly InkGraphItem[];
   readonly variationTables: readonly InkVariationTableItem[];
-  /** Biểu đồ giao hoán Đại số & Hệ mục tiêu Affine */
-  readonly algebraDiagrams?: readonly InkAlgebraDiagramItem[];
+  /** Minh họa Ứng dụng Tích phân (Diện tích 2D, Tròn xoay 3D, Thiết diện S(x)) */
+  readonly integralVisuals?: readonly InkIntegralVisualItem[];
   /** Tương thích ngược dữ liệu vở cũ (đã thay bằng ký hiệu động GeoGebra) */
   readonly stamps?: readonly InkStampItem[];
   readonly geoObjects?: readonly GeoObject[];

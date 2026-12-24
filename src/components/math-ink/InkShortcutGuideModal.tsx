@@ -48,8 +48,11 @@ const SHORTCUT_SECTIONS: ReadonlyArray<{
       { keys: 'Alt+D', desc: 'Đồ thị hàm số f(x) (cực trị, tiệm cận, tiếp tuyến x₀, tích phân)' },
       { keys: 'Alt+3', desc: 'Hình học không gian 3D & Mặt phẳng thiết diện' },
       { keys: 'Alt+B', desc: 'Bảng biến thiên & Bảng xét dấu' },
-      { keys: 'Alt+A', desc: 'Biểu đồ giao hoán Đại số & Hệ mục tiêu Affine' },
-      { keys: 'Alt+H', desc: 'Hình 2D, Nét đứt & Mũi tên vectơ' },
+      {
+        keys: 'Alt+I',
+        desc: 'Ứng dụng Tích phân (S phẳng, Riemann, Tròn xoay 3D & Thiết diện S(x))',
+      },
+      { keys: 'Alt+H', desc: 'Hình 2D & Vectơ nhanh' },
     ],
   },
   {

@@ -8,10 +8,10 @@ import {
   DEFAULT_PAPER_CONFIG,
   DEFAULT_PEN_PRESETS,
   type Ink3DSolidItem,
-  type InkAlgebraDiagramItem,
   type InkFolder,
   type InkGraphItem,
   type InkImageItem,
+  type InkIntegralVisualItem,
   type InkNotebook,
   type InkPage,
   type InkPdfBackground,
@@ -47,7 +47,7 @@ export function createBlankInkPage(
     solids3d: [],
     graphs: [],
     variationTables: [],
-    algebraDiagrams: [],
+    integralVisuals: [],
     geoObjects: [],
     texts: [],
     images: [],
@@ -59,14 +59,14 @@ function normalizePage(page: InkPage): InkPage {
   if (
     Array.isArray(page.variationTables) &&
     Array.isArray(page.geoObjects) &&
-    Array.isArray(page.algebraDiagrams)
+    Array.isArray(page.integralVisuals)
   ) {
     return page;
   }
   return {
     ...page,
     variationTables: Array.isArray(page.variationTables) ? page.variationTables : [],
-    algebraDiagrams: Array.isArray(page.algebraDiagrams) ? page.algebraDiagrams : [],
+    integralVisuals: Array.isArray(page.integralVisuals) ? page.integralVisuals : [],
     geoObjects: Array.isArray(page.geoObjects) ? page.geoObjects : [],
     worksheetBackground: page.worksheetBackground ?? null,
   };
@@ -235,8 +235,8 @@ export interface InkNotebookState {
   updateGraph: (graphId: string, patch: Partial<InkGraphItem>) => void;
   addVariationTable: (table: InkVariationTableItem) => void;
   updateVariationTable: (tableId: string, patch: Partial<InkVariationTableItem>) => void;
-  addAlgebraDiagram: (diagram: InkAlgebraDiagramItem) => void;
-  updateAlgebraDiagram: (diagramId: string, patch: Partial<InkAlgebraDiagramItem>) => void;
+  addIntegralVisual: (item: InkIntegralVisualItem) => void;
+  updateIntegralVisual: (itemId: string, patch: Partial<InkIntegralVisualItem>) => void;
   setWorksheetBackground: (bg: InkWorksheetBackground | null) => void;
   addPagesWithWorksheets: (worksheets: readonly InkWorksheetBackground[]) => void;
   addPagesWithPdfBackgrounds: (
@@ -987,18 +987,18 @@ export const useInkNotebookStore = create<InkNotebookState>()(
         }));
       },
 
-      addAlgebraDiagram: (diagram) => {
+      addIntegralVisual: (item) => {
         get().commitPageMutation((page) => ({
           ...page,
-          algebraDiagrams: [...(page.algebraDiagrams ?? []), diagram],
+          integralVisuals: [...(page.integralVisuals ?? []), item],
         }));
       },
 
-      updateAlgebraDiagram: (diagramId, patch) => {
+      updateIntegralVisual: (itemId, patch) => {
         get().commitPageMutation((page) => ({
           ...page,
-          algebraDiagrams: (page.algebraDiagrams ?? []).map((d) =>
-            d.id === diagramId ? { ...d, ...patch } : d,
+          integralVisuals: (page.integralVisuals ?? []).map((it) =>
+            it.id === itemId ? { ...it, ...patch } : it,
           ),
         }));
       },

@@ -376,8 +376,8 @@ export function applySpaceCut(
     t.y + t.height / 2 > yCut ? { ...t, y: t.y + effectiveDelta } : t,
   );
 
-  const nextAlgebraDiagrams = (page.algebraDiagrams ?? []).map((d) =>
-    d.y + d.height / 2 > yCut ? { ...d, y: d.y + effectiveDelta } : d,
+  const nextIntegralVisuals = (page.integralVisuals ?? []).map((v) =>
+    v.y + v.height / 2 > yCut ? { ...v, y: v.y + effectiveDelta } : v,
   );
 
   const nextTexts = page.texts.map((t) => (t.y > yCut ? { ...t, y: t.y + effectiveDelta } : t));
@@ -408,7 +408,7 @@ export function applySpaceCut(
     solids3d: nextSolids,
     graphs: nextGraphs,
     variationTables: nextTables,
-    algebraDiagrams: nextAlgebraDiagrams,
+    integralVisuals: nextIntegralVisuals,
     texts: nextTexts,
     images: nextImages,
     geoObjects: nextGeoObjects,
