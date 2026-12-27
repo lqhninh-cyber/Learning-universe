@@ -345,7 +345,7 @@ describe('Bảng Viết Toán Học (/bang-viet) — Math Ink, Thư mục đa c�
     expect(selectActiveNotebook(useInkNotebookStore.getState()).pages).toHaveLength(1);
   });
 
-  it('MathInkPage vận hành đầy đủ Thư mục đa cấp, Hình 3D (đổi tên đỉnh, hình trơn, trung điểm/trọng tâm/đường cao, thu phóng), Đồ thị f(x) và thêm trang', () => {
+  it('MathInkPage vận hành đầy đủ Thư mục đa cấp, Hình 3D (đổi tên đỉnh, hình trơn, trung điểm/trọng tâm/đường cao, thu phóng), Đồ thị f(x) và thêm trang', async () => {
     render(
       <MemoryRouter initialEntries={['/bang-viet']}>
         <MathInkPage />
@@ -380,7 +380,7 @@ describe('Bảng Viết Toán Học (/bang-viet) — Math Ink, Thư mục đa c�
     // 3. Mở bảng Hình 3D từ menu Σ Toán: đổi kích thước, đổi tên đỉnh S -> P, thêm Trung điểm / Trọng tâm / Đường cao / Nối đoạn
     fireEvent.click(screen.getByTestId('ink-math-menu-btn'));
     fireEvent.click(screen.getByTestId('ink-solid3d-btn'));
-    expect(screen.getByTestId('solid-3d-popover')).toBeInTheDocument();
+    expect(await screen.findByTestId('solid-3d-popover')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('solid-preset-pyramid-quad'));
     fireEvent.change(screen.getByTestId('solid-size-slider'), { target: { value: '360' } });
 
@@ -429,7 +429,7 @@ describe('Bảng Viết Toán Học (/bang-viet) — Math Ink, Thư mục đa c�
     // 5. Mở bảng Đồ thị hàm số từ menu Σ Toán, nhập x^2 - 4, bật tô tích phân và chèn vào trang
     fireEvent.click(screen.getByTestId('ink-math-menu-btn'));
     fireEvent.click(screen.getByTestId('ink-graph-btn'));
-    expect(screen.getByTestId('function-graph-popover')).toBeInTheDocument();
+    expect(await screen.findByTestId('function-graph-popover')).toBeInTheDocument();
     fireEvent.change(screen.getByTestId('graph-fn-input-0'), { target: { value: 'x^2 - 4' } });
     fireEvent.click(screen.getByTestId('graph-integral-toggle'));
     fireEvent.click(screen.getByTestId('insert-graph-confirm'));
@@ -440,7 +440,7 @@ describe('Bảng Viết Toán Học (/bang-viet) — Math Ink, Thư mục đa c�
     expect(selectActiveNotebook(useInkNotebookStore.getState()).pages).toHaveLength(2);
   });
 
-  it('Ý 3, 4, 5, 6: Bảng biến thiên & Xét dấu, 9 Con dấu hình học, Bút Laser + Xuất PDF đa trang và Phiếu bài tập nền khóa', () => {
+  it('Ý 3, 4, 5, 6: Bảng biến thiên & Xét dấu, 9 Con dấu hình học, Bút Laser + Xuất PDF đa trang và Phiếu bài tập nền khóa', async () => {
     // Ý 3: Engine Bảng biến thiên tính đúng cực đại, cực tiểu & tiệm cận đứng ||
     expect(VARIATION_TABLE_PRESETS).toHaveLength(4);
     const cubicAnchors = computeVariationAnchors(VARIATION_TABLE_PRESETS[0]!);
@@ -525,7 +525,7 @@ describe('Bảng Viết Toán Học (/bang-viet) — Math Ink, Thư mục đa c�
     // Chèn Bảng biến thiên phân thức (||) từ menu Σ Toán -> chỉnh sang Bảng xét dấu
     fireEvent.click(screen.getByTestId('ink-math-menu-btn'));
     fireEvent.click(screen.getByTestId('ink-variation-btn'));
-    expect(screen.getByTestId('variation-table-popover')).toBeInTheDocument();
+    expect(await screen.findByTestId('variation-table-popover')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('vt-preset-rational-asymptote'));
     fireEvent.click(screen.getByTestId('insert-variation-table-confirm'));
     expect(selectActiveInkPage(useInkNotebookStore.getState()).variationTables).toHaveLength(1);
@@ -549,7 +549,7 @@ describe('Bảng Viết Toán Học (/bang-viet) — Math Ink, Thư mục đa c�
     expect(selectActiveInkPage(useInkNotebookStore.getState()).strokes).toHaveLength(0);
   });
 
-  it('Đổi tên file vở trực tiếp (sidebar & thanh công cụ), hộp Phiếu đề định vị fixed chống che khuất và Chế độ Dựng Hình Động GeoGebra', () => {
+  it('Đổi tên file vở trực tiếp (sidebar & thanh công cụ), hộp Phiếu đề định vị fixed chống che khuất và Chế độ Dựng Hình Động GeoGebra', async () => {
     // 1. Kiểm thử bộ phân tích tỉ số linh hoạt & động cơ giải hình học động GeoGebra
     expect(parseRatioInput('1/5')).toBeCloseTo(0.2, 4);
     expect(parseRatioInput('2/5')).toBeCloseTo(0.4, 4);
@@ -679,7 +679,7 @@ describe('Bảng Viết Toán Học (/bang-viet) — Math Ink, Thư mục đa c�
 
     // Bật chế độ Dựng hình GeoGebra 1 chạm từ thanh 44px và dựng 1 đoạn thẳng AB trực tiếp trên canvas
     fireEvent.click(screen.getByTestId('ink-geo-quick-btn'));
-    expect(screen.getByTestId('geogebra-toolbar')).toBeInTheDocument();
+    expect(await screen.findByTestId('geogebra-toolbar')).toBeInTheDocument();
     const canvas = screen.getByTestId('math-ink-canvas');
     fireEvent.pointerDown(canvas, { clientX: 120, clientY: 160 });
     fireEvent.pointerDown(canvas, { clientX: 320, clientY: 160 });
@@ -781,7 +781,7 @@ describe('Bảng Viết Toán Học (/bang-viet) — Math Ink, Thư mục đa c�
     expect(screen.getByTestId('ink-shortcut-guide-modal')).toBeInTheDocument();
   });
 
-  it('Portal chống cắt trên thanh 44px: mở đủ popover Màu (+), Cỡ ngòi & kiểu bút (px), Tẩy (v), Σ Toán (v) và nút Dựng hình 1 chạm trong document.body', () => {
+  it('Portal chống cắt trên thanh 44px: mở đủ popover Màu (+), Cỡ ngòi & kiểu bút (px), Tẩy (v), Σ Toán (v) và nút Dựng hình 1 chạm trong document.body', async () => {
     render(
       <MemoryRouter initialEntries={['/bang-viet']}>
         <MathInkPage />
@@ -834,9 +834,9 @@ describe('Bảng Viết Toán Học (/bang-viet) — Math Ink, Thư mục đa c�
     expect(screen.getByTestId('ink-integral-btn')).toBeInTheDocument();
     expect(screen.getByTestId('ink-shapes-btn')).toBeInTheDocument();
 
-    // 5. Nút Dựng hình 1 chạm trên thanh nổi -> bật thẳng thanh GeoGebraToolbar
+    // 5. Nút Dựng hình 1 chạm trên thanh nổi -> bật thẳng thanh GeoGebraToolbar (nạp lazy)
     fireEvent.click(screen.getByTestId('ink-geo-quick-btn'));
-    expect(screen.getByTestId('geogebra-toolbar')).toBeInTheDocument();
+    expect(await screen.findByTestId('geogebra-toolbar')).toBeInTheDocument();
   });
 
   it('Tối ưu UX Bảng viết: Đoạn vuông góc (đường cao AH), kéo nguyên đoạn thẳng AB cùng lúc, tẩy ngoài chế độ Dựng hình và Zoom tự do (nhập % & Ctrl+Wheel)', () => {
@@ -1279,7 +1279,7 @@ describe('Bảng Viết Toán Học (/bang-viet) — Math Ink, Thư mục đa c�
     }
   });
 
-  it('UI cải tiến thực chiến: nút Chọn đối tượng (V), xem trước vòng tẩy 1:1, thanh mini Sửa/Nhân bản/Xóa & 3 tab hình 3D cập nhật tại chỗ', () => {
+  it('UI cải tiến thực chiến: nút Chọn đối tượng (V), xem trước vòng tẩy 1:1, thanh mini Sửa/Nhân bản/Xóa & 3 tab hình 3D cập nhật tại chỗ', async () => {
     useInkNotebookStore.getState().commitPageMutation((pg) => ({
       ...pg,
       solids3d: [
@@ -1327,9 +1327,9 @@ describe('Bảng Viết Toán Học (/bang-viet) — Math Ink, Thư mục đa c�
     expect(screen.getByTestId('object-mini-duplicate-btn')).toBeInTheDocument();
     expect(screen.getByTestId('object-mini-delete-btn')).toBeInTheDocument();
 
-    // 3. Bấm Sửa -> mở Solid3DPopover ở chế độ cập nhật tại chỗ, có đủ 3 tab & slider tỉ lệ chóp cụt
+    // 3. Bấm Sửa -> mở Solid3DPopover ở chế độ cập nhật tại chỗ (nạp lazy), có đủ 3 tab & slider tỉ lệ chóp cụt
     fireEvent.click(screen.getByTestId('object-mini-edit-btn'));
-    expect(screen.getByTestId('solid-3d-popover')).toBeInTheDocument();
+    expect(await screen.findByTestId('solid-3d-popover')).toBeInTheDocument();
     expect(screen.getByTestId('solid-cat-polyhedra')).toBeInTheDocument();
     expect(screen.getByTestId('solid-cat-revolution')).toBeInTheDocument();
     expect(screen.getByTestId('solid-cat-planes')).toBeInTheDocument();

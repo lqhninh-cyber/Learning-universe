@@ -11,6 +11,43 @@ import {
 } from 'react';
 
 const RAIL_COLLAPSED_STORAGE_KEY = 'lu_rail_collapsed';
+const TABLET_MIN_WIDTH = 768;
+const TABLET_MAX_WIDTH = 1024;
+const DESKTOP_EXPANDED_MIN_WIDTH = 1280;
+
+function isTabletViewport(width: number): boolean {
+  return width >= TABLET_MIN_WIDTH && width < TABLET_MAX_WIDTH;
+}
+
+function readSavedRailCollapsed(): boolean | null {
+  if (typeof window === 'undefined') {
+    return null;
+  }
+  try {
+    const saved = window.localStorage.getItem(RAIL_COLLAPSED_STORAGE_KEY);
+    if (saved === 'true') return true;
+    if (saved === 'false') return false;
+  } catch {
+    // Bỏ qua lỗi lưu trữ cục bộ
+  }
+  return null;
+}
+
+function resolveRailCollapsedForWidth(width: number): boolean {
+  // Trên dải tablet (768px–1023px), luôn ưu tiên thu gọn Rail mặc định để không để
+  // tùy chọn `lu_rail_collapsed = 'false'` từ desktop ép Rail bung che khu vực học tập.
+  if (isTabletViewport(width)) {
+    return true;
+  }
+  const saved = readSavedRailCollapsed();
+  if (saved !== null) {
+    return saved;
+  }
+  if (width >= TABLET_MAX_WIDTH && width < DESKTOP_EXPANDED_MIN_WIDTH) {
+    return true;
+  }
+  return false;
+}
 
 export interface LayoutContextValue {
   readonly isRailCollapsed: boolean;
@@ -60,18 +97,7 @@ function readInitialRailCollapsed(): boolean {
   if (typeof window === 'undefined') {
     return false;
   }
-  try {
-    const saved = window.localStorage.getItem(RAIL_COLLAPSED_STORAGE_KEY);
-    if (saved === 'true') return true;
-    if (saved === 'false') return false;
-  } catch {
-    // Bỏ qua lỗi lưu trữ cục bộ
-  }
-  const w = window.innerWidth;
-  if (w >= 768 && w < 1280) {
-    return true;
-  }
-  return false;
+  return resolveRailCollapsedForWidth(window.innerWidth);
 }
 
 export interface LayoutProviderProps {
@@ -93,8 +119,32 @@ const LayoutInternalProvider: FC<LayoutProviderProps> = ({ children, initialRail
     isCommandOpenRef.current = isCommandOpen;
   }, [isCommandOpen]);
 
-  const setRailCollapsed = useCallback((collapsed: boolean) => {
-    setIsRailCollapsedState(collapsed);
+  // Theo dõi chuyển dải kích thước vào/ra khỏi tablet (768px–1023px) để tự thu gọn Rail
+  // khi thu nhỏ sang tablet và khôi phục tùy chọn desktop khi mở rộng trở lại.
+  const wasTabletRef = useRef<boolean>(
+    typeof window !== 'undefined' ? isTabletViewport(window.innerWidth) : false,
+  );
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleResize = () => {
+      const nowTablet = isTabletViewport(window.innerWidth);
+      if (nowTablet === wasTabletRef.current) return;
+      wasTabletRef.current = nowTablet;
+      if (nowTablet) {
+        setIsRailCollapsedState(true);
+      } else if (window.innerWidth >= TABLET_MAX_WIDTH) {
+        setIsRailCollapsedState(resolveRailCollapsedForWidth(window.innerWidth));
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const persistRailPreferenceIfDesktop = useCallback((collapsed: boolean) => {
+    // Không ghi đè tùy chọn desktop `lu_rail_collapsed` khi người dùng đóng/mở tạm thời trên tablet
+    if (typeof window !== 'undefined' && isTabletViewport(window.innerWidth)) {
+      return;
+    }
     try {
       window.localStorage.setItem(RAIL_COLLAPSED_STORAGE_KEY, String(collapsed));
     } catch {
@@ -102,17 +152,21 @@ const LayoutInternalProvider: FC<LayoutProviderProps> = ({ children, initialRail
     }
   }, []);
 
+  const setRailCollapsed = useCallback(
+    (collapsed: boolean) => {
+      setIsRailCollapsedState(collapsed);
+      persistRailPreferenceIfDesktop(collapsed);
+    },
+    [persistRailPreferenceIfDesktop],
+  );
+
   const toggleRail = useCallback(() => {
     setIsRailCollapsedState((prev) => {
       const next = !prev;
-      try {
-        window.localStorage.setItem(RAIL_COLLAPSED_STORAGE_KEY, String(next));
-      } catch {
-        // Bỏ qua lỗi lưu trữ cục bộ
-      }
+      persistRailPreferenceIfDesktop(next);
       return next;
     });
-  }, []);
+  }, [persistRailPreferenceIfDesktop]);
 
   const toggleMobileMenu = useCallback(() => {
     setIsMobileMenuOpen((prev) => !prev);

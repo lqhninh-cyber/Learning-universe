@@ -707,7 +707,7 @@ function LessonPageContent() {
             data-testid="split-pane-desktop"
             role="complementary"
             aria-label="Ngăn kéo chia đôi công cụ học tập"
-            className="sticky top-12 hidden h-[calc(100vh-3rem)] w-[340px] shrink-0 border-l border-[var(--border-hairline)] bg-[var(--bg-shell)] lg:block xl:w-[380px] print:hidden"
+            className="sticky top-12 hidden h-[calc(100vh-3rem)] w-[340px] max-w-[calc(100vw-1.5rem)] shrink-0 border-l border-[var(--border-hairline)] bg-[var(--bg-shell)] lg:block xl:w-[380px] print:hidden"
           >
             <SplitStudyPane
               lessonId={lesson.id}
@@ -737,7 +737,7 @@ function LessonPageContent() {
             onClick={() => setIsMobileSplitOpen(false)}
             className="fixed inset-0 bg-black/40 backdrop-blur-[2px]"
           />
-          <div className="relative z-10 h-full w-[min(92vw,380px)] border-l border-[var(--border-hairline)] bg-[var(--bg-shell)] shadow-xl">
+          <div className="relative z-10 h-full w-[380px] max-w-[calc(100vw-1.5rem)] border-l border-[var(--border-hairline)] bg-[var(--bg-shell)] shadow-xl">
             <SplitStudyPane
               lessonId={lesson.id}
               lessonTitle={lesson.title}

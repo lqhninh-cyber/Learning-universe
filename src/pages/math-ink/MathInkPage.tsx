@@ -33,7 +33,9 @@ import {
 import {
   type ChangeEvent,
   type DragEvent as ReactDragEvent,
+  lazy,
   type PointerEvent as ReactPointerEvent,
+  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -42,8 +44,6 @@ import {
   useState,
 } from 'react';
 import { Link } from 'react-router';
-import { FunctionGraphPopover } from '@/components/math-ink/FunctionGraphPopover';
-import { GeoGebraToolbar } from '@/components/math-ink/GeoGebraToolbar';
 import { InkDrawer } from '@/components/math-ink/InkDrawer';
 import { InkFormulaEditorPopover } from '@/components/math-ink/InkFormulaEditorPopover';
 import { InkPageThumbnailCanvas } from '@/components/math-ink/InkPageThumbnailCanvas';
@@ -53,15 +53,12 @@ import { InkTeachingCurtain } from '@/components/math-ink/InkTeachingCurtain';
 import { InkTextOverlayLayer } from '@/components/math-ink/InkTextOverlayLayer';
 import { ShapePickerPopover } from '@/components/math-ink/InkToolbarPopovers';
 import { IntegralLiveStageOverlay } from '@/components/math-ink/IntegralLiveStageOverlay';
-import { IntegralVisualizerPopover } from '@/components/math-ink/IntegralVisualizerPopover';
-import { PdfImportModal } from '@/components/math-ink/PdfImportModal';
-import { Solid3DPopover } from '@/components/math-ink/Solid3DPopover';
 import { InkFloatingToolbar } from '@/components/math-ink/TeachStudioBar';
 import { ToolbarPopoverAnchor } from '@/components/math-ink/ToolbarPopoverAnchor';
-import { VariationTablePopover } from '@/components/math-ink/VariationTablePopover';
 import { useLayout } from '@/context/LayoutContext';
 import { buildExerciseStorageKey, useLearningStore } from '@/features/learning';
 import { InlineMathText } from '@/features/math-glossary';
+import { isStandalonePwa } from '@/shared/lib/pwa';
 import {
   applySpaceCut,
   buildQuickPolygonGeoObjects,
@@ -170,6 +167,85 @@ import {
 } from '@/utils/exerciseHandoff';
 import { resolveMediaDataUrl } from '@/utils/mediaDb';
 
+const LazySolid3DPopover = lazy(() =>
+  import('@/components/math-ink/Solid3DPopover').then((m) => ({ default: m.Solid3DPopover })),
+);
+const LazyIntegralVisualizerPopover = lazy(() =>
+  import('@/components/math-ink/IntegralVisualizerPopover').then((m) => ({
+    default: m.IntegralVisualizerPopover,
+  })),
+);
+const LazyFunctionGraphPopover = lazy(() =>
+  import('@/components/math-ink/FunctionGraphPopover').then((m) => ({
+    default: m.FunctionGraphPopover,
+  })),
+);
+const LazyVariationTablePopover = lazy(() =>
+  import('@/components/math-ink/VariationTablePopover').then((m) => ({
+    default: m.VariationTablePopover,
+  })),
+);
+const LazyPdfImportModal = lazy(() =>
+  import('@/components/math-ink/PdfImportModal').then((m) => ({ default: m.PdfImportModal })),
+);
+const LazyGeoGebraToolbar = lazy(() =>
+  import('@/components/math-ink/GeoGebraToolbar').then((m) => ({ default: m.GeoGebraToolbar })),
+);
+
+function MathInkPopoverFallback({
+  label,
+  variant = 'popover',
+}: {
+  readonly label: string;
+  readonly variant?: 'popover' | 'modal' | 'toolbar';
+}) {
+  if (variant === 'modal') {
+    return (
+      <div
+        role="status"
+        aria-label={label}
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 backdrop-blur-[1px] print:hidden"
+      >
+        <div className="flex items-center gap-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-5 py-3.5 text-sm font-medium text-[var(--text-secondary)] shadow-2xl">
+          <span
+            aria-hidden="true"
+            className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[var(--accent-os)]/25 border-t-[var(--accent-os)]"
+          />
+          <span>{label}…</span>
+        </div>
+      </div>
+    );
+  }
+  if (variant === 'toolbar') {
+    return (
+      <div
+        role="status"
+        aria-label={label}
+        className="mx-auto flex w-fit max-w-[calc(100vw-1.5rem)] items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] shadow-lg print:hidden"
+      >
+        <span
+          aria-hidden="true"
+          className="h-3 w-3 animate-spin rounded-full border-2 border-[var(--accent-os)]/25 border-t-[var(--accent-os)]"
+        />
+        <span>{label}…</span>
+      </div>
+    );
+  }
+  return (
+    <div
+      role="status"
+      aria-label={label}
+      className="fixed top-[60px] right-3 z-40 flex w-[280px] max-w-[calc(100vw-1.5rem)] items-center gap-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-4 py-3 text-xs font-medium text-[var(--text-secondary)] shadow-xl print:hidden"
+    >
+      <span
+        aria-hidden="true"
+        className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[var(--accent-os)]/25 border-t-[var(--accent-os)]"
+      />
+      <span>{label}…</span>
+    </div>
+  );
+}
+
 type OpenPopoverKey =
   null | 'shapes' | 'formula' | 'solid3d' | 'graph' | 'variation' | 'integral' | 'pages' | 'zoom';
 
@@ -263,7 +339,7 @@ export function MathInkPage() {
       if (window.innerWidth >= 768) {
         setRailCollapsed(true);
       }
-      if (window.matchMedia?.('(display-mode: standalone)')?.matches) {
+      if (isStandalonePwa()) {
         setInkZenMode(true);
       }
     }
@@ -4832,21 +4908,27 @@ export function MathInkPage() {
         }
       />
 
-      {/* HỘP THOẠI NHẬP PDF CLIENT-SIDE (pdfjs-dist + IndexedDB + Lề nháp phải +45%) */}
-      <PdfImportModal
-        open={pdfImportModalOpen}
-        initialFile={droppedPdfFile}
-        basePageWidth={baseDims.width}
-        onImported={(importedPages) => {
-          addPagesWithPdfBackgrounds(importedPages);
-          setPdfImportModalOpen(false);
-          setDroppedPdfFile(null);
-        }}
-        onClose={() => {
-          setPdfImportModalOpen(false);
-          setDroppedPdfFile(null);
-        }}
-      />
+      {/* HỘP THOẠI NHẬP PDF CLIENT-SIDE (nạp lười — chỉ tải khi mở hộp thoại) */}
+      {pdfImportModalOpen && (
+        <Suspense
+          fallback={<MathInkPopoverFallback label="Đang tải trình nhập PDF" variant="modal" />}
+        >
+          <LazyPdfImportModal
+            open={pdfImportModalOpen}
+            initialFile={droppedPdfFile}
+            basePageWidth={baseDims.width}
+            onImported={(importedPages) => {
+              addPagesWithPdfBackgrounds(importedPages);
+              setPdfImportModalOpen(false);
+              setDroppedPdfFile(null);
+            }}
+            onClose={() => {
+              setPdfImportModalOpen(false);
+              setDroppedPdfFile(null);
+            }}
+          />
+        </Suspense>
+      )}
 
       {/* HỘP CÔNG CỤ TOÁN HỌC NEO RÌA PHẢI (Công thức / Đồ thị / Hình 3D / Bảng biến thiên — hỗ trợ thu gọn thành thanh tiêu đề) */}
       {openPopover === 'formula' && (
@@ -4891,71 +4973,79 @@ export function MathInkPage() {
       )}
 
       {openPopover === 'solid3d' && (
-        <Solid3DPopover
-          key={editingSolid?.id ?? 'new-solid'}
-          initialSolid={editingSolid}
-          smartDarkBoard={smartDarkBoard}
-          onInsert={handleInsertSolid3D}
-          onUpdateExisting={(solidId, patch) => {
-            updateSolid3D(solidId, patch);
-            setEditingSolidId(null);
-          }}
-          onClose={() => {
-            setEditingSolidId(null);
-            setOpenPopover(null);
-          }}
-        />
+        <Suspense fallback={<MathInkPopoverFallback label="Đang tải công cụ Hình 3D" />}>
+          <LazySolid3DPopover
+            key={editingSolid?.id ?? 'new-solid'}
+            initialSolid={editingSolid}
+            smartDarkBoard={smartDarkBoard}
+            onInsert={handleInsertSolid3D}
+            onUpdateExisting={(solidId, patch) => {
+              updateSolid3D(solidId, patch);
+              setEditingSolidId(null);
+            }}
+            onClose={() => {
+              setEditingSolidId(null);
+              setOpenPopover(null);
+            }}
+          />
+        </Suspense>
       )}
 
       {openPopover === 'graph' && (
-        <FunctionGraphPopover
-          key={editingGraph?.id ?? 'new-graph'}
-          initialGraph={editingGraph}
-          smartDarkBoard={smartDarkBoard}
-          onInsert={handleInsertGraph}
-          onUpdateExisting={(graphId, patch) => {
-            updateGraph(graphId, patch);
-            setEditingGraphId(null);
-          }}
-          onClose={() => {
-            setEditingGraphId(null);
-            setOpenPopover(null);
-          }}
-        />
+        <Suspense fallback={<MathInkPopoverFallback label="Đang tải trình vẽ đồ thị" />}>
+          <LazyFunctionGraphPopover
+            key={editingGraph?.id ?? 'new-graph'}
+            initialGraph={editingGraph}
+            smartDarkBoard={smartDarkBoard}
+            onInsert={handleInsertGraph}
+            onUpdateExisting={(graphId, patch) => {
+              updateGraph(graphId, patch);
+              setEditingGraphId(null);
+            }}
+            onClose={() => {
+              setEditingGraphId(null);
+              setOpenPopover(null);
+            }}
+          />
+        </Suspense>
       )}
 
       {openPopover === 'integral' && (
-        <IntegralVisualizerPopover
-          key={editingIntegralVisual?.id ?? 'new-integral'}
-          initialItem={editingIntegralVisual}
-          smartDarkBoard={smartDarkBoard}
-          onInsert={handleInsertIntegralVisual}
-          onUpdateExisting={(itemId, patch) => {
-            updateIntegralVisual(itemId, patch);
-            setEditingIntegralId(null);
-          }}
-          onClose={() => {
-            setEditingIntegralId(null);
-            setOpenPopover(null);
-          }}
-        />
+        <Suspense fallback={<MathInkPopoverFallback label="Đang tải mô phỏng tích phân" />}>
+          <LazyIntegralVisualizerPopover
+            key={editingIntegralVisual?.id ?? 'new-integral'}
+            initialItem={editingIntegralVisual}
+            smartDarkBoard={smartDarkBoard}
+            onInsert={handleInsertIntegralVisual}
+            onUpdateExisting={(itemId, patch) => {
+              updateIntegralVisual(itemId, patch);
+              setEditingIntegralId(null);
+            }}
+            onClose={() => {
+              setEditingIntegralId(null);
+              setOpenPopover(null);
+            }}
+          />
+        </Suspense>
       )}
 
       {openPopover === 'variation' && (
-        <VariationTablePopover
-          key={editingTable?.id ?? 'new-vt'}
-          initialTable={editingTable}
-          smartDarkBoard={smartDarkBoard}
-          onInsert={handleInsertVariationTable}
-          onUpdateExisting={(tableId, patch) => {
-            updateVariationTable(tableId, patch);
-            setEditingTableId(null);
-          }}
-          onClose={() => {
-            setEditingTableId(null);
-            setOpenPopover(null);
-          }}
-        />
+        <Suspense fallback={<MathInkPopoverFallback label="Đang tải bảng biến thiên" />}>
+          <LazyVariationTablePopover
+            key={editingTable?.id ?? 'new-vt'}
+            initialTable={editingTable}
+            smartDarkBoard={smartDarkBoard}
+            onInsert={handleInsertVariationTable}
+            onUpdateExisting={(tableId, patch) => {
+              updateVariationTable(tableId, patch);
+              setEditingTableId(null);
+            }}
+            onClose={() => {
+              setEditingTableId(null);
+              setOpenPopover(null);
+            }}
+          />
+        </Suspense>
       )}
 
       {openPopover === 'shapes' && (
@@ -4975,44 +5065,48 @@ export function MathInkPage() {
         </div>
       )}
 
-      {/* THANH CÔNG CỤ DỰNG HÌNH ĐỘNG KIỂU GEOGEBRA (HIỆN KHI BẬT CHẾ ĐỘ DỰNG HÌNH) */}
+      {/* THANH CÔNG CỤ DỰNG HÌNH ĐỘNG KIỂU GEOGEBRA (nạp lười khi bật chế độ Dựng hình) */}
       {activeTool === 'geo' && (
         <div className="pt-14">
-          <GeoGebraToolbar
-            activeGeoTool={geoTool}
-            onSelectGeoTool={(tool) => {
-              setGeoTool(tool);
-              setGeoPendingPts([]);
-              setGeoPendingCurveId(null);
-            }}
-            lineStyle={geoLineStyle}
-            onChangeLineStyle={setGeoLineStyle}
-            color={geoColor}
-            onChangeColor={setGeoColor}
-            stepHint={geoStepHint}
-            pendingCount={geoPendingPts.length + (geoPendingCurveId ? 1 : 0)}
-            onCancelPending={() => {
-              setGeoPendingPts([]);
-              setGeoPendingCurveId(null);
-              geoPressStartRef.current = null;
-            }}
-            onClosePolygon={closePendingGeoPolygon}
-            selectedObject={selectedGeoObject}
-            selectedCircleRadius={selectedCircleRadius}
-            smartDarkBoard={smartDarkBoard}
-            onUpdateSelected={(patch) => {
-              if (geoSelectedId) updateGeoObject(geoSelectedId, patch);
-            }}
-            onDeleteSelected={() => {
-              if (geoSelectedId) deleteGeoObject(geoSelectedId);
-            }}
-            onExitGeoMode={() => {
-              setGeoPendingPts([]);
-              setGeoPendingCurveId(null);
-              setGeoHoveredHit(null);
-              setActiveTool('pen');
-            }}
-          />
+          <Suspense
+            fallback={<MathInkPopoverFallback label="Đang tải thanh dựng hình" variant="toolbar" />}
+          >
+            <LazyGeoGebraToolbar
+              activeGeoTool={geoTool}
+              onSelectGeoTool={(tool) => {
+                setGeoTool(tool);
+                setGeoPendingPts([]);
+                setGeoPendingCurveId(null);
+              }}
+              lineStyle={geoLineStyle}
+              onChangeLineStyle={setGeoLineStyle}
+              color={geoColor}
+              onChangeColor={setGeoColor}
+              stepHint={geoStepHint}
+              pendingCount={geoPendingPts.length + (geoPendingCurveId ? 1 : 0)}
+              onCancelPending={() => {
+                setGeoPendingPts([]);
+                setGeoPendingCurveId(null);
+                geoPressStartRef.current = null;
+              }}
+              onClosePolygon={closePendingGeoPolygon}
+              selectedObject={selectedGeoObject}
+              selectedCircleRadius={selectedCircleRadius}
+              smartDarkBoard={smartDarkBoard}
+              onUpdateSelected={(patch) => {
+                if (geoSelectedId) updateGeoObject(geoSelectedId, patch);
+              }}
+              onDeleteSelected={() => {
+                if (geoSelectedId) deleteGeoObject(geoSelectedId);
+              }}
+              onExitGeoMode={() => {
+                setGeoPendingPts([]);
+                setGeoPendingCurveId(null);
+                setGeoHoveredHit(null);
+                setActiveTool('pen');
+              }}
+            />
+          </Suspense>
         </div>
       )}
 
@@ -6213,7 +6307,7 @@ export function MathInkPage() {
                 >
                   <div
                     data-testid="ink-pages-popover"
-                    className="w-[312px] rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-3 text-[var(--text-main)] shadow-2xl"
+                    className="w-[312px] max-w-[calc(100vw-1.5rem)] rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-3 text-[var(--text-main)] shadow-2xl"
                   >
                     <div className="mb-2 flex items-center justify-between">
                       <span className="text-xs font-bold">
@@ -6425,7 +6519,7 @@ export function MathInkPage() {
                 >
                   <div
                     data-testid="ink-zoom-popover"
-                    className="w-[268px] rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-3.5 shadow-2xl"
+                    className="w-[268px] max-w-[calc(100vw-1.5rem)] rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-3.5 shadow-2xl"
                   >
                     <div className="mb-2 flex items-center justify-between">
                       <span className="text-[12px] font-bold text-[var(--text-main)]">

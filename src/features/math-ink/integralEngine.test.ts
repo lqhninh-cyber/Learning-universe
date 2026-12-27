@@ -212,7 +212,7 @@ describe('integralEngine — Ứng dụng Tích phân (S & V) & Tinh gọn menu 
     expect(dup!.nextPage.integralVisuals).toHaveLength(3);
   });
 
-  it('TeachStudioBar bỏ Biểu đồ Đại số & 2 mục trùng, hiển thị Ứng dụng Tích phân (S & V) (Alt+I) và chèn/sửa được trên MathInkPage', () => {
+  it('TeachStudioBar bỏ Biểu đồ Đại số & 2 mục trùng, hiển thị Ứng dụng Tích phân (S & V) (Alt+I) và chèn/sửa được trên MathInkPage', async () => {
     const onOpenMathTool = vi.fn();
     const { unmount } = render(
       createElement(InkFloatingToolbar, {
@@ -267,7 +267,7 @@ describe('integralEngine — Ứng dụng Tích phân (S & V) & Tinh gọn menu 
     );
 
     fireEvent.keyDown(window, { key: 'i', altKey: true });
-    expect(screen.getByTestId('integral-visualizer-popover')).toBeInTheDocument();
+    expect(await screen.findByTestId('integral-visualizer-popover')).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId('integral-preset-washer-ox'));
     fireEvent.click(screen.getByTestId('insert-integral-visual-confirm'));
