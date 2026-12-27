@@ -129,6 +129,138 @@ const INITIAL_DATA = {
   glossaryAnnotationsEnabled: true,
 };
 
+export const LEARNING_STORE_PERSIST_VERSION = 1;
+
+export type PersistedLearningSlice = Omit<typeof INITIAL_DATA, 'pendingPromptAction'>;
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function sanitizeStringRecord(raw: unknown): Record<string, string> {
+  if (!isPlainRecord(raw)) return {};
+  const result: Record<string, string> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (k && typeof v === 'string' && v.length > 0) {
+      result[k] = v;
+    }
+  }
+  return result;
+}
+
+function sanitizeExerciseStatusRecord(raw: unknown): Record<string, ExercisePracticeStatus> {
+  if (!isPlainRecord(raw)) return {};
+  const result: Record<string, ExercisePracticeStatus> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (k && (v === 'todo' || v === 'review' || v === 'done')) {
+      result[k] = v;
+    }
+  }
+  return result;
+}
+
+function sanitizeGlossaryMasteryRecord(raw: unknown): Record<string, GlossaryMasteryStatus> {
+  if (!isPlainRecord(raw)) return {};
+  const result: Record<string, GlossaryMasteryStatus> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (k && (v === 'pinned' || v === 'mastered')) {
+      result[k] = v;
+    }
+  }
+  return result;
+}
+
+function sanitizeLessonNotesRecord(raw: unknown): Record<string, LessonNoteEntry> {
+  if (!isPlainRecord(raw)) return {};
+  const result: Record<string, LessonNoteEntry> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (!k || !isPlainRecord(v) || typeof v.body !== 'string') continue;
+    const updatedAt =
+      typeof v.updatedAt === 'string' && v.updatedAt.length > 0
+        ? v.updatedAt
+        : new Date(0).toISOString();
+    result[k] = { body: v.body, updatedAt };
+  }
+  return result;
+}
+
+function sanitizeLastVisitedEntry(raw: unknown): LastVisitedEntry | null {
+  if (!isPlainRecord(raw)) return null;
+  if (
+    typeof raw.subjectId !== 'string' ||
+    !raw.subjectId ||
+    typeof raw.lessonId !== 'string' ||
+    !raw.lessonId ||
+    typeof raw.visitedAt !== 'string' ||
+    !raw.visitedAt
+  ) {
+    return null;
+  }
+  return {
+    subjectId: raw.subjectId,
+    lessonId: raw.lessonId,
+    visitedAt: raw.visitedAt,
+  };
+}
+
+function sanitizeLastVisitedBySubject(raw: unknown): Record<string, LastVisitedEntry> {
+  if (!isPlainRecord(raw)) return {};
+  const result: Record<string, LastVisitedEntry> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (!k) continue;
+    const entry = sanitizeLastVisitedEntry(v);
+    if (entry) result[k] = entry;
+  }
+  return result;
+}
+
+/**
+ * Bộ làm sạch phòng thủ thuần TypeScript khi migrate / rehydrate `learning-store`:
+ * phục hồi từng trường hỏng về mặc định an toàn mà không làm mất các trường hợp lệ còn lại.
+ */
+export function sanitizeLearningPersistedState(raw: unknown): PersistedLearningSlice {
+  if (!isPlainRecord(raw)) {
+    return {
+      isAuthenticated: INITIAL_DATA.isAuthenticated,
+      currentUserId: INITIAL_DATA.currentUserId,
+      learnerName: INITIAL_DATA.learnerName,
+      completedLessons: {},
+      bookmarkedLessons: {},
+      exerciseStatus: {},
+      examProblemStatus: {},
+      glossaryMastery: {},
+      lessonNotes: {},
+      lastVisitedBySubject: {},
+      lastVisitedGlobal: null,
+      glossaryAnnotationsEnabled: INITIAL_DATA.glossaryAnnotationsEnabled,
+    };
+  }
+
+  return {
+    isAuthenticated: typeof raw.isAuthenticated === 'boolean' ? raw.isAuthenticated : false,
+    currentUserId:
+      typeof raw.currentUserId === 'string' && raw.currentUserId.trim().length > 0
+        ? raw.currentUserId
+        : null,
+    learnerName:
+      typeof raw.learnerName === 'string' && raw.learnerName.trim().length > 0
+        ? raw.learnerName
+        : INITIAL_DATA.learnerName,
+    completedLessons: sanitizeStringRecord(raw.completedLessons),
+    bookmarkedLessons: sanitizeStringRecord(raw.bookmarkedLessons),
+    exerciseStatus: sanitizeExerciseStatusRecord(raw.exerciseStatus),
+    examProblemStatus: sanitizeExerciseStatusRecord(raw.examProblemStatus),
+    glossaryMastery: sanitizeGlossaryMasteryRecord(raw.glossaryMastery),
+    lessonNotes: sanitizeLessonNotesRecord(raw.lessonNotes),
+    lastVisitedBySubject: sanitizeLastVisitedBySubject(raw.lastVisitedBySubject),
+    lastVisitedGlobal: sanitizeLastVisitedEntry(raw.lastVisitedGlobal),
+    glossaryAnnotationsEnabled:
+      typeof raw.glossaryAnnotationsEnabled === 'boolean'
+        ? raw.glossaryAnnotationsEnabled
+        : INITIAL_DATA.glossaryAnnotationsEnabled,
+  };
+}
+
 export const useLearningStore = create<LearningState>()(
   persist(
     (set, get) => ({
@@ -441,7 +573,14 @@ export const useLearningStore = create<LearningState>()(
     }),
     {
       name: STORAGE_KEYS.learningProgress,
+      version: LEARNING_STORE_PERSIST_VERSION,
       storage: createJSONStorage(() => safeStorage),
+      migrate: (persistedState: unknown) => sanitizeLearningPersistedState(persistedState),
+      merge: (persistedState, currentState) => ({
+        ...currentState,
+        ...sanitizeLearningPersistedState(persistedState),
+        pendingPromptAction: currentState.pendingPromptAction,
+      }),
       partialize: (state) => ({
         isAuthenticated: state.isAuthenticated,
         currentUserId: state.currentUserId,

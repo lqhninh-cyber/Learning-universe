@@ -7,6 +7,7 @@ import { deleteAssets } from './inkAssetDb';
 import {
   DEFAULT_PAPER_CONFIG,
   DEFAULT_PEN_PRESETS,
+  type GeoObject,
   type Ink3DSolidItem,
   type InkFolder,
   type InkGraphItem,
@@ -15,13 +16,21 @@ import {
   type InkNotebook,
   type InkPage,
   type InkPdfBackground,
+  type InkPoint,
   type InkShapeItem,
+  type InkStampItem,
   type InkStroke,
   type InkTextItem,
   type InkVariationTableItem,
   type InkWorksheetBackground,
   type PaperConfig,
+  type PaperOrientation,
+  type PaperPattern,
+  type PdfLayoutMode,
+  type PdfSliceItem,
+  type PenKind,
   type PenPreset,
+  type StrokeLineStyle,
 } from './types';
 
 export const INK_GUEST_ACCOUNT_KEY = 'guest';
@@ -185,6 +194,379 @@ function ensureCorePenPresets(presets: readonly PenPreset[] | undefined): readon
     }
   }
   return changed ? existing : (presets ?? DEFAULT_PEN_PRESETS);
+}
+
+export const INK_STORE_PERSIST_VERSION = 1;
+
+export interface PersistedInkSlice {
+  readonly activeAccountKey: string;
+  readonly buckets: Readonly<Record<string, UserInkBucket>>;
+  readonly penPresets: readonly PenPreset[];
+  readonly activePenPresetId: string;
+}
+
+const VALID_PAPER_PATTERNS: ReadonlySet<PaperPattern> = new Set<PaperPattern>([
+  'blank',
+  'ruled',
+  'math',
+  'math-sm',
+  'math-lg',
+  'dotted',
+]);
+
+const VALID_PAPER_ORIENTATIONS: ReadonlySet<PaperOrientation> = new Set<PaperOrientation>([
+  'portrait',
+  'landscape',
+]);
+
+const VALID_PEN_KINDS: ReadonlySet<PenKind> = new Set<PenKind>([
+  'ballpoint',
+  'fountain',
+  'pencil',
+  'highlighter',
+]);
+
+const VALID_LINE_STYLES: ReadonlySet<StrokeLineStyle> = new Set<StrokeLineStyle>([
+  'solid',
+  'dashed',
+]);
+
+const VALID_PDF_LAYOUT_MODES: ReadonlySet<PdfLayoutMode> = new Set<PdfLayoutMode>([
+  'fit',
+  'margin-right',
+]);
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isFinitePositive(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0;
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+function filterRecordArray<T>(raw: unknown): T[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((item): item is T => isPlainRecord(item));
+}
+
+function sanitizeInkPoints(raw: unknown): InkPoint[] {
+  if (!Array.isArray(raw)) return [];
+  const points: InkPoint[] = [];
+  for (const item of raw) {
+    if (!isPlainRecord(item)) continue;
+    if (!isFiniteNumber(item.x) || !isFiniteNumber(item.y)) continue;
+    points.push({
+      x: item.x,
+      y: item.y,
+      ...(isFiniteNumber(item.pressure) ? { pressure: item.pressure } : {}),
+      ...(isFiniteNumber(item.t) ? { t: item.t } : {}),
+    });
+  }
+  return points;
+}
+
+function sanitizeInkStrokes(raw: unknown): InkStroke[] {
+  if (!Array.isArray(raw)) return [];
+  const strokes: InkStroke[] = [];
+  for (const item of raw) {
+    if (!isPlainRecord(item)) continue;
+    if (typeof item.id !== 'string' || !item.id) continue;
+    const points = sanitizeInkPoints(item.points);
+    if (points.length === 0) continue;
+    strokes.push({
+      ...(item as unknown as InkStroke),
+      points,
+      width: isFinitePositive(item.width) ? item.width : 2,
+      color: typeof item.color === 'string' && item.color ? item.color : '#0F172A',
+    });
+  }
+  return strokes;
+}
+
+function sanitizeWorksheetBackground(raw: unknown): InkWorksheetBackground | null {
+  if (!isPlainRecord(raw)) return null;
+  if (typeof raw.id !== 'string' || !raw.id || typeof raw.dataUrl !== 'string' || !raw.dataUrl) {
+    return null;
+  }
+  return {
+    id: raw.id,
+    title: typeof raw.title === 'string' ? raw.title : 'Phiếu bài tập',
+    dataUrl: raw.dataUrl,
+    fitMode: raw.fitMode === 'contain' || raw.fitMode === 'full-width' ? raw.fitMode : 'full-width',
+    opacity:
+      isFiniteNumber(raw.opacity) && raw.opacity >= 0 && raw.opacity <= 1 ? raw.opacity : 0.9,
+    locked: typeof raw.locked === 'boolean' ? raw.locked : false,
+  };
+}
+
+function sanitizePdfSlice(raw: unknown, idx: number): PdfSliceItem | null {
+  if (!isPlainRecord(raw)) return null;
+  if (!isFiniteNumber(raw.sy) || !isFinitePositive(raw.sh) || !isFiniteNumber(raw.yCanvas)) {
+    return null;
+  }
+  return {
+    id: typeof raw.id === 'string' && raw.id ? raw.id : `slice-${idx}`,
+    sy: Math.max(0, raw.sy),
+    sh: raw.sh,
+    yCanvas: Math.max(0, raw.yCanvas),
+  };
+}
+
+function sanitizePdfBackground(raw: unknown): InkPdfBackground | null {
+  if (!isPlainRecord(raw)) return null;
+  if (
+    typeof raw.assetId !== 'string' ||
+    !raw.assetId ||
+    !isFinitePositive(raw.naturalWidth) ||
+    !isFinitePositive(raw.naturalHeight) ||
+    !isFinitePositive(raw.drawWidth)
+  ) {
+    return null;
+  }
+  const slices = Array.isArray(raw.slices)
+    ? raw.slices
+        .map((slice, idx) => sanitizePdfSlice(slice, idx))
+        .filter((slice): slice is PdfSliceItem => slice !== null)
+    : [];
+  const layoutMode: PdfLayoutMode =
+    typeof raw.layoutMode === 'string' &&
+    VALID_PDF_LAYOUT_MODES.has(raw.layoutMode as PdfLayoutMode)
+      ? (raw.layoutMode as PdfLayoutMode)
+      : 'fit';
+
+  return {
+    assetId: raw.assetId,
+    naturalWidth: raw.naturalWidth,
+    naturalHeight: raw.naturalHeight,
+    drawWidth: raw.drawWidth,
+    drawX: isFiniteNumber(raw.drawX) ? raw.drawX : 0,
+    layoutMode,
+    slices,
+  };
+}
+
+/**
+ * Làm sạch 1 trang vở: chỉ giữ trường hợp lệ của `InkPage` (tự động bỏ qua các khóa legacy đã gỡ
+ * như `geometryStamps`, `algebraDiagrams`), lọc bỏ `null`/`NaN` và bảo toàn nền PDF/slices.
+ */
+function sanitizeInkPage(raw: unknown): InkPage | null {
+  if (!isPlainRecord(raw)) return null;
+
+  const id = typeof raw.id === 'string' && raw.id.trim().length > 0 ? raw.id : makeId('page');
+  const worksheetBackground = sanitizeWorksheetBackground(raw.worksheetBackground);
+  const pdfBackground = sanitizePdfBackground(raw.pdfBackground);
+  const stamps = Array.isArray(raw.stamps)
+    ? filterRecordArray<InkStampItem>(raw.stamps)
+    : undefined;
+
+  return {
+    id,
+    strokes: sanitizeInkStrokes(raw.strokes),
+    shapes: filterRecordArray<InkShapeItem>(raw.shapes),
+    solids3d: filterRecordArray<Ink3DSolidItem>(raw.solids3d),
+    graphs: filterRecordArray<InkGraphItem>(raw.graphs),
+    variationTables: filterRecordArray<InkVariationTableItem>(raw.variationTables),
+    integralVisuals: filterRecordArray<InkIntegralVisualItem>(raw.integralVisuals),
+    ...(stamps && stamps.length > 0 ? { stamps } : {}),
+    geoObjects: filterRecordArray<GeoObject>(raw.geoObjects),
+    texts: filterRecordArray<InkTextItem>(raw.texts),
+    images: filterRecordArray<InkImageItem>(raw.images).filter(
+      (im) => typeof im.id === 'string' && typeof im.dataUrl === 'string',
+    ),
+    worksheetBackground,
+    ...(pdfBackground ? { pdfBackground } : {}),
+    ...(isFinitePositive(raw.pageWidth) ? { pageWidth: raw.pageWidth } : {}),
+    ...(isFinitePositive(raw.pageHeight) ? { pageHeight: raw.pageHeight } : {}),
+  };
+}
+
+function sanitizePaperConfig(raw: unknown): PaperConfig {
+  if (!isPlainRecord(raw)) return { ...DEFAULT_PAPER_CONFIG };
+  const pattern: PaperPattern =
+    typeof raw.pattern === 'string' && VALID_PAPER_PATTERNS.has(raw.pattern as PaperPattern)
+      ? (raw.pattern as PaperPattern)
+      : DEFAULT_PAPER_CONFIG.pattern;
+  const orientation: PaperOrientation =
+    typeof raw.orientation === 'string' &&
+    VALID_PAPER_ORIENTATIONS.has(raw.orientation as PaperOrientation)
+      ? (raw.orientation as PaperOrientation)
+      : DEFAULT_PAPER_CONFIG.orientation;
+  const backgroundColor =
+    typeof raw.backgroundColor === 'string' && raw.backgroundColor.trim().length > 0
+      ? raw.backgroundColor
+      : DEFAULT_PAPER_CONFIG.backgroundColor;
+  const showBorderLines =
+    typeof raw.showBorderLines === 'boolean'
+      ? raw.showBorderLines
+      : DEFAULT_PAPER_CONFIG.showBorderLines;
+
+  return {
+    pattern,
+    orientation,
+    backgroundColor,
+    showBorderLines,
+  };
+}
+
+function sanitizeInkFolder(raw: unknown): InkFolder | null {
+  if (!isPlainRecord(raw)) return null;
+  if (
+    typeof raw.id !== 'string' ||
+    !raw.id.trim() ||
+    typeof raw.name !== 'string' ||
+    !raw.name.trim()
+  ) {
+    return null;
+  }
+  return {
+    id: raw.id,
+    name: raw.name.trim(),
+    parentId: typeof raw.parentId === 'string' && raw.parentId.trim() ? raw.parentId : null,
+    color: typeof raw.color === 'string' && raw.color.trim() ? raw.color : '#1D4F6E',
+    createdAt:
+      typeof raw.createdAt === 'string' && raw.createdAt.length > 0
+        ? raw.createdAt
+        : new Date(0).toISOString(),
+  };
+}
+
+function sanitizeInkNotebook(raw: unknown): InkNotebook | null {
+  if (!isPlainRecord(raw)) return null;
+  const id = typeof raw.id === 'string' && raw.id.trim().length > 0 ? raw.id : makeId('nb');
+  const title =
+    typeof raw.title === 'string' && raw.title.trim().length > 0 ? raw.title.trim() : 'Vở Toán';
+  const rawPages = Array.isArray(raw.pages)
+    ? raw.pages.map((pg) => sanitizeInkPage(pg)).filter((pg): pg is InkPage => pg !== null)
+    : [];
+  const pages = rawPages.length > 0 ? rawPages : [createBlankInkPage()];
+
+  let activePageIndex = 0;
+  if (isFiniteNumber(raw.activePageIndex)) {
+    activePageIndex = Math.max(0, Math.min(pages.length - 1, Math.floor(raw.activePageIndex)));
+  } else if (typeof raw.activePageId === 'string' && raw.activePageId) {
+    const foundIdx = pages.findIndex((p) => p.id === raw.activePageId);
+    activePageIndex = foundIdx >= 0 ? foundIdx : 0;
+  }
+
+  return {
+    id,
+    title,
+    folderId: typeof raw.folderId === 'string' && raw.folderId.trim() ? raw.folderId : null,
+    paper: sanitizePaperConfig(raw.paper),
+    pages,
+    activePageIndex,
+    updatedAt:
+      typeof raw.updatedAt === 'string' && raw.updatedAt.length > 0
+        ? raw.updatedAt
+        : new Date(0).toISOString(),
+  };
+}
+
+function sanitizeInkBucket(raw: unknown): UserInkBucket {
+  if (!isPlainRecord(raw)) return createInitialBucket();
+
+  const sanitizedFolders = Array.isArray(raw.folders)
+    ? raw.folders
+        .map((folder) => sanitizeInkFolder(folder))
+        .filter((folder): folder is InkFolder => folder !== null)
+    : [];
+  const folders = sanitizedFolders.length > 0 ? sanitizedFolders : [...DEFAULT_INK_FOLDERS];
+
+  const sanitizedNotebooks = Array.isArray(raw.notebooks)
+    ? raw.notebooks
+        .map((nb) => sanitizeInkNotebook(nb))
+        .filter((nb): nb is InkNotebook => nb !== null)
+    : [];
+  const notebooks = sanitizedNotebooks.length > 0 ? sanitizedNotebooks : [createDefaultNotebook()];
+
+  const candidateActiveId = typeof raw.activeNotebookId === 'string' ? raw.activeNotebookId : '';
+  const activeNotebookId = notebooks.some((nb) => nb.id === candidateActiveId)
+    ? candidateActiveId
+    : notebooks[0]!.id;
+
+  return {
+    folders,
+    notebooks,
+    activeNotebookId,
+  };
+}
+
+function sanitizePenPreset(raw: unknown): PenPreset | null {
+  if (!isPlainRecord(raw)) return null;
+  if (typeof raw.id !== 'string' || !raw.id.trim()) return null;
+  const penKind: PenKind =
+    typeof raw.penKind === 'string' && VALID_PEN_KINDS.has(raw.penKind as PenKind)
+      ? (raw.penKind as PenKind)
+      : 'ballpoint';
+  const lineStyle: StrokeLineStyle | undefined =
+    typeof raw.lineStyle === 'string' && VALID_LINE_STYLES.has(raw.lineStyle as StrokeLineStyle)
+      ? (raw.lineStyle as StrokeLineStyle)
+      : undefined;
+  return {
+    id: raw.id,
+    penKind,
+    ...(lineStyle ? { lineStyle } : {}),
+    color: typeof raw.color === 'string' && raw.color.trim() ? raw.color : '#0F172A',
+    width: isFinitePositive(raw.width) ? raw.width : 1.8,
+    ...(isFiniteNumber(raw.opacity) && raw.opacity > 0 && raw.opacity <= 1
+      ? { opacity: raw.opacity }
+      : {}),
+    ...(isFiniteNumber(raw.streamline) && raw.streamline >= 0 && raw.streamline <= 1
+      ? { streamline: raw.streamline }
+      : {}),
+  };
+}
+
+/**
+ * Bộ làm sạch phòng thủ thuần TypeScript khi migrate / rehydrate `ink-store`:
+ * đảm bảo luôn có tối thiểu 1 folder/notebook/page hợp lệ, sửa `activeNotebookId`/`activePageIndex`
+ * mồ côi, bỏ qua trường legacy đã gỡ (`geometryStamps`, `algebraDiagrams`) và không persist transient state.
+ */
+export function sanitizeInkPersistedState(raw: unknown): PersistedInkSlice {
+  if (!isPlainRecord(raw)) {
+    return {
+      activeAccountKey: INK_GUEST_ACCOUNT_KEY,
+      buckets: {},
+      penPresets: DEFAULT_PEN_PRESETS,
+      activePenPresetId: DEFAULT_PEN_PRESETS[0]!.id,
+    };
+  }
+
+  const activeAccountKey =
+    typeof raw.activeAccountKey === 'string' && raw.activeAccountKey.trim().length > 0
+      ? raw.activeAccountKey.trim()
+      : INK_GUEST_ACCOUNT_KEY;
+
+  const buckets: Record<string, UserInkBucket> = {};
+  if (isPlainRecord(raw.buckets)) {
+    for (const [key, bucket] of Object.entries(raw.buckets)) {
+      if (!key.trim() || !isPlainRecord(bucket)) continue;
+      buckets[key] = sanitizeInkBucket(bucket);
+    }
+  }
+
+  const rawPresets = Array.isArray(raw.penPresets)
+    ? raw.penPresets
+        .map((preset) => sanitizePenPreset(preset))
+        .filter((preset): preset is PenPreset => preset !== null)
+    : undefined;
+  const penPresets = ensureCorePenPresets(rawPresets);
+
+  const candidatePenId = typeof raw.activePenPresetId === 'string' ? raw.activePenPresetId : '';
+  const activePenPresetId = penPresets.some((p) => p.id === candidatePenId)
+    ? candidatePenId
+    : penPresets[0]!.id;
+
+  return {
+    activeAccountKey,
+    buckets,
+    penPresets,
+    activePenPresetId,
+  };
 }
 
 export interface InkNotebookState {
@@ -1263,7 +1645,16 @@ export const useInkNotebookStore = create<InkNotebookState>()(
     }),
     {
       name: STORAGE_KEYS.mathInk,
+      version: INK_STORE_PERSIST_VERSION,
       storage: createJSONStorage(() => safeStorage),
+      migrate: (persistedState: unknown) => sanitizeInkPersistedState(persistedState),
+      merge: (persistedState, currentState) => ({
+        ...currentState,
+        ...sanitizeInkPersistedState(persistedState),
+        undoStack: currentState.undoStack,
+        redoStack: currentState.redoStack,
+        pageHistory: currentState.pageHistory,
+      }),
       partialize: (state) => {
         // Lazy-migrate mọi ảnh base64 cũ trong vở Bảng viết sang IndexedDB trước khi ghi localStorage
         let changed = false;

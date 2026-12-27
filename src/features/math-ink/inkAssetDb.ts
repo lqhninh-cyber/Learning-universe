@@ -1,13 +1,26 @@
+import {
+  emitStorageWarning,
+  estimateLocalStorageUsage,
+  isQuotaExceededError,
+  isSecurityStorageError,
+  LOCAL_STORAGE_QUOTA_KB,
+} from '@/utils/safeStorage';
+
 /**
  * Tầng lưu trữ nhị phân nền trang PDF & ảnh dán bằng IndexedDB + bộ đệm đọc LRU trong RAM.
  * - Tuyệt đối không đưa base64 ảnh lớn vào localStorage.
  * - Tự động gọi `ImageBitmap.close()` / `URL.revokeObjectURL()` khi mục bị đẩy khỏi LRU cache.
+ * - Tự reset `dbPromise` khi mở DB lỗi / `onblocked` / `onversionchange` / `onclose`.
+ * - Gắn đủ `tx.oncomplete` / `tx.onerror` / `tx.onabort` và phát cảnh báo mềm khi đầy quota.
+ * - Giới hạn trần RAM cứng cho `memoryFallbackStore` theo chiến lược LRU (tối đa 20 mục hoặc 32 MB).
  */
 
 export const INK_ASSET_DB_NAME = 'learning-universe-ink-assets';
 export const INK_ASSET_STORE_NAME = 'assets';
 export const INK_ASSET_DB_VERSION = 1;
 export const DEFAULT_LRU_MAX_ENTRIES = 10;
+export const DEFAULT_MEMORY_FALLBACK_MAX_ENTRIES = 20;
+export const DEFAULT_MEMORY_FALLBACK_MAX_BYTES = 32 * 1024 * 1024;
 
 export interface InkAssetMetadata {
   readonly width: number;
@@ -43,6 +56,13 @@ export interface AssetLruCache {
   keys: () => string[];
 }
 
+export interface MemoryFallbackStats {
+  readonly entries: number;
+  readonly bytes: number;
+  readonly maxEntries: number;
+  readonly maxBytes: number;
+}
+
 function disposeCachedEntry(entry: CachedRenderableAsset): void {
   if (
     typeof ImageBitmap !== 'undefined' &&
@@ -54,9 +74,7 @@ function disposeCachedEntry(entry: CachedRenderableAsset): void {
     } catch {
       // Bỏ qua nếu bitmap đã đóng
     }
-  } else if (
-    typeof (entry.source as { close?: unknown }).close === 'function'
-  ) {
+  } else if (typeof (entry.source as { close?: unknown }).close === 'function') {
     try {
       (entry.source as { close: () => void }).close();
     } catch {
@@ -127,7 +145,89 @@ export function createAssetLruCache(maxEntries = DEFAULT_LRU_MAX_ENTRIES): Asset
 
 const memoryFallbackStore = new Map<string, InkAssetRecord>();
 const renderableLruCache = createAssetLruCache(DEFAULT_LRU_MAX_ENTRIES);
+let memoryFallbackBytes = 0;
+let memoryFallbackMaxEntries = DEFAULT_MEMORY_FALLBACK_MAX_ENTRIES;
+let memoryFallbackMaxBytes = DEFAULT_MEMORY_FALLBACK_MAX_BYTES;
 let dbPromise: Promise<IDBDatabase | null> | null = null;
+let openDbInstance: IDBDatabase | null = null;
+let hasEmittedRamFallbackWarning = false;
+
+function getRecordBlobBytes(record: InkAssetRecord): number {
+  const size = record.blob?.size;
+  return typeof size === 'number' && Number.isFinite(size) && size > 0 ? size : 0;
+}
+
+function setMemoryFallbackRecord(record: InkAssetRecord): void {
+  const existing = memoryFallbackStore.get(record.assetId);
+  if (existing) {
+    memoryFallbackBytes = Math.max(0, memoryFallbackBytes - getRecordBlobBytes(existing));
+    memoryFallbackStore.delete(record.assetId);
+  }
+
+  memoryFallbackStore.set(record.assetId, record);
+  memoryFallbackBytes += getRecordBlobBytes(record);
+
+  while (
+    memoryFallbackStore.size > memoryFallbackMaxEntries ||
+    (memoryFallbackStore.size > 1 && memoryFallbackBytes > memoryFallbackMaxBytes)
+  ) {
+    const oldestKey = memoryFallbackStore.keys().next().value;
+    if (oldestKey === undefined) break;
+    const oldest = memoryFallbackStore.get(oldestKey);
+    memoryFallbackStore.delete(oldestKey);
+    if (oldest) {
+      memoryFallbackBytes = Math.max(0, memoryFallbackBytes - getRecordBlobBytes(oldest));
+    }
+    renderableLruCache.delete(oldestKey);
+  }
+}
+
+function getMemoryFallbackRecord(assetId: string): InkAssetRecord | null {
+  const existing = memoryFallbackStore.get(assetId);
+  if (!existing) return null;
+  // Cập nhật mức độ sử dụng gần nhất (LRU)
+  memoryFallbackStore.delete(assetId);
+  memoryFallbackStore.set(assetId, existing);
+  return existing;
+}
+
+function deleteMemoryFallbackRecord(assetId: string): void {
+  const existing = memoryFallbackStore.get(assetId);
+  if (!existing) return;
+  memoryFallbackBytes = Math.max(0, memoryFallbackBytes - getRecordBlobBytes(existing));
+  memoryFallbackStore.delete(assetId);
+}
+
+function emitIdbQuotaWarning(): void {
+  const usage = estimateLocalStorageUsage();
+  emitStorageWarning({
+    reason: 'quota',
+    key: INK_ASSET_DB_NAME,
+    usedKB: usage.totalKB,
+    quotaKB: LOCAL_STORAGE_QUOTA_KB,
+    message:
+      'Dung lượng bộ nhớ trình duyệt (IndexedDB) đã đầy, ảnh nền/PDF mới chỉ được giữ tạm trong RAM. Hãy xóa bớt trang cũ hoặc xuất bản sao lưu.',
+  });
+}
+
+function emitRamFallbackWarningOnce(err?: unknown): void {
+  if (isQuotaExceededError(err)) {
+    emitIdbQuotaWarning();
+    return;
+  }
+  if (hasEmittedRamFallbackWarning) return;
+  hasEmittedRamFallbackWarning = true;
+  const usage = estimateLocalStorageUsage();
+  const isSecurity = isSecurityStorageError(err);
+  emitStorageWarning({
+    reason: isSecurity ? 'security' : 'unknown',
+    key: INK_ASSET_DB_NAME,
+    usedKB: usage.totalKB,
+    quotaKB: LOCAL_STORAGE_QUOTA_KB,
+    message:
+      'Không thể ghi ảnh vào IndexedDB (trình duyệt chặn hoặc chế độ ẩn danh). Dữ liệu ảnh phiên này chỉ được lưu tạm trong RAM.',
+  });
+}
 
 function makeAssetId(): string {
   return `asset-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -139,7 +239,17 @@ function openAssetDb(): Promise<IDBDatabase | null> {
   }
   if (dbPromise) return dbPromise;
 
-  dbPromise = new Promise<IDBDatabase | null>((resolve) => {
+  const pending = new Promise<IDBDatabase | null>((resolve) => {
+    let settled = false;
+    const finish = (db: IDBDatabase | null) => {
+      if (settled) return;
+      settled = true;
+      if (!db && dbPromise === pending) {
+        dbPromise = null;
+      }
+      resolve(db);
+    };
+
     try {
       const request = indexedDB.open(INK_ASSET_DB_NAME, INK_ASSET_DB_VERSION);
       request.onupgradeneeded = () => {
@@ -148,13 +258,40 @@ function openAssetDb(): Promise<IDBDatabase | null> {
           db.createObjectStore(INK_ASSET_STORE_NAME, { keyPath: 'assetId' });
         }
       };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => resolve(null);
-    } catch {
-      resolve(null);
+      request.onsuccess = () => {
+        const db = request.result;
+        openDbInstance = db;
+        db.onversionchange = () => {
+          try {
+            db.close();
+          } catch {
+            // Bỏ qua lỗi khi đóng kết nối cũ
+          }
+          if (openDbInstance === db) openDbInstance = null;
+          if (dbPromise === pending) dbPromise = null;
+        };
+        db.onclose = () => {
+          if (openDbInstance === db) openDbInstance = null;
+          if (dbPromise === pending) dbPromise = null;
+        };
+        finish(db);
+      };
+      request.onerror = () => {
+        emitRamFallbackWarningOnce(request.error);
+        finish(null);
+      };
+      request.onblocked = () => {
+        emitRamFallbackWarningOnce();
+        finish(null);
+      };
+    } catch (err) {
+      emitRamFallbackWarningOnce(err);
+      finish(null);
     }
   });
-  return dbPromise;
+
+  dbPromise = pending;
+  return pending;
 }
 
 /**
@@ -171,19 +308,50 @@ export async function putAsset(blob: Blob, meta: InkAssetMetadata): Promise<stri
     createdAt: meta.createdAt ?? Date.now(),
   };
 
-  memoryFallbackStore.set(assetId, record);
+  setMemoryFallbackRecord(record);
 
   const db = await openAssetDb();
-  if (!db) return assetId;
+  if (!db) {
+    emitRamFallbackWarningOnce();
+    return assetId;
+  }
 
   await new Promise<void>((resolve) => {
+    let settled = false;
+    let warned = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+    const reportError = (err: unknown) => {
+      if (warned) return;
+      warned = true;
+      if (isQuotaExceededError(err)) {
+        emitIdbQuotaWarning();
+      } else {
+        emitRamFallbackWarningOnce(err);
+      }
+    };
+
     try {
       const tx = db.transaction(INK_ASSET_STORE_NAME, 'readwrite');
-      tx.objectStore(INK_ASSET_STORE_NAME).put(record);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
-    } catch {
-      resolve();
+      const req = tx.objectStore(INK_ASSET_STORE_NAME).put(record);
+      req.onerror = () => {
+        reportError(req.error ?? tx.error);
+      };
+      tx.oncomplete = () => done();
+      tx.onerror = () => {
+        reportError(tx.error ?? req.error);
+        done();
+      };
+      tx.onabort = () => {
+        reportError(tx.error ?? req.error);
+        done();
+      };
+    } catch (err) {
+      reportError(err);
+      done();
     }
   });
 
@@ -198,18 +366,27 @@ export async function getAsset(assetId: string): Promise<InkAssetRecord | null> 
   const db = await openAssetDb();
   if (db) {
     const fromDb = await new Promise<InkAssetRecord | null>((resolve) => {
+      let settled = false;
+      const done = (val: InkAssetRecord | null) => {
+        if (settled) return;
+        settled = true;
+        resolve(val);
+      };
+
       try {
         const tx = db.transaction(INK_ASSET_STORE_NAME, 'readonly');
         const req = tx.objectStore(INK_ASSET_STORE_NAME).get(assetId);
-        req.onsuccess = () => resolve((req.result as InkAssetRecord | undefined) ?? null);
-        req.onerror = () => resolve(null);
+        req.onsuccess = () => done((req.result as InkAssetRecord | undefined) ?? null);
+        req.onerror = () => done(null);
+        tx.onerror = () => done(null);
+        tx.onabort = () => done(null);
       } catch {
-        resolve(null);
+        done(null);
       }
     });
     if (fromDb) return fromDb;
   }
-  return memoryFallbackStore.get(assetId) ?? null;
+  return getMemoryFallbackRecord(assetId);
 }
 
 /**
@@ -220,16 +397,23 @@ export async function listAllAssetIds(): Promise<string[]> {
   const db = await openAssetDb();
   if (db) {
     const dbKeys = await new Promise<string[]>((resolve) => {
+      let settled = false;
+      const done = (val: string[]) => {
+        if (settled) return;
+        settled = true;
+        resolve(val);
+      };
+
       try {
         const tx = db.transaction(INK_ASSET_STORE_NAME, 'readonly');
         const req = tx.objectStore(INK_ASSET_STORE_NAME).getAllKeys();
         req.onsuccess = () =>
-          resolve(
-            Array.isArray(req.result) ? req.result.map((k) => String(k)) : [],
-          );
-        req.onerror = () => resolve([]);
+          done(Array.isArray(req.result) ? req.result.map((k) => String(k)) : []);
+        req.onerror = () => done([]);
+        tx.onerror = () => done([]);
+        tx.onabort = () => done([]);
       } catch {
-        resolve([]);
+        done([]);
       }
     });
     for (const k of dbKeys) keys.add(k);
@@ -243,7 +427,7 @@ export async function listAllAssetIds(): Promise<string[]> {
 export async function deleteAssets(assetIds: readonly string[]): Promise<void> {
   if (assetIds.length === 0) return;
   for (const id of assetIds) {
-    memoryFallbackStore.delete(id);
+    deleteMemoryFallbackRecord(id);
     renderableLruCache.delete(id);
   }
 
@@ -251,16 +435,27 @@ export async function deleteAssets(assetIds: readonly string[]): Promise<void> {
   if (!db) return;
 
   await new Promise<void>((resolve) => {
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+
     try {
       const tx = db.transaction(INK_ASSET_STORE_NAME, 'readwrite');
       const store = tx.objectStore(INK_ASSET_STORE_NAME);
       for (const id of assetIds) {
-        store.delete(id);
+        const req = store.delete(id);
+        req.onerror = () => {
+          // Để tx.onerror / tx.onabort quyết định kết thúc giao dịch sạch
+        };
       }
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
+      tx.oncomplete = () => done();
+      tx.onerror = () => done();
+      tx.onabort = () => done();
     } catch {
-      resolve();
+      done();
     }
   });
 }
@@ -334,8 +529,48 @@ export function getCachedRenderableAssetSync(assetId: string): CachedRenderableA
   return renderableLruCache.get(assetId);
 }
 
+export function getMemoryFallbackStats(): MemoryFallbackStats {
+  return {
+    entries: memoryFallbackStore.size,
+    bytes: memoryFallbackBytes,
+    maxEntries: memoryFallbackMaxEntries,
+    maxBytes: memoryFallbackMaxBytes,
+  };
+}
+
+/**
+ * Cho phép tùy chỉnh ngưỡng RAM fallback (chủ yếu phục vụ kiểm thử đơn vị).
+ */
+export function configureMemoryFallbackLimits(limits?: {
+  readonly maxEntries?: number;
+  readonly maxBytes?: number;
+}): void {
+  memoryFallbackMaxEntries =
+    typeof limits?.maxEntries === 'number' &&
+    Number.isFinite(limits.maxEntries) &&
+    limits.maxEntries >= 1
+      ? Math.floor(limits.maxEntries)
+      : DEFAULT_MEMORY_FALLBACK_MAX_ENTRIES;
+  memoryFallbackMaxBytes =
+    typeof limits?.maxBytes === 'number' && Number.isFinite(limits.maxBytes) && limits.maxBytes >= 1
+      ? Math.floor(limits.maxBytes)
+      : DEFAULT_MEMORY_FALLBACK_MAX_BYTES;
+}
+
 export function clearInkAssetCaches(): void {
   renderableLruCache.clear();
   memoryFallbackStore.clear();
+  memoryFallbackBytes = 0;
+  memoryFallbackMaxEntries = DEFAULT_MEMORY_FALLBACK_MAX_ENTRIES;
+  memoryFallbackMaxBytes = DEFAULT_MEMORY_FALLBACK_MAX_BYTES;
+  hasEmittedRamFallbackWarning = false;
+  if (openDbInstance) {
+    try {
+      openDbInstance.close();
+    } catch {
+      // Bỏ qua
+    }
+    openDbInstance = null;
+  }
   dbPromise = null;
 }

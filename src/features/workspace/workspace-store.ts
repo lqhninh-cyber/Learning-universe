@@ -16,6 +16,7 @@ import {
 import {
   DEFAULT_DASHBOARD_LAYOUT,
   DEFAULT_WEEKLY_GOAL,
+  isWorkspaceSubjectSlug,
   type DashboardSectionId,
   type ExamMilestoneItem,
   type StudyTaskItem,
@@ -134,6 +135,197 @@ export function selectActiveWorkspaceBucket(state: WorkspaceState): UserWorkspac
 function clampGoalValue(value: number, min: number, max: number, fallback: number): number {
   if (!Number.isFinite(value)) return fallback;
   return Math.max(min, Math.min(max, Math.round(value)));
+}
+
+export const WORKSPACE_STORE_PERSIST_VERSION = 1;
+
+export interface PersistedWorkspaceSlice {
+  readonly activeAccountKey: string;
+  readonly buckets: Readonly<Record<string, UserWorkspaceBucket>>;
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function sanitizeStudyTaskItem(raw: unknown): StudyTaskItem | null {
+  if (!isPlainRecord(raw)) return null;
+  if (
+    typeof raw.id !== 'string' ||
+    !raw.id.trim() ||
+    typeof raw.title !== 'string' ||
+    !raw.title.trim()
+  ) {
+    return null;
+  }
+  const fallbackIso = new Date(0).toISOString();
+  const createdAt =
+    typeof raw.createdAt === 'string' && raw.createdAt.length > 0 ? raw.createdAt : fallbackIso;
+  const updatedAt =
+    typeof raw.updatedAt === 'string' && raw.updatedAt.length > 0 ? raw.updatedAt : createdAt;
+  const dueDate =
+    typeof raw.dueDate === 'string' && raw.dueDate.trim().length > 0
+      ? raw.dueDate.trim()
+      : toLocalDateKey(new Date());
+  const dueTime =
+    typeof raw.dueTime === 'string' && raw.dueTime.trim().length > 0 ? raw.dueTime.trim() : null;
+  const subjectSlug =
+    typeof raw.subjectSlug === 'string' && isWorkspaceSubjectSlug(raw.subjectSlug)
+      ? raw.subjectSlug
+      : null;
+  const priority: TaskPriority = raw.priority === 'high' ? 'high' : 'normal';
+  const completed = typeof raw.completed === 'boolean' ? raw.completed : false;
+  const completedAt =
+    completed && typeof raw.completedAt === 'string' && raw.completedAt.length > 0
+      ? raw.completedAt
+      : null;
+
+  return {
+    id: raw.id,
+    title: raw.title.trim(),
+    dueDate,
+    dueTime,
+    subjectSlug,
+    priority,
+    completed,
+    completedAt,
+    createdAt,
+    updatedAt,
+  };
+}
+
+function sanitizeExamMilestoneItem(raw: unknown): ExamMilestoneItem | null {
+  if (!isPlainRecord(raw)) return null;
+  if (
+    typeof raw.id !== 'string' ||
+    !raw.id.trim() ||
+    typeof raw.title !== 'string' ||
+    !raw.title.trim() ||
+    typeof raw.examDate !== 'string' ||
+    !raw.examDate.trim()
+  ) {
+    return null;
+  }
+  const subjectSlug =
+    typeof raw.subjectSlug === 'string' && isWorkspaceSubjectSlug(raw.subjectSlug)
+      ? raw.subjectSlug
+      : null;
+  const createdAt =
+    typeof raw.createdAt === 'string' && raw.createdAt.length > 0
+      ? raw.createdAt
+      : new Date(0).toISOString();
+
+  return {
+    id: raw.id,
+    title: raw.title.trim(),
+    examDate: raw.examDate.trim(),
+    subjectSlug,
+    createdAt,
+  };
+}
+
+function sanitizeWorkspaceBucket(raw: unknown): UserWorkspaceBucket {
+  if (!isPlainRecord(raw)) return createEmptyBucket();
+
+  const tasks = Array.isArray(raw.tasks)
+    ? raw.tasks
+        .map((item) => sanitizeStudyTaskItem(item))
+        .filter((item): item is StudyTaskItem => item !== null)
+    : [];
+
+  const milestones = Array.isArray(raw.milestones)
+    ? raw.milestones
+        .map((item) => sanitizeExamMilestoneItem(item))
+        .filter((item): item is ExamMilestoneItem => item !== null)
+    : [];
+
+  const rawGoal = isPlainRecord(raw.weeklyGoal) ? raw.weeklyGoal : {};
+  const weeklyGoal: WeeklyStudyGoal = {
+    targetLessons: clampGoalValue(
+      typeof rawGoal.targetLessons === 'number' ? rawGoal.targetLessons : NaN,
+      1,
+      30,
+      DEFAULT_WEEKLY_GOAL.targetLessons,
+    ),
+    targetPomodoros: clampGoalValue(
+      typeof rawGoal.targetPomodoros === 'number' ? rawGoal.targetPomodoros : NaN,
+      1,
+      40,
+      DEFAULT_WEEKLY_GOAL.targetPomodoros,
+    ),
+  };
+
+  const pomodoroLogs = Array.isArray(raw.pomodoroLogs)
+    ? raw.pomodoroLogs
+        .filter((entry): entry is string => typeof entry === 'string' && entry.length > 0)
+        .slice(-240)
+    : [];
+
+  const rawLayout = isPlainRecord(raw.dashboardLayout) ? raw.dashboardLayout : undefined;
+  const dashboardLayout = normalizeDashboardLayout(
+    rawLayout
+      ? {
+          order: Array.isArray(rawLayout.order) ? (rawLayout.order as DashboardSectionId[]) : [],
+          hidden: Array.isArray(rawLayout.hidden) ? (rawLayout.hidden as DashboardSectionId[]) : [],
+        }
+      : undefined,
+  );
+
+  const reviewedLessons: Record<string, string> = {};
+  if (isPlainRecord(raw.reviewedLessons)) {
+    for (const [lessonId, dateKey] of Object.entries(raw.reviewedLessons)) {
+      if (lessonId.trim() && typeof dateKey === 'string' && dateKey.trim().length > 0) {
+        reviewedLessons[lessonId] = dateKey;
+      }
+    }
+  }
+
+  const updatedAt =
+    typeof raw.updatedAt === 'string' && raw.updatedAt.length > 0
+      ? raw.updatedAt
+      : new Date(0).toISOString();
+
+  return {
+    tasks,
+    milestones,
+    weeklyGoal,
+    pomodoroLogs,
+    dashboardLayout,
+    reviewedLessons,
+    updatedAt,
+  };
+}
+
+/**
+ * Bộ làm sạch phòng thủ thuần TypeScript khi migrate / rehydrate `workspace-store`:
+ * bảo toàn 100% dữ liệu hợp lệ (nhiệm vụ, mốc thi, mục tiêu tuần, pomodoro, bố cục)
+ * và cô lập phục hồi từng phần tử/trường hỏng kiểu.
+ */
+export function sanitizeWorkspacePersistedState(raw: unknown): PersistedWorkspaceSlice {
+  if (!isPlainRecord(raw)) {
+    return {
+      activeAccountKey: GUEST_ACCOUNT_KEY,
+      buckets: {},
+    };
+  }
+
+  const activeAccountKey =
+    typeof raw.activeAccountKey === 'string' && raw.activeAccountKey.trim().length > 0
+      ? raw.activeAccountKey.trim()
+      : GUEST_ACCOUNT_KEY;
+
+  const buckets: Record<string, UserWorkspaceBucket> = {};
+  if (isPlainRecord(raw.buckets)) {
+    for (const [key, bucket] of Object.entries(raw.buckets)) {
+      if (!key.trim() || !isPlainRecord(bucket)) continue;
+      buckets[key] = sanitizeWorkspaceBucket(bucket);
+    }
+  }
+
+  return {
+    activeAccountKey,
+    buckets,
+  };
 }
 
 export const useWorkspaceStore = create<WorkspaceState>()(
@@ -754,7 +946,13 @@ export const useWorkspaceStore = create<WorkspaceState>()(
     }),
     {
       name: STORAGE_KEYS.workspace,
+      version: WORKSPACE_STORE_PERSIST_VERSION,
       storage: createJSONStorage(() => safeStorage),
+      migrate: (persistedState: unknown) => sanitizeWorkspacePersistedState(persistedState),
+      merge: (persistedState, currentState) => ({
+        ...currentState,
+        ...sanitizeWorkspacePersistedState(persistedState),
+      }),
       partialize: (state) => ({
         activeAccountKey: state.activeAccountKey,
         buckets: state.buckets,
