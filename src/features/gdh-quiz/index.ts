@@ -68,6 +68,14 @@ export {
   pldcQuizBankLoader,
   type QuizBankLoader,
 } from './quizLoader';
+export {
+  hasQuizMathSyntax,
+  loadQuizKatex,
+  QuizMathText,
+  splitQuizMathSegments,
+  type QuizMathSegment,
+  type QuizMathTextProps,
+} from './QuizMathText';
 export { QuizQuestionCard, type QuizQuestionCardProps } from './QuizQuestionCard';
 export {
   addQuestionsToWrongBook,

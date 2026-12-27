@@ -11,7 +11,7 @@ export interface QuizOptionsPopoverProps {
   readonly onToggleFocusMode: () => void;
   readonly onExport: () => void;
   readonly onApplyBackup: (backup: GdhProgressBackup) => void;
-  /** Định danh học phần của tệp sao lưu; mặc định là Giáo dục học. */
+  /** Định danh học phần của tệp sao lưu. */
   readonly backupAppId?: string;
 }
 
@@ -29,7 +29,7 @@ const ToggleRow: FC<ToggleRowProps> = ({ testId, icon: Icon, label, pressed, onC
     data-testid={testId}
     aria-pressed={pressed}
     onClick={onClick}
-    className="flex min-h-10 w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 text-left text-[15px] font-medium text-[var(--text-main)] transition-colors hover:bg-[var(--bg-surface)] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none"
+    className="flex min-h-10 w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 text-left text-[15px] font-medium text-[var(--text-main)] transition-colors hover:bg-[var(--bg-surface)] focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none"
   >
     <span className="inline-flex items-center gap-2">
       <Icon className="h-4 w-4 shrink-0 text-[var(--text-secondary)]" aria-hidden="true" />
@@ -40,14 +40,14 @@ const ToggleRow: FC<ToggleRowProps> = ({ testId, icon: Icon, label, pressed, onC
       className={cn(
         'relative h-5 w-9 shrink-0 rounded-full border transition-colors duration-150',
         pressed
-          ? 'border-[#8F3D35] bg-[#8F3D35] dark:border-[#DF7B70] dark:bg-[#DF7B70]'
+          ? 'border-[var(--subject-accent-solid)] bg-[var(--subject-accent-solid)]'
           : 'border-[var(--border-strong)] bg-[var(--bg-surface)]',
       )}
     >
       <span
         className={cn(
           'absolute top-0.5 left-0.5 h-3.5 w-3.5 rounded-full shadow-xs transition-transform duration-150',
-          pressed ? 'translate-x-4 bg-white dark:bg-[#121716]' : 'bg-[var(--text-secondary)]',
+          pressed ? 'translate-x-4 bg-white' : 'bg-[var(--text-secondary)]',
         )}
       />
     </span>
@@ -118,9 +118,9 @@ export const QuizOptionsPopover: FC<QuizOptionsPopoverProps> = ({
         aria-haspopup="true"
         onClick={() => setOpen((prev) => !prev)}
         className={cn(
-          'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-[15px] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none',
+          'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-[15px] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none',
           open
-            ? 'border-[#8F3D35] bg-[#FBF4F3] text-[#8F3D35] dark:border-[#DF7B70] dark:bg-[#211514] dark:text-[#F29B91]'
+            ? 'border-[var(--subject-accent)] bg-[var(--subject-tint)] text-[var(--subject-accent-ink)]'
             : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-main)] hover:border-[var(--border-strong)]',
         )}
       >
@@ -157,7 +157,7 @@ export const QuizOptionsPopover: FC<QuizOptionsPopoverProps> = ({
                 type="button"
                 data-testid="export-progress-btn"
                 onClick={onExport}
-                className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 text-[15px] font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--border-strong)] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none"
+                className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 text-[15px] font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--border-strong)] focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none"
               >
                 <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Xuất tệp</span>
@@ -166,7 +166,7 @@ export const QuizOptionsPopover: FC<QuizOptionsPopoverProps> = ({
                 type="button"
                 data-testid="import-progress-btn"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 text-[15px] font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--border-strong)] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none"
+                className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 text-[15px] font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--border-strong)] focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none"
               >
                 <Upload className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Khôi phục</span>
@@ -186,7 +186,7 @@ export const QuizOptionsPopover: FC<QuizOptionsPopoverProps> = ({
               <p
                 role="alert"
                 data-testid="import-progress-error"
-                className="rounded-lg border border-[#8F3D35]/40 bg-[#FBF4F3] px-2.5 py-1.5 text-[15px] text-[#7A2F28] dark:bg-[#231514] dark:text-[#FCA5A5]"
+                className="rounded-lg border border-red-700/40 bg-red-50 px-2.5 py-1.5 text-[15px] text-red-800 dark:border-red-400/40 dark:bg-red-950/35 dark:text-red-200"
               >
                 {importError}
               </p>
@@ -220,7 +220,7 @@ export const QuizOptionsPopover: FC<QuizOptionsPopoverProps> = ({
                       setPendingBackup(null);
                       setImportDone(true);
                     }}
-                    className="min-h-8 flex-1 cursor-pointer rounded-md bg-[#8F3D35] px-2 font-bold text-white hover:bg-[#753029]"
+                    className="min-h-8 flex-1 cursor-pointer rounded-md bg-[var(--subject-accent-solid)] px-2 font-bold text-white transition-colors hover:bg-[var(--subject-accent-solid-hover)] focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none"
                   >
                     Ghi đè
                   </button>

@@ -65,7 +65,7 @@ const StudyGuideTokenRun: FC<TokenRunProps> = ({
           <strong
             key={token.key}
             data-testid="study-guide-keyword"
-            className="font-semibold text-[#8F3D35] dark:text-[#F29B91]"
+            className="font-semibold text-[var(--subject-accent)]"
           >
             {token.value}
           </strong>
@@ -88,10 +88,10 @@ const StudyGuideTokenRun: FC<TokenRunProps> = ({
           }
           onClick={() => onToggleKeyword(token.key)}
           className={cn(
-            'mx-0.5 inline cursor-pointer rounded-md border px-1.5 py-0.5 text-left align-baseline transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98]',
+            'mx-0.5 inline cursor-pointer rounded-md border px-1.5 py-0.5 text-left align-baseline transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none active:scale-[0.98]',
             isRevealed
-              ? 'border-[#8F3D35]/40 bg-[#FBF4F3] font-semibold text-[#8F3D35] dark:border-[#DF7B70]/45 dark:bg-[#2A1816] dark:text-[#F29B91]'
-              : 'border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] text-transparent select-none hover:border-[#8F3D35]/60 hover:bg-[#FBF4F3]/60 dark:hover:border-[#DF7B70]/60 dark:hover:bg-[#2A1816]/60',
+              ? 'border-[var(--subject-accent)]/40 bg-[var(--subject-tint)] font-semibold text-[var(--subject-accent-ink)]'
+              : 'border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] text-transparent select-none hover:border-[var(--subject-accent)]/60 hover:bg-[var(--subject-tint)]/75',
           )}
         >
           {token.value}
@@ -130,7 +130,7 @@ const StudyGuideSectionCard: FC<SectionCardProps> = ({
       data-testid={`study-guide-section-toggle-${section.id}`}
       aria-expanded={!isCollapsed}
       onClick={() => onToggleCollapse(section.id)}
-      className="flex w-full cursor-pointer items-start justify-between gap-3 bg-[var(--bg-surface)]/75 px-4 py-3.5 text-left transition-colors duration-150 hover:bg-[var(--bg-surface)] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none focus-visible:ring-inset sm:px-5"
+      className="flex w-full cursor-pointer items-start justify-between gap-3 bg-[var(--bg-surface)]/75 px-4 py-3.5 text-left transition-colors duration-150 hover:bg-[var(--bg-surface)] focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none focus-visible:ring-inset sm:px-5"
     >
       <div className="min-w-0 space-y-1">
         <h3
@@ -160,7 +160,7 @@ const StudyGuideSectionCard: FC<SectionCardProps> = ({
             <li key={`${section.id}-b-${bulletIdx}`} className="flex items-start gap-3">
               <span
                 aria-hidden="true"
-                className="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-[#8F3D35] dark:bg-[#DF7B70]"
+                className="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-[var(--subject-accent)]"
               />
               <span className="min-w-0 flex-1">
                 <StudyGuideTokenRun
@@ -263,7 +263,7 @@ const StudyGuideSectionCard: FC<SectionCardProps> = ({
                           type="button"
                           data-testid={`study-guide-question-chip-${questionId}`}
                           onClick={() => onJumpToQuestion(questionId)}
-                          className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-md border border-[#8F3D35]/35 bg-[var(--bg-workspace)] px-2.5 py-0.5 font-mono text-[13.5px] font-semibold text-[#8F3D35] transition-all duration-150 hover:-translate-y-[1px] hover:border-[#8F3D35] hover:bg-[#FBF4F3] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] dark:border-[#DF7B70]/40 dark:text-[#F29B91] dark:hover:border-[#DF7B70] dark:hover:bg-[#2A1816]"
+                          className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-md border border-[var(--subject-accent)]/35 bg-[var(--bg-workspace)] px-2.5 py-0.5 font-mono text-[13.5px] font-semibold text-[var(--subject-accent)] transition-all duration-150 hover:-translate-y-[1px] hover:border-[var(--subject-accent)] hover:bg-[var(--subject-tint)] focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none active:scale-[0.98]"
                         >
                           <span>{questionId}</span>
                           <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -322,7 +322,7 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
     [effectiveGuide],
   );
 
-  const examCode = effectiveGuide?.meta?.examCode || 'A2.4';
+  const examCode = effectiveGuide?.meta?.examCode?.trim() || '';
   const scopeNote = effectiveGuide?.meta?.scopeNote;
 
   const defaultFocusPartNum = useMemo<number>(
@@ -463,7 +463,7 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
             setLoadError(null);
             setReloadNonce((n) => n + 1);
           }}
-          className="mt-4 inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-[var(--accent-os)] px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+          className="mt-4 inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-[var(--subject-accent-solid)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--subject-accent-solid-hover)] focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none"
         >
           <RotateCcw className="h-4 w-4" aria-hidden="true" />
           <span>Tải lại tài liệu</span>
@@ -502,7 +502,7 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
           className="flex items-start gap-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/80 px-3.5 py-2.5 text-[14px] leading-relaxed text-[var(--text-secondary)]"
         >
           <Info
-            className="mt-0.5 h-4 w-4 shrink-0 text-[#8F3D35] dark:text-[#F29B91]"
+            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--subject-accent)]"
             aria-hidden="true"
           />
           <p className="min-w-0 flex-1">{scopeNote}</p>
@@ -510,14 +510,14 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
       )}
 
       {/* =====================================================================
-          1. THANH ĐIỀU KHIỂN STICKY GỌN (ND1–ND5 · LỌC A2.4 · TÌM KIẾM · ACTIVE RECALL)
+          1. THANH ĐIỀU KHIỂN STICKY GỌN (PHẦN KIẾN THỨC · LỌC TRỌNG TÂM · TÌM KIẾM · ACTIVE RECALL)
           ===================================================================== */}
       <div
         data-testid="study-guide-toolbar"
         className="sticky top-2 z-20 space-y-2.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)]/95 p-3.5 shadow-[var(--shadow-card-mineral)] backdrop-blur-md"
       >
         <div className="flex flex-wrap items-center justify-between gap-2.5">
-          {/* Chọn phần động từ studyGuide.parts (phân biệt Trọng tâm A2.4 vs Mở rộng) */}
+          {/* Chọn phần động từ studyGuide.parts (phân biệt Trọng tâm cuối kỳ vs Mở rộng) */}
           <div
             role="group"
             aria-label="Chọn phần kiến thức"
@@ -537,13 +537,13 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
                   aria-pressed={isSelected}
                   onClick={() => handleSelectPart(part.part)}
                   className={cn(
-                    'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[14.5px] font-semibold transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98]',
+                    'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[14.5px] font-semibold transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none active:scale-[0.98]',
                     isSelected
                       ? isFocus
-                        ? 'border-[#8F3D35] bg-[#8F3D35] text-white shadow-xs dark:border-[#DF7B70] dark:bg-[#DF7B70] dark:text-[#121716]'
+                        ? 'border-[var(--subject-accent-solid)] bg-[var(--subject-accent-solid)] text-white shadow-xs'
                         : 'border-[var(--text-main)] bg-[var(--text-main)] text-[var(--bg-workspace)] shadow-xs'
                       : isFocus
-                        ? 'border-[#8F3D35]/30 bg-[#FBF4F3]/75 text-[var(--text-main)] hover:border-[#8F3D35]/60 hover:bg-[#FBF4F3] dark:border-[#DF7B70]/30 dark:bg-[#241614]/80 dark:hover:border-[#DF7B70]/60 dark:hover:bg-[#2A1816]'
+                        ? 'border-[var(--subject-accent)]/30 bg-[var(--subject-tint)]/80 text-[var(--text-main)] hover:border-[var(--subject-accent)]/60 hover:bg-[var(--subject-tint)]'
                         : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-main)]',
                   )}
                 >
@@ -556,20 +556,20 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
                       'font-mono text-[13.5px] tabular-nums',
                       isSelected
                         ? isFocus
-                          ? 'text-white/95 dark:text-[#121716]/90'
+                          ? 'text-white/95'
                           : 'opacity-90'
                         : 'text-[var(--text-secondary)]',
                     )}
                   >
                     {part.questionCount}
                   </span>
-                  {isFocus && (
+                  {isFocus && examCode && (
                     <span
                       className={cn(
                         'rounded px-1.5 py-0.5 font-mono text-[11px] font-bold tracking-tight',
                         isSelected
-                          ? 'bg-white/20 text-white dark:bg-[#121716]/18 dark:text-[#121716]'
-                          : 'bg-[#8F3D35]/12 text-[#8F3D35] dark:bg-[#DF7B70]/18 dark:text-[#F29B91]',
+                          ? 'bg-white/20 text-white'
+                          : 'bg-[var(--subject-accent)]/14 text-[var(--subject-accent-ink)]',
                       )}
                     >
                       {examCode}
@@ -580,7 +580,7 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
             })}
           </div>
 
-          {/* Công tắc lọc Chỉ A2.4 + Che từ khóa (Active Recall) & điều khiển phụ */}
+          {/* Công tắc lọc Chỉ trọng tâm + Che từ khóa (Active Recall) & điều khiển phụ */}
           <div className="flex flex-wrap items-center gap-1.5">
             {hasExtendedParts && (
               <button
@@ -590,27 +590,27 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
                 data-testid="study-guide-a24-filter-toggle"
                 onClick={handleToggleA24Only}
                 className={cn(
-                  'inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-[14.5px] font-semibold transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98]',
+                  'inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-[14.5px] font-semibold transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none active:scale-[0.98]',
                   a24Only
-                    ? 'border-[#8F3D35] bg-[#FBF4F3] text-[#8F3D35] dark:border-[#DF7B70] dark:bg-[#2A1816] dark:text-[#F29B91]'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[#8F3D35]/45 hover:text-[var(--text-main)]',
+                    ? 'border-[var(--subject-accent)] bg-[var(--subject-tint)] text-[var(--subject-accent-ink)]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--subject-accent)]/45 hover:text-[var(--text-main)]',
                 )}
               >
                 <Filter className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>
-                  Chỉ {examCode}
+                  Chỉ {examCode || 'trọng tâm'}
                   {finalFocusRangeLabel ? ` (${finalFocusRangeLabel})` : ''}
                 </span>
                 <span
                   aria-hidden="true"
                   className={cn(
                     'relative inline-flex h-5 w-8 shrink-0 items-center rounded-full p-0.5 transition-colors duration-150',
-                    a24Only ? 'bg-[#8F3D35] dark:bg-[#DF7B70]' : 'bg-[var(--border-strong)]',
+                    a24Only ? 'bg-[var(--subject-accent-solid)]' : 'bg-[var(--border-strong)]',
                   )}
                 >
                   <span
                     className={cn(
-                      'h-4 w-4 rounded-full bg-white shadow-xs transition-transform duration-150 dark:bg-[#121716]',
+                      'h-4 w-4 rounded-full bg-white shadow-xs transition-transform duration-150',
                       a24Only ? 'translate-x-3' : 'translate-x-0',
                     )}
                   />
@@ -625,10 +625,10 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
               data-testid="study-guide-recall-toggle"
               onClick={handleToggleRecallMode}
               className={cn(
-                'inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-[14.5px] font-semibold transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98]',
+                'inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-[14.5px] font-semibold transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none active:scale-[0.98]',
                 recallMode
-                  ? 'border-[#8F3D35] bg-[#FBF4F3] text-[#8F3D35] dark:border-[#DF7B70] dark:bg-[#2A1816] dark:text-[#F29B91]'
-                  : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[#8F3D35]/45 hover:text-[var(--text-main)]',
+                  ? 'border-[var(--subject-accent)] bg-[var(--subject-tint)] text-[var(--subject-accent-ink)]'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--subject-accent)]/45 hover:text-[var(--text-main)]',
               )}
             >
               {recallMode ? (
@@ -641,12 +641,12 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
                 aria-hidden="true"
                 className={cn(
                   'relative inline-flex h-5 w-8 shrink-0 items-center rounded-full p-0.5 transition-colors duration-150',
-                  recallMode ? 'bg-[#8F3D35] dark:bg-[#DF7B70]' : 'bg-[var(--border-strong)]',
+                  recallMode ? 'bg-[var(--subject-accent-solid)]' : 'bg-[var(--border-strong)]',
                 )}
               >
                 <span
                   className={cn(
-                    'h-4 w-4 rounded-full bg-white shadow-xs transition-transform duration-150 dark:bg-[#121716]',
+                    'h-4 w-4 rounded-full bg-white shadow-xs transition-transform duration-150',
                     recallMode ? 'translate-x-3' : 'translate-x-0',
                   )}
                 />
@@ -662,7 +662,7 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
                   disabled={
                     activeKeywordKeys.length === 0 || revealedCount === activeKeywordKeys.length
                   }
-                  className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2.5 py-1 text-[13.5px] font-semibold text-[var(--text-main)] transition-colors hover:border-[#8F3D35] hover:text-[#8F3D35] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45 dark:hover:border-[#DF7B70] dark:hover:text-[#F29B91]"
+                  className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2.5 py-1 text-[13.5px] font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--subject-accent)] hover:text-[var(--subject-accent)] focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Hiện tất cả</span>
@@ -672,7 +672,7 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
                   data-testid="study-guide-hide-all"
                   onClick={handleHideAll}
                   disabled={revealedCount === 0}
-                  className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2.5 py-1 text-[13.5px] font-semibold text-[var(--text-main)] transition-colors hover:border-[#8F3D35] hover:text-[#8F3D35] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45 dark:hover:border-[#DF7B70] dark:hover:text-[#F29B91]"
+                  className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2.5 py-1 text-[13.5px] font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--subject-accent)] hover:text-[var(--subject-accent)] focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Che lại</span>
@@ -700,8 +700,8 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
             onChange={(event) => setSearchQuery(event.target.value)}
             data-testid="study-guide-search-input"
             aria-label={`Tìm nhanh kiến thức trong ${activePart.code}`}
-            placeholder={`Tìm nhanh trong ${activePart.code} (từ khóa, bẫy thi, mã câu gdh-...)`}
-            className="min-h-11 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] py-2 pr-10 pl-9 text-[15.5px] text-[var(--text-main)] placeholder:text-[var(--text-secondary)]/75 focus:border-[#8F3D35] focus:bg-[var(--bg-workspace)] focus:ring-2 focus:ring-[#8F3D35]/20 focus:outline-none dark:focus:border-[#DF7B70] dark:focus:ring-[#DF7B70]/25"
+            placeholder={`Tìm nhanh trong ${activePart.code} (từ khóa, bẫy thi, mã câu...)`}
+            className="min-h-11 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] py-2 pr-10 pl-9 text-[15.5px] text-[var(--text-main)] placeholder:text-[var(--text-secondary)]/75 focus:border-[var(--subject-accent)] focus:bg-[var(--bg-workspace)] focus:ring-2 focus:ring-[var(--subject-accent)]/25 focus:outline-none"
           />
           {searchQuery.length > 0 && (
             <button
@@ -709,7 +709,7 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
               data-testid="study-guide-search-clear"
               aria-label="Xóa từ khóa tìm kiếm"
               onClick={() => setSearchQuery('')}
-              className="absolute right-2 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-workspace)] hover:text-[var(--text-main)] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none"
+              className="absolute right-2 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-workspace)] hover:text-[var(--text-main)] focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -718,14 +718,14 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
       </div>
 
       {/* =====================================================================
-          2. HEADER PHẦN (ND1–ND5) + BADGE PHÂN TẦNG + CTA LUYỆN NGAY PHẦN NÀY
+          2. HEADER PHẦN + BADGE PHÂN TẦNG + CTA LUYỆN NGAY PHẦN NÀY
           ===================================================================== */}
       <header
         data-testid={`study-guide-part-header-${activePart.part}`}
         className={cn(
           'flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-hairline)] bg-gradient-to-br p-5 shadow-[var(--shadow-card-mineral)] sm:flex-row sm:items-start',
           activePart.isFinalFocus
-            ? 'from-[#FBF4F3] via-[var(--bg-workspace)] to-[var(--bg-workspace)] dark:from-[#261614] dark:via-[var(--bg-workspace)] dark:to-[var(--bg-workspace)]'
+            ? 'from-[var(--subject-tint)] via-[var(--bg-workspace)] to-[var(--bg-workspace)]'
             : 'from-[var(--bg-surface)] via-[var(--bg-workspace)] to-[var(--bg-workspace)]',
         )}
       >
@@ -735,7 +735,7 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
               className={cn(
                 'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono font-bold',
                 activePart.isFinalFocus
-                  ? 'border-[#E4CCC9] bg-[#FBF4F3] text-[#8F3D35] dark:border-[#3F2624] dark:bg-[#211514] dark:text-[#F29B91]'
+                  ? 'border-[var(--subject-border)] bg-[var(--subject-tint)] text-[var(--subject-accent-ink)]'
                   : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-main)]',
               )}
             >
@@ -748,11 +748,15 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
               className={cn(
                 'inline-flex items-center rounded-md border px-2 py-0.5 text-[13px] font-semibold',
                 activePart.isFinalFocus
-                  ? 'border-[#8F3D35]/35 bg-[#8F3D35]/10 text-[#8F3D35] dark:border-[#DF7B70]/40 dark:bg-[#DF7B70]/15 dark:text-[#F29B91]'
+                  ? 'border-[var(--subject-accent)]/35 bg-[var(--subject-accent)]/12 text-[var(--subject-accent-ink)]'
                   : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)]',
               )}
             >
-              {activePart.isFinalFocus ? `Trọng tâm ${examCode}` : 'Mở rộng toàn học phần'}
+              {activePart.isFinalFocus
+                ? examCode
+                  ? `Trọng tâm ${examCode}`
+                  : 'Trọng tâm cuối kỳ'
+                : 'Mở rộng toàn học phần'}
             </span>
 
             {activePart.clo.map((cloCode) => (
@@ -781,7 +785,7 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
             type="button"
             data-testid={`study-guide-practice-part-${activePart.part}`}
             onClick={() => onPracticePart(activePart.part)}
-            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-[#8F3D35] px-4 py-2.5 text-[15px] font-bold text-white transition-all duration-150 hover:-translate-y-[1px] hover:bg-[#753029] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.98] dark:bg-[#DF7B70] dark:text-[#121716] dark:hover:bg-[#E99288]"
+            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-[var(--subject-accent-solid)] px-4 py-2.5 text-[15px] font-bold text-white transition-all duration-150 hover:-translate-y-[1px] hover:bg-[var(--subject-accent-solid-hover)] focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.98]"
           >
             <span>Luyện ngay phần này</span>
             <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -808,7 +812,7 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
             type="button"
             data-testid="study-guide-clear-filter-btn"
             onClick={() => setSearchQuery('')}
-            className="mt-4 inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[#8F3D35]/40 bg-[#FBF4F3] px-4 py-2 text-[14.5px] font-semibold text-[#8F3D35] transition-colors hover:bg-[#8F3D35] hover:text-white focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none dark:border-[#DF7B70]/45 dark:bg-[#2A1816] dark:text-[#F29B91] dark:hover:bg-[#DF7B70] dark:hover:text-[#121716]"
+            className="mt-4 inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--subject-accent)]/40 bg-[var(--subject-tint)] px-4 py-2 text-[14.5px] font-semibold text-[var(--subject-accent-ink)] transition-colors hover:bg-[var(--subject-accent-solid)] hover:text-white focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none"
           >
             <X className="h-4 w-4" aria-hidden="true" />
             <span>Xóa bộ lọc</span>

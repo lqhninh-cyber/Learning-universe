@@ -6,6 +6,16 @@
 :root,
 [data-subject='default'] {
   --subject-hue: 260;
+  --subject-accent: #17332c;
+  --subject-accent-hover: #21463c;
+  --subject-accent-ink: #17332c;
+  --subject-accent-solid: #17332c;
+  --subject-accent-solid-hover: #21463c;
+  --subject-tint: #f2f7f5;
+  --subject-surface: #f2f7f5;
+  --subject-border: #cbd9d4;
+  --subject-hero-from: #eaf2ef;
+  --subject-hero-via: #f3f7f5;
   --subject-50: oklch(0.972 0.008 260);
   --subject-100: oklch(0.94 0.016 260);
   --subject-200: oklch(0.885 0.028 260);
@@ -19,15 +29,38 @@
   --subject-950: oklch(0.19 0.035 260);
 }
 
+.dark,
+[data-theme='dark'],
+[data-reading-theme='dark'],
+.dark [data-subject='default'],
+[data-theme='dark'] [data-subject='default'],
+[data-reading-theme='dark'] [data-subject='default'] {
+  --subject-accent: #4ea88c;
+  --subject-accent-hover: #64be9f;
+  --subject-accent-ink: #7ecdb3;
+  --subject-accent-solid: #2e7862;
+  --subject-accent-solid-hover: #378d73;
+  --subject-tint: #13211d;
+  --subject-surface: #13211d;
+  --subject-border: #243d35;
+  --subject-hero-from: #152520;
+  --subject-hero-via: #111c19;
+}
+
 /* Môn 1: Cấu trúc đại số (CTĐS) — Hổ Phách Nâu (#8C5828 | tint #FDF8F3 | dark #D99B5E) */
 [data-subject='algebraic-structures'],
 [data-subject='cau-truc-dai-so'] {
   --subject-hue: 56;
   --subject-accent: #8c5828;
+  --subject-accent-hover: #6a411c;
   --subject-accent-ink: #6a411c;
+  --subject-accent-solid: #8c5828;
+  --subject-accent-solid-hover: #6a411c;
   --subject-tint: #fdf8f3;
   --subject-surface: #fdf8f3;
   --subject-border: #e7d7c5;
+  --subject-hero-from: #f6ebe0;
+  --subject-hero-via: #fbf3ec;
   --subject-dark: #d99b5e;
   --subject-50: oklch(0.974 0.012 56);
   --subject-100: oklch(0.942 0.026 56);
@@ -49,10 +82,15 @@
 [data-reading-theme='dark'] [data-subject='algebraic-structures'],
 [data-reading-theme='dark'] [data-subject='cau-truc-dai-so'] {
   --subject-accent: #d99b5e;
+  --subject-accent-hover: #ebbc8c;
   --subject-accent-ink: #ebbc8c;
+  --subject-accent-solid: #8c5828;
+  --subject-accent-solid-hover: #a06630;
   --subject-tint: #1d1813;
   --subject-surface: #1d1813;
   --subject-border: #3a2d20;
+  --subject-hero-from: #241d16;
+  --subject-hero-via: #1a1612;
 }
 
 /* Môn 2: Hình học Affine & Euclide (HHAVE) — Lam Phiến (#1D4F6E | tint #F3F8FB | dark #64A8D1) */
@@ -60,10 +98,15 @@
 [data-subject='hinh-hoc-affine'] {
   --subject-hue: 236;
   --subject-accent: #1d4f6e;
+  --subject-accent-hover: #153c54;
   --subject-accent-ink: #153c54;
+  --subject-accent-solid: #1d4f6e;
+  --subject-accent-solid-hover: #153c54;
   --subject-tint: #f3f8fb;
   --subject-surface: #f3f8fb;
   --subject-border: #c9dce7;
+  --subject-hero-from: #e6f0f6;
+  --subject-hero-via: #f0f6fa;
   --subject-dark: #64a8d1;
   --subject-50: oklch(0.972 0.01 236);
   --subject-100: oklch(0.94 0.022 236);
@@ -85,10 +128,15 @@
 [data-reading-theme='dark'] [data-subject='affine-geometry'],
 [data-reading-theme='dark'] [data-subject='hinh-hoc-affine'] {
   --subject-accent: #64a8d1;
+  --subject-accent-hover: #8ec3e3;
   --subject-accent-ink: #8ec3e3;
+  --subject-accent-solid: #1d4f6e;
+  --subject-accent-solid-hover: #25638a;
   --subject-tint: #131c22;
   --subject-surface: #131c22;
   --subject-border: #233845;
+  --subject-hero-from: #16222a;
+  --subject-hero-via: #111a20;
 }
 
 /* Môn 3: Giải tích hàm một biến (GTHMB) — Ngọc Lục (#1B5E4A | tint #F2F9F6 | dark #52B394) */
@@ -96,10 +144,15 @@
 [data-subject='giai-tich-ham-mot-bien'] {
   --subject-hue: 164;
   --subject-accent: #1b5e4a;
+  --subject-accent-hover: #134737;
   --subject-accent-ink: #134737;
+  --subject-accent-solid: #1b5e4a;
+  --subject-accent-solid-hover: #134737;
   --subject-tint: #f2f9f6;
   --subject-surface: #f2f9f6;
   --subject-border: #c5dfd4;
+  --subject-hero-from: #e5f3ed;
+  --subject-hero-via: #eff8f4;
   --subject-dark: #52b394;
   --subject-50: oklch(0.972 0.012 164);
   --subject-100: oklch(0.94 0.026 164);
@@ -121,21 +174,31 @@
 [data-reading-theme='dark'] [data-subject='single-variable-calculus'],
 [data-reading-theme='dark'] [data-subject='giai-tich-ham-mot-bien'] {
   --subject-accent: #52b394;
+  --subject-accent-hover: #7ecdb3;
   --subject-accent-ink: #7ecdb3;
+  --subject-accent-solid: #1b5e4a;
+  --subject-accent-solid-hover: #23765d;
   --subject-tint: #111f1a;
   --subject-surface: #111f1a;
   --subject-border: #1f3b31;
+  --subject-hero-from: #142620;
+  --subject-hero-via: #101d19;
 }
 
-/* Môn 4: Giáo dục học (GDH) — Đất Nung Chu Sa (#8F3D35 | tint #FBF4F3 | dark #DF7B70) */
+/* Môn 4: Giáo dục học (GDH) — Đất Nung Chu Sa (#8F3D35 | tint #FBF4F3 | dark #DF7B70 / solid #9E3F36) */
 [data-subject='giao-duc-hoc'],
 [data-subject='pedagogy'] {
   --subject-hue: 26;
   --subject-accent: #8f3d35;
+  --subject-accent-hover: #753029;
   --subject-accent-ink: #6e2d27;
+  --subject-accent-solid: #8f3d35;
+  --subject-accent-solid-hover: #753029;
   --subject-tint: #fbf4f3;
   --subject-surface: #fbf4f3;
   --subject-border: #e4ccc9;
+  --subject-hero-from: #f4e6e3;
+  --subject-hero-via: #f8f0ee;
   --subject-dark: #df7b70;
   --subject-50: oklch(0.972 0.012 26);
   --subject-100: oklch(0.94 0.026 26);
@@ -157,10 +220,15 @@
 [data-reading-theme='dark'] [data-subject='giao-duc-hoc'],
 [data-reading-theme='dark'] [data-subject='pedagogy'] {
   --subject-accent: #df7b70;
-  --subject-accent-ink: #eba199;
+  --subject-accent-hover: #f29b91;
+  --subject-accent-ink: #f29b91;
+  --subject-accent-solid: #9e3f36;
+  --subject-accent-solid-hover: #b0483e;
   --subject-tint: #211514;
   --subject-surface: #211514;
   --subject-border: #3f2624;
+  --subject-hero-from: #2a1816;
+  --subject-hero-via: #1f1413;
 }
 
 /* Môn 5: Pháp luật đại cương (PLĐC) — Chàm Lam Pháp Lý (#264B7A | hover #1D3B61 | tint #EDF3FA | dark #7EAEE6 / solid #2B548A) */
@@ -171,9 +239,12 @@
   --subject-accent-hover: #1d3b61;
   --subject-accent-ink: #1d3b61;
   --subject-accent-solid: #264b7a;
+  --subject-accent-solid-hover: #1d3b61;
   --subject-tint: #edf3fa;
   --subject-surface: #edf3fa;
   --subject-border: #c5d6ec;
+  --subject-hero-from: #e2ecf8;
+  --subject-hero-via: #eef4fb;
   --subject-dark: #7eaee6;
   --subject-50: oklch(0.968 0.012 248);
   --subject-100: oklch(0.935 0.025 248);
@@ -198,7 +269,10 @@
   --subject-accent-hover: #9bc1ee;
   --subject-accent-ink: #a9cbf2;
   --subject-accent-solid: #2b548a;
+  --subject-accent-solid-hover: #3566a6;
   --subject-tint: #131b26;
   --subject-surface: #131b26;
   --subject-border: #253852;
+  --subject-hero-from: #152132;
+  --subject-hero-via: #111926;
 }

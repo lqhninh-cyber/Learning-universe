@@ -10,6 +10,7 @@ import {
 import { type FC, type ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { DEFAULT_GDH_PARTS, OPTION_LETTERS } from './quizEngine';
+import { QuizMathText } from './QuizMathText';
 import type { GdhOptionIndex, GdhQuizPartMeta, PreparedQuizQuestion } from './types';
 
 export interface QuizQuestionCardProps {
@@ -38,7 +39,7 @@ export interface QuizQuestionCardProps {
   readonly wrongRecoveryStreak?: number;
   readonly justGraduatedFromWrongBook?: boolean;
   readonly onRemoveFromWrongBook?: () => void;
-  /** Danh mục nội dung/chương của học phần; mặc định là ND1–ND5 của Giáo dục học. */
+  /** Danh mục nội dung/chương của học phần. */
   readonly parts?: readonly GdhQuizPartMeta[];
   /** Nhãn huy hiệu trọng tâm; `null` để ẩn (khi mọi câu đều thi cuối kỳ). */
   readonly finalFocusLabel?: string | null;
@@ -67,7 +68,7 @@ export const QuizQuestionCard: FC<QuizQuestionCardProps> = ({
   justGraduatedFromWrongBook = false,
   onRemoveFromWrongBook,
   parts,
-  finalFocusLabel = 'Trọng tâm A2.4',
+  finalFocusLabel = null,
 }) => {
   const isAnswered = selectedOption !== null;
   const isUserCorrect = isAnswered && selectedOption === question.answerIndex;
@@ -90,7 +91,7 @@ export const QuizQuestionCard: FC<QuizQuestionCardProps> = ({
           className="h-[3px] w-full overflow-hidden bg-[var(--border-hairline)]/75"
         >
           <div
-            className="h-full bg-[#8F3D35] transition-[width] duration-300 dark:bg-[#DF7B70]"
+            className="h-full bg-[var(--subject-accent)] transition-[width] duration-300"
             style={{ width: `${Math.min(100, Math.max(0, deckProgressPercent))}%` }}
           />
         </div>
@@ -98,7 +99,7 @@ export const QuizQuestionCard: FC<QuizQuestionCardProps> = ({
 
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]/80 px-4 py-2.5 sm:px-5">
         <div className="flex flex-wrap items-center gap-1.5 text-[15px]">
-          <span className="inline-flex items-center rounded-md border border-[#E4CCC9] bg-[#FBF4F3] px-2 py-0.5 font-mono font-bold text-[#8F3D35] tabular-nums dark:border-[#3F2624] dark:bg-[#211514] dark:text-[#F29B91]">
+          <span className="inline-flex items-center rounded-md border border-[var(--subject-border)] bg-[var(--subject-tint)] px-2 py-0.5 font-mono font-bold text-[var(--subject-accent-ink)] tabular-nums">
             Câu {questionNumber}/{totalQuestions}
           </span>
 
@@ -106,9 +107,7 @@ export const QuizQuestionCard: FC<QuizQuestionCardProps> = ({
             title={partTitle}
             className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2 py-0.5 font-semibold text-[var(--text-main)]"
           >
-            <span className="font-mono font-bold text-[#8F3D35] dark:text-[#DF7B70]">
-              {partCode}
-            </span>
+            <span className="font-mono font-bold text-[var(--subject-accent)]">{partCode}</span>
             <span aria-hidden="true" className="text-[var(--border-strong)]">
               ·
             </span>
@@ -142,7 +141,7 @@ export const QuizQuestionCard: FC<QuizQuestionCardProps> = ({
               aria-pressed={isMarkedForReview}
               title="Phím tắt: F"
               className={cn(
-                'inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[15px] font-semibold transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98]',
+                'inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[15px] font-semibold transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none active:scale-[0.98]',
                 isMarkedForReview
                   ? 'border-amber-600 bg-amber-500/15 text-amber-900 dark:border-amber-400 dark:bg-amber-400/20 dark:text-amber-200'
                   : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-main)]',
@@ -159,7 +158,7 @@ export const QuizQuestionCard: FC<QuizQuestionCardProps> = ({
       </header>
 
       {(isInWrongBook || justGraduatedFromWrongBook) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[#FBF4F3]/60 px-4 py-2 text-[15px] sm:px-5 dark:bg-[#211514]/55">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--subject-tint)]/75 px-4 py-2 text-[15px] sm:px-5">
           {justGraduatedFromWrongBook ? (
             <span
               data-testid="wrong-book-graduated-banner"
@@ -172,7 +171,7 @@ export const QuizQuestionCard: FC<QuizQuestionCardProps> = ({
             <>
               <div className="flex flex-wrap items-center gap-2 text-[var(--text-secondary)]">
                 <BookmarkCheck
-                  className="h-3.5 w-3.5 shrink-0 text-[#8F3D35] dark:text-[#DF7B70]"
+                  className="h-3.5 w-3.5 shrink-0 text-[var(--subject-accent)]"
                   aria-hidden="true"
                 />
                 <span className="font-medium">Đang lưu trong Sổ tay câu sai</span>
@@ -210,7 +209,7 @@ export const QuizQuestionCard: FC<QuizQuestionCardProps> = ({
                   type="button"
                   data-testid="remove-wrong-book-btn"
                   onClick={onRemoveFromWrongBook}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2.5 py-1 text-[15px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-[#8F3D35] hover:text-[#8F3D35] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] dark:hover:border-[#DF7B70] dark:hover:text-[#F29B91]"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2.5 py-1 text-[15px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--subject-accent)] hover:text-[var(--subject-accent)] focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none active:scale-[0.98]"
                 >
                   <BookmarkMinus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>Gỡ khỏi sổ tay</span>
@@ -223,7 +222,7 @@ export const QuizQuestionCard: FC<QuizQuestionCardProps> = ({
 
       <div className="px-4 py-4 sm:px-6 sm:py-5">
         <h2 className="font-serif text-[19px] leading-[1.55] font-semibold text-[var(--text-main)] sm:text-[22px]">
-          {question.question}
+          <QuizMathText text={question.question} />
         </h2>
 
         <div
@@ -238,9 +237,9 @@ export const QuizQuestionCard: FC<QuizQuestionCardProps> = ({
             const isCorrectOption = question.answerIndex === optIdx;
 
             let cardStateClass =
-              'border-[var(--border-hairline)] bg-[var(--bg-surface)]/75 text-[var(--text-main)] hover:border-[#8F3D35]/45 hover:bg-[var(--bg-workspace)] dark:hover:border-[#DF7B70]/45';
+              'border-[var(--border-hairline)] bg-[var(--bg-surface)]/75 text-[var(--text-main)] hover:border-[var(--subject-accent)]/45 hover:bg-[var(--bg-workspace)]';
             let keycapClass =
-              'border-[var(--border-strong)] bg-[var(--bg-workspace)] text-[var(--text-main)] group-hover:border-[#8F3D35] group-hover:text-[#8F3D35] dark:group-hover:border-[#DF7B70] dark:group-hover:text-[#F29B91]';
+              'border-[var(--border-strong)] bg-[var(--bg-workspace)] text-[var(--text-main)] group-hover:border-[var(--subject-accent)] group-hover:text-[var(--subject-accent)]';
             let leftBarClass = 'bg-transparent';
 
             if (revealAnswer) {
@@ -252,10 +251,10 @@ export const QuizQuestionCard: FC<QuizQuestionCardProps> = ({
                 leftBarClass = 'bg-[#1B5E4A] dark:bg-[#52B394]';
               } else if (isSelected) {
                 cardStateClass =
-                  'border-[#8F3D35]/65 bg-[#FBF4F3] text-[var(--text-main)] dark:border-[#DF7B70]/60 dark:bg-[#231514]';
+                  'border-red-700/60 bg-red-50/90 text-[var(--text-main)] dark:border-red-400/55 dark:bg-red-950/35';
                 keycapClass =
-                  'border-[#8F3D35] bg-[#8F3D35] text-white dark:border-[#DF7B70] dark:bg-[#DF7B70] dark:text-[#0D1110]';
-                leftBarClass = 'bg-[#8F3D35] dark:bg-[#DF7B70]';
+                  'border-red-700 bg-red-700 text-white dark:border-red-700 dark:bg-red-700 dark:text-white';
+                leftBarClass = 'bg-red-700 dark:bg-red-400';
               } else {
                 // Giữ phương án không chọn rõ ràng (opacity >= 0.78, chữ chính) để đối chiếu dễ dàng.
                 cardStateClass =
@@ -265,10 +264,10 @@ export const QuizQuestionCard: FC<QuizQuestionCardProps> = ({
               }
             } else if (isSelected) {
               cardStateClass =
-                'border-[#8F3D35] bg-[#FBF4F3]/90 text-[var(--text-main)] dark:border-[#DF7B70] dark:bg-[#241615]';
+                'border-[var(--subject-accent)] bg-[var(--subject-tint)] text-[var(--text-main)]';
               keycapClass =
-                'border-[#8F3D35] bg-[#8F3D35] text-white dark:border-[#DF7B70] dark:bg-[#DF7B70] dark:text-[#121716]';
-              leftBarClass = 'bg-[#8F3D35] dark:bg-[#DF7B70]';
+                'border-[var(--subject-accent-solid)] bg-[var(--subject-accent-solid)] text-white';
+              leftBarClass = 'bg-[var(--subject-accent)]';
             }
 
             return (
@@ -285,7 +284,7 @@ export const QuizQuestionCard: FC<QuizQuestionCardProps> = ({
                   }
                 }}
                 className={cn(
-                  'group relative flex min-h-11 w-full items-center gap-3 overflow-hidden rounded-xl border px-3.5 py-2 text-left text-[15px] leading-relaxed transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none sm:px-4 sm:text-[17px]',
+                  'group relative flex min-h-11 w-full items-center gap-3 overflow-hidden rounded-xl border px-3.5 py-2 text-left text-[15px] leading-relaxed transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none sm:px-4 sm:text-[17px]',
                   canSelect ? 'cursor-pointer active:scale-[0.995]' : 'cursor-default',
                   cardStateClass,
                 )}
@@ -304,7 +303,9 @@ export const QuizQuestionCard: FC<QuizQuestionCardProps> = ({
                   {letter}
                 </span>
 
-                <span className="min-w-0 flex-1 font-medium">{optionText}</span>
+                <span className="min-w-0 flex-1 font-medium">
+                  <QuizMathText text={optionText} />
+                </span>
 
                 {revealAnswer && isCorrectOption && (
                   <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#1B5E4A]/30 bg-[#1B5E4A]/14 px-2.5 py-0.5 text-[13.5px] font-bold text-[#1B5E4A] dark:border-[#52B394]/35 dark:bg-[#52B394]/22 dark:text-[#6EE7B7]">
@@ -314,7 +315,7 @@ export const QuizQuestionCard: FC<QuizQuestionCardProps> = ({
                 )}
 
                 {revealAnswer && isSelected && !isCorrectOption && (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#8F3D35]/30 bg-[#8F3D35]/14 px-2.5 py-0.5 text-[13.5px] font-bold text-[#8F3D35] dark:border-[#DF7B70]/35 dark:bg-[#DF7B70]/22 dark:text-[#FCA5A5]">
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-red-700/30 bg-red-600/12 px-2.5 py-0.5 text-[13.5px] font-bold text-red-800 dark:border-red-400/35 dark:bg-red-500/20 dark:text-red-200">
                     <XCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>Bạn chọn</span>
                   </span>
@@ -332,7 +333,7 @@ export const QuizQuestionCard: FC<QuizQuestionCardProps> = ({
                 isAnswered
                   ? isUserCorrect
                     ? 'border-l-[#1B5E4A] dark:border-l-[#52B394]'
-                    : 'border-l-[#8F3D35] dark:border-l-[#DF7B70]'
+                    : 'border-l-red-700 dark:border-l-red-400'
                   : 'border-l-[var(--border-strong)]',
               )}
             >
@@ -345,7 +346,7 @@ export const QuizQuestionCard: FC<QuizQuestionCardProps> = ({
                         <span>Chính xác · Đáp án {correctLetter}</span>
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 text-[15px] font-bold text-[#8F3D35] dark:text-[#FCA5A5]">
+                      <span className="inline-flex items-center gap-1.5 text-[15px] font-bold text-red-800 dark:text-red-300">
                         <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>
                           Chưa đúng (bạn chọn {OPTION_LETTERS[selectedOption]}) · Đáp án đúng:{' '}
@@ -365,7 +366,7 @@ export const QuizQuestionCard: FC<QuizQuestionCardProps> = ({
                     type="button"
                     data-testid="retry-question-btn"
                     onClick={onRetryQuestion}
-                    className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2.5 py-1 text-[15px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-[#8F3D35] hover:text-[#8F3D35] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] dark:hover:border-[#DF7B70] dark:hover:text-[#F29B91]"
+                    className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2.5 py-1 text-[15px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--subject-accent)] hover:text-[var(--subject-accent)] focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none active:scale-[0.98]"
                   >
                     <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>Làm lại câu này</span>
@@ -377,7 +378,9 @@ export const QuizQuestionCard: FC<QuizQuestionCardProps> = ({
                 <p className="text-[13.5px] font-semibold text-[var(--text-secondary)]">
                   Giải thích
                 </p>
-                <p className="whitespace-pre-line">{question.explanation}</p>
+                <p className="whitespace-pre-line">
+                  <QuizMathText text={question.explanation} />
+                </p>
               </div>
             </div>
           </div>

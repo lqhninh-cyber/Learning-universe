@@ -44,13 +44,13 @@ export function matchesMapFilter(cell: QuestionMapCell, filter: MapFilter): bool
 
 const STATUS_CLASS: Readonly<Record<MapCellStatus, string>> = {
   unanswered:
-    'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[#8F3D35]/60 hover:text-[var(--text-main)]',
+    'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--subject-accent)]/60 hover:text-[var(--text-main)]',
   answered:
     'border-[#44403C] bg-[#44403C] text-white dark:border-[#D6D3D1] dark:bg-[#D6D3D1] dark:text-[#1C1917]',
   correct:
     'border-[#1B5E4A] bg-[#1B5E4A]/15 text-[#14503F] dark:border-[#52B394] dark:bg-[#52B394]/22 dark:text-[#6EE7B7]',
   wrong:
-    'border-[#8F3D35] bg-[#8F3D35]/15 text-[#7A2F28] dark:border-[#DF7B70] dark:bg-[#DF7B70]/22 dark:text-[#FCA5A5]',
+    'border-red-700/75 bg-red-600/12 text-red-800 dark:border-red-400/75 dark:bg-red-500/20 dark:text-red-200',
 };
 
 export const QuestionMapPanel: FC<QuestionMapPanelProps> = ({
@@ -117,9 +117,9 @@ export const QuestionMapPanel: FC<QuestionMapPanelProps> = ({
               data-testid={`map-filter-${tab.id}`}
               onClick={() => onFilterChange(tab.id)}
               className={cn(
-                'inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-md border px-2 text-[15px] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none',
+                'inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-md border px-2 text-[15px] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none',
                 isActive
-                  ? 'border-[#8F3D35] bg-[#8F3D35] text-white dark:border-[#DF7B70] dark:bg-[#DF7B70] dark:text-[#121716]'
+                  ? 'border-[var(--subject-accent-solid)] bg-[var(--subject-accent-solid)] text-white'
                   : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
               )}
             >
@@ -156,10 +156,10 @@ export const QuestionMapPanel: FC<QuestionMapPanelProps> = ({
                   }`}
                   aria-current={isCurrent ? 'step' : undefined}
                   className={cn(
-                    'relative inline-flex h-7 w-full cursor-pointer items-center justify-center rounded-md border font-mono text-[13.5px] font-bold tabular-nums transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-95',
+                    'relative inline-flex h-7 w-full cursor-pointer items-center justify-center rounded-md border font-mono text-[13.5px] font-bold tabular-nums transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none active:scale-95',
                     STATUS_CLASS[cell.status],
                     isCurrent &&
-                      'ring-2 ring-[#8F3D35] ring-offset-1 ring-offset-[var(--bg-workspace)] dark:ring-[#F29B91]',
+                      'ring-2 ring-[var(--subject-accent)] ring-offset-1 ring-offset-[var(--bg-workspace)]',
                   )}
                 >
                   <span>{cell.index + 1}</span>

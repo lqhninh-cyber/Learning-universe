@@ -71,7 +71,7 @@ export interface GdhQuizWorkspaceProps {
   readonly rng?: RandomFn;
   /** Ẩn tiêu đề lớn khi nhúng trực tiếp bên trong tab môn học. */
   readonly embedded?: boolean;
-  /** Cấu hình học phần; mặc định là Giáo dục học (EDUC2802). */
+  /** Cấu hình học phần trắc nghiệm; mặc định dùng cấu hình học phần chuẩn. */
   readonly config?: QuizCourseConfig;
   /** Tài liệu tổng hợp kiến thức cuối kỳ; chỉ render tab Tổng hợp khi được truyền hoặc cấu hình. */
   readonly studyGuide?: StudyGuideData;
@@ -204,11 +204,11 @@ const MAP_FILTER_NAV_LABELS: Readonly<
 };
 
 const NAV_BUTTON_CLASS =
-  'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-4 py-2 text-[15px] font-bold text-[var(--text-main)] transition-colors duration-150 hover:border-[var(--border-strong)] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:text-[15px]';
+  'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-4 py-2 text-[15px] font-bold text-[var(--text-main)] transition-colors duration-150 hover:border-[var(--border-strong)] focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:text-[15px]';
 const PRIMARY_BUTTON_CLASS =
-  'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl bg-[#8F3D35] px-4 py-2 text-[15px] font-bold text-white transition-colors duration-150 hover:bg-[#753029] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:text-[15px] dark:bg-[#DF7B70] dark:text-[#121716] dark:hover:bg-[#E99288]';
+  'inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl bg-[var(--subject-accent-solid)] px-4 py-2 text-[15px] font-bold text-white transition-colors duration-150 hover:bg-[var(--subject-accent-solid-hover)] focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:text-[15px]';
 const SMALL_BUTTON_CLASS =
-  'inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2.5 py-1 text-[15px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-[#8F3D35] hover:text-[#8F3D35] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none dark:hover:border-[#DF7B70] dark:hover:text-[#F29B91]';
+  'inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2.5 py-1 text-[15px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--subject-accent)] hover:text-[var(--subject-accent)] focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none';
 
 export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   initialBank = null,
@@ -1149,10 +1149,11 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
     return (
       <div
         role="alert"
-        className="mx-auto max-w-2xl rounded-2xl border border-[#8F3D35]/40 bg-[var(--bg-workspace)] p-8 text-center shadow-xs"
+        data-subject={config.themeSlug}
+        className="mx-auto max-w-2xl rounded-2xl border border-red-700/40 bg-[var(--bg-workspace)] p-8 text-center shadow-xs dark:border-red-400/40"
       >
         <AlertCircle
-          className="mx-auto h-10 w-10 text-[#8F3D35] dark:text-[#DF7B70]"
+          className="mx-auto h-10 w-10 text-red-700 dark:text-red-400"
           aria-hidden="true"
         />
         <h2 className="mt-3 font-serif text-xl font-bold text-[var(--text-main)]">
@@ -1165,7 +1166,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
             setLoadError(null);
             setBank(null);
           }}
-          className="mt-5 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-[#8F3D35] px-5 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-[#753029]"
+          className="mt-5 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-[var(--subject-accent-solid)] px-5 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-[var(--subject-accent-solid-hover)] focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none"
         >
           <RotateCcw className="h-4 w-4" aria-hidden="true" />
           <span>Thử tải lại</span>
@@ -1178,12 +1179,9 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
     return (
       <div
         data-testid="gdh-quiz-skeleton"
+        data-subject={config.themeSlug}
         aria-busy="true"
-        aria-label={
-          config.courseId === 'gdh'
-            ? 'Đang tải ngân hàng 300 câu ôn tập Giáo dục học'
-            : `Đang tải ngân hàng câu hỏi ôn tập ${config.title}`
-        }
+        aria-label={`Đang tải ngân hàng ${config.bankSummary.totalQuestions} câu ôn tập ${config.title}`}
         className="space-y-4"
       >
         <Skeleton className="h-[88px] w-full rounded-2xl" />
@@ -1258,7 +1256,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   const statStyle = 'flex min-w-[84px] flex-col';
 
   return (
-    <div data-testid="gdh-quiz-workspace" className="space-y-4">
+    <div data-testid="gdh-quiz-workspace" data-subject={config.themeSlug} className="space-y-4">
       {/* =====================================================================
           1. HEADER TĨNH GỌN (88px): tiêu đề + 3 chỉ số trên 1 dải, nền loang mờ dần
           ===================================================================== */}
@@ -1269,7 +1267,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
         >
           <div
             aria-hidden="true"
-            className="absolute inset-0 -z-10 rounded-2xl bg-gradient-to-br from-[#F4E6E3] via-[#F8F0EE] to-transparent dark:from-[#2A1816] dark:via-[#1F1413] dark:to-transparent"
+            className="absolute inset-0 -z-10 rounded-2xl bg-gradient-to-br from-[var(--subject-hero-from,var(--subject-tint))] via-[var(--subject-hero-via,var(--subject-surface))] to-transparent"
             style={{
               maskImage: 'linear-gradient(to bottom, black 55%, transparent 100%)',
               WebkitMaskImage: 'linear-gradient(to bottom, black 55%, transparent 100%)',
@@ -1280,7 +1278,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
             <div className="flex items-center gap-2 text-[15px] text-[var(--text-secondary)]">
               <Link
                 to={config.backLink}
-                className="inline-flex items-center gap-1 font-semibold transition-colors hover:text-[#8F3D35] dark:hover:text-[#F29B91]"
+                className="inline-flex items-center gap-1 font-semibold transition-colors hover:text-[var(--subject-accent)]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{config.backLabel}</span>
@@ -1344,9 +1342,9 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
               aria-pressed={mode === tab.id}
               onClick={() => handleSwitchMode(tab.id)}
               className={cn(
-                'min-h-8 cursor-pointer rounded-md px-3.5 text-[15px] font-semibold transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none',
+                'min-h-8 cursor-pointer rounded-md px-3.5 text-[15px] font-semibold transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none',
                 mode === tab.id
-                  ? 'bg-[#8F3D35] text-white dark:bg-[#DF7B70] dark:text-[#121716]'
+                  ? 'bg-[var(--subject-accent-solid)] text-white'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]',
               )}
             >
@@ -1373,10 +1371,10 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                   aria-pressed={isSelected}
                   onClick={() => handleSelectScope(chip.id)}
                   className={cn(
-                    'inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-[15px] font-semibold transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98]',
+                    'inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-[15px] font-semibold transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none active:scale-[0.98]',
                     isSelected
-                      ? 'border-[#8F3D35] bg-[#8F3D35] text-white dark:border-[#DF7B70] dark:bg-[#DF7B70] dark:text-[#121716]'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[#8F3D35]/40 hover:text-[var(--text-main)]',
+                      ? 'border-[var(--subject-accent-solid)] bg-[var(--subject-accent-solid)] text-white'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--subject-accent)]/40 hover:text-[var(--text-main)]',
                   )}
                 >
                   <span>{chip.label}</span>
@@ -1384,9 +1382,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                     data-testid={chip.id === 'wrong-book' ? 'wrong-book-count' : undefined}
                     className={cn(
                       'font-mono text-[13.5px] tabular-nums',
-                      isSelected
-                        ? 'text-white/90 dark:text-[#121716]/85'
-                        : 'text-[var(--text-secondary)]',
+                      isSelected ? 'text-white/90' : 'text-[var(--text-secondary)]',
                     )}
                   >
                     {count}
@@ -1428,7 +1424,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                   persisted.wrongQuestionIds,
                 )
               }
-              className="min-h-8 cursor-pointer rounded-lg bg-[#8F3D35] px-3 font-bold text-white transition-colors hover:bg-[#753029]"
+              className="min-h-8 cursor-pointer rounded-lg bg-[var(--subject-accent-solid)] px-3 font-bold text-white transition-colors hover:bg-[var(--subject-accent-solid-hover)] focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none"
             >
               Phát đề mới
             </button>
@@ -1447,7 +1443,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       {resumeSession && !isStudyGuide && (
         <div
           data-testid="resume-session-banner"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#8F3D35]/45 bg-[#FBF4F3] px-4 py-3 text-[15px] text-[var(--text-main)] dark:border-[#DF7B70]/45 dark:bg-[#211514]"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--subject-accent)]/45 bg-[var(--subject-tint)] px-4 py-3 text-[15px] text-[var(--text-main)]"
         >
           <p className="min-w-0 flex-1">
             <strong>Có một phiên thi thử đang làm dở</strong> — đã chọn{' '}
@@ -1506,7 +1502,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       )}
 
       {/* =====================================================================
-          2b. CHẾ ĐỘ TỔNG HỢP KIẾN THỨC CUỐI KỲ (A2.4) VỚI ACTIVE RECALL
+          2b. CHẾ ĐỘ TỔNG HỢP KIẾN THỨC CUỐI KỲ VỚI ACTIVE RECALL
           ===================================================================== */}
       {isStudyGuide && (
         <GdhStudyGuide
@@ -1544,7 +1540,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                     className={cn(
                       SMALL_BUTTON_CLASS,
                       wrongFirst &&
-                        'border-[#8F3D35] bg-[#FBF4F3] text-[#8F3D35] dark:border-[#DF7B70] dark:bg-[#211514] dark:text-[#F29B91]',
+                        'border-[var(--subject-accent)] bg-[var(--subject-tint)] text-[var(--subject-accent-ink)]',
                     )}
                   >
                     <BookmarkCheck className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1595,7 +1591,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                         className={cn(
                           'inline-flex items-center gap-2 rounded-lg px-2 py-0.5 font-mono text-xl font-bold tabular-nums transition-colors',
                           timerCritical
-                            ? 'bg-[#8F3D35]/12 text-[#8F3D35] motion-safe:animate-pulse dark:bg-[#DF7B70]/18 dark:text-[#FCA5A5]'
+                            ? 'bg-red-600/12 text-red-800 motion-safe:animate-pulse dark:bg-red-500/20 dark:text-red-300'
                             : timerWarn
                               ? 'bg-amber-500/15 text-amber-800 motion-safe:animate-pulse dark:bg-amber-400/18 dark:text-amber-300'
                               : 'text-[var(--text-main)]',
@@ -1682,7 +1678,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                     type="button"
                     data-testid="confirm-submit-exam-btn"
                     onClick={() => submitCurrentExam(elapsedSeconds)}
-                    className="min-h-9 cursor-pointer rounded-lg bg-[#8F3D35] px-3 font-bold text-white transition-colors hover:bg-[#753029]"
+                    className="min-h-9 cursor-pointer rounded-lg bg-[var(--subject-accent-solid)] px-3 font-bold text-white transition-colors hover:bg-[var(--subject-accent-solid-hover)] focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none"
                   >
                     Vẫn nộp bài
                   </button>
@@ -1724,7 +1720,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
                   >
                     <span>
                       {config.showFinalFocusFilter
-                        ? `Ôn trọng tâm A2.4 (${bank.meta.finalFocusCount} câu)`
+                        ? `Ôn ${config.finalFocusLabel.charAt(0).toLowerCase()}${config.finalFocusLabel.slice(1)} (${bank.meta.finalFocusCount} câu)`
                         : `Xem toàn bộ ngân hàng (${bank.meta.totalQuestions} câu)`}
                     </span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -1906,7 +1902,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
             type="button"
             data-testid="open-map-sheet-btn"
             onClick={() => setMapSheetOpen(true)}
-            className="fixed right-4 bottom-4 z-30 inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-[#8F3D35] px-4 text-[15px] font-bold text-white shadow-lg transition-transform duration-150 hover:bg-[#753029] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95 dark:bg-[#DF7B70] dark:text-[#121716]"
+            className="fixed right-4 bottom-4 z-30 inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-[var(--subject-accent-solid)] px-4 text-[15px] font-bold text-white shadow-lg transition-transform duration-150 hover:bg-[var(--subject-accent-solid-hover)] focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95"
           >
             <Grid3x3 className="h-4 w-4" aria-hidden="true" />
             <span>

@@ -27,7 +27,7 @@ export interface MockExamReportPanelProps {
   readonly onAddWrongToBook: () => void;
   readonly onStartNewExam: () => void;
   readonly onClearHistory: () => void;
-  /** Thời lượng đề thi (giây); mặc định theo chuẩn A2.4 (45 phút). */
+  /** Thời lượng đề thi (giây); mặc định 45 phút. */
   readonly durationSeconds?: number;
   /** Số câu của một đề mới; mặc định 50 câu. */
   readonly examQuestionCount?: number;
@@ -63,7 +63,7 @@ function classifyScore(scoreOn10: number): {
   return {
     label: 'Cần củng cố thêm',
     badgeClass:
-      'border-[#8F3D35]/40 bg-[#8F3D35]/14 text-[#7A2F28] dark:border-[#DF7B70]/40 dark:bg-[#DF7B70]/18 dark:text-[#FCA5A5]',
+      'border-red-700/40 bg-red-600/12 text-red-800 dark:border-red-400/40 dark:bg-red-500/18 dark:text-red-200',
   };
 }
 
@@ -92,20 +92,20 @@ const BreakdownBar: FC<BreakdownBarProps> = ({
     className={cn(
       'rounded-lg border p-3',
       isWeakest
-        ? 'border-[#8F3D35]/55 bg-[#FBF4F3] dark:border-[#DF7B70]/55 dark:bg-[#211514]'
+        ? 'border-red-700/45 bg-red-50/75 dark:border-red-400/45 dark:bg-red-950/30'
         : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]',
     )}
   >
     <div className="flex flex-wrap items-center justify-between gap-2 text-[15px]">
       <div className="flex min-w-0 items-center gap-2">
-        <span className="rounded border border-[#E4CCC9] bg-[#FBF4F3] px-1.5 py-0.5 font-mono font-bold text-[#8F3D35] dark:border-[#3F2624] dark:bg-[#211514] dark:text-[#F29B91]">
+        <span className="rounded border border-[var(--subject-border)] bg-[var(--subject-tint)] px-1.5 py-0.5 font-mono font-bold text-[var(--subject-accent-ink)]">
           {label}
         </span>
         {sublabel && (
           <span className="truncate font-semibold text-[var(--text-main)]">{sublabel}</span>
         )}
         {isWeakest && (
-          <span className="shrink-0 rounded-full bg-[#8F3D35] px-2 py-0.5 text-[13.5px] font-bold text-white dark:bg-[#DF7B70] dark:text-[#121716]">
+          <span className="shrink-0 rounded-full bg-red-700 px-2 py-0.5 text-[13.5px] font-bold text-white dark:bg-red-800 dark:text-white">
             Yếu nhất
           </span>
         )}
@@ -129,7 +129,7 @@ const BreakdownBar: FC<BreakdownBarProps> = ({
             ? 'bg-[#1B5E4A] dark:bg-[#52B394]'
             : percent >= 50
               ? 'bg-amber-600 dark:bg-amber-400'
-              : 'bg-[#8F3D35] dark:bg-[#DF7B70]',
+              : 'bg-red-700 dark:bg-red-400',
         )}
         style={{ width: `${Math.min(100, percent)}%` }}
       />
@@ -184,13 +184,13 @@ export const MockExamReportPanel: FC<MockExamReportPanelProps> = ({
       <div className="space-y-5 p-4 sm:p-6">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div className="flex flex-wrap items-center gap-4">
-            <div className="flex min-w-[128px] flex-col items-center justify-center rounded-xl border border-[#E4CCC9] bg-[#FBF4F3] px-5 py-3 text-center dark:border-[#3F2624] dark:bg-[#211514]">
+            <div className="flex min-w-[128px] flex-col items-center justify-center rounded-xl border border-[var(--subject-border)] bg-[var(--subject-tint)] px-5 py-3 text-center">
               <span className="text-[13.5px] font-semibold text-[var(--text-secondary)]">
                 Điểm thang 10
               </span>
               <strong
                 data-testid="mock-exam-score-10"
-                className="mt-0.5 font-serif text-4xl font-bold text-[#8F3D35] tabular-nums dark:text-[#F29B91]"
+                className="mt-0.5 font-serif text-4xl font-bold text-[var(--subject-accent-ink)] tabular-nums"
               >
                 {report.scoreOn10.toFixed(2)}
               </strong>
@@ -222,7 +222,7 @@ export const MockExamReportPanel: FC<MockExamReportPanelProps> = ({
 
               <p className="text-[15px] text-[var(--text-secondary)]">
                 Sai{' '}
-                <strong className="font-mono text-[#8F3D35] dark:text-[#FCA5A5]">
+                <strong className="font-mono text-red-800 dark:text-red-300">
                   {report.wrongCount}
                 </strong>{' '}
                 · Bỏ trống{' '}
@@ -239,7 +239,7 @@ export const MockExamReportPanel: FC<MockExamReportPanelProps> = ({
               data-testid="add-wrong-to-book-btn"
               disabled={addableWrongCount === 0}
               onClick={onAddWrongToBook}
-              className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-[#8F3D35]/50 bg-[var(--bg-workspace)] px-4 py-2 text-[15px] font-semibold text-[#8F3D35] transition-colors hover:bg-[#FBF4F3] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#DF7B70]/50 dark:text-[#F29B91] dark:hover:bg-[#211514]"
+              className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-[var(--subject-accent)]/50 bg-[var(--bg-workspace)] px-4 py-2 text-[15px] font-semibold text-[var(--subject-accent)] transition-colors hover:bg-[var(--subject-tint)] focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
             >
               <BookmarkPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
@@ -253,7 +253,7 @@ export const MockExamReportPanel: FC<MockExamReportPanelProps> = ({
               type="button"
               data-testid="new-mock-exam-btn"
               onClick={onStartNewExam}
-              className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl bg-[#8F3D35] px-4 py-2 text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-[#753029] focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none active:scale-[0.98] dark:bg-[#DF7B70] dark:text-[#121716] dark:hover:bg-[#E99288]"
+              className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl bg-[var(--subject-accent-solid)] px-4 py-2 text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-[var(--subject-accent-solid-hover)] focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none active:scale-[0.98]"
             >
               <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Phát đề mới {examQuestionCount} câu</span>
@@ -266,7 +266,7 @@ export const MockExamReportPanel: FC<MockExamReportPanelProps> = ({
             <h3 className="text-[15px] font-bold text-[var(--text-main)]">
               {parts && parts.length > 1
                 ? `Tỉ lệ đúng theo ${parts[0]!.code.startsWith('ND') ? 'nội dung' : 'chương'} (${parts[0]!.code}–${parts[parts.length - 1]!.code})`
-                : 'Tỉ lệ đúng theo nội dung (ND1–ND5)'}
+                : 'Tỉ lệ đúng theo nội dung'}
             </h3>
             <div className="space-y-2">
               {(activeParts.length > 0 ? activeParts : report.partBreakdown).map((part) => (
@@ -320,9 +320,9 @@ export const MockExamReportPanel: FC<MockExamReportPanelProps> = ({
               aria-pressed={reviewFilter === tab.id}
               onClick={() => onReviewFilterChange(tab.id)}
               className={cn(
-                'inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-[15px] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-[#8F3D35] focus-visible:outline-none',
+                'inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-[15px] font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-[var(--subject-accent)] focus-visible:outline-none',
                 reviewFilter === tab.id
-                  ? 'border-[#8F3D35] bg-[#8F3D35] text-white dark:border-[#DF7B70] dark:bg-[#DF7B70] dark:text-[#121716]'
+                  ? 'border-[var(--subject-accent-solid)] bg-[var(--subject-accent-solid)] text-white'
                   : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
               )}
             >
@@ -343,7 +343,7 @@ export const MockExamReportPanel: FC<MockExamReportPanelProps> = ({
               <button
                 type="button"
                 onClick={onClearHistory}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[15px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[#8F3D35] dark:hover:text-[#FCA5A5]"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[15px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface)] hover:text-red-700 dark:hover:text-red-300"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Xóa lịch sử</span>
@@ -365,7 +365,7 @@ export const MockExamReportPanel: FC<MockExamReportPanelProps> = ({
                       {formatExamClock(entry.durationSecondsUsed)}
                     </p>
                   </div>
-                  <span className="shrink-0 rounded-md border border-[#E4CCC9] bg-[#FBF4F3] px-2 py-0.5 font-mono text-[15px] font-bold text-[#8F3D35] tabular-nums dark:border-[#3F2624] dark:bg-[#211514] dark:text-[#F29B91]">
+                  <span className="shrink-0 rounded-md border border-[var(--subject-border)] bg-[var(--subject-tint)] px-2 py-0.5 font-mono text-[15px] font-bold text-[var(--subject-accent-ink)] tabular-nums">
                     {entry.scoreOn10.toFixed(2)}đ
                   </span>
                 </div>
