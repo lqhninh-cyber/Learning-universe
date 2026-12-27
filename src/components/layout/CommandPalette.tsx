@@ -28,7 +28,7 @@ import {
   useState,
 } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { HERITAGE_ARTWORKS } from '@/components/home/HeritageArtShowcase';
+import { HERITAGE_ARTWORKS } from '@/components/home/heritageArtworksData';
 import { getSubjects } from '@/content-runtime/manifest';
 import { getIslandSubjectByIdOrSlug } from '@/context/island-helpers';
 import { useLayout } from '@/context/LayoutContext';

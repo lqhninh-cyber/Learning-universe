@@ -17,7 +17,7 @@ import {
   Sunrise,
   Sunset,
 } from 'lucide-react';
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { AtmosphericCanopy } from '@/components/atmosphere/AtmosphericCanopy';
 import { ActiveChapterConstellation } from '@/components/home/ActiveChapterConstellation';
@@ -27,10 +27,13 @@ import {
   GlossaryFlashcardCard,
   type ResolvedDueReviewLesson,
 } from '@/components/home/GlossaryFlashcardCard';
-import {
-  HERITAGE_ARTWORKS,
-  HeritageFallbackIllustration,
-} from '@/components/home/HeritageArtShowcase';
+import { HERITAGE_ARTWORKS } from '@/components/home/heritageArtworksData';
+
+const LazyHeritageFallbackIllustration = lazy(() =>
+  import('@/components/home/HeritageArtShowcase').then((m) => ({
+    default: m.HeritageFallbackIllustration,
+  })),
+);
 import { RecentStudioShelf } from '@/components/home/RecentStudioShelf';
 import {
   StudyPlannerWidget,
@@ -1267,7 +1270,16 @@ export function HomePage() {
                     <div className="relative shrink-0 pb-2 sm:w-52">
                       <div className="h-40 w-full overflow-hidden rounded-[20px] border border-black/[0.06] bg-[var(--bg-shell)] shadow-xs dark:border-white/[0.08]">
                         {isHeritageFallback ? (
-                          <HeritageFallbackIllustration artwork={currentHeritage} compact />
+                          <Suspense
+                            fallback={
+                              <div
+                                className="h-full w-full bg-[var(--bg-surface)]"
+                                aria-hidden="true"
+                              />
+                            }
+                          >
+                            <LazyHeritageFallbackIllustration artwork={currentHeritage} compact />
+                          </Suspense>
                         ) : (
                           <img
                             src={currentHeritage.imageSrc}

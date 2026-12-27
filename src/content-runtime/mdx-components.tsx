@@ -1,26 +1,27 @@
 import type { MDXComponents } from 'mdx/types';
-import { type ComponentPropsWithoutRef, isValidElement } from 'react';
+import { type ComponentPropsWithoutRef, isValidElement, lazy, Suspense } from 'react';
 import {
   LazyBarycentricViz,
   LazyDesarguesProjectiveViz,
   LazyEuclideanDotCrossViz,
   LazySymmetricGroupCycleViz,
 } from '@/components/viz/lazy';
+import type { DiagramRendererProps } from '@/components/diagrams/DiagramRenderer';
 import { AcademicPopover } from '@/shared/components/AcademicPopover';
 import { Sidenote } from '@/shared/components/Sidenote';
+import { Skeleton } from '@/shared/ui';
 import { Note, Remark, Warning } from './components/CalloutBlock';
 import { Cite } from './components/Cite';
 import { Counterexample, Example } from './components/ExampleBlock';
 import { Exercise, Hint, Solution } from './components/ExerciseBlock';
 import { Figure } from './components/Figure';
 import { KeyTakeaways } from './components/KeyTakeaways';
-import { Chapter0KnowledgeMap } from './components/Chapter0KnowledgeMap';
-import { Chapter1KnowledgeMap } from './components/Chapter1KnowledgeMap';
-import { Chapter3KnowledgeMap } from './components/Chapter3KnowledgeMap';
-import { Chapter5KnowledgeMap } from './components/Chapter5KnowledgeMap';
-import { Chapter6KnowledgeMap } from './components/Chapter6KnowledgeMap';
-import { Chapter7KnowledgeMap } from './components/Chapter7KnowledgeMap';
-import { DiagramRenderer } from '@/components/diagrams/DiagramRenderer';
+import type { Chapter0KnowledgeMapProps } from './components/Chapter0KnowledgeMap';
+import type { Chapter1KnowledgeMapProps } from './components/Chapter1KnowledgeMap';
+import type { Chapter3KnowledgeMapProps } from './components/Chapter3KnowledgeMap';
+import type { Chapter5KnowledgeMapProps } from './components/Chapter5KnowledgeMap';
+import type { Chapter6KnowledgeMapProps } from './components/Chapter6KnowledgeMap';
+import type { Chapter7KnowledgeMapProps } from './components/Chapter7KnowledgeMap';
 import { CayleyTable } from './components/CayleyTable';
 import { Proof } from './components/Proof';
 import { Ref } from './components/Ref';
@@ -51,6 +52,130 @@ import {
   LazyVectorArrow,
   LazyWeierstrassMTestDemo,
 } from './figure-kit/LazyFigureKit';
+
+const DiagramRendererInner = lazy(() =>
+  import('@/components/diagrams/DiagramRenderer').then((m) => ({ default: m.DiagramRenderer })),
+);
+const Chapter0KnowledgeMapInner = lazy(() =>
+  import('./components/Chapter0KnowledgeMap').then((m) => ({ default: m.Chapter0KnowledgeMap })),
+);
+const Chapter1KnowledgeMapInner = lazy(() =>
+  import('./components/Chapter1KnowledgeMap').then((m) => ({ default: m.Chapter1KnowledgeMap })),
+);
+const Chapter3KnowledgeMapInner = lazy(() =>
+  import('./components/Chapter3KnowledgeMap').then((m) => ({ default: m.Chapter3KnowledgeMap })),
+);
+const Chapter5KnowledgeMapInner = lazy(() =>
+  import('./components/Chapter5KnowledgeMap').then((m) => ({ default: m.Chapter5KnowledgeMap })),
+);
+const Chapter6KnowledgeMapInner = lazy(() =>
+  import('./components/Chapter6KnowledgeMap').then((m) => ({ default: m.Chapter6KnowledgeMap })),
+);
+const Chapter7KnowledgeMapInner = lazy(() =>
+  import('./components/Chapter7KnowledgeMap').then((m) => ({ default: m.Chapter7KnowledgeMap })),
+);
+
+function MdxVisualFallback({
+  minHeightClass,
+  label,
+}: {
+  readonly minHeightClass: string;
+  readonly label: string;
+}) {
+  return (
+    <div
+      role="status"
+      aria-label={label}
+      className={`my-6 flex w-full flex-col justify-center gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 ${minHeightClass}`}
+    >
+      <Skeleton className="h-5 w-48" />
+      <Skeleton className="h-36 w-full rounded-xl" />
+      <span className="text-xs font-medium text-[var(--text-secondary)]">{label}…</span>
+    </div>
+  );
+}
+
+function LazyDiagramRenderer(props: DiagramRendererProps) {
+  return (
+    <Suspense
+      fallback={<MdxVisualFallback minHeightClass="min-h-[260px]" label="Đang tải sơ đồ đại số" />}
+    >
+      <DiagramRendererInner {...props} />
+    </Suspense>
+  );
+}
+
+function LazyChapter0KnowledgeMap(props: Chapter0KnowledgeMapProps) {
+  return (
+    <Suspense
+      fallback={
+        <MdxVisualFallback minHeightClass="min-h-[340px]" label="Đang tải bản đồ tri thức" />
+      }
+    >
+      <Chapter0KnowledgeMapInner {...props} />
+    </Suspense>
+  );
+}
+
+function LazyChapter1KnowledgeMap(props: Chapter1KnowledgeMapProps) {
+  return (
+    <Suspense
+      fallback={
+        <MdxVisualFallback minHeightClass="min-h-[340px]" label="Đang tải bản đồ tri thức" />
+      }
+    >
+      <Chapter1KnowledgeMapInner {...props} />
+    </Suspense>
+  );
+}
+
+function LazyChapter3KnowledgeMap(props: Chapter3KnowledgeMapProps) {
+  return (
+    <Suspense
+      fallback={
+        <MdxVisualFallback minHeightClass="min-h-[340px]" label="Đang tải bản đồ tri thức" />
+      }
+    >
+      <Chapter3KnowledgeMapInner {...props} />
+    </Suspense>
+  );
+}
+
+function LazyChapter5KnowledgeMap(props: Chapter5KnowledgeMapProps) {
+  return (
+    <Suspense
+      fallback={
+        <MdxVisualFallback minHeightClass="min-h-[340px]" label="Đang tải bản đồ tri thức" />
+      }
+    >
+      <Chapter5KnowledgeMapInner {...props} />
+    </Suspense>
+  );
+}
+
+function LazyChapter6KnowledgeMap(props: Chapter6KnowledgeMapProps) {
+  return (
+    <Suspense
+      fallback={
+        <MdxVisualFallback minHeightClass="min-h-[340px]" label="Đang tải bản đồ tri thức" />
+      }
+    >
+      <Chapter6KnowledgeMapInner {...props} />
+    </Suspense>
+  );
+}
+
+function LazyChapter7KnowledgeMap(props: Chapter7KnowledgeMapProps) {
+  return (
+    <Suspense
+      fallback={
+        <MdxVisualFallback minHeightClass="min-h-[340px]" label="Đang tải bản đồ tri thức" />
+      }
+    >
+      <Chapter7KnowledgeMapInner {...props} />
+    </Suspense>
+  );
+}
 
 /**
  * Bảng ánh xạ thẻ MDX và 18 Academic Components dùng chung cho mọi bài học.
@@ -91,14 +216,14 @@ export const mdxComponents: MDXComponents = {
   AcademicTerm: AcademicPopover,
   GlossaryTerm,
   KeyTakeaways,
-  Chapter0KnowledgeMap,
-  Chapter1KnowledgeMap,
-  Chapter3KnowledgeMap,
-  Chapter5KnowledgeMap,
-  Chapter6KnowledgeMap,
-  Chapter7KnowledgeMap,
+  Chapter0KnowledgeMap: LazyChapter0KnowledgeMap,
+  Chapter1KnowledgeMap: LazyChapter1KnowledgeMap,
+  Chapter3KnowledgeMap: LazyChapter3KnowledgeMap,
+  Chapter5KnowledgeMap: LazyChapter5KnowledgeMap,
+  Chapter6KnowledgeMap: LazyChapter6KnowledgeMap,
+  Chapter7KnowledgeMap: LazyChapter7KnowledgeMap,
   CayleyTable,
-  DiagramRenderer,
+  DiagramRenderer: LazyDiagramRenderer,
 
   // 7. Figure Kit 2D tương tác cho Hình học Affine (nạp lười qua React.lazy)
   AffinePlane: LazyAffinePlane,
@@ -192,7 +317,7 @@ export const mdxComponents: MDXComponents = {
             ? childProps.children
             : String(childProps.children ?? '');
         const trimmed = code.trim();
-        return <DiagramRenderer chart={trimmed} />;
+        return <LazyDiagramRenderer chart={trimmed} />;
       }
     }
     return (

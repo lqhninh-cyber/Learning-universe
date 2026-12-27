@@ -16,11 +16,11 @@ import { Link } from 'react-router';
 import {
   HERITAGE_ARTWORKS,
   HERITAGE_CATEGORY_TABS,
-  HeritageFallbackIllustration,
   isHeritageInlineSvg,
   type HeritageArtwork,
   type HeritageCategory,
-} from '@/components/home/HeritageArtShowcase';
+} from '@/components/home/heritageArtworksData';
+import { HeritageFallbackIllustration } from '@/components/home/HeritageArtShowcase';
 import { getHeritageMathConnection } from '@/data/heritageMathConnections';
 import { ROUTES } from '@/shared/config/routes';
 import { useReducedMotion } from '@/shared/hooks/useReducedMotion';

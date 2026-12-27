@@ -9,8 +9,9 @@ import {
 } from './content-scanner.ts';
 import { extractContentSearchIndex } from './content-block-extractor.ts';
 import { validateContent } from './content-validator.ts';
+import type { NumberedBlockName } from '../schemas/blocks.ts';
 import type { ContentDiagnostics, ContentManifest } from '../schemas/manifest.ts';
-import type { VirtualSearchIndex } from '../schemas/search.ts';
+import type { IndexedBlockKind, VirtualSearchIndex } from '../schemas/search.ts';
 
 export const VIRTUAL_MANIFEST_ID = 'virtual:content-manifest';
 const RESOLVED_MANIFEST_ID = `\0${VIRTUAL_MANIFEST_ID}`;
@@ -50,10 +51,91 @@ export function generateManifestModule(
 }
 
 /**
- * Sinh mã của module ảo `virtual:search-index` chứa toàn bộ khối tri thức từ các bài MDX.
+ * Sinh mã của module ảo `virtual:search-index` dưới dạng bảng tuple nén gọn
+ * (loại bỏ lặp tên khóa JSON, `id` thừa và chuỗi `lessonId` lặp lại) rồi giải nén
+ * tại runtime về đúng cấu trúc `VirtualSearchIndex`.
  */
 export function generateSearchIndexModule(index: VirtualSearchIndex): string {
-  return `export const searchIndex = ${JSON.stringify(index)};\n`;
+  const filterKinds: readonly IndexedBlockKind[] = ['def', 'thm', 'ex'];
+  const blockKinds: readonly NumberedBlockName[] = [
+    'Definition',
+    'Theorem',
+    'Lemma',
+    'Proposition',
+    'Corollary',
+    'Example',
+    'Counterexample',
+    'Exercise',
+  ];
+  const blockLabels: readonly string[] = [
+    'Định nghĩa',
+    'Định lý',
+    'Bổ đề',
+    'Mệnh đề',
+    'Hệ quả',
+    'Ví dụ',
+    'Phản ví dụ',
+    'Bài tập',
+  ];
+
+  const lessonList = Object.values(index.lessons);
+  const lessonIndexById = new Map<string, number>();
+  const compactLessons = lessonList.map((lesson, idx) => {
+    lessonIndexById.set(lesson.lessonId, idx);
+    return [
+      lesson.lessonId,
+      lesson.subjectSlug,
+      lesson.subjectTitle,
+      lesson.chapterSlug,
+      lesson.chapterTitle,
+      lesson.lessonSlug,
+      lesson.lessonTitle,
+    ] as const;
+  });
+
+  const compactBlocks: Array<readonly unknown[]> = [];
+  for (const block of index.blocks) {
+    const lessonIdx = lessonIndexById.get(block.lessonId);
+    if (lessonIdx === undefined) {
+      continue;
+    }
+    const fkIdx = filterKinds.indexOf(block.filterKind);
+    const bkIdx = blockKinds.indexOf(block.blockKind);
+    const safeBkIdx = bkIdx >= 0 ? bkIdx : 0;
+    const label = blockLabels[safeBkIdx] ?? '';
+    const prefix = `${label} `;
+    // Nén tiền tố lặp lại ("Định nghĩa ", "Định lý ", "Bài tập "...) bằng dấu "~" ở đầu chuỗi
+    const compactTitle =
+      label.length > 0 && block.title.startsWith(prefix)
+        ? `~${block.title.slice(prefix.length)}`
+        : block.title;
+
+    const row: unknown[] = [
+      lessonIdx,
+      block.anchorId,
+      fkIdx >= 0 ? fkIdx : 0,
+      safeBkIdx,
+      compactTitle,
+      block.excerpt,
+    ];
+    if (block.keywordsText) {
+      row.push(block.keywordsText);
+    }
+    compactBlocks.push(row);
+  }
+
+  return [
+    `const L=${JSON.stringify(compactLessons)};`,
+    `const K=${JSON.stringify(filterKinds)};`,
+    `const BK=${JSON.stringify(blockKinds)};`,
+    `const LB=${JSON.stringify(blockLabels)};`,
+    `const B=${JSON.stringify(compactBlocks)};`,
+    `const lessons=Object.create(null);`,
+    `for(let i=0;i<L.length;i++){const r=L[i];lessons[r[0]]={lessonId:r[0],subjectSlug:r[1],subjectTitle:r[2],chapterSlug:r[3],chapterTitle:r[4],lessonSlug:r[5],lessonTitle:r[6]};}`,
+    `const blocks=B.map((r)=>{const lid=L[r[0]][0];const t=r[4][0]==="~"?LB[r[3]]+" "+r[4].slice(1):r[4];const e={id:lid+"#"+r[1],anchorId:r[1],filterKind:K[r[2]],blockKind:BK[r[3]],title:t,lessonId:lid,excerpt:r[5]};if(r[6])e.keywordsText=r[6];return e;});`,
+    `export const searchIndex={lessons,blocks};`,
+    '',
+  ].join('\n');
 }
 
 function report(logger: Logger, issues: readonly ContentIssue[]): void {

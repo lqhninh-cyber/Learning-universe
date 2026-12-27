@@ -22,7 +22,44 @@ import {
 import { remarkTheoremNumbering } from './remark-theorem-numbering.ts';
 import { preprocessMarkdownTables } from '../src/shared/lib/math-sanitize.ts';
 
-const MAX_EXCERPT_LENGTH = 340;
+const MAX_EXCERPT_LENGTH = 100;
+const MAX_EXAMPLE_EXCERPT_LENGTH = 76;
+const MAX_INLINE_MATH_LENGTH = 64;
+
+/**
+ * Gọt các lệnh định dạng LaTeX thừa (không mang giá trị tìm kiếm) trước khi đưa vào
+ * chỉ mục tìm kiếm, giữ nguyên nội dung toán học và đảm bảo biểu thức KaTeX hợp lệ.
+ */
+function cleanSearchMathExpression(rawMath: string): string {
+  return rawMath
+    .replace(/\\begin\{(?:array)\}\{[^}]*\}/g, ' ')
+    .replace(
+      /\\(?:begin|end)\{(?:aligned|align\*?|gather\*?|eqnarray\*?|cases|array|split|multline\*?)\}/g,
+      ' ',
+    )
+    .replace(
+      /\\(?:displaystyle|textstyle|scriptstyle|scriptscriptstyle|limits|nolimits|left|right|Biggl|Biggr|biggl|biggr|Bigl|Bigr|bigl|bigr|Bigg|bigg|Big|big|qquad|quad)\b/g,
+      ' ',
+    )
+    .replace(/\\(?:hspace|vspace|[hv]?phantom)\{[^}]*\}/g, ' ')
+    .replace(/\\[,;:!]/g, ' ')
+    .replace(/\\(?:mathrm|mathbf|textbf|textit)\{([^{}]+)\}/g, '$1')
+    .replace(/\\\\/g, ', ')
+    .replace(/(?<!\\)&/g, ' ')
+    .replace(/(?<!\\)\$/g, '\\$')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Rút gọn biểu thức toán quá dài thành chuỗi văn bản thuần an toàn (không có dấu `$`). */
+function flattenLongMathToPlainText(cleanedMath: string): string {
+  return cleanedMath
+    .replace(/\\text\{([^{}]*)\}/g, '$1')
+    .replace(/\\[a-zA-Z]+/g, ' ')
+    .replace(/[{}^_$]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 const BLOCK_FILTER_MAP: Readonly<Record<NumberedBlockName, IndexedBlockKind>> = {
   Definition: 'def',
@@ -136,10 +173,22 @@ function collectTextAndMathSegments(
       readonly children?: readonly unknown[];
     };
 
+    if (node.type === 'mdxjsEsm' || node.type === 'code' || node.type === 'html') {
+      continue;
+    }
+
     if (node.type === 'inlineMath' || node.type === 'math') {
       const rawMath = typeof node.value === 'string' ? node.value.replace(/\s+/g, ' ').trim() : '';
-      if (rawMath.length > 0) {
-        out.push({ kind: 'math', value: `$${rawMath}$` });
+      const cleanedMath = cleanSearchMathExpression(rawMath);
+      if (cleanedMath.length > 0) {
+        if (cleanedMath.length > MAX_INLINE_MATH_LENGTH) {
+          const plain = flattenLongMathToPlainText(cleanedMath);
+          if (plain.length > 0) {
+            out.push({ kind: 'text', value: plain });
+          }
+        } else {
+          out.push({ kind: 'math', value: `$${cleanedMath}$` });
+        }
       }
       continue;
     }
@@ -354,11 +403,17 @@ export function extractContentSearchIndex(
 
           const rawTitle = getJsxStringAttribute(jsx, 'title');
           const original = getJsxStringAttribute(jsx, 'original');
-          const excerpt = buildCleanBlockExcerpt(jsx.children);
+          const excerptLimit =
+            filterKind === 'ex' ? MAX_EXAMPLE_EXCERPT_LENGTH : MAX_EXCERPT_LENGTH;
+          const excerpt = buildCleanBlockExcerpt(jsx.children, excerptLimit);
           const title = formatBlockTitle(spec.label, number, rawTitle);
 
+          const normalizedExisting = `${title} ${excerpt}`.toLowerCase();
           const keywordsParts = [original].filter(
-            (part): part is string => typeof part === 'string' && part.trim().length > 0,
+            (part): part is string =>
+              typeof part === 'string' &&
+              part.trim().length > 0 &&
+              !normalizedExisting.includes(part.trim().toLowerCase()),
           );
 
           lessonBlocks.push({

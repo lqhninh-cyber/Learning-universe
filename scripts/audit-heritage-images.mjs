@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Kiểm toán tự động 40 ảnh Di sản trong `src/components/home/HeritageArtShowcase.tsx`.
+ * Kiểm toán tự động 40 ảnh Di sản trong `src/components/home/heritageArtworksData.ts`.
  *
  * - Kiểm tra đủ 40 mục không trùng URL.
  * - Với đường dẫn nội bộ (`/assets/...`): kiểm tra file tồn tại trong `public/`.
@@ -13,7 +13,7 @@ import path from 'node:path';
 import process from 'node:process';
 
 const ROOT_DIR = process.cwd();
-const HERITAGE_SOURCE = path.resolve(ROOT_DIR, 'src/components/home/HeritageArtShowcase.tsx');
+const HERITAGE_SOURCE = path.resolve(ROOT_DIR, 'src/components/home/heritageArtworksData.ts');
 const PUBLIC_DIR = path.resolve(ROOT_DIR, 'public');
 
 const REQUEST_TIMEOUT_MS = 8000;
@@ -26,7 +26,7 @@ const USER_AGENT =
 function extractHeritageItems(sourceText) {
   const arrayStart = sourceText.indexOf('export const HERITAGE_ARTWORKS');
   if (arrayStart === -1) {
-    throw new Error('Không tìm thấy mảng HERITAGE_ARTWORKS trong HeritageArtShowcase.tsx');
+    throw new Error('Không tìm thấy mảng HERITAGE_ARTWORKS trong heritageArtworksData.ts');
   }
   const arraySlice = sourceText.slice(arrayStart);
   const endMarker = arraySlice.indexOf('] as const;');

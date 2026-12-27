@@ -11,32 +11,14 @@ export {
 } from './components/ExerciseBlock';
 export { Figure, type FigureProps } from './components/Figure';
 export { KeyTakeaways, type KeyTakeawaysProps } from './components/KeyTakeaways';
-export {
-  Chapter0KnowledgeMap,
-  type Chapter0KnowledgeMapProps,
-} from './components/Chapter0KnowledgeMap';
-export {
-  Chapter1KnowledgeMap,
-  type Chapter1KnowledgeMapProps,
-} from './components/Chapter1KnowledgeMap';
-export {
-  Chapter3KnowledgeMap,
-  type Chapter3KnowledgeMapProps,
-} from './components/Chapter3KnowledgeMap';
-export {
-  Chapter5KnowledgeMap,
-  type Chapter5KnowledgeMapProps,
-} from './components/Chapter5KnowledgeMap';
-export {
-  Chapter6KnowledgeMap,
-  type Chapter6KnowledgeMapProps,
-} from './components/Chapter6KnowledgeMap';
-export {
-  Chapter7KnowledgeMap,
-  type Chapter7KnowledgeMapProps,
-} from './components/Chapter7KnowledgeMap';
+export type { Chapter0KnowledgeMapProps } from './components/Chapter0KnowledgeMap';
+export type { Chapter1KnowledgeMapProps } from './components/Chapter1KnowledgeMap';
+export type { Chapter3KnowledgeMapProps } from './components/Chapter3KnowledgeMap';
+export type { Chapter5KnowledgeMapProps } from './components/Chapter5KnowledgeMap';
+export type { Chapter6KnowledgeMapProps } from './components/Chapter6KnowledgeMap';
+export type { Chapter7KnowledgeMapProps } from './components/Chapter7KnowledgeMap';
 export { CayleyTable, type CayleyTableProps } from './components/CayleyTable';
-export { DiagramRenderer, type DiagramRendererProps } from '@/components/diagrams/DiagramRenderer';
+export type { DiagramRendererProps } from '@/components/diagrams/DiagramRenderer';
 export { Proof, type ProofProps } from './components/Proof';
 export {
   clampProofStep,

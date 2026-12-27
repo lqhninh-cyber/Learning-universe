@@ -1,18 +1,18 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { BibliographyEntry } from '@schemas/index';
+import { DiagramRenderer } from '@/components/diagrams/DiagramRenderer';
+import { Chapter0KnowledgeMap } from './components/Chapter0KnowledgeMap';
+import { Chapter1KnowledgeMap } from './components/Chapter1KnowledgeMap';
+import { Chapter3KnowledgeMap } from './components/Chapter3KnowledgeMap';
+import { Chapter5KnowledgeMap } from './components/Chapter5KnowledgeMap';
+import { Chapter6KnowledgeMap } from './components/Chapter6KnowledgeMap';
+import { Chapter7KnowledgeMap } from './components/Chapter7KnowledgeMap';
 import {
   CayleyTable,
-  Chapter0KnowledgeMap,
-  Chapter1KnowledgeMap,
-  Chapter3KnowledgeMap,
-  Chapter5KnowledgeMap,
-  Chapter6KnowledgeMap,
-  Chapter7KnowledgeMap,
   Cite,
   Definition,
-  DiagramRenderer,
   getLessonById,
   getLessonBySlug,
   getManifest,
@@ -260,52 +260,64 @@ describe('Giai đoạn 2 — Runtime Content Engine, KaTeX & Academic Components
   });
 
   it('nạp và kết xuất thành công bài tổng kết các Chương 0, 1, 3, 5, 6, 7', async () => {
-    // 1. Kiểm tra Bài tổng kết Chương 0 (Native Knowledge Map)
+    // 1. Kiểm tra Bài tổng kết Chương 0 (Native Knowledge Map — nạp lazy)
     const moduleC0 = await loadLessonModule('bai-tap-va-tong-ket-chuong-0');
     expect(moduleC0).toBeDefined();
     const { container: containerC0 } = render(
       <LessonMdxView Content={moduleC0.default} lessonMeta={moduleC0.lessonMeta} />,
     );
-    expect(containerC0.querySelector('[data-testid="chapter0-knowledge-map"]')).not.toBeNull();
+    await waitFor(() => {
+      expect(containerC0.querySelector('[data-testid="chapter0-knowledge-map"]')).not.toBeNull();
+    });
 
-    // 2. Kiểm tra Bài tổng kết Chương 1 (Native Knowledge Map)
+    // 2. Kiểm tra Bài tổng kết Chương 1 (Native Knowledge Map — nạp lazy)
     const moduleC1 = await loadLessonModule('bai-tap-va-tong-ket-chuong-1');
     expect(moduleC1).toBeDefined();
     const { container: containerC1 } = render(
       <LessonMdxView Content={moduleC1.default} lessonMeta={moduleC1.lessonMeta} />,
     );
-    expect(containerC1.querySelector('[data-testid="chapter1-knowledge-map"]')).not.toBeNull();
+    await waitFor(() => {
+      expect(containerC1.querySelector('[data-testid="chapter1-knowledge-map"]')).not.toBeNull();
+    });
 
-    // 3. Kiểm tra Bài tổng kết Chương 3 (Native Knowledge Map)
+    // 3. Kiểm tra Bài tổng kết Chương 3 (Native Knowledge Map — nạp lazy)
     const moduleC3 = await loadLessonModule('bai-tap-va-tong-ket-chuong-3');
     expect(moduleC3).toBeDefined();
     const { container: containerC3 } = render(
       <LessonMdxView Content={moduleC3.default} lessonMeta={moduleC3.lessonMeta} />,
     );
-    expect(containerC3.querySelector('[data-testid="chapter3-knowledge-map"]')).not.toBeNull();
+    await waitFor(() => {
+      expect(containerC3.querySelector('[data-testid="chapter3-knowledge-map"]')).not.toBeNull();
+    });
 
-    // 4. Kiểm tra Bài tổng kết Chương 5 (Native Knowledge Map)
+    // 4. Kiểm tra Bài tổng kết Chương 5 (Native Knowledge Map — nạp lazy)
     const moduleC5 = await loadLessonModule('bai-tap-chuong-5-va-tong-ket-phan-nhom');
     expect(moduleC5).toBeDefined();
     const { container: containerC5 } = render(
       <LessonMdxView Content={moduleC5.default} lessonMeta={moduleC5.lessonMeta} />,
     );
-    expect(containerC5.querySelector('[data-testid="chapter5-knowledge-map"]')).not.toBeNull();
+    await waitFor(() => {
+      expect(containerC5.querySelector('[data-testid="chapter5-knowledge-map"]')).not.toBeNull();
+    });
 
-    // 5. Kiểm tra Bài tổng kết Chương 6 (Native Knowledge Map)
+    // 5. Kiểm tra Bài tổng kết Chương 6 (Native Knowledge Map — nạp lazy)
     const moduleC6 = await loadLessonModule('bai-tap-va-tong-ket-chuong-6');
     expect(moduleC6).toBeDefined();
     const { container: containerC6 } = render(
       <LessonMdxView Content={moduleC6.default} lessonMeta={moduleC6.lessonMeta} />,
     );
-    expect(containerC6.querySelector('[data-testid="chapter6-knowledge-map"]')).not.toBeNull();
+    await waitFor(() => {
+      expect(containerC6.querySelector('[data-testid="chapter6-knowledge-map"]')).not.toBeNull();
+    });
 
-    // 6. Kiểm tra Bài tổng kết Chương 7 (Native Knowledge Map)
+    // 6. Kiểm tra Bài tổng kết Chương 7 (Native Knowledge Map — nạp lazy)
     const moduleC7 = await loadLessonModule('bai-tap-va-tong-ket-chuong-7');
     expect(moduleC7).toBeDefined();
     const { container: containerC7 } = render(
       <LessonMdxView Content={moduleC7.default} lessonMeta={moduleC7.lessonMeta} />,
     );
-    expect(containerC7.querySelector('[data-testid="chapter7-knowledge-map"]')).not.toBeNull();
+    await waitFor(() => {
+      expect(containerC7.querySelector('[data-testid="chapter7-knowledge-map"]')).not.toBeNull();
+    });
   }, 45000);
 });
