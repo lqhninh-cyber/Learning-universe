@@ -16,22 +16,70 @@ export const GDH_QUIZ_STORAGE_KEY = 'learning-universe-gdh-quiz-v1';
 export const WRONG_BOOK_GRADUATION_STREAK = 2;
 export const MAX_MOCK_EXAM_HISTORY = 30;
 
-const VALID_SCOPES: ReadonlySet<QuizScopeFilter> = new Set<QuizScopeFilter>([
+const BASE_QUIZ_SCOPES: ReadonlySet<string> = new Set<string>([
   'all',
   'final-focus',
   'top-100',
   'tier-1',
   'supplemental-new',
-  'part-1',
-  'part-2',
-  'part-3',
-  'part-4',
-  'part-5',
-  'part-6',
-  'part-7',
-  'part-8',
   'wrong-book',
 ]);
+
+const PART_SCOPE_PATTERN = /^part-[1-9]\d*$/;
+
+export interface QuizScopeSource {
+  readonly parts?: readonly { readonly id: number }[];
+  readonly bankSummary?: { readonly partCount: number };
+  readonly showFinalFocusFilter?: boolean;
+  readonly featuredFilter?: { readonly key: string };
+}
+
+/**
+ * Sinh tập phạm vi câu hỏi hợp lệ động theo cấu hình học phần hoặc `meta.parts` của ngân hàng
+ * (không khóa cứng `part-1..8`).
+ */
+export function getValidScopesForCourse(
+  course?: QuizScopeSource | null,
+): ReadonlySet<QuizScopeFilter> {
+  const scopes = new Set<QuizScopeFilter>(['all', 'tier-1', 'supplemental-new', 'wrong-book']);
+
+  if (!course || course.showFinalFocusFilter !== false) {
+    scopes.add('final-focus');
+  }
+  if (!course || Boolean(course.featuredFilter)) {
+    scopes.add('top-100');
+  }
+
+  if (course?.parts && course.parts.length > 0) {
+    for (const part of course.parts) {
+      if (Number.isInteger(part.id) && part.id >= 1) {
+        scopes.add(`part-${part.id}`);
+      }
+    }
+  } else {
+    const partCount = course?.bankSummary?.partCount ?? 0;
+    for (let i = 1; i <= partCount; i += 1) {
+      scopes.add(`part-${i}`);
+    }
+  }
+
+  return scopes;
+}
+
+/**
+ * Kiểm tra chuỗi có phải phạm vi câu hỏi hợp lệ hay không.
+ * Nếu truyền `course`, kiểm tra chính xác theo danh sách phạm vi của môn học đó.
+ */
+export function isValidQuizScope(
+  value: unknown,
+  course?: QuizScopeSource | null,
+): value is QuizScopeFilter {
+  if (typeof value !== 'string') return false;
+  if (course) {
+    return getValidScopesForCourse(course).has(value as QuizScopeFilter);
+  }
+  return BASE_QUIZ_SCOPES.has(value) || PART_SCOPE_PATTERN.test(value);
+}
 
 export const DEFAULT_GDH_QUIZ_PREFERENCES: GdhQuizPreferences = {
   lastMode: 'practice',
@@ -62,7 +110,7 @@ function isValidMode(value: unknown): value is QuizMode {
 }
 
 function isValidScope(value: unknown): value is QuizScopeFilter {
-  return typeof value === 'string' && VALID_SCOPES.has(value as QuizScopeFilter);
+  return isValidQuizScope(value);
 }
 
 function toFiniteNonNegInt(value: unknown, fallback = 0): number {

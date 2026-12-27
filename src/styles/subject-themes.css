@@ -162,3 +162,43 @@
   --subject-surface: #211514;
   --subject-border: #3f2624;
 }
+
+/* Môn 5: Pháp luật đại cương (PLĐC) — Chàm Lam Pháp Lý (#264B7A | hover #1D3B61 | tint #EDF3FA | dark #7EAEE6 / solid #2B548A) */
+[data-subject='phap-luat-dai-cuong'],
+[data-subject='pldc'] {
+  --subject-hue: 248;
+  --subject-accent: #264b7a;
+  --subject-accent-hover: #1d3b61;
+  --subject-accent-ink: #1d3b61;
+  --subject-accent-solid: #264b7a;
+  --subject-tint: #edf3fa;
+  --subject-surface: #edf3fa;
+  --subject-border: #c5d6ec;
+  --subject-dark: #7eaee6;
+  --subject-50: oklch(0.968 0.012 248);
+  --subject-100: oklch(0.935 0.025 248);
+  --subject-200: oklch(0.872 0.048 248);
+  --subject-300: oklch(0.772 0.075 248);
+  --subject-400: oklch(0.655 0.095 248);
+  --subject-500: oklch(0.54 0.105 248);
+  --subject-600: oklch(0.445 0.098 248);
+  --subject-700: oklch(0.375 0.084 248);
+  --subject-800: oklch(0.315 0.068 248);
+  --subject-900: oklch(0.26 0.052 248);
+  --subject-950: oklch(0.195 0.036 248);
+}
+
+.dark [data-subject='phap-luat-dai-cuong'],
+.dark [data-subject='pldc'],
+[data-theme='dark'] [data-subject='phap-luat-dai-cuong'],
+[data-theme='dark'] [data-subject='pldc'],
+[data-reading-theme='dark'] [data-subject='phap-luat-dai-cuong'],
+[data-reading-theme='dark'] [data-subject='pldc'] {
+  --subject-accent: #7eaee6;
+  --subject-accent-hover: #9bc1ee;
+  --subject-accent-ink: #a9cbf2;
+  --subject-accent-solid: #2b548a;
+  --subject-tint: #131b26;
+  --subject-surface: #131b26;
+  --subject-border: #253852;
+}

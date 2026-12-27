@@ -288,7 +288,8 @@ describe('Phân hệ Pháp luật đại cương (POLI1903) — Ngân hàng 334 
     expect(screen.getByText('POLI1903')).toBeInTheDocument();
     expect(screen.getByText(/Ôn tập và thi thử Pháp luật đại cương/i)).toBeInTheDocument();
     expect(screen.getByTestId('mode-tab-exam')).toHaveTextContent('Thi thử A.2.1');
-    expect(PLDC_COURSE_CONFIG.studyGuide).toBeUndefined();
+    expect(PLDC_COURSE_CONFIG.hasStudyGuide).toBe(false);
+    expect(PLDC_COURSE_CONFIG.loadStudyGuide).toBeUndefined();
     expect(screen.queryByTestId('mode-tab-study-guide')).not.toBeInTheDocument();
     expect(screen.queryByText(/Tổng hợp kiến thức/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Tổng hợp A2\.4/i)).not.toBeInTheDocument();

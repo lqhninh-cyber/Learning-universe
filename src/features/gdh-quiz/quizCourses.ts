@@ -1,9 +1,39 @@
-import gdhStudyGuideJson from '@/data/gdh-study-guide.json';
 import { ROUTES } from '@/shared/config/routes';
+import type { SubjectThemeId } from '@/shared/theme/subject-themes';
 import { gdhQuizBankLoader, pldcQuizBankLoader, type QuizBankLoader } from './quizLoader';
+import { getValidScopesForCourse, isValidQuizScope, type QuizScopeSource } from './quizStorage';
 import type { GdhQuizBank, QuizScopeFilter, StudyGuideData } from './types';
 
-export const GDH_STUDY_GUIDE: StudyGuideData = gdhStudyGuideJson;
+export { getValidScopesForCourse, isValidQuizScope, type QuizScopeSource };
+
+let cachedGdhStudyGuide: StudyGuideData | null = null;
+let inflightGdhStudyGuide: Promise<StudyGuideData> | null = null;
+
+/** Trả về dữ liệu Tổng hợp kiến thức GDH nếu đã được nạp lazy trước đó. */
+export function getCachedGdhStudyGuide(): StudyGuideData | null {
+  return cachedGdhStudyGuide;
+}
+
+/**
+ * Nạp lazy tệp `gdh-study-guide.json` (tách thành chunk độc lập, chỉ tải khi mở tab tóm tắt).
+ */
+export function loadGdhStudyGuide(): Promise<StudyGuideData> {
+  if (cachedGdhStudyGuide) {
+    return Promise.resolve(cachedGdhStudyGuide);
+  }
+  if (!inflightGdhStudyGuide) {
+    inflightGdhStudyGuide = import('@/data/gdh-study-guide.json')
+      .then((mod) => {
+        const data = (mod.default ?? mod) as StudyGuideData;
+        cachedGdhStudyGuide = data;
+        return data;
+      })
+      .finally(() => {
+        inflightGdhStudyGuide = null;
+      });
+  }
+  return inflightGdhStudyGuide;
+}
 
 export type QuizCourseId = 'gdh' | 'pldc';
 
@@ -132,6 +162,8 @@ export const GDH_TOP_100_IDS: readonly string[] = [
 export interface QuizCourseConfig {
   readonly courseId: QuizCourseId;
   readonly courseCode: string;
+  /** Danh sách slug / alias hợp lệ trỏ tới học phần (so khớp không phân biệt hoa/thường). */
+  readonly slugs: readonly string[];
   readonly title: string;
   readonly backLink: string;
   readonly backLabel: string;
@@ -144,6 +176,8 @@ export interface QuizCourseConfig {
   readonly mockExamConfig: QuizMockExamConfig;
   /** Số liệu tóm tắt hiển thị ở thẻ học phần (không cần nạp tệp JSON; có test đối chiếu với ngân hàng). */
   readonly bankSummary: { readonly totalQuestions: number; readonly partCount: number };
+  /** Danh sách phần/chương tùy chọn để sinh phạm vi động (nếu chưa có sẽ dùng `bankSummary.partCount`). */
+  readonly parts?: readonly { readonly id: number }[];
   /** Hiển thị nút lọc "Trọng tâm" (chỉ khi một phần nội dung không thi cuối kỳ). */
   readonly showFinalFocusFilter: boolean;
   readonly finalFocusLabel: string;
@@ -152,12 +186,15 @@ export interface QuizCourseConfig {
   readonly featuredFilter?: QuizFeaturedFilter;
   /** Phạm vi mặc định khi chưa có tùy chọn nào được lưu. */
   readonly defaultScope: QuizScopeFilter;
-  /** Slug chủ đề giao diện (màu nền, khí quyển). */
-  readonly themeSlug: 'giao-duc-hoc';
+  /** Slug chủ đề giao diện (màu nền, khí quyển, biến CSS `--subject-*`). */
+  readonly themeSlug: SubjectThemeId;
   /** Nhãn phạm vi "Tất cả" (tooltip). */
   readonly allScopeTooltip: string;
-  /** Dữ liệu tổng hợp kiến thức trọng tâm cuối kỳ (chỉ hiển thị tab khi được cấu hình). */
-  readonly studyGuide?: StudyGuideData;
+  /** Cờ nhẹ báo học phần có tab Tổng hợp kiến thức hay không (không cần nạp JSON trước). */
+  readonly hasStudyGuide: boolean;
+  /** Bộ nạp lazy dữ liệu tổng hợp kiến thức cuối kỳ (chỉ tải khi người dùng mở tab). */
+  readonly loadStudyGuide?: () => Promise<StudyGuideData>;
+  readonly getCachedStudyGuide?: () => StudyGuideData | null;
   readonly loadBank: () => Promise<GdhQuizBank>;
   readonly getCachedBank: () => GdhQuizBank | null;
 }
@@ -185,6 +222,7 @@ function fromLoader(loader: QuizBankLoader) {
 export const GDH_COURSE_CONFIG: QuizCourseConfig = {
   courseId: 'gdh',
   courseCode: 'EDUC2802',
+  slugs: ['giao-duc-hoc', 'gdh', 'educ2802', 'pedagogy'],
   title: 'Giáo dục học',
   backLink: ROUTES.subjectOverview('giao-duc-hoc'),
   backLabel: 'Giáo dục học',
@@ -206,13 +244,16 @@ export const GDH_COURSE_CONFIG: QuizCourseConfig = {
   defaultScope: 'final-focus',
   themeSlug: 'giao-duc-hoc',
   allScopeTooltip: 'Toàn bộ ngân hàng câu hỏi EDUC2802',
-  studyGuide: GDH_STUDY_GUIDE,
+  hasStudyGuide: true,
+  loadStudyGuide: loadGdhStudyGuide,
+  getCachedStudyGuide: getCachedGdhStudyGuide,
   ...fromLoader(gdhQuizBankLoader),
 };
 
 export const PLDC_COURSE_CONFIG: QuizCourseConfig = {
   courseId: 'pldc',
   courseCode: 'POLI1903',
+  slugs: ['phap-luat-dai-cuong', 'pldc', 'poli1903'],
   title: 'Pháp luật đại cương',
   backLink: ROUTES.learningSpace,
   backLabel: 'Không gian học tập',
@@ -226,8 +267,9 @@ export const PLDC_COURSE_CONFIG: QuizCourseConfig = {
   finalFocusLabel: 'Thi cuối kỳ',
   finalFocusTooltip: 'Câu thi kết thúc học phần',
   defaultScope: 'all',
-  themeSlug: 'giao-duc-hoc',
+  themeSlug: 'phap-luat-dai-cuong',
   allScopeTooltip: 'Toàn bộ ngân hàng câu hỏi POLI1903',
+  hasStudyGuide: false,
   ...fromLoader(pldcQuizBankLoader),
 };
 
@@ -235,3 +277,25 @@ export const QUIZ_COURSE_CONFIGS: Readonly<Record<QuizCourseId, QuizCourseConfig
   gdh: GDH_COURSE_CONFIG,
   pldc: PLDC_COURSE_CONFIG,
 };
+
+/**
+ * Tra cứu cấu hình học phần trắc nghiệm theo `subjectSlug` hoặc mã học phần (không phân biệt hoa/thường).
+ * Trả về `null` nếu học phần chưa đăng ký ngân hàng trắc nghiệm (tuyệt đối không fallback về GDH).
+ */
+export function getQuizCourseBySlug(subjectSlug?: string | null): QuizCourseConfig | null {
+  const normalized = subjectSlug?.trim().toLowerCase();
+  if (!normalized) return null;
+
+  for (const config of Object.values(QUIZ_COURSE_CONFIGS)) {
+    if (
+      config.courseId.toLowerCase() === normalized ||
+      config.courseCode.toLowerCase() === normalized ||
+      config.themeSlug.toLowerCase() === normalized ||
+      config.slugs.some((slug) => slug.toLowerCase() === normalized)
+    ) {
+      return config;
+    }
+  }
+
+  return null;
+}

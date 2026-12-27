@@ -10,11 +10,11 @@ import {
   filterQuizQuestions,
   GDH_COURSE_CONFIG,
   GDH_QUIZ_STORAGE_KEY,
-  GDH_STUDY_GUIDE,
   GDH_TOP_100_IDS,
   GdhQuizWorkspace,
   gradeMockExam,
   loadGdhQuizBank,
+  loadGdhStudyGuide,
   loadGdhQuizState,
   normalizeMapFilter,
   parseStudyGuideText,
@@ -748,7 +748,7 @@ describe('GdhStudyGuide — Tab Tổng hợp kiến thức (ND1–ND5), Lọc A2
   });
 
   it('mặc định mở ND2, hiển thị đủ 5 phần ND1–ND5 (62, 128, 118, 72, 65), hỗ trợ lọc Chỉ A2.4, Active Recall và ẩn hàng chip rỗng ở nd3-5', async () => {
-    const bank = await loadGdhQuizBank();
+    const [bank, studyGuide] = await Promise.all([loadGdhQuizBank(), loadGdhStudyGuide()]);
 
     render(
       <MemoryRouter>
@@ -756,7 +756,7 @@ describe('GdhStudyGuide — Tab Tổng hợp kiến thức (ND1–ND5), Lọc A2
           initialBank={bank}
           initialMode="practice"
           initialScope="final-focus"
-          studyGuide={GDH_STUDY_GUIDE}
+          studyGuide={studyGuide}
         />
       </MemoryRouter>,
     );
@@ -875,7 +875,7 @@ describe('GdhStudyGuide — Tab Tổng hợp kiến thức (ND1–ND5), Lọc A2
   });
 
   it('click Luyện ngay phần này ở ND1/ND3/ND5 và click chip ND1 (gdh-003), ND2 (gdh-053), ND5 (gdh-036) nhảy đúng câu dù đang bật lọc A2.4 hoặc Top 100', async () => {
-    const bank = await loadGdhQuizBank();
+    const [bank, studyGuide] = await Promise.all([loadGdhQuizBank(), loadGdhStudyGuide()]);
 
     render(
       <MemoryRouter>
@@ -883,7 +883,7 @@ describe('GdhStudyGuide — Tab Tổng hợp kiến thức (ND1–ND5), Lọc A2
           initialBank={bank}
           initialMode="study-guide"
           initialScope="final-focus"
-          studyGuide={GDH_STUDY_GUIDE}
+          studyGuide={studyGuide}
         />
       </MemoryRouter>,
     );

@@ -180,8 +180,8 @@ export const routes: RouteObject[] = [
           {
             path: 'trac-nghiem',
             lazy: async () => {
-              const { GdhQuizPage } = await import('@/pages/gdh-quiz/GdhQuizPage');
-              return { Component: GdhQuizPage };
+              const { DynamicSubjectQuizPage } = await import('@/pages/gdh-quiz/GdhQuizPage');
+              return { Component: DynamicSubjectQuizPage };
             },
           },
           {
@@ -222,8 +222,8 @@ export const routes: RouteObject[] = [
           {
             path: 'trac-nghiem',
             lazy: async () => {
-              const { GdhQuizPage } = await import('@/pages/gdh-quiz/GdhQuizPage');
-              return { Component: GdhQuizPage };
+              const { DynamicSubjectQuizPage } = await import('@/pages/gdh-quiz/GdhQuizPage');
+              return { Component: DynamicSubjectQuizPage };
             },
           },
           {

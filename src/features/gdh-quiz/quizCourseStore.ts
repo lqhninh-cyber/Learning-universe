@@ -8,6 +8,7 @@ import {
   createDefaultQuizPersistedState,
   GDH_EXAM_SESSION_STORAGE_KEY,
   GDH_QUIZ_STORAGE_KEY,
+  getValidScopesForCourse,
   loadExamSession,
   loadGdhQuizState,
   parseProgressBackup,
@@ -100,15 +101,26 @@ export interface QuizCourseStore {
 export function createCourseQuizStore(
   config: Pick<
     QuizCourseConfig,
-    'storagePrefix' | 'backupAppId' | 'defaultScope' | 'featuredFilter' | 'studyGuide'
+    | 'storagePrefix'
+    | 'backupAppId'
+    | 'defaultScope'
+    | 'featuredFilter'
+    | 'hasStudyGuide'
+    | 'showFinalFocusFilter'
+    | 'bankSummary'
+    | 'parts'
   >,
   base: SyncSafeStorage = safeStorage,
 ): QuizCourseStore {
   const storage = createCourseStorage(config, base);
+  const validScopes = getValidScopesForCourse(config);
   const normalizeScopeForCourse = (scope: GdhQuizPersistedState['preferences']['scope']) => {
     const invalidFinalFocus = config.defaultScope !== 'final-focus' && scope === 'final-focus';
     const invalidFeatured = !config.featuredFilter && scope === 'top-100';
-    return invalidFinalFocus || invalidFeatured ? config.defaultScope : scope;
+    if (invalidFinalFocus || invalidFeatured || !validScopes.has(scope)) {
+      return config.defaultScope;
+    }
+    return scope;
   };
 
   return {
@@ -118,7 +130,7 @@ export function createCourseQuizStore(
         const state = loadGdhQuizState(storage);
         const nextScope = normalizeScopeForCourse(state.preferences.scope);
         const nextMode =
-          state.preferences.lastMode === 'study-guide' && !config.studyGuide
+          state.preferences.lastMode === 'study-guide' && !config.hasStudyGuide
             ? 'practice'
             : state.preferences.lastMode;
         if (nextScope !== state.preferences.scope || nextMode !== state.preferences.lastMode) {

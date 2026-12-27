@@ -5,7 +5,8 @@ export type SubjectThemeId =
   | 'algebraic-structures'
   | 'affine-geometry'
   | 'single-variable-calculus'
-  | 'giao-duc-hoc';
+  | 'giao-duc-hoc'
+  | 'phap-luat-dai-cuong';
 
 export interface SubjectThemeMeta {
   readonly id: SubjectThemeId;
@@ -54,6 +55,14 @@ export const SUBJECT_THEMES: Record<SubjectThemeId, SubjectThemeMeta> = {
     description:
       'Tông Đá Đất Nung thể hiện lý luận nhân cách, chuẩn nghề nghiệp và nghiệp vụ sư phạm.',
   },
+  'phap-luat-dai-cuong': {
+    id: 'phap-luat-dai-cuong',
+    name: 'Pháp luật đại cương',
+    shortName: 'PLĐC',
+    hue: 248,
+    description:
+      'Tông Chàm Lam Pháp Lý (Legal Indigo–Cobalt) thể hiện tính chuẩn mực, minh bạch và kỷ cương pháp quyền.',
+  },
 } as const;
 
 export const SubjectThemeContext = createContext<SubjectThemeId>('default');
@@ -67,7 +76,12 @@ const SLUG_TO_THEME_ID: Readonly<Record<string, SubjectThemeId>> = {
   'single-variable-calculus': 'single-variable-calculus',
   'giai-tich-ham-mot-bien': 'single-variable-calculus',
   'giao-duc-hoc': 'giao-duc-hoc',
+  gdh: 'giao-duc-hoc',
+  educ2802: 'giao-duc-hoc',
   pedagogy: 'giao-duc-hoc',
+  'phap-luat-dai-cuong': 'phap-luat-dai-cuong',
+  pldc: 'phap-luat-dai-cuong',
+  poli1903: 'phap-luat-dai-cuong',
 };
 
 export function isSubjectThemeId(value: string): value is SubjectThemeId {
@@ -81,7 +95,8 @@ export function resolveSubjectThemeId(subjectOrSlug?: string | null): SubjectThe
   if (!subjectOrSlug) {
     return 'default';
   }
-  return SLUG_TO_THEME_ID[subjectOrSlug] ?? 'default';
+  const normalized = subjectOrSlug.trim().toLowerCase();
+  return SLUG_TO_THEME_ID[normalized] ?? 'default';
 }
 
 export function useSubjectTheme(): SubjectThemeMeta {

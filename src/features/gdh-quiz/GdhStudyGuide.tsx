@@ -13,9 +13,10 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { type FC, Fragment, useCallback, useMemo, useState } from 'react';
+import { type FC, Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { matchesVietnameseQuery } from '@/shared/lib/vietnamese';
+import { Skeleton } from '@/shared/ui';
 import {
   type KeyedStudyGuideToken,
   parseStudyGuideData,
@@ -25,7 +26,8 @@ import {
 import type { StudyGuideData } from './types';
 
 export interface GdhStudyGuideProps {
-  readonly studyGuide: StudyGuideData;
+  readonly studyGuide?: StudyGuideData | null;
+  readonly loadStudyGuide?: () => Promise<StudyGuideData>;
   readonly onPracticePart: (part: number) => void;
   readonly onJumpToQuestion: (questionId: string) => void;
 }
@@ -281,23 +283,55 @@ const StudyGuideSectionCard: FC<SectionCardProps> = ({
 
 export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
   studyGuide,
+  loadStudyGuide,
   onPracticePart,
   onJumpToQuestion,
 }) => {
+  const [loadedGuide, setLoadedGuide] = useState<StudyGuideData | null>(() => studyGuide ?? null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadNonce, setReloadNonce] = useState<number>(0);
+
+  const effectiveGuide = studyGuide ?? loadedGuide;
+
+  useEffect(() => {
+    if (studyGuide || loadedGuide || !loadStudyGuide) return;
+    let cancelled = false;
+    void loadStudyGuide()
+      .then((data) => {
+        if (!cancelled) {
+          setLoadedGuide(data);
+          setLoadError(null);
+        }
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setLoadError(
+            err instanceof Error
+              ? err.message
+              : 'Không thể tải tài liệu tổng hợp kiến thức. Vui lòng thử lại.',
+          );
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [loadStudyGuide, loadedGuide, reloadNonce, studyGuide]);
+
   const parsedParts = useMemo<readonly ParsedStudyGuidePart[]>(
-    () => parseStudyGuideData(studyGuide),
-    [studyGuide],
+    () => parseStudyGuideData(effectiveGuide),
+    [effectiveGuide],
   );
 
-  const examCode = studyGuide?.meta?.examCode || 'A2.4';
-  const scopeNote = studyGuide?.meta?.scopeNote;
+  const examCode = effectiveGuide?.meta?.examCode || 'A2.4';
+  const scopeNote = effectiveGuide?.meta?.scopeNote;
 
   const defaultFocusPartNum = useMemo<number>(
     () => parsedParts.find((part) => part.isFinalFocus)?.part ?? parsedParts[0]?.part ?? 2,
     [parsedParts],
   );
 
-  const [activePartNum, setActivePartNum] = useState<number>(() => defaultFocusPartNum);
+  const [selectedPartNum, setSelectedPartNum] = useState<number | null>(null);
+  const activePartNum = selectedPartNum ?? defaultFocusPartNum;
   const [a24Only, setA24Only] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [recallMode, setRecallMode] = useState<boolean>(false);
@@ -355,7 +389,7 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
   }, [activeKeywordKeys, revealedKeys]);
 
   const handleSelectPart = useCallback((partNumber: number) => {
-    setActivePartNum(partNumber);
+    setSelectedPartNum(partNumber);
     setRevealedKeys(new Set<string>());
   }, []);
 
@@ -365,7 +399,7 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
       if (next) {
         const current = parsedParts.find((part) => part.part === activePartNum);
         if (current && !current.isFinalFocus) {
-          setActivePartNum(defaultFocusPartNum);
+          setSelectedPartNum(defaultFocusPartNum);
           setRevealedKeys(new Set<string>());
         }
       }
@@ -414,6 +448,44 @@ export const GdhStudyGuide: FC<GdhStudyGuideProps> = ({
       return next;
     });
   }, []);
+
+  if (!effectiveGuide && loadError) {
+    return (
+      <div
+        data-testid="study-guide-error"
+        role="alert"
+        className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-6 text-center shadow-[var(--shadow-card-mineral)]"
+      >
+        <p className="text-[15px] font-semibold text-[var(--text-main)]">{loadError}</p>
+        <button
+          type="button"
+          onClick={() => {
+            setLoadError(null);
+            setReloadNonce((n) => n + 1);
+          }}
+          className="mt-4 inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-[var(--accent-os)] px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+        >
+          <RotateCcw className="h-4 w-4" aria-hidden="true" />
+          <span>Tải lại tài liệu</span>
+        </button>
+      </div>
+    );
+  }
+
+  if (!effectiveGuide && loadStudyGuide) {
+    return (
+      <div
+        data-testid="study-guide-loading"
+        aria-busy="true"
+        aria-label="Đang tải tài liệu tổng hợp kiến thức"
+        className="w-full space-y-4"
+      >
+        <Skeleton className="h-24 w-full rounded-2xl" />
+        <Skeleton className="h-32 w-full rounded-2xl" />
+        <Skeleton className="h-56 w-full rounded-2xl" />
+      </div>
+    );
+  }
 
   if (!activePart) {
     return null;

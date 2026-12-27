@@ -44,16 +44,21 @@ export {
 } from './quizCourseStore';
 export {
   GDH_COURSE_CONFIG,
-  GDH_STUDY_GUIDE,
   GDH_TOP_100_IDS,
+  getCachedGdhStudyGuide,
   getMockExamDurationSeconds,
+  getQuizCourseBySlug,
   getQuizStorageKeys,
+  getValidScopesForCourse,
+  isValidQuizScope,
+  loadGdhStudyGuide,
   PLDC_COURSE_CONFIG,
   QUIZ_COURSE_CONFIGS,
   type QuizCourseConfig,
   type QuizCourseId,
   type QuizFeaturedFilter,
   type QuizMockExamConfig,
+  type QuizScopeSource,
 } from './quizCourses';
 export {
   createQuizBankLoader,

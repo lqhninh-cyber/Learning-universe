@@ -39,6 +39,7 @@ import { createCourseQuizStore } from './quizCourseStore';
 import {
   GDH_COURSE_CONFIG,
   getMockExamDurationSeconds,
+  getValidScopesForCourse,
   type QuizCourseConfig,
 } from './quizCourses';
 import { QuizOptionsPopover } from './QuizOptionsPopover';
@@ -218,8 +219,10 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   config = GDH_COURSE_CONFIG,
   studyGuide,
 }) => {
-  const activeStudyGuide = studyGuide ?? config.studyGuide;
+  const hasStudyGuide = Boolean(studyGuide || (config.hasStudyGuide && config.loadStudyGuide));
+  const initialStudyGuide = studyGuide ?? config.getCachedStudyGuide?.() ?? undefined;
   const store = useMemo(() => createCourseQuizStore(config), [config]);
+  const validCourseScopes = useMemo(() => getValidScopesForCourse(config), [config]);
   const examDurationSeconds = getMockExamDurationSeconds(config);
   const examQuestionCount = config.mockExamConfig.questionCount;
   const examLabelCode = config.mockExamConfig.label.replace(/^Thi thử\s*/, '');
@@ -240,11 +243,12 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   const featuredIds = config.featuredFilter?.ids;
   const rawInitialMode: QuizMode = initialMode ?? persisted.preferences.lastMode;
   const resolvedInitialMode: QuizMode =
-    rawInitialMode === 'study-guide' && !activeStudyGuide ? 'practice' : rawInitialMode;
+    rawInitialMode === 'study-guide' && !hasStudyGuide ? 'practice' : rawInitialMode;
   const rawInitialScope: QuizScopeFilter = initialScope ?? persisted.preferences.scope;
   const resolvedInitialScope: QuizScopeFilter =
     (!config.showFinalFocusFilter && rawInitialScope === 'final-focus') ||
-    (!config.featuredFilter && rawInitialScope === 'top-100')
+    (!config.featuredFilter && rawInitialScope === 'top-100') ||
+    !validCourseScopes.has(rawInitialScope)
       ? config.defaultScope
       : rawInitialScope;
 
@@ -603,7 +607,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
 
   const handleSwitchMode = (nextMode: QuizMode) => {
     if (nextMode === mode) return;
-    if (nextMode === 'study-guide' && !activeStudyGuide) return;
+    if (nextMode === 'study-guide' && !hasStudyGuide) return;
     setMode(nextMode);
     setConfirmEarlySubmit(false);
     setMapFilter('all');
@@ -617,9 +621,16 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
 
   const handlePracticePartFromGuide = useCallback(
     (part: number) => {
+      const candidateScope = `part-${part}` as QuizScopeFilter;
+      const dynamicScopes = getValidScopesForCourse({
+        parts: bank?.meta.parts,
+        bankSummary: config.bankSummary,
+        showFinalFocusFilter: config.showFinalFocusFilter,
+        featuredFilter: config.featuredFilter,
+      });
       const targetScope: QuizScopeFilter =
-        Number.isInteger(part) && part >= 1 && part <= 8
-          ? (`part-${part}` as QuizScopeFilter)
+        Number.isInteger(part) && dynamicScopes.has(candidateScope)
+          ? candidateScope
           : fallbackScope;
 
       setMode('practice');
@@ -651,6 +662,9 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
     },
     [
       bank,
+      config.bankSummary,
+      config.featuredFilter,
+      config.showFinalFocusFilter,
       fallbackScope,
       featuredIds,
       hideFlagged,
@@ -1188,7 +1202,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
 
   const isPractice = mode === 'practice';
   const isExam = mode === 'exam';
-  const isStudyGuide = mode === 'study-guide' && Boolean(activeStudyGuide);
+  const isStudyGuide = mode === 'study-guide' && hasStudyGuide;
   const examIsReview = examReport !== null;
   const showAside = !isStudyGuide && isDesktop && !focusMode;
   const showMapFab = !isStudyGuide && !showAside;
@@ -1197,7 +1211,7 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
   const modeTabs: readonly { readonly id: QuizMode; readonly label: string }[] = [
     { id: 'practice', label: 'Luyện tập' },
     { id: 'exam', label: config.mockExamConfig.label },
-    ...(activeStudyGuide
+    ...(hasStudyGuide
       ? [
           {
             id: 'study-guide' as const,
@@ -1494,9 +1508,10 @@ export const GdhQuizWorkspace: FC<GdhQuizWorkspaceProps> = ({
       {/* =====================================================================
           2b. CHẾ ĐỘ TỔNG HỢP KIẾN THỨC CUỐI KỲ (A2.4) VỚI ACTIVE RECALL
           ===================================================================== */}
-      {isStudyGuide && activeStudyGuide && (
+      {isStudyGuide && (
         <GdhStudyGuide
-          studyGuide={activeStudyGuide}
+          studyGuide={initialStudyGuide}
+          loadStudyGuide={config.loadStudyGuide}
           onPracticePart={handlePracticePartFromGuide}
           onJumpToQuestion={handleJumpToQuestionFromGuide}
         />

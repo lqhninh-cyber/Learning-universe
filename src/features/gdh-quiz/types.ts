@@ -1,4 +1,4 @@
-export type GdhPartId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+export type GdhPartId = number;
 export type GdhTier = 1 | 2;
 export type GdhOptionIndex = 0 | 1 | 2 | 3;
 export type GdhOptionLetter = 'A' | 'B' | 'C' | 'D';
@@ -109,7 +109,7 @@ export type QuizScopeFilter =
   | 'top-100'
   | 'tier-1'
   | 'supplemental-new'
-  | `part-${GdhPartId}`
+  | `part-${number}`
   | 'wrong-book';
 
 export interface QuizFilterConfig {
