@@ -13,6 +13,7 @@
 @import './prose.css';
 @import './semantic-blocks.css';
 @import './viz.css';
+@import './print.css';
 
 /* ==========================================================================
    BẢO TOÀN FONT METRICS TỰ NHIÊN & ĐỊNH VỊ CHUẨN CHO CÔNG THỨC TOÁN (KaTeX)
@@ -168,137 +169,7 @@
   display: none;
 }
 
-:root {
-  /* ==========================================================================
-     HỆ MÀU ACADEMIC OS: "SỨ BẠCH & THAN ĐÁ" (CERAMIC ALABASTER / OBSIDIAN STUDIO)
-     Tương phản WCAG AAA (> 14:1 cho chữ chính)
-     ========================================================================== */
-  /* Nền & Khung Ứng dụng */
-  --bg-shell: #f3f5f6;
-  --bg-workspace: #ffffff;
-  --bg-page: #ffffff;
-  --bg-surface: #f8fafb;
-  --bg-subtle: #f8fafb;
-  --bg-sunken: #edf1f3;
-  --border-hairline: #e3e8ec;
-  --border-subtle: #e3e8ec;
-  --border-control: #6b847d;
-
-  /* Typography */
-  --text-main: #111a18;
-  --text-primary: #111a18;
-  --text-secondary: #4a5955;
-  --text-muted: #72817d;
-
-  /* Điểm nhấn Hệ điều hành & Di sản */
-  --accent-os: #17332c;
-  --accent-heritage: #9e763b;
-
-  /* Ba bậc Đồng & Ngọc */
-  --gold-badge: #e5c378;
-  --gold-line: #9e763b;
-  --gold-text: #7a5c2e;
-
-  /* Xanh Đá Lam (Liên kết & Đồ thị) */
-  --indigo-link: #1d4f6e;
-
-  /* Đỏ Đất Nung (Bẫy sư phạm & Dấu triện) */
-  --cinnabar-text: #8f3d35;
-  --cinnabar-bg: rgba(143, 61, 53, 0.06);
-
-  /* Bóng dịu 2 lớp */
-  --shadow-editorial: 0 1px 2px rgba(17, 26, 24, 0.04), 0 8px 24px rgba(17, 26, 24, 0.05);
-
-  /* Bôi đen văn bản */
-  --selection-bg: #dbe6e2;
-
-  /* Hệ hòa sắc tương thích ngược */
-  --bg-canvas: #ffffff;
-  --bg-muted: #e3e8ec;
-  --accent-primary: #17332c;
-  --accent-verandah: #1b5e4a;
-  --accent-wood: #9e763b;
-  --accent-interactive: #1d4f6e;
-
-  /* Typography tokens */
-  --font-serif: 'Crimson Pro', Georgia, Cambria, 'Times New Roman', serif;
-  --font-sans:
-    'Cabin', 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    'Helvetica Neue', Arial, sans-serif;
-  --font-mono:
-    'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    'Liberation Mono', 'Courier New', monospace;
-}
-
-/* CHẾ ĐỘ TỐI (OBSIDIAN STUDIO — THAN ĐÁ SÂU) */
-.dark,
-[data-theme='dark'],
-[data-reading-theme='dark'] {
-  --bg-shell: #0d1110;
-  --bg-workspace: #121716;
-  --bg-page: #121716;
-  --bg-surface: #181f1d;
-  --bg-subtle: #181f1d;
-  --bg-sunken: #0b0e0d;
-  --border-hairline: #242e2b;
-  --border-subtle: #242e2b;
-  --border-control: #3b8a72;
-
-  --text-main: #eff4f2;
-  --text-primary: #eff4f2;
-  --text-secondary: #9eada8;
-  --text-muted: #6c7c77;
-
-  --accent-os: #3b8a72;
-  --accent-heritage: #d4af6a;
-
-  --gold-badge: #d4af6a;
-  --gold-line: #d4af6a;
-  --gold-text: #d4af6a;
-
-  --indigo-link: #64a8d1;
-
-  --cinnabar-text: #df7b70;
-  --cinnabar-bg: rgba(223, 123, 112, 0.12);
-
-  --shadow-editorial: 0 2px 4px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.45);
-  --selection-bg: #1e3d33;
-
-  --bg-canvas: #121716;
-  --accent-primary: #3b8a72;
-  --accent-verandah: #52b394;
-  --accent-wood: #d4af6a;
-  --accent-interactive: #64a8d1;
-}
-
-/* CHẾ ĐỘ GIẤY DÓ ẤM (SEPIA/WARM PAPER) */
-[data-theme='sepia'],
-[data-reading-theme='sepia'] {
-  --bg-page: #f4eedf;
-  --bg-surface: #fbf8ef;
-  --bg-sunken: #ede5d1;
-  --border-subtle: #decdb0;
-  --border-control: #a18d68;
-
-  --text-main: #231f18;
-  --text-muted: #5a5242;
-
-  --gold-badge: #e5c378;
-  --gold-line: #c5a262;
-  --gold-text: #73531a;
-  --indigo-link: #244163;
-  --cinnabar-text: #8c2c2c;
-  --cinnabar-bg: rgba(140, 44, 44, 0.08);
-
-  --shadow-editorial: 0 1px 2px rgba(35, 31, 24, 0.06), 0 8px 24px rgba(35, 31, 24, 0.06);
-  --selection-bg: #e8dbc3;
-
-  --bg-canvas: #f4eedf;
-  --border-hairline: #decdb0;
-  --text-primary: #231f18;
-  --text-secondary: #5a5242;
-  --accent-interactive: #244163;
-}
+/* Hệ màu Light / Dark / Sepia được khai báo tập trung tại ./tokens.css (Single Source of Truth) */
 
 /* Tinh chỉnh bôi đen văn bản */
 ::selection {
@@ -1869,6 +1740,50 @@
   }
 
   [data-highlighted='true'] > .lu-constellation-star-core {
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   HOẠT ẢNH BUNG NỞ ĐẠI CẢNH HỒ SEN 3D (ELASTIC SPRING & STAGGER FADE)
+   ========================================================================== */
+@keyframes lotusShowcaseSpring {
+  from {
+    opacity: 0;
+    transform: scale(0.15) translate(120px, 80px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate(0, 0);
+  }
+}
+
+@keyframes lotusCardFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.lotus-showcase-spring {
+  animation: lotusShowcaseSpring 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: bottom right;
+}
+
+.lotus-card-fade-up {
+  opacity: 0;
+  animation: lotusCardFadeUp 360ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lotus-showcase-spring,
+  .lotus-card-fade-up {
+    animation: none !important;
+    opacity: 1 !important;
     transform: none !important;
   }
 }

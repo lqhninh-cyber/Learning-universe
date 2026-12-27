@@ -21,11 +21,12 @@
   --text-main: #111a18;
   --text-primary: #111a18;
   --text-secondary: #4a5955;
-  --text-muted: #72817d;
+  --text-muted: #5c6b67;
 
   --accent-os: #17332c;
+  --accent-os-solid: #17332c;
   --accent-primary-hover: #21463c;
-  --accent-heritage: #9e763b;
+  --accent-heritage: #856028;
 
   --gold-badge: #e5c378;
   --gold-line: #9e763b;
@@ -84,11 +85,20 @@
 
   /* Compatibility aliases */
   --bg-canvas: #ffffff;
-  --bg-muted: #f3f5f6;
+  --bg-muted: #e3e8ec;
   --accent-primary: #17332c;
   --accent-verandah: #1b5e4a;
   --accent-wood: #9e763b;
   --accent-interactive: #1d4f6e;
+
+  /* Typography tokens */
+  --font-serif: 'Crimson Pro', Georgia, Cambria, 'Times New Roman', serif;
+  --font-sans:
+    'Cabin', 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --font-mono:
+    'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    'Liberation Mono', 'Courier New', monospace;
 
   /* Scholar Suite aliases */
   --scholar-bg: #ffffff;
@@ -150,9 +160,10 @@
   --text-main: #eff4f2;
   --text-primary: #eff4f2;
   --text-secondary: #9eada8;
-  --text-muted: #6c7c77;
+  --text-muted: #82948e;
 
-  --accent-os: #3b8a72;
+  --accent-os: #4ea88c;
+  --accent-os-solid: #2e7862;
   --accent-primary-hover: #4ba387;
   --accent-heritage: #d4af6a;
 
@@ -199,8 +210,17 @@
   --scholar-surface: #181f1d;
   --scholar-text: #eff4f2;
   --scholar-muted: #9eada8;
-  --scholar-accent: #3b8a72;
+  --scholar-accent: #4ea88c;
   --scholar-hairline: #242e2b;
+}
+
+/* Bảo đảm tương phản WCAG AA (>= 4.5:1) trong Dark Mode cho nút/nhãn nền --accent-os chữ trắng (#ffffff trên #2e7862 = 5.28:1)
+   trong khi vẫn giữ --accent-os (#4ea88c) sáng rõ cho chữ/icon trên nền tối (#4ea88c trên #181f1d = 5.83:1). */
+:is(.dark, [data-theme='dark'], [data-reading-theme='dark'], .scoped-dark-mode)
+  :is(.bg-\[var\(--accent-os\)\], .bg-accent-os):is(.text-white, [class*='text-white']),
+:is(.dark, [data-theme='dark'], [data-reading-theme='dark'], .scoped-dark-mode)
+  :is(.bg-\[var\(--accent-os\)\], .bg-accent-os):has(.text-white) {
+  background-color: var(--accent-os-solid);
 }
 
 [data-theme='sepia'],
@@ -380,8 +400,9 @@ span.academic-dropcap {
   --border-hairline: #242e2b;
   --text-primary: #eff4f2;
   --text-secondary: #9eada8;
-  --text-muted: #6c7c77;
-  --accent-os: #3b8a72;
+  --text-muted: #82948e;
+  --accent-os: #4ea88c;
+  --accent-os-solid: #2e7862;
   --accent-heritage: #d4af6a;
   --glass-bg: rgba(18, 23, 22, 0.78);
   --glass-bg-strong: rgba(18, 23, 22, 0.88);
@@ -404,7 +425,7 @@ span.academic-dropcap {
   --scholar-surface: #181f1d;
   --scholar-text: #eff4f2;
   --scholar-muted: #9eada8;
-  --scholar-accent: #3b8a72;
+  --scholar-accent: #4ea88c;
   --scholar-hairline: #242e2b;
 }
 

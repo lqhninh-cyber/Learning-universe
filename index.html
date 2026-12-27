@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi" class="bg-[#EAF0F1] text-[#29383D]">
+<html lang="vi" class="bg-[var(--bg-canvas)] text-[var(--text-primary)]">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -23,11 +23,52 @@
       rel="stylesheet"
     />
     <title>Learning Universe — Sư phạm Toán học</title>
+    <style>
+      html,
+      body,
+      #root {
+        background-color: var(--bg-canvas, #ffffff);
+        color: var(--text-primary, #111a18);
+      }
+      html.dark,
+      html[data-theme='dark'],
+      html.dark body,
+      html[data-theme='dark'] body,
+      html.dark #root,
+      html[data-theme='dark'] #root {
+        background-color: var(--bg-canvas, #121716);
+        color: var(--text-primary, #eff4f2);
+      }
+      html[data-theme='sepia'],
+      html[data-theme='sepia'] body,
+      html[data-theme='sepia'] #root {
+        background-color: var(--bg-canvas, #f4eedf);
+        color: var(--text-primary, #231f18);
+      }
+    </style>
+    <script>
+      (function () {
+        try {
+          var saved = window.localStorage.getItem('lu_reading_theme');
+          var root = document.documentElement;
+          if (saved === 'dark') {
+            root.classList.add('dark');
+            root.setAttribute('data-theme', 'dark');
+          } else if (saved === 'sepia') {
+            root.classList.remove('dark');
+            root.setAttribute('data-theme', 'sepia');
+          } else {
+            root.classList.remove('dark');
+            root.removeAttribute('data-theme');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body
-    class="bg-[#EAF0F1] text-[#29383D] antialiased selection:bg-[#CFDADB] selection:text-[#29383D]"
+    class="bg-[var(--bg-canvas)] text-[var(--text-primary)] antialiased selection:bg-[var(--selection-bg)]"
   >
-    <div id="root" class="min-h-screen bg-[#EAF0F1] text-[#29383D]"></div>
+    <div id="root" class="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]"></div>
     <script type="module" src="/src/app/main.tsx"></script>
   </body>
 </html>
