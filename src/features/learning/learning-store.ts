@@ -6,7 +6,7 @@ import {
   mergeLastVisitedBySubject,
   notifyAccountSyncDirty,
   pickLatestVisited,
-} from '@/services/supabase/account-sync';
+} from '@/services/supabase/account-sync-core';
 import {
   syncBookmarkToSupabase,
   syncNoteToSupabase,

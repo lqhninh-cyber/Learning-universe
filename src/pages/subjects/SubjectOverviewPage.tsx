@@ -15,7 +15,7 @@ import {
   Sparkles,
   Target,
 } from 'lucide-react';
-import { lazy, Suspense, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { AtmosphericCanopy } from '@/components/atmosphere/AtmosphericCanopy';
 import {
@@ -33,8 +33,9 @@ import { getCourseExamBank } from '@/data/courses/exam-banks';
 import {
   EDUC2802_CLOS,
   EDUC2802_SYLLABUS_META,
+  loadPedagogyCaseStudies,
   PEDAGOGY_DOCUMENTS,
-  PEDAGOGICAL_CASE_STUDIES,
+  type PedagogicalCaseStudy,
 } from '@/data/courses/giao-duc-hoc/course';
 import { CourseExamBankWorkspace } from '@/features/exams/CourseExamBankWorkspace';
 import { useLearningStore } from '@/features/learning';
@@ -113,6 +114,24 @@ export function SubjectOverviewPage() {
     'rubrics' | 'principles' | 'cases' | 'legal'
   >('rubrics');
   const [activeCaseStudyId, setActiveCaseStudyId] = useState<number>(1);
+  const [pedagogyCaseStudies, setPedagogyCaseStudies] = useState<
+    readonly PedagogicalCaseStudy[] | null
+  >(null);
+
+  useEffect(() => {
+    if (subject?.id !== 'giao-duc-hoc' || activePedagogyTab !== 'cases' || pedagogyCaseStudies) {
+      return;
+    }
+    let cancelled = false;
+    void loadPedagogyCaseStudies().then((cases) => {
+      if (!cancelled) {
+        setPedagogyCaseStudies(cases);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [activePedagogyTab, pedagogyCaseStudies, subject?.id]);
   const [chapterFocus, setChapterFocus] = useState<ChapterFocusRequest | null>(() => {
     if (!urlChapter || !subject) return null;
     const matched = subject.chapters.find(
@@ -1001,30 +1020,39 @@ export function SubjectOverviewPage() {
                                 Xem toàn bộ 20 tình huống &rarr;
                               </Link>
                             </div>
-                            <div className="flex flex-wrap gap-2">
-                              {PEDAGOGICAL_CASE_STUDIES.map((c) => (
-                                <button
-                                  key={c.id}
-                                  type="button"
-                                  onClick={() => setActiveCaseStudyId(c.id)}
-                                  className={cn(
-                                    'rounded-xl border px-3 py-1.5 text-xs font-medium transition-all',
-                                    activeCaseStudyId === c.id
-                                      ? 'border-amber-800 bg-amber-800 text-white shadow-2xs'
-                                      : 'border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100',
-                                  )}
-                                >
-                                  Tình huống {c.id}
-                                </button>
-                              ))}
-                            </div>
+                            {!pedagogyCaseStudies ? (
+                              <div className="space-y-3" aria-busy="true">
+                                <Skeleton className="h-9 w-full rounded-xl" />
+                                <Skeleton className="h-44 w-full rounded-2xl" />
+                              </div>
+                            ) : (
+                              <>
+                                <div className="flex flex-wrap gap-2">
+                                  {pedagogyCaseStudies.map((c) => (
+                                    <button
+                                      key={c.id}
+                                      type="button"
+                                      onClick={() => setActiveCaseStudyId(c.id)}
+                                      className={cn(
+                                        'rounded-xl border px-3 py-1.5 text-xs font-medium transition-all',
+                                        activeCaseStudyId === c.id
+                                          ? 'border-amber-800 bg-amber-800 text-white shadow-2xs'
+                                          : 'border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100',
+                                      )}
+                                    >
+                                      Tình huống {c.id}
+                                    </button>
+                                  ))}
+                                </div>
 
-                            {PEDAGOGICAL_CASE_STUDIES.find((c) => c.id === activeCaseStudyId) && (
-                              <CaseStudyBox
-                                caseStudy={PEDAGOGICAL_CASE_STUDIES.find(
-                                  (c) => c.id === activeCaseStudyId,
-                                )!}
-                              />
+                                {pedagogyCaseStudies.find((c) => c.id === activeCaseStudyId) && (
+                                  <CaseStudyBox
+                                    caseStudy={pedagogyCaseStudies.find(
+                                      (c) => c.id === activeCaseStudyId,
+                                    )!}
+                                  />
+                                )}
+                              </>
                             )}
                           </div>
                         )}

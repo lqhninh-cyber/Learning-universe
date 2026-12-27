@@ -164,10 +164,10 @@ function sliceBalancedArray(source, openBracketIndex) {
  * Trích xuất danh sách 19 bài giảng Giáo dục học cùng đoạn mã view tương ứng từ chapter-1..6.
  */
 function collectPedagogyLessons() {
-  const courseSource = readFileSync(path.join(GDH_DIR, 'course.ts'), 'utf8');
+  const courseSource = readFileSync(path.join(GDH_DIR, 'metadata.ts'), 'utf8');
   const subjectStart = courseSource.indexOf('export const GIAO_DUC_HOC_SUBJECT');
   if (subjectStart === -1) {
-    throw new Error('Không tìm thấy GIAO_DUC_HOC_SUBJECT trong course.ts');
+    throw new Error('Không tìm thấy GIAO_DUC_HOC_SUBJECT trong metadata.ts');
   }
 
   const chaptersKeyIdx = courseSource.indexOf('chapters:', subjectStart);

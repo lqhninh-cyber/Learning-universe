@@ -7,7 +7,7 @@ import type {
   ManifestLesson,
   ManifestSubject,
 } from '@schemas/index';
-import { GIAO_DUC_HOC_SUBJECT } from '@/data/courses/giao-duc-hoc/course';
+import { GIAO_DUC_HOC_SUBJECT } from '@/data/courses/giao-duc-hoc/metadata';
 
 export interface LessonLocation {
   readonly subject: ManifestSubject;

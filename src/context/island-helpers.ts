@@ -1,4 +1,4 @@
-import { resolveLessonShortcut } from '@/content-runtime';
+import { resolveLessonShortcut } from '@/content-runtime/manifest';
 import type { ReadingFontSize } from '@/context/ReadingSettingsContext';
 
 export type IslandSubjectCode = 'CTĐS' | 'HHAVE' | 'GTHMB' | 'GDH' | 'PLĐC';

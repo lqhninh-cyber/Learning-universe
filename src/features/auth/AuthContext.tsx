@@ -1,36 +1,47 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useLearningStore } from '@/features/learning';
-import { selectActiveInkBucket, useInkNotebookStore } from '@/features/math-ink';
-import {
-  selectActiveWorkspaceBucket,
-  useWorkspaceStore,
-  type GuestMigrationSummary,
-} from '@/features/workspace';
+import { useLearningStore } from '@/features/learning/learning-store';
+import type { GuestMigrationSummary } from '@/features/workspace/workspace-store';
+import type { CloudAccountSyncPayload } from '@/services/supabase/account-sync';
 import {
   ACCOUNT_SYNC_DIRTY_EVENT,
-  applyCloudReadingSettings,
-  fetchAccountSyncSnapshot,
-  mergeAndSaveAllQuizStates,
-  pushAccountSyncSnapshot,
   QUIZ_STATE_CHANGED_EVENT,
-  readAllLocalQuizStates,
-  readLocalReadingSettingsSnapshot,
-  sanitizeInkBucketForCloud,
-  updateOwnProfileFullName,
-  type CloudAccountSyncPayload,
-} from '@/services/supabase/account-sync';
+} from '@/services/supabase/account-sync-core';
 import { isSupabaseConfigured, supabase } from '@/services/supabase/client';
-import {
-  fetchUserLearningData,
-  pushLocalLearningBundleToSupabase,
-} from '@/services/supabase/learning-sync';
-import { fetchUserWorkspaceData } from '@/services/supabase/workspace-sync';
 import { AuthContext } from './auth-context-def';
 import { DEMO_APPROVED_STUDENT } from './mock-users';
 import type { AuthContextValue, CloudSyncStatus, UserProfile, UserRole, UserStatus } from './types';
 
 const AUTH_STORAGE_KEY = 'learning_universe_current_user_v1';
 const SYNC_DEBOUNCE_MS = 1200;
+
+interface AuthSyncRuntimeDeps {
+  readonly accountSync: typeof import('@/services/supabase/account-sync');
+  readonly learningSync: typeof import('@/services/supabase/learning-sync');
+  readonly workspaceSync: typeof import('@/services/supabase/workspace-sync');
+  readonly workspaceStore: typeof import('@/features/workspace/workspace-store');
+  readonly inkStore: typeof import('@/features/math-ink/ink-store');
+}
+
+let authSyncDepsPromise: Promise<AuthSyncRuntimeDeps> | null = null;
+
+function loadAuthSyncDeps(): Promise<AuthSyncRuntimeDeps> {
+  if (!authSyncDepsPromise) {
+    authSyncDepsPromise = Promise.all([
+      import('@/services/supabase/account-sync'),
+      import('@/services/supabase/learning-sync'),
+      import('@/services/supabase/workspace-sync'),
+      import('@/features/workspace/workspace-store'),
+      import('@/features/math-ink/ink-store'),
+    ]).then(([accountSync, learningSync, workspaceSync, workspaceStore, inkStore]) => ({
+      accountSync,
+      learningSync,
+      workspaceSync,
+      workspaceStore,
+      inkStore,
+    }));
+  }
+  return authSyncDepsPromise;
+}
 
 function loadStoredUser(): UserProfile | null {
   if (typeof window === 'undefined') return null;
@@ -58,21 +69,27 @@ function saveStoredUser(user: UserProfile | null): void {
   }
 }
 
-function buildCurrentAccountSyncPayload(): CloudAccountSyncPayload {
+function buildCurrentAccountSyncPayload(deps: AuthSyncRuntimeDeps): CloudAccountSyncPayload {
   const learning = useLearningStore.getState();
-  const workspaceBucket = selectActiveWorkspaceBucket(useWorkspaceStore.getState());
-  const inkBucket = selectActiveInkBucket(useInkNotebookStore.getState());
+  const workspaceBucket = deps.workspaceStore.selectActiveWorkspaceBucket(
+    deps.workspaceStore.useWorkspaceStore.getState(),
+  );
+  const inkBucket = deps.inkStore.selectActiveInkBucket(
+    deps.inkStore.useInkNotebookStore.getState(),
+  );
   return {
     exerciseStatus: learning.exerciseStatus,
     examProblemStatus: learning.examProblemStatus,
     glossaryMastery: learning.glossaryMastery,
     lastVisitedBySubject: learning.lastVisitedBySubject,
     lastVisitedGlobal: learning.lastVisitedGlobal,
-    quizStates: readAllLocalQuizStates(),
-    readingSettings: readLocalReadingSettingsSnapshot(learning.glossaryAnnotationsEnabled),
+    quizStates: deps.accountSync.readAllLocalQuizStates(),
+    readingSettings: deps.accountSync.readLocalReadingSettingsSnapshot(
+      learning.glossaryAnnotationsEnabled,
+    ),
     dashboardLayout: workspaceBucket.dashboardLayout,
     reviewedLessons: workspaceBucket.reviewedLessons ?? {},
-    inkWorkspace: sanitizeInkBucketForCloud(inkBucket),
+    inkWorkspace: deps.accountSync.sanitizeInkBucketForCloud(inkBucket),
   };
 }
 
@@ -114,8 +131,10 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
 
     setCloudSyncStatus('syncing');
     setLastSyncError(null);
-    const payload = buildCurrentAccountSyncPayload();
-    const res = await pushAccountSyncSnapshot(userId, payload, { forceRetry });
+    const deps = await loadAuthSyncDeps();
+    if (activeSyncUserIdRef.current !== userId) return;
+    const payload = buildCurrentAccountSyncPayload(deps);
+    const res = await deps.accountSync.pushAccountSyncSnapshot(userId, payload, { forceRetry });
 
     if (activeSyncUserIdRef.current !== userId) return;
     if (res.ok) {
@@ -145,10 +164,13 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
     setCloudSyncStatus('syncing');
     setLastSyncError(null);
 
+    const deps = await loadAuthSyncDeps();
+    if (activeSyncUserIdRef.current !== userId) return;
+
     const [cloudLearning, cloudWorkspace, cloudExtended] = await Promise.all([
-      fetchUserLearningData(userId),
-      fetchUserWorkspaceData(userId),
-      fetchAccountSyncSnapshot(userId, { forceRetry: true }),
+      deps.learningSync.fetchUserLearningData(userId),
+      deps.workspaceSync.fetchUserWorkspaceData(userId),
+      deps.accountSync.fetchAccountSyncSnapshot(userId, { forceRetry: true }),
     ]);
 
     if (activeSyncUserIdRef.current !== userId) return;
@@ -157,7 +179,9 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
       useLearningStore.getState().mergeCloudLearningData(cloudLearning);
     }
     if (cloudWorkspace) {
-      useWorkspaceStore.getState().mergeCloudWorkspaceData(userId, cloudWorkspace);
+      deps.workspaceStore.useWorkspaceStore
+        .getState()
+        .mergeCloudWorkspaceData(userId, cloudWorkspace);
     }
     if (cloudExtended) {
       useLearningStore.getState().mergeExtendedLearningData({
@@ -168,21 +192,23 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
         lastVisitedGlobal: cloudExtended.lastVisitedGlobal,
         glossaryAnnotationsEnabled: cloudExtended.readingSettings.glossaryAnnotationsEnabled,
       });
-      useWorkspaceStore.getState().mergeExtendedWorkspaceData(userId, {
+      deps.workspaceStore.useWorkspaceStore.getState().mergeExtendedWorkspaceData(userId, {
         dashboardLayout: cloudExtended.dashboardLayout,
         reviewedLessons: cloudExtended.reviewedLessons,
       });
       if (cloudExtended.inkWorkspace) {
         isApplyingCloudInkRef.current = true;
-        useInkNotebookStore.getState().mergeCloudInkBucket(userId, cloudExtended.inkWorkspace);
+        deps.inkStore.useInkNotebookStore
+          .getState()
+          .mergeCloudInkBucket(userId, cloudExtended.inkWorkspace);
         isApplyingCloudInkRef.current = false;
       }
-      mergeAndSaveAllQuizStates(cloudExtended.quizStates);
-      applyCloudReadingSettings(cloudExtended.readingSettings);
+      deps.accountSync.mergeAndSaveAllQuizStates(cloudExtended.quizStates);
+      deps.accountSync.applyCloudReadingSettings(cloudExtended.readingSettings);
     }
 
     const learningState = useLearningStore.getState();
-    await pushLocalLearningBundleToSupabase(userId, {
+    await deps.learningSync.pushLocalLearningBundleToSupabase(userId, {
       completedLessons: learningState.completedLessons,
       bookmarkedLessons: learningState.bookmarkedLessons,
       lessonNotes: learningState.lessonNotes,
@@ -199,36 +225,39 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
       const userId = user.id;
       activeSyncUserIdRef.current = userId;
 
-      // 1. Tự động gộp dữ liệu học & Vở Bảng viết ở chế độ Khách vào tài khoản vừa đăng nhập
-      const workspaceMigration = useWorkspaceStore.getState().migrateGuestBucketToAccount(userId);
-      const migratedInkCount = useInkNotebookStore.getState().migrateGuestInkToAccount(userId);
-      const migration: GuestMigrationSummary = {
-        ...workspaceMigration,
-        inkNotebooksCount: migratedInkCount,
-        totalCount: workspaceMigration.totalCount + migratedInkCount,
-      };
-
-      // 2. Kích hoạt không gian dữ liệu riêng cho tài khoản
+      // 1. Kích hoạt ngay không gian learningStore đồng bộ (không cần đợi dynamic import)
       useLearningStore
         .getState()
         .enableLearnerMode(user.fullName || user.email || undefined, userId);
-      useWorkspaceStore.getState().setActiveAccount(userId);
-      useInkNotebookStore.getState().setActiveAccount(userId);
 
-      // 3. Đợi Supabase hoàn tất khởi tạo phiên rồi mới kéo & đẩy dữ liệu đám mây (tránh lỗi JWT chưa sẵn sàng)
-      if (isLoading) {
-        saveStoredUser(user);
-        return () => {
-          cancelled = true;
-        };
-      }
-
+      // 2. Chỉ nạp lazy bộ đồng bộ & ink/workspace store khi thực sự có người dùng đã xác thực
       const hydrateAndSync = async () => {
-        await Promise.resolve();
+        const deps = await loadAuthSyncDeps();
         if (cancelled || activeSyncUserIdRef.current !== userId) return;
+
+        // Tự động gộp dữ liệu học & Vở Bảng viết ở chế độ Khách vào tài khoản vừa đăng nhập
+        const workspaceMigration = deps.workspaceStore.useWorkspaceStore
+          .getState()
+          .migrateGuestBucketToAccount(userId);
+        const migratedInkCount = deps.inkStore.useInkNotebookStore
+          .getState()
+          .migrateGuestInkToAccount(userId);
+        const migration: GuestMigrationSummary = {
+          ...workspaceMigration,
+          inkNotebooksCount: migratedInkCount,
+          totalCount: workspaceMigration.totalCount + migratedInkCount,
+        };
+
+        deps.workspaceStore.useWorkspaceStore.getState().setActiveAccount(userId);
+        deps.inkStore.useInkNotebookStore.getState().setActiveAccount(userId);
 
         if (migration.totalCount > 0) {
           setLastGuestMergeSummary(migration);
+        }
+
+        // Đợi Supabase hoàn tất khởi tạo phiên rồi mới kéo & đẩy dữ liệu đám mây (tránh lỗi JWT chưa sẵn sàng)
+        if (isLoading) {
+          return;
         }
 
         if (isBrowserOffline()) {
@@ -239,9 +268,9 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
         setLastSyncError(null);
 
         const [cloudLearning, cloudWorkspace, cloudExtended] = await Promise.all([
-          fetchUserLearningData(userId),
-          fetchUserWorkspaceData(userId),
-          fetchAccountSyncSnapshot(userId),
+          deps.learningSync.fetchUserLearningData(userId),
+          deps.workspaceSync.fetchUserWorkspaceData(userId),
+          deps.accountSync.fetchAccountSyncSnapshot(userId),
         ]);
 
         if (cancelled || activeSyncUserIdRef.current !== userId) return;
@@ -250,7 +279,9 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
           useLearningStore.getState().mergeCloudLearningData(cloudLearning);
         }
         if (cloudWorkspace) {
-          useWorkspaceStore.getState().mergeCloudWorkspaceData(userId, cloudWorkspace);
+          deps.workspaceStore.useWorkspaceStore
+            .getState()
+            .mergeCloudWorkspaceData(userId, cloudWorkspace);
         }
         if (cloudExtended) {
           useLearningStore.getState().mergeExtendedLearningData({
@@ -261,27 +292,32 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
             lastVisitedGlobal: cloudExtended.lastVisitedGlobal,
             glossaryAnnotationsEnabled: cloudExtended.readingSettings.glossaryAnnotationsEnabled,
           });
-          useWorkspaceStore.getState().mergeExtendedWorkspaceData(userId, {
+          deps.workspaceStore.useWorkspaceStore.getState().mergeExtendedWorkspaceData(userId, {
             dashboardLayout: cloudExtended.dashboardLayout,
             reviewedLessons: cloudExtended.reviewedLessons,
           });
           if (cloudExtended.inkWorkspace) {
             isApplyingCloudInkRef.current = true;
-            useInkNotebookStore.getState().mergeCloudInkBucket(userId, cloudExtended.inkWorkspace);
+            deps.inkStore.useInkNotebookStore
+              .getState()
+              .mergeCloudInkBucket(userId, cloudExtended.inkWorkspace);
             isApplyingCloudInkRef.current = false;
           }
-          mergeAndSaveAllQuizStates(cloudExtended.quizStates);
-          applyCloudReadingSettings(cloudExtended.readingSettings);
+          deps.accountSync.mergeAndSaveAllQuizStates(cloudExtended.quizStates);
+          deps.accountSync.applyCloudReadingSettings(cloudExtended.readingSettings);
         }
 
         const learningNow = useLearningStore.getState();
-        await pushLocalLearningBundleToSupabase(userId, {
+        await deps.learningSync.pushLocalLearningBundleToSupabase(userId, {
           completedLessons: learningNow.completedLessons,
           bookmarkedLessons: learningNow.bookmarkedLessons,
           lessonNotes: learningNow.lessonNotes,
         });
 
-        const res = await pushAccountSyncSnapshot(userId, buildCurrentAccountSyncPayload());
+        const res = await deps.accountSync.pushAccountSyncSnapshot(
+          userId,
+          buildCurrentAccountSyncPayload(deps),
+        );
         if (cancelled || activeSyncUserIdRef.current !== userId) return;
 
         if (res.ok) {
@@ -299,8 +335,14 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
     } else {
       activeSyncUserIdRef.current = null;
       useLearningStore.getState().signOutLearnerMode();
-      useWorkspaceStore.getState().setActiveAccount(null);
-      useInkNotebookStore.getState().setActiveAccount(null);
+      if (authSyncDepsPromise) {
+        void authSyncDepsPromise.then((deps) => {
+          if (!cancelled && activeSyncUserIdRef.current === null) {
+            deps.workspaceStore.useWorkspaceStore.getState().setActiveAccount(null);
+            deps.inkStore.useInkNotebookStore.getState().setActiveAccount(null);
+          }
+        });
+      }
       void Promise.resolve().then(() => {
         if (!cancelled) {
           setCloudSyncStatus(isBrowserOffline() ? 'offline' : 'idle');
@@ -320,6 +362,9 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
   // Lắng nghe thay đổi từ bài tập, trắc nghiệm GDH/PLĐC, cài đặt đọc & mạng online/offline để đồng bộ tự động
   useEffect(() => {
     if (typeof window === 'undefined') return;
+
+    let disposed = false;
+    let unsubscribeInk: (() => void) | null = null;
 
     const handleOffline = () => {
       setCloudSyncStatus('offline');
@@ -355,15 +400,24 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
     window.addEventListener('lu_reading_theme_change', scheduleSync);
     window.addEventListener('lu_reading_font_size_change', scheduleSync);
 
-    const unsubscribeInk = useInkNotebookStore.subscribe((next, prev) => {
-      if (!user || !isApprovedStudent || isApplyingCloudInkRef.current) return;
-      if (next.activeAccountKey === user.id && next.buckets[user.id] !== prev.buckets[user.id]) {
-        scheduleSync();
-      }
-    });
+    if (user && isApprovedStudent) {
+      void import('@/features/math-ink/ink-store').then(({ useInkNotebookStore }) => {
+        if (disposed) return;
+        unsubscribeInk = useInkNotebookStore.subscribe((next, prev) => {
+          if (isApplyingCloudInkRef.current) return;
+          if (
+            next.activeAccountKey === user.id &&
+            next.buckets[user.id] !== prev.buckets[user.id]
+          ) {
+            scheduleSync();
+          }
+        });
+      });
+    }
 
     return () => {
-      unsubscribeInk();
+      disposed = true;
+      unsubscribeInk?.();
       window.removeEventListener('offline', handleOffline);
       window.removeEventListener('online', handleOnline);
       window.removeEventListener(ACCOUNT_SYNC_DIRTY_EVENT, scheduleSync);
@@ -567,6 +621,7 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
         return { ok: false, error: 'Vui lòng đăng nhập trước khi cập nhật hồ sơ.' };
       }
 
+      const { updateOwnProfileFullName } = await import('@/services/supabase/account-sync');
       const res = await updateOwnProfileFullName(user.id, trimmed);
       if (!res.ok) {
         return res;

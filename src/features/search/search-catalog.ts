@@ -4,7 +4,7 @@ import { getSubjects } from '@/content-runtime/manifest';
 import { MATH1301_EXAM_BANK } from '@/data/courses/cau-truc-dai-so/exam-bank';
 import type { CourseExamBank, ExamPaper, ExamProblem } from '@/data/courses/exam-bank-types';
 import { GTHMB_EXAM_PAPERS } from '@/data/courses/giai-tich-ham-mot-bien/exams';
-import { PEDAGOGICAL_CASE_STUDIES } from '@/data/courses/giao-duc-hoc/course';
+import { PEDAGOGICAL_20_CASE_STUDIES as PEDAGOGICAL_CASE_STUDIES } from '@/data/courses/giao-duc-hoc/chapter-6';
 import { MATH1302_EXAM_BANK } from '@/data/courses/hinh-hoc-affine/exam-bank';
 import { getAllGlossaryEntries } from '@/features/math-glossary';
 import { ROUTES } from '@/shared/config/routes';

@@ -2,7 +2,7 @@ import { lessonModules } from 'virtual:content-manifest';
 import type { MDXComponents } from 'mdx/types';
 import type { ComponentType } from 'react';
 import type { LessonMeta } from '@schemas/index';
-import { getPedagogyLessonModule } from '@/data/courses/giao-duc-hoc/course';
+import { loadPedagogyLessonModule } from '@/data/courses/giao-duc-hoc/course';
 
 export interface CompiledLessonModule {
   readonly default: ComponentType<{ components?: MDXComponents }>;
@@ -14,7 +14,7 @@ export interface CompiledLessonModule {
  * Nạp lazy module MDX hoặc bài giảng động của một bài học theo `lesson.id`.
  */
 export async function loadLessonModule(lessonId: string): Promise<CompiledLessonModule> {
-  const pedagogyMod = getPedagogyLessonModule(lessonId);
+  const pedagogyMod = await loadPedagogyLessonModule(lessonId);
   if (pedagogyMod) {
     return pedagogyMod;
   }

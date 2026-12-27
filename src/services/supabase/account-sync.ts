@@ -1,12 +1,18 @@
+import type { QuizCourseId } from '@/features/gdh-quiz/quizCourses';
 import {
-  createCourseQuizStore,
+  createDefaultQuizPersistedState,
+  GDH_EXAM_SESSION_STORAGE_KEY,
+  GDH_QUIZ_STORAGE_KEY,
+  loadGdhQuizState,
   MAX_MOCK_EXAM_HISTORY,
-  QUIZ_COURSE_CONFIGS,
-  type GdhQuizPersistedState,
-  type MockExamHistoryEntry,
-  type PersistedPracticeAnswer,
-  type QuizCourseId,
-} from '@/features/gdh-quiz';
+  saveGdhQuizState,
+} from '@/features/gdh-quiz/quizStorage';
+import type {
+  GdhQuizPersistedState,
+  MockExamHistoryEntry,
+  PersistedPracticeAnswer,
+  QuizScopeFilter,
+} from '@/features/gdh-quiz/types';
 import type {
   ExercisePracticeStatus,
   GlossaryMasteryStatus,
@@ -16,12 +22,110 @@ import type { UserInkBucket } from '@/features/math-ink/ink-store';
 import type { InkNotebook } from '@/features/math-ink/types';
 import type { DashboardLayoutConfig } from '@/features/workspace/types';
 import { normalizeDashboardLayout } from '@/features/workspace/workspace-utils';
-import { safeStorage } from '@/utils/safeStorage';
+import { safeStorage, type SyncSafeStorage } from '@/utils/safeStorage';
+import {
+  ACCOUNT_SYNC_DIRTY_EVENT,
+  mergeExerciseStatus,
+  mergeGlossaryMastery,
+  mergeInkBuckets,
+  mergeLastVisitedBySubject,
+  mergeReviewedLessons,
+  notifyAccountSyncDirty,
+  pickLatestVisited,
+  QUIZ_CLOUD_MERGED_EVENT,
+  QUIZ_STATE_CHANGED_EVENT,
+} from './account-sync-core';
 import { isSupabaseConfigured, supabase } from './client';
 
-export const ACCOUNT_SYNC_DIRTY_EVENT = 'lu_account_sync_dirty';
-export const QUIZ_STATE_CHANGED_EVENT = 'lu_quiz_state_changed';
-export const QUIZ_CLOUD_MERGED_EVENT = 'lu_quiz_cloud_merged';
+export {
+  ACCOUNT_SYNC_DIRTY_EVENT,
+  mergeExerciseStatus,
+  mergeGlossaryMastery,
+  mergeInkBuckets,
+  mergeLastVisitedBySubject,
+  mergeReviewedLessons,
+  notifyAccountSyncDirty,
+  pickLatestVisited,
+  QUIZ_CLOUD_MERGED_EVENT,
+  QUIZ_STATE_CHANGED_EVENT,
+};
+
+interface QuizSyncCourseSpec {
+  readonly storagePrefix: string;
+  readonly defaultScope: QuizScopeFilter;
+  readonly hasFeaturedFilter: boolean;
+  readonly hasStudyGuide: boolean;
+}
+
+const QUIZ_SYNC_COURSE_SPECS: Readonly<Record<QuizCourseId, QuizSyncCourseSpec>> = {
+  gdh: {
+    storagePrefix: 'learning-universe-gdh',
+    defaultScope: 'final-focus',
+    hasFeaturedFilter: true,
+    hasStudyGuide: true,
+  },
+  pldc: {
+    storagePrefix: 'learning-universe-pldc',
+    defaultScope: 'all',
+    hasFeaturedFilter: false,
+    hasStudyGuide: false,
+  },
+};
+
+function createCourseQuizSyncStorage(storagePrefix: string): SyncSafeStorage {
+  const stateKey = `${storagePrefix}-quiz-v1`;
+  const examSessionKey = `${storagePrefix}-exam-session-v1`;
+  const mapKey = (name: string): string => {
+    if (name === GDH_QUIZ_STORAGE_KEY) return stateKey;
+    if (name === GDH_EXAM_SESSION_STORAGE_KEY) return examSessionKey;
+    return name;
+  };
+  return {
+    getItem: (name) => safeStorage.getItem(mapKey(name)),
+    setItem: (name, value) => safeStorage.setItem(mapKey(name), value),
+    removeItem: (name) => safeStorage.removeItem(mapKey(name)),
+  };
+}
+
+function loadLocalCourseQuizState(courseId: QuizCourseId): GdhQuizPersistedState {
+  const spec = QUIZ_SYNC_COURSE_SPECS[courseId];
+  const storage = createCourseQuizSyncStorage(spec.storagePrefix);
+  try {
+    const state = loadGdhQuizState(storage);
+    const invalidFinalFocus =
+      spec.defaultScope !== 'final-focus' && state.preferences.scope === 'final-focus';
+    const invalidFeatured = !spec.hasFeaturedFilter && state.preferences.scope === 'top-100';
+    const nextScope =
+      invalidFinalFocus || invalidFeatured ? spec.defaultScope : state.preferences.scope;
+    const nextMode =
+      state.preferences.lastMode === 'study-guide' && !spec.hasStudyGuide
+        ? 'practice'
+        : state.preferences.lastMode;
+    if (nextScope !== state.preferences.scope || nextMode !== state.preferences.lastMode) {
+      return {
+        ...state,
+        preferences: { ...state.preferences, scope: nextScope, lastMode: nextMode },
+      };
+    }
+    return state;
+  } catch {
+    const fallback = createDefaultQuizPersistedState();
+    return {
+      ...fallback,
+      preferences: { ...fallback.preferences, scope: spec.defaultScope },
+    };
+  }
+}
+
+function saveLocalCourseQuizState(
+  courseId: QuizCourseId,
+  state: GdhQuizPersistedState,
+  silent = false,
+): void {
+  const spec = QUIZ_SYNC_COURSE_SPECS[courseId];
+  const storage = createCourseQuizSyncStorage(spec.storagePrefix);
+  saveGdhQuizState(state, storage, silent);
+}
 
 export interface CloudReadingSettings {
   readonly theme?: 'light' | 'dark' | 'sepia';
@@ -45,60 +149,6 @@ export interface CloudAccountSyncPayload {
   readonly reviewedLessons: Readonly<Record<string, string>>;
   readonly inkWorkspace?: UserInkBucket | null;
   readonly updatedAt?: string;
-}
-
-export function notifyAccountSyncDirty(): void {
-  if (typeof window === 'undefined') return;
-  window.dispatchEvent(new CustomEvent(ACCOUNT_SYNC_DIRTY_EVENT));
-}
-
-const EXERCISE_RANK: Record<ExercisePracticeStatus, number> = {
-  todo: 0,
-  review: 1,
-  done: 2,
-};
-
-/**
- * Hợp nhất trạng thái bài tập tự luận giữa máy cục bộ và đám mây:
- * ưu tiên trạng thái tiến xa hơn (`done` > `review` > `todo`).
- */
-export function mergeExerciseStatus(
-  local: Readonly<Record<string, ExercisePracticeStatus>>,
-  cloud: Readonly<Record<string, ExercisePracticeStatus>>,
-): Record<string, ExercisePracticeStatus> {
-  const merged: Record<string, ExercisePracticeStatus> = { ...local };
-  for (const [key, cloudVal] of Object.entries(cloud)) {
-    if (cloudVal !== 'todo' && cloudVal !== 'review' && cloudVal !== 'done') continue;
-    const localVal = merged[key];
-    if (!localVal || EXERCISE_RANK[cloudVal] >= EXERCISE_RANK[localVal]) {
-      merged[key] = cloudVal;
-    }
-  }
-  return merged;
-}
-
-const GLOSSARY_MASTERY_RANK: Record<GlossaryMasteryStatus, number> = {
-  pinned: 1,
-  mastered: 2,
-};
-
-/**
- * Hợp nhất tủ thuật ngữ cá nhân (`termId -> 'pinned' | 'mastered'`):
- * ưu tiên trạng thái đã thuộc (`mastered`) khi hợp nhất hai thiết bị.
- */
-export function mergeGlossaryMastery(
-  local: Readonly<Record<string, GlossaryMasteryStatus>>,
-  cloud: Readonly<Record<string, GlossaryMasteryStatus>>,
-): Record<string, GlossaryMasteryStatus> {
-  const merged: Record<string, GlossaryMasteryStatus> = { ...local };
-  for (const [termId, cloudVal] of Object.entries(cloud)) {
-    if (cloudVal !== 'pinned' && cloudVal !== 'mastered') continue;
-    const localVal = merged[termId];
-    if (!localVal || GLOSSARY_MASTERY_RANK[cloudVal] >= GLOSSARY_MASTERY_RANK[localVal]) {
-      merged[termId] = cloudVal;
-    }
-  }
-  return merged;
 }
 
 const MAX_CLOUD_INK_JSON_BYTES = 280_000;
@@ -149,83 +199,6 @@ export function sanitizeInkBucketForCloud(bucket: UserInkBucket): UserInkBucket 
   }
 
   return null;
-}
-
-export function mergeInkBuckets(local: UserInkBucket, cloud: UserInkBucket): UserInkBucket {
-  const folderMap = new Map(local.folders.map((f) => [f.id, f]));
-  for (const folder of cloud.folders) {
-    if (!folderMap.has(folder.id)) {
-      folderMap.set(folder.id, folder);
-    }
-  }
-
-  const notebookMap = new Map(local.notebooks.map((nb) => [nb.id, nb]));
-  for (const nb of cloud.notebooks) {
-    const existing = notebookMap.get(nb.id);
-    if (!existing || nb.updatedAt > existing.updatedAt) {
-      notebookMap.set(nb.id, nb);
-    }
-  }
-
-  const mergedNotebooks = Array.from(notebookMap.values()).sort((a, b) =>
-    b.updatedAt.localeCompare(a.updatedAt),
-  );
-  const activeNotebookId = mergedNotebooks.some((n) => n.id === local.activeNotebookId)
-    ? local.activeNotebookId
-    : (mergedNotebooks[0]?.id ?? cloud.activeNotebookId);
-
-  return {
-    folders: Array.from(folderMap.values()),
-    notebooks: mergedNotebooks,
-    activeNotebookId,
-  };
-}
-
-/**
- * Hợp nhất vị trí bài học mở gần nhất theo từng môn: luôn giữ `visitedAt` mới hơn.
- */
-export function mergeLastVisitedBySubject(
-  local: Readonly<Record<string, LastVisitedEntry>>,
-  cloud: Readonly<Record<string, LastVisitedEntry>>,
-): Record<string, LastVisitedEntry> {
-  const merged: Record<string, LastVisitedEntry> = { ...local };
-  for (const [subjectId, entry] of Object.entries(cloud)) {
-    if (!entry || typeof entry.lessonId !== 'string' || typeof entry.visitedAt !== 'string') {
-      continue;
-    }
-    const existing = merged[subjectId];
-    if (!existing || entry.visitedAt >= existing.visitedAt) {
-      merged[subjectId] = entry;
-    }
-  }
-  return merged;
-}
-
-export function pickLatestVisited(
-  a: LastVisitedEntry | null,
-  b: LastVisitedEntry | null,
-): LastVisitedEntry | null {
-  if (!a) return b;
-  if (!b) return a;
-  return b.visitedAt >= a.visitedAt ? b : a;
-}
-
-/**
- * Hợp nhất lịch ôn tập ngắt quãng (`lessonId -> YYYY-MM-DD`): giữ ngày ôn gần nhất.
- */
-export function mergeReviewedLessons(
-  local: Readonly<Record<string, string>>,
-  cloud: Readonly<Record<string, string>>,
-): Record<string, string> {
-  const merged: Record<string, string> = { ...local };
-  for (const [lessonId, dateKey] of Object.entries(cloud)) {
-    if (typeof dateKey !== 'string' || !dateKey) continue;
-    const existing = merged[lessonId];
-    if (!existing || dateKey >= existing) {
-      merged[lessonId] = dateKey;
-    }
-  }
-  return merged;
 }
 
 /**
@@ -364,11 +337,9 @@ export function applyCloudReadingSettings(settings: CloudReadingSettings): void 
 }
 
 export function readAllLocalQuizStates(): Record<QuizCourseId, GdhQuizPersistedState> {
-  const gdhStore = createCourseQuizStore(QUIZ_COURSE_CONFIGS.gdh);
-  const pldcStore = createCourseQuizStore(QUIZ_COURSE_CONFIGS.pldc);
   return {
-    gdh: gdhStore.loadState(),
-    pldc: pldcStore.loadState(),
+    gdh: loadLocalCourseQuizState('gdh'),
+    pldc: loadLocalCourseQuizState('pldc'),
   };
 }
 
@@ -380,12 +351,11 @@ export function mergeAndSaveAllQuizStates(
   let changedAny = false;
 
   for (const courseId of courseIds) {
-    const store = createCourseQuizStore(QUIZ_COURSE_CONFIGS[courseId]);
-    const local = store.loadState();
+    const local = loadLocalCourseQuizState(courseId);
     const cloud = cloudQuizStates[courseId];
     if (cloud && typeof cloud === 'object') {
       const merged = mergeQuizPersistedState(local, cloud);
-      store.saveRawState(merged, true);
+      saveLocalCourseQuizState(courseId, merged, true);
       result[courseId] = merged;
       changedAny = true;
     } else {

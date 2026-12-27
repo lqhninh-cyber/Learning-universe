@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { mergeInkBuckets } from '@/services/supabase/account-sync';
+import { mergeInkBuckets } from '@/services/supabase/account-sync-core';
 import { deleteMediaAsset, isInlineImageDataUrl, storeMediaDataUrl } from '@/utils/mediaDb';
 import { safeStorage, STORAGE_KEYS } from '@/utils/safeStorage';
 import { deleteAssets } from './inkAssetDb';

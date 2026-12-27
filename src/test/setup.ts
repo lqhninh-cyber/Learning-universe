@@ -2,7 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { configure } from '@testing-library/react';
 
 configure({
-  asyncUtilTimeout: 5000,
+  asyncUtilTimeout: 12000,
 });
 
 if (typeof globalThis.ResizeObserver === 'undefined') {

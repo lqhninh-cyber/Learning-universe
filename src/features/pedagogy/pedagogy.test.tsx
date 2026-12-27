@@ -23,7 +23,7 @@ import {
   EDUCATIONAL_PRINCIPLES,
   GIAO_DUC_HOC_SUBJECT,
   getPedagogyLessonModule,
-  PEDAGOGICAL_CASE_STUDIES,
+  loadPedagogyCaseStudies,
   PEDAGOGY_DOCUMENTS,
 } from '@/data/courses/giao-duc-hoc/course';
 import {
@@ -95,9 +95,10 @@ describe('Khoa học Giáo dục & Nghiệp vụ Sư phạm (Pedagogy)', () => {
       );
     });
 
-    it('chứa đủ 6 nguyên tắc giáo dục và bộ tình huống sư phạm thực tế', () => {
+    it('chứa đủ 6 nguyên tắc giáo dục và bộ tình huống sư phạm thực tế', async () => {
       expect(EDUCATIONAL_PRINCIPLES.length).toBe(6);
-      expect(PEDAGOGICAL_CASE_STUDIES.length).toBeGreaterThanOrEqual(3);
+      const caseStudies = await loadPedagogyCaseStudies();
+      expect(caseStudies.length).toBeGreaterThanOrEqual(3);
     });
   });
 
@@ -580,7 +581,7 @@ describe('Khoa học Giáo dục & Nghiệp vụ Sư phạm (Pedagogy)', () => {
   });
 
   describe('Component CaseStudyBox', () => {
-    const mockCase = PEDAGOGICAL_CASE_STUDIES[0]!;
+    const mockCase = PEDAGOGICAL_20_CASE_STUDIES[0]!;
 
     it('hiển thị tiêu đề, bối cảnh, câu hỏi và cho phép nhập phản tư', () => {
       render(<CaseStudyBox caseStudy={mockCase} />);
@@ -664,7 +665,7 @@ describe('Khoa học Giáo dục & Nghiệp vụ Sư phạm (Pedagogy)', () => {
       }
     });
 
-    it('nạp đúng module cho Thực hành 1 (Bài 6.1) qua slug chính, shortcut aliases và getPedagogyLessonModule', () => {
+    it('nạp đúng module cho Thực hành 1 (Bài 6.1) qua slug chính, shortcut aliases và getPedagogyLessonModule', async () => {
       const aliases = [
         'gdh-th-b1-phan-tich-va-giai-quyet-20-tinh-huong-su-pham-thuc-te',
         'thuc-hanh-1',
@@ -683,14 +684,14 @@ describe('Khoa học Giáo dục & Nghiệp vụ Sư phạm (Pedagogy)', () => {
         expect(mod?.lessonMeta.headings.length).toBeGreaterThanOrEqual(2);
       }
 
-      const viaMain = getPedagogyLessonModule(
+      const viaMain = await getPedagogyLessonModule(
         'gdh-th-b1-phan-tich-va-giai-quyet-20-tinh-huong-su-pham-thuc-te',
       );
       expect(viaMain).toBeDefined();
       expect(viaMain?.frontmatter.title).toContain('20 tình huống sư phạm');
     });
 
-    it('nạp đúng module cho Thực hành 2 (Bài 6.2) qua slug chính, shortcut aliases và getPedagogyLessonModule', () => {
+    it('nạp đúng module cho Thực hành 2 (Bài 6.2) qua slug chính, shortcut aliases và getPedagogyLessonModule', async () => {
       const aliases = [
         'gdh-th-b2-lap-ke-hoach-giao-duc-lop-chu-nhiem-va-thiet-ke-tiet-sinh-hoat-lop',
         'thuc-hanh-2',
@@ -709,7 +710,7 @@ describe('Khoa học Giáo dục & Nghiệp vụ Sư phạm (Pedagogy)', () => {
         expect(mod?.lessonMeta.headings.length).toBeGreaterThanOrEqual(2);
       }
 
-      const viaMain = getPedagogyLessonModule(
+      const viaMain = await getPedagogyLessonModule(
         'gdh-th-b2-lap-ke-hoach-giao-duc-lop-chu-nhiem-va-thiet-ke-tiet-sinh-hoat-lop',
       );
       expect(viaMain).toBeDefined();

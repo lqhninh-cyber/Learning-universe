@@ -1,7 +1,10 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { safeStorage, STORAGE_KEYS } from '@/utils/safeStorage';
-import { mergeReviewedLessons, notifyAccountSyncDirty } from '@/services/supabase/account-sync';
+import {
+  mergeReviewedLessons,
+  notifyAccountSyncDirty,
+} from '@/services/supabase/account-sync-core';
 import {
   deleteExamMilestoneFromSupabase,
   deleteStudyTaskFromSupabase,
