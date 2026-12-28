@@ -35,6 +35,7 @@ class BilliardAudioEngine {
   private lastCushionMs = -9999;
   private lastJawMs = -9999;
   private lastRollMs = -9999;
+  private lastChalkMs = -9999;
   private recentClackTimes: number[] = [];
 
   private nowMs(): number {
@@ -219,6 +220,25 @@ class BilliardAudioEngine {
       osc.start(now);
       osc.stop(now + 0.064);
 
+      // Cộng hưởng mặt đá phiến trầm sâu khi ra cơ uy lực / phá bi (power > 0.52)
+      if (clamped > 0.52) {
+        const subOsc = ctx.createOscillator();
+        const subGain = ctx.createGain();
+        const punch = (clamped - 0.52) / 0.48;
+        subOsc.type = 'sine';
+        subOsc.frequency.setValueAtTime(86, now);
+        subOsc.frequency.exponentialRampToValueAtTime(36, now + 0.085);
+
+        subGain.gain.setValueAtTime(0.0001, now);
+        subGain.gain.linearRampToValueAtTime(0.24 * punch, now + 0.004);
+        subGain.gain.exponentialRampToValueAtTime(0.0007, now + 0.09);
+
+        subOsc.connect(subGain);
+        this.connectWithPan(ctx, subGain, pan);
+        subOsc.start(now);
+        subOsc.stop(now + 0.095);
+      }
+
       if (this.noiseBuffer && typeof ctx.createBufferSource === 'function') {
         const noise = ctx.createBufferSource();
         noise.buffer = this.noiseBuffer;
@@ -308,6 +328,23 @@ class BilliardAudioEngine {
       osc2.start(now);
       osc1.stop(now + 0.027);
       osc2.stop(now + 0.027);
+
+      // Cộng hưởng thân cầu đặc Phenolic Aramith (1.18 kHz -> 860 Hz, 18ms) tạo độ đầm chắc
+      const coreOsc = ctx.createOscillator();
+      const coreGain = ctx.createGain();
+      coreOsc.type = 'sine';
+      coreOsc.frequency.setValueAtTime(1180 * pitchJitter, now);
+      coreOsc.frequency.exponentialRampToValueAtTime(840 * pitchJitter, now + 0.017);
+      coreGain.gain.setValueAtTime(0.0001, now);
+      coreGain.gain.linearRampToValueAtTime(
+        (isBreakScatter ? 0.14 : 0.18) * Math.pow(clamped, 0.85),
+        now + 0.001,
+      );
+      coreGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.019);
+      coreOsc.connect(coreGain);
+      this.connectWithPan(ctx, coreGain, stereoPan);
+      coreOsc.start(now);
+      coreOsc.stop(now + 0.022);
 
       if (this.noiseBuffer && typeof ctx.createBufferSource === 'function') {
         const noise = ctx.createBufferSource();
@@ -628,6 +665,55 @@ class BilliardAudioEngine {
       return false;
     }
   }
+
+  /**
+   * 9. Tiếng bôi lơ phấn nhẹ lên đầu da cơ khi cơ thủ chỉnh điểm chạm xoáy (English / Draw / Follow).
+   */
+  public playChalkBrush(intensity = 0.5): boolean {
+    const nowMs = this.nowMs();
+    if (nowMs - this.lastChalkMs < 65) {
+      return false;
+    }
+    this.lastChalkMs = nowMs;
+
+    if (!this.enabled) return false;
+    const ctx = this.unlock();
+    if (!ctx || !this.masterGain || !this.noiseBuffer) return false;
+    if (
+      typeof ctx.createBufferSource !== 'function' ||
+      typeof ctx.createBiquadFilter !== 'function'
+    ) {
+      return false;
+    }
+
+    const clamped = Math.max(0.15, Math.min(1, intensity));
+    const now = ctx.currentTime;
+
+    try {
+      const noise = ctx.createBufferSource();
+      noise.buffer = this.noiseBuffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1750, now);
+      filter.frequency.linearRampToValueAtTime(2650, now + 0.042);
+      filter.Q.setValueAtTime(2.2, now);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.075 * clamped, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.046);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.masterGain);
+      noise.start(now);
+      noise.stop(now + 0.05);
+      return true;
+    } catch {
+      return false;
+    }
+  }
 }
 
 export const billiardAudio = new BilliardAudioEngine();
@@ -674,6 +760,10 @@ export function playTrickShotReward(kind: 'bank' | 'double' | 'combo' = 'bank'):
 
 export function playMarbleRoll(intensity = 0.5, pan = 0.82): boolean {
   return billiardAudio.playMarbleRoll(intensity, pan);
+}
+
+export function playChalkBrush(intensity = 0.5): boolean {
+  return billiardAudio.playChalkBrush(intensity);
 }
 
 export function updateBilliardRollingSound(kineticEnergyNorm: number): void {

@@ -19,7 +19,11 @@ export const BALL_BALL_FRICTION_MU = 0.055;
 export const CUSHION_RESTITUTION = 0.85;
 export const CUSHION_MIN_RESTITUTION = 0.7;
 export const CUSHION_FRICTION_MU = 0.16;
-export const JAW_RESTITUTION = 0.76;
+export const JAW_RESTITUTION = 0.72;
+export const FACING_MIN_RESTITUTION = 0.48;
+export const FACING_MAX_RESTITUTION = 0.68;
+export const FACING_FRICTION_MU = 0.22;
+export const SWERVE_LATERAL_COEFF = 0.0042;
 export const JAW_RADIUS_PX = 3.5;
 export const STOP_SPEED_PX_PER_FRAME = 0.085;
 export const MAX_SHOT_SPEED_PX_PER_FRAME = 34.0;
@@ -180,6 +184,20 @@ export function integrateClothSlideToRollSubstep(
     }
   }
 
+  // Hiệu ứng uốn cong nhẹ (Cue Elevation Swerve) khi bi đang trượt nhanh kèm ép phê ngang omegaZ:
+  // Bù nhẹ ngược hướng lệch đầu cơ (squirt) giống quỹ đạo cong thật của bi cái trên nỉ Simonis.
+  if (Math.abs(ball.omegaZ) > 0.08 && slipMag > 0.45 * tableScale) {
+    const speed = Math.hypot(ball.vx, ball.vy);
+    if (speed > 0.8 * tableScale) {
+      const perpX = -ball.vy / speed;
+      const perpY = ball.vx / speed;
+      const slipRatio = Math.min(1, slipMag / (14 * tableScale));
+      const swervedv = -ball.omegaZ * SWERVE_LATERAL_COEFF * tableScale * slipRatio * subDtScale;
+      ball.vx += perpX * swervedv * speed;
+      ball.vy += perpY * swervedv * speed;
+    }
+  }
+
   // Giảm tốc xoáy đứng omegaZ theo ma sát tiếp xúc vải nỉ (suy giảm mượt theo Coulomb)
   const spinDrag = 0.0085 * subDtScale;
   if (Math.abs(ball.omegaZ) <= spinDrag) {
@@ -327,4 +345,47 @@ export function resolveRigidBallPairCollision(
   b.omegaZ *= 0.9;
 
   return Math.abs(velAlongNormal);
+}
+
+/**
+ * Va chạm má vát hàm lỗ (Pocket Facing) bọc cao su Neoprene & nỉ:
+ * - Đàn hồi phụ thuộc tốc độ: cơ nhẹ hấp thụ động năng giúp bi trôi êm xuống hốc lỗ; cơ quá mạnh bật lắc hàm lỗ (jaw rattle).
+ * - Ma sát tiếp tuyến dọc má vát làm dịu tốc độ trượt và giảm hiện tượng nảy pinball.
+ */
+export function resolvePocketFacingImpact(
+  ball: RigidBallMotion,
+  fnx: number,
+  fny: number,
+  tableScale = 1,
+): number {
+  const vn = ball.vx * fnx + ball.vy * fny;
+  if (vn >= 0) return 0;
+
+  const impactSpeed = -vn;
+  const speedRatio = Math.min(1, impactSpeed / Math.max(0.5, 13 * tableScale));
+  const effectiveCor =
+    FACING_MIN_RESTITUTION + (FACING_MAX_RESTITUTION - FACING_MIN_RESTITUTION) * speedRatio;
+
+  ball.vx -= (1 + effectiveCor) * vn * fnx;
+  ball.vy -= (1 + effectiveCor) * vn * fny;
+
+  const sn = ball.sx * fnx + ball.sy * fny;
+  if (sn < 0) {
+    ball.sx -= (1 + effectiveCor * 0.65) * sn * fnx;
+    ball.sy -= (1 + effectiveCor * 0.65) * sn * fny;
+  }
+
+  // Ma sát tiếp tuyến dọc má lỗ hãm bớt vận tốc trượt ngang
+  const tx = -fny;
+  const ty = fnx;
+  const vt = ball.vx * tx + ball.vy * ty;
+  const maxTanImpulse = FACING_FRICTION_MU * (1 + effectiveCor) * impactSpeed;
+  const tanBrake = Math.max(-maxTanImpulse, Math.min(maxTanImpulse, -vt * 0.32));
+  ball.vx += tx * tanBrake;
+  ball.vy += ty * tanBrake;
+  ball.sx += tx * tanBrake * 0.6;
+  ball.sy += ty * tanBrake * 0.6;
+  ball.omegaZ *= 0.72;
+
+  return impactSpeed;
 }

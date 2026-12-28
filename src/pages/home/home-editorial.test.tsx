@@ -8,9 +8,11 @@ import {
   buildOfficial15BallRack,
   clampBreakCueBallPlacement,
   computeAiShotPlan,
+  computeGhostBallRaycast,
   computeStereoPan,
   computeTableMetrics,
   createBilliardsWorld,
+  hitTestCueStickBody,
   isCueBallPlacementValid,
   isInBreakKitchen,
   isShootingForEightBall,
@@ -20,6 +22,7 @@ import { MineralBilliardsStage } from '@/components/home/MineralBilliardsStage';
 import {
   BILLIARD_COMBO_NOTES,
   playBallClack,
+  playChalkBrush,
   playCueStrike,
   playCushionBounce,
   playJawRattle,
@@ -35,6 +38,7 @@ import {
   computeShotLaunchSpeed,
   initializeCueBallShot,
   integrateClothSlideToRollSubstep,
+  resolvePocketFacingImpact,
   resolveRigidBallPairCollision,
   SUBSTEPS,
 } from '@/utils/billiardPhysics';
@@ -376,9 +380,9 @@ describe('Home Editorial Components & Scholarly Upgrades', () => {
         name: /\+ Mở đầy đủ 8 chương/i,
       });
       fireEvent.click(pldcExpandBtn);
-      expect(
-        within(pldcCard).getByTestId('roadmap-drawer-phap-luat-dai-cuong'),
-      ).toHaveTextContent('Ch.08');
+      expect(within(pldcCard).getByTestId('roadmap-drawer-phap-luat-dai-cuong')).toHaveTextContent(
+        'Ch.08',
+      );
       fireEvent.click(within(pldcCard).getByTestId('roadmap-toggle-phap-luat-dai-cuong'));
       expect(
         within(pldcCard).queryByTestId('roadmap-drawer-phap-luat-dai-cuong'),
@@ -1223,6 +1227,55 @@ describe('Home Editorial Components & Scholarly Upgrades', () => {
         expect(soundBtn).toHaveAttribute('aria-pressed', 'false');
         fireEvent.click(soundBtn);
         expect(soundBtn).toHaveAttribute('aria-pressed', 'true');
+        expect(() => playChalkBrush(0.6)).not.toThrow();
+
+        // Lớp phủ gậy cơ Pro-Taper 3D chống cắt biên & chế độ Đèn Đấu Trường
+        expect(screen.getByTestId('mineral-billiards-cue-overlay')).toBeInTheDocument();
+        const arenaBtn = screen.getByTestId('billiards-arena-light-toggle');
+        expect(arenaBtn).toHaveAttribute('aria-pressed', 'false');
+        expect(screen.getByTestId('billiards-stage-card')).toHaveAttribute(
+          'data-arena-lighting',
+          'false',
+        );
+        fireEvent.click(arenaBtn);
+        expect(arenaBtn).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getByTestId('billiards-stage-card')).toHaveAttribute(
+          'data-arena-lighting',
+          'true',
+        );
+
+        // Kiểm chứng hit-test thân gậy cơ, tia ngắm mở rộng & va chạm má vát hấp thụ động năng
+        const cueHitWorld = createBilliardsWorld(1200, 625, 'free');
+        cueHitWorld.aimAngle = 0; // ngắm sang phải (+X), thân gậy cơ nằm bên trái bi cái (-X)
+        const cueCenter = cueHitWorld.balls[0]!;
+        expect(hitTestCueStickBody(cueHitWorld, cueCenter.x - 110, cueCenter.y).hit).toBe(true);
+        expect(hitTestCueStickBody(cueHitWorld, cueCenter.x + 110, cueCenter.y).hit).toBe(false);
+
+        const rayRes = computeGhostBallRaycast(
+          cueCenter,
+          1,
+          0,
+          0,
+          0,
+          cueHitWorld.balls,
+          cueHitWorld.metrics,
+          0.6,
+        );
+        expect(rayRes.hitBall).not.toBeNull();
+        expect(rayRes.targetGuideLen).toBeGreaterThan(40);
+
+        const facingBall = { x: 0, y: 0, vx: -5, vy: 2, sx: -5, sy: 2, omegaZ: 0.5 };
+        const facingImp = resolvePocketFacingImpact(facingBall, 1, 0, 1);
+        expect(facingImp).toBeCloseTo(5, 2);
+        expect(facingBall.vx).toBeGreaterThan(0);
+        expect(facingBall.vx).toBeLessThan(3.8);
+
+        // Preset nhanh Cù lê / Trô trong bảng chọn xoáy
+        fireEvent.click(screen.getByTestId('billiards-spin-popup-trigger'));
+        fireEvent.click(screen.getByTestId('spin-preset-draw'));
+        expect(screen.getByTestId('billiards-spin-mode-label')).toHaveTextContent(/Trô/i);
+        fireEvent.click(screen.getByTestId('spin-preset-stun'));
+        expect(screen.getByTestId('billiards-spin-mode-label')).toHaveTextContent(/Stun/i);
 
         // Kéo xoay gậy ngắm trên mặt bàn & kéo Thanh lực dọc bên trái để đánh
         fireEvent.pointerDown(canvas, { clientX: 280, clientY: 220, pointerId: 1 });
@@ -1238,7 +1291,16 @@ describe('Home Editorial Components & Scholarly Upgrades', () => {
         fireEvent.pointerUp(powerSlider, { clientX: 20, clientY: 220, pointerId: 2 });
         expect(powerSlider).toHaveAttribute('data-power', '0');
 
-        // Nút Ván mới đưa trạng thái về Khai cuộc
+        // Nút Ván mới đưa trạng thái về Khai cuộc, sau đó nắm trực tiếp thân gậy cơ trên bàn kéo lùi để đánh!
+        fireEvent.click(screen.getByTestId('billiards-new-rack-btn'));
+        expect(screen.getByTestId('billiards-status-pill')).toHaveTextContent('Khai cuộc');
+        fireEvent.pointerDown(canvas, { clientX: 150, clientY: 260, button: 0, pointerId: 9 });
+        fireEvent.pointerMove(canvas, { clientX: 15, clientY: 260, pointerId: 9 });
+        expect(Number(powerSlider.getAttribute('data-power'))).toBeGreaterThanOrEqual(45);
+        fireEvent.pointerUp(canvas, { clientX: 15, clientY: 260, pointerId: 9 });
+        expect(powerSlider).toHaveAttribute('data-power', '0');
+
+        // Đưa lại về Khai cuộc sạch
         fireEvent.click(screen.getByTestId('billiards-new-rack-btn'));
         expect(screen.getByTestId('billiards-status-pill')).toHaveTextContent('Khai cuộc');
       } finally {

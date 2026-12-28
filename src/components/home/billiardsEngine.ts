@@ -20,6 +20,7 @@ import {
   JAW_RADIUS_PX,
   JAW_RESTITUTION,
   MAX_SHOT_SPEED_PX_PER_FRAME,
+  resolvePocketFacingImpact,
   resolveRigidBallPairCollision,
   STOP_SPEED_PX_PER_FRAME,
   SUBSTEPS,
@@ -68,6 +69,8 @@ export const TABLE_SHAKE_DURATION_SEC = 0.13;
 export const TABLE_SHAKE_AMP_PX = 2.5;
 export const GHOST_CUE_VECTOR_LEN_PX = 42;
 export const OBJECT_GUIDE_VECTOR_LEN_PX = 64;
+export const FULL_OBJECT_GUIDE_MAX_LEN_PX = 275;
+export const CUE_OVERLAY_BLEED_PX = 240;
 export const PRECISION_AIM_FACTOR = 0.25;
 export const FINE_AIM_STEP_RAD = (0.15 * Math.PI) / 180;
 export const ENGLISH_MAX_DEFLECT_RAD = (18 * Math.PI) / 180;
@@ -286,6 +289,33 @@ export interface ChalkStreak {
   maxAgeSec: number;
 }
 
+export interface CushionFlash {
+  active: boolean;
+  x: number;
+  y: number;
+  nx: number;
+  ny: number;
+  intensity: number;
+  ageSec: number;
+  maxAgeSec: number;
+}
+
+export interface SkidTrail {
+  active: boolean;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  ageSec: number;
+  maxAgeSec: number;
+}
+
+export interface CueStickHitResult {
+  readonly hit: boolean;
+  readonly alongCuePx: number;
+  readonly perpDistPx: number;
+}
+
 export interface FeltToastEvent {
   active: boolean;
   text: string;
@@ -365,6 +395,8 @@ export interface GhostBallRaycastResult {
   readonly cueCurveEndX: number;
   readonly cueCurveEndY: number;
   readonly cuePathPoints: readonly { readonly x: number; readonly y: number }[];
+  readonly targetGuideLen: number;
+  readonly targetedPocketId: number | null;
 }
 
 export interface BilliardsWorld {
@@ -383,6 +415,10 @@ export interface BilliardsWorld {
   sparkCursor: number;
   chalkStreaks: ChalkStreak[];
   chalkCursor: number;
+  cushionFlashes: CushionFlash[];
+  cushionFlashCursor: number;
+  skidTrails: SkidTrail[];
+  skidTrailCursor: number;
   floatTexts: FloatingBannerText[];
   floatCursor: number;
   toastEvent: FeltToastEvent;
@@ -390,6 +426,8 @@ export interface BilliardsWorld {
   aimAngle: number;
   dragPullPower: number;
   isDraggingAim: boolean;
+  isHoveringCueStick: boolean;
+  isPullingCueStick: boolean;
   dragPrevX: number;
   dragPrevY: number;
   isPrecisionAim: boolean;
@@ -926,6 +964,27 @@ export function createBilliardsWorld(
       maxAgeSec: CHALK_STREAK_DURATION_SEC,
     })),
     chalkCursor: 0,
+    cushionFlashes: Array.from({ length: 8 }, () => ({
+      active: false,
+      x: 0,
+      y: 0,
+      nx: 0,
+      ny: 0,
+      intensity: 0,
+      ageSec: 0,
+      maxAgeSec: 0.2,
+    })),
+    cushionFlashCursor: 0,
+    skidTrails: Array.from({ length: 24 }, () => ({
+      active: false,
+      x1: 0,
+      y1: 0,
+      x2: 0,
+      y2: 0,
+      ageSec: 0,
+      maxAgeSec: 1.25,
+    })),
+    skidTrailCursor: 0,
     floatTexts: Array.from({ length: 12 }, () => ({
       active: false,
       x: 0,
@@ -952,6 +1011,8 @@ export function createBilliardsWorld(
     aimAngle: 0,
     dragPullPower: 0,
     isDraggingAim: false,
+    isHoveringCueStick: false,
+    isPullingCueStick: false,
     dragPrevX: 0,
     dragPrevY: 0,
     isPrecisionAim: false,
@@ -1638,6 +1699,121 @@ export function computeGhostBallRaycast(
     cueCurveEndX,
     cueCurveEndY,
     cuePathPoints,
+    targetGuideLen: computeObjectBallGuideLength(hitBall, targetDirX, targetDirY, balls, metrics),
+    targetedPocketId: detectPocketTargetedByRay(hitBall, targetDirX, targetDirY, balls, metrics),
+  };
+}
+
+function computeObjectBallGuideLength(
+  hitBall: BilliardBall | null,
+  tdx: number,
+  tdy: number,
+  balls: readonly BilliardBall[],
+  metrics: TableMetrics,
+): number {
+  if (!hitBall || (Math.abs(tdx) < 1e-5 && Math.abs(tdy) < 1e-5)) {
+    return OBJECT_GUIDE_VECTOR_LEN_PX;
+  }
+  const r = metrics.ballRadius;
+  const twoR = r * 2;
+  let maxDist = FULL_OBJECT_GUIDE_MAX_LEN_PX;
+
+  // Giới hạn tại miệng lỗ gần nhất nếu tia bật đi thẳng vào lỗ
+  for (const pocket of metrics.pockets) {
+    const vx = pocket.x - hitBall.x;
+    const vy = pocket.y - hitBall.y;
+    const proj = vx * tdx + vy * tdy;
+    if (proj <= 0 || proj >= maxDist) continue;
+    const perp = Math.hypot(vx - proj * tdx, vy - proj * tdy);
+    const acceptR = pocket.isCorner
+      ? metrics.cornerDropRadius * 1.45
+      : metrics.sideDropRadius * 1.45;
+    if (perp <= acceptR) {
+      maxDist = Math.min(maxDist, Math.max(OBJECT_GUIDE_VECTOR_LEN_PX, proj));
+    }
+  }
+
+  // Giới hạn tại thành băng
+  const minX = metrics.feltLeft + r;
+  const maxX = metrics.feltRight - r;
+  const minY = metrics.feltTop + r;
+  const maxY = metrics.feltBottom - r;
+  if (tdx > 1e-5) {
+    const tx = (maxX - hitBall.x) / tdx;
+    if (tx > 0) maxDist = Math.min(maxDist, tx);
+  } else if (tdx < -1e-5) {
+    const tx = (minX - hitBall.x) / tdx;
+    if (tx > 0) maxDist = Math.min(maxDist, tx);
+  }
+  if (tdy > 1e-5) {
+    const ty = (maxY - hitBall.y) / tdy;
+    if (ty > 0) maxDist = Math.min(maxDist, ty);
+  } else if (tdy < -1e-5) {
+    const ty = (minY - hitBall.y) / tdy;
+    if (ty > 0) maxDist = Math.min(maxDist, ty);
+  }
+
+  // Giới hạn tại viên bi cản đường đầu tiên (nếu có)
+  for (const other of balls) {
+    if (other.id === 0 || other.id === hitBall.id || other.pocketed || other.sinking) continue;
+    const ocX = other.x - hitBall.x;
+    const ocY = other.y - hitBall.y;
+    const proj = ocX * tdx + ocY * tdy;
+    if (proj <= 0 || proj >= maxDist) continue;
+    const perpSq = ocX * ocX + ocY * ocY - proj * proj;
+    const radSq = twoR * twoR;
+    if (perpSq >= radSq) continue;
+    const dHit = proj - Math.sqrt(radSq - perpSq);
+    if (dHit > 0 && dHit < maxDist) {
+      maxDist = dHit;
+    }
+  }
+
+  return Math.max(OBJECT_GUIDE_VECTOR_LEN_PX * 0.65, maxDist);
+}
+
+/**
+ * Kiểm tra xem con trỏ có đang nằm trên thân gậy cơ phía sau bi cái hay không,
+ * cho phép người chơi nắm trực tiếp thân gậy kéo lùi để nạp lực & thả ra để đánh như bida thật.
+ */
+export function hitTestCueStickBody(
+  world: BilliardsWorld,
+  ptX: number,
+  ptY: number,
+): CueStickHitResult {
+  const cueBall = world.balls[0];
+  if (
+    !cueBall ||
+    cueBall.pocketed ||
+    world.shotInProgress ||
+    world.rackCleared ||
+    world.ballInHand ||
+    world.strikeAnim.active
+  ) {
+    return { hit: false, alongCuePx: 0, perpDistPx: Infinity };
+  }
+
+  const { ballRadius, feltWidth } = world.metrics;
+  const dirX = Math.cos(world.aimAngle);
+  const dirY = Math.sin(world.aimAngle);
+  const cueLatShift = world.spinX * ballRadius * 0.42;
+  const cueOriginX = cueBall.x - dirY * cueLatShift;
+  const cueOriginY = cueBall.y + dirX * cueLatShift;
+
+  const dx = ptX - cueOriginX;
+  const dy = ptY - cueOriginY;
+  // Trục kéo cơ lùi về sau là (-dirX, -dirY)
+  const alongCuePx = -(dx * dirX + dy * dirY);
+  const perpDistPx = Math.abs(-dx * dirY + dy * dirX);
+  const cueLength = Math.max(250, Math.round(feltWidth * 0.52));
+  const minStart = ballRadius * 1.15;
+  const maxEnd = ballRadius + 14 + cueLength + world.dragPullPower * 56;
+  const hitHalfWidth = Math.max(20, ballRadius * 1.55);
+
+  return {
+    hit: alongCuePx >= minStart && alongCuePx <= maxEnd && perpDistPx <= hitHalfWidth,
+    alongCuePx,
+    perpDistPx,
   };
 }
 
@@ -1931,6 +2107,12 @@ export function computeAiShotPlan(world: BilliardsWorld): AiTurnPlan {
       const cutCos = dirCGX * dirTPX + dirCGY * dirTPY;
       if (cutCos < 0.25) continue;
 
+      // Bù góc ném ma sát va chạm Bi–Bi (Cut-Induced Throw — CIT) cho AI cấp CLB & Cơ thủ
+      const cutCross = dirCGX * dirTPY - dirCGY * dirTPX;
+      const citCompFactor = aiDifficulty === 'pro' ? 0.92 : aiDifficulty === 'club' ? 0.58 : 0;
+      const citCompRad = Math.max(-0.048, Math.min(0.048, cutCross * 0.042)) * citCompFactor;
+      const correctedShotAngle = Math.atan2(dirCGY, dirCGX) + citCompRad;
+
       const cuePathClear = isSegmentClear(
         evalCueX,
         evalCueY,
@@ -2004,7 +2186,7 @@ export function computeAiShotPlan(world: BilliardsWorld): AiTurnPlan {
           }
           if (totalScore > bestScore) {
             bestScore = totalScore;
-            bestAngle = Math.atan2(dirCGY, dirCGX);
+            bestAngle = correctedShotAngle;
             bestPocketId = isAiShootingEight || world.ruleSet === 'wpa-pro' ? pocket.id : null;
             bestPower = basePower;
             bestSpinX = 0;
@@ -2013,7 +2195,7 @@ export function computeAiShotPlan(world: BilliardsWorld): AiTurnPlan {
         }
       } else if (baseScore > bestScore) {
         bestScore = baseScore;
-        bestAngle = Math.atan2(dirCGY, dirCGX);
+        bestAngle = correctedShotAngle;
         bestPocketId = isAiShootingEight || world.ruleSet === 'wpa-pro' ? pocket.id : null;
         bestPower = basePower;
         bestSpinX = 0;
@@ -2322,6 +2504,46 @@ export function spawnFloatingText(
   item.durationSec = 1.25;
 }
 
+export function spawnCushionFlash(
+  world: BilliardsWorld,
+  x: number,
+  y: number,
+  nx: number,
+  ny: number,
+  intensity: number,
+): void {
+  const flash = world.cushionFlashes[world.cushionFlashCursor % world.cushionFlashes.length];
+  world.cushionFlashCursor = (world.cushionFlashCursor + 1) % world.cushionFlashes.length;
+  if (!flash) return;
+  flash.active = true;
+  flash.x = x;
+  flash.y = y;
+  flash.nx = nx;
+  flash.ny = ny;
+  flash.intensity = Math.max(0.15, Math.min(1, intensity));
+  flash.ageSec = 0;
+  flash.maxAgeSec = 0.22;
+}
+
+export function spawnSkidTrail(
+  world: BilliardsWorld,
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+): void {
+  const trail = world.skidTrails[world.skidTrailCursor % world.skidTrails.length];
+  world.skidTrailCursor = (world.skidTrailCursor + 1) % world.skidTrails.length;
+  if (!trail) return;
+  trail.active = true;
+  trail.x1 = x1;
+  trail.y1 = y1;
+  trail.x2 = x2;
+  trail.y2 = y2;
+  trail.ageSec = 0;
+  trail.maxAgeSec = 1.15;
+}
+
 /**
  * Xử lý kết thúc một lượt đánh theo chuẩn luật WPA 8-Ball (Đấu Máy / 2 Người / Tập tự do):
  * - Khai cuộc hợp lệ (>= 1 bi rơi lỗ HOẶC >= 4 bi mục tiêu chạm băng).
@@ -2358,6 +2580,14 @@ function resolveTurnOutcome(world: BilliardsWorld): void {
       world.mustShootOutOfKitchen = false;
       world.foulMessage = 'Bi cái rơi lỗ — Bấm chọn vị trí đặt lại';
       world.combo = 0;
+      if (cueBall) {
+        const safePos = clampValidCueBallPlacement(world, cueBall.x, cueBall.y);
+        cueBall.x = safePos.x;
+        cueBall.y = safePos.y;
+        world.hoverPlaceX = safePos.x;
+        world.hoverPlaceY = safePos.y;
+        world.hoverPlaceValid = true;
+      }
       triggerFeltToast(world, 'BI CÁI RƠI LỖ · ĐẶT BI TỰ DO', 'foul');
     } else if (pocketedNonEightIds.length === 0 && !pocketedEight) {
       world.combo = 0;
@@ -2471,6 +2701,19 @@ function resolveTurnOutcome(world: BilliardsWorld): void {
   world.foulMessage = res.foulReason;
   world.consecutiveNonPottingTurns = res.nextConsecutiveNonPottingTurns;
   world.stalemateOffered = res.stalemateReached;
+
+  if (world.ballInHand && cueBall) {
+    const defaultX =
+      world.ballInHandScope === 'kitchen'
+        ? Math.min(cueBall.x, metrics.headStringX - metrics.ballRadius * 1.2)
+        : cueBall.x;
+    const syncedPos = clampValidCueBallPlacement(world, defaultX, cueBall.y);
+    cueBall.x = syncedPos.x;
+    cueBall.y = syncedPos.y;
+    world.hoverPlaceX = syncedPos.x;
+    world.hoverPlaceY = syncedPos.y;
+    world.hoverPlaceValid = isCueBallPlacementValid(world, syncedPos.x, syncedPos.y);
+  }
 
   if (res.isFoul || !res.continuesTurn) {
     world.combo = 0;
@@ -2673,12 +2916,25 @@ export function stepBilliardsPhysicsFrame(
       for (const ball of world.balls) {
         if (ball.pocketed || ball.sinking) continue;
 
+        const prevBallX = ball.x;
+        const prevBallY = ball.y;
+        const preSlipMag = Math.hypot(ball.vx - ball.sx, ball.vy - ball.sy);
+
         const { rollDx, rollDy, dSpinZRad } = integrateClothSlideToRollSubstep(
           ball,
           subDtScale,
           scale,
         );
         advanceBallRolling3D(ball, rollDx, rollDy, r, dSpinZRad);
+
+        // Vệt miết nỉ mờ (Cloth Burnish / Skid Mark) khi bi trượt tốc độ cao trên mặt nỉ
+        if (
+          step === 0 &&
+          preSlipMag > 8.5 * scale &&
+          Math.hypot(ball.x - prevBallX, ball.y - prevBallY) > 0.6
+        ) {
+          spawnSkidTrail(world, prevBallX, prevBallY, ball.x, ball.y);
+        }
 
         // Ghi nhận bi cái đã vượt ra ngoài vạch Bếp (Head String 25%) trước khi chạm bi đầu tiên
         if (
@@ -2840,18 +3096,11 @@ export function stepBilliardsPhysicsFrame(
             ball.x += fnx * push;
             ball.y += fny * push;
 
-            const vn = ball.vx * fnx + ball.vy * fny;
-            if (vn < 0) {
-              ball.vx -= (1 + JAW_RESTITUTION) * vn * fnx;
-              ball.vy -= (1 + JAW_RESTITUTION) * vn * fny;
-              const sn = ball.sx * fnx + ball.sy * fny;
-              if (sn < 0) {
-                ball.sx -= (1 + JAW_RESTITUTION * 0.7) * sn * fnx;
-                ball.sy -= (1 + JAW_RESTITUTION * 0.7) * sn * fny;
-              }
+            const facingImpact = resolvePocketFacingImpact(ball, fnx, fny, scale);
+            if (facingImpact > 0) {
               recordRailContact(ball);
               playJawRattle(
-                Math.min(1, Math.abs(vn) / (14 * scale)),
+                Math.min(1, facingImpact / (14 * scale)),
                 computeStereoPan(ball.x, metrics),
               );
             }
@@ -2867,17 +3116,29 @@ export function stepBilliardsPhysicsFrame(
 
         let cushionImpact = 0;
         let hitRail = false;
+        let railFlashX = ball.x;
+        let railFlashY = ball.y;
+        let railFlashNX = 0;
+        let railFlashNY = 0;
         if (inVerticalRailSpan) {
           if (ball.x - r < metrics.feltLeft) {
             ball.x = metrics.feltLeft + r;
             cushionImpact = Math.max(cushionImpact, Math.abs(ball.vx));
             applyCushionEnglishBounce(ball, 1, 0, Math.abs(ball.vx), scale);
             hitRail = true;
+            railFlashX = metrics.feltLeft;
+            railFlashY = ball.y;
+            railFlashNX = 1;
+            railFlashNY = 0;
           } else if (ball.x + r > metrics.feltRight) {
             ball.x = metrics.feltRight - r;
             cushionImpact = Math.max(cushionImpact, Math.abs(ball.vx));
             applyCushionEnglishBounce(ball, -1, 0, Math.abs(ball.vx), scale);
             hitRail = true;
+            railFlashX = metrics.feltRight;
+            railFlashY = ball.y;
+            railFlashNX = -1;
+            railFlashNY = 0;
           }
         }
 
@@ -2887,11 +3148,19 @@ export function stepBilliardsPhysicsFrame(
             cushionImpact = Math.max(cushionImpact, Math.abs(ball.vy));
             applyCushionEnglishBounce(ball, 0, 1, Math.abs(ball.vy), scale);
             hitRail = true;
+            railFlashX = ball.x;
+            railFlashY = metrics.feltTop;
+            railFlashNX = 0;
+            railFlashNY = 1;
           } else if (ball.y + r > metrics.feltBottom) {
             ball.y = metrics.feltBottom - r;
             cushionImpact = Math.max(cushionImpact, Math.abs(ball.vy));
             applyCushionEnglishBounce(ball, 0, -1, Math.abs(ball.vy), scale);
             hitRail = true;
+            railFlashX = ball.x;
+            railFlashY = metrics.feltBottom;
+            railFlashNX = 0;
+            railFlashNY = -1;
           }
         }
 
@@ -2915,17 +3184,26 @@ export function stepBilliardsPhysicsFrame(
         if (hitRail) {
           recordRailContact(ball);
           if (cushionImpact > 0.45 * scale) {
-            playCushionBounce(
-              Math.min(1, cushionImpact / (14 * scale)),
-              computeStereoPan(ball.x, metrics),
-            );
+            const impactNorm = Math.min(1, cushionImpact / (14 * scale));
+            playCushionBounce(impactNorm, computeStereoPan(ball.x, metrics));
+            if (cushionImpact > 1.1 * scale) {
+              spawnCushionFlash(
+                world,
+                railFlashX,
+                railFlashY,
+                railFlashNX,
+                railFlashNY,
+                impactNorm,
+              );
+            }
           }
         }
       }
 
-      // Va chạm Bi–Bi vật lý Rigid-Sphere (2 lượt Gauss-Seidel đảo chiều đảm bảo phá bi 15 bi đối xứng)
+      // Va chạm Bi–Bi vật lý Rigid-Sphere (tự động nâng lên 3 lượt Gauss-Seidel khi phá bi tốc độ cao để truyền xung sắc nét qua 5 hàng bi)
       const nBalls = world.balls.length;
-      for (let pass = 0; pass < 2; pass += 1) {
+      const solverPasses = peakSpd > BREAK_HIGH_SPEED_THRESHOLD * scale ? 3 : 2;
+      for (let pass = 0; pass < solverPasses; pass += 1) {
         if ((step + pass) % 2 === 0) {
           for (let i = 0; i < nBalls; i += 1) {
             const a = world.balls[i]!;
@@ -3018,6 +3296,22 @@ export function stepBilliardsPhysicsFrame(
     }
   }
 
+  for (const flash of world.cushionFlashes) {
+    if (!flash.active) continue;
+    flash.ageSec += dtSeconds;
+    if (flash.ageSec >= flash.maxAgeSec) {
+      flash.active = false;
+    }
+  }
+
+  for (const trail of world.skidTrails) {
+    if (!trail.active) continue;
+    trail.ageSec += dtSeconds;
+    if (trail.ageSec >= trail.maxAgeSec) {
+      trail.active = false;
+    }
+  }
+
   for (const ft of world.floatTexts) {
     if (!ft.active) continue;
     ft.ageSec += dtSeconds;
@@ -3031,10 +3325,78 @@ export function stepBilliardsPhysicsFrame(
 }
 
 /**
- * Vẽ 1 viên bi khoáng thạch chuẩn Studio 2.5D:
- * - 2 lớp radialGradient bóng đổ hướng tâm theo đèn bàn bida (tuyệt đối không dùng shadowBlur).
- * - Chiếu ma trận cầu 3x3 cho dải sọc xích đạo (9-15) & lõi số 2 mặt sắc nét.
- * - Vệt phản quang đèn trần cố định + viền phản xạ ánh nỉ xanh (Fresnel rim) không xoay theo mặt bi.
+ * Chiếu trực giao chỏm cầu trắng 3D (u · x >= sinLat, z >= 0) cho bi sọc Aramith (9–15):
+ * Đảm bảo đường biên dải sọc uốn cong thành đường elip thực theo mọi góc nghiêng 3D (không trượt vạch phẳng).
+ */
+function drawSphericalPolarCap(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  radius: number,
+  ux: number,
+  uy: number,
+  uz: number,
+  capFill: CanvasGradient | string,
+): void {
+  const sinLat = 0.535;
+  const cosLat = Math.sqrt(1 - sinLat * sinLat);
+  const s = Math.min(1, Math.hypot(ux, uy));
+  const c = Math.max(-1, Math.min(1, uz));
+
+  // Chỏm cầu nằm hoàn toàn ở bán cầu khuất phía sau (z < 0)
+  if (c < 0 && s <= sinLat + 0.002) {
+    return;
+  }
+
+  const theta = s > 1e-5 ? Math.atan2(uy, ux) : 0;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(theta);
+  ctx.fillStyle = capFill;
+
+  // Trường hợp 1: Toàn bộ đường tròn vĩ tuyến nằm trên bán cầu trước -> hình chiếu là elip khép kín
+  if (c >= cosLat && s <= sinLat) {
+    const centerX = s * sinLat * radius;
+    const rx = Math.max(0.45, cosLat * c * radius);
+    const ry = cosLat * radius;
+    ctx.beginPath();
+    if (typeof ctx.ellipse === 'function') {
+      ctx.ellipse(centerX, 0, rx, ry, 0, 0, Math.PI * 2);
+    } else {
+      ctx.arc(centerX, 0, ry, 0, Math.PI * 2);
+    }
+    ctx.fill();
+    ctx.restore();
+    return;
+  }
+
+  // Trường hợp 2: Đường vĩ tuyến cắt chân trời hình cầu (z = 0) tại X_limb = sinLat / s
+  const safeS = Math.max(sinLat + 1e-4, s);
+  const xLimbNorm = Math.min(0.9999, sinLat / safeS);
+  const alpha = Math.acos(xLimbNorm);
+  const cosPsiMin = Math.max(-1, Math.min(1, (-sinLat * c) / Math.max(1e-5, safeS * cosLat)));
+  const psi0 = Math.acos(cosPsiMin);
+
+  ctx.beginPath();
+  const segments = 14;
+  for (let i = 0; i <= segments; i += 1) {
+    const psi = psi0 - (2 * psi0 * i) / segments;
+    const px = (sinLat * safeS - cosLat * c * Math.cos(psi)) * radius;
+    const py = cosLat * Math.sin(psi) * radius;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.arc(0, 0, radius + 0.55, -alpha, alpha, false);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+/**
+ * Vẽ 1 viên bi khoáng thạch chuẩn Giải Đấu Aramith Pro-Cup 3D:
+ * - 2 lớp radialGradient bóng đổ hướng tâm theo đèn bàn bida + vệt chuyển động mượt ở tốc độ cao (0 shadowBlur).
+ * - Bi sọc (9–15) chiếu đúng 2 chỏm cầu elip 3D thực; Bi cái trắng sứ đính 6 chấm đỏ Pro-Cup xoay 3D thực.
+ * - Vệt phản quang dàn đèn đấu trường cố định + viền phản xạ ánh nỉ xanh (Fresnel rim) không xoay theo mặt bi.
  */
 function drawSinglePoolBall3D(
   ctx: CanvasRenderingContext2D,
@@ -3046,128 +3408,132 @@ function drawSinglePoolBall3D(
   alpha = 1,
   darkenFactor = 0,
 ): void {
-  const { spec, fx, fy, fz, px, py, pz, rx, ry } = ball;
+  const { spec, fx, fy, fz, px, py, pz, rx, ry, rz } = ball;
 
   ctx.save();
   ctx.globalAlpha = alpha;
+
+  // 0. Vệt bóng lướt mượt (High-Speed Motion Sheen) khi bi phóng nhanh sau cú phá/đánh mạnh
+  if (!isInChute) {
+    const spd = Math.hypot(ball.vx, ball.vy);
+    if (spd > 10.5) {
+      const ux = ball.vx / spd;
+      const uy = ball.vy / spd;
+      const streakRatio = Math.min(1, (spd - 10.5) / 20);
+      for (const [lagFactor, rScale, lagAlpha] of [
+        [0.75, 0.92, 0.12 * streakRatio],
+        [1.45, 0.8, 0.065 * streakRatio],
+      ] as const) {
+        ctx.beginPath();
+        ctx.arc(
+          ball.x - ux * radius * lagFactor,
+          ball.y - uy * radius * lagFactor,
+          radius * rScale,
+          0,
+          Math.PI * 2,
+        );
+        ctx.fillStyle = spec.isStripe ? '#F4F7F5' : spec.lightHex;
+        ctx.globalAlpha = alpha * lagAlpha;
+        ctx.fill();
+      }
+      ctx.globalAlpha = alpha;
+    }
+  }
 
   // 1. Bóng đổ động 2 lớp bằng radialGradient (KHÔNG dùng shadowBlur để bảo toàn 120fps)
   if (isInChute) {
     const chuteAO = ctx.createRadialGradient(
       ball.x,
       ball.y + 2.6,
-      radius * 0.2,
+      radius * 0.18,
       ball.x,
       ball.y + 2.6,
-      radius * 1.05,
+      radius * 1.08,
     );
-    chuteAO.addColorStop(0, 'rgba(4, 9, 7, 0.48)');
+    chuteAO.addColorStop(0, 'rgba(4, 9, 7, 0.54)');
     chuteAO.addColorStop(1, 'rgba(4, 9, 7, 0)');
     ctx.fillStyle = chuteAO;
     ctx.beginPath();
-    ctx.arc(ball.x, ball.y + 2.6, radius * 1.05, 0, Math.PI * 2);
+    ctx.arc(ball.x, ball.y + 2.6, radius * 1.08, 0, Math.PI * 2);
     ctx.fill();
   } else {
-    const offX = Math.max(-5, Math.min(5, (ball.x - lightCenterX) * 0.018)) + 1.0;
-    const offY = Math.max(-5, Math.min(5, (ball.y - lightCenterY) * 0.018)) + 1.5;
+    const offX = Math.max(-5.5, Math.min(5.5, (ball.x - lightCenterX) * 0.02)) + 1.0;
+    const offY = Math.max(-5.5, Math.min(5.5, (ball.y - lightCenterY) * 0.022)) + 1.65;
 
     // Lớp bóng chiếu mềm dịch chuyển theo vector từ tâm đèn bàn ra tâm bi
     const castGrad = ctx.createRadialGradient(
       ball.x + offX,
       ball.y + offY,
-      radius * 0.25,
+      radius * 0.22,
       ball.x + offX,
       ball.y + offY,
-      radius * 1.2,
+      radius * 1.26,
     );
-    castGrad.addColorStop(0, 'rgba(5, 11, 9, 0.44)');
-    castGrad.addColorStop(0.62, 'rgba(5, 11, 9, 0.2)');
-    castGrad.addColorStop(1, 'rgba(5, 11, 9, 0)');
+    castGrad.addColorStop(0, 'rgba(4, 10, 8, 0.48)');
+    castGrad.addColorStop(0.6, 'rgba(4, 10, 8, 0.22)');
+    castGrad.addColorStop(1, 'rgba(4, 10, 8, 0)');
     ctx.fillStyle = castGrad;
     ctx.beginPath();
-    ctx.arc(ball.x + offX, ball.y + offY, radius * 1.2, 0, Math.PI * 2);
+    ctx.arc(ball.x + offX, ball.y + offY, radius * 1.26, 0, Math.PI * 2);
     ctx.fill();
 
-    // Lớp bóng tiếp xúc đậm sát đáy bi (r = 1.04 * R_ball)
+    // Lớp bóng tiếp xúc đậm sát đáy bi (Ambient Occlusion)
     const aoGrad = ctx.createRadialGradient(
-      ball.x + 1,
+      ball.x + 0.9,
       ball.y + 2.1,
-      radius * 0.14,
-      ball.x + 1,
+      radius * 0.12,
+      ball.x + 0.9,
       ball.y + 2.1,
-      radius * 1.04,
+      radius * 1.05,
     );
-    aoGrad.addColorStop(0, 'rgba(3, 8, 6, 0.56)');
-    aoGrad.addColorStop(0.7, 'rgba(3, 8, 6, 0.22)');
-    aoGrad.addColorStop(1, 'rgba(3, 8, 6, 0)');
+    aoGrad.addColorStop(0, 'rgba(2, 7, 5, 0.62)');
+    aoGrad.addColorStop(0.72, 'rgba(2, 7, 5, 0.24)');
+    aoGrad.addColorStop(1, 'rgba(2, 7, 5, 0)');
     ctx.fillStyle = aoGrad;
     ctx.beginPath();
-    ctx.arc(ball.x + 1, ball.y + 2.1, radius * 1.04, 0, Math.PI * 2);
+    ctx.arc(ball.x + 0.9, ball.y + 2.1, radius * 1.05, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Clip hình cầu cho thân bi + dải sọc + lõi số
+  // Clip hình cầu cho thân bi + dải sọc 3D + lõi số
   ctx.save();
   ctx.beginPath();
   ctx.arc(ball.x, ball.y, radius, 0, Math.PI * 2);
   ctx.clip();
 
+  // Sơn nền cầu nhựa Phenolic có chiều sâu tán xạ dưới bề mặt
+  const bodyGrad = ctx.createRadialGradient(
+    ball.x - radius * 0.34,
+    ball.y - radius * 0.34,
+    radius * 0.08,
+    ball.x,
+    ball.y,
+    radius * 1.02,
+  );
+  bodyGrad.addColorStop(0, spec.lightHex);
+  bodyGrad.addColorStop(0.54, spec.colorHex);
+  bodyGrad.addColorStop(1, spec.shadowHex);
+  ctx.fillStyle = bodyGrad;
+  ctx.fillRect(ball.x - radius, ball.y - radius, radius * 2, radius * 2);
+
   if (spec.isStripe) {
-    const baseGrad = ctx.createRadialGradient(
+    // 2 chỏm cầu Ngà Sứ (+pole và -pole) bao quanh dải sọc xích đạo cong 3D chuẩn hình học cầu
+    const ivoryGrad = ctx.createRadialGradient(
       ball.x - radius * 0.34,
       ball.y - radius * 0.34,
-      radius * 0.1,
+      radius * 0.08,
       ball.x,
       ball.y,
       radius,
     );
-    baseGrad.addColorStop(0, '#FFFFFF');
-    baseGrad.addColorStop(0.68, '#F8F9F7');
-    baseGrad.addColorStop(1, '#B8C5C0');
-    ctx.fillStyle = baseGrad;
-    ctx.fillRect(ball.x - radius, ball.y - radius, radius * 2, radius * 2);
-
-    // Chiếu trực giao dải sọc xích đạo 3D từ trục cực (px, py, pz)
-    const projPoleLen = Math.hypot(px, py);
-    const poleAngle = projPoleLen > 1e-4 ? Math.atan2(py, px) : 0;
-    const bandHalfThick = radius * 0.54;
-    const bandShift = pz * radius * 0.32;
-    const bandCurvatureScale = Math.max(0.45, Math.min(1.05, Math.hypot(px, py) * 0.4 + 0.6));
-
-    ctx.save();
-    ctx.translate(ball.x, ball.y);
-    ctx.rotate(poleAngle - Math.PI * 0.5);
-
-    const bandGrad = ctx.createLinearGradient(-radius, 0, radius, 0);
-    bandGrad.addColorStop(0, spec.shadowHex);
-    bandGrad.addColorStop(0.32, spec.lightHex);
-    bandGrad.addColorStop(0.55, spec.colorHex);
-    bandGrad.addColorStop(1, spec.shadowHex);
-    ctx.fillStyle = bandGrad;
-    ctx.fillRect(
-      -radius * 1.25,
-      bandShift - bandHalfThick * bandCurvatureScale,
-      radius * 2.5,
-      bandHalfThick * 2 * bandCurvatureScale,
-    );
-    ctx.restore();
-  } else {
-    const bodyGrad = ctx.createRadialGradient(
-      ball.x - radius * 0.34,
-      ball.y - radius * 0.34,
-      radius * 0.1,
-      ball.x,
-      ball.y,
-      radius,
-    );
-    bodyGrad.addColorStop(0, spec.lightHex);
-    bodyGrad.addColorStop(0.56, spec.colorHex);
-    bodyGrad.addColorStop(1, spec.shadowHex);
-    ctx.fillStyle = bodyGrad;
-    ctx.fillRect(ball.x - radius, ball.y - radius, radius * 2, radius * 2);
+    ivoryGrad.addColorStop(0, '#FFFFFF');
+    ivoryGrad.addColorStop(0.65, '#F6F7F2');
+    ivoryGrad.addColorStop(1, '#B5C2BC');
+    drawSphericalPolarCap(ctx, ball.x, ball.y, radius, px, py, pz, ivoryGrad);
+    drawSphericalPolarCap(ctx, ball.x, ball.y, radius, -px, -py, -pz, ivoryGrad);
   }
 
-  // 2. Chiếu ma trận trực giao 3D cho lõi số trắng 2 mặt (+front và -front)
+  // 2. Chiếu ma trận trực giao 3D cho lõi số trắng ngà 2 mặt (+front và -front)
   if (ball.id >= 1) {
     const useFront = fz >= 0;
     const nx = useFront ? fx : -fx;
@@ -3178,11 +3544,11 @@ function drawSinglePoolBall3D(
     const vx = useFront ? rx : -rx;
     const vy = useFront ? ry : -ry;
 
-    if (nz > 0.08) {
-      const discAlpha = Math.max(0.25, Math.min(1, (nz - 0.06) / 0.2));
-      const spotX = ball.x + nx * radius * 0.54;
-      const spotY = ball.y + ny * radius * 0.54;
-      const coreR = radius * 0.44;
+    if (nz > 0.07) {
+      const discAlpha = Math.max(0.26, Math.min(1, (nz - 0.05) / 0.19));
+      const spotX = ball.x + nx * radius * 0.62;
+      const spotY = ball.y + ny * radius * 0.62;
+      const coreR = radius * 0.45;
       const tangentAngle = Math.atan2(vy, vx);
       const upDot = vx * ux + vy * uy;
       const rotTilt = Math.atan2(ny, nx);
@@ -3191,101 +3557,134 @@ function drawSinglePoolBall3D(
       ctx.globalAlpha = alpha * discAlpha;
       ctx.translate(spotX, spotY);
       ctx.rotate(rotTilt);
-      ctx.scale(Math.max(0.32, nz), 1);
+      ctx.scale(Math.max(0.28, nz), 1);
 
       ctx.beginPath();
       ctx.arc(0, 0, coreR, 0, Math.PI * 2);
-      ctx.fillStyle = '#FAFBF9';
+      ctx.fillStyle = '#FAFBF7';
       ctx.fill();
 
-      // Xoay nhẹ con số theo định hướng tiếp tuyến cầu thực
+      // Vòng viền mảnh chuẩn bi thi đấu Aramith Tournament cho bi Sọc & bi số 8
+      if (spec.isStripe || ball.id === 8) {
+        ctx.beginPath();
+        ctx.arc(0, 0, coreR * 0.88, 0, Math.PI * 2);
+        ctx.strokeStyle = ball.id === 8 ? 'rgba(20, 24, 23, 0.28)' : spec.colorHex;
+        ctx.lineWidth = Math.max(0.55, radius * 0.045);
+        ctx.stroke();
+      }
+
+      // Xoay con số theo định hướng tiếp tuyến cầu thực + gạch chân phân biệt số 6 và số 9
       ctx.rotate(tangentAngle - rotTilt + upDot * 0.01);
-      ctx.font = `700 ${Math.max(8.5, Math.round(radius * 0.68))}px system-ui, -apple-system, sans-serif`;
+      const fontSize = Math.max(8.5, Math.round(radius * 0.66));
+      ctx.font = `700 ${fontSize}px system-ui, -apple-system, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#141817';
-      ctx.fillText(String(ball.id), 0, 0.5);
+      ctx.fillStyle = '#121716';
+      ctx.fillText(String(ball.id), 0, 0.35);
+
+      if (ball.id === 6 || ball.id === 9) {
+        const barW = radius * 0.26;
+        const barH = Math.max(0.8, radius * 0.06);
+        ctx.fillRect(-barW * 0.5, coreR * 0.54, barW, barH);
+      }
       ctx.restore();
     }
   } else {
-    // Vệt chấm đỏ định hướng xoáy 3D trên Bi Cái
-    if (fz > 0.06) {
-      const dotX = ball.x + fx * radius * 0.5;
-      const dotY = ball.y + fy * radius * 0.5;
+    // Bi Cái Trắng Sứ Aramith Pro-Cup "Measles" 6 chấm đỏ trực chuẩn giúp thấy rõ xoáy Trô / Cù lê / Ép phê!
+    const measlesAxes: readonly (readonly [number, number, number])[] = [
+      [fx, fy, fz],
+      [-fx, -fy, -fz],
+      [px, py, pz],
+      [-px, -py, -pz],
+      [rx, ry, rz],
+      [-rx, -ry, -rz],
+    ];
+    const dotBaseR = Math.max(1.35, radius * 0.145);
+    for (const [dx, dy, dz] of measlesAxes) {
+      if (dz <= 0.05) continue;
+      const sx = ball.x + dx * radius * 0.76;
+      const sy = ball.y + dy * radius * 0.76;
+      const tiltAngle = Math.atan2(dy, dx);
+      const dotAlpha = Math.max(0.24, Math.min(0.88, dz * 0.95));
+      ctx.save();
+      ctx.globalAlpha = alpha * dotAlpha;
+      ctx.translate(sx, sy);
+      ctx.rotate(tiltAngle);
+      ctx.scale(Math.max(0.24, dz), 1);
       ctx.beginPath();
-      ctx.arc(dotX, dotY, Math.max(1.4, radius * 0.14 * fz), 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(181, 68, 60, 0.78)';
+      ctx.arc(0, 0, dotBaseR, 0, Math.PI * 2);
+      ctx.fillStyle = '#B83B33';
       ctx.fill();
+      ctx.restore();
     }
   }
 
-  // 3. Ánh sáng Studio cố định (KHÔNG xoay theo mặt bi): bóng tối đáy cầu + Fresnel ánh nỉ xanh + điểm lóe acrylic
+  // 3. Ánh sáng Studio cố định (KHÔNG xoay theo mặt bi): bóng tối đáy cầu + Fresnel ánh nỉ xanh + đèn chùm đôi
   const rimGrad = ctx.createRadialGradient(
-    ball.x - radius * 0.3,
-    ball.y - radius * 0.3,
-    radius * 0.35,
+    ball.x - radius * 0.32,
+    ball.y - radius * 0.32,
+    radius * 0.32,
     ball.x,
     ball.y,
     radius,
   );
   rimGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
-  rimGrad.addColorStop(0.76, 'rgba(0, 0, 0, 0.04)');
-  rimGrad.addColorStop(1, 'rgba(5, 10, 8, 0.34)');
+  rimGrad.addColorStop(0.72, 'rgba(0, 0, 0, 0.05)');
+  rimGrad.addColorStop(1, 'rgba(4, 9, 7, 0.38)');
   ctx.fillStyle = rimGrad;
   ctx.fillRect(ball.x - radius, ball.y - radius, radius * 2, radius * 2);
 
-  // Phản xạ ánh nỉ lục bảo cực mảnh dưới chân cầu (Static Fresnel Rim)
+  // Phản xạ ánh nỉ lục bảo dưới chân cầu (Static Fresnel Rim)
   if (!isInChute) {
     const fresnelGrad = ctx.createRadialGradient(
       ball.x,
-      ball.y - radius * 0.18,
-      radius * 0.68,
+      ball.y - radius * 0.16,
+      radius * 0.66,
       ball.x,
-      ball.y + radius * 0.25,
+      ball.y + radius * 0.26,
       radius * 1.02,
     );
-    fresnelGrad.addColorStop(0, 'rgba(74, 170, 134, 0)');
-    fresnelGrad.addColorStop(0.84, 'rgba(74, 170, 134, 0.16)');
-    fresnelGrad.addColorStop(1, 'rgba(74, 170, 134, 0)');
+    fresnelGrad.addColorStop(0, 'rgba(64, 178, 138, 0)');
+    fresnelGrad.addColorStop(0.84, 'rgba(64, 178, 138, 0.19)');
+    fresnelGrad.addColorStop(1, 'rgba(64, 178, 138, 0)');
     ctx.fillStyle = fresnelGrad;
     ctx.fillRect(ball.x - radius, ball.y - radius, radius * 2, radius * 2);
   }
 
-  // Đốm phản quang acrylic cố định phía trên-trái + 2 dải đèn bàn bida (Aramith Overhead Light-Bar Reflections)
-  const specX = ball.x - radius * 0.34;
+  // Đốm phản quang sơn bóng phenolic + 2 tấm đèn máng đấu trường (Tournament Luminaire Reflections)
+  const specX = ball.x - radius * 0.33;
   const specY = ball.y - radius * 0.34;
-  const specGrad = ctx.createRadialGradient(specX, specY, 0, specX, specY, radius * 0.42);
-  specGrad.addColorStop(0, 'rgba(255, 255, 255, 0.82)');
-  specGrad.addColorStop(0.45, 'rgba(255, 255, 255, 0.32)');
+  const specGrad = ctx.createRadialGradient(specX, specY, 0, specX, specY, radius * 0.44);
+  specGrad.addColorStop(0, 'rgba(255, 255, 255, 0.88)');
+  specGrad.addColorStop(0.42, 'rgba(255, 255, 255, 0.35)');
   specGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
   ctx.fillStyle = specGrad;
   ctx.beginPath();
-  ctx.arc(specX, specY, radius * 0.42, 0, Math.PI * 2);
+  ctx.arc(specX, specY, radius * 0.44, 0, Math.PI * 2);
   ctx.fill();
 
   if (!isInChute && typeof ctx.ellipse === 'function') {
-    // 2 dải ánh sáng đèn chùm chữ nhật mềm phản chiếu trên vòm bi nhựa phenolic thật
     ctx.save();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.36)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
     ctx.beginPath();
     ctx.ellipse(
-      ball.x - radius * 0.16,
-      ball.y - radius * 0.44,
-      radius * 0.28,
-      radius * 0.085,
+      ball.x - radius * 0.15,
+      ball.y - radius * 0.45,
+      radius * 0.29,
+      radius * 0.088,
       -0.16,
       0,
       Math.PI * 2,
     );
     ctx.fill();
 
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.21)';
     ctx.beginPath();
     ctx.ellipse(
-      ball.x + radius * 0.14,
+      ball.x + radius * 0.15,
       ball.y - radius * 0.38,
-      radius * 0.2,
-      radius * 0.065,
+      radius * 0.21,
+      radius * 0.068,
       0.16,
       0,
       Math.PI * 2,
@@ -3295,17 +3694,17 @@ function drawSinglePoolBall3D(
   }
 
   if (darkenFactor > 0.01) {
-    ctx.fillStyle = `rgba(5, 10, 8, ${Math.min(0.68, darkenFactor).toFixed(3)})`;
+    ctx.fillStyle = `rgba(5, 10, 8, ${Math.min(0.7, darkenFactor).toFixed(3)})`;
     ctx.fillRect(ball.x - radius, ball.y - radius, radius * 2, radius * 2);
   }
 
   ctx.restore();
 
-  // Viền mảnh 0.6px tách bạch từng bi
+  // Viền mảnh 0.65px tách bạch từng bi sắc nét trên nền nỉ
   ctx.beginPath();
   ctx.arc(ball.x, ball.y, radius - 0.3, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(10, 18, 15, 0.36)';
-  ctx.lineWidth = 0.6;
+  ctx.strokeStyle = 'rgba(8, 16, 13, 0.4)';
+  ctx.lineWidth = 0.65;
   ctx.stroke();
 
   ctx.restore();
@@ -3314,7 +3713,7 @@ function drawSinglePoolBall3D(
 function createFeltGrainPattern(ctx: CanvasRenderingContext2D): CanvasPattern | null {
   if (typeof ctx.createPattern !== 'function') return null;
   try {
-    const size = 48;
+    const size = 64;
     const tile =
       typeof OffscreenCanvas !== 'undefined'
         ? new OffscreenCanvas(size, size)
@@ -3324,17 +3723,27 @@ function createFeltGrainPattern(ctx: CanvasRenderingContext2D): CanvasPattern | 
     const tCtx = tile.getContext('2d') as CanvasRenderingContext2D | null;
     if (!tCtx) return null;
 
+    // Sợi dệt chéo siêu mịn kiểu vải nỉ thi đấu Simonis 860
+    tCtx.strokeStyle = 'rgba(235, 248, 242, 0.016)';
+    tCtx.lineWidth = 0.7;
+    for (let d = -size; d < size * 2; d += 4) {
+      tCtx.beginPath();
+      tCtx.moveTo(d, 0);
+      tCtx.lineTo(d + size, size);
+      tCtx.stroke();
+    }
+
     let seed = 1337;
     const nextRand = () => {
       seed = (seed * 1664525 + 1013904223) >>> 0;
       return seed / 0xffffffff;
     };
 
-    for (let i = 0; i < 160; i += 1) {
+    for (let i = 0; i < 220; i += 1) {
       const px = Math.floor(nextRand() * size);
       const py = Math.floor(nextRand() * size);
-      tCtx.fillStyle = nextRand() > 0.5 ? 'rgba(245, 252, 248, 0.038)' : 'rgba(6, 18, 14, 0.038)';
-      tCtx.fillRect(px, py, 1.4, 1.4);
+      tCtx.fillStyle = nextRand() > 0.5 ? 'rgba(245, 252, 248, 0.034)' : 'rgba(5, 16, 12, 0.036)';
+      tCtx.fillRect(px, py, 1.3, 1.3);
     }
 
     return ctx.createPattern(tile as CanvasImageSource, 'repeat');
@@ -3347,23 +3756,24 @@ function drawBrassScrewHead(ctx: CanvasRenderingContext2D, sx: number, sy: numbe
   ctx.save();
   ctx.beginPath();
   ctx.arc(sx, sy, r, 0, Math.PI * 2);
-  ctx.fillStyle = '#5B452A';
+  ctx.fillStyle = '#4A361F';
   ctx.fill();
   ctx.beginPath();
-  ctx.arc(sx, sy, r * 0.72, 0, Math.PI * 2);
-  ctx.fillStyle = '#C9A878';
+  ctx.arc(sx, sy, r * 0.74, 0, Math.PI * 2);
+  ctx.fillStyle = '#D3B27E';
   ctx.fill();
   ctx.beginPath();
   ctx.moveTo(sx - r * 0.45, sy - r * 0.45);
   ctx.lineTo(sx + r * 0.45, sy + r * 0.45);
-  ctx.strokeStyle = '#3B2C1A';
+  ctx.strokeStyle = '#362614';
   ctx.lineWidth = 0.65;
   ctx.stroke();
   ctx.restore();
 }
 
 /**
- * Tiền kết xuất toàn bộ mặt bàn tĩnh (Nỉ hạt vi mô, đèn bàn elip, vân gỗ Óc Chó, ốp Đồng Cổ có vít & máng ray hở)
+ * Tiền kết xuất toàn bộ mặt bàn tĩnh Studio 2.5D (4 thành gỗ Óc Chó ghép mộng 45°, nỉ Simonis 860,
+ * đèn máng đấu trường, 6 ốp Đồng Cổ khâu da yên ngựa, 6 hốc lỗ phối cảnh 2.5D & máng hồi bi cơ khí)
  * vào OffscreenCanvas cache theo kích thước để vòng lặp 120fps luôn < 2.5ms/frame.
  */
 function bakeStaticTableSurface(
@@ -3387,6 +3797,7 @@ function bakeStaticTableSurface(
     feltBottom,
     feltWidth,
     feltHeight,
+    ballRadius,
     pocketRadius,
     headStringX,
     footSpotX,
@@ -3423,7 +3834,7 @@ function bakeStaticTableSurface(
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, width, height);
 
-  // 1. MÁNG HỒI BI HAI THANH RAY KIM LOẠI HỞ BÊN PHẢI BÀN (Tĩnh)
+  // 1. MÁNG HỒI BI CƠ KHÍ GỖ ÓC CHÓ & HAI THANH RAY ĐỒNG/THÉP BÊN PHẢI BÀN (Tĩnh)
   ctx.save();
   const railCenterX = returnRailX + returnRailW * 0.5;
   const trackHalfSpan = Math.max(returnBallRadius * 0.78, returnRailW * 0.25);
@@ -3432,45 +3843,61 @@ function bakeStaticTableSurface(
   const chuteStartY = returnRailTopY + 18;
   const chuteEndY = returnRailBottomY - 6;
 
+  // Rãnh khay gỗ trầm lót dưới hai thanh ray
+  const trayGrad = ctx.createLinearGradient(returnRailX, 0, returnRailX + returnRailW, 0);
+  trayGrad.addColorStop(0, isDarkTheme ? 'rgba(12, 20, 17, 0.72)' : 'rgba(28, 38, 35, 0.14)');
+  trayGrad.addColorStop(0.5, isDarkTheme ? 'rgba(7, 12, 10, 0.88)' : 'rgba(20, 28, 25, 0.22)');
+  trayGrad.addColorStop(1, isDarkTheme ? 'rgba(12, 20, 17, 0.72)' : 'rgba(28, 38, 35, 0.14)');
+  ctx.fillStyle = trayGrad;
+  ctx.beginPath();
+  ctx.roundRect(
+    leftTrackX - 4.5,
+    chuteStartY - 2,
+    rightTrackX - leftTrackX + 9,
+    chuteEndY - chuteStartY + 8,
+    6,
+  );
+  ctx.fill();
+
   const elbowStartX = tableRight - 6;
-  const elbowY = returnRailTopY + 3;
+  const elbowY = returnRailTopY + 4;
   ctx.beginPath();
   ctx.moveTo(elbowStartX, elbowY);
   ctx.quadraticCurveTo(railCenterX, elbowY, railCenterX, chuteStartY + 2);
-  ctx.strokeStyle = isDarkTheme ? '#2E3D37' : '#3B4C47';
-  ctx.lineWidth = Math.max(12, returnBallRadius * 1.45);
+  ctx.strokeStyle = isDarkTheme ? '#26342F' : '#32423D';
+  ctx.lineWidth = Math.max(12, returnBallRadius * 1.48);
   ctx.lineCap = 'round';
   ctx.stroke();
 
   ctx.beginPath();
   ctx.moveTo(elbowStartX, elbowY);
   ctx.quadraticCurveTo(railCenterX, elbowY, railCenterX, chuteStartY + 2);
-  ctx.strokeStyle = 'rgba(184, 146, 90, 0.45)';
+  ctx.strokeStyle = 'rgba(204, 166, 104, 0.55)';
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  ctx.fillStyle = '#9C7A4C';
-  ctx.fillRect(tableRight - 3, elbowY - 7, 6, 14);
+  ctx.fillStyle = '#A88453';
+  ctx.fillRect(tableRight - 3, elbowY - 7, 6.5, 14);
 
-  for (const tieRatio of [0.22, 0.55, 0.88] as const) {
+  for (const tieRatio of [0.18, 0.44, 0.7, 0.92] as const) {
     const ty = chuteStartY + (chuteEndY - chuteStartY) * tieRatio;
-    ctx.strokeStyle = isDarkTheme ? 'rgba(130, 152, 144, 0.35)' : 'rgba(59, 76, 71, 0.35)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = isDarkTheme ? 'rgba(160, 178, 170, 0.35)' : 'rgba(59, 76, 71, 0.38)';
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.moveTo(leftTrackX - 1, ty);
-    ctx.lineTo(rightTrackX + 1, ty);
+    ctx.moveTo(leftTrackX - 2, ty);
+    ctx.lineTo(rightTrackX + 2, ty);
     ctx.stroke();
   }
 
   const railGrad = ctx.createLinearGradient(0, chuteStartY, 0, chuteEndY);
-  railGrad.addColorStop(0, '#9C7A4C');
-  railGrad.addColorStop(0.18, isDarkTheme ? '#6F827B' : '#4E5F5A');
-  railGrad.addColorStop(0.85, isDarkTheme ? '#4E5F5A' : '#34423E');
-  railGrad.addColorStop(1, '#9C7A4C');
+  railGrad.addColorStop(0, '#B5905B');
+  railGrad.addColorStop(0.16, isDarkTheme ? '#7B9088' : '#556862');
+  railGrad.addColorStop(0.84, isDarkTheme ? '#4E5F5A' : '#33413D');
+  railGrad.addColorStop(1, '#B5905B');
 
   for (const rx of [leftTrackX, rightTrackX] as const) {
     ctx.save();
-    ctx.shadowColor = isDarkTheme ? 'rgba(0, 0, 0, 0.36)' : 'rgba(18, 34, 28, 0.18)';
+    ctx.shadowColor = isDarkTheme ? 'rgba(0, 0, 0, 0.4)' : 'rgba(18, 34, 28, 0.2)';
     ctx.shadowBlur = 8;
     ctx.shadowOffsetX = 0;
     ctx.shadowOffsetY = 4;
@@ -3484,78 +3911,208 @@ function bakeStaticTableSurface(
     ctx.restore();
 
     ctx.beginPath();
-    ctx.moveTo(rx - 0.6, chuteStartY + 2);
-    ctx.lineTo(rx - 0.6, chuteEndY - 2);
-    ctx.strokeStyle = 'rgba(230, 210, 175, 0.48)';
-    ctx.lineWidth = 0.9;
+    ctx.moveTo(rx - 0.65, chuteStartY + 2);
+    ctx.lineTo(rx - 0.65, chuteEndY - 2);
+    ctx.strokeStyle = 'rgba(242, 224, 188, 0.56)';
+    ctx.lineWidth = 0.95;
     ctx.stroke();
   }
 
-  ctx.fillStyle = '#141817';
+  // Đệm cao su giảm chấn đáy máng hồi bi
+  ctx.fillStyle = '#181E1C';
   ctx.beginPath();
-  ctx.roundRect(leftTrackX - 4, chuteEndY - 3, rightTrackX - leftTrackX + 8, 8, 3);
+  ctx.roundRect(leftTrackX - 4.5, chuteEndY - 3, rightTrackX - leftTrackX + 9, 9, 3.5);
   ctx.fill();
-  ctx.strokeStyle = '#9C7A4C';
-  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = '#B08A56';
+  ctx.lineWidth = 1.25;
   ctx.stroke();
   ctx.restore();
 
-  // 2. KHUNG THÀNH GỖ 3D (#2C221D -> #17120F) + SỚ GỖ + BÓNG ĐỔ TIẾP XÚC MỀM NỔI KHỐI
+  // 2. KHUNG THÀNH GỖ ÓC CHÓ BURL-WALNUT 4 TẤM GHÉP MỘNG 45° + BÓNG ĐỔ SÂU NỔI KHỐI 3D
   ctx.save();
-  ctx.shadowColor = isDarkTheme ? 'rgba(0, 0, 0, 0.52)' : 'rgba(18, 34, 28, 0.24)';
-  ctx.shadowBlur = 24;
+  ctx.shadowColor = isDarkTheme ? 'rgba(0, 0, 0, 0.62)' : 'rgba(14, 28, 23, 0.3)';
+  ctx.shadowBlur = 26;
   ctx.shadowOffsetX = 0;
-  ctx.shadowOffsetY = 10;
+  ctx.shadowOffsetY = 11;
 
-  const woodGrad = ctx.createLinearGradient(0, tableTop, 0, tableBottom);
-  woodGrad.addColorStop(0, '#362B25');
-  woodGrad.addColorStop(0.2, '#2C221D');
-  woodGrad.addColorStop(0.84, '#1C1612');
-  woodGrad.addColorStop(1, '#17120F');
+  const outerBaseGrad = ctx.createLinearGradient(0, tableTop, 0, tableBottom);
+  outerBaseGrad.addColorStop(0, '#4A3223');
+  outerBaseGrad.addColorStop(0.22, '#39261B');
+  outerBaseGrad.addColorStop(0.8, '#261811');
+  outerBaseGrad.addColorStop(1, '#1A110C');
 
-  ctx.fillStyle = woodGrad;
+  ctx.fillStyle = outerBaseGrad;
   ctx.beginPath();
   ctx.roundRect(tableLeft, tableTop, tableWidth, tableHeight, 18);
   ctx.fill();
   ctx.restore();
 
-  // Sớ gỗ dọc theo thành gỗ Đá Phiến – Óc Chó
+  // 4 tấm thành gỗ ghép mộng vát 45° tại 4 góc với vân gỗ đúng thớ ngang/dọc & phản quang đèn bàn
   ctx.save();
   ctx.beginPath();
   ctx.roundRect(tableLeft, tableTop, tableWidth, tableHeight, 18);
   ctx.clip();
-  ctx.strokeStyle = 'rgba(255, 240, 215, 0.05)';
+
+  // Thành trên & thành dưới (thớ gỗ chạy ngang, sáng ấm ở giữa dưới dàn đèn bàn)
+  const topWoodGrad = ctx.createLinearGradient(tableLeft, tableTop, tableLeft, feltTop);
+  topWoodGrad.addColorStop(0, '#2B1B13');
+  topWoodGrad.addColorStop(0.32, '#4E3424');
+  topWoodGrad.addColorStop(0.75, '#3D281C');
+  topWoodGrad.addColorStop(1, '#22160F');
+  ctx.fillStyle = topWoodGrad;
+  ctx.beginPath();
+  ctx.moveTo(tableLeft, tableTop);
+  ctx.lineTo(tableRight, tableTop);
+  ctx.lineTo(feltRight, feltTop);
+  ctx.lineTo(feltLeft, feltTop);
+  ctx.closePath();
+  ctx.fill();
+
+  const botWoodGrad = ctx.createLinearGradient(tableLeft, feltBottom, tableLeft, tableBottom);
+  botWoodGrad.addColorStop(0, '#241710');
+  botWoodGrad.addColorStop(0.28, '#462E20');
+  botWoodGrad.addColorStop(0.72, '#352217');
+  botWoodGrad.addColorStop(1, '#1B110C');
+  ctx.fillStyle = botWoodGrad;
+  ctx.beginPath();
+  ctx.moveTo(feltLeft, feltBottom);
+  ctx.lineTo(feltRight, feltBottom);
+  ctx.lineTo(tableRight, tableBottom);
+  ctx.lineTo(tableLeft, tableBottom);
+  ctx.closePath();
+  ctx.fill();
+
+  // Thành trái & thành phải (thớ gỗ chạy dọc, ghép mộng 45° ở 4 góc)
+  const leftWoodGrad = ctx.createLinearGradient(tableLeft, tableTop, feltLeft, tableTop);
+  leftWoodGrad.addColorStop(0, '#281911');
+  leftWoodGrad.addColorStop(0.36, '#483021');
+  leftWoodGrad.addColorStop(0.78, '#382419');
+  leftWoodGrad.addColorStop(1, '#21150E');
+  ctx.fillStyle = leftWoodGrad;
+  ctx.beginPath();
+  ctx.moveTo(tableLeft, tableTop);
+  ctx.lineTo(feltLeft, feltTop);
+  ctx.lineTo(feltLeft, feltBottom);
+  ctx.lineTo(tableLeft, tableBottom);
+  ctx.closePath();
+  ctx.fill();
+
+  const rightWoodGrad = ctx.createLinearGradient(feltRight, tableTop, tableRight, tableTop);
+  rightWoodGrad.addColorStop(0, '#21150E');
+  rightWoodGrad.addColorStop(0.25, '#382419');
+  rightWoodGrad.addColorStop(0.66, '#483021');
+  rightWoodGrad.addColorStop(1, '#251710');
+  ctx.fillStyle = rightWoodGrad;
+  ctx.beginPath();
+  ctx.moveTo(feltRight, feltTop);
+  ctx.lineTo(tableRight, tableTop);
+  ctx.lineTo(tableRight, tableBottom);
+  ctx.lineTo(feltRight, feltBottom);
+  ctx.closePath();
+  ctx.fill();
+
+  // Sớ vân gỗ Óc Chó tự nhiên theo đúng chiều từng tấm thành bàn
+  ctx.strokeStyle = 'rgba(255, 232, 198, 0.068)';
   ctx.lineWidth = 0.85;
-  for (let gy = tableTop + 4; gy < tableBottom - 4; gy += 4.5) {
+  for (let gy = tableTop + 3.5; gy < feltTop - 2; gy += 3.6) {
     ctx.beginPath();
     ctx.moveTo(tableLeft, gy);
     ctx.quadraticCurveTo(
       tableLeft + tableWidth * 0.5,
-      gy + Math.sin(gy * 0.25) * 1.4,
+      gy + Math.sin(gy * 0.35) * 1.5,
       tableRight,
       gy,
     );
     ctx.stroke();
   }
+  for (let gy = feltBottom + 3.5; gy < tableBottom - 2; gy += 3.6) {
+    ctx.beginPath();
+    ctx.moveTo(tableLeft, gy);
+    ctx.quadraticCurveTo(
+      tableLeft + tableWidth * 0.5,
+      gy + Math.cos(gy * 0.35) * 1.5,
+      tableRight,
+      gy,
+    );
+    ctx.stroke();
+  }
+  for (let gx = tableLeft + 3.5; gx < feltLeft - 2; gx += 3.8) {
+    ctx.beginPath();
+    ctx.moveTo(gx, tableTop + (gx - tableLeft));
+    ctx.quadraticCurveTo(
+      gx + Math.sin(gx * 0.35) * 1.2,
+      tableTop + tableHeight * 0.5,
+      gx,
+      tableBottom - (gx - tableLeft),
+    );
+    ctx.stroke();
+  }
+  for (let gx = feltRight + 3.5; gx < tableRight - 2; gx += 3.8) {
+    const inset = tableRight - gx;
+    ctx.beginPath();
+    ctx.moveTo(gx, tableTop + inset);
+    ctx.quadraticCurveTo(
+      gx + Math.cos(gx * 0.35) * 1.2,
+      tableTop + tableHeight * 0.5,
+      gx,
+      tableBottom - inset,
+    );
+    ctx.stroke();
+  }
+
+  // Vệt phản quang satin mềm của dàn đèn bàn trên bề mặt gỗ đánh vecni
+  const railSheenGrad = ctx.createRadialGradient(
+    feltLeft + feltWidth * 0.5,
+    centerY,
+    feltWidth * 0.1,
+    feltLeft + feltWidth * 0.5,
+    centerY,
+    feltWidth * 0.55,
+  );
+  railSheenGrad.addColorStop(0, 'rgba(255, 244, 218, 0.11)');
+  railSheenGrad.addColorStop(0.65, 'rgba(255, 244, 218, 0.04)');
+  railSheenGrad.addColorStop(1, 'rgba(255, 244, 218, 0)');
+  ctx.fillStyle = railSheenGrad;
+  ctx.fillRect(tableLeft, tableTop, tableWidth, tableHeight);
+
+  // 4 đường khe mộng gỗ 45° tinh xảo ở 4 góc
+  ctx.strokeStyle = 'rgba(12, 7, 5, 0.55)';
+  ctx.lineWidth = 1;
+  for (const [ox, oy, ix, iy] of [
+    [tableLeft, tableTop, feltLeft, feltTop],
+    [tableRight, tableTop, feltRight, feltTop],
+    [tableLeft, tableBottom, feltLeft, feltBottom],
+    [tableRight, tableBottom, feltRight, feltBottom],
+  ] as const) {
+    ctx.beginPath();
+    ctx.moveTo(ox, oy);
+    ctx.lineTo(ix, iy);
+    ctx.stroke();
+  }
   ctx.restore();
 
-  // Đường gờ bắt sáng vát cạnh 1px
-  ctx.strokeStyle = 'rgba(255, 246, 224, 0.16)';
-  ctx.lineWidth = 1;
+  // Viền chỉ đồng vát cạnh ngoài & gờ gỗ trong
+  ctx.strokeStyle = 'rgba(232, 198, 142, 0.24)';
+  ctx.lineWidth = 1.1;
   ctx.beginPath();
   ctx.roundRect(tableLeft + 1.5, tableTop + 1.5, tableWidth - 3, tableHeight - 3, 17);
   ctx.stroke();
 
-  // 3. 6 ỐP ĐỒNG CỔ XƯỚC + 2 ĐẦU VÍT ĐỒNG CHÌM NHỎ MỖI ỐP
-  const bronzeGrad = ctx.createLinearGradient(tableLeft, tableTop, tableRight, tableBottom);
-  bronzeGrad.addColorStop(0, '#B8925A');
-  bronzeGrad.addColorStop(0.5, '#9C7A4C');
-  bronzeGrad.addColorStop(1, '#6B5335');
+  ctx.strokeStyle = 'rgba(16, 10, 7, 0.65)';
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(feltLeft - 1, feltTop - 1, feltWidth + 2, feltHeight + 2);
 
-  const cornerPlateLen = railWidth * 1.65;
+  // 3. 6 ỐP ĐỒNG ĐÚC CHẠM VÁT + 2 ĐẦU VÍT ĐỒNG CHÌM NHỎ MỖI ỐP
+  const bronzeGrad = ctx.createLinearGradient(tableLeft, tableTop, tableRight, tableBottom);
+  bronzeGrad.addColorStop(0, '#CFA66A');
+  bronzeGrad.addColorStop(0.32, '#A8824F');
+  bronzeGrad.addColorStop(0.68, '#8E6B3E');
+  bronzeGrad.addColorStop(1, '#5D4427');
+
+  const cornerPlateLen = railWidth * 1.72;
   const cornerRadius = 18;
   ctx.fillStyle = bronzeGrad;
-  ctx.strokeStyle = 'rgba(255, 246, 224, 0.25)';
+  ctx.strokeStyle = 'rgba(255, 244, 218, 0.34)';
   ctx.lineWidth = 1;
 
   for (const [cx, cy, sx, sy] of [
@@ -3577,39 +4134,62 @@ function bakeStaticTableSurface(
     ctx.fill();
     ctx.stroke();
 
-    // 2 đầu vít đồng chìm nhỏ trên từng ốp góc
-    drawBrassScrewHead(ctx, cx + sx * (cornerPlateLen - 6.5), cy + sy * (railWidth * 0.45));
-    drawBrassScrewHead(ctx, cx + sx * (railWidth * 0.45), cy + sy * (cornerPlateLen - 6.5));
+    // Đường gờ khắc chìm trang trí góc đồng
+    ctx.save();
+    ctx.strokeStyle = 'rgba(42, 28, 14, 0.42)';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(cx + sx * (cornerRadius + 2), cy + sy * 3.5);
+    ctx.lineTo(cx + sx * (cornerPlateLen - 4), cy + sy * 3.5);
+    ctx.moveTo(cx + sx * 3.5, cy + sy * (cornerRadius + 2));
+    ctx.lineTo(cx + sx * 3.5, cy + sy * (cornerPlateLen - 4));
+    ctx.stroke();
+    ctx.restore();
+
+    drawBrassScrewHead(ctx, cx + sx * (cornerPlateLen - 6.5), cy + sy * (railWidth * 0.46));
+    drawBrassScrewHead(ctx, cx + sx * (railWidth * 0.46), cy + sy * (cornerPlateLen - 6.5));
   }
 
   const midX = feltLeft + feltWidth * 0.5;
-  const midPlateW = pocketRadius * 2.25;
+  const midPlateW = pocketRadius * 2.34;
   for (const py of [tableTop, tableBottom - railWidth]) {
+    ctx.fillStyle = bronzeGrad;
+    ctx.strokeStyle = 'rgba(255, 244, 218, 0.32)';
     ctx.beginPath();
     ctx.roundRect(midX - midPlateW * 0.5, py, midPlateW, railWidth, 4);
     ctx.fill();
     ctx.stroke();
-    drawBrassScrewHead(ctx, midX - midPlateW * 0.36, py + railWidth * 0.42);
-    drawBrassScrewHead(ctx, midX + midPlateW * 0.36, py + railWidth * 0.42);
+    drawBrassScrewHead(ctx, midX - midPlateW * 0.37, py + railWidth * 0.44);
+    drawBrassScrewHead(ctx, midX + midPlateW * 0.37, py + railWidth * 0.44);
   }
 
-  // 18 Chấm định vị Kim Cương
+  // 18 Chấm định vị Kim Cương khảm Xà Cừ viền Đồng (Inlaid Mother-of-Pearl Diamond Sights)
   const drawDiamondSight = (dx: number, dy: number) => {
-    const s = 3.2;
+    const outerS = 3.8;
+    const innerS = 2.6;
     ctx.beginPath();
-    ctx.moveTo(dx, dy - s);
-    ctx.lineTo(dx + s, dy);
-    ctx.lineTo(dx, dy + s);
-    ctx.lineTo(dx - s, dy);
+    ctx.moveTo(dx, dy - outerS);
+    ctx.lineTo(dx + outerS, dy);
+    ctx.lineTo(dx, dy + outerS);
+    ctx.lineTo(dx - outerS, dy);
     ctx.closePath();
-    ctx.fillStyle = '#D5B47A';
+    ctx.fillStyle = '#7A5B34';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(dx, dy - innerS);
+    ctx.lineTo(dx + innerS, dy);
+    ctx.lineTo(dx, dy + innerS);
+    ctx.lineTo(dx - innerS, dy);
+    ctx.closePath();
+    ctx.fillStyle = '#F0DFC0';
     ctx.fill();
   };
 
-  const topRailY = tableTop + railWidth * 0.44;
-  const botRailY = tableBottom - railWidth * 0.44;
-  const leftRailX = tableLeft + railWidth * 0.44;
-  const rightRailX = tableRight - railWidth * 0.44;
+  const topRailY = tableTop + railWidth * 0.46;
+  const botRailY = tableBottom - railWidth * 0.46;
+  const leftRailX = tableLeft + railWidth * 0.46;
+  const rightRailX = tableRight - railWidth * 0.46;
 
   for (const i of [1, 2, 3, 5, 6, 7] as const) {
     const sx = feltLeft + (feltWidth * i) / 8;
@@ -3622,7 +4202,7 @@ function bakeStaticTableSurface(
     drawDiamondSight(rightRailX, sy);
   }
 
-  // 4. MẶT VẢI NỈ WORSTED FELT (#214E42 -> #17382F) + VÂN HẠT VI MÔ + ĐÈN TRẦN HÌNH ELIP
+  // 4. MẶT VẢI NỈ THI ĐẤU SIMONIS 860 (#215748 -> #14362C) + DÀN ĐÈN MÁNG ĐÔI ĐẤU TRƯỜNG
   const feltAreaLeft = feltLeft - cushionBevelPx;
   const feltAreaTop = feltTop - cushionBevelPx;
   const feltAreaW = feltWidth + cushionBevelPx * 2;
@@ -3632,19 +4212,20 @@ function bakeStaticTableSurface(
   const feltGrad = ctx.createRadialGradient(
     feltCenterX,
     centerY,
-    feltHeight * 0.08,
+    feltHeight * 0.06,
     feltCenterX,
     centerY,
     Math.hypot(feltWidth, feltHeight) * 0.62,
   );
-  feltGrad.addColorStop(0, '#214E42');
-  feltGrad.addColorStop(0.66, '#1B4036');
-  feltGrad.addColorStop(1, '#17382F');
+  feltGrad.addColorStop(0, '#23594A');
+  feltGrad.addColorStop(0.52, '#1C483C');
+  feltGrad.addColorStop(0.84, '#163B31');
+  feltGrad.addColorStop(1, '#112E26');
 
   ctx.fillStyle = feltGrad;
   ctx.fillRect(feltAreaLeft, feltAreaTop, feltAreaW, feltAreaH);
 
-  // Lớp hạt sợi nỉ vi mô (Worsted Felt Grain, opacity ~0.038)
+  // Lớp sợi dệt chéo & hạt nỉ vi mô Simonis 860
   const grainPattern = createFeltGrainPattern(ctx);
   if (grainPattern) {
     ctx.save();
@@ -3653,54 +4234,114 @@ function bakeStaticTableSurface(
     ctx.restore();
   }
 
-  // Quầng sáng đèn bàn bida hình elip 5 điểm dừng chuyển mịn ra trong suốt (triệt tiêu hoàn toàn viền cứng)
+  // Ánh sáng dàn đèn máng đấu trường (Dual-Panel Stadium Luminaire) phủ đều vùng trung tâm bàn
   ctx.save();
   ctx.beginPath();
   ctx.rect(feltAreaLeft, feltAreaTop, feltAreaW, feltAreaH);
   ctx.clip();
-  ctx.translate(feltCenterX, centerY);
-  const rxGlow = feltWidth * 0.36;
-  const ryGlow = feltHeight * 0.44;
-  ctx.scale(rxGlow / Math.max(1, ryGlow), 1);
-  const lampGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, ryGlow * 1.25);
-  lampGrad.addColorStop(0, 'rgba(245, 252, 248, 0.13)');
-  lampGrad.addColorStop(0.28, 'rgba(245, 252, 248, 0.07)');
-  lampGrad.addColorStop(0.56, 'rgba(245, 252, 248, 0.03)');
-  lampGrad.addColorStop(0.82, 'rgba(245, 252, 248, 0.008)');
-  lampGrad.addColorStop(1, 'rgba(245, 252, 248, 0)');
-  ctx.fillStyle = lampGrad;
-  ctx.beginPath();
-  ctx.arc(0, 0, ryGlow * 1.28, 0, Math.PI * 2);
-  ctx.fill();
+
+  for (const lampOffsetRatio of [-0.17, 0.17] as const) {
+    ctx.save();
+    ctx.translate(feltCenterX + feltWidth * lampOffsetRatio, centerY);
+    const rxGlow = feltWidth * 0.28;
+    const ryGlow = feltHeight * 0.46;
+    ctx.scale(rxGlow / Math.max(1, ryGlow), 1);
+    const lampGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, ryGlow * 1.25);
+    lampGrad.addColorStop(0, 'rgba(244, 255, 248, 0.11)');
+    lampGrad.addColorStop(0.36, 'rgba(244, 255, 248, 0.055)');
+    lampGrad.addColorStop(0.72, 'rgba(244, 255, 248, 0.016)');
+    lampGrad.addColorStop(1, 'rgba(244, 255, 248, 0)');
+    ctx.fillStyle = lampGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, ryGlow * 1.26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
   ctx.restore();
 
-  // Vạch Khai Cuộc thẳng đứng (25%) & Chấm Khai Cuộc (75%)
+  // Vạch Khai Cuộc (Baulk / Head String 25%), Khung Khuôn Tam Giác mờ & Tem Chấm Chân Bàn (Foot Spot Wafer 75%)
   ctx.save();
-  ctx.strokeStyle = 'rgba(250, 251, 249, 0.2)';
+  ctx.strokeStyle = 'rgba(244, 250, 247, 0.22)';
   ctx.lineWidth = 1.1;
   ctx.beginPath();
   ctx.moveTo(headStringX, feltTop + 2);
   ctx.lineTo(headStringX, feltBottom - 2);
   ctx.stroke();
 
-  for (const sx of [headStringX, feltLeft + feltWidth * 0.5, footSpotX]) {
+  // Viền khuôn xếp bi tam giác in chìm cực mảnh chuẩn bàn giải đấu quanh Foot Spot
+  const rackRowStep = (Math.sqrt(3) / 2) * (ballRadius * 2 + INITIAL_RACK_GAP_PX);
+  const rackHalfBase = 2 * (ballRadius * 2 + INITIAL_RACK_GAP_PX) + ballRadius * 0.95;
+  const rackApexX = footSpotX - ballRadius * 1.15;
+  const rackBackX = footSpotX + 4 * rackRowStep + ballRadius * 1.05;
+  ctx.strokeStyle = 'rgba(244, 250, 247, 0.075)';
+  ctx.lineWidth = 0.9;
+  ctx.beginPath();
+  ctx.moveTo(rackApexX, centerY);
+  ctx.lineTo(rackBackX, centerY - rackHalfBase);
+  ctx.lineTo(rackBackX, centerY + rackHalfBase);
+  ctx.closePath();
+  ctx.stroke();
+
+  // Head Spot & Center Spot
+  for (const sx of [headStringX, feltCenterX]) {
     ctx.beginPath();
-    ctx.arc(sx, centerY, sx === footSpotX ? 3.2 : 2.2, 0, Math.PI * 2);
-    ctx.fillStyle = sx === footSpotX ? 'rgba(250, 251, 249, 0.36)' : 'rgba(250, 251, 249, 0.2)';
+    ctx.arc(sx, centerY, 2.2, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(244, 250, 247, 0.24)';
     ctx.fill();
   }
+
+  // Tem đen viền sáng chuẩn giải đấu tại Foot Spot (75%)
+  ctx.beginPath();
+  ctx.arc(footSpotX, centerY, 4.1, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(14, 22, 19, 0.72)';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(footSpotX, centerY, 1.5, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(244, 250, 247, 0.65)';
+  ctx.fill();
   ctx.restore();
 
-  // 5. 6 ĐOẠN BĂNG NỈ VÁT GÓC CHUẨN WPA (142° LỖ GÓC / 104° LỖ GIỮA) + BÓNG ĐỔ SÂU MỀM 14PX LÊN MÉP NỈ
+  // Bóng râm gầm mũi băng K-66 đổ xuống mặt nỉ (Ambient Occlusion quanh 4 cạnh bàn)
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(feltLeft, feltTop, feltWidth, feltHeight);
+  ctx.clip();
+  const topRailAO = ctx.createLinearGradient(0, feltTop, 0, feltTop + 16);
+  topRailAO.addColorStop(0, 'rgba(3, 10, 8, 0.42)');
+  topRailAO.addColorStop(1, 'rgba(3, 10, 8, 0)');
+  ctx.fillStyle = topRailAO;
+  ctx.fillRect(feltLeft, feltTop, feltWidth, 16);
+
+  const botRailAO = ctx.createLinearGradient(0, feltBottom - 12, 0, feltBottom);
+  botRailAO.addColorStop(0, 'rgba(3, 10, 8, 0)');
+  botRailAO.addColorStop(1, 'rgba(3, 10, 8, 0.3)');
+  ctx.fillStyle = botRailAO;
+  ctx.fillRect(feltLeft, feltBottom - 12, feltWidth, 12);
+
+  const leftRailAO = ctx.createLinearGradient(feltLeft, 0, feltLeft + 14, 0);
+  leftRailAO.addColorStop(0, 'rgba(3, 10, 8, 0.36)');
+  leftRailAO.addColorStop(1, 'rgba(3, 10, 8, 0)');
+  ctx.fillStyle = leftRailAO;
+  ctx.fillRect(feltLeft, feltTop, 14, feltHeight);
+
+  const rightRailAO = ctx.createLinearGradient(feltRight - 14, 0, feltRight, 0);
+  rightRailAO.addColorStop(0, 'rgba(3, 10, 8, 0)');
+  rightRailAO.addColorStop(1, 'rgba(3, 10, 8, 0.36)');
+  ctx.fillStyle = rightRailAO;
+  ctx.fillRect(feltRight - 14, feltTop, 14, feltHeight);
+  ctx.restore();
+
+  // 5. 6 ĐOẠN BĂNG CAO SU K-66 VÁT GÓC CHUẨN WPA (142° LỖ GÓC / 104° LỖ GIỮA)
   const cornerGap = metrics.cornerMouthOffset;
   const sideGap = metrics.sideMouthOffset;
   const bevel = cushionBevelPx;
-  const cornerBevelShift = bevel * 1.28; // tương ứng góc vát ~142° (cot 38° ≈ 1.28)
-  const sideBevelShift = bevel * 0.25; // tương ứng góc vát ~104° (tan 14° ≈ 0.25)
+  const cornerBevelShift = bevel * 1.28;
+  const sideBevelShift = bevel * 0.25;
 
   const trapezoids: readonly {
     readonly pts: readonly (readonly [number, number])[];
     readonly lightEdge: readonly [number, number, number, number];
+    readonly topLit: boolean;
   }[] = [
     {
       pts: [
@@ -3710,6 +4351,7 @@ function bakeStaticTableSurface(
         [feltLeft + cornerGap, feltTop],
       ],
       lightEdge: [feltLeft + cornerGap, feltTop, midX - sideGap, feltTop],
+      topLit: false,
     },
     {
       pts: [
@@ -3719,6 +4361,7 @@ function bakeStaticTableSurface(
         [midX + sideGap, feltTop],
       ],
       lightEdge: [midX + sideGap, feltTop, feltRight - cornerGap, feltTop],
+      topLit: false,
     },
     {
       pts: [
@@ -3728,6 +4371,7 @@ function bakeStaticTableSurface(
         [feltLeft + cornerGap - cornerBevelShift, feltBottom + bevel],
       ],
       lightEdge: [feltLeft + cornerGap, feltBottom, midX - sideGap, feltBottom],
+      topLit: true,
     },
     {
       pts: [
@@ -3737,6 +4381,7 @@ function bakeStaticTableSurface(
         [midX + sideGap - sideBevelShift, feltBottom + bevel],
       ],
       lightEdge: [midX + sideGap, feltBottom, feltRight - cornerGap, feltBottom],
+      topLit: true,
     },
     {
       pts: [
@@ -3746,6 +4391,7 @@ function bakeStaticTableSurface(
         [feltLeft - bevel, feltBottom - cornerGap + cornerBevelShift],
       ],
       lightEdge: [feltLeft, feltTop + cornerGap, feltLeft, feltBottom - cornerGap],
+      topLit: false,
     },
     {
       pts: [
@@ -3755,6 +4401,7 @@ function bakeStaticTableSurface(
         [feltRight, feltBottom - cornerGap],
       ],
       lightEdge: [feltRight, feltTop + cornerGap, feltRight, feltBottom - cornerGap],
+      topLit: true,
     },
   ];
 
@@ -3767,10 +4414,10 @@ function bakeStaticTableSurface(
     });
     ctx.closePath();
 
-    ctx.shadowColor = 'rgba(4, 10, 8, 0.62)';
-    ctx.shadowBlur = 14;
+    ctx.shadowColor = 'rgba(3, 9, 7, 0.68)';
+    ctx.shadowBlur = 12;
     ctx.shadowOffsetX = 0;
-    ctx.shadowOffsetY = 3.5;
+    ctx.shadowOffsetY = 3;
 
     const trapGrad = ctx.createLinearGradient(
       trap.pts[0]![0],
@@ -3778,70 +4425,128 @@ function bakeStaticTableSurface(
       trap.pts[2]![0],
       trap.pts[2]![1],
     );
-    trapGrad.addColorStop(0, '#27584B');
-    trapGrad.addColorStop(1, '#16362E');
+    if (trap.topLit) {
+      trapGrad.addColorStop(0, '#316E5D');
+      trapGrad.addColorStop(1, '#193D33');
+    } else {
+      trapGrad.addColorStop(0, '#183B32');
+      trapGrad.addColorStop(1, '#2C6455');
+    }
     ctx.fillStyle = trapGrad;
     ctx.fill();
     ctx.restore();
 
-    ctx.strokeStyle = 'rgba(130, 195, 175, 0.25)';
-    ctx.lineWidth = 1;
+    // Đường sống mũi băng căng nỉ bắt sáng rõ nét
+    ctx.strokeStyle = 'rgba(154, 224, 198, 0.36)';
+    ctx.lineWidth = 1.15;
     ctx.beginPath();
     ctx.moveTo(trap.lightEdge[0], trap.lightEdge[1]);
     ctx.lineTo(trap.lightEdge[2], trap.lightEdge[3]);
     ctx.stroke();
   }
 
-  // 6. 6 HỐC LỖ KHOÉT SÂU CHUẨN WPA (#09100E) + RỔ DA + 12 CHỐT ĐỒNG KHỚP CHÍNH XÁC HÌNH HỌC VA CHẠM
+  // 6. 6 HỐC LỖ DA YÊN NGỰA CÓ CHIỀU SÂU PHỐI CẢNH 2.5D + CHỈ KHÂU DA + 12 CHỐT ĐỒNG MŨI BĂNG
   for (const pocket of pockets) {
     const holeR = pocket.isCorner ? metrics.cornerDropRadius * 1.06 : metrics.sideDropRadius * 1.06;
+    const toCenterX = feltCenterX - pocket.x;
+    const toCenterY = centerY - pocket.y;
+    const toCenterLen = Math.hypot(toCenterX, toCenterY) || 1;
+    const dirInX = toCenterX / toCenterLen;
+    const dirInY = toCenterY / toCenterLen;
+    const outerAngle = Math.atan2(-dirInY, -dirInX);
 
-    // Viền bóng thềm dốc đá phiến (Pocket Shelf Shading)
+    // Bóng thềm dốc đá phiến dẫn xuống họng lỗ
     const shelfGrad = ctx.createRadialGradient(
+      pocket.x + dirInX * 2.5,
+      pocket.y + dirInY * 2.5,
+      holeR * 0.78,
       pocket.x,
       pocket.y,
-      holeR * 0.85,
-      pocket.x,
-      pocket.y,
-      holeR * 1.32,
+      holeR * 1.38,
     );
-    shelfGrad.addColorStop(0, 'rgba(6, 13, 10, 0.56)');
-    shelfGrad.addColorStop(1, 'rgba(6, 13, 10, 0)');
+    shelfGrad.addColorStop(0, 'rgba(4, 10, 8, 0.65)');
+    shelfGrad.addColorStop(1, 'rgba(4, 10, 8, 0)');
     ctx.fillStyle = shelfGrad;
     ctx.beginPath();
-    ctx.arc(pocket.x, pocket.y, holeR * 1.32, 0, Math.PI * 2);
+    ctx.arc(pocket.x, pocket.y, holeR * 1.38, 0, Math.PI * 2);
     ctx.fill();
 
+    // Vành da yên ngựa (Saddle-Leather Pocket Shield) ôm vòng cung phía ngoài
+    const leatherGrad = ctx.createRadialGradient(
+      pocket.x - dirInX * holeR * 0.3,
+      pocket.y - dirInY * holeR * 0.3,
+      holeR * 0.6,
+      pocket.x,
+      pocket.y,
+      holeR + 4.2,
+    );
+    leatherGrad.addColorStop(0, '#5A3D28');
+    leatherGrad.addColorStop(0.72, '#3B2719');
+    leatherGrad.addColorStop(1, '#20140D');
     ctx.beginPath();
-    ctx.arc(pocket.x, pocket.y, holeR + 3.4, 0, Math.PI * 2);
-    ctx.fillStyle = '#5B452A';
+    ctx.arc(pocket.x, pocket.y, holeR + 4.0, 0, Math.PI * 2);
+    ctx.fillStyle = leatherGrad;
     ctx.fill();
 
-    // Viền lót da tối bên trong hốc lỗ
+    // Đường chỉ khâu thủ công mảnh dọc cung ngoài vành da lỗ
+    ctx.save();
+    ctx.setLineDash([2.4, 2.4]);
     ctx.beginPath();
-    ctx.arc(pocket.x, pocket.y, holeR + 1.1, 0, Math.PI * 2);
-    ctx.fillStyle = '#231A16';
+    ctx.arc(pocket.x, pocket.y, holeR + 2.2, outerAngle - 1.18, outerAngle + 1.18);
+    ctx.strokeStyle = 'rgba(222, 188, 134, 0.48)';
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // Thành vách da bên trong hốc lỗ (dịch phối cảnh 2.5D về phía tâm bàn để lộ chiều sâu lòng lỗ)
+    ctx.beginPath();
+    ctx.arc(pocket.x, pocket.y, holeR + 0.6, 0, Math.PI * 2);
+    ctx.fillStyle = '#1B130F';
     ctx.fill();
 
+    // Đáy sâu hốc lỗ lệch nhẹ ra ngoài tạo hiệu ứng tường lỗ 3D có ánh đèn chiếu vào thành đối diện
+    ctx.save();
     ctx.beginPath();
     ctx.arc(pocket.x, pocket.y, holeR, 0, Math.PI * 2);
-    ctx.fillStyle = '#070C0A';
-    ctx.fill();
+    ctx.clip();
 
-    ctx.beginPath();
-    ctx.arc(pocket.x, pocket.y, holeR * 0.82, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(156, 122, 76, 0.34)';
-    ctx.lineWidth = 1.1;
-    ctx.stroke();
+    const abyssX = pocket.x + dirInX * (holeR * 0.16);
+    const abyssY = pocket.y + dirInY * (holeR * 0.16);
+    const abyssGrad = ctx.createRadialGradient(
+      abyssX,
+      abyssY,
+      holeR * 0.15,
+      pocket.x,
+      pocket.y,
+      holeR * 1.12,
+    );
+    abyssGrad.addColorStop(0, '#030605');
+    abyssGrad.addColorStop(0.68, '#070D0B');
+    abyssGrad.addColorStop(1, '#261B14');
+    ctx.fillStyle = abyssGrad;
+    ctx.fillRect(pocket.x - holeR - 2, pocket.y - holeR - 2, (holeR + 2) * 2, (holeR + 2) * 2);
+
+    // Các nan giỏ da chìm sâu dưới đáy lỗ (chỉ hiện rất khẽ ở vách ngoài)
+    ctx.strokeStyle = 'rgba(138, 102, 64, 0.18)';
+    ctx.lineWidth = 0.85;
+    for (let k = -2; k <= 2; k += 1) {
+      const a = outerAngle + k * 0.34;
+      ctx.beginPath();
+      ctx.moveTo(pocket.x + Math.cos(a) * (holeR * 0.62), pocket.y + Math.sin(a) * (holeR * 0.62));
+      ctx.lineTo(pocket.x + Math.cos(a) * holeR, pocket.y + Math.sin(a) * holeR);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   for (const jaw of pocketJaws) {
     ctx.beginPath();
     ctx.arc(jaw.x, jaw.y, jaw.r, 0, Math.PI * 2);
-    ctx.fillStyle = '#9C7A4C';
+    ctx.fillStyle = '#AD8753';
     ctx.fill();
     ctx.strokeStyle = '#14100E';
-    ctx.lineWidth = 0.8;
+    ctx.lineWidth = 0.75;
     ctx.stroke();
   }
 
@@ -3855,12 +4560,303 @@ function bakeStaticTableSurface(
 }
 
 /**
+ * Vẽ cây cơ thi đấu Pro-Taper 3D chi tiết cao (đầu da Kamui nhiều lớp + lơ xanh, phíp ngà,
+ * ngọn gỗ phong Canada, khớp nối đồng xước, chuôi gỗ Mun khảm 4 mũi thoi vàng, tay cầm quấn chỉ da & đế cao su).
+ */
+function drawProTournamentCueStick(
+  ctx: CanvasRenderingContext2D,
+  world: BilliardsWorld,
+  originX: number,
+  originY: number,
+  shotDirX: number,
+  shotDirY: number,
+  tipOffsetPx: number,
+): void {
+  const { feltWidth, ballRadius } = world.metrics;
+  const cueAngle = Math.atan2(-shotDirY, -shotDirX);
+  const cueLength = Math.max(255, Math.round(feltWidth * 0.53));
+  const cueScale = Math.max(1, Math.min(1.45, ballRadius / 13.5));
+  const tipR = 2.15 * cueScale;
+  const buttR = 5.4 * cueScale;
+  const radiusAt = (distFromTip: number) => {
+    const t = Math.max(0, Math.min(1, distFromTip / cueLength));
+    return tipR + (buttR - tipR) * Math.pow(t, 0.92);
+  };
+
+  const chalkLen = 2.6 * cueScale;
+  const padEnd = chalkLen + 1.4 * cueScale;
+  const ferruleEnd = padEnd + 6.2 * cueScale;
+  const jointStart = cueLength * 0.48;
+  const jointEnd = jointStart + 6.5 * cueScale;
+  const wrapStart = cueLength * 0.66;
+  const wrapEnd = cueLength * 0.88;
+  const bumperStart = cueLength - 6.8 * cueScale;
+  const tipX = tipOffsetPx;
+  const isHighlighted = world.isHoveringCueStick || world.isPullingCueStick;
+
+  // Bóng đổ mềm có độ nâng chiều cao của cây cơ trên mặt bàn
+  ctx.save();
+  ctx.translate(originX + 1.5, originY + 6.5);
+  ctx.rotate(cueAngle);
+  ctx.beginPath();
+  ctx.moveTo(tipX, -tipR * 0.95);
+  ctx.lineTo(tipX + cueLength, -buttR * 1.12);
+  ctx.lineTo(tipX + cueLength, buttR * 1.12);
+  ctx.lineTo(tipX, tipR * 0.95);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(6, 14, 12, 0.36)';
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(originX, originY);
+  ctx.rotate(cueAngle);
+
+  // Hào quang viền mảnh vàng đồng khi người chơi rê chuột nắm trực tiếp thân gậy để kéo lực
+  if (isHighlighted) {
+    ctx.beginPath();
+    ctx.moveTo(tipX, -tipR - 1.8);
+    ctx.lineTo(tipX + cueLength, -buttR - 2.0);
+    ctx.lineTo(tipX + cueLength, buttR + 2.0);
+    ctx.lineTo(tipX, tipR + 1.8);
+    ctx.closePath();
+    ctx.strokeStyle = world.isPullingCueStick
+      ? 'rgba(243, 210, 122, 0.88)'
+      : 'rgba(213, 180, 122, 0.62)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+  }
+
+  // 1. Đầu lơ xanh Kamui + Đế da đen mỏng
+  ctx.beginPath();
+  ctx.arc(tipX + 1.2, 0, tipR, Math.PI * 0.5, Math.PI * 1.5);
+  ctx.lineTo(tipX + chalkLen, -radiusAt(chalkLen));
+  ctx.lineTo(tipX + chalkLen, radiusAt(chalkLen));
+  ctx.closePath();
+  ctx.fillStyle = '#3B7EA1';
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(tipX + chalkLen, -radiusAt(chalkLen));
+  ctx.lineTo(tipX + padEnd, -radiusAt(padEnd));
+  ctx.lineTo(tipX + padEnd, radiusAt(padEnd));
+  ctx.lineTo(tipX + chalkLen, radiusAt(chalkLen));
+  ctx.closePath();
+  ctx.fillStyle = '#2B1B17';
+  ctx.fill();
+
+  // 2. Phíp đầu gậy Ngà Sứ (#FAFBF9)
+  ctx.beginPath();
+  ctx.moveTo(tipX + padEnd, -radiusAt(padEnd));
+  ctx.lineTo(tipX + ferruleEnd, -radiusAt(ferruleEnd));
+  ctx.lineTo(tipX + ferruleEnd, radiusAt(ferruleEnd));
+  ctx.lineTo(tipX + padEnd, radiusAt(padEnd));
+  ctx.closePath();
+  ctx.fillStyle = '#FAFBF7';
+  ctx.fill();
+
+  // 3. Ngọn cơ gỗ Phong Canada (Canadian Hard Rock Maple)
+  const shaftGrad = ctx.createLinearGradient(0, -4.2, 0, 4.2);
+  shaftGrad.addColorStop(0, '#DFC8A2');
+  shaftGrad.addColorStop(0.28, '#F8EDD9');
+  shaftGrad.addColorStop(0.62, '#E5CFA8');
+  shaftGrad.addColorStop(1, '#B89B6E');
+  ctx.beginPath();
+  ctx.moveTo(tipX + ferruleEnd, -radiusAt(ferruleEnd));
+  ctx.lineTo(tipX + jointStart, -radiusAt(jointStart));
+  ctx.lineTo(tipX + jointStart, radiusAt(jointStart));
+  ctx.lineTo(tipX + ferruleEnd, radiusAt(ferruleEnd));
+  ctx.closePath();
+  ctx.fillStyle = shaftGrad;
+  ctx.fill();
+
+  // 4. Khớp nối kim loại Đồng/Thép Xước giữa thân cơ (Precision Brass Joint Collar)
+  const jointGrad = ctx.createLinearGradient(0, -4.5, 0, 4.5);
+  jointGrad.addColorStop(0, '#8A693D');
+  jointGrad.addColorStop(0.35, '#F0D59C');
+  jointGrad.addColorStop(0.65, '#C49A5B');
+  jointGrad.addColorStop(1, '#664B28');
+  ctx.beginPath();
+  ctx.moveTo(tipX + jointStart, -radiusAt(jointStart));
+  ctx.lineTo(tipX + jointEnd, -radiusAt(jointEnd));
+  ctx.lineTo(tipX + jointEnd, radiusAt(jointEnd));
+  ctx.lineTo(tipX + jointStart, radiusAt(jointStart));
+  ctx.closePath();
+  ctx.fillStyle = jointGrad;
+  ctx.fill();
+
+  // 5. Cẳng & Chuôi gỗ Mun Đá Phiến (#1A2723 -> #0F1715)
+  const buttGrad = ctx.createLinearGradient(0, -5.5, 0, 5.5);
+  buttGrad.addColorStop(0, '#1B2925');
+  buttGrad.addColorStop(0.3, '#334B44');
+  buttGrad.addColorStop(0.62, '#1A2824');
+  buttGrad.addColorStop(1, '#0E1614');
+  ctx.beginPath();
+  ctx.moveTo(tipX + jointEnd, -radiusAt(jointEnd));
+  ctx.lineTo(tipX + bumperStart, -radiusAt(bumperStart));
+  ctx.lineTo(tipX + bumperStart, radiusAt(bumperStart));
+  ctx.lineTo(tipX + jointEnd, radiusAt(jointEnd));
+  ctx.closePath();
+  ctx.fillStyle = buttGrad;
+  ctx.fill();
+
+  // 6. Họa tiết khảm mũi giáo (4-Point Maple/Gold Splice Inlays) trên cẳng cơ
+  const spliceBaseX = tipX + jointEnd + 2.5;
+  const spliceTipX = tipX + wrapStart - 6;
+  if (spliceTipX > spliceBaseX + 10) {
+    const rBase = radiusAt(jointEnd + 2.5) * 0.78;
+    ctx.fillStyle = '#D5B075';
+    for (const side of [-1, 1] as const) {
+      ctx.beginPath();
+      ctx.moveTo(spliceBaseX, side * rBase);
+      ctx.lineTo(spliceTipX, side * 0.65);
+      ctx.lineTo(spliceBaseX, side * 0.25);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  // 7. Tay cầm bọc da/chỉ Ailen (Textured Leather Wrap Grip)
+  const wrapGrad = ctx.createLinearGradient(0, -5.4, 0, 5.4);
+  wrapGrad.addColorStop(0, '#171412');
+  wrapGrad.addColorStop(0.34, '#2C2623');
+  wrapGrad.addColorStop(0.7, '#1A1614');
+  wrapGrad.addColorStop(1, '#0D0B0A');
+  ctx.beginPath();
+  ctx.moveTo(tipX + wrapStart, -radiusAt(wrapStart));
+  ctx.lineTo(tipX + wrapEnd, -radiusAt(wrapEnd));
+  ctx.lineTo(tipX + wrapEnd, radiusAt(wrapEnd));
+  ctx.lineTo(tipX + wrapStart, radiusAt(wrapStart));
+  ctx.closePath();
+  ctx.fillStyle = wrapGrad;
+  ctx.fill();
+
+  // Vân quấn chỉ nhám tinh tế trên tay cầm
+  ctx.strokeStyle = 'rgba(255, 244, 224, 0.08)';
+  ctx.lineWidth = 0.75;
+  for (let wx = tipX + wrapStart + 3; wx < tipX + wrapEnd - 2; wx += 3.5) {
+    const wr = radiusAt(wx - tipX);
+    ctx.beginPath();
+    ctx.moveTo(wx, -wr + 0.5);
+    ctx.lineTo(wx, wr - 0.5);
+    ctx.stroke();
+  }
+
+  // Các vòng nhẫn Đồng Cổ khảm ở khớp và chuôi
+  for (const ringPos of [
+    jointEnd + 1.2,
+    wrapStart - 1.8,
+    wrapEnd + 0.6,
+    bumperStart - 3.5,
+  ] as const) {
+    const rr = radiusAt(ringPos);
+    ctx.fillStyle = '#CFA35D';
+    ctx.fillRect(tipX + ringPos, -rr, 2.0, rr * 2);
+  }
+
+  // Vệt phản quang trụ tròn chạy dọc toàn thân cơ tạo khối 3D sắc sảo
+  ctx.beginPath();
+  ctx.moveTo(tipX + ferruleEnd + 1, -radiusAt(ferruleEnd) * 0.42);
+  ctx.lineTo(tipX + bumperStart - 2, -radiusAt(bumperStart) * 0.42);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+  ctx.lineWidth = 0.9;
+  ctx.stroke();
+
+  // 8. Đế cao su đen giảm chấn ở cuối chuôi cơ
+  ctx.beginPath();
+  ctx.moveTo(tipX + bumperStart, -radiusAt(bumperStart));
+  ctx.lineTo(tipX + cueLength, -buttR * 0.92);
+  ctx.arc(tipX + cueLength, 0, buttR * 0.92, -Math.PI * 0.5, Math.PI * 0.5);
+  ctx.lineTo(tipX + bumperStart, radiusAt(bumperStart));
+  ctx.closePath();
+  ctx.fillStyle = '#101514';
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function renderActiveCueStickForWorld(
+  ctx: CanvasRenderingContext2D,
+  world: BilliardsWorld,
+): boolean {
+  const cueBall = world.balls[0];
+  if (!cueBall || cueBall.pocketed) return false;
+  const { ballRadius } = world.metrics;
+
+  const canShowPlayerOrAiCue =
+    !world.shotInProgress && !world.rackCleared && !world.ballInHand && !world.strikeAnim.active;
+
+  if (canShowPlayerOrAiCue) {
+    const dirX = Math.cos(world.aimAngle);
+    const dirY = Math.sin(world.aimAngle);
+    const cueLatShift = world.spinX * ballRadius * 0.42;
+    const cueOriginX = cueBall.x - dirY * cueLatShift;
+    const cueOriginY = cueBall.y + dirX * cueLatShift;
+    const tipOffset = ballRadius + 7 + world.dragPullPower * 58;
+    drawProTournamentCueStick(ctx, world, cueOriginX, cueOriginY, dirX, dirY, tipOffset);
+    return true;
+  }
+
+  if (world.strikeAnim.active) {
+    const progress = Math.min(1, world.strikeAnim.elapsedSec / world.strikeAnim.durationSec);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const cueLatShift = world.strikeAnim.spinX * ballRadius * 0.42;
+    const cueOriginX = cueBall.x - world.strikeAnim.dirY * cueLatShift;
+    const cueOriginY = cueBall.y + world.strikeAnim.dirX * cueLatShift;
+    const tipOffset = world.strikeAnim.pullBackOffsetPx * (1 - eased) + ballRadius * eased;
+    drawProTournamentCueStick(
+      ctx,
+      world,
+      cueOriginX,
+      cueOriginY,
+      world.strikeAnim.dirX,
+      world.strikeAnim.dirY,
+      tipOffset,
+    );
+    return true;
+  }
+
+  return false;
+}
+
+/**
+ * Kết xuất lớp phủ Gậy Cơ 3D không bị cắt biên (Zero-Clip Cue Stick Overlay Canvas):
+ * Cho phép chuôi cơ dài vươn tự nhiên ra ngoài thành gỗ & máng hồi bi khi bi cái nằm sát băng.
+ */
+export function renderBilliardsCueOverlayFrame(
+  ctx: CanvasRenderingContext2D,
+  world: BilliardsWorld,
+  bleedPx = CUE_OVERLAY_BLEED_PX,
+): boolean {
+  const totalW = world.metrics.width + bleedPx * 2;
+  const totalH = world.metrics.height + bleedPx * 2;
+
+  ctx.setTransform(world.dpr, 0, 0, world.dpr, 0, 0);
+  ctx.clearRect(0, 0, totalW, totalH);
+
+  ctx.save();
+  ctx.translate(bleedPx, bleedPx);
+  if (world.shakeRemainingSec > 0) {
+    const shakeProgress = world.shakeRemainingSec / TABLE_SHAKE_DURATION_SEC;
+    const amp = TABLE_SHAKE_AMP_PX * shakeProgress;
+    ctx.translate(
+      Math.sin(world.shakeRemainingSec * 190) * amp,
+      Math.cos(world.shakeRemainingSec * 155) * amp,
+    );
+  }
+  const rendered = renderActiveCueStickForWorld(ctx, world);
+  ctx.restore();
+  return rendered;
+}
+
+/**
  * Kết xuất toàn bộ Bàn Bida Studio 2.5D: dán lớp bàn tĩnh từ OffscreenCanvas cache (<2.5ms) + lớp bi/gậy/hiệu ứng động.
  */
 export function renderBilliardsStageFrame(
   ctx: CanvasRenderingContext2D,
   world: BilliardsWorld,
   isDarkTheme: boolean,
+  options?: { readonly skipCueStick?: boolean },
 ): void {
   const { metrics } = world;
   const {
@@ -4040,7 +5036,64 @@ export function renderBilliardsStageFrame(
         ctx.lineWidth = 2.0;
         ctx.stroke();
       }
+
+      // Huy hiệu số thứ tự lỗ (#1..#6) giúp cơ thủ bấm chọn hoặc nhấn phím 1-6 trực quan ngay lập tức
+      const badgeDirY = pocket.y < centerY ? -1 : 1;
+      const badgeDirX = pocket.isCorner ? (pocket.x < lightCenterX ? -0.75 : 0.75) : 0;
+      const badgeX = pocket.x + badgeDirX * (holeR * 0.72);
+      const badgeY = pocket.y + badgeDirY * (holeR + 8.5);
+      ctx.beginPath();
+      ctx.arc(badgeX, badgeY, 7.5, 0, Math.PI * 2);
+      ctx.fillStyle = isSelected ? '#F3D27A' : 'rgba(20, 34, 29, 0.92)';
+      ctx.fill();
+      ctx.strokeStyle = isSelected ? '#142622' : 'rgba(213, 180, 122, 0.8)';
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+
+      ctx.font = '700 8.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = isSelected ? '#142622' : '#F3D27A';
+      ctx.fillText(`#${pocket.id + 1}`, badgeX, badgeY + 0.3);
     }
+    ctx.restore();
+  }
+
+  // Vệt miết nỉ mờ (Cloth Skid / Burnish Marks) khi bi trượt mạnh trên nỉ
+  for (const trail of world.skidTrails) {
+    if (!trail.active) continue;
+    const alpha = Math.max(0, 1 - trail.ageSec / trail.maxAgeSec) * 0.13;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(trail.x1, trail.y1);
+    ctx.lineTo(trail.x2, trail.y2);
+    ctx.strokeStyle = `rgba(218, 242, 232, ${alpha.toFixed(3)})`;
+    ctx.lineWidth = Math.max(1.5, ballRadius * 0.24);
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Chớp rung đàn hồi thành băng K-66 tại điểm bi va đập mạnh
+  for (const flash of world.cushionFlashes) {
+    if (!flash.active) continue;
+    const life = Math.max(0, 1 - flash.ageSec / flash.maxAgeSec);
+    const span = ballRadius * (1.8 + (1 - life) * 1.4);
+    const tx = -flash.ny;
+    const ty = flash.nx;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(flash.x - tx * span, flash.y - ty * span);
+    ctx.quadraticCurveTo(
+      flash.x - flash.nx * 2.6 * life,
+      flash.y - flash.ny * 2.6 * life,
+      flash.x + tx * span,
+      flash.y + ty * span,
+    );
+    ctx.strokeStyle = `rgba(174, 248, 224, ${(life * flash.intensity * 0.65).toFixed(3)})`;
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -4088,6 +5141,25 @@ export function renderBilliardsStageFrame(
     ctx.lineWidth = 2.0;
     ctx.stroke();
     ctx.setLineDash([]);
+
+    // Dấu 4 hướng di chuyển trực quan quanh bi cái khi Đặt bi tự do (Ball-in-Hand)
+    const arrowR = ballRadius + 10.5;
+    for (const [ax, ay] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ] as const) {
+      const tipAX = preview.x + ax * (arrowR + 3.5);
+      const tipAY = preview.y + ay * (arrowR + 3.5);
+      ctx.beginPath();
+      ctx.moveTo(tipAX, tipAY);
+      ctx.lineTo(preview.x + ax * arrowR - ay * 2.6, preview.y + ay * arrowR + ax * 2.6);
+      ctx.lineTo(preview.x + ax * arrowR + ay * 2.6, preview.y + ay * arrowR - ax * 2.6);
+      ctx.closePath();
+      ctx.fillStyle = isPlaceOk ? '#6EB59B' : '#E08A7B';
+      ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -4128,126 +5200,7 @@ export function renderBilliardsStageFrame(
     }
   }
 
-  // 9. TIA NGẮM & BI ẢO CHUẨN 8 BALL POOL + GẬY CƠ THON DÀI 4 KHÚC (~52% BÀN)
-  const drawTaperedCueStickAt = (
-    originX: number,
-    originY: number,
-    shotDirX: number,
-    shotDirY: number,
-    tipOffsetPx: number,
-  ) => {
-    const cueAngle = Math.atan2(-shotDirY, -shotDirX);
-    const cueLength = Math.max(250, Math.round(feltWidth * 0.52));
-    const cueScale = Math.max(1, Math.min(1.45, ballRadius / 13.5));
-    const tipR = 2.1 * cueScale;
-    const buttR = 5.2 * cueScale;
-    const radiusAt = (distFromTip: number) => {
-      const t = Math.max(0, Math.min(1, distFromTip / cueLength));
-      return tipR + (buttR - tipR) * t;
-    };
-
-    const tipLen = 3.5 * cueScale;
-    const ferruleEnd = tipLen + 6.0 * cueScale;
-    const shaftEnd = cueLength * 0.58;
-    const bumperStart = cueLength - 6.5 * cueScale;
-
-    // Đổ bóng mềm lệch xuống dưới (rgba(8, 16, 14, 0.42), offsetY: 5px) để gậy cơ nổi 3D
-    ctx.save();
-    ctx.translate(originX, originY + 5);
-    ctx.rotate(cueAngle);
-    ctx.beginPath();
-    ctx.moveTo(tipOffsetPx, -tipR);
-    ctx.lineTo(tipOffsetPx + cueLength, -buttR);
-    ctx.lineTo(tipOffsetPx + cueLength, buttR);
-    ctx.lineTo(tipOffsetPx, tipR);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(8, 16, 14, 0.42)';
-    ctx.fill();
-    ctx.restore();
-
-    ctx.save();
-    ctx.translate(originX, originY);
-    ctx.rotate(cueAngle);
-
-    // 4. Đầu da phủ lơ màu Lam Ngọc (#49768F, dài 3.5px)
-    const tipX = tipOffsetPx;
-    ctx.beginPath();
-    ctx.arc(tipX + 1.2, 0, tipR, Math.PI * 0.5, Math.PI * 1.5);
-    ctx.lineTo(tipX + tipLen, -radiusAt(tipLen));
-    ctx.lineTo(tipX + tipLen, radiusAt(tipLen));
-    ctx.closePath();
-    ctx.fillStyle = '#49768F';
-    ctx.fill();
-
-    // 3. Phíp đầu gậy Trắng Sứ (#FAFBF9, dài 6px)
-    ctx.beginPath();
-    ctx.moveTo(tipX + tipLen, -radiusAt(tipLen));
-    ctx.lineTo(tipX + ferruleEnd, -radiusAt(ferruleEnd));
-    ctx.lineTo(tipX + ferruleEnd, radiusAt(ferruleEnd));
-    ctx.lineTo(tipX + tipLen, radiusAt(tipLen));
-    ctx.closePath();
-    ctx.fillStyle = '#FAFBF9';
-    ctx.fill();
-
-    // 2. Thân gậy gỗ phong sáng (#E6D3B3 -> #C9AE82) + vệt bắt sáng dọc thân
-    const shaftGrad = ctx.createLinearGradient(0, -4, 0, 4);
-    shaftGrad.addColorStop(0, '#F3E7CF');
-    shaftGrad.addColorStop(0.45, '#E6D3B3');
-    shaftGrad.addColorStop(1, '#C9AE82');
-    ctx.beginPath();
-    ctx.moveTo(tipX + ferruleEnd, -radiusAt(ferruleEnd));
-    ctx.lineTo(tipX + shaftEnd, -radiusAt(shaftEnd));
-    ctx.lineTo(tipX + shaftEnd, radiusAt(shaftEnd));
-    ctx.lineTo(tipX + ferruleEnd, radiusAt(ferruleEnd));
-    ctx.closePath();
-    ctx.fillStyle = shaftGrad;
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.moveTo(tipX + ferruleEnd + 2, -radiusAt(ferruleEnd) * 0.45);
-    ctx.lineTo(tipX + shaftEnd - 2, -radiusAt(shaftEnd) * 0.45);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-    ctx.lineWidth = 0.8;
-    ctx.stroke();
-
-    // 1. Chuôi gỗ Đá Phiến trầm (#1E2D29) khảm 3 vòng nhẫn Đồng Cổ (#C29548) + Đế cao su đen (#111816)
-    const handleGrad = ctx.createLinearGradient(0, -5.2, 0, 5.2);
-    handleGrad.addColorStop(0, '#2C413C');
-    handleGrad.addColorStop(0.45, '#1E2D29');
-    handleGrad.addColorStop(1, '#121C19');
-    ctx.beginPath();
-    ctx.moveTo(tipX + shaftEnd, -radiusAt(shaftEnd));
-    ctx.lineTo(tipX + bumperStart, -radiusAt(bumperStart));
-    ctx.lineTo(tipX + bumperStart, radiusAt(bumperStart));
-    ctx.lineTo(tipX + shaftEnd, radiusAt(shaftEnd));
-    ctx.closePath();
-    ctx.fillStyle = handleGrad;
-    ctx.fill();
-
-    // 3 vòng nhẫn Đồng Cổ (#C29548)
-    for (const ringPos of [
-      shaftEnd + 1.5,
-      (shaftEnd + bumperStart) * 0.52,
-      bumperStart - 3.5,
-    ] as const) {
-      const rr = radiusAt(ringPos);
-      ctx.fillStyle = '#C29548';
-      ctx.fillRect(tipX + ringPos, -rr, 2.2, rr * 2);
-    }
-
-    // Đế cao su đen (#111816) ở cuối chuôi
-    ctx.beginPath();
-    ctx.moveTo(tipX + bumperStart, -radiusAt(bumperStart));
-    ctx.lineTo(tipX + cueLength, -buttR);
-    ctx.lineTo(tipX + cueLength, buttR);
-    ctx.lineTo(tipX + bumperStart, radiusAt(bumperStart));
-    ctx.closePath();
-    ctx.fillStyle = '#111816';
-    ctx.fill();
-
-    ctx.restore();
-  };
-
+  // 9. TIA NGẮM ĐA CẤP ĐỘ, VÒNG KHÓA MỤC TIÊU LỖ, CUNG ĐO LỰC TRỰC QUAN & GẬY CƠ PRO-TAPER
   // Huy hiệu "SAFETY" ngay gần bi cái khi người chơi hoặc AI bật chế độ Chạy đạn
   if (world.isSafetyActive && cueBall && !cueBall.pocketed && !world.rackCleared) {
     const bx = Math.max(metrics.feltLeft + 34, Math.min(metrics.feltRight - 34, cueBall.x));
@@ -4305,12 +5258,32 @@ export function renderBilliardsStageFrame(
       ctx.setLineDash([4, 4]);
       ctx.moveTo(cueBall.x, cueBall.y);
       ctx.lineTo(cueBall.x + raycast.launchDirX * proLen, cueBall.y + raycast.launchDirY * proLen);
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.lineWidth = 1.65;
       ctx.lineCap = 'round';
       ctx.stroke();
       ctx.setLineDash([]);
     } else {
+      // Vòng tâm khóa lỗ mục tiêu (Target Pocket Lock-On Reticle) khi đường ngắm dẫn thẳng bi hợp lệ vào lỗ
+      if (!isIllegalHit && raycast.targetedPocketId !== null) {
+        const lockedPocket = metrics.pockets.find((p) => p.id === raycast.targetedPocketId);
+        if (lockedPocket) {
+          const pR = lockedPocket.isCorner
+            ? metrics.cornerDropRadius * 1.08
+            : metrics.sideDropRadius * 1.08;
+          ctx.beginPath();
+          ctx.arc(lockedPocket.x, lockedPocket.y, pR + 2.5, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(110, 231, 183, 0.86)';
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(lockedPocket.x, lockedPocket.y, pR * 0.45, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(110, 231, 183, 0.34)';
+          ctx.fill();
+        }
+      }
+
       // Tia ngắm chính Trắng Sứ #FFFFFF (2.0px) bọc viền tối mỏng (rgba(10, 20, 17, 0.58), 3.8px)
       ctx.beginPath();
       ctx.moveTo(cueBall.x, cueBall.y);
@@ -4328,7 +5301,7 @@ export function renderBilliardsStageFrame(
       if (isIllegalHit) {
         ctx.beginPath();
         ctx.arc(raycast.ghostX, raycast.ghostY, ballRadius, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(224, 82, 71, 0.22)';
+        ctx.fillStyle = 'rgba(224, 82, 71, 0.24)';
         ctx.fill();
         ctx.strokeStyle = '#E05247';
         ctx.lineWidth = 2.2;
@@ -4342,7 +5315,7 @@ export function renderBilliardsStageFrame(
       } else {
         ctx.beginPath();
         ctx.arc(raycast.ghostX, raycast.ghostY, ballRadius, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
         ctx.fill();
         ctx.strokeStyle = 'rgba(10, 20, 17, 0.58)';
         ctx.lineWidth = 3.8;
@@ -4352,7 +5325,13 @@ export function renderBilliardsStageFrame(
         ctx.lineWidth = 2.0;
         ctx.stroke();
 
-        // Đường chạy cong vật lý thật của bi cái từ mini-sim (hiển thị chính xác 90° Stun, 30° Follow, vòng cung Draw!)
+        // Tâm điểm chạm siêu mảnh chính giữa Ghost Ball
+        ctx.beginPath();
+        ctx.arc(raycast.ghostX, raycast.ghostY, 1.8, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.fill();
+
+        // Đường chạy cong vật lý thật của bi cái từ mini-sim (90° Stun, 30° Follow, vòng cung Draw!)
         const isClubGuide = world.guidelineMode === 'club';
         const pathPts = raycast.cuePathPoints;
         if (pathPts.length >= 2) {
@@ -4365,53 +5344,148 @@ export function renderBilliardsStageFrame(
           for (let i = 1; i < maxPts; i += 1) {
             ctx.lineTo(pathPts[i]!.x, pathPts[i]!.y);
           }
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
-          ctx.lineWidth = 1.65;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.82)';
+          ctx.lineWidth = 1.7;
           ctx.stroke();
           ctx.setLineDash([]);
+
+          // Chấm tròn nhỏ báo vị trí hướng dừng dự kiến của bi cái ở chế độ Tia: Đầy đủ
+          if (!isClubGuide && maxPts >= 3) {
+            const lastCuePt = pathPts[maxPts - 1]!;
+            ctx.beginPath();
+            ctx.arc(lastCuePt.x, lastCuePt.y, 3.2, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+            ctx.lineWidth = 1.25;
+            ctx.stroke();
+          }
         }
 
-        // Tia bật bi mục tiêu sắc nét (đầy đủ 64px ở Hỗ trợ, ngắn 42% ở CLB — đã tính sẵn CIT/SIT)
+        // Tia bật bi mục tiêu: ở Tia Đầy đủ phóng dài tới tận lỗ/vật cản (tối đa 275px, chuyển sắc mượt); ở CLB giữ gọn 45%
         if (raycast.hitBall) {
-          const guideLen = isClubGuide
-            ? OBJECT_GUIDE_VECTOR_LEN_PX * 0.42
-            : OBJECT_GUIDE_VECTOR_LEN_PX;
+          const guideLen = isClubGuide ? OBJECT_GUIDE_VECTOR_LEN_PX * 0.48 : raycast.targetGuideLen;
           const startX = raycast.hitBall.x;
           const startY = raycast.hitBall.y;
           const tdx = raycast.targetDirX;
           const tdy = raycast.targetDirY;
           const endX = startX + tdx * guideLen;
           const endY = startY + tdy * guideLen;
-          const arrowLen = isClubGuide ? 6.5 : 8;
-          const arrowSpread = isClubGuide ? 3.8 : 4.4;
+          const isLockedPot = raycast.targetedPocketId !== null;
+          const primaryStroke = isLockedPot && !isClubGuide ? '#A7F3D0' : '#FFFFFF';
+
+          if (!isClubGuide && guideLen > OBJECT_GUIDE_VECTOR_LEN_PX * 1.15) {
+            const fadeGrad = ctx.createLinearGradient(startX, startY, endX, endY);
+            fadeGrad.addColorStop(0, primaryStroke);
+            fadeGrad.addColorStop(0.68, primaryStroke);
+            fadeGrad.addColorStop(
+              1,
+              isLockedPot ? 'rgba(167, 243, 208, 0.35)' : 'rgba(255, 255, 255, 0.28)',
+            );
+
+            ctx.beginPath();
+            ctx.moveTo(startX, startY);
+            ctx.lineTo(endX, endY);
+            ctx.strokeStyle = 'rgba(10, 20, 17, 0.48)';
+            ctx.lineWidth = 3.8;
+            ctx.stroke();
+
+            ctx.strokeStyle = fadeGrad;
+            ctx.lineWidth = 2.15;
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.moveTo(startX, startY);
+            ctx.lineTo(endX, endY);
+            ctx.strokeStyle = 'rgba(10, 20, 17, 0.58)';
+            ctx.lineWidth = 3.8;
+            ctx.stroke();
+
+            ctx.strokeStyle = primaryStroke;
+            ctx.lineWidth = 2.0;
+            ctx.stroke();
+          }
+
+          // Mũi tên chỉ hướng sắc nét trên tia bật mục tiêu
+          const arrowDist = isClubGuide
+            ? guideLen
+            : Math.min(guideLen, Math.max(68, guideLen * 0.72));
+          const arrowTipX = startX + tdx * arrowDist;
+          const arrowTipY = startY + tdy * arrowDist;
+          const arrowLen = isClubGuide ? 6.5 : 8.5;
+          const arrowSpread = isClubGuide ? 3.8 : 4.6;
           const perpX = -tdy;
           const perpY = tdx;
-          const backX = endX - tdx * arrowLen;
-          const backY = endY - tdy * arrowLen;
+          const backX = arrowTipX - tdx * arrowLen;
+          const backY = arrowTipY - tdy * arrowLen;
 
-          ctx.beginPath();
-          ctx.moveTo(startX, startY);
-          ctx.lineTo(endX, endY);
-          ctx.strokeStyle = 'rgba(10, 20, 17, 0.58)';
-          ctx.lineWidth = 3.8;
-          ctx.stroke();
-
-          ctx.strokeStyle = '#FFFFFF';
-          ctx.lineWidth = 2.0;
-          ctx.stroke();
-
-          // Mũi tên mảnh đầu tia bật mục tiêu
           ctx.beginPath();
           ctx.moveTo(backX + perpX * arrowSpread, backY + perpY * arrowSpread);
-          ctx.lineTo(endX, endY);
+          ctx.lineTo(arrowTipX, arrowTipY);
           ctx.lineTo(backX - perpX * arrowSpread, backY - perpY * arrowSpread);
           ctx.strokeStyle = 'rgba(10, 20, 17, 0.58)';
           ctx.lineWidth = 3.6;
           ctx.stroke();
-          ctx.strokeStyle = '#FFFFFF';
-          ctx.lineWidth = 1.9;
+          ctx.strokeStyle = primaryStroke;
+          ctx.lineWidth = 1.95;
           ctx.stroke();
         }
+      }
+    }
+
+    // Cung đo lực căng trực quan (Radial Power Tension Gauge) bao quanh bi cái khi cơ thủ đang kéo lực
+    if (world.dragPullPower >= 0.03) {
+      const pwr = Math.min(1, world.dragPullPower);
+      const isCanceling = pwr < 0.08;
+      const gaugeColor = isCanceling
+        ? 'rgba(205, 218, 213, 0.7)'
+        : pwr >= 0.82
+          ? '#E05A4E'
+          : pwr >= 0.45
+            ? '#EAB85C'
+            : '#52C49B';
+      const gaugeR = ballRadius + 7.5;
+      const halfArc = pwr * Math.PI * 0.85;
+      const backAngle = world.aimAngle + Math.PI;
+
+      ctx.beginPath();
+      ctx.arc(cueBall.x, cueBall.y, gaugeR, backAngle - halfArc, backAngle + halfArc);
+      ctx.strokeStyle = 'rgba(8, 16, 13, 0.65)';
+      ctx.lineWidth = 4.2;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      ctx.strokeStyle = gaugeColor;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      // Hiển thị % lực ngay sát bi cái khi kéo cơ trực tiếp trên bàn
+      if (world.isPullingCueStick) {
+        const labelX = cueBall.x;
+        const labelY = Math.max(metrics.feltTop + 16, cueBall.y - ballRadius - 15);
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = isCanceling ? '#DCE6E2' : gaugeColor;
+        ctx.fillText(isCanceling ? 'THẢ ĐỂ HỦY' : `${Math.round(pwr * 100)}%`, labelX, labelY);
+      }
+    }
+
+    // Gợi ý nhẹ khi rê chuột lên thân gậy cơ
+    if (world.isHoveringCueStick && !world.isPullingCueStick && world.dragPullPower < 0.02) {
+      const hintX = cueBall.x - dirX * (ballRadius + 46);
+      const hintY = cueBall.y - dirY * (ballRadius + 46) - 14;
+      if (
+        hintX > metrics.tableLeft + 44 &&
+        hintX < metrics.tableLeft + metrics.tableWidth - 44 &&
+        hintY > metrics.tableTop + 14 &&
+        hintY < metrics.tableTop + metrics.tableHeight - 14
+      ) {
+        ctx.font = '700 9px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'rgba(243, 210, 122, 0.92)';
+        ctx.fillText('KÉO CƠ ĐỂ ĐÁNH', hintX, hintY);
       }
     }
 
@@ -4425,26 +5499,11 @@ export function renderBilliardsStageFrame(
     }
     ctx.restore();
 
-    // Gậy cơ căn dịch ngang theo điểm ép phê (spinX) để người chơi thấy ngay vị trí tiếp xúc đầu da trên bi cái
-    const cueLatShift = world.spinX * ballRadius * 0.42;
-    const cueOriginX = cueBall.x - dirY * cueLatShift;
-    const cueOriginY = cueBall.y + dirX * cueLatShift;
-    const tipOffset = ballRadius + 7 + world.dragPullPower * 52;
-    drawTaperedCueStickAt(cueOriginX, cueOriginY, dirX, dirY, tipOffset);
-  } else if (world.strikeAnim.active && cueBall && !cueBall.pocketed) {
-    const progress = Math.min(1, world.strikeAnim.elapsedSec / world.strikeAnim.durationSec);
-    const eased = 1 - Math.pow(1 - progress, 3);
-    const cueLatShift = world.strikeAnim.spinX * ballRadius * 0.42;
-    const cueOriginX = cueBall.x - world.strikeAnim.dirY * cueLatShift;
-    const cueOriginY = cueBall.y + world.strikeAnim.dirX * cueLatShift;
-    const tipOffset = world.strikeAnim.pullBackOffsetPx * (1 - eased) + ballRadius * eased;
-    drawTaperedCueStickAt(
-      cueOriginX,
-      cueOriginY,
-      world.strikeAnim.dirX,
-      world.strikeAnim.dirY,
-      tipOffset,
-    );
+    if (!options?.skipCueStick) {
+      renderActiveCueStickForWorld(ctx, world);
+    }
+  } else if (world.strikeAnim.active && cueBall && !cueBall.pocketed && !options?.skipCueStick) {
+    renderActiveCueStickForWorld(ctx, world);
   }
 
   // 10. Tia sáng va chạm, bụi phấn lơ #DCEAE6 & chữ nổi pha đánh đẹp

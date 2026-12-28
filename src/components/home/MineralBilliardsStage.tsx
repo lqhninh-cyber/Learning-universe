@@ -4,6 +4,7 @@ import {
   Lock,
   RotateCcw,
   Shield,
+  Sparkles,
   Trophy,
   Unlock,
   User,
@@ -26,14 +27,17 @@ import {
   computeStereoPan,
   computeTableMetrics,
   createBilliardsWorld,
+  CUE_OVERLAY_BLEED_PX,
   evaluateAiIllegalBreakChoice,
   FINE_AIM_STEP_RAD,
+  hitTestCueStickBody,
   isCallPocketRequired,
   isCueBallPlacementValid,
   isInBreakKitchen,
   isShootingForEightBall,
   normalizeAngleDiff,
   PRECISION_AIM_FACTOR,
+  renderBilliardsCueOverlayFrame,
   renderBilliardsStageFrame,
   SOLID_BALL_SPECS,
   spawnChalkDustBurst,
@@ -63,6 +67,7 @@ import { useReducedMotion } from '@/shared/hooks/useReducedMotion';
 import { computeFrameDelta, getLowLatency2DContext } from '@/shared/lib/canvasSprites';
 import { cn } from '@/shared/lib/cn';
 import {
+  playChalkBrush,
   playCueStrike,
   playRackClear,
   setBilliardSoundEnabled,
@@ -76,8 +81,8 @@ export interface MineralBilliardsStageProps {
 }
 
 const CANCEL_POWER_THRESHOLD = 0.08;
-const AI_AIM_DURATION_SEC = 0.65;
-const AI_CHARGE_DURATION_SEC = 0.45;
+const AI_AIM_DURATION_SEC = 0.78;
+const AI_CHARGE_DURATION_SEC = 0.54;
 const BEST_RECORD_STORAGE_KEY = 'lu_billiards_8ball_best_shots_v2';
 
 function readBestRecordFromStorage(): number | null {
@@ -110,12 +115,16 @@ interface PlayerRackSlotsProps {
 function PlayerRackSlots({ group, pocketedIds, testIdPrefix }: PlayerRackSlotsProps) {
   if (group === null) {
     return (
-      <div className="flex items-center gap-1.5" data-testid={`${testIdPrefix}-slots`}>
+      <div
+        className="inline-flex items-center gap-1.5 rounded-full border border-[#CFD9D5]/85 bg-[#EAEFED]/70 px-2 py-1 shadow-inner dark:border-[#244335] dark:bg-[#0B1712]/80"
+        data-testid={`${testIdPrefix}-slots`}
+        title="Bàn đang Mở — Nhóm bi sẽ được chốt sau cú ăn bi hợp lệ"
+      >
         {Array.from({ length: 7 }, (_, idx) => (
           <span
             key={idx}
             aria-hidden="true"
-            className="inline-block h-[18px] w-[18px] rounded-full border border-dashed border-[#8BA098]/75 bg-[#EEF2F0]/45 shadow-inner sm:h-5 sm:w-5 dark:border-[#3E5C50] dark:bg-[#0D1A14]/50"
+            className="inline-block h-[18px] w-[18px] rounded-full border border-dashed border-[#7F968D]/80 bg-[radial-gradient(circle_at_35%_35%,#F7FAF8,#DDE5E1)] shadow-inner sm:h-5 sm:w-5 dark:border-[#3E5C50] dark:bg-[radial-gradient(circle_at_35%_35%,#172D24,#0B1611)]"
           />
         ))}
       </div>
@@ -124,7 +133,10 @@ function PlayerRackSlots({ group, pocketedIds, testIdPrefix }: PlayerRackSlotsPr
 
   const specs = group === 'solids' ? SOLID_BALL_SPECS : STRIPE_BALL_SPECS;
   return (
-    <div className="flex items-center gap-1.5" data-testid={`${testIdPrefix}-slots`}>
+    <div
+      className="inline-flex items-center gap-1.5 rounded-full border border-[#CFD9D5]/90 bg-[#EAEFED]/75 px-2 py-1 shadow-inner dark:border-[#244335] dark:bg-[#0B1712]/85"
+      data-testid={`${testIdPrefix}-slots`}
+    >
       {specs.map((spec) => {
         const isPocketed = pocketedIds.includes(spec.number);
         return (
@@ -134,21 +146,27 @@ function PlayerRackSlots({ group, pocketedIds, testIdPrefix }: PlayerRackSlotsPr
             data-pocketed={isPocketed ? 'true' : 'false'}
             title={`Bi ${spec.number} (${spec.name}): ${isPocketed ? 'Đã ăn' : 'Còn trên bàn'}`}
             style={{
-              backgroundColor: isPocketed ? undefined : spec.isStripe ? '#F8F9F7' : spec.colorHex,
-              borderColor: isPocketed ? undefined : spec.colorHex,
+              backgroundImage: isPocketed
+                ? undefined
+                : spec.isStripe
+                  ? 'radial-gradient(circle at 32% 30%, #FFFFFF 0%, #F4F6F3 62%, #B8C4BF 100%)'
+                  : `radial-gradient(circle at 32% 30%, ${spec.lightHex} 0%, ${spec.colorHex} 58%, ${spec.shadowHex} 100%)`,
+              borderColor: isPocketed ? undefined : spec.shadowHex,
             }}
             className={cn(
               'relative inline-flex h-[18px] w-[18px] items-center justify-center overflow-hidden rounded-full border font-mono text-[8.5px] font-bold transition-all duration-200 sm:h-5 sm:w-5',
               isPocketed
-                ? 'scale-90 border-[#9BAEA6]/55 bg-[#DDE6E2]/55 opacity-25 shadow-inner dark:border-[#2C473C] dark:bg-[#0B1611]'
-                : 'shadow-[0_2px_4px_rgba(18,34,28,0.18)]',
+                ? 'scale-90 border-[#9BAEA6]/55 bg-[#D5DFDA]/60 opacity-30 shadow-inner dark:border-[#2C473C] dark:bg-[#0B1611]'
+                : 'shadow-[0_2px_5px_rgba(12,24,19,0.28)]',
             )}
           >
             {spec.isStripe && !isPocketed && (
               <span
                 aria-hidden="true"
-                style={{ backgroundColor: spec.colorHex }}
-                className="pointer-events-none absolute inset-x-0 h-[54%]"
+                style={{
+                  backgroundImage: `linear-gradient(90deg, ${spec.shadowHex} 0%, ${spec.lightHex} 35%, ${spec.colorHex} 65%, ${spec.shadowHex} 100%)`,
+                }}
+                className="pointer-events-none absolute inset-x-0 h-[56%]"
               />
             )}
             <span
@@ -156,7 +174,7 @@ function PlayerRackSlots({ group, pocketedIds, testIdPrefix }: PlayerRackSlotsPr
                 'relative z-10 flex h-3 w-3 items-center justify-center rounded-full leading-none',
                 isPocketed
                   ? 'bg-transparent text-[#5E706A] dark:text-[#7E968D]'
-                  : 'bg-[#FAFBF9]/95 text-[#141817]',
+                  : 'bg-[#FAFBF9]/95 text-[#141817] shadow-[0_0_1px_rgba(0,0,0,0.35)]',
               )}
             >
               {spec.number}
@@ -178,6 +196,9 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
   const prefersReducedMotion = useReducedMotion();
 
   const [isSoundEnabled, setIsSoundEnabled] = useState(false);
+  const [isArenaLighting, setIsArenaLighting] = useState(false);
+  const [isHoveringCue, setIsHoveringCue] = useState(false);
+  const [isPullingCueOnTable, setIsPullingCueOnTable] = useState(false);
   const [gameMode, setGameMode] = useState<BilliardGameMode>('vs-ai');
   const [shots, setShots] = useState(0);
   const [combo, setCombo] = useState(0);
@@ -233,6 +254,7 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
   const playfieldRowRef = useRef<HTMLDivElement>(null);
   const tableWrapperRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const cueOverlayCanvasRef = useRef<HTMLCanvasElement>(null);
   const powerSliderRef = useRef<HTMLDivElement>(null);
   const powerFillRef = useRef<HTMLDivElement>(null);
   const powerCueTipRef = useRef<HTMLDivElement>(null);
@@ -242,11 +264,15 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
   const spinPopupWrapperRef = useRef<HTMLDivElement>(null);
 
   const isMobileSliderRef = useRef(isMobileSlider);
+  const isArenaLightingRef = useRef(isArenaLighting);
   const verticalSliderH = Math.max(260, Math.min(420, Math.round(tableDim.h * 0.74)));
   const verticalSliderHRef = useRef(verticalSliderH);
   useEffect(() => {
     isMobileSliderRef.current = isMobileSlider;
   }, [isMobileSlider]);
+  useEffect(() => {
+    isArenaLightingRef.current = isArenaLighting;
+  }, [isArenaLighting]);
   useEffect(() => {
     verticalSliderHRef.current = verticalSliderH;
   }, [verticalSliderH]);
@@ -314,6 +340,10 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
   const sliderStartYRef = useRef(0);
   const isDraggingSpinRef = useRef(false);
   const spaceChargingRef = useRef(false);
+  const spaceChargePhaseRef = useRef(0);
+  const cueGrabStartAlongRef = useRef(0);
+  const aimDownPtRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const aimDragDistanceRef = useRef(0);
   const lastToastSeqRef = useRef(0);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -529,7 +559,7 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
         dirY,
         power: clampedPower,
         launchSpeed,
-        pullBackOffsetPx: w.metrics.ballRadius + 7 + clampedPower * 52,
+        pullBackOffsetPx: w.metrics.ballRadius + 7 + clampedPower * 58,
         spinX: shotSpinX,
         spinY: shotSpinY,
       };
@@ -597,7 +627,11 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
       w.cueCrossedHeadStringThisTurn = false;
       w.isDraggingCueInKitchen = false;
       w.cueBallHovered = false;
+      w.isHoveringCueStick = false;
+      w.isPullingCueStick = false;
       setIsHoverCueBallInKitchen(false);
+      setIsHoveringCue(false);
+      setIsPullingCueOnTable(false);
       updateBilliardRollingSound(0);
       lastFreeShotRef.current = null;
       setHasFreeRetry(false);
@@ -772,6 +806,22 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
       w.spinX = rx;
       w.spinY = ry;
       setSpin({ x: rx, y: ry });
+      playChalkBrush(0.45);
+    },
+    [getWorld],
+  );
+
+  const applySpinPreset = useCallback(
+    (nx: number, ny: number) => {
+      const mag = Math.hypot(nx, ny);
+      const scale = mag > 1 ? 1 / mag : 1;
+      const rx = Math.round(nx * scale * 100) / 100;
+      const ry = Math.round(ny * scale * 100) / 100;
+      const w = getWorld();
+      w.spinX = rx;
+      w.spinY = ry;
+      setSpin({ x: rx, y: ry });
+      playChalkBrush(0.5);
     },
     [getWorld],
   );
@@ -781,6 +831,7 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
     w.spinX = 0;
     w.spinY = 0;
     setSpin({ x: 0, y: 0 });
+    playChalkBrush(0.35);
   }, [getWorld]);
 
   // Khóa màn hình tập trung không giật bố cục (Zero-Shift Scroll Lock & Focus Mode)
@@ -971,6 +1022,7 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
 
   useEffect(() => {
     const canvas = canvasRef.current;
+    const overlayCanvas = cueOverlayCanvasRef.current;
     const wrapper = tableWrapperRef.current;
     const section = sectionRef.current;
     if (!canvas || !wrapper || typeof window === 'undefined') return;
@@ -978,6 +1030,10 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
     // Bắt buộc dùng alpha: true để clearRect giữ nền trong suốt (xóa sạch nền đen #000000 quanh bàn & giữa 2 ray)
     const ctx = getLowLatency2DContext(canvas, { alpha: true });
     if (!ctx) return;
+    const overlayCtx = overlayCanvas
+      ? getLowLatency2DContext(overlayCanvas, { alpha: true })
+      : null;
+    let wasOverlayRendered = true;
 
     const w = getWorld();
 
@@ -1020,6 +1076,17 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
       canvas.height = Math.round(nextH * dpr);
       canvas.style.width = `${nextW}px`;
       canvas.style.height = `${nextH}px`;
+
+      if (overlayCanvas) {
+        const ovW = nextW + CUE_OVERLAY_BLEED_PX * 2;
+        const ovH = nextH + CUE_OVERLAY_BLEED_PX * 2;
+        overlayCanvas.width = Math.round(ovW * dpr);
+        overlayCanvas.height = Math.round(ovH * dpr);
+        overlayCanvas.style.width = `${ovW}px`;
+        overlayCanvas.style.height = `${ovH}px`;
+        wasOverlayRendered = true;
+      }
+
       setTableDim((prev) => (prev.w === nextW && prev.h === nextH ? prev : { w: nextW, h: nextH }));
     };
 
@@ -1037,6 +1104,7 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
 
       if (event.key === 'Escape' && spaceChargingRef.current) {
         spaceChargingRef.current = false;
+        spaceChargePhaseRef.current = 0;
         w.dragPullPower = 0;
         syncPowerSliderDom(0, false);
         return;
@@ -1050,6 +1118,60 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
         w.pendingDecision === null &&
         !(w.gameMode === 'vs-ai' && w.currentPlayer === 2);
 
+      // Phím tắt 1..6 chọn nhanh lỗ chỉ định (#1..#6) khi đánh Bi 8 hoặc ở chế độ WPA Pro
+      if (
+        canControl &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey &&
+        event.key >= '1' &&
+        event.key <= '6' &&
+        isCallPocketRequired(w, w.currentPlayer)
+      ) {
+        event.preventDefault();
+        const pocketIdx = Number.parseInt(event.key, 10) - 1;
+        if (isShootingForEightBall(w, w.currentPlayer)) {
+          w.calledEightPocketId = pocketIdx;
+          triggerFeltToast(w, `ĐÃ CHỌN LỖ #${pocketIdx + 1} CHO BI 8`, 'info');
+        } else {
+          w.calledRegularPocketId = pocketIdx;
+          triggerFeltToast(w, `ĐÃ CHỈ ĐỊNH LỖ #${pocketIdx + 1}`, 'info');
+        }
+        syncReactHudFromWorld();
+        return;
+      }
+
+      // Phím tắt W/A/S/D chỉnh nhanh điểm chạm xoáy bi cái (Cù lê / Trô / Ép phê) & phím R đặt lại tâm
+      if (canControl && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        const lower = event.key.toLowerCase();
+        if (lower === 'w' || lower === 's' || lower === 'a' || lower === 'd') {
+          event.preventDefault();
+          const stepSpin = event.shiftKey ? 0.06 : 0.14;
+          let nx = w.spinX + (lower === 'd' ? stepSpin : lower === 'a' ? -stepSpin : 0);
+          let ny = w.spinY + (lower === 'w' ? stepSpin : lower === 's' ? -stepSpin : 0);
+          const mag = Math.hypot(nx, ny);
+          if (mag > 1) {
+            nx /= mag;
+            ny /= mag;
+          }
+          const rx = Math.round(nx * 100) / 100;
+          const ry = Math.round(ny * 100) / 100;
+          w.spinX = rx;
+          w.spinY = ry;
+          setSpin({ x: rx, y: ry });
+          playChalkBrush(0.4);
+          return;
+        }
+        if (lower === 'r') {
+          event.preventDefault();
+          w.spinX = 0;
+          w.spinY = 0;
+          setSpin({ x: 0, y: 0 });
+          playChalkBrush(0.35);
+          return;
+        }
+      }
+
       if (canControl && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
         event.preventDefault();
         const step = event.shiftKey ? FINE_AIM_STEP_RAD : (0.75 * Math.PI) / 180;
@@ -1061,6 +1183,7 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
         event.preventDefault();
         if (!spaceChargingRef.current) {
           spaceChargingRef.current = true;
+          spaceChargePhaseRef.current = 0;
           unlockBilliardAudio();
         }
       }
@@ -1072,6 +1195,7 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
       }
       if (event.code === 'Space' && spaceChargingRef.current) {
         spaceChargingRef.current = false;
+        spaceChargePhaseRef.current = 0;
         if (w.dragPullPower >= CANCEL_POWER_THRESHOLD) {
           launchShotWithPower(w.dragPullPower);
         } else {
@@ -1085,12 +1209,26 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
     window.addEventListener('keyup', handleKeyUp);
 
     const isDarkModeActive = () =>
+      isArenaLightingRef.current ||
       document.documentElement.classList.contains('dark') ||
       document.documentElement.getAttribute('data-theme') === 'dark' ||
       document.documentElement.getAttribute('data-reading-theme') === 'dark';
 
+    const renderFullStage = () => {
+      const dark = isDarkModeActive();
+      const useOverlay = Boolean(overlayCtx);
+      renderBilliardsStageFrame(ctx, w, dark, { skipCueStick: useOverlay });
+      if (overlayCtx) {
+        const shouldDrawCue =
+          (!w.shotInProgress && !w.rackCleared && !w.ballInHand) || w.strikeAnim.active;
+        if (shouldDrawCue || wasOverlayRendered) {
+          wasOverlayRendered = renderBilliardsCueOverlayFrame(overlayCtx, w, CUE_OVERLAY_BLEED_PX);
+        }
+      }
+    };
+
     if (prefersReducedMotion) {
-      renderBilliardsStageFrame(ctx, w, isDarkModeActive());
+      renderFullStage();
       window.addEventListener('resize', updateSize, { passive: true });
       return () => {
         window.removeEventListener('resize', updateSize);
@@ -1119,13 +1257,17 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
       const { dtSeconds, dtScale } = computeFrameDelta(now, prevNow);
       prevNow = now;
 
-      // Nạp lực khi người chơi giữ Space (cập nhật trực tiếp qua DOM ref — 0 React re-render ở 120fps)
+      // Nạp lực dao động mượt 0% -> 100% -> 0% khi giữ Space (cho phép canh lại lực chính xác nếu lỡ giữ quá tay)
       if (spaceChargingRef.current && !w.shotInProgress && !w.strikeAnim.active) {
-        w.dragPullPower = Math.min(1, w.dragPullPower + dtSeconds * 0.78);
+        spaceChargePhaseRef.current += dtSeconds * 2.35;
+        w.dragPullPower = Math.max(
+          0,
+          Math.min(1, 0.5 - 0.5 * Math.cos(spaceChargePhaseRef.current)),
+        );
         syncPowerSliderDom(w.dragPullPower, false);
       }
 
-      // Chạy AI Bot tự động (xoay gậy 650ms -> kéo lực 450ms -> tung cú đánh) khi đến lượt Máy
+      // Chạy AI Bot tự động với nhịp cơ tự nhiên như người thật (quan sát bàn -> lia cơ mượt -> kéo cơ dừng nhịp ngắn -> ra đòn)
       if (
         w.gameMode === 'vs-ai' &&
         w.currentPlayer === 2 &&
@@ -1160,21 +1302,26 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
           syncReactHudFromWorld();
         } else if (w.aiPlan.phase === 'aiming') {
           w.aiPlan.elapsedSec += dtSeconds;
-          const t = Math.min(1, w.aiPlan.elapsedSec / AI_AIM_DURATION_SEC);
-          const eased = 1 - Math.pow(1 - t, 3);
+          const rawT = Math.min(1, w.aiPlan.elapsedSec / AI_AIM_DURATION_SEC);
+          // 18% thời gian đầu quan sát bàn, sau đó xoay cơ theo đường cong S-curve mượt
+          const aimT = rawT <= 0.18 ? 0 : (rawT - 0.18) / 0.82;
+          const eased = aimT < 0.5 ? 4 * aimT * aimT * aimT : 1 - Math.pow(-2 * aimT + 2, 3) / 2;
           const delta = normalizeAngleDiff(w.aiPlan.targetAngle - w.aiPlan.startAngle);
           w.aimAngle = w.aiPlan.startAngle + delta * eased;
-          if (t >= 1) {
+          if (rawT >= 1) {
             w.aiPlan.phase = 'charging';
             w.aiPlan.elapsedSec = 0;
             syncReactHudFromWorld();
           }
         } else if (w.aiPlan.phase === 'charging') {
           w.aiPlan.elapsedSec += dtSeconds;
-          const t = Math.min(1, w.aiPlan.elapsedSec / AI_CHARGE_DURATION_SEC);
-          w.dragPullPower = w.aiPlan.targetPower * t;
+          const rawT = Math.min(1, w.aiPlan.elapsedSec / AI_CHARGE_DURATION_SEC);
+          // Kéo cơ về sau trong 78% đầu và giữ nhịp nghỉ 22% cuối ở đỉnh đà trước khi vung cơ
+          const pullT = Math.min(1, rawT / 0.78);
+          const pullEased = 1 - Math.pow(1 - pullT, 2.4);
+          w.dragPullPower = w.aiPlan.targetPower * pullEased;
           syncPowerSliderDom(w.dragPullPower, false);
-          if (t >= 1) {
+          if (rawT >= 1) {
             const chosenPower = w.aiPlan.targetPower;
             const chosenAngle = w.aiPlan.targetAngle;
             const chosenSpin = { x: w.aiPlan.targetSpinX, y: w.aiPlan.targetSpinY };
@@ -1189,7 +1336,7 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
         syncReactHudFromWorld();
       }
 
-      renderBilliardsStageFrame(ctx, w, isDarkModeActive());
+      renderFullStage();
       rafId = window.requestAnimationFrame(tick);
     };
 
@@ -1226,7 +1373,7 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
     }
 
     window.addEventListener('resize', updateSize, { passive: true });
-    renderBilliardsStageFrame(ctx, w, isDarkModeActive());
+    renderFullStage();
     startLoop();
 
     return () => {
@@ -1333,8 +1480,28 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
 
     // Kéo đặt lại bi cái "Trong Bếp" (Behind the Head String) trước cú khai cuộc
     const distFromCue = Math.hypot(pt.x - cueBall.x, pt.y - cueBall.y);
-    if (isInBreakKitchen(w) && distFromCue <= w.metrics.ballRadius * 1.95) {
+    if (isInBreakKitchen(w) && distFromCue <= w.metrics.ballRadius * 1.95 && event.button !== 2) {
       w.isDraggingCueInKitchen = true;
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      } catch {
+        // Bỏ qua trong JSDOM
+      }
+      return;
+    }
+
+    // Nắm trực tiếp thân gậy cơ (hoặc giữ chuột phải kéo lùi ở bất kỳ đâu trên bàn) để nạp lực & thả đánh như cơ thật!
+    const cueHit = hitTestCueStickBody(w, pt.x, pt.y);
+    if (cueHit.hit || event.button === 2) {
+      w.isPullingCueStick = true;
+      w.isHoveringCueStick = true;
+      setIsPullingCueOnTable(true);
+      const dirX = Math.cos(w.aimAngle);
+      const dirY = Math.sin(w.aimAngle);
+      const alongStart = -((pt.x - cueBall.x) * dirX + (pt.y - cueBall.y) * dirY);
+      cueGrabStartAlongRef.current = alongStart;
+      w.dragPullPower = 0;
+      syncPowerSliderDom(0, true);
       try {
         event.currentTarget.setPointerCapture(event.pointerId);
       } catch {
@@ -1349,15 +1516,13 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
       // Bỏ qua trong JSDOM
     }
 
+    // Xoay góc ngắm liên tục mượt mà không bị lật ngược 180° khi bấm kéo; bấm nhanh (tap < 5px) mới hướng thẳng tới điểm chạm
     w.isDraggingAim = true;
     w.dragPrevX = pt.x;
     w.dragPrevY = pt.y;
+    aimDownPtRef.current = { x: pt.x, y: pt.y };
+    aimDragDistanceRef.current = 0;
     w.isPrecisionAim = Boolean(event.shiftKey);
-
-    // Chạm nhanh ở vị trí xa bi cái lập tức xoay gậy hướng về phía đó nếu bấm ngoài vùng sát bi
-    if (distFromCue > w.metrics.ballRadius * 2.2) {
-      w.aimAngle = Math.atan2(pt.y - cueBall.y, pt.x - cueBall.x);
-    }
   };
 
   const handleCanvasPointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
@@ -1387,21 +1552,47 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
       return;
     }
 
-    if (!w.isDraggingAim) {
+    if (w.isPullingCueStick) {
       const cueBall = w.balls[0];
-      const hovered =
-        Boolean(cueBall && !cueBall.pocketed && isInBreakKitchen(w)) &&
-        Math.hypot(pt.x - cueBall!.x, pt.y - cueBall!.y) <= w.metrics.ballRadius * 1.95;
-      if (w.cueBallHovered !== hovered) {
-        w.cueBallHovered = hovered;
-        setIsHoverCueBallInKitchen(hovered);
+      if (cueBall) {
+        const dirX = Math.cos(w.aimAngle);
+        const dirY = Math.sin(w.aimAngle);
+        const alongNow = -((pt.x - cueBall.x) * dirX + (pt.y - cueBall.y) * dirY);
+        const maxPullTravel = Math.max(130, Math.min(215, w.metrics.feltWidth * 0.185));
+        const pullPower = Math.max(
+          0,
+          Math.min(1, (alongNow - cueGrabStartAlongRef.current) / maxPullTravel),
+        );
+        w.dragPullPower = pullPower;
+        syncPowerSliderDom(pullPower, true);
       }
       return;
     }
+
+    if (!w.isDraggingAim) {
+      const cueBall = w.balls[0];
+      const hoveredKitchenCue =
+        Boolean(cueBall && !cueBall.pocketed && isInBreakKitchen(w)) &&
+        Math.hypot(pt.x - cueBall!.x, pt.y - cueBall!.y) <= w.metrics.ballRadius * 1.95;
+      if (w.cueBallHovered !== hoveredKitchenCue) {
+        w.cueBallHovered = hoveredKitchenCue;
+        setIsHoverCueBallInKitchen(hoveredKitchenCue);
+      }
+
+      const canHoverCue = !(w.gameMode === 'vs-ai' && w.currentPlayer === 2) && !hoveredKitchenCue;
+      const cueHoverNow = canHoverCue && hitTestCueStickBody(w, pt.x, pt.y).hit;
+      if (w.isHoveringCueStick !== cueHoverNow) {
+        w.isHoveringCueStick = cueHoverNow;
+        setIsHoveringCue(cueHoverNow);
+      }
+      return;
+    }
+
     w.isPrecisionAim = Boolean(event.shiftKey);
     const cueBall = w.balls[0];
     if (!cueBall) return;
 
+    aimDragDistanceRef.current += Math.hypot(pt.x - w.dragPrevX, pt.y - w.dragPrevY);
     const prevAngle = Math.atan2(w.dragPrevY - cueBall.y, w.dragPrevX - cueBall.x);
     const currAngle = Math.atan2(pt.y - cueBall.y, pt.x - cueBall.x);
     const deltaAngle = normalizeAngleDiff(currAngle - prevAngle);
@@ -1414,6 +1605,31 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
 
   const handleCanvasPointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const w = getWorld();
+
+    if (w.isPullingCueStick) {
+      w.isPullingCueStick = false;
+      setIsPullingCueOnTable(false);
+      const power = w.dragPullPower;
+      if (power >= CANCEL_POWER_THRESHOLD) {
+        w.isHoveringCueStick = false;
+        setIsHoveringCue(false);
+        launchShotWithPower(power);
+      } else {
+        w.dragPullPower = 0;
+        syncPowerSliderDom(0, false);
+      }
+    } else if (w.isDraggingAim) {
+      // Nếu người chơi bấm chạm nhanh (click / tap < 5px không kéo) tại điểm mục tiêu trên mặt nỉ -> hướng cơ thẳng tới điểm đó
+      const cueBall = w.balls[0];
+      if (cueBall && aimDragDistanceRef.current <= 5) {
+        const downPt = aimDownPtRef.current;
+        const distFromCue = Math.hypot(downPt.x - cueBall.x, downPt.y - cueBall.y);
+        if (distFromCue > w.metrics.ballRadius * 2.1) {
+          w.aimAngle = Math.atan2(downPt.y - cueBall.y, downPt.x - cueBall.x);
+        }
+      }
+    }
+
     w.isDraggingAim = false;
     w.isDraggingCueInKitchen = false;
     try {
@@ -1742,11 +1958,11 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
         </svg>
       </div>
 
-      <div className="relative z-20 mx-auto w-full max-w-[1480px] px-4 pt-8 pb-14 md:px-6 lg:px-8">
+      <div className="relative z-20 mx-auto w-full max-w-[1480px] px-4 pt-4 pb-10 md:px-6 lg:px-8">
         {/* 3.2. Tiêu đề khung kiến trúc siêu thanh mảnh phía trên thẻ bàn */}
         <div
           data-testid="billiards-salon-eyebrow"
-          className="mb-4 flex items-center justify-center gap-3 font-mono text-[11px] tracking-[0.2em] text-[#6D7D78] uppercase select-none sm:gap-4 dark:text-[#8CA39A]"
+          className="mb-3 flex items-center justify-center gap-3 font-mono text-[11px] tracking-[0.2em] text-[#6D7D78] uppercase select-none sm:gap-4 dark:text-[#8CA39A]"
         >
           <span className="h-[1px] max-w-[110px] flex-1 bg-gradient-to-r from-transparent to-[#9C7A4C]/55" />
           <span aria-hidden="true" className="text-[10px] text-[#9C7A4C]">
@@ -1765,35 +1981,36 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
           ref={stageCardRef}
           data-testid="billiards-stage-card"
           data-game-mode={gameMode}
+          data-arena-lighting={isArenaLighting ? 'true' : 'false'}
           className={cn(
-            'relative flex flex-col gap-2.5 overflow-hidden rounded-2xl border bg-[#FAFBF9] transition-[border-color,box-shadow] duration-300 md:gap-3 dark:bg-[#12241C]',
+            'relative flex flex-col overflow-visible rounded-2xl border bg-[#FAFBF9] transition-[border-color,box-shadow,background-color] duration-300 dark:bg-[#12241C]',
             isScreenLocked
-              ? 'border-[#9C7A4C]/65 shadow-[0_24px_64px_rgba(20,38,34,0.14)]'
-              : 'border-[#CFD9D5] shadow-[0_18px_48px_rgba(24,38,36,0.06)] dark:border-[#243B32]',
+              ? 'border-[#9C7A4C]/65 shadow-[0_24px_64px_rgba(20,38,34,0.16)]'
+              : 'border-[#CFD9D5] shadow-[0_18px_48px_rgba(24,38,36,0.08)] dark:border-[#243B32]',
           )}
         >
           {/* 4 góc thước ngắm bản vẽ chữ L mảnh sát mép (inset-1.5) */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-1.5 left-1.5 z-20 h-3 w-3 border-t-[1.5px] border-l-[1.5px] border-[#9C7A4C]/70"
+            className="pointer-events-none absolute top-1.5 left-1.5 z-30 h-3 w-3 border-t-[1.5px] border-l-[1.5px] border-[#9C7A4C]/70"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-1.5 right-1.5 z-20 h-3 w-3 border-t-[1.5px] border-r-[1.5px] border-[#9C7A4C]/70"
+            className="pointer-events-none absolute top-1.5 right-1.5 z-30 h-3 w-3 border-t-[1.5px] border-r-[1.5px] border-[#9C7A4C]/70"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-1.5 left-1.5 z-20 h-3 w-3 border-b-[1.5px] border-l-[1.5px] border-[#9C7A4C]/70"
+            className="pointer-events-none absolute bottom-1.5 left-1.5 z-30 h-3 w-3 border-b-[1.5px] border-l-[1.5px] border-[#9C7A4C]/70"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute right-1.5 bottom-1.5 z-20 h-3 w-3 border-r-[1.5px] border-b-[1.5px] border-[#9C7A4C]/70"
+            className="pointer-events-none absolute right-1.5 bottom-1.5 z-30 h-3 w-3 border-r-[1.5px] border-b-[1.5px] border-[#9C7A4C]/70"
           />
 
           {/* 4.A. TOP MATCH HUD 3 PHẦN THOÁNG RỘNG (cách >= 16px khỏi góc thước ┌ ┐) */}
           <div
             data-testid="billiards-match-hud"
-            className="grid grid-cols-1 items-center gap-3 border-b border-[#E2E8E5] bg-[#F7F9F8] px-7 py-4 md:py-5 lg:grid-cols-12 dark:border-[#243B32] dark:bg-[#0E1A15]"
+            className="relative z-30 grid grid-cols-1 items-center gap-3 rounded-t-2xl border-b border-[#E2E8E5] bg-[#F7F9F8] px-7 py-3.5 md:py-4 lg:grid-cols-12 dark:border-[#243B32] dark:bg-[#0E1A15]"
           >
             {/* Bên trái: Bạn / P1 (+ 7 ô bi 18-20px ở chế độ Đấu Máy/2 Người; ẩn ở Tập tự do) */}
             <div className="flex items-center justify-between gap-2.5 lg:col-span-4 lg:justify-start">
@@ -1922,6 +2139,9 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                 data-testid="billiards-sound-toggle"
                 aria-pressed={isSoundEnabled}
                 aria-label={isSoundEnabled ? 'Tắt âm thanh bida' : 'Bật âm thanh bida'}
+                title={
+                  isSoundEnabled ? 'Tắt âm thanh bida' : 'Bật âm thanh va chạm & lăn bi thực tế'
+                }
                 onClick={handleToggleSound}
                 className={cn(
                   'inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border transition-colors',
@@ -1935,6 +2155,29 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                 ) : (
                   <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
+              </button>
+
+              <button
+                type="button"
+                data-testid="billiards-arena-light-toggle"
+                aria-pressed={isArenaLighting}
+                aria-label={
+                  isArenaLighting ? 'Tắt chế độ Đèn Đấu Trường' : 'Bật chế độ Đèn Đấu Trường'
+                }
+                title={
+                  isArenaLighting
+                    ? 'Chuyển về ánh sáng Sảnh Học Thuật'
+                    : 'Bật Đèn Đấu Trường (tối nền xung quanh giúp nổi bật mặt nỉ & đường ngắm)'
+                }
+                onClick={() => setIsArenaLighting((prev) => !prev)}
+                className={cn(
+                  'inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border transition-colors',
+                  isArenaLighting
+                    ? 'border-[#D5B47A] bg-[#1E332E] text-[#F3D27A] shadow-xs'
+                    : 'border-[#CFD9D5] bg-[#FAFBF9] text-[#2D423D] hover:border-[#9C7A4C] dark:border-[#244335] dark:bg-[#12241C] dark:text-[#C9D6D0]',
+                )}
+              >
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
 
@@ -2004,7 +2247,10 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
           <div
             ref={playfieldRowRef}
             className={cn(
-              'relative flex bg-transparent px-4 py-3.5 md:px-6 md:py-4',
+              'relative flex px-4 py-4 transition-colors duration-300 md:px-6 md:py-5',
+              isArenaLighting
+                ? 'bg-[radial-gradient(ellipse_70%_76%_at_53%_50%,#1B3B30_0%,#0F221C_56%,#091310_100%)]'
+                : 'bg-[radial-gradient(ellipse_75%_80%_at_53%_50%,#EEF3F0_0%,#FAFBF9_76%)] dark:bg-[radial-gradient(ellipse_72%_78%_at_53%_50%,#18352B_0%,#102019_78%)]',
               isMobileSlider
                 ? 'flex-col items-center gap-3'
                 : 'flex-row items-center justify-center gap-2.5 md:gap-3.5',
@@ -2013,7 +2259,7 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
             {/* CỤM ĐIỀU KHIỂN XOÁY + THANH KÉO LỰC (trái bàn trên Desktop, ngang dưới bàn trên Mobile) */}
             <div
               className={cn(
-                'relative z-20 flex shrink-0 items-center',
+                'relative z-30 flex shrink-0 items-center',
                 isMobileSlider
                   ? 'order-2 w-full justify-center gap-3'
                   : 'order-1 w-14 flex-col gap-2.5 pl-2',
@@ -2026,8 +2272,15 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                   data-testid="billiards-spin-popup-trigger"
                   aria-expanded={isSpinOpen}
                   aria-label="Mở bảng chọn điểm chạm xoáy bi cái"
+                  title="Chỉnh điểm chạm Cù lê / Trô / Ép phê (phím tắt W/A/S/D, bấm đúp hoặc R để về tâm)"
+                  onDoubleClick={handleResetSpin}
                   onClick={() => setIsSpinOpen((prev) => !prev)}
-                  className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#CFD9D5] bg-[radial-gradient(circle_at_35%_35%,#FFFFFF,#FAFBF9_65%,#D3DFDB)] shadow-md transition-transform hover:scale-105 active:scale-95"
+                  className={cn(
+                    'relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border bg-[radial-gradient(circle_at_35%_35%,#FFFFFF,#FAFBF9_65%,#D3DFDB)] shadow-md transition-transform hover:scale-105 active:scale-95',
+                    Math.hypot(spin.x, spin.y) > 0.05
+                      ? 'border-[#C29548] ring-2 ring-[#C29548]/40'
+                      : 'border-[#CFD9D5]',
+                  )}
                 >
                   <span
                     aria-hidden="true"
@@ -2037,7 +2290,12 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                     className="h-2.5 w-2.5 rounded-full bg-[#B5443C] ring-1 ring-[#FAFBF9]"
                   />
                 </button>
-                <span className="font-mono text-[9.5px] font-bold tracking-wider text-[#4A5D58] dark:text-[#98ABA3]">
+                <span
+                  className={cn(
+                    'font-mono text-[9.5px] font-bold tracking-wider',
+                    isArenaLighting ? 'text-[#C9D6D0]' : 'text-[#4A5D58] dark:text-[#98ABA3]',
+                  )}
+                >
                   XOÁY
                 </span>
 
@@ -2144,6 +2402,40 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                     >
                       {spinModeDescription}
                     </span>
+                    <div className="grid w-full grid-cols-2 gap-1 font-mono text-[9.5px] font-semibold">
+                      <button
+                        type="button"
+                        data-testid="spin-preset-follow"
+                        onClick={() => applySpinPreset(0, 0.85)}
+                        className="cursor-pointer rounded-md border border-[#CFD9D5] bg-[#F2F5F4] px-2 py-1 text-[#1E332E] transition-colors hover:border-[#9C7A4C] dark:border-[#244335] dark:bg-[#0E1A15] dark:text-[#C9D6D0]"
+                      >
+                        Cù lê ↑
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="spin-preset-natural"
+                        onClick={() => applySpinPreset(0, 0.6)}
+                        className="cursor-pointer rounded-md border border-[#CFD9D5] bg-[#F2F5F4] px-2 py-1 text-[#1E332E] transition-colors hover:border-[#9C7A4C] dark:border-[#244335] dark:bg-[#0E1A15] dark:text-[#C9D6D0]"
+                      >
+                        Lăn 30°
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="spin-preset-stun"
+                        onClick={() => applySpinPreset(0, 0)}
+                        className="cursor-pointer rounded-md border border-[#CFD9D5] bg-[#F2F5F4] px-2 py-1 text-[#1E332E] transition-colors hover:border-[#9C7A4C] dark:border-[#244335] dark:bg-[#0E1A15] dark:text-[#C9D6D0]"
+                      >
+                        Stun 90°
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="spin-preset-draw"
+                        onClick={() => applySpinPreset(0, -0.88)}
+                        className="cursor-pointer rounded-md border border-[#CFD9D5] bg-[#F2F5F4] px-2 py-1 text-[#1E332E] transition-colors hover:border-[#9C7A4C] dark:border-[#244335] dark:bg-[#0E1A15] dark:text-[#C9D6D0]"
+                      >
+                        Trô ↓
+                      </button>
+                    </div>
                     <button
                       type="button"
                       onClick={handleResetSpin}
@@ -2264,7 +2556,10 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                 <span
                   ref={powerReadoutRef}
                   data-testid="billiards-power-readout"
-                  className="font-mono text-[11px] font-semibold text-[#1E332E] tabular-nums dark:text-[#C9D6D0]"
+                  className={cn(
+                    'font-mono text-[11px] font-semibold tabular-nums',
+                    isArenaLighting ? 'text-[#E6ECE7]' : 'text-[#1E332E] dark:text-[#C9D6D0]',
+                  )}
                 >
                   {isMobileSlider ? 'KÉO →' : 'KÉO ↓'}
                 </span>
@@ -2272,7 +2567,10 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                   ref={powerTierRef}
                   hidden
                   data-testid="billiards-power-tier"
-                  className="font-mono text-[8.5px] font-bold tracking-wider text-[#8C6228] dark:text-[#D5B47A]"
+                  className={cn(
+                    'font-mono text-[8.5px] font-bold tracking-wider',
+                    isArenaLighting ? 'text-[#F3D27A]' : 'text-[#8C6228] dark:text-[#D5B47A]',
+                  )}
                 />
               </div>
             </div>
@@ -2296,6 +2594,7 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                 data-pocket-jaws="12"
                 aria-label="Bàn Bida 8 Ball Pool Khoáng Thạch 15 Bi"
                 style={{ touchAction: 'none', backgroundColor: 'transparent' }}
+                onContextMenu={(e) => e.preventDefault()}
                 onPointerDown={handleCanvasPointerDown}
                 onPointerMove={handleCanvasPointerMove}
                 onPointerUp={handleCanvasPointerUp}
@@ -2315,11 +2614,26 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                   w.aimAngle += (e.deltaY > 0 ? 1 : -1) * step;
                 }}
                 className={cn(
-                  'block h-full w-full touch-none bg-transparent select-none',
-                  isHoverCueBallInKitchen
-                    ? 'cursor-grab active:cursor-grabbing'
-                    : 'cursor-crosshair',
+                  'relative z-10 block h-full w-full touch-none bg-transparent select-none',
+                  isPullingCueOnTable
+                    ? 'cursor-grabbing'
+                    : isHoverCueBallInKitchen || isHoveringCue
+                      ? 'cursor-grab active:cursor-grabbing'
+                      : 'cursor-crosshair',
                 )}
+              />
+
+              {/* Lớp phủ gậy cơ Pro-Taper 3D tràn viền (Zero-Clip Cue Stick Overlay) */}
+              <canvas
+                ref={cueOverlayCanvasRef}
+                aria-hidden="true"
+                data-testid="mineral-billiards-cue-overlay"
+                style={{
+                  left: `-${CUE_OVERLAY_BLEED_PX}px`,
+                  top: `-${CUE_OVERLAY_BLEED_PX}px`,
+                  backgroundColor: 'transparent',
+                }}
+                className="pointer-events-none absolute z-20 block bg-transparent select-none"
               />
 
               {/* Toast thông báo nổi 1.6s trên mép trên giữa mặt nỉ */}
@@ -2504,7 +2818,7 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
           </div>
 
           {/* 5. THANH ĐÁY GỌN GÀNG: Ván mới · Luật nhanh · Điều hướng trang */}
-          <div className="relative flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8E5] bg-[#F7F9F8] px-4 py-3 md:px-6 dark:border-[#243B32] dark:bg-[#0E1A15]">
+          <div className="relative z-30 flex flex-wrap items-center justify-between gap-3 rounded-b-2xl border-t border-[#E2E8E5] bg-[#F7F9F8] px-4 py-3 md:px-6 dark:border-[#243B32] dark:bg-[#0E1A15]">
             <div className="relative flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -2710,8 +3024,16 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                       {rulesActiveTab === 'controls' && (
                         <ul className="space-y-2">
                           <li>
-                            • <strong>Xoay hướng ngắm:</strong> Kéo chuột trực tiếp trên mặt bàn
-                            hoặc dùng phím <kbd className="font-mono font-bold">← / →</kbd>.
+                            • <strong>Xoay hướng ngắm:</strong> Kéo mượt trên mặt nỉ, bấm chạm nhanh
+                            vào điểm muốn ngắm hoặc dùng phím{' '}
+                            <kbd className="font-mono font-bold">← / →</kbd>.
+                          </li>
+                          <li>
+                            • <strong>Kéo cơ trực tiếp &amp; Ra đòn:</strong> Nắm trực tiếp{' '}
+                            <strong>thân gậy cơ</strong> trên bàn kéo lùi rồi thả (hoặc giữ chuột
+                            phải kéo lùi, kéo thanh lực dọc bên trái, hoặc giữ{' '}
+                            <kbd className="font-mono font-bold">Space</kbd> dao động lực, nhấn{' '}
+                            <kbd className="font-mono font-bold">Esc</kbd> để hủy).
                           </li>
                           <li>
                             • <strong>Vi chỉnh ±0.15°:</strong> Giữ{' '}
@@ -2720,17 +3042,15 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                             Xoáy.
                           </li>
                           <li>
-                            • <strong>Chỉnh lực &amp; Đánh:</strong> Kéo thanh lực dọc bên trái
-                            (hoặc giữ <kbd className="font-mono font-bold">Space</kbd>, nhấn{' '}
-                            <kbd className="font-mono font-bold">Esc</kbd> để hủy) rồi thả.
-                          </li>
-                          <li>
                             • <strong>Xoáy bi cái (Cù lê · Trô · Ép phê):</strong> Bấm bi trắng chấm
-                            đỏ bên trái để chọn điểm chạm; bấm đúp để về tâm (0, 0).
+                            đỏ bên trái, hoặc nhấn nhanh phím{' '}
+                            <kbd className="font-mono font-bold">W / A / S / D</kbd> (phím{' '}
+                            <kbd className="font-mono font-bold">R</kbd> hoặc bấm đúp để về tâm).
                           </li>
                           <li>
                             • <strong>Chỉ định lỗ &amp; Chạy đạn:</strong> Bấm trực tiếp vào lỗ mục
-                            tiêu trên bàn khi đánh Bi 8 hoặc ở chế độ{' '}
+                            tiêu trên bàn hoặc nhấn phím số{' '}
+                            <kbd className="font-mono font-bold">1 – 6</kbd> khi đánh Bi 8 / chế độ{' '}
                             <span className="font-mono font-semibold">WPA Pro</span>; bật{' '}
                             <span className="font-mono font-semibold">Chạy đạn (Safety)</span> khi
                             muốn phòng thủ chuyển lượt.
