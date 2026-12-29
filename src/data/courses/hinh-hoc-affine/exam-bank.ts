@@ -6,6 +6,8 @@ const MATH1302_SHEET_NOTES = [
   'Cán bộ coi thi không giải thích gì thêm.',
 ] as const;
 
+const MATH1302_HK1_2026_SHEET_NOTES = ['Không sử dụng tài liệu.'] as const;
+
 export const MATH1302_OFFICIAL_HK1_PAPER: ExamPaper = {
   id: 'hhave-official-2025-2026-hk1',
   year: '2025 - 2026',
@@ -92,6 +94,142 @@ export const MATH1302_OFFICIAL_HK1_PAPER: ExamPaper = {
       hint: "Chọn $A = \\operatorname{af}(N)$ và $A' = \\operatorname{af}(N')$. Từ giả thiết $M$ độc lập afin, kiểm tra $\\vec{A} \\cap \\vec{A'} = \\{\\vec{0}\\}$ và $\\overrightarrow{P_0 Q_0} \\notin \\vec{A} + \\vec{A'}$.",
       solution:
         "Giả sử $N = \\{P_0, \\dots, P_k\\}$ và $N' = \\{Q_0, \\dots, Q_l\\}$ với $N \\cap N' = \\emptyset$. Vì $N \\cup N' \\subseteq M$ và $M$ độc lập afin nên hệ điểm $\\{P_0, \\dots, P_k, Q_0, \\dots, Q_l\\}$ độc lập afin.\n\nĐặt $A = \\operatorname{af}(N)$ và $A' = \\operatorname{af}(N')$, suy ra $N \\subseteq A, N' \\subseteq A'$.\n\nDo hệ điểm độc lập afin nên hệ vectơ:\n$$\nS = \\{\\overrightarrow{P_0 P_1}, \\dots, \\overrightarrow{P_0 P_k}, \\overrightarrow{Q_0 Q_1}, \\dots, \\overrightarrow{Q_0 Q_l}, \\overrightarrow{P_0 Q_0}\\}\n$$\nđộc lập tuyến tính.\n\nSuy ra $\\vec{A} \\cap \\vec{A'} = \\{\\vec{0}\\}$ và $\\overrightarrow{P_0 Q_0} \\notin \\vec{A} + \\vec{A'} \\implies A \\cap A' = \\emptyset$. Vậy $A$ và $A'$ chéo nhau hoàn toàn.",
+    },
+  ],
+};
+
+export const MATH1302_OFFICIAL_HK1_2026_PAPER: ExamPaper = {
+  id: 'hhave-official-2025-2026-hk1-dot-2026',
+  year: '2025 - 2026',
+  semester: 'Học kỳ 1 · Đợt thi 2026',
+  allowedMaterials: 'Không sử dụng tài liệu',
+  durationMinutes: 90,
+  questionPrefix: 'Bài',
+  title: 'Đề chính thức HK1 (2025 - 2026) · Đợt thi năm 2026 — Hình học Affine và Euclid',
+  description:
+    'Đề thi kết thúc học phần Hình học Affine và Euclid — Học kỳ 1 năm học 2025 - 2026 (Đợt thi: năm 2026). Thời gian làm bài: 90 phút, không sử dụng tài liệu. Cấu trúc 5 bài tự luận (2.0 điểm/bài, tổng 10.0 điểm).',
+  sheetHeader: {
+    leftLines: ['TRƯỜNG ĐHSP TP.HCM', 'KHOA TOÁN - TIN', 'Đề chính thức'],
+    rightTitle: 'ĐỀ THI KẾT THÚC HỌC PHẦN',
+    rightSubtitle: 'HÌNH HỌC AFFINE VÀ EUCLID',
+    metaRows: [
+      'Học kỳ 1 — Năm học: 2025 - 2026 (Đợt thi: năm 2026)',
+      'Thời gian làm bài: 90 phút (không kể thời gian phát đề)',
+      'Không sử dụng tài liệu',
+    ],
+  },
+  endMarker: '--- HẾT ---',
+  sheetNotesHeading: 'Lưu ý:',
+  sheetNotes: MATH1302_HK1_2026_SHEET_NOTES,
+  problems: [
+    {
+      id: 'hhave-2025-2026-hk1-dot-2026-b1',
+      number: 1,
+      points: 2.0,
+      labelPrefix: 'Bài',
+      sheetHeading: 'Bài 1 (2.0 điểm).',
+      inlineSheetHeading: false,
+      partDelimiter: ')',
+      solutionRubric:
+        'Ý a: 0.75 điểm (dùng ánh xạ tuyến tính liên kết trực giao) · Ý b: 1.25 điểm (bảo toàn tích vô hướng qua đồng nhất thức phân cực 0.5đ, chứng minh tính tuyến tính 0.5đ, kết luận ánh xạ đẳng cự 0.25đ).',
+      parts: [
+        {
+          label: 'a',
+          points: 0.75,
+          statement:
+            "Cho ánh xạ $f : E \\to E'$ giữa các không gian Euclid $E$ và $E'$ là ánh xạ đẳng cự. Nếu với mọi cặp điểm $M, N$ trong $E$, ta có $M' = f(M)$, $N' = f(N)$. Chứng minh rằng $d(M', N') = d(M, N)$.",
+          hint: "Sử dụng định nghĩa ánh xạ đẳng cự: $f$ là ánh xạ affine có ánh xạ tuyến tính liên kết $\\vec{f} : \\overrightarrow{E} \\to \\overrightarrow{E'}$ bảo toàn tích vô hướng (do đó bảo toàn độ dài vectơ).",
+          solution:
+            "Vì $f : E \\to E'$ là ánh xạ đẳng cự nên $f$ là một ánh xạ affine có ánh xạ tuyến tính liên kết $\\vec{f} : \\overrightarrow{E} \\to \\overrightarrow{E'}$ là ánh xạ tuyến tính trực giao, nghĩa là bảo toàn tích vô hướng:\n$$\n\\langle \\vec{f}(\\vec{u}), \\vec{f}(\\vec{v}) \\rangle = \\langle \\vec{u}, \\vec{v} \\rangle \\qquad (\\forall \\vec{u}, \\vec{v} \\in \\overrightarrow{E}).\n$$\nĐặc biệt, với mọi $\\vec{u} \\in \\overrightarrow{E}$ ta có:\n$$\n\\|\\vec{f}(\\vec{u})\\|^2 = \\langle \\vec{f}(\\vec{u}), \\vec{f}(\\vec{u}) \\rangle = \\langle \\vec{u}, \\vec{u} \\rangle = \\|\\vec{u}\\|^2 \\implies \\|\\vec{f}(\\vec{u})\\| = \\|\\vec{u}\\|.\n$$\nVới mọi cặp điểm $M, N \\in E$ và ảnh $M' = f(M)$, $N' = f(N)$, do $f$ là ánh xạ affine liên kết với $\\vec{f}$ nên $\\overrightarrow{M'N'} = \\overrightarrow{f(M)f(N)} = \\vec{f}(\\overrightarrow{MN})$. Suy ra:\n$$\nd(M', N') = \\|\\overrightarrow{M'N'}\\| = \\|\\vec{f}(\\overrightarrow{MN})\\| = \\|\\overrightarrow{MN}\\| = d(M, N).\n$$\nVậy ánh xạ đẳng cự bảo toàn khoảng cách giữa hai điểm bất kì.",
+        },
+        {
+          label: 'b',
+          points: 1.25,
+          statement:
+            "Ngược lại, nếu mọi ánh xạ $f : E \\to E'$ giữa các không gian Euclid có tính chất bảo toàn khoảng cách giữa hai điểm bất kì tức là $d(f(M), f(N)) = d(M, N)$ thì $f$ là ánh xạ đẳng cự.",
+          hint: "Chọn cố định gốc $O \\in E$, đặt $O' = f(O)$ và xét $\\varphi(\\overrightarrow{OM}) = \\overrightarrow{O'f(M)}$. Dùng đồng nhất thức phân cực để suy ra $\\varphi$ bảo toàn tích vô hướng, rồi khai triển $\\|\\varphi(\\alpha\\vec{u} + \\beta\\vec{v}) - \\alpha\\varphi(\\vec{u}) - \\beta\\varphi(\\vec{v})\\|^2 = 0$ để chứng minh $\\varphi$ tuyến tính.",
+          solution:
+            "*Ghi chú về câu chữ đề gốc:* Cụm từ *\"mọi ánh xạ $f : E \\to E'$...\"* trong đề gốc được hiểu theo nghĩa *\"một ánh xạ $f : E \\to E'$ bất kì có tính chất bảo toàn khoảng cách thì $f$ là ánh xạ đẳng cự\"*.\n\n**Bước 1. Dựng ánh xạ $\\varphi : \\overrightarrow{E} \\to \\overrightarrow{E'}$ và chứng minh bảo toàn chuẩn, hiệu vectơ.**\nChọn cố định một điểm gốc $O \\in E$ và đặt $O' = f(O) \\in E'$. Với mỗi vectơ $\\vec{u} \\in \\overrightarrow{E}$, tồn tại duy nhất điểm $M \\in E$ sao cho $\\overrightarrow{OM} = \\vec{u}$; ta định nghĩa:\n$$\n\\varphi(\\vec{u}) = \\varphi(\\overrightarrow{OM}) = \\overrightarrow{O'f(M)}.\n$$\nLấy hai vectơ bất kì $\\vec{u}, \\vec{v} \\in \\overrightarrow{E}$ và gọi $M, N \\in E$ là các điểm duy nhất thỏa mãn $\\overrightarrow{OM} = \\vec{u}$, $\\overrightarrow{ON} = \\vec{v}$, đặt $M' = f(M)$, $N' = f(N)$. Do $f$ bảo toàn khoảng cách:\n- $\\|\\varphi(\\vec{u})\\| = \\|\\overrightarrow{O'M'}\\| = d(O', M') = d(f(O), f(M)) = d(O, M) = \\|\\overrightarrow{OM}\\| = \\|\\vec{u}\\|$.\n- Tương tự $\\|\\varphi(\\vec{v})\\| = \\|\\vec{v}\\|$, và theo quy tắc Chasles $\\overrightarrow{MN} = \\vec{v} - \\vec{u}$, $\\overrightarrow{M'N'} = \\varphi(\\vec{v}) - \\varphi(\\vec{u})$:\n$$\n\\|\\varphi(\\vec{u}) - \\varphi(\\vec{v})\\| = \\|\\varphi(\\vec{v}) - \\varphi(\\vec{u})\\| = \\|\\overrightarrow{M'N'}\\| = d(M', N') = d(M, N) = \\|\\overrightarrow{MN}\\| = \\|\\vec{u} - \\vec{v}\\|.\n$$\n\n**Bước 2. Chứng minh $\\varphi$ bảo toàn tích vô hướng bằng đồng nhất thức phân cực.**\nVới mọi $\\vec{u}, \\vec{v} \\in \\overrightarrow{E}$, áp dụng đồng nhất thức phân cực $\\langle \\vec{x}, \\vec{y} \\rangle = \\frac{1}{2}\\bigl(\\|\\vec{x}\\|^2 + \\|\\vec{y}\\|^2 - \\|\\vec{x} - \\vec{y}\\|^2\\bigr)$, ta có:\n$$\n\\begin{aligned}\n\\langle \\varphi(\\vec{u}), \\varphi(\\vec{v}) \\rangle\n&= \\frac{1}{2}\\bigl(\\|\\varphi(\\vec{u})\\|^2 + \\|\\varphi(\\vec{v})\\|^2 - \\|\\varphi(\\vec{u}) - \\varphi(\\vec{v})\\|^2\\bigr) \\\\\n&= \\frac{1}{2}\\bigl(\\|\\vec{u}\\|^2 + \\|\\vec{v}\\|^2 - \\|\\vec{u} - \\vec{v}\\|^2\\bigr) = \\langle \\vec{u}, \\vec{v} \\rangle.\n\\end{aligned}\n$$\n\n**Bước 3. Chứng minh $\\varphi$ là ánh xạ tuyến tính.**\nVới mọi $\\vec{u}, \\vec{v} \\in \\overrightarrow{E}$ và mọi $\\alpha, \\beta \\in \\mathbb{R}$, đặt $\\vec{w} = \\varphi(\\alpha\\vec{u} + \\beta\\vec{v}) - \\alpha\\varphi(\\vec{u}) - \\beta\\varphi(\\vec{v})$. Khai triển $\\|\\vec{w}\\|^2 = \\langle \\vec{w}, \\vec{w} \\rangle$ và thay $\\langle \\varphi(\\vec{x}), \\varphi(\\vec{y}) \\rangle = \\langle \\vec{x}, \\vec{y} \\rangle$:\n$$\n\\begin{aligned}\n\\|\\vec{w}\\|^2\n&= \\|\\varphi(\\alpha\\vec{u} + \\beta\\vec{v})\\|^2 + \\alpha^2\\|\\varphi(\\vec{u})\\|^2 + \\beta^2\\|\\varphi(\\vec{v})\\|^2 \\\\\n&\\quad - 2\\alpha\\langle \\varphi(\\alpha\\vec{u} + \\beta\\vec{v}), \\varphi(\\vec{u}) \\rangle - 2\\beta\\langle \\varphi(\\alpha\\vec{u} + \\beta\\vec{v}), \\varphi(\\vec{v}) \\rangle + 2\\alpha\\beta\\langle \\varphi(\\vec{u}), \\varphi(\\vec{v}) \\rangle \\\\\n&= \\|\\alpha\\vec{u} + \\beta\\vec{v}\\|^2 + \\alpha^2\\|\\vec{u}\\|^2 + \\beta^2\\|\\vec{v}\\|^2 \\\\\n&\\quad - 2\\alpha\\langle \\alpha\\vec{u} + \\beta\\vec{v}, \\vec{u} \\rangle - 2\\beta\\langle \\alpha\\vec{u} + \\beta\\vec{v}, \\vec{v} \\rangle + 2\\alpha\\beta\\langle \\vec{u}, \\vec{v} \\rangle \\\\\n&= \\|(\\alpha\\vec{u} + \\beta\\vec{v}) - \\alpha\\vec{u} - \\beta\\vec{v}\\|^2 = 0.\n\\end{aligned}\n$$\nDo tích vô hướng xác định dương nên $\\vec{w} = \\vec{0}$, tức là $\\varphi(\\alpha\\vec{u} + \\beta\\vec{v}) = \\alpha\\varphi(\\vec{u}) + \\beta\\varphi(\\vec{v})$. Vậy $\\varphi$ là ánh xạ tuyến tính bảo toàn tích vô hướng.\n\n**Bước 4. Kết luận.**\nVới mọi $M, N \\in E$, ta có:\n$$\n\\overrightarrow{f(M)f(N)} = \\overrightarrow{O'f(N)} - \\overrightarrow{O'f(M)} = \\varphi(\\overrightarrow{ON}) - \\varphi(\\overrightarrow{OM}) = \\varphi(\\overrightarrow{ON} - \\overrightarrow{OM}) = \\varphi(\\overrightarrow{MN}).\n$$\nDo đó $f$ là ánh xạ affine có ánh xạ tuyến tính liên kết $\\vec{f} = \\varphi$ bảo toàn tích vô hướng, suy ra $f$ là ánh xạ đẳng cự.\n\n*(Chú thích: Nếu định nghĩa phép đẳng cự đòi hỏi tính song ánh thì cần bổ sung giả thiết $\\dim E = \\dim E' < \\infty$, khi đó đơn ánh tuyến tính $\\vec{f}$ tự động là đẳng cấu tuyến tính và $f$ là song ánh.)*",
+        },
+      ],
+    },
+    {
+      id: 'hhave-2025-2026-hk1-dot-2026-b2',
+      number: 2,
+      points: 2.0,
+      labelPrefix: 'Bài',
+      sheetHeading: 'Bài 2 (2.0 điểm).',
+      inlineSheetHeading: true,
+      solutionRubric:
+        'Xác định cơ sở trực giao của phương pháp tuyến: 0.5 điểm · Lập hệ tìm hình chiếu vuông góc $H$: 1.0 điểm · Tính đúng khoảng cách $d(M, (P)) = 2$: 0.5 điểm.',
+      statement:
+        'Trong không gian $\\mathbb{E}^4$ với mục tiêu trực chuẩn cho trước, cho phẳng $(P)$ có phương trình là\n$$\n\\begin{cases} x_1 + x_2 + x_3 - x_4 = -1 \\\\ 2x_1 + x_2 - 2x_3 + x_4 = -2. \\end{cases}\n$$\nHãy tìm khoảng cách từ điểm $M(2, -1, 3, 1)$ đến phẳng $(P)$.',
+      hint: 'Đọc hai vectơ pháp tuyến $\\vec{n}_1 = (1, 1, 1, -1)$ và $\\vec{n}_2 = (2, 1, -2, 1)$ của $(P)$, kiểm tra tính trực giao rồi viết hình chiếu vuông góc $H = M - \\alpha\\vec{n}_1 - \\beta\\vec{n}_2 \\in (P)$.',
+      solution:
+        '**Cách 1 (Tìm hình chiếu vuông góc qua phẳng bù trực giao).**\nTrong mục tiêu trực chuẩn của $\\mathbb{E}^4$, hai vectơ pháp tuyến của phẳng $(P)$ là:\n$$\n\\vec{n}_1 = (1, 1, 1, -1), \\qquad \\vec{n}_2 = (2, 1, -2, 1).\n$$\nTa kiểm tra tích vô hướng và bình phương độ dài của hai vectơ này:\n$$\n\\langle \\vec{n}_1, \\vec{n}_2 \\rangle = 1 \\cdot 2 + 1 \\cdot 1 + 1 \\cdot (-2) + (-1) \\cdot 1 = 0,\n$$\n$$\n\\|\\vec{n}_1\\|^2 = 1^2 + 1^2 + 1^2 + (-1)^2 = 4, \\qquad \\|\\vec{n}_2\\|^2 = 2^2 + 1^2 + (-2)^2 + 1^2 = 10.\n$$\nVì $\\vec{n}_1 \\perp \\vec{n}_2$ và khác $\\vec{0}$ nên $\\{\\vec{n}_1, \\vec{n}_2\\}$ là một cơ sở trực giao của không gian vectơ bù trực giao $\\overrightarrow{P}^\\perp$.\n\nGọi $H$ là hình chiếu vuông góc của $M(2, -1, 3, 1)$ lên $(P)$. Khi đó $\\overrightarrow{HM} \\in \\overrightarrow{P}^\\perp$, nên tồn tại duy nhất $\\alpha, \\beta \\in \\mathbb{R}$ sao cho $\\overrightarrow{HM} = \\alpha\\vec{n}_1 + \\beta\\vec{n}_2$, tức là $H = M - \\alpha\\vec{n}_1 - \\beta\\vec{n}_2$:\n$$\n\\begin{cases} x_1 = 2 - \\alpha - 2\\beta \\\\ x_2 = -1 - \\alpha - \\beta \\\\ x_3 = 3 - \\alpha + 2\\beta \\\\ x_4 = 1 + \\alpha - \\beta. \\end{cases}\n$$\nThay tọa độ của $H$ vào hệ phương trình của $(P)$, ta thu được:\n$$\n\\begin{cases} (2 - \\alpha - 2\\beta) + (-1 - \\alpha - \\beta) + (3 - \\alpha + 2\\beta) - (1 + \\alpha - \\beta) = -1 \\\\ 2(2 - \\alpha - 2\\beta) + (-1 - \\alpha - \\beta) - 2(3 - \\alpha + 2\\beta) + (1 + \\alpha - \\beta) = -2 \\end{cases}\n$$\n$$\n\\iff \\begin{cases} 3 - 4\\alpha = -1 \\\\ -2 - 10\\beta = -2 \\end{cases} \\iff \\begin{cases} 4\\alpha = 4 \\\\ 10\\beta = 0 \\end{cases} \\iff \\begin{cases} \\alpha = 1 \\\\ \\beta = 0. \\end{cases}\n$$\nSuy ra hình chiếu vuông góc là $H(1, -2, 2, 2)$ và $\\overrightarrow{HM} = (1, 1, 1, -1)$. Vậy khoảng cách cần tìm là:\n$$\nd\\bigl(M, (P)\\bigr) = \\|\\overrightarrow{HM}\\| = \\sqrt{1^2 + 1^2 + 1^2 + (-1)^2} = \\sqrt{4} = 2.\n$$\n\n**Kiểm tra nhanh bằng tỉ số định thức Gram.**\nChọn $x_3 = x_4 = 0$ trong hệ của $(P)$ được điểm $P_0(-1, 0, 0, 0) \\in (P)$, khi đó $\\overrightarrow{P_0 M} = (3, -1, 3, 1)$. Giải hệ thuần nhất tương ứng cho cơ sở phương của $\\overrightarrow{P}$ gồm $\\vec{u}_1 = (3, -4, 1, 0)$ và $\\vec{u}_2 = (-2, 3, 0, 1)$. Ta tính:\n$$\n\\det G(\\vec{u}_1, \\vec{u}_2) = \\begin{vmatrix} 26 & -18 \\\\ -18 & 14 \\end{vmatrix} = 40, \\qquad \\det G(\\vec{u}_1, \\vec{u}_2, \\overrightarrow{P_0 M}) = \\begin{vmatrix} 26 & -18 & 16 \\\\ -18 & 14 & -8 \\\\ 16 & -8 & 20 \\end{vmatrix} = 160.\n$$\nDo đó $d\\bigl(M, (P)\\bigr) = \\sqrt{\\dfrac{\\det G(\\vec{u}_1, \\vec{u}_2, \\overrightarrow{P_0 M})}{\\det G(\\vec{u}_1, \\vec{u}_2)}} = \\sqrt{\\dfrac{160}{40}} = 2$.',
+    },
+    {
+      id: 'hhave-2025-2026-hk1-dot-2026-b3',
+      number: 3,
+      points: 2.0,
+      labelPrefix: 'Bài',
+      sheetHeading: 'Bài 3 (2.0 điểm).',
+      inlineSheetHeading: true,
+      partDelimiter: ')',
+      solutionRubric:
+        'Ý a: 1.0 điểm (nêu cơ sở phương $\\{\\overrightarrow{A_0 A_i}\\}$ và viết đúng phương trình tham số tọa độ, có xét trường hợp $m = 0$) · Ý b: 1.0 điểm (nêu đúng định nghĩa $m$-đơn hình và chứng minh $(1 - t)P + tQ \\in S$ với mọi $t \\in [0, 1]$).',
+      statement:
+        'Trong không gian affine $n$ chiều $\\mathbb{A}^n$, cho $m + 1$ điểm độc lập $A_0, A_1, \\dots, A_m$ với $0 \\le m \\le n$. Giả sử với một mục tiêu cho trước các điểm $A_i$ có tọa độ là $A_i(a_{i1}, a_{i2}, \\dots, a_{in})$ với $i = 0, 1, \\dots, m$.',
+      parts: [
+        {
+          label: 'a',
+          points: 1.0,
+          statement:
+            'Viết phương trình tham số $m$-phẳng $\\mathbb{A}^m$ đi qua các điểm $A_i$ đó.',
+          hint: 'Dùng điều kiện $M \\in \\mathbb{A}^m \\iff \\overrightarrow{A_0 M} = \\sum_{i=1}^m t_i \\overrightarrow{A_0 A_i}$ ($t_i \\in \\mathbb{R}$) và lưu ý trường hợp biên $m = 0$.',
+          solution:
+            '- **Trường hợp biên $m = 0$:** Hệ chỉ gồm một điểm $A_0$, nên $0$-phẳng là tập đơn điểm $\\mathbb{A}^0 = \\{A_0\\}$ có phương trình $x_k = a_{0k}$ với $k = 1, 2, \\dots, n$.\n- **Trường hợp $1 \\le m \\le n$:** Vì $m + 1$ điểm $A_0, A_1, \\dots, A_m$ độc lập affine nên $m$ vectơ $\\overrightarrow{A_0 A_1}, \\overrightarrow{A_0 A_2}, \\dots, \\overrightarrow{A_0 A_m}$ độc lập tuyến tính và tạo thành một cơ sở của không gian vectơ phương $\\overrightarrow{\\mathbb{A}^m}$.\n\nTrong mục tiêu đã cho, tọa độ của mỗi vectơ $\\overrightarrow{A_0 A_i}$ ($i = 1, \\dots, m$) là $(a_{i1} - a_{01}, a_{i2} - a_{02}, \\dots, a_{in} - a_{0n})$. Điểm $M(x_1, x_2, \\dots, x_n) \\in \\mathbb{A}^m$ khi và chỉ khi tồn tại các tham số $t_1, t_2, \\dots, t_m \\in \\mathbb{R}$ sao cho:\n$$\n\\overrightarrow{A_0 M} = \\sum_{i=1}^m t_i \\overrightarrow{A_0 A_i}.\n$$\nChuyển sang tọa độ, ta thu được phương trình tham số của $m$-phẳng $\\mathbb{A}^m$:\n$$\nx_k = a_{0k} + \\sum_{i=1}^m t_i (a_{ik} - a_{0k}) \\qquad (k = 1, 2, \\dots, n;\\; t_1, \\dots, t_m \\in \\mathbb{R}).\n$$\n\n*Dạng tọa độ tỉ cự tương đương:* Đặt $t_0 = 1 - \\sum_{i=1}^m t_i$, phương trình trên viết gọn lại (đúng cho cả trường hợp $m = 0$) thành:\n$$\nx_k = \\sum_{i=0}^m t_i a_{ik} \\qquad (k = 1, 2, \\dots, n), \\quad \\text{với } t_0, t_1, \\dots, t_m \\in \\mathbb{R} \\text{ và } \\sum_{i=0}^m t_i = 1.\n$$',
+        },
+        {
+          label: 'b',
+          points: 1.0,
+          statement:
+            'Chứng minh rằng $m$-đơn hình xác định từ $m + 1$ điểm độc lập như trên là một tập lồi.',
+          hint: 'Viết $P = \\sum_{i=0}^m \\lambda_i A_i$, $Q = \\sum_{i=0}^m \\mu_i A_i \\in S$ rồi kiểm tra các hệ số tỉ cự của $R = (1 - t)P + tQ$ với $t \\in [0, 1]$.',
+          solution:
+            'Theo định nghĩa, $m$-đơn hình $S$ xác định bởi $m + 1$ điểm độc lập $A_0, A_1, \\dots, A_m$ là tập hợp:\n$$\nS = \\left\\{ \\sum_{i=0}^m \\lambda_i A_i \\;\\middle|\\; \\lambda_i \\ge 0 \\text{ với mọi } i = 0, 1, \\dots, m \\text{ và } \\sum_{i=0}^m \\lambda_i = 1 \\right\\}\n$$\n(tức là với gốc $O$ tùy ý, $M \\in S \\iff \\overrightarrow{OM} = \\sum_{i=0}^m \\lambda_i \\overrightarrow{OA_i}$ với $\\lambda_i \\ge 0$ và $\\sum_{i=0}^m \\lambda_i = 1$).\n\nLấy hai điểm bất kì $P, Q \\in S$. Khi đó tồn tại các số thực $\\lambda_0, \\dots, \\lambda_m \\ge 0$ và $\\mu_0, \\dots, \\mu_m \\ge 0$ thỏa mãn $\\sum_{i=0}^m \\lambda_i = 1$, $\\sum_{i=0}^m \\mu_i = 1$ sao cho:\n$$\nP = \\sum_{i=0}^m \\lambda_i A_i, \\qquad Q = \\sum_{i=0}^m \\mu_i A_i.\n$$\nLấy một điểm $R$ bất kì thuộc đoạn thẳng $PQ$, nghĩa là tồn tại $t \\in [0, 1]$ sao cho $R = (1 - t)P + tQ$. Thay biểu diễn của $P$ và $Q$ vào, ta có:\n$$\nR = (1 - t)\\sum_{i=0}^m \\lambda_i A_i + t\\sum_{i=0}^m \\mu_i A_i = \\sum_{i=0}^m \\gamma_i A_i,\n$$\nvới $\\gamma_i = (1 - t)\\lambda_i + t\\mu_i$ ($i = 0, 1, \\dots, m$). Ta kiểm tra:\n- Vì $t \\in [0, 1]$ nên $1 - t \\ge 0$, $t \\ge 0$, kết hợp $\\lambda_i \\ge 0$, $\\mu_i \\ge 0$ suy ra $\\gamma_i = (1 - t)\\lambda_i + t\\mu_i \\ge 0$ với mọi $i = 0, 1, \\dots, m$.\n- Tổng các hệ số là:\n$$\n\\sum_{i=0}^m \\gamma_i = (1 - t)\\sum_{i=0}^m \\lambda_i + t\\sum_{i=0}^m \\mu_i = (1 - t) \\cdot 1 + t \\cdot 1 = 1.\n$$\nSuy ra $R \\in S$ với mọi $t \\in [0, 1]$, tức là đoạn thẳng $PQ$ nằm hoàn toàn trong $S$. Vậy $m$-đơn hình $S$ là một tập lồi.',
+        },
+      ],
+    },
+    {
+      id: 'hhave-2025-2026-hk1-dot-2026-b4',
+      number: 4,
+      points: 2.0,
+      labelPrefix: 'Bài',
+      sheetHeading: 'Bài 4 (2.0 điểm).',
+      inlineSheetHeading: true,
+      solutionRubric:
+        "Chứng minh $\\{A, B, C\\}$ độc lập affine: 0.75 điểm · Chứng minh $\\{A', B', C'\\}$ độc lập affine: 0.75 điểm · Kết luận tồn tại duy nhất phép biến đổi affine theo Định lí cơ bản: 0.5 điểm.",
+      statement:
+        "Trong mặt phẳng affine $\\mathbb{A}^2$, đối với mục tiêu đã chọn, cho các điểm $A(1, 0)$, $B(0, 2)$, $C(-3, 0)$, $A'(2, 3)$, $B'(-1, 4)$ và $C'(-2, -1)$. Có tồn tại hay không phép biến đổi affine biến $A$ thành $A'$, biến $B$ thành $B'$, biến $C$ thành $C'$? Giải thích.",
+      hint: "Áp dụng Định lí cơ bản về phép biến đổi affine trong $\\mathbb{A}^2$: cần và đủ là hai bộ ba điểm $\\{A, B, C\\}$ và $\\{A', B', C'\\}$ đều độc lập affine (tức là ba điểm không thẳng hàng).",
+      solution:
+        "**Bước 1. Kiểm tra tính độc lập affine của hệ điểm $\\{A, B, C\\}$.**\nTa tính các vectơ gốc $A$:\n$$\n\\overrightarrow{AB} = (0 - 1,\\; 2 - 0) = (-1, 2), \\qquad \\overrightarrow{AC} = (-3 - 1,\\; 0 - 0) = (-4, 0).\n$$\nXét định thức lập từ tọa độ hai vectơ trên:\n$$\n\\det(\\overrightarrow{AB}, \\overrightarrow{AC}) = \\begin{vmatrix} -1 & -4 \\\\ 2 & 0 \\end{vmatrix} = (-1) \\cdot 0 - (-4) \\cdot 2 = 8 \\ne 0.\n$$\nSuy ra $\\overrightarrow{AB}, \\overrightarrow{AC}$ độc lập tuyến tính, do đó hệ ba điểm $\\{A, B, C\\}$ độc lập affine (lập thành một mục tiêu affine của $\\mathbb{A}^2$).\n\n**Bước 2. Kiểm tra tính độc lập affine của hệ điểm $\\{A', B', C'\\}$.**\nTương tự, ta tính các vectơ gốc $A'$:\n$$\n\\overrightarrow{A'B'} = (-1 - 2,\\; 4 - 3) = (-3, 1), \\qquad \\overrightarrow{A'C'} = (-2 - 2,\\; -1 - 3) = (-4, -4).\n$$\nXét định thức:\n$$\n\\det(\\overrightarrow{A'B'}, \\overrightarrow{A'C'}) = \\begin{vmatrix} -3 & -4 \\\\ 1 & -4 \\end{vmatrix} = (-3)(-4) - (-4) \\cdot 1 = 16 \\ne 0.\n$$\nSuy ra $\\overrightarrow{A'B'}, \\overrightarrow{A'C'}$ độc lập tuyến tính, do đó hệ ba điểm $\\{A', B', C'\\}$ cũng độc lập affine (lập thành một mục tiêu affine của $\\mathbb{A}^2$).\n\n**Bước 3. Kết luận.**\nTheo Định lí cơ bản về ánh xạ affine (phép biến đổi affine), vì cả hai bộ ba điểm $\\{A, B, C\\}$ và $\\{A', B', C'\\}$ đều độc lập affine trong $\\mathbb{A}^2$, nên **tồn tại duy nhất** phép biến đổi affine $f : \\mathbb{A}^2 \\to \\mathbb{A}^2$ biến $A, B, C$ lần lượt thành $A', B', C'$.\n\n**Công thức tường minh (tham khảo kiểm chứng).**\nĐặt $x' = ax + by + c$, $y' = dx + ey + g$. Thay lần lượt $f(A) = A'$, $f(B) = B'$, $f(C) = C'$ ta được hệ:\n$$\n\\begin{cases} a + c = 2 \\\\ 2b + c = -1 \\\\ -3a + c = -2 \\end{cases} \\implies \\begin{cases} a = 1 \\\\ b = -1 \\\\ c = 1, \\end{cases} \\qquad \\begin{cases} d + g = 3 \\\\ 2e + g = 4 \\\\ -3d + g = -1 \\end{cases} \\implies \\begin{cases} d = 1 \\\\ e = 1 \\\\ g = 2. \\end{cases}\n$$\nVậy phép biến đổi affine duy nhất đó có biểu thức tọa độ:\n$$\n\\begin{cases} x' = x - y + 1 \\\\ y' = x + y + 2, \\end{cases}\n$$\nvới ma trận phần tuyến tính $T = \\begin{pmatrix} 1 & -1 \\\\ 1 & 1 \\end{pmatrix}$ thỏa mãn $\\det T = 2 \\ne 0$. Kiểm tra lại cả ba điểm:\n- $f(1, 0) = (1 - 0 + 1,\\; 1 + 0 + 2) = (2, 3) = A'$.\n- $f(0, 2) = (0 - 2 + 1,\\; 0 + 2 + 2) = (-1, 4) = B'$.\n- $f(-3, 0) = (-3 - 0 + 1,\\; -3 + 0 + 2) = (-2, -1) = C'$.",
+    },
+    {
+      id: 'hhave-2025-2026-hk1-dot-2026-b5',
+      number: 5,
+      points: 2.0,
+      labelPrefix: 'Bài',
+      sheetHeading: 'Bài 5 (2.0 điểm).',
+      inlineSheetHeading: true,
+      solutionRubric:
+        'Chuyển về điều kiện độc lập tuyến tính của $n$ vectơ $\\overrightarrow{B_0 B_i}$ và định thức cấp $n$ khác $0$: 0.75 điểm · Biến đổi sơ cấp hàng $R_i \\leftarrow R_i - R_0$ và khai triển cột cuối suy ra $\\Delta = (-1)^n D$: 1.0 điểm · Kết luận tương đương $\\Delta \\ne 0 \\iff D \\ne 0$: 0.25 điểm.',
+      statement:
+        'Trong $\\mathbb{A}^n$ với mục tiêu cho trước, cho $n + 1$ điểm $B_0, B_1, \\dots, B_n$ với $B_i(b_{i1}, b_{i2}, \\dots, b_{in})$ với $i = 0, 1, \\dots, n$. Chứng minh rằng hệ $n + 1$ điểm $B_0, B_1, \\dots, B_n$ độc lập khi và chỉ khi\n$$\n\\begin{vmatrix} b_{01} & \\dots & b_{0n} & 1 \\\\ b_{11} & \\dots & b_{1n} & 1 \\\\ \\vdots & \\ddots & \\vdots & \\vdots \\\\ b_{n1} & \\dots & b_{nn} & 1 \\end{vmatrix} \\ne 0.\n$$',
+      hint: 'Đưa điều kiện $n + 1$ điểm độc lập affine về điều kiện định thức cấp $n$ của các vectơ $\\overrightarrow{B_0 B_1}, \\dots, \\overrightarrow{B_0 B_n}$ khác $0$, rồi dùng phép biến đổi hàng $R_i \\leftarrow R_i - R_0$ ($i = 1, \\dots, n$) và khai triển theo cột cuối.',
+      solution:
+        '**Bước 1. Quy về điều kiện định thức cấp $n$ của hệ vectơ $\\{\\overrightarrow{B_0 B_i}\\}$.**\nTheo định nghĩa, hệ $n + 1$ điểm $B_0, B_1, \\dots, B_n$ trong $\\mathbb{A}^n$ độc lập affine khi và chỉ khi hệ $n$ vectơ\n$$\n\\overrightarrow{B_0 B_1},\\; \\overrightarrow{B_0 B_2},\\; \\dots,\\; \\overrightarrow{B_0 B_n}\n$$\nđộc lập tuyến tính trong không gian vectơ $n$ chiều $\\overrightarrow{\\mathbb{A}^n}$.\n\nTrong mục tiêu đã cho, tọa độ của mỗi vectơ $\\overrightarrow{B_0 B_i}$ ($i = 1, 2, \\dots, n$) là:\n$$\n\\overrightarrow{B_0 B_i} = (b_{i1} - b_{01},\\; b_{i2} - b_{02},\\; \\dots,\\; b_{in} - b_{0n}).\n$$\nDo số vectơ bằng đúng số chiều $n$ của $\\overrightarrow{\\mathbb{A}^n}$, hệ $n$ vectơ trên độc lập tuyến tính khi và chỉ khi định thức cấp $n$ lập từ các tọa độ của chúng khác $0$:\n$$\nD = \\begin{vmatrix} b_{11} - b_{01} & \\dots & b_{1n} - b_{0n} \\\\ b_{21} - b_{01} & \\dots & b_{2n} - b_{0n} \\\\ \\vdots & \\ddots & \\vdots \\\\ b_{n1} - b_{01} & \\dots & b_{nn} - b_{0n} \\end{vmatrix} \\ne 0.\n$$\n\n**Bước 2. Biến đổi sơ cấp hàng trên định thức cấp $n + 1$.**\nĐặt\n$$\n\\Delta = \\begin{vmatrix} b_{01} & \\dots & b_{0n} & 1 \\\\ b_{11} & \\dots & b_{1n} & 1 \\\\ \\vdots & \\ddots & \\vdots & \\vdots \\\\ b_{n1} & \\dots & b_{nn} & 1 \\end{vmatrix}.\n$$\nKí hiệu các hàng của $\\Delta$ lần lượt là $R_0, R_1, \\dots, R_n$ (tương ứng vị trí hàng $1, 2, \\dots, n + 1$). Thực hiện liên tiếp $n$ phép biến đổi sơ cấp hàng $R_i \\leftarrow R_i - R_0$ với mọi $i = 1, 2, \\dots, n$. Vì phép cộng bội của một hàng vào hàng khác không làm thay đổi giá trị định thức, ta được:\n$$\n\\Delta = \\begin{vmatrix} b_{01} & \\dots & b_{0n} & 1 \\\\ b_{11} - b_{01} & \\dots & b_{1n} - b_{0n} & 0 \\\\ \\vdots & \\ddots & \\vdots & \\vdots \\\\ b_{n1} - b_{01} & \\dots & b_{nn} - b_{0n} & 0 \\end{vmatrix}.\n$$\n\n**Bước 3. Khai triển theo cột cuối và kết luận.**\nKhai triển định thức vừa thu được theo cột cuối cùng (cột thứ $n + 1$, chỉ có phần tử ở hàng $1$, cột $n + 1$ bằng $1$, các phần tử còn lại đều bằng $0$):\n$$\n\\Delta = 1 \\cdot (-1)^{1 + (n + 1)} \\begin{vmatrix} b_{11} - b_{01} & \\dots & b_{1n} - b_{0n} \\\\ \\vdots & \\ddots & \\vdots \\\\ b_{n1} - b_{01} & \\dots & b_{nn} - b_{0n} \\end{vmatrix} = (-1)^{n + 2} D = (-1)^n D.\n$$\nVì $(-1)^n \\in \\{-1, 1\\}$ luôn khác $0$, ta suy ra:\n$$\nB_0, B_1, \\dots, B_n \\text{ độc lập affine} \\iff D \\ne 0 \\iff \\Delta \\ne 0.\n$$\nĐiều phải chứng minh.',
     },
   ],
 };
@@ -288,8 +426,8 @@ export const MATH1302_EXAM_BANK: CourseExamBank = {
   courseCode: 'MATH1302',
   examCourseCode: '2512MATH18221',
   courseTitle: 'Hình học Affine và hình học Euclide',
-  subtitle: 'Đề thi chính thức HK1 (2025 - 2026), cấu trúc cố định 3 bài và bộ đề biên soạn ôn tập',
-  officialExams: [MATH1302_OFFICIAL_HK1_PAPER],
+  subtitle: '2 đề thi chính thức HK1 (2025 - 2026), phân tích cấu trúc và bộ đề biên soạn ôn tập',
+  officialExams: [MATH1302_OFFICIAL_HK1_PAPER, MATH1302_OFFICIAL_HK1_2026_PAPER],
   matrixAnalysis: {
     headline: 'Phân tích cấu trúc & Chiến lược ôn tập Hình học Affine và Euclid',
     summary:

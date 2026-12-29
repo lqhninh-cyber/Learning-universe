@@ -8,6 +8,7 @@ import { MATH1301_EXAM_BANK } from '@/data/courses/cau-truc-dai-so/exam-bank';
 import { MATH1302_EXAM_BANK } from '@/data/courses/hinh-hoc-affine/exam-bank';
 import { KatexDisplayFormula } from '@/features/exams/MathText';
 import { CourseDetailPage } from '@/pages/courses/CourseDetailPage';
+import { SubjectExamsPage } from '@/pages/exams/SubjectExamsPage';
 import { MotionProvider } from '@/shared/motion/MotionProvider';
 import { TooltipProvider } from '@/shared/ui/Tooltip';
 import katexMacros from '../../../content/_shared/katex-macros.json';
@@ -174,9 +175,12 @@ describe('Ngân hàng Đề thi & Lời giải MATH1301 & MATH1302', () => {
   it('biên dịch 100% công thức LaTeX trong MATH1301 và MATH1302 bằng KaTeX không lỗi', () => {
     const banks: readonly CourseExamBank[] = [MATH1301_EXAM_BANK, MATH1302_EXAM_BANK];
 
+    expect(MATH1301_EXAM_BANK.officialExams).toHaveLength(1);
+    expect(MATH1302_EXAM_BANK.officialExams).toHaveLength(2);
+
     for (const bank of banks) {
-      // Tách bạch 01 đề chính thức thực tế và 02 đề biên soạn ôn tập
-      expect(bank.officialExams).toHaveLength(1);
+      // Tách bạch đề chính thức thực tế và 02 đề biên soạn ôn tập
+      expect(bank.officialExams.length).toBeGreaterThanOrEqual(1);
       expect(bank.officialExams.every((p) => !p.isMockExam)).toBe(true);
       expect(bank.mockExams).toHaveLength(2);
       expect(bank.mockExams.every((p) => p.isMockExam === true)).toBe(true);
@@ -416,4 +420,63 @@ describe('Ngân hàng Đề thi & Lời giải MATH1301 & MATH1302', () => {
     await user.click(screen.getByRole('button', { name: 'Đề ôn tập số 2' }));
     expect(screen.getByText(/chéo nhau hoàn toàn/i)).toBeInTheDocument();
   });
+
+  it('MATH1302: chuyển đổi sang Đề chính thức HK1 (2025 - 2026) Đợt thi năm 2026 (5 bài × 2đ) và đồng bộ bộ đếm trang Đề thi', async () => {
+    const user = userEvent.setup();
+    render(
+      <MotionProvider>
+        <TooltipProvider>
+          <MemoryRouter initialEntries={['/mon-hoc/hinh-hoc-affine/de-thi']}>
+            <Routes>
+              <Route path="/mon-hoc/:subjectSlug/de-thi" element={<SubjectExamsPage />} />
+            </Routes>
+          </MemoryRouter>
+        </TooltipProvider>
+      </MotionProvider>,
+    );
+
+    // Đồng bộ bộ đếm: 2 đề chính thức (3 bài + 5 bài) + 2 đề ôn tập (3 bài + 3 bài) = 4 Bộ đề · 14 Bài toán tự luận
+    expect(screen.getByText('4 Bộ đề · 14 Bài toán tự luận')).toBeInTheDocument();
+    expect(screen.getByText('Chọn đề thi chính thức')).toBeInTheDocument();
+
+    // Chuyển sang Đề chính thức HK1 (2025 - 2026) Đợt thi 2026
+    const dot2026Btn = screen.getByRole('button', { name: /Học kỳ 1 · Đợt thi 2026/i });
+    await user.click(dot2026Btn);
+
+    // Header 2 cột nguyên bản đề chính thức Đợt thi 2026
+    expect(screen.getByText('TRƯỜNG ĐHSP TP.HCM')).toBeInTheDocument();
+    expect(screen.getByText('KHOA TOÁN - TIN')).toBeInTheDocument();
+    expect(screen.getByText('Đề chính thức')).toBeInTheDocument();
+    expect(screen.getByText('ĐỀ THI KẾT THÚC HỌC PHẦN')).toBeInTheDocument();
+    expect(screen.getByText('HÌNH HỌC AFFINE VÀ EUCLID')).toBeInTheDocument();
+    expect(
+      screen.getByText('Học kỳ 1 — Năm học: 2025 - 2026 (Đợt thi: năm 2026)'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Thời gian làm bài: 90 phút (không kể thời gian phát đề)'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Không sử dụng tài liệu')).toBeInTheDocument();
+
+    // Đủ 5 bài tự luận (2.0 điểm/bài) và dòng kết thúc
+    expect(screen.getByText(/Bài 1 \(2\.0 điểm\)\./)).toBeInTheDocument();
+    expect(screen.getByText(/Bài 2 \(2\.0 điểm\)\./)).toBeInTheDocument();
+    expect(screen.getByText(/Bài 3 \(2\.0 điểm\)\./)).toBeInTheDocument();
+    expect(screen.getByText(/Bài 4 \(2\.0 điểm\)\./)).toBeInTheDocument();
+    expect(screen.getByText(/Bài 5 \(2\.0 điểm\)\./)).toBeInTheDocument();
+    expect(screen.getByText('--- HẾT ---')).toBeInTheDocument();
+
+    // Lời giải mặc định thu gọn
+    expect(screen.queryByText(/đồng nhất thức phân cực/i)).not.toBeInTheDocument();
+
+    // Mở toàn bộ lời giải chi tiết
+    await user.click(screen.getByRole('button', { name: /Hiện lời giải chi tiết & thang điểm/i }));
+    expect((await screen.findAllByText(/đồng nhất thức phân cực/i)).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Kiểm tra nhanh bằng tỉ số định thức Gram/i)).toBeInTheDocument();
+    expect(screen.getByText(/Dạng tọa độ tỉ cự tương đương/i)).toBeInTheDocument();
+    expect(screen.getByText(/Công thức tường minh \(tham khảo kiểm chứng\)/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Khai triển định thức vừa thu được theo cột cuối cùng/i),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/Thang điểm tham khảo:/).length).toBe(5);
+  }, 30000);
 });

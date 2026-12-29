@@ -247,8 +247,8 @@ function ExamBankWorkspaceContent({
       {activeSection === 'mock' && activeMockPaper && (
         <div className="space-y-4">
           {bank.mockExams.length > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300/80 bg-amber-50/70 px-4 py-3 print:hidden">
-              <span className="text-xs font-bold tracking-wide text-amber-950 uppercase">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300/80 bg-amber-50/70 px-4 py-3 dark:border-amber-700/60 dark:bg-amber-950/40 print:hidden">
+              <span className="text-xs font-bold tracking-wide text-amber-950 uppercase dark:text-amber-200">
                 Chọn đề biên soạn thêm để ôn tập
               </span>
               <div className="flex flex-wrap gap-2">

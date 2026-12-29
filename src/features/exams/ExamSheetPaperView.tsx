@@ -61,15 +61,18 @@ export function ExamSheetPaperView({ paper, className }: ExamSheetPaperViewProps
       >
         {/* Nhãn phân biệt Đề biên soạn thêm (chỉ hiện ở đề mẫu / ôn tập) */}
         {paper.isMockExam ? (
-          <div className="mb-6 flex flex-wrap items-center justify-center gap-2 rounded-lg border border-amber-300 bg-amber-50/90 px-4 py-2.5 text-center text-xs font-bold tracking-wide text-amber-950 uppercase">
-            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+          <div className="mb-6 flex flex-wrap items-center justify-center gap-2 rounded-lg border border-amber-300 bg-amber-50/90 px-4 py-2.5 text-center text-xs font-bold tracking-wide text-amber-950 uppercase dark:border-amber-700/60 dark:bg-amber-950/45 dark:text-amber-200">
+            <AlertTriangle
+              className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300"
+              aria-hidden="true"
+            />
             <span>
               {paper.mockBannerLabel ?? 'ĐỀ BIÊN SOẠN ÔN TẬP (MÔ PHỎNG CẤU TRÚC ĐỀ CHÍNH THỨC)'}
             </span>
           </div>
         ) : (
           <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[var(--border-subtle)] pb-3 text-xs text-[var(--text-muted)]">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-[#1B3D2F]">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#1B3D2F] dark:text-emerald-300">
               <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
               TỜ ĐỀ THI CHÍNH THỨC ({paper.year} · {paper.semester})
             </span>
@@ -105,7 +108,7 @@ export function ExamSheetPaperView({ paper, className }: ExamSheetPaperViewProps
               {/* Cột phải */}
               <div className="space-y-0.5 text-xs leading-relaxed text-[var(--text-main)] sm:col-span-7 sm:text-[13px]">
                 <p className="font-bold tracking-wide uppercase">{paper.sheetHeader.rightTitle}</p>
-                <p className="font-bold text-[#1B3D2F] uppercase">
+                <p className="font-bold text-[#1B3D2F] uppercase dark:text-emerald-300">
                   {paper.sheetHeader.rightSubtitle}
                 </p>
                 {paper.sheetHeader.metaRows.map((row, idx, arr) => (
@@ -122,14 +125,14 @@ export function ExamSheetPaperView({ paper, className }: ExamSheetPaperViewProps
         ) : null}
 
         {/* Nội dung đề thi hiển thị liền mạch, nguyên văn */}
-        <div className="mt-6 space-y-5 text-[15px] leading-relaxed text-[var(--text-main)]">
+        <div className="mt-6 min-w-0 space-y-5 text-[15px] leading-relaxed text-[var(--text-main)]">
           {paper.problems.map((problem) => {
             const headingMd = formatSheetHeadingMarkdown(getProblemHeading(paper, problem));
             const delimiter = problem.partDelimiter ?? delimiterDefault;
             const hasInlineStatement = Boolean(problem.inlineSheetHeading && problem.statement);
 
             return (
-              <section key={problem.id} id={problem.id} className="scroll-mt-24 space-y-2">
+              <section key={problem.id} id={problem.id} className="min-w-0 scroll-mt-24 space-y-2">
                 {hasInlineStatement && problem.statement ? (
                   <MathText
                     text={`${headingMd} ${problem.statement}`}
@@ -210,7 +213,10 @@ export function ExamSheetPaperView({ paper, className }: ExamSheetPaperViewProps
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <BookCheck className="h-5 w-5 text-[#1B3D2F]" aria-hidden="true" />
+              <BookCheck
+                className="h-5 w-5 text-[#1B3D2F] dark:text-emerald-300"
+                aria-hidden="true"
+              />
               <h3 className="text-base font-bold tracking-tight text-[var(--text-main)] uppercase sm:text-lg">
                 LỜI GIẢI CHI TIẾT &amp; THANG ĐIỂM THAM KHẢO
               </h3>
@@ -253,10 +259,10 @@ export function ExamSheetPaperView({ paper, className }: ExamSheetPaperViewProps
                 <div
                   key={`${problem.id}-solution-block`}
                   id={`${problem.id}-solution`}
-                  className="scroll-mt-24 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sunken)]/35 p-4 sm:p-5"
+                  className="min-w-0 scroll-mt-24 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-sunken)]/35 p-4 sm:p-5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
-                    <div className="text-sm font-bold text-[#1B3D2F] sm:text-base">
+                    <div className="text-sm font-bold text-[#1B3D2F] sm:text-base dark:text-emerald-300">
                       <MathText text={headingMd} />
                     </div>
                     <span className="rounded-md bg-[#1B3D2F] px-2.5 py-0.5 text-xs font-semibold text-white">
@@ -265,15 +271,15 @@ export function ExamSheetPaperView({ paper, className }: ExamSheetPaperViewProps
                   </div>
 
                   {problem.solutionRubric ? (
-                    <p className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs font-medium text-[#1B3D2F]">
+                    <p className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs font-medium text-[#1B3D2F] dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200">
                       <strong>Thang điểm tham khảo:</strong>{' '}
                       <MathText inline text={problem.solutionRubric} />
                     </p>
                   ) : null}
 
                   {problem.hint ? (
-                    <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50/70 px-3.5 py-2.5">
-                      <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-amber-900">
+                    <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 dark:border-amber-800/60 dark:bg-amber-950/35">
+                      <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200">
                         <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
                         Hướng tiếp cận
                       </p>
@@ -282,7 +288,7 @@ export function ExamSheetPaperView({ paper, className }: ExamSheetPaperViewProps
                   ) : null}
 
                   {problem.solution ? (
-                    <div className="mt-4">
+                    <div className="mt-4 min-w-0">
                       <MathText text={problem.solution} className="space-y-3 text-sm" />
                     </div>
                   ) : null}
@@ -292,15 +298,15 @@ export function ExamSheetPaperView({ paper, className }: ExamSheetPaperViewProps
                       {problem.parts.map((part) => (
                         <div
                           key={`${problem.id}-sol-part-${part.label}`}
-                          className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4"
+                          className="min-w-0 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4"
                         >
-                          <p className="mb-2 text-xs font-bold tracking-wide text-[#1B3D2F] uppercase">
+                          <p className="mb-2 text-xs font-bold tracking-wide text-[#1B3D2F] uppercase dark:text-emerald-300">
                             Lời giải {part.label}
                             {delimiter}
                           </p>
                           {part.hint ? (
-                            <div className="mb-3 rounded-md border border-amber-200 bg-amber-50/70 px-3 py-2">
-                              <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-amber-900">
+                            <div className="mb-3 rounded-md border border-amber-200 bg-amber-50/70 px-3 py-2 dark:border-amber-800/60 dark:bg-amber-950/35">
+                              <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200">
                                 <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
                                 Gợi ý nhanh
                               </p>
