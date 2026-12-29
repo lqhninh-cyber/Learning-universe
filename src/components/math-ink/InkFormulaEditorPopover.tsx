@@ -1,8 +1,9 @@
-import { Check, Sigma, Trash2, Type } from 'lucide-react';
+import { Check, Clock, Sigma, Trash2, Type, X } from 'lucide-react';
 import { type FC, useMemo, useRef, useState } from 'react';
 import { InlineMathText, KatexMath } from '@/features/math-glossary';
-import type { InkTextItem } from '@/features/math-ink';
+import type { InkTextBoxStyle, InkTextItem } from '@/features/math-ink';
 import { cn } from '@/shared/lib/cn';
+import { safeStorage } from '@/utils/safeStorage';
 import { DockedMathPanel } from './DockedMathPanel';
 
 export type FormulaPadCategory = 'calculus' | 'algebra' | 'geometry' | 'matrix';
@@ -255,11 +256,63 @@ export interface InkFormulaEditorPopoverProps {
     readonly isMath: boolean;
     readonly fontSize: number;
     readonly color: string;
+    readonly boxStyle: InkTextBoxStyle;
   }) => void;
   readonly onDelete?: () => void;
   readonly onClose: () => void;
   readonly smartDarkBoard?: boolean;
 }
+
+interface RecentFormulaEntry {
+  readonly text: string;
+  readonly isMath: boolean;
+  readonly boxStyle: InkTextBoxStyle;
+}
+
+const RECENT_FORMULAS_STORAGE_KEY = 'lu-ink-recent-formulas-v1';
+const MAX_RECENT_FORMULAS = 8;
+
+function loadRecentFormulas(): readonly RecentFormulaEntry[] {
+  try {
+    const raw = safeStorage.getItem(RECENT_FORMULAS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (it): it is RecentFormulaEntry =>
+          Boolean(it) &&
+          typeof it === 'object' &&
+          typeof (it as RecentFormulaEntry).text === 'string' &&
+          (it as RecentFormulaEntry).text.trim().length > 0,
+      )
+      .slice(0, MAX_RECENT_FORMULAS)
+      .map((it) => ({
+        text: it.text,
+        isMath: Boolean(it.isMath),
+        boxStyle: it.boxStyle === 'box' || it.boxStyle === 'callout' ? it.boxStyle : 'none',
+      }));
+  } catch {
+    return [];
+  }
+}
+
+function persistRecentFormulas(entries: readonly RecentFormulaEntry[]): void {
+  try {
+    safeStorage.setItem(RECENT_FORMULAS_STORAGE_KEY, JSON.stringify(entries));
+  } catch {
+    // Bỏ qua nếu trình duyệt chặn storage
+  }
+}
+
+const FORMULA_BOX_OPTIONS: ReadonlyArray<{
+  readonly id: InkTextBoxStyle;
+  readonly label: string;
+}> = [
+  { id: 'none', label: 'Không khung' },
+  { id: 'box', label: 'Khung đáp số' },
+  { id: 'callout', label: 'Thẻ Callout' },
+];
 
 export const InkFormulaEditorPopover: FC<InkFormulaEditorPopoverProps> = ({
   initialItem,
@@ -273,6 +326,10 @@ export const InkFormulaEditorPopover: FC<InkFormulaEditorPopoverProps> = ({
   const [isMath, setIsMath] = useState<boolean>(initialItem?.isMath ?? true);
   const [fontSize, setFontSize] = useState<number>(initialItem?.fontSize ?? 22);
   const [color, setColor] = useState<string>(initialItem?.color ?? defaultColor);
+  const [boxStyle, setBoxStyle] = useState<InkTextBoxStyle>(initialItem?.boxStyle ?? 'none');
+  const [recentFormulas, setRecentFormulas] = useState<readonly RecentFormulaEntry[]>(() =>
+    loadRecentFormulas(),
+  );
   const [category, setCategory] = useState<FormulaPadCategory>('calculus');
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -302,12 +359,26 @@ export const InkFormulaEditorPopover: FC<InkFormulaEditorPopoverProps> = ({
   const handleSubmit = () => {
     const cleaned = text.trim();
     if (!cleaned) return;
+    const entry: RecentFormulaEntry = { text: cleaned, isMath, boxStyle };
+    const nextRecents = [entry, ...recentFormulas.filter((r) => r.text !== cleaned)].slice(
+      0,
+      MAX_RECENT_FORMULAS,
+    );
+    setRecentFormulas(nextRecents);
+    persistRecentFormulas(nextRecents);
     onSave({
       text: cleaned,
       isMath,
       fontSize: Math.min(48, Math.max(12, Math.round(fontSize))),
       color,
+      boxStyle,
     });
+  };
+
+  const handleRemoveRecent = (targetText: string) => {
+    const next = recentFormulas.filter((r) => r.text !== targetText);
+    setRecentFormulas(next);
+    persistRecentFormulas(next);
   };
 
   return (
@@ -320,7 +391,6 @@ export const InkFormulaEditorPopover: FC<InkFormulaEditorPopoverProps> = ({
       closeAriaLabel="Đóng hộp công thức"
       smartDarkBoard={smartDarkBoard}
     >
-
       {/* CHUYỂN CHẾ ĐỘ TOÁN / VĂN BẢN */}
       <div className="grid grid-cols-2 gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1 text-[11px]">
         <button
@@ -435,7 +505,24 @@ export const InkFormulaEditorPopover: FC<InkFormulaEditorPopoverProps> = ({
         className="flex min-h-[54px] items-center justify-center overflow-x-auto rounded-xl border border-dashed border-[var(--border-hairline)] bg-[#FCFBF7] px-3 py-2.5 dark:bg-[#141A18]"
       >
         {text.trim() ? (
-          <div style={{ color, fontSize: `${Math.min(30, Math.max(14, fontSize))}px` }}>
+          <div
+            style={{
+              color,
+              fontSize: `${Math.min(30, Math.max(14, fontSize))}px`,
+              borderColor: boxStyle !== 'none' ? color : undefined,
+              backgroundColor:
+                boxStyle === 'callout'
+                  ? `${color}16`
+                  : boxStyle === 'box'
+                    ? 'rgba(255,255,255,0.92)'
+                    : undefined,
+            }}
+            className={cn(
+              'rounded-lg transition-all',
+              boxStyle === 'box' && 'border-2 px-2.5 py-1 shadow-2xs',
+              boxStyle === 'callout' && 'border border-l-4 px-3 py-1.5 shadow-2xs',
+            )}
+          >
             <SmartInkMathContent text={text} isMath={isMath} />
           </div>
         ) : (
@@ -444,6 +531,70 @@ export const InkFormulaEditorPopover: FC<InkFormulaEditorPopoverProps> = ({
           </span>
         )}
       </div>
+
+      {/* KIỂU KHUNG ĐÓNG HỘP ĐÁP SỐ / CALLOUT */}
+      <div className="flex items-center justify-between gap-2 text-[11px]">
+        <span className="font-medium text-[var(--text-secondary)]">Kiểu khung:</span>
+        <div className="grid grid-cols-3 gap-1">
+          {FORMULA_BOX_OPTIONS.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              data-testid={`formula-box-${opt.id}`}
+              aria-pressed={boxStyle === opt.id}
+              onClick={() => setBoxStyle(opt.id)}
+              className={cn(
+                'cursor-pointer rounded-lg border px-2 py-1 text-[10.5px] font-semibold transition-colors',
+                boxStyle === opt.id
+                  ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
+              )}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* LỊCH SỬ CÔNG THỨC GẦN ĐÂY (1 CHẠM DÙNG LẠI) */}
+      {recentFormulas.length > 0 && (
+        <div data-testid="formula-recent-section" className="space-y-1">
+          <p className="flex items-center gap-1 font-mono text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
+            <Clock className="h-3 w-3" aria-hidden="true" />
+            <span>Gần đây ({recentFormulas.length})</span>
+          </p>
+          <div className="flex max-h-20 flex-wrap gap-1 overflow-y-auto">
+            {recentFormulas.map((entry, idx) => (
+              <div
+                key={entry.text}
+                className="inline-flex max-w-full items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[11px]"
+              >
+                <button
+                  type="button"
+                  data-testid={`formula-recent-item-${idx}`}
+                  title={`Nạp lại: ${entry.text}`}
+                  onClick={() => {
+                    setText(entry.text);
+                    setIsMath(entry.isMath);
+                    setBoxStyle(entry.boxStyle);
+                  }}
+                  className="max-w-[180px] cursor-pointer truncate px-2 py-0.5 font-mono text-[10.5px] text-[var(--text-main)] hover:text-[var(--accent-os)]"
+                >
+                  {entry.text}
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Xóa công thức gần đây ${entry.text}`}
+                  onClick={() => handleRemoveRecent(entry.text)}
+                  className="cursor-pointer px-1 py-0.5 text-[var(--text-muted)] hover:text-[#DC2626]"
+                >
+                  <X className="h-2.5 w-2.5" aria-hidden="true" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* CỠ CHỮ & MÀU MỰC */}
       <div className="space-y-2 border-t border-[var(--border-hairline)] pt-2">

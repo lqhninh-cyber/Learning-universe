@@ -25,9 +25,14 @@ export type ShapeToolKind =
   | 'dash-dot-line'
   | 'arrow'
   | 'double-arrow'
+  | 'curly-brace'
+  | 'axes-oxy'
+  | 'coord-grid'
+  | 'number-line'
   | 'circle'
   | 'ellipse'
   | 'rect'
+  | 'trapezoid'
   | 'parallelogram'
   | 'triangle'
   | 'right-triangle'
@@ -367,6 +372,7 @@ export interface InkVariationTableItem {
   readonly intervalSigns: readonly VariationSignValue[];
   /** Giá trị trên dòng y tại mỗi mốc (độ dài = xPoints.length; với || có thể ghi dạng 'trái | phải', VD: '+∞ | -∞') */
   readonly yValues: readonly string[];
+  readonly zOrder?: number;
 }
 
 export type GeometryStampKind =
@@ -453,6 +459,9 @@ export interface InkShapeItem {
   readonly y2: number;
   readonly color: string;
   readonly width: number;
+  readonly borderStyle?: 'solid' | 'dashed';
+  readonly fillOpacity?: number;
+  readonly zOrder?: number;
 }
 
 export type Solid3DConstruction =
@@ -555,6 +564,7 @@ export interface Ink3DSolidItem {
   readonly frustumRatio?: number;
   /** Góc nhị diện cho 2 mặt phẳng cắt nhau (65° nhọn hoặc 90° vuông góc) */
   readonly dihedralAngleDeg?: number;
+  readonly zOrder?: number;
 }
 
 export type IntegralVisualMode = 'area-2d' | 'revolution-3d' | 'cross-section-3d';
@@ -594,6 +604,7 @@ export interface InkIntegralVisualItem {
   /** Kiểu thiết diện S(x) & số lượng lát cho chế độ cross-section-3d */
   readonly crossSectionShape?: IntegralCrossSectionShape;
   readonly sliceCount?: number;
+  readonly zOrder?: number;
 }
 
 export interface GraphFunctionEntry {
@@ -637,7 +648,10 @@ export interface InkGraphItem {
     /** Vẽ thêm đường ngang y = m và tự đánh dấu giao điểm biện luận số nghiệm f(x) = m */
     readonly showHorizontalLine?: boolean;
   };
+  readonly zOrder?: number;
 }
+
+export type InkTextBoxStyle = 'none' | 'box' | 'callout';
 
 export interface InkTextItem {
   readonly id: string;
@@ -647,7 +661,17 @@ export interface InkTextItem {
   readonly color: string;
   readonly fontSize: number;
   readonly isMath: boolean;
+  readonly boxStyle?: InkTextBoxStyle;
 }
+
+export interface NormalizedImageCrop {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
+
+export type InkImageBlendMode = 'normal' | 'paper-blend';
 
 export interface InkImageItem {
   readonly id: string;
@@ -656,6 +680,13 @@ export interface InkImageItem {
   readonly width: number;
   readonly height: number;
   readonly dataUrl: string;
+  readonly crop?: NormalizedImageCrop;
+  readonly blendMode?: InkImageBlendMode;
+  readonly opacity?: number;
+  readonly rotationDeg?: number;
+  readonly flipX?: boolean;
+  readonly locked?: boolean;
+  readonly zOrder?: number;
 }
 
 export type PdfLayoutMode = 'fit' | 'margin-right';

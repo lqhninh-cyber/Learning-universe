@@ -1,4 +1,11 @@
-import { renderFunctionGraphOnCanvas } from './canvasRenderer';
+import {
+  drawFormattedMathTextOnCanvas,
+  drawInkImageItem,
+  drawInkShape,
+  estimateCanvasTextItemBounds,
+  mapColorForSmartDarkBoard,
+  renderFunctionGraphOnCanvas,
+} from './canvasRenderer';
 import { renderIntegralVisual } from './integralEngine';
 import { renderSolid3DOnCanvas } from './solid3dEngine';
 import type { InkPage } from './types';
@@ -9,6 +16,7 @@ export interface ExportMathObjectPngOptions {
   readonly padding?: number;
   readonly transparent?: boolean;
   readonly smartDarkBoard?: boolean;
+  readonly imageCache?: ReadonlyMap<string, HTMLImageElement | ImageBitmap>;
 }
 
 export interface ExportedMathObjectPng {
@@ -19,7 +27,8 @@ export interface ExportedMathObjectPng {
 }
 
 /**
- * Kết xuất riêng 1 đối tượng Toán học đã chọn (Hình 3D, Đồ thị f(x), Bảng biến thiên, Ứng dụng Tích phân)
+ * Kết xuất riêng 1 đối tượng đã chọn trên trang (Hình 3D, Đồ thị f(x), Bảng biến thiên, Ứng dụng Tích phân,
+ * Hình 2D / Hệ trục Oxy / Trục số, Thẻ Công thức KaTeX đóng khung, hoặc Ảnh đã cắt/xoay)
  * ra ảnh PNG sắc nét 2× DPI để dán trực tiếp vào Word / PowerPoint / LaTeX.
  */
 export function exportMathObjectToPngDataUrl(
@@ -37,12 +46,40 @@ export function exportMathObjectToPngDataUrl(
   const graph = page.graphs.find((g) => g.id === objectId);
   const table = (page.variationTables ?? []).find((t) => t.id === objectId);
   const integral = (page.integralVisuals ?? []).find((iv) => iv.id === objectId);
+  const shape = page.shapes.find((sh) => sh.id === objectId);
+  const textItem = page.texts.find((tx) => tx.id === objectId);
+  const imageItem = page.images.find((im) => im.id === objectId);
 
-  const target = solid ?? graph ?? table ?? integral;
-  if (!target) return null;
+  let targetW: number;
+  let targetH: number;
+  if (solid) {
+    targetW = solid.width;
+    targetH = solid.height;
+  } else if (graph) {
+    targetW = graph.width;
+    targetH = graph.height;
+  } else if (table) {
+    targetW = table.width;
+    targetH = table.height;
+  } else if (integral) {
+    targetW = integral.width;
+    targetH = integral.height;
+  } else if (shape) {
+    targetW = Math.max(28, Math.abs(shape.x2 - shape.x1));
+    targetH = Math.max(28, Math.abs(shape.y2 - shape.y1));
+  } else if (textItem) {
+    const est = estimateCanvasTextItemBounds(textItem);
+    targetW = est.width;
+    targetH = est.height;
+  } else if (imageItem) {
+    targetW = imageItem.width;
+    targetH = imageItem.height;
+  } else {
+    return null;
+  }
 
-  const outW = Math.round(target.width + padding * 2);
-  const outH = Math.round(target.height + padding * 2);
+  const outW = Math.round(targetW + padding * 2);
+  const outH = Math.round(targetH + padding * 2);
 
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(outW * scale));
@@ -59,16 +96,73 @@ export function exportMathObjectToPngDataUrl(
   let prefix = 'hinh-toan';
   if (solid) {
     prefix = `hinh-3d-${solid.preset}`;
-    renderSolid3DOnCanvas(ctx, { ...solid, x: padding, y: padding });
+    renderSolid3DOnCanvas(ctx, {
+      ...solid,
+      x: padding,
+      y: padding,
+      color: dark ? mapColorForSmartDarkBoard(solid.color, true) : solid.color,
+    });
   } else if (graph) {
     prefix = 'do-thi-ham-so';
     renderFunctionGraphOnCanvas(ctx, { ...graph, x: padding, y: padding }, dark);
   } else if (table) {
     prefix = table.mode === 'sign' ? 'bang-xet-dau' : 'bang-bien-thien';
-    renderVariationTableOnCanvas(ctx, { ...table, x: padding, y: padding }, dark);
+    renderVariationTableOnCanvas(
+      ctx,
+      {
+        ...table,
+        x: padding,
+        y: padding,
+        color: dark ? mapColorForSmartDarkBoard(table.color, true) : table.color,
+      },
+      dark,
+    );
   } else if (integral) {
     prefix = `tich-phan-${integral.mode}`;
     renderIntegralVisual(ctx, { ...integral, x: padding, y: padding }, dark);
+  } else if (shape) {
+    prefix = `hinh-2d-${shape.kind}`;
+    const minX = Math.min(shape.x1, shape.x2);
+    const minY = Math.min(shape.y1, shape.y2);
+    const spanX = Math.abs(shape.x2 - shape.x1);
+    const spanY = Math.abs(shape.y2 - shape.y1);
+    const offX = padding + (targetW - spanX) / 2 - minX;
+    const offY = padding + (targetH - spanY) / 2 - minY;
+    drawInkShape(ctx, {
+      ...shape,
+      x1: shape.x1 + offX,
+      y1: shape.y1 + offY,
+      x2: shape.x2 + offX,
+      y2: shape.y2 + offY,
+      color: dark ? mapColorForSmartDarkBoard(shape.color, true) : shape.color,
+    });
+  } else if (textItem) {
+    prefix = 'cong-thuc-toan';
+    const est = estimateCanvasTextItemBounds(textItem);
+    const dx = padding - est.x;
+    const dy = padding - est.y;
+    drawFormattedMathTextOnCanvas(
+      ctx,
+      {
+        ...textItem,
+        x: textItem.x + dx,
+        y: textItem.y + dy,
+        color: dark ? mapColorForSmartDarkBoard(textItem.color, true) : textItem.color,
+      },
+      dark,
+    );
+  } else if (imageItem) {
+    prefix = 'anh-cat-bang-viet';
+    const cached = opts?.imageCache?.get(imageItem.id);
+    if (cached) {
+      drawInkImageItem(ctx, { ...imageItem, x: padding, y: padding }, cached, dark);
+    } else if (imageItem.dataUrl.startsWith('data:image/')) {
+      const tmp = new Image();
+      tmp.src = imageItem.dataUrl;
+      if (tmp.complete && tmp.naturalWidth > 0) {
+        drawInkImageItem(ctx, { ...imageItem, x: padding, y: padding }, tmp, dark);
+      }
+    }
   }
 
   return {
@@ -107,7 +201,7 @@ export interface CopyMathObjectPngResult {
 }
 
 /**
- * Sao chép trực tiếp ảnh PNG 2× DPI (mặc định nền trong suốt) của đối tượng Toán vào Clipboard
+ * Sao chép trực tiếp ảnh PNG 2× DPI (mặc định nền trong suốt) của mọi đối tượng chèn vào Clipboard
  * để dán thẳng bằng `Ctrl+V` vào Word / PowerPoint / Google Docs; tự động tải file nếu trình duyệt chặn Clipboard API.
  */
 export async function copyMathObjectPngToClipboard(
@@ -120,6 +214,7 @@ export async function copyMathObjectPngToClipboard(
     padding: opts?.padding ?? 14,
     transparent: opts?.transparent ?? true,
     smartDarkBoard: opts?.smartDarkBoard ?? false,
+    imageCache: opts?.imageCache,
   });
   if (!exported) return { ok: false, method: 'none' };
 

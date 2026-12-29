@@ -263,11 +263,22 @@ export function doesShapeHitPoint(
     shape.kind === 'dashed-line' ||
     shape.kind === 'dash-dot-line' ||
     shape.kind === 'arrow' ||
-    shape.kind === 'double-arrow'
+    shape.kind === 'double-arrow' ||
+    shape.kind === 'number-line' ||
+    shape.kind === 'curly-brace'
   ) {
+    const extraBracePad = shape.kind === 'curly-brace' ? 14 : 4;
     return (
-      pointToSegmentDistance(px, py, shape.x1, shape.y1, shape.x2, shape.y2) <= radius + shape.width
+      pointToSegmentDistance(px, py, shape.x1, shape.y1, shape.x2, shape.y2) <=
+      radius + shape.width + extraBracePad
     );
+  }
+  if (shape.kind === 'axes-oxy' && !(shape.fillOpacity && shape.fillOpacity > 0)) {
+    const cx = (shape.x1 + shape.x2) / 2;
+    const cy = (shape.y1 + shape.y2) / 2;
+    const nearXAxis = Math.abs(py - cy) <= radius + shape.width + 8;
+    const nearYAxis = Math.abs(px - cx) <= radius + shape.width + 8;
+    return nearXAxis || nearYAxis;
   }
   return true;
 }

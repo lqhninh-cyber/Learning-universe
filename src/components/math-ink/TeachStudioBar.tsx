@@ -6,6 +6,7 @@ import {
   EyeOff,
   Hand,
   Highlighter,
+  ImagePlus,
   Keyboard,
   Lasso,
   Maximize2,
@@ -88,6 +89,8 @@ export interface InkFloatingToolbarProps {
   readonly onToggleZenMode: () => void;
   readonly onToggleSmartDarkBoard?: () => void;
   readonly onOpenShortcutGuide?: () => void;
+  /** Chèn nhanh ảnh / đề bài từ máy tính (Alt+P) */
+  readonly onInsertImage?: () => void;
   /** Slot dành cho công cụ Chèn / thu khoảng trống (PdfSlice) */
   readonly spaceInsertSlot?: ReactNode;
   readonly smartDarkBoard?: boolean;
@@ -167,6 +170,7 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
   onToggleZenMode,
   onToggleSmartDarkBoard,
   onOpenShortcutGuide,
+  onInsertImage,
   spaceInsertSlot,
   smartDarkBoard = false,
 }) => {
@@ -1161,6 +1165,26 @@ export const InkFloatingToolbar: FC<InkFloatingToolbarProps> = ({
             </ToolbarPopoverAnchor>
           )}
         </div>
+
+        {/* Nút Chèn ảnh / đề bài 1 chạm (Alt+P) */}
+        {onInsertImage && (
+          <button
+            type="button"
+            data-testid="ink-insert-image-btn"
+            aria-label="Chèn ảnh hoặc đề bài từ máy (Alt+P)"
+            title="Chèn ảnh / Đề bài (Alt+P · hoặc Ctrl+V / Kéo-thả nhiều ảnh)"
+            onClick={() => {
+              setOpenMenu(null);
+              onInsertImage();
+            }}
+            className={cn(
+              'inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors active:scale-95',
+              iconBtnIdleClass,
+            )}
+          >
+            <ImagePlus className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
 
         <span aria-hidden="true" className={dividerClass} />
 

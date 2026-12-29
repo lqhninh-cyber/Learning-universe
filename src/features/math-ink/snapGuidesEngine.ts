@@ -19,6 +19,7 @@ export interface DragSnapAdjustmentResult {
 }
 
 export type ObjectAlignmentKind = 'left' | 'center-x' | 'right' | 'top' | 'center-y' | 'bottom';
+export type ObjectDistributeAxis = 'horizontal' | 'vertical';
 
 interface RectBox {
   readonly id: string;
@@ -257,6 +258,86 @@ export function alignUnifiedSelectionOnPage(
 
     if (Math.abs(dx) >= 0.5 || Math.abs(dy) >= 0.5) {
       nextPage = translateUnifiedSelectionOnPage(nextPage, singleSet, dx, dy);
+    }
+  }
+
+  return nextPage;
+}
+
+/**
+ * Phân bố khoảng cách đều nhau giữa >= 3 đối tượng đang chọn theo trục ngang (`horizontal`) hoặc dọc (`vertical`),
+ * giữ cố định 2 đối tượng ngoài cùng và gom trọn vào 1 mốc Undo duy nhất.
+ */
+export function distributeUnifiedSelectionOnPage(
+  page: InkPage,
+  selectedIds: ReadonlySet<string>,
+  axis: ObjectDistributeAxis,
+): InkPage {
+  if (selectedIds.size < 3) return page;
+  const lockedImageIds = new Set(page.images.filter((im) => im.locked).map((im) => im.id));
+
+  const items: Array<{
+    readonly id: string;
+    readonly min: number;
+    readonly max: number;
+    readonly size: number;
+    readonly center: number;
+  }> = [];
+
+  for (const id of selectedIds) {
+    if (lockedImageIds.has(id)) continue;
+    const b = computeUnifiedSelectionBounds(page, new Set([id]), 0);
+    if (!b) continue;
+    const min = axis === 'horizontal' ? b.minX : b.minY;
+    const max = axis === 'horizontal' ? b.maxX : b.maxY;
+    items.push({
+      id,
+      min,
+      max,
+      size: Math.max(1, max - min),
+      center: (min + max) / 2,
+    });
+  }
+
+  if (items.length < 3) return page;
+  items.sort((a, b) => a.center - b.center);
+
+  const first = items[0]!;
+  const last = items[items.length - 1]!;
+  const totalSpan = last.max - first.min;
+  const sumSizes = items.reduce((acc, it) => acc + it.size, 0);
+
+  let nextPage = page;
+  if (totalSpan > sumSizes + 2) {
+    const gap = (totalSpan - sumSizes) / (items.length - 1);
+    let cursor = first.min + first.size + gap;
+    for (let i = 1; i < items.length - 1; i += 1) {
+      const it = items[i]!;
+      const delta = cursor - it.min;
+      if (Math.abs(delta) >= 0.5) {
+        nextPage = translateUnifiedSelectionOnPage(
+          nextPage,
+          new Set([it.id]),
+          axis === 'horizontal' ? delta : 0,
+          axis === 'vertical' ? delta : 0,
+        );
+      }
+      cursor += it.size + gap;
+    }
+  } else {
+    const centerStep = (last.center - first.center) / (items.length - 1);
+    for (let i = 1; i < items.length - 1; i += 1) {
+      const it = items[i]!;
+      const targetCenter = first.center + centerStep * i;
+      const delta = targetCenter - it.center;
+      if (Math.abs(delta) >= 0.5) {
+        nextPage = translateUnifiedSelectionOnPage(
+          nextPage,
+          new Set([it.id]),
+          axis === 'horizontal' ? delta : 0,
+          axis === 'vertical' ? delta : 0,
+        );
+      }
     }
   }
 

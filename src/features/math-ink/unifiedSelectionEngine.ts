@@ -4,6 +4,7 @@ import {
   removeGeoObjectsWithCascade,
   translateGeoObjectsByTargets,
 } from './geoEngine';
+import { collectSortedVisualLayerItems } from './imageAndShapeEngine';
 import { doesCircleHitStroke, doesShapeHitPoint } from './inkRecognition';
 import type { Point2D, SelectionBoundingBox } from './lassoEngine';
 import type {
@@ -207,7 +208,7 @@ export function translateUnifiedSelectionOnPage(
     geoObjects: translateGeoObjectsByTargets(page.geoObjects, selectedIds, dx, dy),
     texts: page.texts.map((t) => (selectedIds.has(t.id) ? { ...t, x: t.x + dx, y: t.y + dy } : t)),
     images: page.images.map((im) =>
-      selectedIds.has(im.id) ? { ...im, x: im.x + dx, y: im.y + dy } : im,
+      selectedIds.has(im.id) && !im.locked ? { ...im, x: im.x + dx, y: im.y + dy } : im,
     ),
   };
 }
@@ -308,7 +309,7 @@ export function scaleUnifiedSelectionOnPage(
         : iv,
     ),
     images: page.images.map((im) =>
-      selectedIds.has(im.id)
+      selectedIds.has(im.id) && !im.locked
         ? {
             ...im,
             x: Math.round(mapX(im.x)),
@@ -407,7 +408,7 @@ export function deleteUnifiedSelectionOnPage(
     solids3d: page.solids3d.filter((s) => !selectedIds.has(s.id)),
     variationTables: (page.variationTables ?? []).filter((vt) => !selectedIds.has(vt.id)),
     integralVisuals: (page.integralVisuals ?? []).filter((iv) => !selectedIds.has(iv.id)),
-    images: page.images.filter((im) => !selectedIds.has(im.id)),
+    images: page.images.filter((im) => im.locked || !selectedIds.has(im.id)),
     geoObjects: nextGeo,
   };
 }
@@ -877,17 +878,18 @@ export interface UnifiedHitResult {
   readonly kind: HitObjectKind;
 }
 
-export type EditableObjectPanelKind = 'formula' | 'solid3d' | 'graph' | 'variation' | 'integral';
+export type EditableObjectPanelKind =
+  'formula' | 'solid3d' | 'graph' | 'variation' | 'integral' | 'shapes';
 
 /**
- * Hit-test hợp nhất cho MỌI loại đối tượng trên trang (ưu tiên đối tượng vẽ sau cùng / z-index cao nhất):
- * Công thức KaTeX, Hình 3D, Bảng biến thiên, Biểu đồ Đại số / Affine, Đồ thị f(x), Ảnh chèn,
- * Hình 2D cơ bản, Đối tượng dựng hình GeoGebra và Nét viết tay.
+ * Hit-test hợp nhất cho MỌI loại đối tượng trên trang (ưu tiên đúng đối tượng có zOrder cao nhất):
+ * Công thức KaTeX, Lớp hình chèn (Hình 3D, Bảng biến thiên, Tích phân, Đồ thị f(x), Ảnh chèn không khóa, Hình 2D),
+ * Đối tượng dựng hình GeoGebra và Nét viết tay.
  */
 export function hitTestPageObjects(
   page: InkPage,
   pt: Point2D,
-  opts?: { readonly includeStrokes?: boolean },
+  opts?: { readonly includeStrokes?: boolean; readonly includeLockedImages?: boolean },
 ): UnifiedHitResult | null {
   for (let i = page.texts.length - 1; i >= 0; i -= 1) {
     const t = page.texts[i]!;
@@ -899,50 +901,6 @@ export function hitTestPageObjects(
       pt.y <= box.maxY + 6
     ) {
       return { id: t.id, kind: 'text' };
-    }
-  }
-
-  for (let i = page.solids3d.length - 1; i >= 0; i -= 1) {
-    const s = page.solids3d[i]!;
-    if (pt.x >= s.x && pt.x <= s.x + s.width && pt.y >= s.y && pt.y <= s.y + s.height) {
-      return { id: s.id, kind: 'solid3d' };
-    }
-  }
-
-  const variationTables = page.variationTables ?? [];
-  for (let i = variationTables.length - 1; i >= 0; i -= 1) {
-    const vt = variationTables[i]!;
-    if (pt.x >= vt.x && pt.x <= vt.x + vt.width && pt.y >= vt.y && pt.y <= vt.y + vt.height) {
-      return { id: vt.id, kind: 'variationTable' };
-    }
-  }
-
-  const integralVisuals = page.integralVisuals ?? [];
-  for (let i = integralVisuals.length - 1; i >= 0; i -= 1) {
-    const iv = integralVisuals[i]!;
-    if (pt.x >= iv.x && pt.x <= iv.x + iv.width && pt.y >= iv.y && pt.y <= iv.y + iv.height) {
-      return { id: iv.id, kind: 'integralVisual' };
-    }
-  }
-
-  for (let i = page.graphs.length - 1; i >= 0; i -= 1) {
-    const g = page.graphs[i]!;
-    if (pt.x >= g.x && pt.x <= g.x + g.width && pt.y >= g.y && pt.y <= g.y + g.height) {
-      return { id: g.id, kind: 'graph' };
-    }
-  }
-
-  for (let i = page.images.length - 1; i >= 0; i -= 1) {
-    const im = page.images[i]!;
-    if (pt.x >= im.x && pt.x <= im.x + im.width && pt.y >= im.y && pt.y <= im.y + im.height) {
-      return { id: im.id, kind: 'image' };
-    }
-  }
-
-  for (let i = page.shapes.length - 1; i >= 0; i -= 1) {
-    const sh = page.shapes[i]!;
-    if (doesShapeHitPoint(sh, pt.x, pt.y, 12)) {
-      return { id: sh.id, kind: 'shape' };
     }
   }
 
@@ -962,6 +920,32 @@ export function hitTestPageObjects(
         gHit.kind === 'polygon')
     ) {
       return { id: gHit.id, kind: 'geo' };
+    }
+  }
+
+  const visualEntries = collectSortedVisualLayerItems(page);
+  for (let i = visualEntries.length - 1; i >= 0; i -= 1) {
+    const entry = visualEntries[i]!;
+    if (entry.kind === 'image') {
+      const im = entry.item;
+      if (im.locked && !opts?.includeLockedImages) continue;
+      if (pt.x >= im.x && pt.x <= im.x + im.width && pt.y >= im.y && pt.y <= im.y + im.height) {
+        return { id: im.id, kind: 'image' };
+      }
+    } else if (entry.kind === 'shape') {
+      if (doesShapeHitPoint(entry.item, pt.x, pt.y, 12)) {
+        return { id: entry.item.id, kind: 'shape' };
+      }
+    } else {
+      const box = entry.item;
+      if (
+        pt.x >= box.x &&
+        pt.x <= box.x + box.width &&
+        pt.y >= box.y &&
+        pt.y <= box.y + box.height
+      ) {
+        return { id: box.id, kind: entry.kind };
+      }
     }
   }
 
@@ -986,5 +970,6 @@ export function getEditableObjectKind(page: InkPage, id: string): EditableObject
   if (page.graphs.some((g) => g.id === id)) return 'graph';
   if ((page.variationTables ?? []).some((vt) => vt.id === id)) return 'variation';
   if ((page.integralVisuals ?? []).some((iv) => iv.id === id)) return 'integral';
+  if (page.shapes.some((sh) => sh.id === id)) return 'shapes';
   return null;
 }

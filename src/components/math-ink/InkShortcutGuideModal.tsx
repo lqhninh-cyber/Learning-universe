@@ -37,13 +37,21 @@ const SHORTCUT_SECTIONS: ReadonlyArray<{
       { keys: 'V', desc: 'Khoanh chọn Lasso đa đối tượng (Nét + KaTeX + Đồ thị + 3D + Sơ đồ)' },
       { keys: 'Ctrl+C / Ctrl+X', desc: 'Sao chép / Cắt toàn bộ cụm đối tượng đang chọn' },
       { keys: 'Ctrl+V', desc: 'Dán cụm đối tượng sang trang bất kỳ hoặc dán ảnh từ Clipboard' },
+      {
+        keys: 'Ctrl+] / Ctrl+[',
+        desc: 'Đưa hình chèn lên lớp trên cùng / đẩy xuống lớp dưới cùng',
+      },
       { keys: 'Ctrl+D / Delete', desc: 'Nhân bản nhanh tại chỗ hoặc xóa trọn cụm đang chọn' },
     ],
   },
   {
     title: 'Công cụ Toán học 1 chạm',
     items: [
-      { keys: 'Alt+F', desc: 'Mở khung soạn thảo Công thức Toán KaTeX' },
+      {
+        keys: 'Alt+P',
+        desc: 'Chèn nhanh một hoặc nhiều ảnh đề bài (Cắt, Hòa trộn giấy, Khóa nền)',
+      },
+      { keys: 'Alt+F', desc: 'Mở khung soạn thảo Công thức Toán KaTeX (Khung đáp số / Callout)' },
       { keys: 'Alt+G', desc: 'Bật / tắt thanh Dựng hình động kiểu GeoGebra' },
       { keys: 'Alt+D', desc: 'Đồ thị hàm số f(x) (cực trị, tiệm cận, tiếp tuyến x₀, tích phân)' },
       { keys: 'Alt+3', desc: 'Hình học không gian 3D & Mặt phẳng thiết diện' },
@@ -52,7 +60,10 @@ const SHORTCUT_SECTIONS: ReadonlyArray<{
         keys: 'Alt+I',
         desc: 'Ứng dụng Tích phân (S phẳng, Riemann, Tròn xoay 3D & Thiết diện S(x))',
       },
-      { keys: 'Alt+H', desc: 'Hình 2D & Vectơ nhanh' },
+      {
+        keys: 'Alt+H · Shift+Kéo',
+        desc: 'Hình 2D, Oxy, Trục số, Ngoặc { (giữ Shift bắt góc 15° / tỉ lệ 1:1)',
+      },
     ],
   },
   {

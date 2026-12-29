@@ -1,11 +1,15 @@
 import {
   AlignCenterHorizontal,
+  AlignCenterVertical,
   AlignEndHorizontal,
+  AlignHorizontalSpaceAround,
   AlignStartHorizontal,
+  AlignVerticalSpaceAround,
   ArrowDown,
   ArrowLeft,
   ArrowUp,
   ArrowUpDown,
+  Blend,
   Camera,
   CheckCircle2,
   ChevronDown,
@@ -16,12 +20,17 @@ import {
   ClipboardPaste,
   Compass,
   Copy,
+  Crop,
   Download,
   Eye,
   EyeOff,
   FileUp,
+  FlipHorizontal2,
+  ImagePlus,
   Keyboard,
+  Layers,
   LayoutGrid,
+  Lock,
   Minus,
   Pencil,
   Play,
@@ -32,6 +41,7 @@ import {
   Table2,
   Trash2,
   TrendingUp,
+  Unlock,
   X,
   ZoomIn,
   ZoomOut,
@@ -54,14 +64,18 @@ import { GraphLiveStageOverlay } from '@/components/math-ink/GraphLiveStageOverl
 import { InkCanvasRuler } from '@/components/math-ink/InkCanvasRuler';
 import { InkDrawer } from '@/components/math-ink/InkDrawer';
 import { InkFormulaEditorPopover } from '@/components/math-ink/InkFormulaEditorPopover';
+import { InkImageCropOverlay } from '@/components/math-ink/InkImageCropOverlay';
 import { InkPageOverviewModal } from '@/components/math-ink/InkPageOverviewModal';
 import { InkPageThumbnailCanvas } from '@/components/math-ink/InkPageThumbnailCanvas';
 import { InkPassivePageCanvas } from '@/components/math-ink/InkPassivePageCanvas';
 import { InkShortcutGuideModal } from '@/components/math-ink/InkShortcutGuideModal';
 import { InkTeachingCurtain } from '@/components/math-ink/InkTeachingCurtain';
 import { InkTextOverlayLayer } from '@/components/math-ink/InkTextOverlayLayer';
-import { ShapePickerPopover } from '@/components/math-ink/InkToolbarPopovers';
 import { IntegralLiveStageOverlay } from '@/components/math-ink/IntegralLiveStageOverlay';
+import {
+  ShapeStudioPanel,
+  type ShapeStudioStyleDraft,
+} from '@/components/math-ink/ShapeStudioPanel';
 import { Solid3DLiveStageOverlay } from '@/components/math-ink/Solid3DLiveStageOverlay';
 import { InkFloatingToolbar } from '@/components/math-ink/TeachStudioBar';
 import { ToolbarPopoverAnchor } from '@/components/math-ink/ToolbarPopoverAnchor';
@@ -71,6 +85,7 @@ import { InlineMathText } from '@/features/math-glossary';
 import { isStandalonePwa } from '@/shared/lib/pwa';
 import {
   alignUnifiedSelectionOnPage,
+  applyNonDestructiveImageCrop,
   applySpaceCut,
   buildQuickPolygonGeoObjects,
   buildReflectedGeoObjects,
@@ -84,11 +99,13 @@ import {
   computeUnifiedSelectionBounds,
   computeWheelZoom,
   constrainPointToCircleRadius,
+  constrainShapeDraftEnd,
   convertWorksheetToPdfBackground,
   copyMathObjectPngToClipboard,
   createAdaptiveStrokeFilterState,
   deleteUnifiedSelectionOnPage,
   detectAndSnapShape,
+  distributeUnifiedSelectionOnPage,
   doesShapeHitPoint,
   downloadLuinkFile,
   downloadMathObjectPng,
@@ -110,6 +127,7 @@ import {
   hitTestGeoScene,
   hitTestPageObjects,
   importImageBlobToCanvasItem,
+  is1DDirectionalShape,
   isPointInPolygon,
   isPointWithinHoldJitter,
   LASER_DARK_CORE_COLOR,
@@ -129,7 +147,10 @@ import {
   renderActiveStrokeLayer,
   renderInkPageToCanvas,
   renderLaserOverlay,
+  reorderVisualObjectZOrder,
+  resetNonDestructiveImageCrop,
   resolveLockedCircleConstraintForPoint,
+  rotateInkImageBy90,
   rotateUnifiedSelectionOnPage,
   scaleUnifiedSelectionOnPage,
   selectActiveInkBucket,
@@ -162,12 +183,15 @@ import {
   type InkRecognitionMode,
   type InkShapeItem,
   type InkStroke,
+  type InkTextBoxStyle,
   type InkTextItem,
   type InkVariationTableItem,
   type LaserColorPresetId,
   type LaserCursorPosition,
   type LaserTrail,
+  type NormalizedImageCrop,
   type ObjectAlignmentKind,
+  type ObjectDistributeAxis,
   type PenHoverCursorState,
   type RulerState,
   type SelectionBoundingBox,
@@ -175,6 +199,7 @@ import {
   type ShapeToolKind,
   type SnapGuideLine,
   type SpaceCutPreviewState,
+  type VisualZOrderAction,
 } from '@/features/math-ink';
 import { cn } from '@/shared/lib/cn';
 import {
@@ -432,6 +457,21 @@ export function MathInkPage() {
   const [liveSolid3DId, setLiveSolid3DId] = useState<string | null>(null);
   const [liveGraphId, setLiveGraphId] = useState<string | null>(null);
   const [editingTextId, setEditingTextId] = useState<string | null>(null);
+  const [editingShapeId, setEditingShapeId] = useState<string | null>(null);
+  const [croppingImageId, setCroppingImageId] = useState<string | null>(null);
+  const [isFileDragOver, setIsFileDragOver] = useState<boolean>(false);
+  const [shapeContinuousDraw, setShapeContinuousDraw] = useState<boolean>(true);
+  const [shapeStyleDraft, setShapeStyleDraft] = useState<ShapeStudioStyleDraft>({
+    color: '#1D4ED8',
+    width: 2.1,
+    borderStyle: 'solid',
+    fillOpacity: 0,
+  });
+  const [shapeMeasureHud, setShapeMeasureHud] = useState<{
+    readonly x: number;
+    readonly y: number;
+    readonly label: string;
+  } | null>(null);
   const [pageOverviewOpen, setPageOverviewOpen] = useState<boolean>(false);
   const [rulerMeasurePx, setRulerMeasurePx] = useState<number | null>(null);
   const [clipboardToast, setClipboardToast] = useState<string | null>(null);
@@ -1188,6 +1228,16 @@ export function MathInkPage() {
         }
       }
 
+      if ((e.ctrlKey || e.metaKey) && (e.key === ']' || e.key === '[') && selectedIds.size === 1) {
+        const onlyId = Array.from(selectedIds)[0];
+        if (onlyId) {
+          e.preventDefault();
+          const action: VisualZOrderAction = e.key === ']' ? 'front' : 'back';
+          commitPageMutation((page) => reorderVisualObjectZOrder(page, onlyId, action));
+          return;
+        }
+      }
+
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
         e.preventDefault();
         undo();
@@ -1289,8 +1339,13 @@ export function MathInkPage() {
       } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === '?') {
         e.preventDefault();
         setShortcutGuideOpen((prev) => !prev);
+      } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'p') {
+        e.preventDefault();
+        setOpenPopover(null);
+        imageUploadRef.current?.click();
       } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'h') {
         e.preventDefault();
+        setEditingShapeId(null);
         setOpenPopover((prev) => (prev === 'shapes' ? null : 'shapes'));
       } else if (
         e.key === 'Escape' &&
@@ -1402,6 +1457,9 @@ export function MathInkPage() {
       } else if (kind === 'solid3d') {
         setEditingSolidId(id);
         setOpenPopover('solid3d');
+      } else if (kind === 'shapes') {
+        setEditingShapeId(id);
+        setOpenPopover('shapes');
       }
       return true;
     },
@@ -2985,7 +3043,7 @@ export function MathInkPage() {
       return;
     }
 
-    // 3. Công cụ Hình học 2D & Đường nét đứt / Mũi tên
+    // 3. Công cụ Hình học 2D & Đường nét đứt / Mũi tên / Hệ trục Oxy / Ngoặc nhọn
     if (activeTool === 'shape') {
       const shape: InkShapeItem = {
         id: makeLocalId('sh'),
@@ -2994,8 +3052,10 @@ export function MathInkPage() {
         y1: rawPt.y,
         x2: rawPt.x,
         y2: rawPt.y,
-        color: activePenPreset.color,
-        width: Math.max(1.8, Math.min(6, activePenPreset.width)),
+        color: shapeStyleDraft.color || activePenPreset.color,
+        width: shapeStyleDraft.width,
+        borderStyle: shapeStyleDraft.borderStyle,
+        fillOpacity: shapeStyleDraft.fillOpacity > 0 ? shapeStyleDraft.fillOpacity : undefined,
       };
       interactionRef.current = {
         ...interactionRef.current,
@@ -3366,18 +3426,26 @@ export function MathInkPage() {
     }
 
     if (state.mode === 'draw-shape' && state.shapeDraft) {
-      let x2 = rawPt.x;
-      let y2 = rawPt.y;
-      if (e.shiftKey) {
-        const dx = x2 - state.startX;
-        const dy = y2 - state.startY;
-        const size = Math.max(Math.abs(dx), Math.abs(dy));
-        x2 = state.startX + Math.sign(dx || 1) * size;
-        y2 = state.startY + Math.sign(dy || 1) * size;
-      }
-      const nextShape: InkShapeItem = { ...state.shapeDraft, x2, y2 };
+      const constrained = constrainShapeDraftEnd(
+        state.shapeDraft.kind,
+        state.startX,
+        state.startY,
+        rawPt.x,
+        rawPt.y,
+        e.shiftKey,
+      );
+      const nextShape: InkShapeItem = {
+        ...state.shapeDraft,
+        x2: constrained.x2,
+        y2: constrained.y2,
+      };
       state.shapeDraft = nextShape;
       setPreviewShape(nextShape);
+      setShapeMeasureHud({
+        x: constrained.x2,
+        y: constrained.y2,
+        label: constrained.measureLabel,
+      });
       return;
     }
 
@@ -3721,8 +3789,13 @@ export function MathInkPage() {
       scheduleActiveLayerRender();
     } else if (state.mode === 'draw-shape' && state.shapeDraft) {
       const sh = state.shapeDraft;
+      setShapeMeasureHud(null);
       if (Math.hypot(sh.x2 - sh.x1, sh.y2 - sh.y1) >= 6) {
         addShape(sh);
+        if (!shapeContinuousDraw) {
+          setActiveTool('select');
+          setSelectedIds(new Set([sh.id]));
+        }
       }
       setPreviewShape(null);
     } else if (state.mode === 'select-rect' && selectionRect) {
@@ -3765,6 +3838,7 @@ export function MathInkPage() {
         if (t.x >= rx1 && t.x <= rx2 && t.y >= ry1 && t.y <= ry2) picked.add(t.id);
       }
       for (const im of activePage.images) {
+        if (im.locked) continue;
         const cx = im.x + im.width / 2;
         const cy = im.y + im.height / 2;
         if (cx >= rx1 && cx <= rx2 && cy >= ry1 && cy <= ry2) picked.add(im.id);
@@ -3830,6 +3904,7 @@ export function MathInkPage() {
           if (isPointInPolygon(t.x, t.y, poly)) picked.add(t.id);
         }
         for (const im of activePage.images) {
+          if (im.locked) continue;
           if (isPointInPolygon(im.x + im.width / 2, im.y + im.height / 2, poly)) picked.add(im.id);
         }
         if (activePage.geoObjects && activePage.geoObjects.length > 0) {
@@ -3944,30 +4019,48 @@ export function MathInkPage() {
     setSelectedIds(new Set([id]));
   };
 
-  const handleUploadCanvasImage = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result !== 'string') return;
-      const dataUrl = reader.result;
-      const img = new Image();
-      img.onload = () => {
-        const maxW = 360;
-        const ratio = img.width > 0 ? Math.min(1, maxW / img.width) : 1;
+  const insertImageBlobsIntoViewport = useCallback(
+    async (files: readonly Blob[]) => {
+      if (files.length === 0) return;
+      const insertedIds: string[] = [];
+      let idx = 0;
+      for (const blob of files) {
+        const imported = await importImageBlobToCanvasItem(blob);
+        if (!imported) continue;
+        const stagger = idx * 28;
+        const id = makeLocalId('img');
+        const targetX = Math.max(
+          16,
+          Math.min(
+            dims.width - imported.width - 16,
+            Math.round((dims.width - imported.width) / 2) + (idx % 3) * 18,
+          ),
+        );
+        const targetY = getVisibleInsertY(140, stagger, imported.height);
         addImage({
-          id: makeLocalId('img'),
-          x: 120,
-          y: 120,
-          width: Math.round((img.width || 320) * ratio),
-          height: Math.round((img.height || 240) * ratio),
-          dataUrl,
+          id,
+          x: targetX,
+          y: targetY,
+          width: imported.width,
+          height: imported.height,
+          dataUrl: imported.dataUrl,
         });
-      };
-      img.src = dataUrl;
-    };
-    reader.readAsDataURL(file);
+        insertedIds.push(id);
+        idx += 1;
+      }
+      if (insertedIds.length > 0) {
+        setActiveTool('select');
+        setSelectedIds(new Set(insertedIds));
+      }
+    },
+    [addImage, dims.width, getVisibleInsertY],
+  );
+
+  const handleUploadCanvasImage = (e: ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []).filter((f) => f.type.startsWith('image/'));
     e.target.value = '';
+    if (files.length === 0) return;
+    void insertImageBlobsIntoViewport(files);
   };
 
   const handleInsertVariationTable = (
@@ -4008,6 +4101,31 @@ export function MathInkPage() {
     [commitPageMutation, selectedIds],
   );
 
+  const handleDistributeUnifiedSelection = useCallback(
+    (axis: ObjectDistributeAxis) => {
+      if (selectedIds.size < 3) return;
+      commitPageMutation((page) => distributeUnifiedSelectionOnPage(page, selectedIds, axis));
+    },
+    [commitPageMutation, selectedIds],
+  );
+
+  const handleReorderObjectZOrder = useCallback(
+    (objectId: string, action: VisualZOrderAction) => {
+      commitPageMutation((page) => reorderVisualObjectZOrder(page, objectId, action));
+    },
+    [commitPageMutation],
+  );
+
+  const updateImageById = useCallback(
+    (imageId: string, updater: (im: InkPage['images'][number]) => InkPage['images'][number]) => {
+      commitPageMutation((page) => ({
+        ...page,
+        images: page.images.map((im) => (im.id === imageId ? updater(im) : im)),
+      }));
+    },
+    [commitPageMutation],
+  );
+
   const showClipboardNotice = useCallback((message: string) => {
     setClipboardToast(message);
     if (clipboardToastTimerRef.current !== null) {
@@ -4025,6 +4143,7 @@ export function MathInkPage() {
         scale: 2,
         transparent: true,
         smartDarkBoard,
+        imageCache: imageCacheRef.current,
       });
       if (!res.ok) return;
       showClipboardNotice(
@@ -4034,6 +4153,18 @@ export function MathInkPage() {
       );
     },
     [activePage, showClipboardNotice, smartDarkBoard],
+  );
+
+  const handleDownloadMathObjectPng = useCallback(
+    (objectId: string) => {
+      const exported = exportMathObjectToPngDataUrl(activePage, objectId, {
+        scale: 2,
+        smartDarkBoard,
+        imageCache: imageCacheRef.current,
+      });
+      if (exported) downloadMathObjectPng(exported);
+    },
+    [activePage, smartDarkBoard],
   );
 
   const handleExportLuink = useCallback(async () => {
@@ -4135,6 +4266,7 @@ export function MathInkPage() {
   };
 
   const handleCanvasDrop = (e: ReactDragEvent<HTMLDivElement>) => {
+    setIsFileDragOver(false);
     const files = Array.from(e.dataTransfer?.files ?? []);
     if (files.length === 0) return;
     e.preventDefault();
@@ -4146,22 +4278,9 @@ export function MathInkPage() {
       setPdfImportModalOpen(true);
       return;
     }
-    const imgFile = files.find((f) => f.type.startsWith('image/'));
-    if (imgFile) {
-      void importImageBlobToCanvasItem(imgFile).then((imported) => {
-        if (!imported) return;
-        const id = makeLocalId('img');
-        addImage({
-          id,
-          x: Math.round((dims.width - imported.width) / 2),
-          y: 140,
-          width: imported.width,
-          height: imported.height,
-          dataUrl: imported.dataUrl,
-        });
-        setActiveTool('select');
-        setSelectedIds(new Set([id]));
-      });
+    const imgFiles = files.filter((f) => f.type.startsWith('image/'));
+    if (imgFiles.length > 0) {
+      void insertImageBlobsIntoViewport(imgFiles);
     }
   };
 
@@ -4286,6 +4405,76 @@ export function MathInkPage() {
     if (!editingTextId) return null;
     return activePage.texts.find((t) => t.id === editingTextId) ?? null;
   }, [activePage.texts, editingTextId]);
+
+  const editingShape = useMemo<InkShapeItem | null>(() => {
+    if (!editingShapeId) return null;
+    return activePage.shapes.find((sh) => sh.id === editingShapeId) ?? null;
+  }, [activePage.shapes, editingShapeId]);
+
+  const croppingImage = useMemo(() => {
+    if (!croppingImageId) return null;
+    return activePage.images.find((im) => im.id === croppingImageId) ?? null;
+  }, [activePage.images, croppingImageId]);
+
+  const startShapeEndpointDrag = (
+    shape: InkShapeItem,
+    endpoint: 'p1' | 'p2',
+    e: ReactPointerEvent<HTMLButtonElement>,
+  ) => {
+    e.stopPropagation();
+    e.preventDefault();
+    const basePage = activePage;
+    const anchorX = endpoint === 'p1' ? shape.x2 : shape.x1;
+    const anchorY = endpoint === 'p1' ? shape.y2 : shape.y1;
+    const initMovingX = endpoint === 'p1' ? shape.x1 : shape.x2;
+    const initMovingY = endpoint === 'p1' ? shape.y1 : shape.y2;
+    const startClientX = e.clientX;
+    const startClientY = e.clientY;
+    let changed = false;
+
+    const onMove = (ev: PointerEvent) => {
+      const dx = (ev.clientX - startClientX) / Math.max(0.2, zoom);
+      const dy = (ev.clientY - startClientY) / Math.max(0.2, zoom);
+      const rawX = Math.max(8, Math.min(dims.width - 8, initMovingX + dx));
+      const rawY = Math.max(8, Math.min(dims.height - 8, initMovingY + dy));
+      const constrained = constrainShapeDraftEnd(
+        shape.kind,
+        anchorX,
+        anchorY,
+        rawX,
+        rawY,
+        ev.shiftKey,
+      );
+      changed = true;
+      setShapeMeasureHud({
+        x: constrained.x2,
+        y: constrained.y2,
+        label: constrained.measureLabel,
+      });
+      updateActivePageLive((page) => ({
+        ...page,
+        shapes: page.shapes.map((sh) =>
+          sh.id === shape.id
+            ? endpoint === 'p1'
+              ? { ...sh, x1: Math.round(constrained.x2), y1: Math.round(constrained.y2) }
+              : { ...sh, x2: Math.round(constrained.x2), y2: Math.round(constrained.y2) }
+            : sh,
+        ),
+      }));
+    };
+
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      setShapeMeasureHud(null);
+      if (changed) {
+        commitPageSnapshotToUndo(basePage);
+      }
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  };
 
   const selectedResizable = useMemo(() => {
     if (selectedIds.size !== 1) return null;
@@ -4841,6 +5030,7 @@ export function MathInkPage() {
       <input
         ref={imageUploadRef}
         type="file"
+        multiple
         accept="image/*"
         onChange={handleUploadCanvasImage}
         className="hidden"
@@ -4976,6 +5166,7 @@ export function MathInkPage() {
             setEditingIntegralId(selectedIntegralVisual ? selectedIntegralVisual.id : null);
             togglePopover('integral');
           } else if (kind === 'shapes') {
+            setEditingShapeId(null);
             togglePopover('shapes');
           } else if (kind === 'ruler') {
             setRuler((r) => ({ ...r, visible: !r.visible }));
@@ -4989,6 +5180,7 @@ export function MathInkPage() {
         onToggleZenMode={toggleZenMode}
         onToggleSmartDarkBoard={toggleSmartDarkBoard}
         onOpenShortcutGuide={() => setShortcutGuideOpen(true)}
+        onInsertImage={() => imageUploadRef.current?.click()}
         smartDarkBoard={smartDarkBoard}
         spaceInsertSlot={
           <button
@@ -5156,20 +5348,42 @@ export function MathInkPage() {
       )}
 
       {openPopover === 'shapes' && (
-        <div className="fixed top-[60px] right-3 z-40 print:hidden">
-          <ShapePickerPopover
-            activeShape={activeShape}
-            onSelectShape={(kind) => {
-              setActiveShape(kind);
-              setActiveTool('shape');
-              setOpenPopover(null);
-            }}
-            onSelectTextTool={() => {
-              setActiveTool('text');
-              setOpenPopover(null);
-            }}
-          />
-        </div>
+        <ShapeStudioPanel
+          activeShape={activeShape}
+          styleDraft={shapeStyleDraft}
+          continuousDraw={shapeContinuousDraw}
+          editingShape={editingShape}
+          smartDarkBoard={smartDarkBoard}
+          onSelectShape={(kind) => {
+            setActiveShape(kind);
+            setActiveTool('shape');
+          }}
+          onChangeStyleDraft={(patch) =>
+            setShapeStyleDraft((prev) => ({
+              ...prev,
+              ...patch,
+            }))
+          }
+          onToggleContinuousDraw={setShapeContinuousDraw}
+          onUpdateEditingShape={(patch) => {
+            if (!editingShape) return;
+            commitPageMutation((page) => ({
+              ...page,
+              shapes: page.shapes.map((sh) =>
+                sh.id === editingShape.id ? { ...sh, ...patch } : sh,
+              ),
+            }));
+          }}
+          onSelectTextTool={() => {
+            setEditingShapeId(null);
+            setActiveTool('text');
+            setOpenPopover(null);
+          }}
+          onClose={() => {
+            setEditingShapeId(null);
+            setOpenPopover(null);
+          }}
+        />
       )}
 
       {/* THANH CÔNG CỤ DỰNG HÌNH ĐỘNG KIỂU GEOGEBRA (nạp lười khi bật chế độ Dựng hình) */}
@@ -5227,6 +5441,12 @@ export function MathInkPage() {
             onDragOver={(e) => {
               if (e.dataTransfer?.types?.includes('Files')) {
                 e.preventDefault();
+                if (!isFileDragOver) setIsFileDragOver(true);
+              }
+            }}
+            onDragLeave={(e) => {
+              if (e.currentTarget === e.target) {
+                setIsFileDragOver(false);
               }
             }}
             onDrop={handleCanvasDrop}
@@ -5235,6 +5455,16 @@ export function MathInkPage() {
               activeTool !== 'geo' ? 'pt-16' : 'pt-5',
             )}
           >
+            {/* MÀN PHỦ DROPZONE TRỰC QUAN KHI KÉO-THẢ NHIỀU ẢNH ĐỀ BÀI HOẶC TỆP PDF */}
+            {isFileDragOver && (
+              <div
+                data-testid="ink-file-dropzone-overlay"
+                className="pointer-events-none sticky top-4 z-45 mx-auto mb-3 flex max-w-lg items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed border-[var(--accent-os)] bg-[var(--bg-workspace)]/95 px-5 py-3.5 text-xs font-semibold text-[var(--accent-os)] shadow-xl backdrop-blur-md"
+              >
+                <ImagePlus className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
+                <span>Thả một hoặc nhiều ảnh đề bài / tệp PDF vào trang hiện tại</span>
+              </div>
+            )}
             {/* THẺ ĐỀ BÀI GHIM NỔI TỪ BÀI GIẢNG (Nháp trên Bảng viết ↗) */}
             {pinnedExercise && (
               <aside
@@ -5792,7 +6022,12 @@ export function MathInkPage() {
                             { includeStrokes: false },
                           );
                           if (hit) {
-                            openInPlaceEditorForId(hit.id);
+                            if (hit.kind === 'image') {
+                              setSelectedIds(new Set([hit.id]));
+                              setCroppingImageId(hit.id);
+                            } else {
+                              openInPlaceEditorForId(hit.id);
+                            }
                           }
                         }}
                         onPointerLeave={() => {
@@ -5964,6 +6199,46 @@ export function MathInkPage() {
                                 >
                                   <AlignEndHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
                                 </button>
+                                <button
+                                  type="button"
+                                  data-testid="align-selected-center-y"
+                                  onClick={() => handleAlignUnifiedSelection('center-y')}
+                                  title="Căn thẳng hàng dọc (giữa Y) các đối tượng chọn"
+                                  aria-label="Căn giữa dọc các đối tượng chọn"
+                                  className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent-os)]"
+                                >
+                                  <AlignCenterVertical className="h-3.5 w-3.5" aria-hidden="true" />
+                                </button>
+                                {selectedIds.size >= 3 && (
+                                  <>
+                                    <button
+                                      type="button"
+                                      data-testid="distribute-selected-horizontal"
+                                      onClick={() => handleDistributeUnifiedSelection('horizontal')}
+                                      title="Phân bố khoảng cách đều nhau theo chiều ngang"
+                                      aria-label="Phân bố đều theo chiều ngang"
+                                      className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent-os)]"
+                                    >
+                                      <AlignHorizontalSpaceAround
+                                        className="h-3.5 w-3.5"
+                                        aria-hidden="true"
+                                      />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      data-testid="distribute-selected-vertical"
+                                      onClick={() => handleDistributeUnifiedSelection('vertical')}
+                                      title="Phân bố khoảng cách đều nhau theo chiều dọc"
+                                      aria-label="Phân bố đều theo chiều dọc"
+                                      className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent-os)]"
+                                    >
+                                      <AlignVerticalSpaceAround
+                                        className="h-3.5 w-3.5"
+                                        aria-hidden="true"
+                                      />
+                                    </button>
+                                  </>
+                                )}
                                 <span className="mx-0.5 h-4 w-px bg-[var(--border-hairline)]" />
                               </>
                             )}
@@ -6136,9 +6411,75 @@ export function MathInkPage() {
                         />
                       )}
 
-                      {/* Khung thu/phóng trực tiếp 4 góc + thanh mini Trình diễn / Sửa / Tải PNG / Nhân bản / Xóa */}
+                      {/* Huy hiệu đo trực tiếp khi đang kéo vẽ hoặc chỉnh đầu mút Hình 2D / Vectơ */}
+                      {shapeMeasureHud && (
+                        <div
+                          data-testid="shape-live-measure-badge"
+                          style={{
+                            left: `${Math.min(92, Math.max(6, (shapeMeasureHud.x / dims.width) * 100))}%`,
+                            top: `${Math.max(2, ((shapeMeasureHud.y - 26) / dims.height) * 100)}%`,
+                          }}
+                          className="pointer-events-none absolute z-25 -translate-x-1/2 rounded-full bg-[#17332C] px-2 py-0.5 font-mono text-[10px] font-semibold whitespace-nowrap text-white shadow-md"
+                        >
+                          {shapeMeasureHud.label}
+                        </div>
+                      )}
+
+                      {/* Nút mở khóa góc nhỏ cho các ảnh đề đang khóa làm nền (chỉ hiện khi ở chế độ Chọn V) */}
+                      {activeTool === 'select' &&
+                        activePage.images
+                          .filter((im) => im.locked)
+                          .map((im) => (
+                            <button
+                              key={`unlock-${im.id}`}
+                              type="button"
+                              data-testid={`locked-image-unlock-btn-${im.id}`}
+                              onPointerDown={(ev) => ev.stopPropagation()}
+                              onClick={() => {
+                                updateImageById(im.id, (cur) => ({ ...cur, locked: false }));
+                                setSelectedIds(new Set([im.id]));
+                              }}
+                              style={{
+                                left: `${((im.x + im.width - 28) / dims.width) * 100}%`,
+                                top: `${((im.y + 4) / dims.height) * 100}%`,
+                              }}
+                              title="Ảnh đang khóa làm nền · Bấm để mở khóa chỉnh sửa"
+                              aria-label="Mở khóa ảnh nền"
+                              className="pointer-events-auto absolute z-16 inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-white/60 bg-slate-900/75 text-amber-300 opacity-75 shadow-sm transition-all hover:scale-110 hover:opacity-100 print:hidden"
+                            >
+                              <Unlock className="h-3 w-3" aria-hidden="true" />
+                            </button>
+                          ))}
+
+                      {/* Sân khấu cắt ảnh không phá hủy trực tiếp trên trang */}
+                      {croppingImage && (
+                        <InkImageCropOverlay
+                          key={croppingImage.id}
+                          image={croppingImage}
+                          pageWidth={dims.width}
+                          pageHeight={dims.height}
+                          zoom={zoom}
+                          smartDarkBoard={smartDarkBoard}
+                          onApplyCrop={(nextCrop: NormalizedImageCrop) => {
+                            updateImageById(croppingImage.id, (cur) =>
+                              applyNonDestructiveImageCrop(cur, nextCrop),
+                            );
+                            setCroppingImageId(null);
+                          }}
+                          onResetCrop={() => {
+                            updateImageById(croppingImage.id, (cur) =>
+                              resetNonDestructiveImageCrop(cur),
+                            );
+                            setCroppingImageId(null);
+                          }}
+                          onCancel={() => setCroppingImageId(null)}
+                        />
+                      )}
+
+                      {/* Khung thu/phóng trực tiếp 4 góc (hoặc 2 tay nắm đầu-cuối cho vectơ/đoạn thẳng) + thanh mini */}
                       {(resizingBox ?? selectedResizable) &&
                         !hasAnyLiveStage &&
+                        !croppingImage &&
                         (() => {
                           const box = resizingBox ?? selectedResizable!;
                           const canEditInPlace = Boolean(getEditableObjectKind(activePage, box.id));
@@ -6146,7 +6487,20 @@ export function MathInkPage() {
                             box.kind === 'solid3d' ||
                             box.kind === 'graph' ||
                             box.kind === 'variation' ||
-                            box.kind === 'integral';
+                            box.kind === 'integral' ||
+                            box.kind === 'shape' ||
+                            box.kind === 'image';
+                          const selectedImageItem =
+                            box.kind === 'image'
+                              ? (activePage.images.find((im) => im.id === box.id) ?? null)
+                              : null;
+                          const selectedShapeObj =
+                            box.kind === 'shape'
+                              ? (activePage.shapes.find((sh) => sh.id === box.id) ?? null)
+                              : null;
+                          const is1DShape = Boolean(
+                            selectedShapeObj && is1DDirectionalShape(selectedShapeObj.kind),
+                          );
                           return (
                             <div
                               data-testid="ink-resize-frame"
@@ -6156,7 +6510,12 @@ export function MathInkPage() {
                                 width: `${(box.width / dims.width) * 100}%`,
                                 height: `${(box.height / dims.height) * 100}%`,
                               }}
-                              className="pointer-events-none absolute z-10 rounded-md border-2 border-dashed border-[var(--accent-os)]/75"
+                              className={cn(
+                                'pointer-events-none absolute z-10 rounded-md',
+                                is1DShape
+                                  ? 'border border-transparent'
+                                  : 'border-2 border-dashed border-[var(--accent-os)]/75',
+                              )}
                             >
                               {!resizingBox && (
                                 <div
@@ -6194,6 +6553,115 @@ export function MathInkPage() {
                                       </span>
                                     </button>
                                   )}
+                                  {selectedImageItem && (
+                                    <>
+                                      <button
+                                        type="button"
+                                        data-testid="object-mini-crop-btn"
+                                        onClick={() => setCroppingImageId(selectedImageItem.id)}
+                                        title="Cắt gọn ảnh trực tiếp trên trang (hoặc nhấp đúp)"
+                                        className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md bg-[var(--accent-os)]/12 px-2 text-[11px] font-semibold whitespace-nowrap text-[var(--accent-os)] transition-colors hover:bg-[var(--accent-os)] hover:text-white"
+                                      >
+                                        <Crop className="h-3 w-3" aria-hidden="true" />
+                                        <span>Cắt</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        data-testid="object-mini-blend-btn"
+                                        aria-pressed={selectedImageItem.blendMode === 'paper-blend'}
+                                        onClick={() =>
+                                          updateImageById(selectedImageItem.id, (cur) => ({
+                                            ...cur,
+                                            blendMode:
+                                              cur.blendMode === 'paper-blend'
+                                                ? 'normal'
+                                                : 'paper-blend',
+                                          }))
+                                        }
+                                        title="Hòa trộn nền trắng đề bài vào giấy ô li / tự đảo nền tối trên Bảng tối"
+                                        className={cn(
+                                          'inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-1.5 text-[10.5px] font-semibold whitespace-nowrap transition-colors',
+                                          selectedImageItem.blendMode === 'paper-blend'
+                                            ? 'bg-[var(--accent-os)] text-white'
+                                            : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent-os)]',
+                                        )}
+                                      >
+                                        <Blend className="h-3 w-3" aria-hidden="true" />
+                                        <span>Hòa trộn</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        data-testid="object-mini-rotate90-btn"
+                                        onClick={() =>
+                                          updateImageById(selectedImageItem.id, (cur) =>
+                                            rotateInkImageBy90(cur, 1),
+                                          )
+                                        }
+                                        title="Xoay ảnh +90°"
+                                        aria-label="Xoay ảnh 90 độ"
+                                        className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent-os)]"
+                                      >
+                                        <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        data-testid="object-mini-flipx-btn"
+                                        aria-pressed={Boolean(selectedImageItem.flipX)}
+                                        onClick={() =>
+                                          updateImageById(selectedImageItem.id, (cur) => ({
+                                            ...cur,
+                                            flipX: !cur.flipX,
+                                          }))
+                                        }
+                                        title="Lật ngang ảnh"
+                                        aria-label="Lật ngang ảnh"
+                                        className={cn(
+                                          'inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md transition-colors',
+                                          selectedImageItem.flipX
+                                            ? 'bg-[var(--accent-os)]/15 text-[var(--accent-os)]'
+                                            : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent-os)]',
+                                        )}
+                                      >
+                                        <FlipHorizontal2
+                                          className="h-3.5 w-3.5"
+                                          aria-hidden="true"
+                                        />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        data-testid="object-mini-opacity-btn"
+                                        onClick={() =>
+                                          updateImageById(selectedImageItem.id, (cur) => {
+                                            const curOp = cur.opacity ?? 1;
+                                            const nextOp =
+                                              curOp > 0.9 ? 0.68 : curOp > 0.5 ? 0.42 : 1;
+                                            return { ...cur, opacity: nextOp };
+                                          })
+                                        }
+                                        title="Đổi nhanh độ mờ ảnh (100% → 68% → 42%)"
+                                        className="inline-flex h-6 cursor-pointer items-center justify-center rounded-md px-1.5 font-mono text-[10px] font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent-os)]"
+                                      >
+                                        {Math.round((selectedImageItem.opacity ?? 1) * 100)}%
+                                      </button>
+                                      <button
+                                        type="button"
+                                        data-testid="object-mini-lock-btn"
+                                        onClick={() => {
+                                          updateImageById(selectedImageItem.id, (cur) => ({
+                                            ...cur,
+                                            locked: true,
+                                          }));
+                                          setSelectedIds(new Set());
+                                        }}
+                                        title="Khóa ảnh làm nền để viết tay / Lasso bên trên không bị kéo lệch"
+                                        className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-1.5 text-[10.5px] font-semibold whitespace-nowrap text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-amber-600"
+                                      >
+                                        <Lock className="h-3 w-3" aria-hidden="true" />
+                                        <span>Khóa nền</span>
+                                      </button>
+                                      <span className="mx-0.5 h-4 w-px bg-[var(--border-hairline)]" />
+                                    </>
+                                  )}
                                   {canEditInPlace && (
                                     <button
                                       type="button"
@@ -6206,6 +6674,26 @@ export function MathInkPage() {
                                       <span>Sửa</span>
                                     </button>
                                   )}
+                                  <button
+                                    type="button"
+                                    data-testid="object-mini-z-front-btn"
+                                    onClick={() => handleReorderObjectZOrder(box.id, 'front')}
+                                    title="Đưa lên lớp trên cùng (Ctrl+])"
+                                    aria-label="Đưa đối tượng lên lớp trên cùng"
+                                    className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent-os)]"
+                                  >
+                                    <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    data-testid="object-mini-z-back-btn"
+                                    onClick={() => handleReorderObjectZOrder(box.id, 'back')}
+                                    title="Đẩy xuống lớp dưới cùng (Ctrl+[)"
+                                    aria-label="Đẩy đối tượng xuống lớp dưới cùng"
+                                    className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent-os)]"
+                                  >
+                                    <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </button>
                                   {canExportPng && (
                                     <>
                                       <button
@@ -6222,14 +6710,7 @@ export function MathInkPage() {
                                       <button
                                         type="button"
                                         data-testid="object-mini-export-png-btn"
-                                        onClick={() => {
-                                          const exported = exportMathObjectToPngDataUrl(
-                                            activePage,
-                                            box.id,
-                                            { scale: 2, smartDarkBoard },
-                                          );
-                                          if (exported) downloadMathObjectPng(exported);
-                                        }}
+                                        onClick={() => handleDownloadMathObjectPng(box.id)}
                                         title="Tải ảnh PNG sắc nét 2× DPI nền giấy riêng đối tượng này"
                                         aria-label="Tải ảnh PNG đối tượng đang chọn"
                                         className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent-os)]"
@@ -6270,34 +6751,69 @@ export function MathInkPage() {
                                   {Math.round(box.width)} × {Math.round(box.height)} px
                                 </div>
                               )}
-                              <button
-                                type="button"
-                                data-testid="resize-handle-nw"
-                                aria-label="Kéo góc trên trái để thu phóng"
-                                onPointerDown={(e) => startCornerResize('nw', e)}
-                                className="pointer-events-auto absolute -top-2 -left-2 h-4 w-4 cursor-nwse-resize rounded-full border-2 border-white bg-[var(--accent-os)] shadow-md transition-transform hover:scale-125"
-                              />
-                              <button
-                                type="button"
-                                data-testid="resize-handle-ne"
-                                aria-label="Kéo góc trên phải để thu phóng"
-                                onPointerDown={(e) => startCornerResize('ne', e)}
-                                className="pointer-events-auto absolute -top-2 -right-2 h-4 w-4 cursor-nesw-resize rounded-full border-2 border-white bg-[var(--accent-os)] shadow-md transition-transform hover:scale-125"
-                              />
-                              <button
-                                type="button"
-                                data-testid="resize-handle-sw"
-                                aria-label="Kéo góc dưới trái để thu phóng"
-                                onPointerDown={(e) => startCornerResize('sw', e)}
-                                className="pointer-events-auto absolute -bottom-2 -left-2 h-4 w-4 cursor-nesw-resize rounded-full border-2 border-white bg-[var(--accent-os)] shadow-md transition-transform hover:scale-125"
-                              />
-                              <button
-                                type="button"
-                                data-testid="resize-handle-se"
-                                aria-label="Kéo góc dưới phải để thu phóng"
-                                onPointerDown={(e) => startCornerResize('se', e)}
-                                className="pointer-events-auto absolute -right-2 -bottom-2 h-4 w-4 cursor-nwse-resize rounded-full border-2 border-white bg-[var(--accent-os)] shadow-md transition-transform hover:scale-125"
-                              />
+                              {is1DShape && selectedShapeObj ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    data-testid="shape-endpoint-p1"
+                                    aria-label="Kéo điểm đầu đoạn thẳng hoặc vectơ"
+                                    title="Kéo điểm đầu (giữ Shift bắt góc 15°)"
+                                    onPointerDown={(e) =>
+                                      startShapeEndpointDrag(selectedShapeObj, 'p1', e)
+                                    }
+                                    style={{
+                                      left: `${((selectedShapeObj.x1 - box.x) / Math.max(1, box.width)) * 100}%`,
+                                      top: `${((selectedShapeObj.y1 - box.y) / Math.max(1, box.height)) * 100}%`,
+                                    }}
+                                    className="pointer-events-auto absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-2 border-white bg-[var(--accent-os)] shadow-md transition-transform hover:scale-125 active:cursor-grabbing"
+                                  />
+                                  <button
+                                    type="button"
+                                    data-testid="shape-endpoint-p2"
+                                    aria-label="Kéo điểm cuối đoạn thẳng hoặc vectơ"
+                                    title="Kéo điểm cuối (giữ Shift bắt góc 15°)"
+                                    onPointerDown={(e) =>
+                                      startShapeEndpointDrag(selectedShapeObj, 'p2', e)
+                                    }
+                                    style={{
+                                      left: `${((selectedShapeObj.x2 - box.x) / Math.max(1, box.width)) * 100}%`,
+                                      top: `${((selectedShapeObj.y2 - box.y) / Math.max(1, box.height)) * 100}%`,
+                                    }}
+                                    className="pointer-events-auto absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-2 border-white bg-[#2563EB] shadow-md transition-transform hover:scale-125 active:cursor-grabbing"
+                                  />
+                                </>
+                              ) : (
+                                <>
+                                  <button
+                                    type="button"
+                                    data-testid="resize-handle-nw"
+                                    aria-label="Kéo góc trên trái để thu phóng"
+                                    onPointerDown={(e) => startCornerResize('nw', e)}
+                                    className="pointer-events-auto absolute -top-2 -left-2 h-4 w-4 cursor-nwse-resize rounded-full border-2 border-white bg-[var(--accent-os)] shadow-md transition-transform hover:scale-125"
+                                  />
+                                  <button
+                                    type="button"
+                                    data-testid="resize-handle-ne"
+                                    aria-label="Kéo góc trên phải để thu phóng"
+                                    onPointerDown={(e) => startCornerResize('ne', e)}
+                                    className="pointer-events-auto absolute -top-2 -right-2 h-4 w-4 cursor-nesw-resize rounded-full border-2 border-white bg-[var(--accent-os)] shadow-md transition-transform hover:scale-125"
+                                  />
+                                  <button
+                                    type="button"
+                                    data-testid="resize-handle-sw"
+                                    aria-label="Kéo góc dưới trái để thu phóng"
+                                    onPointerDown={(e) => startCornerResize('sw', e)}
+                                    className="pointer-events-auto absolute -bottom-2 -left-2 h-4 w-4 cursor-nesw-resize rounded-full border-2 border-white bg-[var(--accent-os)] shadow-md transition-transform hover:scale-125"
+                                  />
+                                  <button
+                                    type="button"
+                                    data-testid="resize-handle-se"
+                                    aria-label="Kéo góc dưới phải để thu phóng"
+                                    onPointerDown={(e) => startCornerResize('se', e)}
+                                    className="pointer-events-auto absolute -right-2 -bottom-2 h-4 w-4 cursor-nwse-resize rounded-full border-2 border-white bg-[var(--accent-os)] shadow-md transition-transform hover:scale-125"
+                                  />
+                                </>
+                              )}
                             </div>
                           );
                         })()}
@@ -6319,6 +6835,26 @@ export function MathInkPage() {
                         }}
                         onCommitMove={(id, nextX, nextY) => {
                           updateText(id, { x: nextX, y: nextY });
+                        }}
+                        onCycleBoxStyle={(id, nextStyle: InkTextBoxStyle) => {
+                          updateText(id, { boxStyle: nextStyle });
+                        }}
+                        onCopyFormulaPng={(id) => {
+                          void handleCopyMathObjectPng(id);
+                        }}
+                        onDuplicateFormula={(id) => {
+                          const dup = duplicateUnifiedSelectionOnPage(activePage, new Set([id]), {
+                            x: 24,
+                            y: 24,
+                          });
+                          if (dup) {
+                            commitPageMutation(() => dup.nextPage);
+                            setSelectedIds(new Set(dup.duplicatedIds));
+                          }
+                        }}
+                        onDeleteFormula={(id) => {
+                          deleteText(id);
+                          setSelectedIds(new Set());
                         }}
                       />
 

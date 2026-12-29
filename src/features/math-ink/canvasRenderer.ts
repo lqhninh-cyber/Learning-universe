@@ -6,6 +6,7 @@ import {
   type LabelRect,
 } from './geoDynamicMarks';
 import { evaluateGeoScene, renderGeoSceneOnCanvas, type GeoOverlayState } from './geoEngine';
+import { clampNormalizedCrop, collectSortedVisualLayerItems } from './imageAndShapeEngine';
 import { renderLassoPath } from './lassoEngine';
 import {
   compileMathExpression,
@@ -24,6 +25,7 @@ import {
 } from './strokeEngine';
 import type {
   InkGraphItem,
+  InkImageItem,
   InkPage,
   InkPdfBackground,
   InkPoint,
@@ -492,6 +494,7 @@ function drawPolygon(
   rx: number,
   ry: number,
   sides: number,
+  fillOpacity?: number,
 ): void {
   ctx.beginPath();
   for (let i = 0; i < sides; i += 1) {
@@ -502,6 +505,13 @@ function drawPolygon(
     else ctx.lineTo(x, y);
   }
   ctx.closePath();
+  if (fillOpacity && fillOpacity > 0) {
+    ctx.save();
+    ctx.globalAlpha *= fillOpacity;
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.fill();
+    ctx.restore();
+  }
   ctx.stroke();
 }
 
@@ -522,6 +532,55 @@ function drawArrowHead(
   ctx.stroke();
 }
 
+export function drawInkImageItem(
+  ctx: CanvasRenderingContext2D,
+  imgItem: InkImageItem,
+  source: HTMLImageElement | ImageBitmap,
+  darkPaper = false,
+): void {
+  const natW = 'naturalWidth' in source ? source.naturalWidth : source.width;
+  const natH = 'naturalHeight' in source ? source.naturalHeight : source.height;
+  if (natW <= 0 || natH <= 0 || imgItem.width <= 0 || imgItem.height <= 0) return;
+
+  const crop = clampNormalizedCrop(imgItem.crop);
+  const sx = crop.x * natW;
+  const sy = crop.y * natH;
+  const sw = Math.max(1, crop.w * natW);
+  const sh = Math.max(1, crop.h * natH);
+
+  const rotDeg = (((imgItem.rotationDeg ?? 0) % 360) + 360) % 360;
+  const isQuarterTurn = rotDeg === 90 || rotDeg === 270;
+  const localW = isQuarterTurn ? imgItem.height : imgItem.width;
+  const localH = isQuarterTurn ? imgItem.width : imgItem.height;
+  const cx = imgItem.x + imgItem.width / 2;
+  const cy = imgItem.y + imgItem.height / 2;
+
+  ctx.save();
+  ctx.globalAlpha = Math.max(0.1, Math.min(1, imgItem.opacity ?? 1));
+
+  if (imgItem.blendMode === 'paper-blend') {
+    if (darkPaper) {
+      if ('filter' in ctx) {
+        ctx.filter = 'invert(0.92) hue-rotate(180deg) contrast(1.06)';
+      }
+      ctx.globalCompositeOperation = 'screen';
+    } else {
+      ctx.globalCompositeOperation = 'multiply';
+    }
+  }
+
+  ctx.translate(cx, cy);
+  if (rotDeg !== 0) {
+    ctx.rotate((rotDeg * Math.PI) / 180);
+  }
+  if (imgItem.flipX) {
+    ctx.scale(-1, 1);
+  }
+
+  ctx.drawImage(source, sx, sy, sw, sh, -localW / 2, -localH / 2, localW, localH);
+  ctx.restore();
+}
+
 export function drawInkShape(ctx: CanvasRenderingContext2D, shape: InkShapeItem): void {
   ctx.save();
   ctx.strokeStyle = shape.color;
@@ -536,8 +595,19 @@ export function drawInkShape(ctx: CanvasRenderingContext2D, shape: InkShapeItem)
   const h = Math.abs(y2 - y1);
   const cx = (x1 + x2) / 2;
   const cy = (y1 + y2) / 2;
+  const fillAlpha = Math.max(0, Math.min(0.6, shape.fillOpacity ?? 0));
 
-  if (kind === 'dashed-line') ctx.setLineDash([8, 6]);
+  const fillCurrentPathIfNeeded = (overrideAlpha?: number) => {
+    const alpha = overrideAlpha ?? fillAlpha;
+    if (alpha <= 0) return;
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.fillStyle = shape.color;
+    ctx.fill();
+    ctx.restore();
+  };
+
+  if (kind === 'dashed-line' || shape.borderStyle === 'dashed') ctx.setLineDash([8, 6]);
   if (kind === 'dash-dot-line') ctx.setLineDash([10, 4, 2, 4]);
 
   if (
@@ -560,8 +630,177 @@ export function drawInkShape(ctx: CanvasRenderingContext2D, shape: InkShapeItem)
     if (kind === 'double-arrow') {
       drawArrowHead(ctx, x2, y2, x1, y1, headSize);
     }
+  } else if (kind === 'curly-brace') {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len >= 6) {
+      const ux = dx / len;
+      const uy = dy / len;
+      const nx = -uy;
+      const ny = ux;
+      const amp = Math.min(22, Math.max(8, len * 0.12));
+      const pAt = (t: number, nOff: number) => ({
+        x: x1 + dx * t + nx * nOff,
+        y: y1 + dy * t + ny * nOff,
+      });
+      const c1 = pAt(0.06, amp * 0.55);
+      const m1 = pAt(0.42, amp * 0.55);
+      const tip = pAt(0.5, amp * 1.15);
+      const m2 = pAt(0.58, amp * 0.55);
+      const c2 = pAt(0.94, amp * 0.55);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.quadraticCurveTo(pAt(0, amp * 0.55).x, pAt(0, amp * 0.55).y, c1.x, c1.y);
+      ctx.lineTo(m1.x, m1.y);
+      ctx.quadraticCurveTo(pAt(0.47, amp * 0.55).x, pAt(0.47, amp * 0.55).y, tip.x, tip.y);
+      ctx.quadraticCurveTo(pAt(0.53, amp * 0.55).x, pAt(0.53, amp * 0.55).y, m2.x, m2.y);
+      ctx.lineTo(c2.x, c2.y);
+      ctx.quadraticCurveTo(pAt(1, amp * 0.55).x, pAt(1, amp * 0.55).y, x2, y2);
+      ctx.stroke();
+    }
+  } else if (kind === 'number-line') {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len >= 12) {
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      const headSize = Math.max(10, shape.width * 3.8);
+      drawArrowHead(ctx, x1, y1, x2, y2, headSize);
+
+      const ux = dx / len;
+      const uy = dy / len;
+      const nx = -uy;
+      const ny = ux;
+      const usable = Math.max(0, len - headSize * 1.6);
+      const step = 40;
+      const halfSteps = Math.floor(usable / (2 * step));
+      const midT = 0.48;
+      for (let k = -halfSteps; k <= halfSteps; k += 1) {
+        const distFromMid = k * step;
+        const px = x1 + dx * midT + ux * distFromMid;
+        const py = y1 + dy * midT + uy * distFromMid;
+        const tickHalf = k === 0 ? 7 : 4.5;
+        ctx.beginPath();
+        ctx.moveTo(px - nx * tickHalf, py - ny * tickHalf);
+        ctx.lineTo(px + nx * tickHalf, py + ny * tickHalf);
+        ctx.stroke();
+        if (k === 0 && len >= 90) {
+          ctx.save();
+          ctx.fillStyle = shape.color;
+          ctx.font = '600 12px "Inter", system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('0', px - nx * 16, py - ny * 16);
+          ctx.restore();
+        }
+      }
+    }
+  } else if (kind === 'axes-oxy') {
+    if (w >= 20 && h >= 20) {
+      if (fillAlpha > 0) {
+        ctx.beginPath();
+        ctx.rect(minX, minY, w, h);
+        fillCurrentPathIfNeeded();
+      }
+      const headSize = Math.max(9, shape.width * 3.4);
+      // Trục Ox & Oy cắt nhau tại tâm
+      ctx.beginPath();
+      ctx.moveTo(minX, cy);
+      ctx.lineTo(minX + w, cy);
+      ctx.moveTo(cx, minY + h);
+      ctx.lineTo(cx, minY);
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      drawArrowHead(ctx, minX, cy, minX + w, cy, headSize);
+      drawArrowHead(ctx, cx, minY + h, cx, minY, headSize);
+
+      // Vạch chia nhẹ trên 2 trục
+      const step = 36;
+      ctx.beginPath();
+      for (let ox = step; ox < w / 2 - headSize; ox += step) {
+        ctx.moveTo(cx + ox, cy - 3.5);
+        ctx.lineTo(cx + ox, cy + 3.5);
+        ctx.moveTo(cx - ox, cy - 3.5);
+        ctx.lineTo(cx - ox, cy + 3.5);
+      }
+      for (let oy = step; oy < h / 2 - headSize; oy += step) {
+        ctx.moveTo(cx - 3.5, cy + oy);
+        ctx.lineTo(cx + 3.5, cy + oy);
+        ctx.moveTo(cx - 3.5, cy - oy);
+        ctx.lineTo(cx + 3.5, cy - oy);
+      }
+      ctx.stroke();
+
+      ctx.save();
+      ctx.fillStyle = shape.color;
+      ctx.font = 'italic 600 14px Georgia, "Times New Roman", serif';
+      ctx.fillText('x', minX + w - 12, cy + 16);
+      ctx.fillText('y', cx + 8, minY + 13);
+      ctx.fillText('O', cx - 15, cy + 15);
+      ctx.restore();
+    }
+  } else if (kind === 'coord-grid') {
+    if (w >= 24 && h >= 24) {
+      ctx.beginPath();
+      ctx.rect(minX, minY, w, h);
+      fillCurrentPathIfNeeded(fillAlpha > 0 ? fillAlpha : 0.04);
+
+      const gridStep = 24;
+      ctx.save();
+      ctx.setLineDash([]);
+      ctx.lineWidth = Math.max(0.75, shape.width * 0.45);
+      ctx.globalAlpha *= 0.28;
+      ctx.beginPath();
+      for (let gx = gridStep; gx < w / 2; gx += gridStep) {
+        ctx.moveTo(cx + gx, minY);
+        ctx.lineTo(cx + gx, minY + h);
+        ctx.moveTo(cx - gx, minY);
+        ctx.lineTo(cx - gx, minY + h);
+      }
+      for (let gy = gridStep; gy < h / 2; gy += gridStep) {
+        ctx.moveTo(minX, cy + gy);
+        ctx.lineTo(minX + w, cy + gy);
+        ctx.moveTo(minX, cy - gy);
+        ctx.lineTo(minX + w, cy - gy);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Khung bao ngoài & hai trục chính tại tâm lưới
+      ctx.strokeRect(minX, minY, w, h);
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(minX + 4, cy);
+      ctx.lineTo(minX + w - 4, cy);
+      ctx.moveTo(cx, minY + h - 4);
+      ctx.lineTo(cx, minY + 4);
+      ctx.stroke();
+      const headSize = Math.max(8, shape.width * 3);
+      drawArrowHead(ctx, minX + 4, cy, minX + w - 4, cy, headSize);
+      drawArrowHead(ctx, cx, minY + h - 4, cx, minY + 4, headSize);
+    }
   } else if (kind === 'rect') {
-    ctx.strokeRect(minX, minY, w, h);
+    ctx.beginPath();
+    ctx.rect(minX, minY, w, h);
+    fillCurrentPathIfNeeded();
+    ctx.stroke();
+  } else if (kind === 'trapezoid') {
+    const inset = w * 0.22;
+    ctx.beginPath();
+    ctx.moveTo(minX + inset, minY);
+    ctx.lineTo(minX + w - inset, minY);
+    ctx.lineTo(minX + w, minY + h);
+    ctx.lineTo(minX, minY + h);
+    ctx.closePath();
+    fillCurrentPathIfNeeded();
+    ctx.stroke();
   } else if (kind === 'parallelogram') {
     const shear = Math.min(w * 0.24, Math.max(12, h * 0.42));
     ctx.beginPath();
@@ -570,17 +809,14 @@ export function drawInkShape(ctx: CanvasRenderingContext2D, shape: InkShapeItem)
     ctx.lineTo(minX + w - shear, minY + h);
     ctx.lineTo(minX, minY + h);
     ctx.closePath();
-    ctx.save();
-    ctx.globalAlpha = 0.08;
-    ctx.fillStyle = shape.color;
-    ctx.fill();
-    ctx.restore();
+    fillCurrentPathIfNeeded(shape.fillOpacity ?? 0.08);
     ctx.stroke();
 
     // Cung góc mặt phẳng (α) ở góc trái dưới chuẩn sách giáo khoa Hình học
     if (w > 48 && h > 32) {
       const arcR = Math.min(22, w * 0.18, h * 0.34);
       const slopeAngle = Math.atan2(-h, shear);
+      ctx.setLineDash([]);
       ctx.beginPath();
       ctx.arc(minX, minY + h, arcR, slopeAngle, 0);
       ctx.stroke();
@@ -589,10 +825,12 @@ export function drawInkShape(ctx: CanvasRenderingContext2D, shape: InkShapeItem)
     const r = Math.max(2, Math.min(w, h) / 2);
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    fillCurrentPathIfNeeded();
     ctx.stroke();
   } else if (kind === 'ellipse') {
     ctx.beginPath();
     ctx.ellipse(cx, cy, Math.max(2, w / 2), Math.max(2, h / 2), 0, 0, Math.PI * 2);
+    fillCurrentPathIfNeeded();
     ctx.stroke();
   } else if (kind === 'triangle') {
     ctx.beginPath();
@@ -600,6 +838,7 @@ export function drawInkShape(ctx: CanvasRenderingContext2D, shape: InkShapeItem)
     ctx.lineTo(minX + w, minY + h);
     ctx.lineTo(minX, minY + h);
     ctx.closePath();
+    fillCurrentPathIfNeeded();
     ctx.stroke();
   } else if (kind === 'right-triangle') {
     ctx.beginPath();
@@ -607,10 +846,12 @@ export function drawInkShape(ctx: CanvasRenderingContext2D, shape: InkShapeItem)
     ctx.lineTo(minX, minY + h);
     ctx.lineTo(minX + w, minY + h);
     ctx.closePath();
+    fillCurrentPathIfNeeded();
     ctx.stroke();
     // Ký hiệu góc vuông nhỏ ở góc trái dưới
     const sq = Math.min(14, w * 0.2, h * 0.2);
     if (sq > 4) {
+      ctx.setLineDash([]);
       ctx.beginPath();
       ctx.moveTo(minX, minY + h - sq);
       ctx.lineTo(minX + sq, minY + h - sq);
@@ -624,11 +865,12 @@ export function drawInkShape(ctx: CanvasRenderingContext2D, shape: InkShapeItem)
     ctx.lineTo(cx, minY + h);
     ctx.lineTo(minX, cy);
     ctx.closePath();
+    fillCurrentPathIfNeeded();
     ctx.stroke();
   } else if (kind === 'pentagon') {
-    drawPolygon(ctx, cx, cy, Math.max(2, w / 2), Math.max(2, h / 2), 5);
+    drawPolygon(ctx, cx, cy, Math.max(2, w / 2), Math.max(2, h / 2), 5, fillAlpha);
   } else if (kind === 'hexagon') {
-    drawPolygon(ctx, cx, cy, Math.max(2, w / 2), Math.max(2, h / 2), 6);
+    drawPolygon(ctx, cx, cy, Math.max(2, w / 2), Math.max(2, h / 2), 6, fillAlpha);
   }
 
   ctx.restore();
@@ -1837,15 +2079,77 @@ function drawMathTokensAt(
  * Vẽ một mục công thức / nhãn văn bản toán học trực tiếp lên Canvas 2D
  * (hỗ trợ phân số chồng tầng, căn thức, chỉ số trên/dưới, mũi tên vectơ, hệ phương trình ngoặc nhọn).
  */
+export function estimateCanvasTextItemBounds(textItem: InkTextItem): {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+} {
+  const raw = textItem.text.trim();
+  const lines = raw.split(/\\\\|\n/);
+  const maxLineChars = Math.max(
+    3,
+    ...lines.map((ln) => ln.replace(/\\[a-zA-Z]+/g, 'XX').replace(/[{}^_$]/g, '').length),
+  );
+  const hasTallFraction = /\\(?:d|t)?frac/.test(raw);
+  const lineStep = textItem.fontSize * (hasTallFraction ? 2.05 : 1.45);
+  const contentW = Math.max(44, Math.min(540, Math.round(maxLineChars * textItem.fontSize * 0.56)));
+  const contentH = Math.max(
+    Math.round(textItem.fontSize * 1.55),
+    Math.round(lines.length * lineStep),
+  );
+  const padX = textItem.boxStyle && textItem.boxStyle !== 'none' ? 12 : 6;
+  const padY = textItem.boxStyle && textItem.boxStyle !== 'none' ? 8 : 4;
+  return {
+    x: Math.round(textItem.x - padX),
+    y: Math.round(textItem.y - textItem.fontSize * 0.92 - padY),
+    width: Math.round(contentW + padX * 2),
+    height: Math.round(contentH + padY * 2),
+  };
+}
+
 export function drawFormattedMathTextOnCanvas(
   ctx: CanvasRenderingContext2D,
   textItem: InkTextItem,
+  darkPaper = false,
 ): void {
   ctx.save();
   let raw = textItem.text.trim();
   if (!raw) {
     ctx.restore();
     return;
+  }
+
+  if (textItem.boxStyle === 'box' || textItem.boxStyle === 'callout') {
+    const frame = estimateCanvasTextItemBounds(textItem);
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(frame.x, frame.y, frame.width, frame.height, 8);
+    if (textItem.boxStyle === 'callout') {
+      ctx.fillStyle = darkPaper ? 'rgba(30, 41, 59, 0.9)' : 'rgba(248, 250, 252, 0.96)';
+      ctx.fill();
+      ctx.save();
+      ctx.globalAlpha = darkPaper ? 0.22 : 0.12;
+      ctx.fillStyle = textItem.color;
+      ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = textItem.color;
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+
+      // Thanh nhấn dọc bên trái thẻ Callout
+      ctx.beginPath();
+      ctx.roundRect(frame.x, frame.y, 4, frame.height, [8, 0, 0, 8]);
+      ctx.fillStyle = textItem.color;
+      ctx.fill();
+    } else {
+      ctx.fillStyle = darkPaper ? 'rgba(20, 24, 31, 0.9)' : 'rgba(255, 255, 255, 0.95)';
+      ctx.fill();
+      ctx.strokeStyle = textItem.color;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   const autoMath =
@@ -2077,54 +2381,44 @@ export function renderInkPageToCanvas(
     );
   }
 
-  // 1. Ảnh đính kèm
-  for (const imgItem of page.images) {
-    const cached = opts.imageCache?.get(imgItem.id);
-    if (cached && cached.complete && cached.naturalWidth > 0) {
-      ctx.drawImage(cached, imgItem.x, imgItem.y, imgItem.width, imgItem.height);
-    }
-  }
-
   const hidden = opts.hiddenEraseIds;
 
-  // 2. Đồ thị hàm số
-  for (const graph of page.graphs) {
-    if (hidden?.has(graph.id)) continue;
-    renderFunctionGraphOnCanvas(ctx, graph, darkPaper);
-  }
-
-  // 2b. Bảng biến thiên & Bảng xét dấu
-  for (const table of page.variationTables ?? []) {
-    if (hidden?.has(table.id)) continue;
-    renderVariationTableOnCanvas(
-      ctx,
-      smartDarkBoard ? { ...table, color: mapColorForSmartDarkBoard(table.color, true) } : table,
-      darkPaper,
-    );
-  }
-
-  // 2c. Ứng dụng Tích phân (Diện tích phẳng 2D, Tròn xoay 3D & Thiết diện S(x))
-  for (const visual of page.integralVisuals ?? []) {
-    if (hidden?.has(visual.id)) continue;
-    renderIntegralVisual(ctx, visual, darkPaper);
-  }
-
-  // 3. Hình không gian 3D
-  for (const solid of page.solids3d) {
-    if (hidden?.has(solid.id)) continue;
-    renderSolid3DOnCanvas(
-      ctx,
-      smartDarkBoard ? { ...solid, color: mapColorForSmartDarkBoard(solid.color, true) } : solid,
-    );
-  }
-
-  // 4. Hình học 2D & đường thẳng / mũi tên
-  for (const shape of page.shapes) {
-    if (hidden?.has(shape.id)) continue;
-    drawInkShape(
-      ctx,
-      smartDarkBoard ? { ...shape, color: mapColorForSmartDarkBoard(shape.color, true) } : shape,
-    );
+  // 1 -> 4. Lớp đối tượng hình chèn sắp thứ tự linh hoạt theo zOrder (bảo toàn nét bút & công thức ở lớp trên cùng)
+  const sortedVisuals = collectSortedVisualLayerItems(page);
+  for (const entry of sortedVisuals) {
+    if (hidden?.has(entry.item.id)) continue;
+    if (entry.kind === 'image') {
+      const cached = opts.imageCache?.get(entry.item.id);
+      if (cached && cached.complete && cached.naturalWidth > 0) {
+        drawInkImageItem(ctx, entry.item, cached, darkPaper);
+      }
+    } else if (entry.kind === 'graph') {
+      renderFunctionGraphOnCanvas(ctx, entry.item, darkPaper);
+    } else if (entry.kind === 'variationTable') {
+      renderVariationTableOnCanvas(
+        ctx,
+        smartDarkBoard
+          ? { ...entry.item, color: mapColorForSmartDarkBoard(entry.item.color, true) }
+          : entry.item,
+        darkPaper,
+      );
+    } else if (entry.kind === 'integralVisual') {
+      renderIntegralVisual(ctx, entry.item, darkPaper);
+    } else if (entry.kind === 'solid3d') {
+      renderSolid3DOnCanvas(
+        ctx,
+        smartDarkBoard
+          ? { ...entry.item, color: mapColorForSmartDarkBoard(entry.item.color, true) }
+          : entry.item,
+      );
+    } else if (entry.kind === 'shape') {
+      drawInkShape(
+        ctx,
+        smartDarkBoard
+          ? { ...entry.item, color: mapColorForSmartDarkBoard(entry.item.color, true) }
+          : entry.item,
+      );
+    }
   }
 
   // 4b. Lớp Hình học động GeoGebra (Điểm, Tỉ lệ, Trung điểm, Giao điểm, Đường cao/Vuông góc/Song song, Đường tròn, Elip, Đa giác/Mặt phẳng)
@@ -2160,6 +2454,7 @@ export function renderInkPageToCanvas(
         smartDarkBoard
           ? { ...textItem, color: mapColorForSmartDarkBoard(textItem.color, true) }
           : textItem,
+        darkPaper,
       );
     }
   }
