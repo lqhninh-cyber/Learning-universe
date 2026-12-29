@@ -421,6 +421,127 @@ export const MATH1302_MOCK_EXAM_2: ExamPaper = {
   ],
 };
 
+export const MATH1302_SAMPLE_EXAM_PAPER: ExamPaper = {
+  id: 'hhave-de-minh-hoa',
+  year: 'Đề minh họa học phần',
+  semester: 'Đề minh họa',
+  allowedMaterials: 'Không sử dụng tài liệu',
+  durationMinutes: 90,
+  questionPrefix: 'Bài',
+  title: 'Đề minh họa — Hình học Affine và Euclid',
+  description:
+    'Đề minh họa kết thúc học phần Hình học Affine và Euclid gồm 5 bài tự luận (2.0 điểm/bài, tổng 10.0 điểm): hình chiếu vuông góc trong $E^5$, phương tiệm cận đường bậc hai trong $A^2$, rút gọn chính tắc siêu mặt bậc hai trong $E^3$, công thức số chiều phẳng tổng trong $A^n$ và phân loại afin 9 đường bậc hai trong $A^2$.',
+  isMockExam: true,
+  mockBannerLabel: 'ĐỀ MINH HỌA HỌC PHẦN — HÌNH HỌC AFFINE VÀ EUCLID (5 BÀI · 10.0 ĐIỂM)',
+  sheetHeader: {
+    leftLines: ['TÀI LIỆU ÔN TẬP HỌC PHẦN', 'HÌNH HỌC AFFINE VÀ EUCLID', 'Đề minh họa'],
+    rightTitle: 'ĐỀ MINH HỌA THI KẾT THÚC HỌC PHẦN',
+    rightSubtitle: 'HÌNH HỌC AFFINE VÀ EUCLID',
+    metaRows: [
+      'Cấu trúc: 5 bài tự luận (2.0 điểm/bài — Tổng 10.0 điểm)',
+      'Thời gian làm bài gợi ý: 90 phút',
+    ],
+  },
+  endMarker: '--- HẾT ---',
+  sheetNotesHeading: 'Lưu ý:',
+  sheetNotes: MATH1302_HK1_2026_SHEET_NOTES,
+  problems: [
+    {
+      id: 'hhave-de-minh-hoa-b1',
+      number: 1,
+      points: 2.0,
+      labelPrefix: 'Bài',
+      sheetHeading: 'Bài 1 (2.0 điểm).',
+      inlineSheetHeading: true,
+      solutionRubric:
+        'Rút gọn hệ và xác định cơ sở của $\\vec{\\alpha}^\\perp$: 0.5 điểm · Lập và giải đúng hệ tìm tham số $u, v$: 1.0 điểm · Kết luận đúng tọa độ hình chiếu vuông góc $H$: 0.5 điểm.',
+      statement:
+        'Trong không gian Euclid $E^5$, tìm tọa độ hình chiếu vuông góc của điểm $M(5; 4; 3; 2; 1)$ trên cái phẳng $\\alpha$ được cho bởi phương trình tổng quát sau:\n$$\n\\begin{cases} 5x_1 + 6x_2 - 2x_3 + 7x_4 + 4x_5 - 3 = 0, \\\\ 2x_1 + 3x_2 - x_3 + 4x_4 + 2x_5 - 6 = 0. \\end{cases}\n$$',
+      hint: 'Rút gọn hệ phương trình của $\\alpha$ bằng phép lấy $(1) - 2 \\cdot (2)$ để được vectơ pháp tuyến gọn $\\vec{m}_1 = (1, 0, 0, -1, 0)$, rồi viết hình chiếu vuông góc $H = M - u\\vec{m}_1 - v\\vec{m}_2 \\in \\alpha$.',
+      solution:
+        '**Bước 1. Rút gọn hệ phương trình của phẳng $\\alpha$ và xác định cơ sở của $\\vec{\\alpha}^\\perp$.**\nLấy phương trình thứ nhất trừ đi $2$ lần phương trình thứ hai, ta đưa hệ phương trình của $\\alpha$ về dạng tương đương gọn hơn:\n$$\n\\begin{cases} x_1 - x_4 + 9 = 0, \\\\ 2x_1 + 3x_2 - x_3 + 4x_4 + 2x_5 - 6 = 0. \\end{cases}\n$$\nTrong mục tiêu trực chuẩn của $E^5$, không gian vectơ bù trực giao $\\vec{\\alpha}^\\perp$ có cơ sở gồm hai vectơ pháp tuyến:\n$$\n\\vec{m}_1 = (1, 0, 0, -1, 0), \\qquad \\vec{m}_2 = (2, 3, -1, 4, 2).\n$$\nTa tính các tích vô hướng giữa chúng:\n$$\n\\langle \\vec{m}_1, \\vec{m}_1 \\rangle = 1^2 + (-1)^2 = 2, \\qquad \\langle \\vec{m}_1, \\vec{m}_2 \\rangle = 1 \\cdot 2 + (-1) \\cdot 4 = -2,\n$$\n$$\n\\langle \\vec{m}_2, \\vec{m}_2 \\rangle = 2^2 + 3^2 + (-1)^2 + 4^2 + 2^2 = 34.\n$$\nĐịnh thức Gram của $\\{\\vec{m}_1, \\vec{m}_2\\}$ là $\\det G = 2 \\cdot 34 - (-2)^2 = 64 \\ne 0$, khẳng định hai vectơ độc lập tuyến tính.\n\n**Bước 2. Thiết lập điều kiện hình chiếu vuông góc $H$.**\nGọi $H$ là hình chiếu vuông góc của $M(5; 4; 3; 2; 1)$ trên $\\alpha$. Khi đó $H \\in \\alpha$ và $\\overrightarrow{HM} \\in \\vec{\\alpha}^\\perp$, nên tồn tại duy nhất $u, v \\in \\mathbb{R}$ sao cho $\\overrightarrow{HM} = u\\vec{m}_1 + v\\vec{m}_2$, tức là $H = M - u\\vec{m}_1 - v\\vec{m}_2$:\n$$\n\\begin{cases} x_1 = 5 - u - 2v \\\\ x_2 = 4 - 3v \\\\ x_3 = 3 + v \\\\ x_4 = 2 + u - 4v \\\\ x_5 = 1 - 2v. \\end{cases}\n$$\nGiá trị hai vế trái của hệ rút gọn tại điểm $M(5; 4; 3; 2; 1)$ lần lượt là:\n- $5 - 2 + 9 = 12$.\n- $2(5) + 3(4) - 3 + 4(2) + 2(1) - 6 = 23$.\n\nThay tọa độ của $H$ vào hệ rút gọn của $\\alpha$, ta thu được hệ phương trình theo $u, v$:\n$$\n\\begin{cases} 12 - \\langle \\vec{m}_1, \\vec{m}_1 \\rangle u - \\langle \\vec{m}_1, \\vec{m}_2 \\rangle v = 0 \\\\ 23 - \\langle \\vec{m}_2, \\vec{m}_1 \\rangle u - \\langle \\vec{m}_2, \\vec{m}_2 \\rangle v = 0 \\end{cases} \\iff \\begin{cases} 2u - 2v = 12 \\\\ -2u + 34v = 23. \\end{cases}\n$$\nCộng hai phương trình vế theo vế được $32v = 35 \\implies v = \\dfrac{35}{32}$, suy ra $u = v + 6 = \\dfrac{35}{32} + 6 = \\dfrac{227}{32}$.\n\n**Bước 3. Tính tọa độ hình chiếu vuông góc $H$.**\nThay $u = \\dfrac{227}{32}$ và $v = \\dfrac{35}{32}$ vào công thức tọa độ của $H$:\n$$\n\\begin{aligned}\nx_1 &= 5 - \\frac{227}{32} - 2 \\cdot \\frac{35}{32} = \\frac{160 - 227 - 70}{32} = -\\frac{137}{32}, \\\\\nx_2 &= 4 - 3 \\cdot \\frac{35}{32} = \\frac{128 - 105}{32} = \\frac{23}{32}, \\\\\nx_3 &= 3 + \\frac{35}{32} = \\frac{131}{32}, \\\\\nx_4 &= 2 + \\frac{227}{32} - 4 \\cdot \\frac{35}{32} = \\frac{64 + 227 - 140}{32} = \\frac{151}{32}, \\\\\nx_5 &= 1 - 2 \\cdot \\frac{35}{32} = -\\frac{38}{32} = -\\frac{19}{16}.\n\\end{aligned}\n$$\nVậy hình chiếu vuông góc cần tìm là:\n$$\nH\\left(-\\frac{137}{32};\\; \\frac{23}{32};\\; \\frac{131}{32};\\; \\frac{151}{32};\\; -\\frac{19}{16}\\right).\n$$',
+    },
+    {
+      id: 'hhave-de-minh-hoa-b2',
+      number: 2,
+      points: 2.0,
+      labelPrefix: 'Bài',
+      sheetHeading: 'Bài 2 (2.0 điểm).',
+      inlineSheetHeading: true,
+      solutionRubric:
+        'Xác định đúng dạng toàn phương bậc hai $\\varphi(u_1, u_2)$ và điều kiện phương tiệm cận: 0.75 điểm · Phân tích nhân tử và giải đúng hai phương tiệm cận: 1.25 điểm.',
+      statement:
+        'Trong $A^2$ hãy tìm phương tiệm cận của đường bậc hai $(S)$ có phương trình đối với một mục tiêu afin cho trước là:\n$$\n3x^2 - 2xy - y^2 + 2x - 4y + 1 = 0.\n$$',
+      hint: 'Vectơ $\\vec{u} = (u_1, u_2) \\ne (0, 0)$ xác định một phương tiệm cận của $(S)$ khi và chỉ khi $\\varphi(u_1, u_2) = 0$, với $\\varphi$ là phần dạng toàn phương bậc hai của phương trình $(S)$.',
+      solution:
+        'Phần dạng toàn phương bậc hai của đường bậc hai $(S)$ trong mục tiêu afin đã cho là:\n$$\n\\varphi(u_1, u_2) = 3u_1^2 - 2u_1 u_2 - u_2^2.\n$$\nTheo định nghĩa, một vectơ khác không $\\vec{u} = (u_1, u_2) \\ne (0, 0)$ xác định một phương tiệm cận của $(S)$ khi và chỉ khi $\\varphi(u_1, u_2) = 0$. Ta phân tích thành nhân tử:\n$$\n\\varphi(u_1, u_2) = 3u_1^2 - 2u_1 u_2 - u_2^2 = (u_1 - u_2)(3u_1 + u_2) = 0\n$$\n$$\n\\iff u_2 = u_1 \\quad \\text{hoặc} \\quad u_2 = -3u_1.\n$$\n- Với $u_2 = u_1$ (chọn $u_1 = 1$), ta được vectơ chỉ phương $\\vec{u} = (1, 1)$.\n- Với $u_2 = -3u_1$ (chọn $u_1 = 1$), ta được vectơ chỉ phương $\\vec{v} = (1, -3)$.\n\n**Kết luận:** Đường bậc hai $(S)$ có đúng hai phương tiệm cận phân biệt, lần lượt sinh bởi các vectơ $\\vec{u} = (1, 1)$ và $\\vec{v} = (1, -3)$, tức là hai không gian vectơ con một chiều $\\operatorname{Span}\\{(1, 1)\\}$ và $\\operatorname{Span}\\{(1, -3)\\}$.',
+    },
+    {
+      id: 'hhave-de-minh-hoa-b3',
+      number: 3,
+      points: 2.0,
+      labelPrefix: 'Bài',
+      sheetHeading: 'Bài 3 (2.0 điểm).',
+      inlineSheetHeading: true,
+      solutionRubric:
+        "Tìm đúng trị riêng và cơ sở trực chuẩn mới $\\{\\vec{e}_1', \\vec{e}_2', \\vec{e}_3'\\}$: 1.0 điểm · Đổi tọa độ trực giao, tịnh tiến tìm gốc $O'$: 0.5 điểm · Viết đúng phương trình chính tắc và nêu dạng mặt: 0.5 điểm.",
+      statement:
+        'Trong $E^3$ với mục tiêu trực chuẩn $\\{O; \\vec{e}_1, \\vec{e}_2, \\vec{e}_3\\}$, cho siêu mặt bậc hai $(S)$ có phương trình:\n$$\nx_1^2 + x_2^2 + 4x_3^2 + 2x_1 x_2 + 4x_1 x_3 + 4x_2 x_3 - 6x_3 + 1 = 0.\n$$\nHãy tìm mục tiêu trực chuẩn sao cho $(S)$ có dạng chính tắc và viết phương trình chính tắc đó.',
+      hint: "Lập ma trận đối xứng $A$ của dạng toàn phương (hạng $1$), tìm trị riêng $\\lambda_1 = 6$, $\\lambda_2 = \\lambda_3 = 0$, dựng cơ sở trực chuẩn thuận $\\{\\vec{e}_1', \\vec{e}_2', \\vec{e}_3'\\}$ sao cho $\\vec{e}_2'$ khử hệ số tuyến tính theo biến thứ ba, rồi tịnh tiến gốc về $O'$.",
+      solution:
+        "**Bước 1. Tìm trị riêng và dựng cơ sở trực chuẩn mới.**\nMa trận đối xứng của dạng toàn phương bậc hai là:\n$$\nA = \\begin{pmatrix} 1 & 1 & 2 \\\\ 1 & 1 & 2 \\\\ 2 & 2 & 4 \\end{pmatrix}\n$$\n(dễ thấy $\\operatorname{rank} A = 1$ và $\\operatorname{tr} A = 6$). Phương trình đặc trưng của $A$ là:\n$$\n\\det(A - \\lambda I) = -\\lambda^2(\\lambda - 6) = 0 \\implies \\lambda_1 = 6 \\text{ (bội } 1\\text{)}, \\quad \\lambda_2 = \\lambda_3 = 0 \\text{ (bội } 2\\text{)}.\n$$\n- **Ứng với $\\lambda_1 = 6$:** Giải $(A - 6I)\\vec{v} = \\vec{0}$ thu được vectơ riêng $(1, 1, 2)$. Chuẩn hóa ta được:\n$$\n\\vec{e}_1' = \\left(\\frac{1}{\\sqrt{6}},\\; \\frac{1}{\\sqrt{6}},\\; \\frac{2}{\\sqrt{6}}\\right).\n$$\n- **Ứng với $\\lambda_2 = \\lambda_3 = 0$:** Không gian riêng là mặt phẳng $\\ker A : x_1 + x_2 + 2x_3 = 0$. Để khử ngay biến $y_3$ khỏi phần tuyến tính $-6x_3$, ta chọn $\\vec{e}_2' \\in \\ker A$ cùng phương với hình chiếu vuông góc của vectơ $(0, 0, 1)$ lên $\\ker A$:\n$$\n(0, 0, 1) - \\frac{2}{6}(1, 1, 2) = \\left(-\\frac{1}{3},\\; -\\frac{1}{3},\\; \\frac{1}{3}\\right) \\implies \\vec{e}_2' = \\left(-\\frac{1}{\\sqrt{3}},\\; -\\frac{1}{\\sqrt{3}},\\; \\frac{1}{\\sqrt{3}}\\right).\n$$\nChọn $\\vec{e}_3' = \\vec{e}_1' \\times \\vec{e}_2'$ (vuông góc với cả $\\vec{e}_1', \\vec{e}_2'$ và đảm bảo $\\det P = +1$):\n$$\n\\vec{e}_3' = \\left(\\frac{1}{\\sqrt{2}},\\; -\\frac{1}{\\sqrt{2}},\\; 0\\right).\n$$\n\n**Bước 2. Phép đổi tọa độ trực giao $X = P Y$.**\nVới ma trận trực giao $P = \\begin{pmatrix} \\frac{1}{\\sqrt{6}} & -\\frac{1}{\\sqrt{3}} & \\frac{1}{\\sqrt{2}} \\\\ \\frac{1}{\\sqrt{6}} & -\\frac{1}{\\sqrt{3}} & -\\frac{1}{\\sqrt{2}} \\\\ \\frac{2}{\\sqrt{6}} & \\frac{1}{\\sqrt{3}} & 0 \\end{pmatrix}$ ($\\det P = +1$), ta có:\n$$\nx_3 = \\frac{2}{\\sqrt{6}}\\,y_1 + \\frac{1}{\\sqrt{3}}\\,y_2.\n$$\nThay vào phương trình của $(S)$ (phần bậc hai trở thành $\\lambda_1 y_1^2 = 6y_1^2$ và $-6x_3 = -2\\sqrt{6}\\,y_1 - 2\\sqrt{3}\\,y_2$):\n$$\n6y_1^2 - 2\\sqrt{6}\\,y_1 - 2\\sqrt{3}\\,y_2 + 1 = 0 \\iff 6\\left(y_1 - \\frac{1}{\\sqrt{6}}\\right)^2 - 2\\sqrt{3}\\,y_2 = 0.\n$$\n\n**Bước 3. Phép tịnh tiến gốc tọa độ và kết luận.**\nThực hiện phép tịnh tiến hệ trục:\n$$\n\\begin{cases} X_1 = y_1 - \\dfrac{1}{\\sqrt{6}} \\\\ X_2 = y_2 \\\\ X_3 = y_3. \\end{cases}\n$$\nGốc tọa độ mới $O'$ ứng với $(y_1, y_2, y_3) = \\left(\\dfrac{1}{\\sqrt{6}}, 0, 0\\right)$ có tọa độ trong mục tiêu ban đầu là:\n$$\nO' = O + \\frac{1}{\\sqrt{6}}\\vec{e}_1' = \\left(\\frac{1}{6};\\; \\frac{1}{6};\\; \\frac{1}{3}\\right).\n$$\n**Kết luận:** Trong mục tiêu trực chuẩn $\\{O'; \\vec{e}_1', \\vec{e}_2', \\vec{e}_3'\\}$ với\n$$\nO'\\left(\\frac{1}{6};\\; \\frac{1}{6};\\; \\frac{1}{3}\\right), \\quad \\vec{e}_1' = \\left(\\frac{1}{\\sqrt{6}}, \\frac{1}{\\sqrt{6}}, \\frac{2}{\\sqrt{6}}\\right), \\quad \\vec{e}_2' = \\left(-\\frac{1}{\\sqrt{3}}, -\\frac{1}{\\sqrt{3}}, \\frac{1}{\\sqrt{3}}\\right), \\quad \\vec{e}_3' = \\left(\\frac{1}{\\sqrt{2}}, -\\frac{1}{\\sqrt{2}}, 0\\right),\n$$\nsiêu mặt bậc hai $(S)$ có phương trình chính tắc:\n$$\nX_1^2 = \\frac{\\sqrt{3}}{3}\\,X_2\n$$\n(đây là **mặt trụ parabol** với tham số $p = \\dfrac{\\sqrt{3}}{6}$).",
+    },
+    {
+      id: 'hhave-de-minh-hoa-b4',
+      number: 4,
+      points: 2.0,
+      labelPrefix: 'Bài',
+      sheetHeading: 'Bài 4 (2.0 điểm).',
+      inlineSheetHeading: true,
+      partDelimiter: ')',
+      solutionRubric:
+        'Ý a: 0.75 điểm (chứng minh $\\overrightarrow{\\alpha + \\beta} = \\vec{\\alpha} + \\vec{\\beta}$, $\\overrightarrow{\\alpha \\cap \\beta} = \\vec{\\alpha} \\cap \\vec{\\beta}$ và áp dụng Grassmann) · Ý b: 1.25 điểm (chứng minh $\\overrightarrow{\\alpha + \\beta} = \\vec{\\alpha} + \\vec{\\beta} + \\operatorname{Span}\\{\\overrightarrow{AB}\\}$ và phản chứng $\\overrightarrow{AB} \\notin \\vec{\\alpha} + \\vec{\\beta}$).',
+      statement:
+        'Trong không gian afin $A^n$, cho hai cái phẳng $\\alpha$ và $\\beta$ lần lượt có phương là $\\vec{\\alpha}$ và $\\vec{\\beta}$. Chứng minh rằng:',
+      parts: [
+        {
+          label: 'a',
+          points: 0.75,
+          statement:
+            'Nếu $\\alpha$ và $\\beta$ cắt nhau thì $\\dim(\\alpha + \\beta) = \\dim \\alpha + \\dim \\beta - \\dim(\\alpha \\cap \\beta)$.',
+          hint: 'Chọn một điểm chung $O \\in \\alpha \\cap \\beta$, xác định phương của $\\alpha \\cap \\beta$ và $\\alpha + \\beta$ rồi áp dụng công thức Grassmann cho hai không gian vectơ con $\\vec{\\alpha}, \\vec{\\beta}$.',
+          solution:
+            'Vì $\\alpha$ và $\\beta$ cắt nhau nên $\\alpha \\cap \\beta \\ne \\emptyset$. Chọn cố định một điểm chung $O \\in \\alpha \\cap \\beta$.\n\n- **Xác định phương của $\\alpha \\cap \\beta$:** Với mọi điểm $M \\in A^n$, ta có:\n$$\nM \\in \\alpha \\cap \\beta \\iff (M \\in \\alpha \\text{ và } M \\in \\beta) \\iff (\\overrightarrow{OM} \\in \\vec{\\alpha} \\text{ và } \\overrightarrow{OM} \\in \\vec{\\beta}) \\iff \\overrightarrow{OM} \\in \\vec{\\alpha} \\cap \\vec{\\beta}.\n$$\nDo đó $\\alpha \\cap \\beta$ là phẳng đi qua $O$ có phương $\\overrightarrow{\\alpha \\cap \\beta} = \\vec{\\alpha} \\cap \\vec{\\beta}$, suy ra $\\dim(\\alpha \\cap \\beta) = \\dim(\\vec{\\alpha} \\cap \\vec{\\beta})$.\n\n- **Xác định phương của phẳng tổng $\\alpha + \\beta$:** Xét phẳng $\\gamma$ đi qua $O$ có phương $\\vec{\\alpha} + \\vec{\\beta}$. Vì $O \\in \\alpha \\cap \\beta$ và $\\vec{\\alpha}, \\vec{\\beta} \\subseteq \\vec{\\alpha} + \\vec{\\beta}$ nên $\\alpha \\subseteq \\gamma$ và $\\beta \\subseteq \\gamma$, suy ra $\\alpha + \\beta \\subseteq \\gamma$. Ngược lại, mọi phẳng chứa cả $\\alpha$ và $\\beta$ đều đi qua $O$ và có phương chứa cả $\\vec{\\alpha}$ lẫn $\\vec{\\beta}$, do đó chứa $\\vec{\\alpha} + \\vec{\\beta}$, tức là chứa $\\gamma$. Vậy $\\alpha + \\beta = \\gamma$, hay $\\overrightarrow{\\alpha + \\beta} = \\vec{\\alpha} + \\vec{\\beta}$.\n\n- **Áp dụng công thức Grassmann** cho hai không gian vectơ con $\\vec{\\alpha}, \\vec{\\beta}$ của $\\overrightarrow{A^n}$:\n$$\n\\dim(\\alpha + \\beta) = \\dim(\\vec{\\alpha} + \\vec{\\beta}) = \\dim \\vec{\\alpha} + \\dim \\vec{\\beta} - \\dim(\\vec{\\alpha} \\cap \\vec{\\beta}) = \\dim \\alpha + \\dim \\beta - \\dim(\\alpha \\cap \\beta).\n$$',
+        },
+        {
+          label: 'b',
+          points: 1.25,
+          statement:
+            'Nếu $\\alpha$ và $\\beta$ không cắt nhau thì $\\dim(\\alpha + \\beta) = \\dim \\alpha + \\dim \\beta - \\dim(\\vec{\\alpha} \\cap \\vec{\\beta}) + 1$.',
+          hint: 'Lấy $A \\in \\alpha$, $B \\in \\beta$, chứng minh $\\overrightarrow{\\alpha + \\beta} = \\vec{\\alpha} + \\vec{\\beta} + \\operatorname{Span}\\{\\overrightarrow{AB}\\}$ và dùng phản chứng để chỉ ra $\\overrightarrow{AB} \\notin \\vec{\\alpha} + \\vec{\\beta}$.',
+          solution:
+            'Vì $\\alpha$ và $\\beta$ là các phẳng khác rỗng, ta lấy $A \\in \\alpha$ và $B \\in \\beta$.\n\n**Bước 1. Chứng minh $\\overrightarrow{\\alpha + \\beta} = \\vec{\\alpha} + \\vec{\\beta} + \\operatorname{Span}\\{\\overrightarrow{AB}\\}$.**\nĐặt $W = \\vec{\\alpha} + \\vec{\\beta} + \\operatorname{Span}\\{\\overrightarrow{AB}\\}$ và gọi $\\gamma$ là phẳng đi qua $A$ có phương $W$.\n- Do $A \\in \\gamma$ và $\\vec{\\alpha} \\subseteq W$ nên $\\alpha \\subseteq \\gamma$.\n- Do $\\overrightarrow{AB} \\in W$ nên $B \\in \\gamma$; kết hợp $\\vec{\\beta} \\subseteq W$ suy ra $\\beta \\subseteq \\gamma$.\nSuy ra $\\alpha + \\beta \\subseteq \\gamma$. Ngược lại, mọi phẳng chứa cả $\\alpha$ và $\\beta$ đều chứa $A, B$ cùng hai phương $\\vec{\\alpha}, \\vec{\\beta}$, nên phương của nó phải chứa $\\vec{\\alpha}$, $\\vec{\\beta}$ và $\\overrightarrow{AB}$, tức là chứa $W$. Vì vậy $\\alpha + \\beta = \\gamma$ và $\\overrightarrow{\\alpha + \\beta} = \\vec{\\alpha} + \\vec{\\beta} + \\operatorname{Span}\\{\\overrightarrow{AB}\\}$.\n\n**Bước 2. Chứng minh $\\overrightarrow{AB} \\notin \\vec{\\alpha} + \\vec{\\beta}$ bằng phản chứng.**\nGiả sử trái lại rằng $\\overrightarrow{AB} \\in \\vec{\\alpha} + \\vec{\\beta}$. Khi đó tồn tại $\\vec{u} \\in \\vec{\\alpha}$ và $\\vec{v} \\in \\vec{\\beta}$ sao cho $\\overrightarrow{AB} = \\vec{u} + \\vec{v}$.\nXét điểm $C = A + \\vec{u}$ (tức $\\overrightarrow{AC} = \\vec{u} \\in \\vec{\\alpha}$), suy ra $C \\in \\alpha$. Mặt khác:\n$$\n\\overrightarrow{BC} = \\overrightarrow{BA} + \\overrightarrow{AC} = -(\\vec{u} + \\vec{v}) + \\vec{u} = -\\vec{v} \\in \\vec{\\beta},\n$$\nsuy ra $C \\in \\beta$. Khi đó $C \\in \\alpha \\cap \\beta$, mâu thuẫn với giả thiết $\\alpha \\cap \\beta = \\emptyset$. Vậy $\\overrightarrow{AB} \\notin \\vec{\\alpha} + \\vec{\\beta}$.\n\n**Bước 3. Kết luận công thức số chiều.**\nVì $\\overrightarrow{AB} \\notin \\vec{\\alpha} + \\vec{\\beta}$ nên tổng $(\\vec{\\alpha} + \\vec{\\beta}) + \\operatorname{Span}\\{\\overrightarrow{AB}\\}$ là tổng trực tiếp, kéo theo:\n$$\n\\dim(\\alpha + \\beta) = \\dim(\\vec{\\alpha} + \\vec{\\beta}) + 1.\n$$\nÁp dụng công thức Grassmann cho hai không gian vectơ con $\\vec{\\alpha}$ và $\\vec{\\beta}$, ta được:\n$$\n\\dim(\\alpha + \\beta) = \\dim \\vec{\\alpha} + \\dim \\vec{\\beta} - \\dim(\\vec{\\alpha} \\cap \\vec{\\beta}) + 1 = \\dim \\alpha + \\dim \\beta - \\dim(\\vec{\\alpha} \\cap \\vec{\\beta}) + 1.\n$$',
+        },
+      ],
+    },
+    {
+      id: 'hhave-de-minh-hoa-b5',
+      number: 5,
+      points: 2.0,
+      labelPrefix: 'Bài',
+      sheetHeading: 'Bài 5 (2.0 điểm).',
+      inlineSheetHeading: true,
+      solutionRubric:
+        'Nêu nguyên tắc rút gọn về ba dạng chuẩn tắc (I), (II), (III) với bất biến $(r, k)$: 0.5 điểm · Liệt kê đúng và đủ 9 phương trình chuẩn tắc cùng tên gọi tương ứng: 1.5 điểm.',
+      statement:
+        'Trong không gian afin $A^2$, siêu mặt bậc hai còn được gọi là đường bậc hai và có phương trình tổng quát là:\n$$\na_{11}x_1^2 + a_{22}x_2^2 + 2a_{12}x_1 x_2 + 2a_1 x_1 + 2a_2 x_2 + a_0 = 0.\n$$\nDựa vào phương trình chuẩn tắc của chúng, hãy phân loại đường bậc hai sau đây và nêu tên gọi tương ứng.',
+      hint: 'Dùng phép đổi mục tiêu afin đưa đường bậc hai về đúng một trong ba dạng chuẩn tắc (I), (II), (III) theo hạng phần bậc hai $r \\in \\{1, 2\\}$ và chỉ số quán tính âm $k$, liệt kê đủ 9 loại đường bậc hai trong $A^2$.',
+      solution:
+        'Trong không gian afin thực $A^2$, xét đường bậc hai $(S)$ có phương trình tổng quát (với hạng ma trận phần toàn phương $r = \\operatorname{rank} A \\in \\{1, 2\\}$). Bằng phép đổi mục tiêu afin thích hợp (chéo hóa dạng toàn phương, tịnh tiến gốc tọa độ và đổi tỉ lệ trục), mọi đường bậc hai đều đưa được về đúng **1 trong 3 dạng chuẩn tắc** với cặp bất biến afin $(r, k)$:\n- **Dạng (I):** $-x_1^2 - \\dots - x_k^2 + x_{k+1}^2 + \\dots + x_r^2 = 1$\n- **Dạng (II):** $-x_1^2 - \\dots - x_k^2 + x_{k+1}^2 + \\dots + x_r^2 = 0$\n- **Dạng (III):** $x_1^2 = 2x_2$ (hay tương đương $x_1^2 - x_2 = 0$, ứng với $r = 1 < 2$).\n\nTừ đó thu được bảng phân loại afin đầy đủ gồm **9 loại đường bậc hai** trong $A^2$:\n\n| STT | Phương trình chuẩn tắc (dạng $= 0$) | Dạng chuẩn tắc / $(r, k)$ | Tên gọi tương ứng |\n| :-: | :--------------------------------- | :-----------------------: | :---------------- |\n| 1 | $x_1^2 + x_2^2 - 1 = 0$ | (I), $(2, 0)$ | **Elip** (đường elip thực) |\n| 2 | $x_1^2 + x_2^2 + 1 = 0$ | (I), $(2, 2)$ | **Elip ảo** (đường elip ảo) |\n| 3 | $x_1^2 + x_2^2 = 0$ | (II), $(2, 0)$ | **Cặp đường thẳng ảo cắt nhau** (tại một điểm thực) |\n| 4 | $x_1^2 - x_2^2 - 1 = 0$ | (I), $(2, 1)$ | **Hypebol** (đường hypebol) |\n| 5 | $x_1^2 - x_2^2 = 0$ | (II), $(2, 1)$ | **Cặp đường thẳng thực cắt nhau** |\n| 6 | $x_1^2 - x_2 = 0$ *(hoặc $x_1^2 - 2x_2 = 0$)* | (III), $(1, 0)$ | **Parabol** (đường parabol) |\n| 7 | $x_1^2 - 1 = 0$ | (I), $(1, 0)$ | **Cặp đường thẳng thực song song** (phân biệt) |\n| 8 | $x_1^2 + 1 = 0$ | (I), $(1, 1)$ | **Cặp đường thẳng ảo song song** |\n| 9 | $x_1^2 = 0$ | (II), $(1, 0)$ | **Cặp đường thẳng (thực) trùng nhau** |\n\n*Lưu ý:* Hai đường bậc hai trong $A^2$ tương đương afin với nhau khi và chỉ khi chúng có cùng phương trình chuẩn tắc (thuộc cùng một trong 9 loại trên).',
+    },
+  ],
+};
+
 export const MATH1302_EXAM_BANK: CourseExamBank = {
   subjectSlug: 'hinh-hoc-affine',
   courseCode: 'MATH1302',
@@ -549,5 +670,5 @@ export const MATH1302_EXAM_BANK: CourseExamBank = {
       },
     ],
   },
-  mockExams: [MATH1302_MOCK_EXAM_1, MATH1302_MOCK_EXAM_2],
+  mockExams: [MATH1302_MOCK_EXAM_1, MATH1302_MOCK_EXAM_2, MATH1302_SAMPLE_EXAM_PAPER],
 };

@@ -176,13 +176,15 @@ describe('Ngân hàng Đề thi & Lời giải MATH1301 & MATH1302', () => {
     const banks: readonly CourseExamBank[] = [MATH1301_EXAM_BANK, MATH1302_EXAM_BANK];
 
     expect(MATH1301_EXAM_BANK.officialExams).toHaveLength(1);
+    expect(MATH1301_EXAM_BANK.mockExams).toHaveLength(2);
     expect(MATH1302_EXAM_BANK.officialExams).toHaveLength(2);
+    expect(MATH1302_EXAM_BANK.mockExams).toHaveLength(3);
 
     for (const bank of banks) {
-      // Tách bạch đề chính thức thực tế và 02 đề biên soạn ôn tập
+      // Tách bạch đề chính thức thực tế và các đề minh họa / đề biên soạn ôn tập
       expect(bank.officialExams.length).toBeGreaterThanOrEqual(1);
       expect(bank.officialExams.every((p) => !p.isMockExam)).toBe(true);
-      expect(bank.mockExams).toHaveLength(2);
+      expect(bank.mockExams.length).toBeGreaterThanOrEqual(2);
       expect(bank.mockExams.every((p) => p.isMockExam === true)).toBe(true);
 
       // Thang điểm các đề phải đúng 10.0 điểm
@@ -435,8 +437,8 @@ describe('Ngân hàng Đề thi & Lời giải MATH1301 & MATH1302', () => {
       </MotionProvider>,
     );
 
-    // Đồng bộ bộ đếm: 2 đề chính thức (3 bài + 5 bài) + 2 đề ôn tập (3 bài + 3 bài) = 4 Bộ đề · 14 Bài toán tự luận
-    expect(screen.getByText('4 Bộ đề · 14 Bài toán tự luận')).toBeInTheDocument();
+    // Đồng bộ bộ đếm: 2 đề chính thức (3 + 5 bài) + 3 đề minh họa/ôn tập (3 + 3 + 5 bài) = 5 Bộ đề · 19 Bài toán tự luận
+    expect(screen.getByText('5 Bộ đề · 19 Bài toán tự luận')).toBeInTheDocument();
     expect(screen.getByText('Chọn đề thi chính thức')).toBeInTheDocument();
 
     // Chuyển sang Đề chính thức HK1 (2025 - 2026) Đợt thi 2026
@@ -477,6 +479,42 @@ describe('Ngân hàng Đề thi & Lời giải MATH1301 & MATH1302', () => {
     expect(
       screen.getByText(/Khai triển định thức vừa thu được theo cột cuối cùng/i),
     ).toBeInTheDocument();
+    expect(screen.getAllByText(/Thang điểm tham khảo:/).length).toBe(5);
+  }, 30000);
+
+  it('MATH1302: hiển thị Đề minh họa (5 bài × 2.0đ) trong Tab 3 kèm lời giải chi tiết đã kiểm chứng', async () => {
+    const user = userEvent.setup();
+    renderCourseDetailRoute('/courses/hinh-hoc-affine');
+
+    const mainTab = await screen.findByRole('tab', { name: /^Ôn tập$/i });
+    await user.click(mainTab);
+
+    await user.click(
+      screen.getByRole('tab', { name: /3\.\s*Đề biên soạn thêm để ôn tập \(Đề mẫu\)/i }),
+    );
+
+    const sampleBtn = screen.getByRole('button', { name: 'Đề minh họa' });
+    await user.click(sampleBtn);
+
+    expect(
+      screen.getByText(/ĐỀ MINH HỌA HỌC PHẦN — HÌNH HỌC AFFINE VÀ EUCLID/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText('ĐỀ MINH HỌA THI KẾT THÚC HỌC PHẦN')).toBeInTheDocument();
+    expect(screen.getByText(/Bài 1 \(2\.0 điểm\)\./)).toBeInTheDocument();
+    expect(screen.getByText(/Bài 2 \(2\.0 điểm\)\./)).toBeInTheDocument();
+    expect(screen.getByText(/Bài 3 \(2\.0 điểm\)\./)).toBeInTheDocument();
+    expect(screen.getByText(/Bài 4 \(2\.0 điểm\)\./)).toBeInTheDocument();
+    expect(screen.getByText(/Bài 5 \(2\.0 điểm\)\./)).toBeInTheDocument();
+    expect(screen.getByText('--- HẾT ---')).toBeInTheDocument();
+
+    // Lời giải mặc định thu gọn trước khi mở
+    expect(screen.queryByText(/mặt trụ parabol/i)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Hiện lời giải chi tiết & thang điểm/i }));
+    expect(await screen.findByText(/mặt trụ parabol/i)).toBeInTheDocument();
+    expect(screen.getByText(/hai phương tiệm cận phân biệt/i)).toBeInTheDocument();
+    expect(screen.getByText(/Cặp đường thẳng ảo cắt nhau/i)).toBeInTheDocument();
+    expect(screen.getByText(/Cặp đường thẳng \(thực\) trùng nhau/i)).toBeInTheDocument();
     expect(screen.getAllByText(/Thang điểm tham khảo:/).length).toBe(5);
   }, 30000);
 });
