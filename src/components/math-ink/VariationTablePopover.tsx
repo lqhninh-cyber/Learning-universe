@@ -1,6 +1,7 @@
-import { Check, Minus, Plus, Table2 } from 'lucide-react';
+import { Check, Minus, Plus, Sparkles, Table2 } from 'lucide-react';
 import { type FC, useEffect, useRef, useState } from 'react';
 import {
+  generateVariationTableFromExpression,
   renderVariationTableOnCanvas,
   VARIATION_TABLE_PRESETS,
   type InkVariationTableItem,
@@ -61,9 +62,28 @@ export const VariationTablePopover: FC<VariationTablePopoverProps> = ({
   const [yValues, setYValues] = useState<string[]>(() => [
     ...(initialTable?.yValues ?? defaultPreset.yValues),
   ]);
+  const [autoExpr, setAutoExpr] = useState<string>('x^3 - 3x + 2');
+  const [autoExprError, setAutoExprError] = useState<string | null>(null);
 
   const previewRef = useRef<HTMLCanvasElement>(null);
   const heightPx = mode === 'sign' ? Math.round(widthPx * 0.25) : Math.round(widthPx * 0.44);
+
+  const handleAutoGenerateFromExpr = () => {
+    const res = generateVariationTableFromExpression(autoExpr);
+    if (!res.ok) {
+      setAutoExprError(res.error);
+      return;
+    }
+    setAutoExprError(null);
+    setMode('variation');
+    setXLabel('x');
+    setDerivativeLabel("y'");
+    setValueLabel('y');
+    setXPoints([...res.xPoints]);
+    setPointMarkers([...res.pointMarkers]);
+    setIntervalSigns([...res.intervalSigns]);
+    setYValues([...res.yValues]);
+  };
 
   const applyPreset = (presetId: string) => {
     const preset = VARIATION_TABLE_PRESETS.find((p) => p.id === presetId);
@@ -188,6 +208,46 @@ export const VariationTablePopover: FC<VariationTablePopoverProps> = ({
       closeAriaLabel="Đóng hộp tạo bảng biến thiên"
       smartDarkBoard={smartDarkBoard}
     >
+      {/* Tạo nhanh Bảng biến thiên tự động từ biểu thức y = f(x) */}
+      <div className="mb-2.5 space-y-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-2">
+        <div className="flex items-center gap-1 font-mono text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
+          <Sparkles className="h-3 w-3 text-[var(--accent-os)]" aria-hidden="true" />
+          <span>Tạo nhanh từ biểu thức y = f(x)</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <input
+            type="text"
+            data-testid="vt-auto-expr-input"
+            value={autoExpr}
+            onChange={(e) => {
+              setAutoExpr(e.target.value);
+              setAutoExprError(null);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                handleAutoGenerateFromExpr();
+              }
+            }}
+            placeholder="VD: x^3 - 3x + 2, (2x-1)/(x-1)"
+            aria-label="Biểu thức hàm số tạo bảng biến thiên"
+            className="min-w-0 flex-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2 py-1 font-mono text-xs text-[var(--text-main)] focus:border-[var(--accent-os)] focus:outline-none"
+          />
+          <button
+            type="button"
+            data-testid="vt-auto-generate-btn"
+            onClick={handleAutoGenerateFromExpr}
+            className="shrink-0 cursor-pointer rounded-lg bg-[var(--accent-os)] px-2.5 py-1 text-[11px] font-semibold text-white transition-opacity hover:opacity-95 active:scale-95"
+          >
+            Tự điền
+          </button>
+        </div>
+        {autoExprError && (
+          <p className="font-mono text-[10px] text-[#DC2626] dark:text-[#FCA5A5]">
+            {autoExprError}
+          </p>
+        )}
+      </div>
 
       {/* 4 mẫu chuẩn nhanh */}
       <div className="mb-2.5 grid grid-cols-4 gap-1">

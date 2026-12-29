@@ -87,8 +87,11 @@ function tokenize(expr: string): readonly Token[] {
         i += 1;
       }
       const lower = ident.toLowerCase();
-      // Tách dạng viết liền như "2sin" đã tách số ở trên; nếu người dùng viết "sinx" -> "sin", "x"
-      if (lower.endsWith('x') && lower.length > 1 && FUNCTIONS_MAP[lower.slice(0, -1)]) {
+      // Tách dạng viết liền như "sinx" -> "sin", "x" hoặc "mx" -> "m", "x"
+      if (lower === 'mx') {
+        rawTokens.push({ type: 'ident', value: 'm' });
+        rawTokens.push({ type: 'ident', value: 'x' });
+      } else if (lower.endsWith('x') && lower.length > 1 && FUNCTIONS_MAP[lower.slice(0, -1)]) {
         rawTokens.push({ type: 'ident', value: lower.slice(0, -1) });
         rawTokens.push({ type: 'ident', value: 'x' });
       } else {
@@ -139,10 +142,14 @@ function tokenize(expr: string): readonly Token[] {
   return out;
 }
 
-type EvalNode = (x: number) => number;
+type EvalNode = (x: number, m: number) => number;
 
-function buildAst(tokens: readonly Token[]): EvalNode {
+function buildAst(tokens: readonly Token[]): {
+  readonly node: EvalNode;
+  readonly usesParamM: boolean;
+} {
   let pos = 0;
+  let usesParamM = false;
 
   const peek = (): Token => tokens[pos] ?? { type: 'eof', value: '' };
   const consume = (): Token => {
@@ -158,7 +165,7 @@ function buildAst(tokens: readonly Token[]): EvalNode {
       const right = parseTerm();
       const l = left;
       const r = right;
-      left = op === '+' ? (x) => l(x) + r(x) : (x) => l(x) - r(x);
+      left = op === '+' ? (x, m) => l(x, m) + r(x, m) : (x, m) => l(x, m) - r(x, m);
     }
     return left;
   };
@@ -170,7 +177,7 @@ function buildAst(tokens: readonly Token[]): EvalNode {
       const right = parseUnary();
       const l = left;
       const r = right;
-      left = op === '*' ? (x) => l(x) * r(x) : (x) => l(x) / r(x);
+      left = op === '*' ? (x, m) => l(x, m) * r(x, m) : (x, m) => l(x, m) / r(x, m);
     }
     return left;
   };
@@ -183,7 +190,7 @@ function buildAst(tokens: readonly Token[]): EvalNode {
     if (peek().type === 'op' && peek().value === '-') {
       consume();
       const operand = parseUnary();
-      return (x) => -operand(x);
+      return (x, m) => -operand(x, m);
     }
     return parsePower();
   };
@@ -193,7 +200,7 @@ function buildAst(tokens: readonly Token[]): EvalNode {
     if (peek().type === 'op' && peek().value === '^') {
       consume();
       const exponent = parseUnary();
-      return (x) => Math.pow(base(x), exponent(x));
+      return (x, m) => Math.pow(base(x, m), exponent(x, m));
     }
     return base;
   };
@@ -211,6 +218,10 @@ function buildAst(tokens: readonly Token[]): EvalNode {
     if (token.type === 'ident') {
       consume();
       if (token.value === 'x') return (x) => x;
+      if (token.value === 'm') {
+        usesParamM = true;
+        return (_x, m) => m;
+      }
       if (token.value === 'pi') return () => Math.PI;
       if (token.value === 'e') return () => Math.E;
 
@@ -220,11 +231,11 @@ function buildAst(tokens: readonly Token[]): EvalNode {
           consume();
           const arg = parseExpression();
           if (peek().type === 'rparen') consume();
-          return (x) => fn(arg(x));
+          return (x, m) => fn(arg(x, m));
         }
         // Hỗ trợ viết không ngoặc như sin x, cos 2x
         const arg = parseUnary();
-        return (x) => fn(arg(x));
+        return (x, m) => fn(arg(x, m));
       }
 
       throw new Error(`Không nhận diện hàm hoặc biến: ${token.value}`);
@@ -244,12 +255,13 @@ function buildAst(tokens: readonly Token[]): EvalNode {
   if (peek().type !== 'eof') {
     throw new Error(`Dư ký tự "${peek().value}"`);
   }
-  return root;
+  return { node: root, usesParamM };
 }
 
 export interface CompiledMathFunction {
   readonly ok: true;
-  readonly evaluate: (x: number) => number;
+  readonly evaluate: (x: number, m?: number) => number;
+  readonly usesParamM: boolean;
 }
 
 export interface MathCompileError {
@@ -266,8 +278,9 @@ export function compileMathExpression(rawExpression: string): MathCompileResult 
   }
   try {
     const tokens = tokenize(cleaned);
-    const evaluate = buildAst(tokens);
-    return { ok: true, evaluate };
+    const { node, usesParamM } = buildAst(tokens);
+    const evaluate = (x: number, m = 0): number => node(x, m);
+    return { ok: true, evaluate, usesParamM };
   } catch (err) {
     return {
       ok: false,

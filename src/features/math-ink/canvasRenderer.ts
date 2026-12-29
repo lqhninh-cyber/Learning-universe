@@ -750,6 +750,10 @@ export function renderFunctionGraphOnCanvas(
     existingLabelBoxes.push({ x: axisX - 15, y: axisY + 2, width: 14, height: 14 });
   }
 
+  const paramMEnabled = Boolean(graph.paramM?.enabled);
+  const paramMValue = graph.paramM?.value ?? 0;
+  const evalWithM = (fn: (x: number, m?: number) => number) => (vx: number) => fn(vx, paramMValue);
+
   // Tính trước hộp chú thích góc trên trái để các nhãn giao điểm / cực trị tự né không đè vào
   const legendEntries: Array<{ readonly color: string; readonly label: string }> = [];
   ctx.font = '600 11.5px "Times New Roman", Georgia, serif';
@@ -762,6 +766,12 @@ export function renderFunctionGraphOnCanvas(
     const tw = ctx.measureText(label).width;
     existingLabelBoxes.push({ x: x + 8, y: previewLegendY - 12, width: tw + 12, height: 16 });
     previewLegendY += 17;
+  }
+  if (paramMEnabled) {
+    const mLabel = `m = ${Number(paramMValue.toFixed(2))}`;
+    legendEntries.push({ color: isDarkPaper ? '#C084FC' : '#7C3AED', label: mLabel });
+    const tw = ctx.measureText(mLabel).width;
+    existingLabelBoxes.push({ x: x + 8, y: previewLegendY - 12, width: tw + 12, height: 16 });
   }
 
   const axesBounds: GraphAxesBounds = {
@@ -798,7 +808,7 @@ export function renderFunctionGraphOnCanvas(
         ctx.moveTo(toCanvasX(a), yZero);
         for (let i = 0; i <= steps; i += 1) {
           const vx = a + i * step;
-          const vy = compiled.evaluate(vx);
+          const vy = compiled.evaluate(vx, paramMValue);
           if (Number.isFinite(vy)) {
             ctx.lineTo(toCanvasX(vx), toCanvasY(vy));
           }
@@ -816,7 +826,7 @@ export function renderFunctionGraphOnCanvas(
       if (!fnEntry.visible || !fnEntry.expression.trim()) continue;
       const compiled = compileMathExpression(fnEntry.expression);
       if (!compiled.ok) continue;
-      const fn = compiled.evaluate;
+      const fn = evalWithM(compiled.evaluate);
 
       ctx.save();
       ctx.strokeStyle = isDarkPaper ? 'rgba(148, 163, 184, 0.65)' : 'rgba(100, 116, 139, 0.72)';
@@ -928,6 +938,7 @@ export function renderFunctionGraphOnCanvas(
     if (!fnEntry.visible || !fnEntry.expression.trim()) continue;
     const compiled = compileMathExpression(fnEntry.expression);
     if (!compiled.ok) continue;
+    const evalFn = evalWithM(compiled.evaluate);
 
     ctx.strokeStyle = fnEntry.color;
     ctx.lineWidth = 2.2;
@@ -938,7 +949,7 @@ export function renderFunctionGraphOnCanvas(
     let prevY = 0;
     for (let i = 0; i <= samples; i += 1) {
       const vx = xMin + i * dx;
-      const vy = compiled.evaluate(vx);
+      const vy = evalFn(vx);
       const valid = Number.isFinite(vy) && Math.abs(vy) < ySpan * 12;
 
       if (!valid) {
@@ -965,7 +976,7 @@ export function renderFunctionGraphOnCanvas(
 
     // Đánh dấu các điểm đặc biệt (giao trục, đỉnh parabol, cực trị) kèm tự dịch nhãn tránh đè trục & đường cong
     if (graph.showSpecialPoints) {
-      const pts = findSpecialGraphPoints(compiled.evaluate, xMin, xMax, yMin, yMax);
+      const pts = findSpecialGraphPoints(evalFn, xMin, xMax, yMin, yMax);
       ctx.font = '600 10.5px "JetBrains Mono Variable", monospace';
       for (const sp of pts) {
         const px = toCanvasX(sp.x);
@@ -979,8 +990,8 @@ export function renderFunctionGraphOnCanvas(
         ctx.stroke();
 
         // Ước lượng vector tiếp tuyến đường cong tại điểm đặc biệt trên tọa độ canvas
-        const yLeft = compiled.evaluate(sp.x - epsX);
-        const yRight = compiled.evaluate(sp.x + epsX);
+        const yLeft = evalFn(sp.x - epsX);
+        const yRight = evalFn(sp.x + epsX);
         const slope =
           Number.isFinite(yLeft) && Number.isFinite(yRight) ? (yRight - yLeft) / (2 * epsX) : 0;
         const tangentCanvas = {
@@ -1011,6 +1022,85 @@ export function renderFunctionGraphOnCanvas(
     }
   }
 
+  // 2b. Đường ngang tương giao y = m & tự đánh dấu giao điểm biện luận số nghiệm f(x) = m
+  if (paramMEnabled && graph.paramM?.showHorizontalLine) {
+    const pyM = toCanvasY(paramMValue);
+    const mColor = isDarkPaper ? '#C084FC' : '#7C3AED';
+    ctx.save();
+    ctx.strokeStyle = mColor;
+    ctx.lineWidth = 1.75;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(plotX, pyM);
+    ctx.lineTo(plotX + plotW, pyM);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const primaryEntry = graph.functions[0];
+    let hitCount = 0;
+    if (primaryEntry && primaryEntry.visible && primaryEntry.expression.trim()) {
+      const compiled = compileMathExpression(primaryEntry.expression);
+      if (compiled.ok) {
+        const evalFn = evalWithM(compiled.evaluate);
+        const scanN = 260;
+        const scanStep = (xMax - xMin) / scanN;
+        const roots: number[] = [];
+        let prevDiff = evalFn(xMin) - paramMValue;
+        for (let i = 1; i <= scanN; i += 1) {
+          const curX = xMin + i * scanStep;
+          const curDiff = evalFn(curX) - paramMValue;
+          if (
+            Number.isFinite(prevDiff) &&
+            Number.isFinite(curDiff) &&
+            Math.abs(curDiff - prevDiff) < ySpan * 0.85 &&
+            prevDiff * curDiff <= 0
+          ) {
+            let lo = curX - scanStep;
+            let hi = curX;
+            let dLo = prevDiff;
+            for (let it = 0; it < 16; it += 1) {
+              const mid = (lo + hi) / 2;
+              const dMid = evalFn(mid) - paramMValue;
+              if (!Number.isFinite(dMid)) break;
+              if (dLo * dMid <= 0) hi = mid;
+              else {
+                lo = mid;
+                dLo = dMid;
+              }
+            }
+            const rx = (lo + hi) / 2;
+            if (!roots.some((r) => Math.abs(r - rx) < scanStep * 1.2)) {
+              roots.push(rx);
+            }
+          }
+          prevDiff = curDiff;
+        }
+        hitCount = roots.length;
+        for (const rx of roots) {
+          const px = toCanvasX(rx);
+          ctx.fillStyle = mColor;
+          ctx.strokeStyle = isDarkPaper ? '#14181F' : '#FFFFFF';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(px, pyM, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+    }
+
+    ctx.font = '600 10.5px "JetBrains Mono Variable", monospace';
+    ctx.fillStyle = mColor;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(
+      `y = ${Number(paramMValue.toFixed(2))} (${hitCount} nghiệm)`,
+      plotX + plotW - 6,
+      Math.max(plotY + 14, Math.min(plotY + plotH - 4, pyM - 4)),
+    );
+    ctx.restore();
+  }
+
   // 3. Vẽ tiếp tuyến tại hoành độ x₀ nếu bật
   let tangentReadout: string | null = null;
   if (graph.tangent?.enabled) {
@@ -1019,10 +1109,10 @@ export function renderFunctionGraphOnCanvas(
       const compiled = compileMathExpression(tEntry.expression);
       if (compiled.ok) {
         const x0 = graph.tangent.x0;
-        const y0 = compiled.evaluate(x0);
+        const y0 = compiled.evaluate(x0, paramMValue);
         const h = 1e-4;
-        const yPlus = compiled.evaluate(x0 + h);
-        const yMinus = compiled.evaluate(x0 - h);
+        const yPlus = compiled.evaluate(x0 + h, paramMValue);
+        const yMinus = compiled.evaluate(x0 - h, paramMValue);
         if (Number.isFinite(y0) && Number.isFinite(yPlus) && Number.isFinite(yMinus)) {
           const slope = (yPlus - yMinus) / (2 * h);
           const intercept = y0 - slope * x0;

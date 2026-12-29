@@ -381,9 +381,17 @@ export {
 } from './types';
 export {
   computeVariationAnchors,
+  generateVariationTableFromExpression,
   renderVariationTableOnCanvas,
   VARIATION_TABLE_PRESETS,
   type EvaluatedVariationAnchor,
+  type GeneratedVariationTableResult,
   type VariationTablePreset,
   type VariationVerticalSlot,
 } from './variationTableEngine';
+export {
+  downloadMathObjectPng,
+  exportMathObjectToPngDataUrl,
+  type ExportedMathObjectPng,
+  type ExportMathObjectPngOptions,
+} from './objectExporter';

@@ -628,6 +628,15 @@ export interface InkGraphItem {
     readonly funcIndex: number;
     readonly x0: number;
   };
+  /** Tham số trượt m cho hàm chứa m (VD: x^3 - 3x + m) hoặc đường tương giao y = m */
+  readonly paramM?: {
+    readonly enabled: boolean;
+    readonly value: number;
+    readonly min: number;
+    readonly max: number;
+    /** Vẽ thêm đường ngang y = m và tự đánh dấu giao điểm biện luận số nghiệm f(x) = m */
+    readonly showHorizontalLine?: boolean;
+  };
 }
 
 export interface InkTextItem {

@@ -1,3 +1,4 @@
+import { compileMathExpression } from './mathExprParser';
 import type {
   InkVariationTableItem,
   VariationMarkerKind,
@@ -84,6 +85,263 @@ export interface EvaluatedVariationAnchor {
   readonly leftLabel: string;
   readonly rightLabel: string;
   readonly isDoubleBar: boolean;
+}
+
+export type GeneratedVariationTableResult =
+  | {
+      readonly ok: true;
+      readonly xPoints: readonly string[];
+      readonly pointMarkers: readonly VariationMarkerKind[];
+      readonly intervalSigns: readonly VariationSignValue[];
+      readonly yValues: readonly string[];
+    }
+  | {
+      readonly ok: false;
+      readonly error: string;
+    };
+
+function formatNiceVariationNum(v: number): string {
+  if (!Number.isFinite(v)) return v > 0 ? '+∞' : '-∞';
+  const cleaned = Math.abs(v) < 1e-4 ? 0 : v;
+  const nearestInt = Math.round(cleaned);
+  if (Math.abs(cleaned - nearestInt) < 2e-3) return String(nearestInt);
+
+  // Kiểm tra phân số đơn giản mẫu 2..6
+  for (const q of [2, 3, 4, 5, 6] as const) {
+    const p = Math.round(cleaned * q);
+    if (Math.abs(cleaned - p / q) < 2e-3) {
+      return `${p}/${q}`;
+    }
+  }
+  return String(Number(cleaned.toFixed(2)));
+}
+
+function probeEndLimit(fn: (x: number) => number, dir: 1 | -1): string {
+  const x1 = dir * 200;
+  const x2 = dir * 2000;
+  const y1 = fn(x1);
+  const y2 = fn(x2);
+  if (!Number.isFinite(y1) || !Number.isFinite(y2)) {
+    const yNear = fn(dir * 20);
+    if (!Number.isFinite(yNear)) return '';
+    return yNear > 0 ? '+∞' : '-∞';
+  }
+  if (Math.abs(y2) > 400 || Math.abs(y2 - y1) > Math.max(25, Math.abs(y1) * 0.5)) {
+    return y2 >= 0 ? '+∞' : '-∞';
+  }
+  if (Math.abs(y2 - y1) < 0.15) {
+    return formatNiceVariationNum(y2);
+  }
+  return y2 > y1 ? '+∞' : '-∞';
+}
+
+/**
+ * Tự động khảo sát hàm số y = f(x) để sinh trọn bộ Bảng biến thiên chuẩn SGK:
+ * - Tự tìm tiệm cận đứng (`||`) và giới hạn trái/phải (`+∞ | -∞`).
+ * - Tự tìm điểm cực trị (`y' = 0`), xét dấu từng khoảng (`+` / `-`), tính giá trị `y` và giới hạn tại `±∞`.
+ */
+export function generateVariationTableFromExpression(
+  rawExpr: string,
+  scanMin = -10,
+  scanMax = 10,
+): GeneratedVariationTableResult {
+  const compiled = compileMathExpression(rawExpr);
+  if (!compiled.ok) {
+    return { ok: false, error: compiled.error };
+  }
+  const fn = (x: number) => compiled.evaluate(x, 0);
+  const deriv = (x: number): number => {
+    const h = 1e-4;
+    const yp = fn(x + h);
+    const ym = fn(x - h);
+    if (!Number.isFinite(yp) || !Number.isFinite(ym)) return Number.NaN;
+    return (yp - ym) / (2 * h);
+  };
+
+  interface DetectedPoint {
+    readonly x: number;
+    readonly marker: VariationMarkerKind;
+  }
+
+  const detected: DetectedPoint[] = [];
+  const pushUniquePoint = (xVal: number, marker: VariationMarkerKind) => {
+    if (detected.some((d) => Math.abs(d.x - xVal) < 0.08)) return;
+    detected.push({ x: xVal, marker });
+  };
+
+  // Kiểm tra miền xác định có bị chặn trái (VD: ln(x), sqrt(x))
+  let domainLeftBound: number | null = null;
+  const steps = 1000;
+  const dx = (scanMax - scanMin) / steps;
+  let prevFinite = Number.isFinite(fn(scanMin));
+  if (!prevFinite) {
+    for (let i = 1; i <= steps; i += 1) {
+      const x = scanMin + i * dx;
+      const curFinite = Number.isFinite(fn(x));
+      if (!prevFinite && curFinite) {
+        let lo = x - dx;
+        let hi = x;
+        for (let iter = 0; iter < 20; iter += 1) {
+          const mid = (lo + hi) / 2;
+          if (Number.isFinite(fn(mid))) hi = mid;
+          else lo = mid;
+        }
+        domainLeftBound = hi;
+        break;
+      }
+      prevFinite = curFinite;
+    }
+  }
+
+  const effMin = domainLeftBound !== null ? domainLeftBound + 1e-3 : scanMin;
+  const scanDx = (scanMax - effMin) / steps;
+
+  // 1. Dò tiệm cận đứng (poles: chỉ nhận khi có gián đoạn hoặc đổi dấu biên độ lớn VÀ thực sự bùng nổ tiệm cận)
+  for (let i = 0; i < steps; i += 1) {
+    const a = effMin + i * scanDx;
+    const b = a + scanDx;
+    const fa = fn(a);
+    const fb = fn(b);
+    const fm = fn((a + b) / 2);
+    const hugeOpposite =
+      Number.isFinite(fa) && Number.isFinite(fb) && fa * fb < 0 && Math.abs(fa - fb) > 40;
+    const nonFinitePole = Number.isFinite(fa) && Number.isFinite(fb) && !Number.isFinite(fm);
+
+    if (!hugeOpposite && !nonFinitePole) continue;
+
+    let lo = a;
+    let hi = b;
+    for (let iter = 0; iter < 24; iter += 1) {
+      const mid = (lo + hi) / 2;
+      const fLo = fn(lo);
+      const fMid = fn(mid);
+      if (!Number.isFinite(fMid)) {
+        lo = mid;
+        hi = mid;
+        break;
+      }
+      if (Number.isFinite(fLo) && fLo * fMid <= 0) hi = mid;
+      else lo = mid;
+    }
+    const poleX = (lo + hi) / 2;
+    const nearR = Math.abs(fn(poleX + 1e-4));
+    const nearL = Math.abs(fn(poleX - 1e-4));
+    const farR = Math.abs(fn(poleX + 0.05));
+    const farL = Math.abs(fn(poleX - 0.05));
+    const blowsUpR = !Number.isFinite(nearR) || (nearR > 80 && nearR > farR * 4);
+    const blowsUpL = !Number.isFinite(nearL) || (nearL > 80 && nearL > farL * 4);
+    if (blowsUpR || blowsUpL) {
+      pushUniquePoint(poleX, 'double-bar');
+    }
+  }
+
+  // 2. Dò điểm cực trị (f'(x) đổi dấu)
+  for (let i = 0; i < steps; i += 1) {
+    const a = effMin + i * scanDx;
+    const b = a + scanDx;
+    if (detected.some((d) => d.x >= a - scanDx && d.x <= b + scanDx)) continue;
+    const da = deriv(a);
+    const db = deriv(b);
+    if (!Number.isFinite(da) || !Number.isFinite(db)) continue;
+    if (Math.abs(da) > 200 || Math.abs(db) > 200) continue;
+    if (da * db > 0) continue;
+
+    let lo = a;
+    let hi = b;
+    let dLo = da;
+    for (let iter = 0; iter < 24; iter += 1) {
+      const mid = (lo + hi) / 2;
+      const dMid = deriv(mid);
+      if (!Number.isFinite(dMid)) break;
+      if (dLo * dMid <= 0) hi = mid;
+      else {
+        lo = mid;
+        dLo = dMid;
+      }
+    }
+    const critX = (lo + hi) / 2;
+    const fCrit = fn(critX);
+    if (Number.isFinite(fCrit) && Math.abs(fCrit) < 500 && Math.abs(deriv(critX)) < 0.25) {
+      pushUniquePoint(critX, 'zero');
+    }
+  }
+
+  detected.sort((p1, p2) => p1.x - p2.x);
+  const limited = detected.slice(0, 5);
+
+  const leftBoundNum = domainLeftBound !== null ? domainLeftBound : null;
+  const xPoints: string[] = [
+    leftBoundNum !== null ? formatNiceVariationNum(leftBoundNum) : '-∞',
+    ...limited.map((p) => formatNiceVariationNum(p.x)),
+    '+∞',
+  ];
+  const pointMarkers: VariationMarkerKind[] = limited.map((p) => p.marker);
+
+  // Xét dấu y' trên từng khoảng giữa các mốc liên tiếp
+  const intervalAnchors: number[] = [
+    leftBoundNum !== null ? leftBoundNum : (limited[0]?.x ?? 0) - 4,
+    ...limited.map((p) => p.x),
+    (limited[limited.length - 1]?.x ?? 0) + 4,
+  ];
+  const intervalSigns: VariationSignValue[] = [];
+  for (let i = 0; i < intervalAnchors.length - 1; i += 1) {
+    const segA = intervalAnchors[i]!;
+    const segB = intervalAnchors[i + 1]!;
+    const sampleX = (segA + segB) / 2;
+    const dVal = deriv(sampleX);
+    intervalSigns.push(Number.isFinite(dVal) && dVal < 0 ? '-' : '+');
+  }
+
+  // Tính dòng giá trị y
+  const yValues: string[] = [];
+  // Mốc đầu tiên
+  if (leftBoundNum !== null) {
+    const fRight = fn(leftBoundNum + 1e-4);
+    if (!Number.isFinite(fRight) || Math.abs(fRight) > 100) {
+      yValues.push(intervalSigns[0] === '+' ? '-∞' : '+∞');
+    } else {
+      yValues.push(formatNiceVariationNum(fRight));
+    }
+  } else {
+    yValues.push(probeEndLimit(fn, -1));
+  }
+
+  // Các mốc bên trong
+  for (let i = 0; i < limited.length; i += 1) {
+    const pt = limited[i]!;
+    if (pt.marker === 'double-bar') {
+      const fL = fn(pt.x - 1e-3);
+      const fR = fn(pt.x + 1e-3);
+      const lStr = Number.isFinite(fL)
+        ? fL >= 0
+          ? '+∞'
+          : '-∞'
+        : intervalSigns[i] === '+'
+          ? '+∞'
+          : '-∞';
+      const rStr = Number.isFinite(fR)
+        ? fR >= 0
+          ? '+∞'
+          : '-∞'
+        : intervalSigns[i + 1] === '+'
+          ? '-∞'
+          : '+∞';
+      yValues.push(`${lStr} | ${rStr}`);
+    } else {
+      yValues.push(formatNiceVariationNum(fn(pt.x)));
+    }
+  }
+
+  // Mốc cuối cùng (+∞)
+  yValues.push(probeEndLimit(fn, 1));
+
+  return {
+    ok: true,
+    xPoints,
+    pointMarkers,
+    intervalSigns,
+    yValues,
+  };
 }
 
 /**

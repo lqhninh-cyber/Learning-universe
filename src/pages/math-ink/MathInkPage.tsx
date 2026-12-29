@@ -12,6 +12,7 @@ import {
   ClipboardPaste,
   Compass,
   Copy,
+  Download,
   Eye,
   EyeOff,
   FileUp,
@@ -44,6 +45,7 @@ import {
   useState,
 } from 'react';
 import { Link } from 'react-router';
+import { GraphLiveStageOverlay } from '@/components/math-ink/GraphLiveStageOverlay';
 import { InkDrawer } from '@/components/math-ink/InkDrawer';
 import { InkFormulaEditorPopover } from '@/components/math-ink/InkFormulaEditorPopover';
 import { InkPageThumbnailCanvas } from '@/components/math-ink/InkPageThumbnailCanvas';
@@ -53,6 +55,7 @@ import { InkTeachingCurtain } from '@/components/math-ink/InkTeachingCurtain';
 import { InkTextOverlayLayer } from '@/components/math-ink/InkTextOverlayLayer';
 import { ShapePickerPopover } from '@/components/math-ink/InkToolbarPopovers';
 import { IntegralLiveStageOverlay } from '@/components/math-ink/IntegralLiveStageOverlay';
+import { Solid3DLiveStageOverlay } from '@/components/math-ink/Solid3DLiveStageOverlay';
 import { InkFloatingToolbar } from '@/components/math-ink/TeachStudioBar';
 import { ToolbarPopoverAnchor } from '@/components/math-ink/ToolbarPopoverAnchor';
 import { useLayout } from '@/context/LayoutContext';
@@ -78,6 +81,7 @@ import {
   detectAndSnapShape,
   doesShapeHitPoint,
   downloadLuinkFile,
+  downloadMathObjectPng,
   downloadPdfFile,
   DRAW_HOLD_DURATION_MS,
   DRAW_HOLD_MAX_JITTER_PX,
@@ -85,6 +89,7 @@ import {
   duplicateUnifiedSelectionOnPage,
   eraseStrokeSegment,
   evaluateGeoScene,
+  exportMathObjectToPngDataUrl,
   exportNotebookToPdfBytes,
   extractClipboardFromSelection,
   extractCoalescedCanvasPoints,
@@ -411,6 +416,8 @@ export function MathInkPage() {
   const [editingTableId, setEditingTableId] = useState<string | null>(null);
   const [editingIntegralId, setEditingIntegralId] = useState<string | null>(null);
   const [liveIntegralId, setLiveIntegralId] = useState<string | null>(null);
+  const [liveSolid3DId, setLiveSolid3DId] = useState<string | null>(null);
+  const [liveGraphId, setLiveGraphId] = useState<string | null>(null);
   const [editingTextId, setEditingTextId] = useState<string | null>(null);
   const [curtainY, setCurtainY] = useState<number | null>(null);
   const [shortcutGuideOpen, setShortcutGuideOpen] = useState<boolean>(false);
@@ -950,8 +957,13 @@ export function MathInkPage() {
     ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
 
     const hiddenIds =
-      erasingHiddenIds.size > 0 || liveIntegralId
-        ? new Set([...erasingHiddenIds, ...(liveIntegralId ? [liveIntegralId] : [])])
+      erasingHiddenIds.size > 0 || liveIntegralId || liveSolid3DId || liveGraphId
+        ? new Set([
+            ...erasingHiddenIds,
+            ...(liveIntegralId ? [liveIntegralId] : []),
+            ...(liveSolid3DId ? [liveSolid3DId] : []),
+            ...(liveGraphId ? [liveGraphId] : []),
+          ])
         : undefined;
 
     renderInkPageToCanvas(ctx, {
@@ -998,7 +1010,9 @@ export function MathInkPage() {
     geoSelectedId,
     geoTool,
     imageCacheTick,
+    liveGraphId,
     liveIntegralId,
+    liveSolid3DId,
     pdfAssetTick,
     previewShape,
     selectedIds,
@@ -4169,6 +4183,18 @@ export function MathInkPage() {
     return (activePage.integralVisuals ?? []).find((iv) => iv.id === liveIntegralId) ?? null;
   }, [activePage.integralVisuals, liveIntegralId]);
 
+  const liveSolid3DItem = useMemo(() => {
+    if (!liveSolid3DId) return null;
+    return activePage.solids3d.find((s) => s.id === liveSolid3DId) ?? null;
+  }, [activePage.solids3d, liveSolid3DId]);
+
+  const liveGraphItem = useMemo(() => {
+    if (!liveGraphId) return null;
+    return activePage.graphs.find((g) => g.id === liveGraphId) ?? null;
+  }, [activePage.graphs, liveGraphId]);
+
+  const hasAnyLiveStage = Boolean(liveIntegralVisual || liveSolid3DItem || liveGraphItem);
+
   const selectedText = useMemo<InkTextItem | null>(() => {
     if (selectedIds.size !== 1) return null;
     const onlyId = Array.from(selectedIds)[0];
@@ -5916,9 +5942,9 @@ export function MathInkPage() {
                         </div>
                       )}
 
-                      {/* Nút hover góc trên phải thẻ Tích phân để vào ngay Chế độ Trình diễn 60fps */}
+                      {/* Nút hover góc trên phải thẻ Tích phân / Khối 3D / Đồ thị để vào ngay Chế độ Trình diễn 60fps */}
                       {activeTool === 'select' &&
-                        !liveIntegralVisual &&
+                        !hasAnyLiveStage &&
                         (activePage.integralVisuals ?? []).map((iv) => (
                           <button
                             key={`live-trigger-${iv.id}`}
@@ -5942,7 +5968,7 @@ export function MathInkPage() {
                           </button>
                         ))}
 
-                      {/* Sân khấu trình diễn 60fps cục bộ cho đúng 1 thẻ InkIntegralVisualItem đang Live */}
+                      {/* Sân khấu trình diễn 60fps cục bộ cho Tích phân / Hình 3D / Đồ thị f(x) */}
                       {liveIntegralVisual && (
                         <IntegralLiveStageOverlay
                           key={liveIntegralVisual.id}
@@ -5958,12 +5984,47 @@ export function MathInkPage() {
                         />
                       )}
 
-                      {/* Khung thu/phóng trực tiếp 4 góc + thanh mini Sửa / Nhân bản / Xóa cho đối tượng đang chọn */}
+                      {liveSolid3DItem && (
+                        <Solid3DLiveStageOverlay
+                          key={liveSolid3DItem.id}
+                          item={liveSolid3DItem}
+                          pageWidth={dims.width}
+                          pageHeight={dims.height}
+                          zoom={zoom}
+                          smartDarkBoard={smartDarkBoard}
+                          onCommitAndClose={(itemId, patch) => {
+                            updateSolid3D(itemId, patch);
+                            setLiveSolid3DId(null);
+                          }}
+                        />
+                      )}
+
+                      {liveGraphItem && (
+                        <GraphLiveStageOverlay
+                          key={liveGraphItem.id}
+                          item={liveGraphItem}
+                          pageWidth={dims.width}
+                          pageHeight={dims.height}
+                          zoom={zoom}
+                          smartDarkBoard={smartDarkBoard}
+                          onCommitAndClose={(itemId, patch) => {
+                            updateGraph(itemId, patch);
+                            setLiveGraphId(null);
+                          }}
+                        />
+                      )}
+
+                      {/* Khung thu/phóng trực tiếp 4 góc + thanh mini Trình diễn / Sửa / Tải PNG / Nhân bản / Xóa */}
                       {(resizingBox ?? selectedResizable) &&
-                        !liveIntegralVisual &&
+                        !hasAnyLiveStage &&
                         (() => {
                           const box = resizingBox ?? selectedResizable!;
                           const canEditInPlace = Boolean(getEditableObjectKind(activePage, box.id));
+                          const canExportPng =
+                            box.kind === 'solid3d' ||
+                            box.kind === 'graph' ||
+                            box.kind === 'variation' ||
+                            box.kind === 'integral';
                           return (
                             <div
                               data-testid="ink-resize-frame"
@@ -5984,19 +6045,31 @@ export function MathInkPage() {
                                     box.y < 52 ? '-bottom-10' : '-top-10',
                                   )}
                                 >
-                                  {box.kind === 'integral' && (
+                                  {(box.kind === 'integral' ||
+                                    box.kind === 'solid3d' ||
+                                    box.kind === 'graph') && (
                                     <button
                                       type="button"
                                       data-testid="object-mini-live-btn"
                                       onClick={() => {
                                         setOpenPopover(null);
-                                        setLiveIntegralId(box.id);
+                                        if (box.kind === 'integral') setLiveIntegralId(box.id);
+                                        else if (box.kind === 'solid3d') setLiveSolid3DId(box.id);
+                                        else if (box.kind === 'graph') setLiveGraphId(box.id);
                                       }}
-                                      title="Trình diễn chuyển động 60fps & xoay 3D trực tiếp trên trang"
+                                      title={
+                                        box.kind === 'solid3d'
+                                          ? 'Xoay 3D trực tiếp 60fps ngay trên trang'
+                                          : box.kind === 'graph'
+                                            ? 'Trượt tiếp tuyến x₀, tham số m & Pan/Zoom trực tiếp trên đồ thị'
+                                            : 'Trình diễn chuyển động 60fps & xoay 3D trực tiếp trên trang'
+                                      }
                                       className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md bg-emerald-600 px-2 text-[11px] font-semibold whitespace-nowrap text-white transition-opacity hover:opacity-95"
                                     >
                                       <Play className="h-3 w-3" aria-hidden="true" />
-                                      <span>Trình diễn</span>
+                                      <span>
+                                        {box.kind === 'solid3d' ? 'Xoay 3D' : 'Trình diễn'}
+                                      </span>
                                     </button>
                                   )}
                                   {canEditInPlace && (
@@ -6009,6 +6082,25 @@ export function MathInkPage() {
                                     >
                                       <Pencil className="h-3 w-3" aria-hidden="true" />
                                       <span>Sửa</span>
+                                    </button>
+                                  )}
+                                  {canExportPng && (
+                                    <button
+                                      type="button"
+                                      data-testid="object-mini-export-png-btn"
+                                      onClick={() => {
+                                        const exported = exportMathObjectToPngDataUrl(
+                                          activePage,
+                                          box.id,
+                                          { scale: 2, smartDarkBoard },
+                                        );
+                                        if (exported) downloadMathObjectPng(exported);
+                                      }}
+                                      title="Tải ảnh PNG sắc nét 2× DPI riêng đối tượng này"
+                                      aria-label="Tải ảnh PNG đối tượng đang chọn"
+                                      className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent-os)]"
+                                    >
+                                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
                                     </button>
                                   )}
                                   <button

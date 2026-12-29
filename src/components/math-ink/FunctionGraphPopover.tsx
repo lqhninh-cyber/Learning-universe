@@ -64,6 +64,16 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
   );
   const [tangentX0, setTangentX0] = useState<number>(() => initialGraph?.tangent?.x0 ?? 1);
 
+  const [paramMEnabled, setParamMEnabled] = useState<boolean>(
+    () => initialGraph?.paramM?.enabled ?? false,
+  );
+  const [paramMValue, setParamMValue] = useState<number>(() => initialGraph?.paramM?.value ?? 1);
+  const [paramMMin, setParamMMin] = useState<number>(() => initialGraph?.paramM?.min ?? -4);
+  const [paramMMax, setParamMMax] = useState<number>(() => initialGraph?.paramM?.max ?? 4);
+  const [paramMShowLine, setParamMShowLine] = useState<boolean>(
+    () => initialGraph?.paramM?.showHorizontalLine ?? true,
+  );
+
   const previewCanvasRef = useRef<HTMLCanvasElement>(null);
 
   const compiledStatuses = useMemo(
@@ -82,16 +92,17 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
     if (!tangentEnabled) return null;
     const first = compiledStatuses[0];
     if (!first || !first.ok) return null;
-    const y0 = first.evaluate(tangentX0);
+    const mVal = paramMEnabled ? paramMValue : 0;
+    const y0 = first.evaluate(tangentX0, mVal);
     const h = 1e-4;
-    const yp = first.evaluate(tangentX0 + h);
-    const ym = first.evaluate(tangentX0 - h);
+    const yp = first.evaluate(tangentX0 + h, mVal);
+    const ym = first.evaluate(tangentX0 - h, mVal);
     if (!Number.isFinite(y0) || !Number.isFinite(yp) || !Number.isFinite(ym)) return null;
     return {
       y0,
       slope: (yp - ym) / (2 * h),
     };
-  }, [compiledStatuses, tangentEnabled, tangentX0]);
+  }, [compiledStatuses, paramMEnabled, paramMValue, tangentEnabled, tangentX0]);
 
   useEffect(() => {
     const canvas = previewCanvasRef.current;
@@ -134,6 +145,13 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
           funcIndex: 0,
           x0: tangentX0,
         },
+        paramM: {
+          enabled: paramMEnabled,
+          value: paramMValue,
+          min: Math.min(paramMMin, paramMMax - 1),
+          max: Math.max(paramMMax, paramMMin + 1),
+          showHorizontalLine: paramMShowLine,
+        },
       },
       smartDarkBoard,
     );
@@ -142,6 +160,11 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
     integralEnabled,
     integralFrom,
     integralTo,
+    paramMEnabled,
+    paramMMax,
+    paramMMin,
+    paramMShowLine,
+    paramMValue,
     showAsymptotes,
     showGrid,
     showSpecialPoints,
@@ -185,6 +208,13 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
         enabled: tangentEnabled,
         funcIndex: 0,
         x0: tangentX0,
+      },
+      paramM: {
+        enabled: paramMEnabled,
+        value: paramMValue,
+        min: Math.min(paramMMin, paramMMax - 1),
+        max: Math.max(paramMMax, paramMMin + 1),
+        showHorizontalLine: paramMShowLine,
       },
     };
 
@@ -385,7 +415,7 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
             />
             <span>Tiếp tuyến tại x₀</span>
           </label>
-          <label className="col-span-2 inline-flex cursor-pointer items-center gap-1.5">
+          <label className="inline-flex cursor-pointer items-center gap-1.5">
             <input
               type="checkbox"
               data-testid="graph-integral-toggle"
@@ -393,9 +423,69 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
               onChange={(e) => setIntegralEnabled(e.target.checked)}
               className="accent-[var(--accent-os)]"
             />
-            <span>Tô miền tích phân xác định</span>
+            <span>Miền tích phân</span>
+          </label>
+          <label className="inline-flex cursor-pointer items-center gap-1.5">
+            <input
+              type="checkbox"
+              data-testid="graph-param-m-toggle"
+              checked={paramMEnabled}
+              onChange={(e) => setParamMEnabled(e.target.checked)}
+              className="accent-[var(--accent-os)]"
+            />
+            <span>Tham số trượt m</span>
           </label>
         </div>
+
+        {paramMEnabled && (
+          <div className="space-y-1.5 rounded-lg border border-violet-500/30 bg-[var(--bg-surface)] px-2.5 py-2 font-mono text-[11px]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-semibold text-violet-600 dark:text-violet-300">
+                m = {paramMValue.toFixed(2)}
+              </span>
+              <label className="inline-flex cursor-pointer items-center gap-1 font-sans text-[10.5px] text-[var(--text-secondary)]">
+                <input
+                  type="checkbox"
+                  data-testid="graph-param-m-line-toggle"
+                  checked={paramMShowLine}
+                  onChange={(e) => setParamMShowLine(e.target.checked)}
+                  className="accent-violet-600"
+                />
+                <span>Đường cắt y = m</span>
+              </label>
+            </div>
+            <input
+              type="range"
+              data-testid="graph-param-m-slider"
+              min={paramMMin}
+              max={paramMMax}
+              step={0.1}
+              value={paramMValue}
+              onChange={(e) => setParamMValue(Number(e.target.value))}
+              className="w-full accent-violet-600"
+            />
+            <div className="flex items-center justify-between gap-2 text-[10px] text-[var(--text-muted)]">
+              <label className="inline-flex items-center gap-1">
+                <span>Từ</span>
+                <input
+                  type="number"
+                  value={paramMMin}
+                  onChange={(e) => setParamMMin(Number(e.target.value))}
+                  className="w-12 rounded border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-1 py-0.5 text-center"
+                />
+              </label>
+              <label className="inline-flex items-center gap-1">
+                <span>đến</span>
+                <input
+                  type="number"
+                  value={paramMMax}
+                  onChange={(e) => setParamMMax(Number(e.target.value))}
+                  className="w-12 rounded border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-1 py-0.5 text-center"
+                />
+              </label>
+            </div>
+          </div>
+        )}
 
         {tangentEnabled && (
           <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-[11px]">
