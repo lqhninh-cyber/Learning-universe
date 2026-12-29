@@ -13,6 +13,7 @@ import {
   findSpecialGraphPoints,
 } from './mathExprParser';
 import { getPdfSliceDisplayScale, normalizePdfBackgroundSlices } from './pdfSliceEngine';
+import type { SnapGuideLine } from './snapGuidesEngine';
 import { renderSolid3DOnCanvas } from './solid3dEngine';
 import {
   buildVariableWidthOutline,
@@ -1243,6 +1244,7 @@ export interface ActiveLayerRenderOptions {
   readonly penHoverCursor: PenHoverCursorState | null;
   readonly lassoPoints?: readonly InkPoint[];
   readonly spaceCutPreview?: SpaceCutPreviewState | null;
+  readonly snapGuides?: readonly SnapGuideLine[];
   readonly isDarkSurface?: boolean;
   readonly smartDarkBoard?: boolean;
 }
@@ -1315,6 +1317,46 @@ export function renderActiveStrokeLayer(
   }
   if (opts.spaceCutPreview) {
     drawSpaceCutPreview(ctx, opts.width, opts.spaceCutPreview);
+  }
+  if (opts.snapGuides && opts.snapGuides.length > 0) {
+    ctx.save();
+    const isDark = Boolean(opts.isDarkSurface || opts.smartDarkBoard);
+    for (const guide of opts.snapGuides) {
+      const color = guide.isPageCenter
+        ? isDark
+          ? '#38BDF8'
+          : '#0284C7'
+        : isDark
+          ? '#F472B6'
+          : '#EC4899';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = guide.isPageCenter ? 1.2 : 1.1;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      if (guide.orientation === 'vertical') {
+        ctx.moveTo(guide.position, guide.start);
+        ctx.lineTo(guide.position, guide.end);
+      } else {
+        ctx.moveTo(guide.start, guide.position);
+        ctx.lineTo(guide.end, guide.position);
+      }
+      ctx.stroke();
+
+      // Dấu chéo nhỏ ở 2 đầu mút đường gióng
+      ctx.setLineDash([]);
+      const mark = 3.5;
+      for (const endCoord of [guide.start, guide.end]) {
+        const mx = guide.orientation === 'vertical' ? guide.position : endCoord;
+        const my = guide.orientation === 'vertical' ? endCoord : guide.position;
+        ctx.beginPath();
+        ctx.moveTo(mx - mark, my - mark);
+        ctx.lineTo(mx + mark, my + mark);
+        ctx.moveTo(mx + mark, my - mark);
+        ctx.lineTo(mx - mark, my + mark);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
   }
   if (opts.penHoverCursor) {
     renderPenHoverCursor(ctx, {

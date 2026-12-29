@@ -88,3 +88,56 @@ export function downloadMathObjectPng(exported: ExportedMathObjectPng): void {
   link.click();
   document.body.removeChild(link);
 }
+
+function dataUrlToPngBlob(dataUrl: string): Blob {
+  const commaIdx = dataUrl.indexOf(',');
+  const base64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl;
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: 'image/png' });
+}
+
+export interface CopyMathObjectPngResult {
+  readonly ok: boolean;
+  readonly method: 'clipboard' | 'download-fallback' | 'none';
+  readonly filename?: string;
+}
+
+/**
+ * Sao chép trực tiếp ảnh PNG 2× DPI (mặc định nền trong suốt) của đối tượng Toán vào Clipboard
+ * để dán thẳng bằng `Ctrl+V` vào Word / PowerPoint / Google Docs; tự động tải file nếu trình duyệt chặn Clipboard API.
+ */
+export async function copyMathObjectPngToClipboard(
+  page: InkPage,
+  objectId: string,
+  opts?: ExportMathObjectPngOptions,
+): Promise<CopyMathObjectPngResult> {
+  const exported = exportMathObjectToPngDataUrl(page, objectId, {
+    scale: opts?.scale ?? 2,
+    padding: opts?.padding ?? 14,
+    transparent: opts?.transparent ?? true,
+    smartDarkBoard: opts?.smartDarkBoard ?? false,
+  });
+  if (!exported) return { ok: false, method: 'none' };
+
+  const canWriteClipboard =
+    typeof navigator !== 'undefined' &&
+    typeof navigator.clipboard?.write === 'function' &&
+    typeof ClipboardItem !== 'undefined';
+
+  if (canWriteClipboard) {
+    try {
+      const blob = dataUrlToPngBlob(exported.dataUrl);
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      return { ok: true, method: 'clipboard', filename: exported.filename };
+    } catch {
+      // Rơi về tải file PNG nếu người dùng hoặc trình duyệt từ chối quyền Clipboard
+    }
+  }
+
+  downloadMathObjectPng(exported);
+  return { ok: true, method: 'download-fallback', filename: exported.filename };
+}

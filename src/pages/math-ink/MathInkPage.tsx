@@ -1,4 +1,7 @@
 import {
+  AlignCenterHorizontal,
+  AlignEndHorizontal,
+  AlignStartHorizontal,
   ArrowDown,
   ArrowLeft,
   ArrowUp,
@@ -9,6 +12,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  ClipboardCopy,
   ClipboardPaste,
   Compass,
   Copy,
@@ -17,6 +21,7 @@ import {
   EyeOff,
   FileUp,
   Keyboard,
+  LayoutGrid,
   Minus,
   Pencil,
   Play,
@@ -46,8 +51,10 @@ import {
 } from 'react';
 import { Link } from 'react-router';
 import { GraphLiveStageOverlay } from '@/components/math-ink/GraphLiveStageOverlay';
+import { InkCanvasRuler } from '@/components/math-ink/InkCanvasRuler';
 import { InkDrawer } from '@/components/math-ink/InkDrawer';
 import { InkFormulaEditorPopover } from '@/components/math-ink/InkFormulaEditorPopover';
+import { InkPageOverviewModal } from '@/components/math-ink/InkPageOverviewModal';
 import { InkPageThumbnailCanvas } from '@/components/math-ink/InkPageThumbnailCanvas';
 import { InkPassivePageCanvas } from '@/components/math-ink/InkPassivePageCanvas';
 import { InkShortcutGuideModal } from '@/components/math-ink/InkShortcutGuideModal';
@@ -63,6 +70,7 @@ import { buildExerciseStorageKey, useLearningStore } from '@/features/learning';
 import { InlineMathText } from '@/features/math-glossary';
 import { isStandalonePwa } from '@/shared/lib/pwa';
 import {
+  alignUnifiedSelectionOnPage,
   applySpaceCut,
   buildQuickPolygonGeoObjects,
   buildReflectedGeoObjects,
@@ -70,12 +78,14 @@ import {
   clampZoomValue,
   computeAnchoredScrollPosition,
   computeCircleTangents,
+  computeDragSnapAdjustment,
   computeStrokePathLength,
   computeTwoFingerPinchPan,
   computeUnifiedSelectionBounds,
   computeWheelZoom,
   constrainPointToCircleRadius,
   convertWorksheetToPdfBackground,
+  copyMathObjectPngToClipboard,
   createAdaptiveStrokeFilterState,
   deleteUnifiedSelectionOnPage,
   detectAndSnapShape,
@@ -157,11 +167,13 @@ import {
   type LaserColorPresetId,
   type LaserCursorPosition,
   type LaserTrail,
+  type ObjectAlignmentKind,
   type PenHoverCursorState,
   type RulerState,
   type SelectionBoundingBox,
   type SelectionMode,
   type ShapeToolKind,
+  type SnapGuideLine,
   type SpaceCutPreviewState,
 } from '@/features/math-ink';
 import { cn } from '@/shared/lib/cn';
@@ -377,7 +389,8 @@ export function MathInkPage() {
   const updatePaperConfig = useInkNotebookStore((s) => s.updatePaperConfig);
   const selectPage = useInkNotebookStore((s) => s.selectPage);
   const addPage = useInkNotebookStore((s) => s.addPage);
-  const duplicateActivePage = useInkNotebookStore((s) => s.duplicateActivePage);
+  const insertPageAt = useInkNotebookStore((s) => s.insertPageAt);
+  const duplicatePageAt = useInkNotebookStore((s) => s.duplicatePageAt);
   const deletePage = useInkNotebookStore((s) => s.deletePage);
   const reorderPage = useInkNotebookStore((s) => s.reorderPage);
   const clearActivePage = useInkNotebookStore((s) => s.clearActivePage);
@@ -419,6 +432,11 @@ export function MathInkPage() {
   const [liveSolid3DId, setLiveSolid3DId] = useState<string | null>(null);
   const [liveGraphId, setLiveGraphId] = useState<string | null>(null);
   const [editingTextId, setEditingTextId] = useState<string | null>(null);
+  const [pageOverviewOpen, setPageOverviewOpen] = useState<boolean>(false);
+  const [rulerMeasurePx, setRulerMeasurePx] = useState<number | null>(null);
+  const [clipboardToast, setClipboardToast] = useState<string | null>(null);
+  const clipboardToastTimerRef = useRef<number | null>(null);
+  const snapGuidesRef = useRef<readonly SnapGuideLine[]>([]);
   const [curtainY, setCurtainY] = useState<number | null>(null);
   const [shortcutGuideOpen, setShortcutGuideOpen] = useState<boolean>(false);
   const [hasInternalClipboard, setHasInternalClipboard] = useState<boolean>(false);
@@ -867,6 +885,7 @@ export function MathInkPage() {
         penHoverCursor: penHoverCursorRef.current,
         lassoPoints: lassoPointsRef.current,
         spaceCutPreview: spaceCutPreviewRef.current,
+        snapGuides: snapGuidesRef.current,
         isDarkSurface: smartDarkBoard || isDarkHexColor(paperBgColorRef.current),
         smartDarkBoard,
       });
@@ -3299,11 +3318,14 @@ export function MathInkPage() {
       const filterState = strokeFilterStateRef.current;
       const appended: InkPoint[] = [];
 
+      let snappedToRulerInMove = false;
       for (let i = 0; i < samples.length; i += 1) {
         const sample = samples[i]!;
-        const candidate = ruler.visible
-          ? (snapPointToRulerEdge(sample.x, sample.y, ruler) ?? sample)
-          : sample;
+        const snappedCandidate = ruler.visible
+          ? snapPointToRulerEdge(sample.x, sample.y, ruler)
+          : null;
+        if (snappedCandidate) snappedToRulerInMove = true;
+        const candidate = snappedCandidate ?? sample;
         const filtered = pushAdaptiveStrokePoint(filterState, candidate, {
           streamline: streamlineVal,
           pointerType,
@@ -3327,6 +3349,11 @@ export function MathInkPage() {
       state.strokeDraft = nextStroke;
       activeStrokeRef.current = nextStroke;
       scheduleActiveLayerRender();
+
+      if (ruler.visible && snappedToRulerInMove && nextStroke.points.length >= 2) {
+        const firstP = nextStroke.points[0]!;
+        setRulerMeasurePx(Math.hypot(latest.x - firstP.x, latest.y - firstP.y));
+      }
 
       // Draw & Hold: nếu đầu bút di chuyển vượt bán kính rung 3px thì dời mốc và đếm lại 380ms
       if (!ruler.visible) {
@@ -3367,13 +3394,26 @@ export function MathInkPage() {
     }
 
     if (state.mode === 'drag-selected') {
-      const dx = rawPt.x - state.lastX;
-      const dy = rawPt.y - state.lastY;
-      if (Math.hypot(dx, dy) < 1) return;
+      const totalDx = rawPt.x - state.startX;
+      const totalDy = rawPt.y - state.startY;
+      if (Math.hypot(rawPt.x - state.lastX, rawPt.y - state.lastY) < 1) return;
       state.lastX = rawPt.x;
       state.lastY = rawPt.y;
       dragSelectedChangedRef.current = true;
-      updateActivePageLive((page) => translateUnifiedSelectionOnPage(page, selectedIds, dx, dy));
+      const initPage = dragSelectedInitialPageRef.current ?? activePage;
+      const snap = computeDragSnapAdjustment(
+        initPage,
+        selectedIds,
+        totalDx,
+        totalDy,
+        { width: dims.width, height: dims.height },
+        { disabled: e.altKey },
+      );
+      snapGuidesRef.current = snap.guides;
+      scheduleActiveLayerRender();
+      updateActivePageLive(() =>
+        translateUnifiedSelectionOnPage(initPage, selectedIds, snap.snappedDx, snap.snappedDy),
+      );
       return;
     }
 
@@ -3630,10 +3670,15 @@ export function MathInkPage() {
       const didMove = dragSelectedChangedRef.current;
       dragSelectedInitialPageRef.current = null;
       dragSelectedChangedRef.current = false;
+      if (snapGuidesRef.current.length > 0) {
+        snapGuidesRef.current = [];
+        scheduleActiveLayerRender();
+      }
       if (initSnapshot && didMove) {
         commitPageSnapshotToUndo(initSnapshot);
       }
     } else if (state.mode === 'draw-stroke' && state.strokeDraft) {
+      setRulerMeasurePx(null);
       const draftPts = state.strokeDraft.points;
       let finalPoints = draftPts;
       if (!state.drawHoldSnapped) {
@@ -3954,6 +3999,42 @@ export function MathInkPage() {
     setActiveTool('select');
     setSelectedIds(new Set([id]));
   };
+
+  const handleAlignUnifiedSelection = useCallback(
+    (alignment: ObjectAlignmentKind) => {
+      if (selectedIds.size < 2) return;
+      commitPageMutation((page) => alignUnifiedSelectionOnPage(page, selectedIds, alignment));
+    },
+    [commitPageMutation, selectedIds],
+  );
+
+  const showClipboardNotice = useCallback((message: string) => {
+    setClipboardToast(message);
+    if (clipboardToastTimerRef.current !== null) {
+      window.clearTimeout(clipboardToastTimerRef.current);
+    }
+    clipboardToastTimerRef.current = window.setTimeout(() => {
+      setClipboardToast(null);
+      clipboardToastTimerRef.current = null;
+    }, 2200);
+  }, []);
+
+  const handleCopyMathObjectPng = useCallback(
+    async (objectId: string) => {
+      const res = await copyMathObjectPngToClipboard(activePage, objectId, {
+        scale: 2,
+        transparent: true,
+        smartDarkBoard,
+      });
+      if (!res.ok) return;
+      showClipboardNotice(
+        res.method === 'clipboard'
+          ? 'Đã chép ảnh PNG 2× nền trong suốt (Ctrl+V để dán)'
+          : 'Đã tải ảnh PNG 2× về máy',
+      );
+    },
+    [activePage, showClipboardNotice, smartDarkBoard],
+  );
 
   const handleExportLuink = useCallback(async () => {
     const json = await serializeNotebookToLuinkJson(activeNotebook);
@@ -5845,6 +5926,47 @@ export function MathInkPage() {
                               <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
                             <span className="mx-0.5 h-4 w-px bg-[var(--border-hairline)]" />
+                            {selectedIds.size >= 2 && (
+                              <>
+                                <button
+                                  type="button"
+                                  data-testid="align-selected-left"
+                                  onClick={() => handleAlignUnifiedSelection('left')}
+                                  title="Căn mép trái các đối tượng chọn"
+                                  aria-label="Căn mép trái các đối tượng chọn"
+                                  className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent-os)]"
+                                >
+                                  <AlignStartHorizontal
+                                    className="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                  />
+                                </button>
+                                <button
+                                  type="button"
+                                  data-testid="align-selected-center-x"
+                                  onClick={() => handleAlignUnifiedSelection('center-x')}
+                                  title="Căn giữa ngang các đối tượng chọn"
+                                  aria-label="Căn giữa ngang các đối tượng chọn"
+                                  className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent-os)]"
+                                >
+                                  <AlignCenterHorizontal
+                                    className="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                  />
+                                </button>
+                                <button
+                                  type="button"
+                                  data-testid="align-selected-right"
+                                  onClick={() => handleAlignUnifiedSelection('right')}
+                                  title="Căn mép phải các đối tượng chọn"
+                                  aria-label="Căn mép phải các đối tượng chọn"
+                                  className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent-os)]"
+                                >
+                                  <AlignEndHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+                                </button>
+                                <span className="mx-0.5 h-4 w-px bg-[var(--border-hairline)]" />
+                              </>
+                            )}
                             <button
                               type="button"
                               data-testid="lasso-copy-btn"
@@ -6085,23 +6207,36 @@ export function MathInkPage() {
                                     </button>
                                   )}
                                   {canExportPng && (
-                                    <button
-                                      type="button"
-                                      data-testid="object-mini-export-png-btn"
-                                      onClick={() => {
-                                        const exported = exportMathObjectToPngDataUrl(
-                                          activePage,
-                                          box.id,
-                                          { scale: 2, smartDarkBoard },
-                                        );
-                                        if (exported) downloadMathObjectPng(exported);
-                                      }}
-                                      title="Tải ảnh PNG sắc nét 2× DPI riêng đối tượng này"
-                                      aria-label="Tải ảnh PNG đối tượng đang chọn"
-                                      className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent-os)]"
-                                    >
-                                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                                    </button>
+                                    <>
+                                      <button
+                                        type="button"
+                                        data-testid="object-mini-copy-png-btn"
+                                        onClick={() => void handleCopyMathObjectPng(box.id)}
+                                        title="Chép ảnh PNG 2× nền trong suốt vào Clipboard (dán Ctrl+V vào Word/PPT)"
+                                        aria-label="Chép ảnh PNG đối tượng vào Clipboard"
+                                        className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-1.5 text-[10.5px] font-semibold whitespace-nowrap text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent-os)]"
+                                      >
+                                        <ClipboardCopy className="h-3 w-3" aria-hidden="true" />
+                                        <span>Chép PNG</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        data-testid="object-mini-export-png-btn"
+                                        onClick={() => {
+                                          const exported = exportMathObjectToPngDataUrl(
+                                            activePage,
+                                            box.id,
+                                            { scale: 2, smartDarkBoard },
+                                          );
+                                          if (exported) downloadMathObjectPng(exported);
+                                        }}
+                                        title="Tải ảnh PNG sắc nét 2× DPI nền giấy riêng đối tượng này"
+                                        aria-label="Tải ảnh PNG đối tượng đang chọn"
+                                        className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent-os)]"
+                                      >
+                                        <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                                      </button>
+                                    </>
                                   )}
                                   <button
                                     type="button"
@@ -6226,69 +6361,21 @@ export function MathInkPage() {
                         </div>
                       )}
 
-                      {/* THƯỚC KẺ TƯƠNG TÁC TRÊN TRANG VIẾT (KÉO DI CHUYỂN & XOAY GÓC) */}
+                      {/* THƯỚC KẺ TƯƠNG TÁC TOÁN HỌC NÂNG CẤP (VẠCH CM, 2 TAY NẮM XOAY BẮT GÓC 15°, ĐO CHIỀU DÀI) */}
                       {ruler.visible && (
-                        <div
-                          data-testid="ink-canvas-ruler"
-                          style={{
-                            left: `${(ruler.x / dims.width) * 100}%`,
-                            top: `${(ruler.y / dims.height) * 100}%`,
-                            width: `${(ruler.length / dims.width) * 100}%`,
-                            transform: `translate(-50%, -50%) rotate(${ruler.angleDeg}deg)`,
+                        <InkCanvasRuler
+                          ruler={ruler}
+                          pageWidth={dims.width}
+                          pageHeight={dims.height}
+                          zoom={zoom}
+                          smartDarkBoard={smartDarkBoard}
+                          activeMeasuredPx={rulerMeasurePx}
+                          onChange={setRuler}
+                          onClose={() => {
+                            setRulerMeasurePx(null);
+                            setRuler((r) => ({ ...r, visible: false }));
                           }}
-                          onPointerDown={(e) => {
-                            e.stopPropagation();
-                            const startClientX = e.clientX;
-                            const startClientY = e.clientY;
-                            const initX = ruler.x;
-                            const initY = ruler.y;
-                            const onMove = (ev: PointerEvent) => {
-                              const dx = (ev.clientX - startClientX) / zoom;
-                              const dy = (ev.clientY - startClientY) / zoom;
-                              setRuler((prev) => ({ ...prev, x: initX + dx, y: initY + dy }));
-                            };
-                            const onUp = () => {
-                              window.removeEventListener('pointermove', onMove);
-                              window.removeEventListener('pointerup', onUp);
-                            };
-                            window.addEventListener('pointermove', onMove);
-                            window.addEventListener('pointerup', onUp);
-                          }}
-                          className="absolute z-20 flex h-12 cursor-grab items-center justify-between rounded-md border border-[#17332C]/45 bg-[#FFFDF8]/82 px-3 font-mono text-[10px] text-[#17332C] shadow-md backdrop-blur-xs select-none active:cursor-grabbing"
-                        >
-                          <span className="font-bold">{ruler.angleDeg}°</span>
-                          <div className="flex items-center gap-1">
-                            <button
-                              type="button"
-                              onPointerDown={(e) => e.stopPropagation()}
-                              onClick={() =>
-                                setRuler((r) => ({ ...r, angleDeg: (r.angleDeg - 15 + 360) % 360 }))
-                              }
-                              className="cursor-pointer rounded border border-[#17332C]/25 bg-white/90 px-1.5 py-0.5 hover:bg-white"
-                            >
-                              -15°
-                            </button>
-                            <button
-                              type="button"
-                              onPointerDown={(e) => e.stopPropagation()}
-                              onClick={() => setRuler((r) => ({ ...r, angleDeg: 0 }))}
-                              className="cursor-pointer rounded border border-[#17332C]/25 bg-white/90 px-1.5 py-0.5 hover:bg-white"
-                            >
-                              0°
-                            </button>
-                            <button
-                              type="button"
-                              onPointerDown={(e) => e.stopPropagation()}
-                              onClick={() =>
-                                setRuler((r) => ({ ...r, angleDeg: (r.angleDeg + 15) % 360 }))
-                              }
-                              className="cursor-pointer rounded border border-[#17332C]/25 bg-white/90 px-1.5 py-0.5 hover:bg-white"
-                            >
-                              +15°
-                            </button>
-                          </div>
-                          <span className="text-[10.5px] text-[#4A5955]">Vẽ sát mép trên</span>
-                        </div>
+                        />
                       )}
                     </div>
                   </div>
@@ -6401,21 +6488,36 @@ export function MathInkPage() {
                     data-testid="ink-pages-popover"
                     className="w-[312px] max-w-[calc(100vw-1.5rem)] rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-3 text-[var(--text-main)] shadow-2xl"
                   >
-                    <div className="mb-2 flex items-center justify-between">
+                    <div className="mb-2 flex items-center justify-between gap-1.5">
                       <span className="text-xs font-bold">
                         Danh sách trang ({activeNotebook.pages.length})
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          addPage();
-                          setVisiblePageIndex(activeNotebook.pages.length);
-                        }}
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-[var(--accent-os)] px-2 py-0.5 text-[11px] font-semibold text-white"
-                      >
-                        <Plus className="h-3 w-3" aria-hidden="true" />
-                        <span>Thêm</span>
-                      </button>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          data-testid="hud-pages-overview-btn"
+                          onClick={() => {
+                            setOpenPopover(null);
+                            setPageOverviewOpen(true);
+                          }}
+                          title="Mở lưới quản lý toàn bộ trang (kéo thả đổi thứ tự, chèn trang)"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-main)] hover:border-[var(--accent-os)] hover:text-[var(--accent-os)]"
+                        >
+                          <LayoutGrid className="h-3 w-3" aria-hidden="true" />
+                          <span>Lưới</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            addPage();
+                            setVisiblePageIndex(activeNotebook.pages.length);
+                          }}
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-[var(--accent-os)] px-2 py-0.5 text-[11px] font-semibold text-white"
+                        >
+                          <Plus className="h-3 w-3" aria-hidden="true" />
+                          <span>Thêm</span>
+                        </button>
+                      </div>
                     </div>
                     <div className="os-thin-scrollbar max-h-[300px] space-y-1.5 overflow-y-auto pr-0.5">
                       {activeNotebook.pages.map((pg, idx) => {
@@ -6485,10 +6587,7 @@ export function MathInkPage() {
                               </button>
                               <button
                                 type="button"
-                                onClick={() => {
-                                  selectPage(idx);
-                                  duplicateActivePage();
-                                }}
+                                onClick={() => duplicatePageAt(idx)}
                                 aria-label={`Nhân bản Trang ${idx + 1}`}
                                 title="Nhân bản trang"
                                 className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-workspace)]"
@@ -6689,6 +6788,38 @@ export function MathInkPage() {
           </div>
         </div>
       </div>
+
+      {/* MODAL LƯỚI QUẢN LÝ TOÀN BỘ TRANG (KÉO THẢ SẮP XẾP & CHÈN TRANG TẠI VỊ TRÍ) */}
+      <InkPageOverviewModal
+        open={pageOverviewOpen}
+        pages={activeNotebook.pages}
+        activePageIndex={activeNotebook.activePageIndex}
+        paper={activeNotebook.paper}
+        smartDarkBoard={smartDarkBoard}
+        onSelectPage={(idx) => scrollToPageIndex(idx)}
+        onInsertPageAfter={(afterIdx) => {
+          insertPageAt(afterIdx);
+          setVisiblePageIndex(afterIdx + 1);
+        }}
+        onDuplicatePageAt={(idx) => {
+          duplicatePageAt(idx);
+          setVisiblePageIndex(idx + 1);
+        }}
+        onReorderPage={(fromIdx, toIdx) => reorderPage(fromIdx, toIdx)}
+        onDeletePage={(idx) => deletePage(idx)}
+        onClose={() => setPageOverviewOpen(false)}
+      />
+
+      {/* TOAST XÁC NHẬN SAO CHÉP PNG 2× VÀO CLIPBOARD */}
+      {clipboardToast && (
+        <div
+          role="status"
+          data-testid="ink-clipboard-toast"
+          className="pointer-events-none fixed bottom-16 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#0F172A]/92 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xl backdrop-blur-md print:hidden"
+        >
+          {clipboardToast}
+        </div>
+      )}
     </div>
   );
 }

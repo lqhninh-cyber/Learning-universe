@@ -600,7 +600,9 @@ export interface InkNotebookState {
   updatePaperConfig: (patch: Partial<PaperConfig>) => void;
   selectPage: (index: number) => void;
   addPage: () => void;
+  insertPageAt: (afterIndex: number) => void;
   duplicateActivePage: () => void;
+  duplicatePageAt: (index: number) => void;
   deletePage: (index: number) => void;
   reorderPage: (fromIndex: number, toIndex: number) => void;
   clearActivePage: () => void;
@@ -1084,10 +1086,17 @@ export const useInkNotebookStore = create<InkNotebookState>()(
         });
       },
 
-      duplicateActivePage: () => {
+      insertPageAt: (afterIndex) => {
         const state = get();
         const key = state.activeAccountKey;
         const bucket = normalizeBucket(state.buckets[key]);
+        const activeNb =
+          bucket.notebooks.find((n) => n.id === bucket.activeNotebookId) ?? bucket.notebooks[0]!;
+        const prevPage = activeNb.pages[activeNb.activePageIndex] ?? activeNb.pages[0]!;
+        const savedHistory = upsertPageHistory(state.pageHistory, prevPage.id, {
+          undo: state.undoStack,
+          redo: state.redoStack,
+        });
         const nowIso = new Date().toISOString();
         set({
           buckets: {
@@ -1096,14 +1105,14 @@ export const useInkNotebookStore = create<InkNotebookState>()(
               ...bucket,
               notebooks: bucket.notebooks.map((nb) => {
                 if (nb.id !== bucket.activeNotebookId) return nb;
-                const cur = nb.pages[nb.activePageIndex] ?? nb.pages[0]!;
-                const copy: InkPage = { ...cur, id: makeId('page') };
+                const clampedAfter = Math.max(-1, Math.min(nb.pages.length - 1, afterIndex));
+                const insertIdx = clampedAfter + 1;
                 const nextPages = [...nb.pages];
-                nextPages.splice(nb.activePageIndex + 1, 0, copy);
+                nextPages.splice(insertIdx, 0, createBlankInkPage());
                 return {
                   ...nb,
                   pages: nextPages,
-                  activePageIndex: nb.activePageIndex + 1,
+                  activePageIndex: insertIdx,
                   updatedAt: nowIso,
                 };
               }),
@@ -1111,6 +1120,55 @@ export const useInkNotebookStore = create<InkNotebookState>()(
           },
           undoStack: [],
           redoStack: [],
+          pageHistory: savedHistory,
+        });
+      },
+
+      duplicateActivePage: () => {
+        const state = get();
+        const key = state.activeAccountKey;
+        const bucket = normalizeBucket(state.buckets[key]);
+        const activeNb =
+          bucket.notebooks.find((n) => n.id === bucket.activeNotebookId) ?? bucket.notebooks[0]!;
+        get().duplicatePageAt(activeNb.activePageIndex);
+      },
+
+      duplicatePageAt: (index) => {
+        const state = get();
+        const key = state.activeAccountKey;
+        const bucket = normalizeBucket(state.buckets[key]);
+        const activeNb =
+          bucket.notebooks.find((n) => n.id === bucket.activeNotebookId) ?? bucket.notebooks[0]!;
+        const prevPage = activeNb.pages[activeNb.activePageIndex] ?? activeNb.pages[0]!;
+        const savedHistory = upsertPageHistory(state.pageHistory, prevPage.id, {
+          undo: state.undoStack,
+          redo: state.redoStack,
+        });
+        const nowIso = new Date().toISOString();
+        set({
+          buckets: {
+            ...state.buckets,
+            [key]: {
+              ...bucket,
+              notebooks: bucket.notebooks.map((nb) => {
+                if (nb.id !== bucket.activeNotebookId) return nb;
+                const targetIdx = Math.max(0, Math.min(nb.pages.length - 1, index));
+                const cur = nb.pages[targetIdx] ?? nb.pages[0]!;
+                const copy: InkPage = { ...cur, id: makeId('page') };
+                const nextPages = [...nb.pages];
+                nextPages.splice(targetIdx + 1, 0, copy);
+                return {
+                  ...nb,
+                  pages: nextPages,
+                  activePageIndex: targetIdx + 1,
+                  updatedAt: nowIso,
+                };
+              }),
+            },
+          },
+          undoStack: [],
+          redoStack: [],
+          pageHistory: savedHistory,
         });
       },
 

@@ -390,8 +390,23 @@ export {
   type VariationVerticalSlot,
 } from './variationTableEngine';
 export {
+  copyMathObjectPngToClipboard,
   downloadMathObjectPng,
   exportMathObjectToPngDataUrl,
+  type CopyMathObjectPngResult,
   type ExportedMathObjectPng,
   type ExportMathObjectPngOptions,
 } from './objectExporter';
+export {
+  alignUnifiedSelectionOnPage,
+  computeDragSnapAdjustment,
+  formatRulerLengthCm,
+  normalizeRulerAngle,
+  RULER_MAGNETIC_SNAP_TOLERANCE_DEG,
+  RULER_PX_PER_CM,
+  RULER_SNAP_STEP_DEG,
+  snapRulerAngleDeg,
+  type DragSnapAdjustmentResult,
+  type ObjectAlignmentKind,
+  type SnapGuideLine,
+} from './snapGuidesEngine';
