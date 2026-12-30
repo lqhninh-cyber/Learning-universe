@@ -94,6 +94,7 @@ import {
   computeAnchoredScrollPosition,
   computeCircleTangents,
   computeDragSnapAdjustment,
+  computeProtractorArcSweepDeg,
   computeStrokePathLength,
   computeTwoFingerPinchPan,
   computeUnifiedSelectionBounds,
@@ -101,6 +102,7 @@ import {
   constrainPointToCircleRadius,
   constrainShapeDraftEnd,
   convertWorksheetToPdfBackground,
+  copyGeoScenePngToClipboard,
   copyMathObjectPngToClipboard,
   createAdaptiveStrokeFilterState,
   deleteUnifiedSelectionOnPage,
@@ -121,6 +123,7 @@ import {
   extractClipboardFromSelection,
   extractCoalescedCanvasPoints,
   findStrokesHitByEraserSegment,
+  generateVariationTableFromExpression,
   getEditableObjectKind,
   getEffectivePageHeight,
   getEffectivePageWidth,
@@ -199,6 +202,7 @@ import {
   type ShapeToolKind,
   type SnapGuideLine,
   type SpaceCutPreviewState,
+  type TeachingCurtainState,
   type VisualZOrderAction,
 } from '@/features/math-ink';
 import { cn } from '@/shared/lib/cn';
@@ -227,8 +231,13 @@ const LazyVariationTablePopover = lazy(() =>
     default: m.VariationTablePopover,
   })),
 );
+import type { PdfExportExecutionConfig } from '@/components/math-ink/PdfExportModal';
+
 const LazyPdfImportModal = lazy(() =>
   import('@/components/math-ink/PdfImportModal').then((m) => ({ default: m.PdfImportModal })),
+);
+const LazyPdfExportModal = lazy(() =>
+  import('@/components/math-ink/PdfExportModal').then((m) => ({ default: m.PdfExportModal })),
 );
 const LazyGeoGebraToolbar = lazy(() =>
   import('@/components/math-ink/GeoGebraToolbar').then((m) => ({ default: m.GeoGebraToolbar })),
@@ -474,10 +483,16 @@ export function MathInkPage() {
   } | null>(null);
   const [pageOverviewOpen, setPageOverviewOpen] = useState<boolean>(false);
   const [rulerMeasurePx, setRulerMeasurePx] = useState<number | null>(null);
+  const [protractorArcDeg, setProtractorArcDeg] = useState<number | null>(null);
   const [clipboardToast, setClipboardToast] = useState<string | null>(null);
   const clipboardToastTimerRef = useRef<number | null>(null);
   const snapGuidesRef = useRef<readonly SnapGuideLine[]>([]);
-  const [curtainY, setCurtainY] = useState<number | null>(null);
+  const [curtain, setCurtain] = useState<TeachingCurtainState | null>(null);
+  const [pdfExportModalOpen, setPdfExportModalOpen] = useState<boolean>(false);
+  const [pdfExportProgress, setPdfExportProgress] = useState<{
+    readonly current: number;
+    readonly total: number;
+  } | null>(null);
   const [shortcutGuideOpen, setShortcutGuideOpen] = useState<boolean>(false);
   const [hasInternalClipboard, setHasInternalClipboard] = useState<boolean>(false);
   const inkClipboardRef = useRef<{
@@ -1335,7 +1350,21 @@ export function MathInkPage() {
         setOpenPopover((prev) => (prev === 'integral' ? null : 'integral'));
       } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'r') {
         e.preventDefault();
-        setCurtainY((prev) => (prev === null ? Math.round(dims.height * 0.34) : null));
+        setCurtain((prev) =>
+          prev === null
+            ? {
+                mode: 'vertical',
+                y: Math.round(dims.height * 0.34),
+                x: Math.round(dims.width * 0.56),
+                spotlight: {
+                  x: Math.round(dims.width * 0.16),
+                  y: Math.round(dims.height * 0.18),
+                  width: Math.round(dims.width * 0.68),
+                  height: 220,
+                },
+              }
+            : null,
+        );
       } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === '?') {
         e.preventDefault();
         setShortcutGuideOpen((prev) => !prev);
@@ -1404,6 +1433,7 @@ export function MathInkPage() {
     clampZoom,
     commitPageMutation,
     dims.height,
+    dims.width,
     geoPendingCurveId,
     geoPendingPts.length,
     geoSelectedId,
@@ -3412,7 +3442,19 @@ export function MathInkPage() {
 
       if (ruler.visible && snappedToRulerInMove && nextStroke.points.length >= 2) {
         const firstP = nextStroke.points[0]!;
-        setRulerMeasurePx(Math.hypot(latest.x - firstP.x, latest.y - firstP.y));
+        if (ruler.mode === 'protractor') {
+          const sweep = computeProtractorArcSweepDeg(firstP, latest, ruler);
+          if (sweep !== null) {
+            setProtractorArcDeg(sweep);
+            setRulerMeasurePx(null);
+          } else {
+            setRulerMeasurePx(Math.hypot(latest.x - firstP.x, latest.y - firstP.y));
+            setProtractorArcDeg(null);
+          }
+        } else {
+          setRulerMeasurePx(Math.hypot(latest.x - firstP.x, latest.y - firstP.y));
+          setProtractorArcDeg(null);
+        }
       }
 
       // Draw & Hold: nếu đầu bút di chuyển vượt bán kính rung 3px thì dời mốc và đếm lại 380ms
@@ -3747,6 +3789,7 @@ export function MathInkPage() {
       }
     } else if (state.mode === 'draw-stroke' && state.strokeDraft) {
       setRulerMeasurePx(null);
+      setProtractorArcDeg(null);
       const draftPts = state.strokeDraft.points;
       let finalPoints = draftPts;
       if (!state.drawHoldSnapped) {
@@ -4019,6 +4062,55 @@ export function MathInkPage() {
     setSelectedIds(new Set([id]));
   };
 
+  const handleInsertGraphWithVariationTable = (
+    graphInput: Omit<InkGraphItem, 'id' | 'x' | 'y'>,
+    primaryExpression: string,
+  ) => {
+    const graphId = makeLocalId('graph');
+    const offset = (activePage.graphs.length % 4) * 24;
+    const graphX = Math.round(dims.width * 0.5 - graphInput.width / 2) + offset;
+    const graphY = getVisibleInsertY(110, offset, graphInput.height);
+    addGraph({
+      ...graphInput,
+      id: graphId,
+      x: graphX,
+      y: graphY,
+    });
+
+    const gen = generateVariationTableFromExpression(primaryExpression);
+    if (gen.ok) {
+      const vtId = makeLocalId('vt');
+      const vtWidth = Math.min(dims.width - 48, Math.max(460, graphInput.width + 60));
+      const vtHeight = Math.round(vtWidth * 0.44);
+      const vtY = Math.min(
+        Math.max(120, dims.height - vtHeight - 24),
+        graphY + graphInput.height + 24,
+      );
+      addVariationTable({
+        id: vtId,
+        x: Math.max(24, Math.round(dims.width * 0.5 - vtWidth / 2)),
+        y: vtY,
+        width: vtWidth,
+        height: vtHeight,
+        mode: 'variation',
+        color: graphInput.functions[0]?.color ?? '#111827',
+        xLabel: 'x',
+        derivativeLabel: "y'",
+        valueLabel: 'y',
+        xPoints: gen.xPoints,
+        pointMarkers: gen.pointMarkers,
+        intervalSigns: gen.intervalSigns,
+        yValues: gen.yValues,
+      });
+      setActiveTool('select');
+      setSelectedIds(new Set([graphId, vtId]));
+      return;
+    }
+
+    setActiveTool('select');
+    setSelectedIds(new Set([graphId]));
+  };
+
   const insertImageBlobsIntoViewport = useCallback(
     async (files: readonly Blob[]) => {
       if (files.length === 0) return;
@@ -4212,6 +4304,20 @@ export function MathInkPage() {
     return offscreen.toDataURL('image/png');
   }, [activeNotebook.paper, activePage, dims.height, dims.width]);
 
+  const handleCopyGeoScenePng = useCallback(async () => {
+    const res = await copyGeoScenePngToClipboard(activePage, {
+      scale: 2,
+      transparent: true,
+      smartDarkBoard,
+    });
+    if (!res.ok) return;
+    showClipboardNotice(
+      res.method === 'clipboard'
+        ? 'Đã chép hình dựng GeoGebra PNG 2× nền trong suốt (Ctrl+V để dán)'
+        : 'Đã tải ảnh PNG 2× hình dựng GeoGebra về máy',
+    );
+  }, [activePage, showClipboardNotice, smartDarkBoard]);
+
   const handleExportPng = () => {
     const dataUrl = renderActivePageExportDataUrl();
     if (!dataUrl) return;
@@ -4223,9 +4329,39 @@ export function MathInkPage() {
     link.remove();
   };
 
-  const handleExportNotebookPdf = async () => {
+  const handleCopyPagePng = async () => {
+    const dataUrl = renderActivePageExportDataUrl();
+    if (!dataUrl) return;
+    const canWrite =
+      typeof navigator !== 'undefined' &&
+      typeof navigator.clipboard?.write === 'function' &&
+      typeof ClipboardItem !== 'undefined';
+    if (canWrite) {
+      try {
+        const comma = dataUrl.indexOf(',');
+        const b64 = comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl;
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+        const blob = new Blob([bytes], { type: 'image/png' });
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        showClipboardNotice('Đã chép ảnh PNG trang hiện tại vào Clipboard (Ctrl+V để dán)');
+        return;
+      } catch {
+        // Rơi về tải file PNG nếu trình duyệt chặn quyền Clipboard
+      }
+    }
+    handleExportPng();
+    showClipboardNotice('Đã tải ảnh PNG trang hiện tại về máy');
+  };
+
+  const handleExportNotebookPdf = async (cfg?: PdfExportExecutionConfig) => {
     if (isExportingPdf || activeNotebook.pages.length === 0) return;
     setIsExportingPdf(true);
+    setPdfExportProgress({
+      current: 1,
+      total: cfg?.pageIndices?.length ?? activeNotebook.pages.length,
+    });
     try {
       const loadImage = async (id: string, rawUrl: string): Promise<void> => {
         const existing = imageCacheRef.current.get(id);
@@ -4248,6 +4384,11 @@ export function MathInkPage() {
       const pdfBytes = await exportNotebookToPdfBytes({
         notebook: activeNotebook,
         imageCache: imageCacheRef.current,
+        scale: cfg?.scale ?? 1.5,
+        pageIndices: cfg?.pageIndices,
+        smartDarkBoard: cfg?.smartDarkBoard ?? false,
+        includeFooterPageNumbers: cfg?.includeFooterPageNumbers ?? false,
+        onProgress: (current, total) => setPdfExportProgress({ current, total }),
         preloadPageImages: async (pg) => {
           const tasks: Promise<void>[] = pg.images.map((im) => loadImage(im.id, im.dataUrl));
           if (pg.worksheetBackground) {
@@ -4260,8 +4401,10 @@ export function MathInkPage() {
       const safeTitle =
         activeNotebook.title.toLowerCase().replace(/[^a-z0-9]+/gi, '-') || 'vo-toan-hoc';
       downloadPdfFile(pdfBytes, `${safeTitle}.pdf`);
+      setPdfExportModalOpen(false);
     } finally {
       setIsExportingPdf(false);
+      setPdfExportProgress(null);
     }
   };
 
@@ -5089,7 +5232,8 @@ export function MathInkPage() {
           </button>
         }
         onExportPng={handleExportPng}
-        onExportPdf={() => void handleExportNotebookPdf()}
+        onCopyPagePng={() => void handleCopyPagePng()}
+        onExportPdf={() => setPdfExportModalOpen(true)}
         isExportingPdf={isExportingPdf}
         onExportLuink={() => void handleExportLuink()}
         onImportLuink={() => luinkUploadRef.current?.click()}
@@ -5171,11 +5315,25 @@ export function MathInkPage() {
           } else if (kind === 'ruler') {
             setRuler((r) => ({ ...r, visible: !r.visible }));
           } else if (kind === 'curtain') {
-            setCurtainY((prev) => (prev === null ? Math.round(dims.height * 0.34) : null));
+            setCurtain((prev) =>
+              prev === null
+                ? {
+                    mode: 'vertical',
+                    y: Math.round(dims.height * 0.34),
+                    x: Math.round(dims.width * 0.56),
+                    spotlight: {
+                      x: Math.round(dims.width * 0.16),
+                      y: Math.round(dims.height * 0.18),
+                      width: Math.round(dims.width * 0.68),
+                      height: 220,
+                    },
+                  }
+                : null,
+            );
           }
         }}
         rulerVisible={ruler.visible}
-        curtainActive={curtainY !== null}
+        curtainActive={curtain !== null}
         isZenMode={isInkZenMode}
         onToggleZenMode={toggleZenMode}
         onToggleSmartDarkBoard={toggleSmartDarkBoard}
@@ -5224,6 +5382,26 @@ export function MathInkPage() {
             onClose={() => {
               setPdfImportModalOpen(false);
               setDroppedPdfFile(null);
+            }}
+          />
+        </Suspense>
+      )}
+
+      {pdfExportModalOpen && (
+        <Suspense
+          fallback={<MathInkPopoverFallback label="Đang mở hộp thoại xuất PDF" variant="modal" />}
+        >
+          <LazyPdfExportModal
+            open={pdfExportModalOpen}
+            notebookTitle={activeNotebook.title}
+            totalPages={activeNotebook.pages.length}
+            activePageIndex={activeNotebook.activePageIndex}
+            currentSmartDarkBoard={smartDarkBoard}
+            isExporting={isExportingPdf}
+            progress={pdfExportProgress}
+            onConfirmExport={(cfg) => void handleExportNotebookPdf(cfg)}
+            onClose={() => {
+              if (!isExportingPdf) setPdfExportModalOpen(false);
             }}
           />
         </Suspense>
@@ -5297,6 +5475,7 @@ export function MathInkPage() {
             initialGraph={editingGraph}
             smartDarkBoard={smartDarkBoard}
             onInsert={handleInsertGraph}
+            onInsertWithVariationTable={handleInsertGraphWithVariationTable}
             onUpdateExisting={(graphId, patch) => {
               updateGraph(graphId, patch);
               setEditingGraphId(null);
@@ -5420,6 +5599,8 @@ export function MathInkPage() {
               onDeleteSelected={() => {
                 if (geoSelectedId) deleteGeoObject(geoSelectedId);
               }}
+              hasGeoObjects={(activePage.geoObjects?.length ?? 0) > 0}
+              onCopyGeoPng={() => void handleCopyGeoScenePng()}
               onExitGeoMode={() => {
                 setGeoPendingPts([]);
                 setGeoPendingCurveId(null);
@@ -6858,15 +7039,16 @@ export function MathInkPage() {
                         }}
                       />
 
-                      {/* Màn che bài giảng từng bước (Teaching Curtain Reveal · Alt+R) */}
-                      {curtainY !== null && (
+                      {/* Màn che bài giảng 3 chế độ (Rèm dọc / Che cột phải / Đèn rọi Spotlight · Alt+R) */}
+                      {curtain !== null && (
                         <InkTeachingCurtain
-                          curtainY={curtainY}
+                          curtain={curtain}
+                          pageWidth={dims.width}
                           pageHeight={dims.height}
                           zoom={zoom}
                           smartDarkBoard={smartDarkBoard}
-                          onChangeY={setCurtainY}
-                          onClose={() => setCurtainY(null)}
+                          onChange={setCurtain}
+                          onClose={() => setCurtain(null)}
                         />
                       )}
 
@@ -6906,9 +7088,11 @@ export function MathInkPage() {
                           zoom={zoom}
                           smartDarkBoard={smartDarkBoard}
                           activeMeasuredPx={rulerMeasurePx}
+                          activeArcSweepDeg={protractorArcDeg}
                           onChange={setRuler}
                           onClose={() => {
                             setRulerMeasurePx(null);
+                            setProtractorArcDeg(null);
                             setRuler((r) => ({ ...r, visible: false }));
                           }}
                         />

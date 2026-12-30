@@ -11,6 +11,7 @@ import { renderLassoPath } from './lassoEngine';
 import {
   compileMathExpression,
   computeDefiniteIntegral,
+  findCurveIntersections,
   findSpecialGraphPoints,
 } from './mathExprParser';
 import { getPdfSliceDisplayScale, normalizePdfBackgroundSlices } from './pdfSliceEngine';
@@ -1261,6 +1262,65 @@ export function renderFunctionGraphOnCanvas(
         ctx.fillStyle = axisColor;
         ctx.fillText(prettyCoord, placed.x + 2, placed.y);
         ctx.restore();
+      }
+    }
+  }
+
+  // 2a. Tự động đánh dấu giao điểm giữa các cặp đồ thị f_i(x) = f_j(x)
+  if (graph.showIntersections !== false) {
+    const visibleEvalFns: Array<{ readonly fn: (vx: number) => number; readonly color: string }> =
+      [];
+    for (const fnEntry of graph.functions) {
+      if (!fnEntry.visible || !fnEntry.expression.trim()) continue;
+      const compiled = compileMathExpression(fnEntry.expression);
+      if (compiled.ok) {
+        visibleEvalFns.push({ fn: evalWithM(compiled.evaluate), color: fnEntry.color });
+      }
+    }
+    if (visibleEvalFns.length >= 2) {
+      ctx.font = '700 10.5px "JetBrains Mono Variable", monospace';
+      for (let i = 0; i < visibleEvalFns.length; i += 1) {
+        for (let j = i + 1; j < visibleEvalFns.length; j += 1) {
+          const interPts = findCurveIntersections(
+            visibleEvalFns[i]!.fn,
+            visibleEvalFns[j]!.fn,
+            xMin,
+            xMax,
+            yMin,
+            yMax,
+          );
+          for (const ip of interPts) {
+            const px = toCanvasX(ip.x);
+            const py = toCanvasY(ip.y);
+            ctx.save();
+            ctx.fillStyle = '#F59E0B';
+            ctx.strokeStyle = isDarkPaper ? '#14181F' : '#FFFFFF';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(px, py, 4.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            const prettyCoord = ip.label.replace(/-/g, '−');
+            const tw = ctx.measureText(prettyCoord).width;
+            const placed = computeSmartLabelPosition(
+              { x: px, y: py },
+              { x: scaleX, y: 0 },
+              axesBounds,
+              existingLabelBoxes,
+              { width: tw + 4, height: 13 },
+            );
+            existingLabelBoxes.push(placed.box);
+
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = labelHaloColor;
+            ctx.lineWidth = 3.4;
+            ctx.strokeText(prettyCoord, placed.x + 2, placed.y);
+            ctx.fillStyle = isDarkPaper ? '#FCD34D' : '#B45309';
+            ctx.fillText(prettyCoord, placed.x + 2, placed.y);
+            ctx.restore();
+          }
+        }
       }
     }
   }

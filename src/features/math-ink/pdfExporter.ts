@@ -1,4 +1,4 @@
-import { renderInkPageToCanvas } from './canvasRenderer';
+import { renderInkPageToCanvas, SMART_DARK_BOARD_BG } from './canvasRenderer';
 import { loadRenderableAsset } from './inkAssetDb';
 import {
   computeSafePaginationBands,
@@ -161,26 +161,79 @@ export function downloadPdfFile(pdfBytes: Uint8Array, filename: string): void {
 }
 
 /**
- * Xuất toàn bộ cuốn vở thành PDF đa trang sắc nét:
+ * Phân tích chuỗi khoảng trang người dùng nhập (VD: "1-3, 5") thành danh sách chỉ số trang 0-based hợp lệ.
+ */
+export function parsePageRangeInput(input: string, totalPages: number): readonly number[] {
+  if (totalPages <= 0) return [];
+  const trimmed = input.trim();
+  if (!trimmed) return [];
+
+  const result = new Set<number>();
+  const parts = trimmed.split(/[,;]+/);
+  for (const rawPart of parts) {
+    const part = rawPart.trim();
+    if (!part) continue;
+    const rangeMatch = part.match(/^(\d+)\s*-\s*(\d+)$/);
+    if (rangeMatch) {
+      const a = Number.parseInt(rangeMatch[1]!, 10);
+      const b = Number.parseInt(rangeMatch[2]!, 10);
+      const lo = Math.max(1, Math.min(a, b));
+      const hi = Math.min(totalPages, Math.max(a, b));
+      for (let p = lo; p <= hi; p += 1) {
+        result.add(p - 1);
+      }
+    } else if (/^\d+$/.test(part)) {
+      const p = Number.parseInt(part, 10);
+      if (p >= 1 && p <= totalPages) {
+        result.add(p - 1);
+      }
+    }
+  }
+
+  return Array.from(result).sort((a, b) => a - b);
+}
+
+/**
+ * Xuất toàn bộ cuốn vở (hoặc danh sách trang chỉ định) thành PDF đa trang sắc nét:
  * - Tải nền PDF từ `inkAssetDb` (IndexedDB), vẽ đầy đủ lát `PdfSlice` + nét viết + công thức + hình dựng.
- * - Với trang dài đã chèn nhiều khoảng trống vượt quá chiều cao trang chuẩn, tự động phân trang sạch
- *   ưu tiên ngắt tại khe trống giữa 2 lát để không cắt đôi dòng chữ đề bài.
+ * - Hỗ trợ chọn khoảng trang, giữ nền Bảng tối thông minh, đánh số trang chân giấy và báo cáo tiến trình.
  */
 export async function exportNotebookToPdfBytes(params: {
   readonly notebook: InkNotebook;
   readonly imageCache: ReadonlyMap<string, HTMLImageElement>;
   readonly preloadPageImages?: (page: InkNotebook['pages'][number]) => Promise<void>;
   readonly scale?: number;
+  readonly pageIndices?: readonly number[];
+  readonly smartDarkBoard?: boolean;
+  readonly includeFooterPageNumbers?: boolean;
+  readonly onProgress?: (current: number, total: number) => void;
 }): Promise<Uint8Array> {
   const { notebook, imageCache, preloadPageImages } = params;
   const scale = params.scale ?? 1.5;
+  const useDarkBoard = Boolean(params.smartDarkBoard);
+  const includeFooter = Boolean(params.includeFooterPageNumbers);
   const orientation = notebook.paper.orientation;
   const baseDims = PAGE_DIMENSIONS[orientation];
   const basePageWidthPt = orientation === 'landscape' ? 841.89 : 595.28;
 
-  const pdfPages: PdfPageImageSpec[] = [];
+  const targetEntries =
+    params.pageIndices && params.pageIndices.length > 0
+      ? params.pageIndices
+          .filter((idx) => idx >= 0 && idx < notebook.pages.length)
+          .map((idx) => ({ page: notebook.pages[idx]!, originalNumber: idx + 1 }))
+      : notebook.pages.map((page, idx) => ({ page, originalNumber: idx + 1 }));
 
-  for (const pg of notebook.pages) {
+  if (targetEntries.length === 0) {
+    throw new Error('Không có trang hợp lệ nào được chọn để xuất PDF.');
+  }
+
+  const pdfPages: PdfPageImageSpec[] = [];
+  const totalSelected = targetEntries.length;
+
+  for (let entryIdx = 0; entryIdx < targetEntries.length; entryIdx += 1) {
+    const { page: pg, originalNumber } = targetEntries[entryIdx]!;
+    params.onProgress?.(entryIdx + 1, totalSelected);
+
     if (preloadPageImages) {
       await preloadPageImages(pg);
     }
@@ -214,17 +267,18 @@ export async function exportNotebookToPdfBytes(params: {
       imageCache,
       pdfAssetCache,
       dpr: scale,
-      smartDarkBoard: false,
+      smartDarkBoard: useDarkBoard,
       skipScreenMathTexts: false,
     });
 
-    for (const band of bands) {
+    for (let bandIdx = 0; bandIdx < bands.length; bandIdx += 1) {
+      const band = bands[bandIdx]!;
       const bandCanvas = document.createElement('canvas');
       bandCanvas.width = Math.max(1, Math.round(pageW * scale));
       bandCanvas.height = Math.max(1, Math.round(band.height * scale));
       const bandCtx = bandCanvas.getContext('2d');
       if (!bandCtx) continue;
-      bandCtx.fillStyle = notebook.paper.backgroundColor;
+      bandCtx.fillStyle = useDarkBoard ? SMART_DARK_BOARD_BG : notebook.paper.backgroundColor;
       bandCtx.fillRect(0, 0, bandCanvas.width, bandCanvas.height);
       bandCtx.drawImage(
         fullCanvas,
@@ -237,6 +291,24 @@ export async function exportNotebookToPdfBytes(params: {
         bandCanvas.width,
         bandCanvas.height,
       );
+
+      if (includeFooter) {
+        bandCtx.save();
+        bandCtx.setTransform(scale, 0, 0, scale, 0, 0);
+        bandCtx.font = '600 11px "Inter", system-ui, sans-serif';
+        bandCtx.fillStyle = useDarkBoard ? 'rgba(226, 232, 240, 0.72)' : 'rgba(71, 85, 105, 0.78)';
+        bandCtx.textBaseline = 'bottom';
+        const bandSuffix = bands.length > 1 ? ` (phần ${bandIdx + 1}/${bands.length})` : '';
+        bandCtx.textAlign = 'left';
+        bandCtx.fillText(notebook.title, 28, band.height - 12);
+        bandCtx.textAlign = 'right';
+        bandCtx.fillText(
+          `Trang ${originalNumber} / ${notebook.pages.length}${bandSuffix}`,
+          pageW - 28,
+          band.height - 12,
+        );
+        bandCtx.restore();
+      }
 
       const jpegUrl = bandCanvas.toDataURL('image/jpeg', 0.92);
       const pageWidthPt =

@@ -202,6 +202,8 @@ export type GeoLineObject =
       readonly tickMarks?: 0 | 1 | 2 | 3;
       /** Ký hiệu đoạn thẳng động (|, ||, |||, >, >>) */
       readonly segmentMark?: GeoSegmentMarkKind;
+      /** Bật hiển thị số đo độ dài thực (cm) tự cập nhật khi kéo đỉnh */
+      readonly showMeasure?: boolean;
     }
   | {
       readonly id: string;
@@ -215,6 +217,7 @@ export type GeoLineObject =
       readonly label?: string;
       readonly tickMarks?: 0 | 1 | 2 | 3;
       readonly segmentMark?: GeoSegmentMarkKind;
+      readonly showMeasure?: boolean;
     }
   | {
       readonly id: string;
@@ -228,6 +231,7 @@ export type GeoLineObject =
       readonly width: number;
       readonly label?: string;
       readonly segmentMark?: GeoSegmentMarkKind;
+      readonly showMeasure?: boolean;
     }
   | {
       readonly id: string;
@@ -241,6 +245,7 @@ export type GeoLineObject =
       readonly width: number;
       readonly label?: string;
       readonly segmentMark?: GeoSegmentMarkKind;
+      readonly showMeasure?: boolean;
     };
 
 export type GeoConicObject =
@@ -257,6 +262,7 @@ export type GeoConicObject =
       /** Khóa bán kính R cố định — kéo điểm trên biên chỉ xoay góc θ quanh tâm O */
       readonly radiusLocked?: boolean;
       readonly lockedRadius?: number;
+      readonly showMeasure?: boolean;
     }
   | {
       readonly id: string;
@@ -269,6 +275,7 @@ export type GeoConicObject =
       readonly color: string;
       readonly width: number;
       readonly fillOpacity?: number;
+      readonly showMeasure?: boolean;
     }
   | {
       readonly id: string;
@@ -282,6 +289,7 @@ export type GeoConicObject =
       readonly fillOpacity?: number;
       /** Lật chiều nửa đường tròn (mặc định chiều dương ngược kim đồng hồ) */
       readonly flip?: boolean;
+      readonly showMeasure?: boolean;
     }
   | {
       readonly id: string;
@@ -294,6 +302,7 @@ export type GeoConicObject =
       readonly color: string;
       readonly width: number;
       readonly fillOpacity?: number;
+      readonly showMeasure?: boolean;
     }
   | {
       readonly id: string;
@@ -307,6 +316,7 @@ export type GeoConicObject =
       readonly style: 'solid' | 'dashed';
       readonly color: string;
       readonly width: number;
+      readonly showMeasure?: boolean;
     }
   | {
       readonly id: string;
@@ -319,6 +329,7 @@ export type GeoConicObject =
       readonly color: string;
       readonly width: number;
       readonly fillOpacity?: number;
+      readonly showMeasure?: boolean;
     };
 
 export interface GeoAngleObject {
@@ -344,6 +355,8 @@ export interface GeoPolygonObject {
   readonly borderStyle: 'solid' | 'dashed';
   readonly width: number;
   readonly label?: string;
+  /** Bật hiển thị diện tích thực (cm²) động khi kéo đỉnh */
+  readonly showMeasure?: boolean;
 }
 
 export type GeoObject =
@@ -411,7 +424,9 @@ export interface InkWorksheetBackground {
 
 export type Solid3DPresetKind =
   | 'pyramid-tri'
+  | 'pyramid-tri-sa'
   | 'pyramid-quad'
+  | 'pyramid-quad-sa'
   | 'frustum-tri'
   | 'frustum-quad'
   | 'prism-tri'
@@ -627,6 +642,8 @@ export interface InkGraphItem {
   readonly showGrid: boolean;
   readonly showSpecialPoints: boolean;
   readonly showAsymptotes?: boolean;
+  /** Tự động tìm & đánh dấu tọa độ giao điểm giữa các đường cong f(x) = g(x) */
+  readonly showIntersections?: boolean;
   readonly functions: readonly GraphFunctionEntry[];
   readonly integral?: {
     readonly enabled: boolean;
@@ -766,12 +783,33 @@ export interface PenPreset {
   readonly streamline?: number;
 }
 
+export type RulerToolMode = 'ruler' | 'protractor';
+
 export interface RulerState {
   readonly visible: boolean;
   readonly x: number;
   readonly y: number;
   readonly angleDeg: number;
   readonly length: number;
+  readonly mode?: RulerToolMode;
+  /** Bán kính thước đo độ 180° trên mặt giấy (mặc định 170px) */
+  readonly protractorRadius?: number;
+  /** Góc của kim ngắm đo góc trên thước đo độ (0°..180°, mặc định 60°) */
+  readonly armAngleDeg?: number;
+}
+
+export type TeachingCurtainMode = 'vertical' | 'right-column' | 'spotlight';
+
+export interface TeachingCurtainState {
+  readonly mode: TeachingCurtainMode;
+  readonly y: number;
+  readonly x: number;
+  readonly spotlight: {
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+  };
 }
 
 export const PAGE_DIMENSIONS: Readonly<

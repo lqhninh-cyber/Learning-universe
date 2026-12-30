@@ -1,11 +1,13 @@
 import {
   Check,
   ChevronDown,
+  ClipboardCopy,
   Eraser,
   Eye,
   EyeOff,
   Lock,
   MousePointer2,
+  Ruler,
   Trash2,
   Unlock,
   X,
@@ -38,6 +40,8 @@ export interface GeoGebraToolbarProps {
   readonly onUpdateSelected: (patch: Partial<GeoObject>) => void;
   readonly onDeleteSelected: () => void;
   readonly onExitGeoMode: () => void;
+  readonly hasGeoObjects?: boolean;
+  readonly onCopyGeoPng?: () => void;
   readonly smartDarkBoard?: boolean;
 }
 
@@ -373,12 +377,7 @@ const GeoToolGlyph: FC<{ readonly tool: GeoToolKind }> = ({ tool }) => {
   if (tool === 'parabola') {
     return (
       <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none">
-        <path
-          d="M3 4Q10 21 17 4"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-        />
+        <path d="M3 4Q10 21 17 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
         <circle cx="10" cy="12.5" r="1.8" fill="currentColor" />
       </svg>
     );
@@ -447,12 +446,7 @@ const GeoToolGlyph: FC<{ readonly tool: GeoToolKind }> = ({ tool }) => {
         <circle cx="10" cy="10" r="6.5" stroke="currentColor" strokeWidth="1.6" />
       )}
       {tool === 'incircle' ? (
-        <polygon
-          points="10,2 18,16 2,16"
-          stroke="currentColor"
-          strokeWidth="1.2"
-          opacity="0.6"
-        />
+        <polygon points="10,2 18,16 2,16" stroke="currentColor" strokeWidth="1.2" opacity="0.6" />
       ) : (
         <circle cx="10" cy="10" r="1.9" fill="currentColor" />
       )}
@@ -476,6 +470,8 @@ export const GeoGebraToolbar: FC<GeoGebraToolbarProps> = ({
   onUpdateSelected,
   onDeleteSelected,
   onExitGeoMode,
+  hasGeoObjects = false,
+  onCopyGeoPng,
   smartDarkBoard = false,
 }) => {
   const [openGroupId, setOpenGroupId] = useState<string | null>(null);
@@ -883,17 +879,16 @@ export const GeoGebraToolbar: FC<GeoGebraToolbarProps> = ({
                 </button>
               )}
 
-            {selectedObject.kind === 'geo-conic' &&
-              selectedObject.conicMode === 'semicircle' && (
-                <button
-                  type="button"
-                  onClick={() => onUpdateSelected({ flip: !selectedObject.flip })}
-                  title="Đảo phía vẽ nửa đường tròn"
-                  className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 text-xs font-semibold text-[var(--text-main)] hover:border-[#1D4ED8]"
-                >
-                  Đảo chiều cung
-                </button>
-              )}
+            {selectedObject.kind === 'geo-conic' && selectedObject.conicMode === 'semicircle' && (
+              <button
+                type="button"
+                onClick={() => onUpdateSelected({ flip: !selectedObject.flip })}
+                title="Đảo phía vẽ nửa đường tròn"
+                className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 text-xs font-semibold text-[var(--text-main)] hover:border-[#1D4ED8]"
+              >
+                Đảo chiều cung
+              </button>
+            )}
 
             {selectedObject.kind === 'geo-conic' && selectedObject.conicMode === 'parabola' && (
               <button
@@ -970,6 +965,35 @@ export const GeoGebraToolbar: FC<GeoGebraToolbarProps> = ({
               </>
             )}
 
+            {((selectedObject.kind === 'geo-line' &&
+              (selectedObject.lineMode === 'segment' ||
+                selectedObject.lineMode === 'altitude' ||
+                selectedObject.lineMode === 'vector')) ||
+              (selectedObject.kind === 'geo-conic' &&
+                (selectedObject.conicMode === 'circle-center-point' ||
+                  selectedObject.conicMode === 'circle-3pts' ||
+                  selectedObject.conicMode === 'incircle' ||
+                  selectedObject.conicMode === 'semicircle' ||
+                  selectedObject.conicMode === 'arc')) ||
+              selectedObject.kind === 'geo-polygon') && (
+              <button
+                type="button"
+                data-testid="geo-toggle-measure-btn"
+                aria-pressed={Boolean(selectedObject.showMeasure)}
+                onClick={() => onUpdateSelected({ showMeasure: !selectedObject.showMeasure })}
+                title="Bật/tắt hiển thị số đo động (cm / bán kính R / diện tích cm²) tự cập nhật khi kéo đỉnh"
+                className={cn(
+                  'inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border px-2.5 text-xs font-semibold transition-colors',
+                  selectedObject.showMeasure
+                    ? 'border-[#1B5E4A] bg-[#1B5E4A] text-white'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-main)] hover:border-[#1B5E4A]',
+                )}
+              >
+                <Ruler className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{selectedObject.showMeasure ? 'Đang đo' : 'Số đo'}</span>
+              </button>
+            )}
+
             <button
               type="button"
               data-testid="geo-delete-selected-btn"
@@ -1009,6 +1033,19 @@ export const GeoGebraToolbar: FC<GeoGebraToolbarProps> = ({
             className="h-8 cursor-pointer rounded-xl border border-[#1D4ED8]/35 bg-[var(--bg-workspace)] px-2.5 text-xs font-semibold text-[#1D4ED8] hover:bg-[#EFF5FE]"
           >
             Hủy bước ({pendingCount})
+          </button>
+        )}
+
+        {hasGeoObjects && onCopyGeoPng && (
+          <button
+            type="button"
+            data-testid="geo-copy-png-btn"
+            onClick={onCopyGeoPng}
+            title="Chép toàn bộ hình dựng GeoGebra thành ảnh PNG 2× nền trong suốt vào Clipboard"
+            className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl border border-[#1B5E4A]/35 bg-[#1B5E4A]/10 px-2.5 text-xs font-semibold text-[#1B5E4A] transition-colors hover:bg-[#1B5E4A] hover:text-white dark:text-emerald-300"
+          >
+            <ClipboardCopy className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Chép PNG 2×</span>
           </button>
         )}
 

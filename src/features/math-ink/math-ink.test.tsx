@@ -124,8 +124,8 @@ describe('Bảng Viết Toán Học (/bang-viet) — Math Ink, Thư mục đa c�
     expect(snapped!.y).toBeCloseTo(172, 2);
   });
 
-  it('động cơ Hình 3D & Chữ viết mượt: đủ 16 mẫu khối (gồm Chóp cụt, Nón cụt, Lập phương, Lăng trụ lục giác, Bát diện đều & 2 mặt phẳng cắt nhau), bộ ổn định nét Streamline, Điểm tỉ lệ, Điểm thuộc mặt, Hình chiếu cạnh & Mặt phẳng thiết diện', () => {
-    expect(SOLID_3D_PRESETS).toHaveLength(16);
+  it('động cơ Hình 3D & Chữ viết mượt: đủ 18 mẫu khối (gồm Chóp SA⊥đáy, Chóp cụt, Nón cụt, Lập phương, Lăng trụ lục giác, Bát diện đều & 2 mặt phẳng cắt nhau), bộ ổn định nét Streamline, Điểm tỉ lệ, Điểm thuộc mặt, Hình chiếu cạnh & Mặt phẳng thiết diện', () => {
+    expect(SOLID_3D_PRESETS).toHaveLength(18);
 
     // Kiểm tra bộ ổn định chữ viết tay (Streamline) và làm mịn bảo toàn góc nhọn
     const stabilized = stabilizeInkPoint(

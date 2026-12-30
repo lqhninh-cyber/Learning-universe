@@ -87,6 +87,16 @@ export interface EvaluatedVariationAnchor {
   readonly isDoubleBar: boolean;
 }
 
+export interface ClosedVariationDomain {
+  readonly a: number;
+  readonly b: number;
+}
+
+export interface VariationExtremaSummary {
+  readonly maxLabel: string;
+  readonly minLabel: string;
+}
+
 export type GeneratedVariationTableResult =
   | {
       readonly ok: true;
@@ -94,6 +104,7 @@ export type GeneratedVariationTableResult =
       readonly pointMarkers: readonly VariationMarkerKind[];
       readonly intervalSigns: readonly VariationSignValue[];
       readonly yValues: readonly string[];
+      readonly extremaSummary?: VariationExtremaSummary;
     }
   | {
       readonly ok: false;
@@ -144,11 +155,21 @@ export function generateVariationTableFromExpression(
   rawExpr: string,
   scanMin = -10,
   scanMax = 10,
+  closedDomain?: ClosedVariationDomain,
 ): GeneratedVariationTableResult {
   const compiled = compileMathExpression(rawExpr);
   if (!compiled.ok) {
     return { ok: false, error: compiled.error };
   }
+  if (
+    closedDomain &&
+    (!Number.isFinite(closedDomain.a) ||
+      !Number.isFinite(closedDomain.b) ||
+      closedDomain.b <= closedDomain.a + 1e-4)
+  ) {
+    return { ok: false, error: 'Đoạn đóng [a; b] cần thỏa mãn a < b.' };
+  }
+
   const fn = (x: number) => compiled.evaluate(x, 0);
   const deriv = (x: number): number => {
     const h = 1e-4;
@@ -165,18 +186,25 @@ export function generateVariationTableFromExpression(
 
   const detected: DetectedPoint[] = [];
   const pushUniquePoint = (xVal: number, marker: VariationMarkerKind) => {
-    if (detected.some((d) => Math.abs(d.x - xVal) < 0.08)) return;
+    if (closedDomain && (xVal <= closedDomain.a + 1e-3 || xVal >= closedDomain.b - 1e-3)) {
+      return;
+    }
+    const minGap = closedDomain ? Math.min(0.05, (closedDomain.b - closedDomain.a) * 0.02) : 0.08;
+    if (detected.some((d) => Math.abs(d.x - xVal) < minGap)) return;
     detected.push({ x: xVal, marker });
   };
 
-  // Kiểm tra miền xác định có bị chặn trái (VD: ln(x), sqrt(x))
+  const rangeMin = closedDomain ? closedDomain.a : scanMin;
+  const rangeMax = closedDomain ? closedDomain.b : scanMax;
+
+  // Kiểm tra miền xác định có bị chặn trái (VD: ln(x), sqrt(x)) khi khảo sát trên toàn trục
   let domainLeftBound: number | null = null;
   const steps = 1000;
-  const dx = (scanMax - scanMin) / steps;
-  let prevFinite = Number.isFinite(fn(scanMin));
-  if (!prevFinite) {
+  const dx = (rangeMax - rangeMin) / steps;
+  let prevFinite = Number.isFinite(fn(rangeMin));
+  if (!closedDomain && !prevFinite) {
     for (let i = 1; i <= steps; i += 1) {
-      const x = scanMin + i * dx;
+      const x = rangeMin + i * dx;
       const curFinite = Number.isFinite(fn(x));
       if (!prevFinite && curFinite) {
         let lo = x - dx;
@@ -193,8 +221,13 @@ export function generateVariationTableFromExpression(
     }
   }
 
-  const effMin = domainLeftBound !== null ? domainLeftBound + 1e-3 : scanMin;
-  const scanDx = (scanMax - effMin) / steps;
+  const effMin = closedDomain
+    ? closedDomain.a + 1e-4
+    : domainLeftBound !== null
+      ? domainLeftBound + 1e-3
+      : rangeMin;
+  const effMax = closedDomain ? closedDomain.b - 1e-4 : rangeMax;
+  const scanDx = (effMax - effMin) / steps;
 
   // 1. Dò tiệm cận đứng (poles: chỉ nhận khi có gián đoạn hoặc đổi dấu biên độ lớn VÀ thực sự bùng nổ tiệm cận)
   for (let i = 0; i < steps; i += 1) {
@@ -269,11 +302,17 @@ export function generateVariationTableFromExpression(
   detected.sort((p1, p2) => p1.x - p2.x);
   const limited = detected.slice(0, 5);
 
-  const leftBoundNum = domainLeftBound !== null ? domainLeftBound : null;
+  const leftBoundNum = closedDomain
+    ? closedDomain.a
+    : domainLeftBound !== null
+      ? domainLeftBound
+      : null;
+  const rightBoundNum = closedDomain ? closedDomain.b : null;
+
   const xPoints: string[] = [
     leftBoundNum !== null ? formatNiceVariationNum(leftBoundNum) : '-∞',
     ...limited.map((p) => formatNiceVariationNum(p.x)),
-    '+∞',
+    rightBoundNum !== null ? formatNiceVariationNum(rightBoundNum) : '+∞',
   ];
   const pointMarkers: VariationMarkerKind[] = limited.map((p) => p.marker);
 
@@ -281,7 +320,7 @@ export function generateVariationTableFromExpression(
   const intervalAnchors: number[] = [
     leftBoundNum !== null ? leftBoundNum : (limited[0]?.x ?? 0) - 4,
     ...limited.map((p) => p.x),
-    (limited[limited.length - 1]?.x ?? 0) + 4,
+    rightBoundNum !== null ? rightBoundNum : (limited[limited.length - 1]?.x ?? 0) + 4,
   ];
   const intervalSigns: VariationSignValue[] = [];
   for (let i = 0; i < intervalAnchors.length - 1; i += 1) {
@@ -292,24 +331,44 @@ export function generateVariationTableFromExpression(
     intervalSigns.push(Number.isFinite(dVal) && dVal < 0 ? '-' : '+');
   }
 
+  const evaluateEndpointValue = (
+    xEnd: number,
+    inwardEps: number,
+    fallbackInf: string,
+  ): {
+    readonly label: string;
+    readonly numeric: number | null;
+  } => {
+    const direct = fn(xEnd);
+    if (Number.isFinite(direct) && Math.abs(direct) < 1e4) {
+      return { label: formatNiceVariationNum(direct), numeric: direct };
+    }
+    const near = fn(xEnd + inwardEps);
+    if (Number.isFinite(near) && Math.abs(near) < 100) {
+      return { label: formatNiceVariationNum(near), numeric: near };
+    }
+    return { label: fallbackInf, numeric: null };
+  };
+
   // Tính dòng giá trị y
   const yValues: string[] = [];
+  const finiteCandidates: number[] = [];
+
   // Mốc đầu tiên
   if (leftBoundNum !== null) {
-    const fRight = fn(leftBoundNum + 1e-4);
-    if (!Number.isFinite(fRight) || Math.abs(fRight) > 100) {
-      yValues.push(intervalSigns[0] === '+' ? '-∞' : '+∞');
-    } else {
-      yValues.push(formatNiceVariationNum(fRight));
-    }
+    const endL = evaluateEndpointValue(leftBoundNum, 1e-4, intervalSigns[0] === '+' ? '-∞' : '+∞');
+    yValues.push(endL.label);
+    if (endL.numeric !== null) finiteCandidates.push(endL.numeric);
   } else {
     yValues.push(probeEndLimit(fn, -1));
   }
 
   // Các mốc bên trong
+  let hasInteriorPole = false;
   for (let i = 0; i < limited.length; i += 1) {
     const pt = limited[i]!;
     if (pt.marker === 'double-bar') {
+      hasInteriorPole = true;
       const fL = fn(pt.x - 1e-3);
       const fR = fn(pt.x + 1e-3);
       const lStr = Number.isFinite(fL)
@@ -328,12 +387,31 @@ export function generateVariationTableFromExpression(
           : '+∞';
       yValues.push(`${lStr} | ${rStr}`);
     } else {
-      yValues.push(formatNiceVariationNum(fn(pt.x)));
+      const val = fn(pt.x);
+      yValues.push(formatNiceVariationNum(val));
+      if (Number.isFinite(val)) finiteCandidates.push(val);
     }
   }
 
-  // Mốc cuối cùng (+∞)
-  yValues.push(probeEndLimit(fn, 1));
+  // Mốc cuối cùng
+  if (rightBoundNum !== null) {
+    const lastSign = intervalSigns[intervalSigns.length - 1] ?? '+';
+    const endR = evaluateEndpointValue(rightBoundNum, -1e-4, lastSign === '+' ? '+∞' : '-∞');
+    yValues.push(endR.label);
+    if (endR.numeric !== null) finiteCandidates.push(endR.numeric);
+  } else {
+    yValues.push(probeEndLimit(fn, 1));
+  }
+
+  let extremaSummary: VariationExtremaSummary | undefined;
+  if (closedDomain && !hasInteriorPole && finiteCandidates.length >= 2) {
+    const maxV = Math.max(...finiteCandidates);
+    const minV = Math.min(...finiteCandidates);
+    extremaSummary = {
+      maxLabel: formatNiceVariationNum(maxV),
+      minLabel: formatNiceVariationNum(minV),
+    };
+  }
 
   return {
     ok: true,
@@ -341,6 +419,7 @@ export function generateVariationTableFromExpression(
     pointMarkers,
     intervalSigns,
     yValues,
+    ...(extremaSummary ? { extremaSummary } : {}),
   };
 }
 

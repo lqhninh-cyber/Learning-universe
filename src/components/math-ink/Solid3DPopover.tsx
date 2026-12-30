@@ -14,10 +14,12 @@ import {
   parseRatioInput,
   renderSolid3DOnCanvas,
   resolveSolidVertexLabel,
+  SOLID_3D_EXAM_TEMPLATES,
   SOLID_3D_PRESETS,
   type Ink3DSolidItem,
   type Solid3DCategory,
   type Solid3DConstruction,
+  type Solid3DExamTemplate,
   type Solid3DPresetKind,
   type Solid3DSceneHit,
 } from '@/features/math-ink';
@@ -830,6 +832,18 @@ export const Solid3DPopover: FC<Solid3DPopoverProps> = ({
     return `Đoạn ${lbl(c.fromPoint)}${lbl(c.toPoint)} (${c.style === 'dashed' ? 'đứt' : 'liền'})`;
   };
 
+  const applyExamTemplate = (tpl: Solid3DExamTemplate) => {
+    const cat = SOLID_3D_PRESETS.find((p) => p.kind === tpl.preset)?.category ?? 'polyhedra';
+    setPresetCategory(cat);
+    setPreset(tpl.preset);
+    setYaw(tpl.yaw);
+    setPitch(tpl.pitch);
+    setShowAuxLines(tpl.showAuxLines);
+    setCustomLabels({});
+    setConstructions([...tpl.constructions]);
+    setLastCanvasHint(`Đã nạp mẫu: ${tpl.label}`);
+  };
+
   return (
     <DockedMathPanel
       testId="solid-3d-popover"
@@ -840,6 +854,28 @@ export const Solid3DPopover: FC<Solid3DPopoverProps> = ({
       closeAriaLabel="Đóng bảng hình không gian 3D"
       smartDarkBoard={smartDarkBoard}
     >
+      {/* Dải 5 Mẫu bài toán Hình 3D kinh điển 1 chạm */}
+      <div className="space-y-1">
+        <p className="flex items-center gap-1 font-mono text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
+          <Sparkles className="h-3 w-3 text-[var(--accent-os)]" aria-hidden="true" />
+          <span>Mẫu bài toán 1 chạm (dựng sẵn đường cao / thiết diện)</span>
+        </p>
+        <div className="flex flex-wrap gap-1">
+          {SOLID_3D_EXAM_TEMPLATES.map((tpl) => (
+            <button
+              key={tpl.id}
+              type="button"
+              data-testid={`solid3d-exam-template-${tpl.id}`}
+              title={tpl.description}
+              onClick={() => applyExamTemplate(tpl)}
+              className="cursor-pointer rounded-lg border border-[var(--accent-os)]/35 bg-[var(--accent-os)]/8 px-2 py-1 text-[10.5px] font-semibold text-[var(--accent-os)] transition-all hover:-translate-y-[1px] hover:bg-[var(--accent-os)] hover:text-white active:scale-[0.98]"
+            >
+              {tpl.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* 3 nhóm hình không gian nhỏ gọn */}
       <div className="space-y-1.5">
         <div

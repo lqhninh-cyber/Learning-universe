@@ -2,6 +2,7 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
+  ClipboardCopy,
   Download,
   FileDown,
   FileText,
@@ -49,6 +50,7 @@ export interface InkDrawerProps {
   /** Slot sạch dành cho Nhập PDF (kích hoạt ở Đợt 3) */
   readonly pdfImportSlot?: ReactNode;
   readonly onExportPng: () => void;
+  readonly onCopyPagePng?: () => void;
   readonly onExportPdf: () => void;
   readonly isExportingPdf: boolean;
   readonly onExportLuink?: () => void;
@@ -61,8 +63,21 @@ const FOLDER_COLORS = ['#1D4F6E', '#1B5E4A', '#8C5828', '#8F3D35', '#6D28D9', '#
 const PAPER_PATTERNS: readonly { readonly id: PaperPattern; readonly label: string }[] = [
   { id: 'blank', label: 'Trắng' },
   { id: 'ruled', label: 'Kẻ ngang' },
-  { id: 'math', label: 'Ô li' },
+  { id: 'math-sm', label: 'Ô li nhỏ' },
+  { id: 'math', label: 'Ô li vừa' },
+  { id: 'math-lg', label: 'Ô li lớn' },
   { id: 'dotted', label: 'Chấm bi' },
+];
+
+const PAPER_COLOR_TINTS: readonly {
+  readonly id: string;
+  readonly hex: string;
+  readonly label: string;
+}[] = [
+  { id: 'white', hex: '#FFFFFF', label: 'Trắng tinh' },
+  { id: 'cream', hex: '#FCFBF7', label: 'Kem dịu mắt' },
+  { id: 'vintage', hex: '#FAF5E4', label: 'Vàng cổ điển' },
+  { id: 'sage', hex: '#F2F7F5', label: 'Xanh học thuật' },
 ];
 
 export const InkDrawer: FC<InkDrawerProps> = ({
@@ -88,6 +103,7 @@ export const InkDrawer: FC<InkDrawerProps> = ({
   onInsertImage,
   pdfImportSlot,
   onExportPng,
+  onCopyPagePng,
   onExportPdf,
   isExportingPdf,
   onExportLuink,
@@ -671,7 +687,7 @@ export const InkDrawer: FC<InkDrawerProps> = ({
             <h2 className="font-mono text-[10.5px] font-bold tracking-wider text-[var(--text-muted)] uppercase">
               Giấy & Giao diện
             </h2>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid grid-cols-3 gap-1.5">
               {PAPER_PATTERNS.map((tpl) => (
                 <button
                   key={tpl.id}
@@ -679,7 +695,7 @@ export const InkDrawer: FC<InkDrawerProps> = ({
                   data-testid={`paper-pattern-${tpl.id}`}
                   onClick={() => onUpdatePaper({ pattern: tpl.id })}
                   className={cn(
-                    'h-8 cursor-pointer rounded-lg border px-2 text-xs font-medium transition-colors',
+                    'h-8 cursor-pointer rounded-lg border px-1.5 text-[11.5px] font-medium transition-colors',
                     paper.pattern === tpl.id
                       ? 'border-[var(--accent-os)] bg-[var(--accent-os)] text-white'
                       : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-main)]',
@@ -688,6 +704,34 @@ export const InkDrawer: FC<InkDrawerProps> = ({
                   {tpl.label}
                 </button>
               ))}
+            </div>
+
+            {/* 4 Tông màu giấy học thuật dịu mắt */}
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/65 px-2.5 py-1.5">
+              <span className="text-[11.5px] font-medium text-[var(--text-secondary)]">
+                Màu giấy
+              </span>
+              <div className="flex items-center gap-1.5">
+                {PAPER_COLOR_TINTS.map((tint) => {
+                  const selected = paper.backgroundColor.toLowerCase() === tint.hex.toLowerCase();
+                  return (
+                    <button
+                      key={tint.id}
+                      type="button"
+                      data-testid={`paper-tint-${tint.id}`}
+                      aria-pressed={selected}
+                      aria-label={`Màu giấy ${tint.label}`}
+                      title={tint.label}
+                      onClick={() => onUpdatePaper({ backgroundColor: tint.hex })}
+                      style={{ backgroundColor: tint.hex }}
+                      className={cn(
+                        'h-5 w-5 cursor-pointer rounded-full border border-black/20 transition-transform hover:scale-110',
+                        selected && 'ring-2 ring-[var(--accent-os)] ring-offset-1',
+                      )}
+                    />
+                  );
+                })}
+              </div>
             </div>
 
             <div className="flex items-center justify-between gap-2">
@@ -812,9 +856,24 @@ export const InkDrawer: FC<InkDrawerProps> = ({
                 className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#0F172A] px-2.5 text-xs font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60"
               >
                 <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{isExportingPdf ? 'Đang xuất...' : 'Xuất PDF'}</span>
+                <span>{isExportingPdf ? 'Đang xuất...' : 'Xuất PDF...'}</span>
               </button>
             </div>
+            {onCopyPagePng && (
+              <button
+                type="button"
+                data-testid="ink-copy-page-png"
+                onClick={() => {
+                  onClose();
+                  onCopyPagePng();
+                }}
+                title="Sao chép toàn bộ trang bài giải hiện tại thành ảnh PNG vào Clipboard (dán Ctrl+V vào Zalo / Classroom)"
+                className="flex h-8.5 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[var(--accent-os)]/35 bg-[var(--accent-os)]/8 px-3 text-xs font-semibold text-[var(--accent-os)] transition-colors hover:bg-[var(--accent-os)] hover:text-white"
+              >
+                <ClipboardCopy className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Chép PNG trang hiện tại (Ctrl+V)</span>
+              </button>
+            )}
             {(onExportLuink || onImportLuink) && (
               <div className="grid grid-cols-2 gap-1.5">
                 {onExportLuink && (

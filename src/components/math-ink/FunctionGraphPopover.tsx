@@ -1,7 +1,8 @@
-import { Check, Plus, Trash2, TrendingUp } from 'lucide-react';
+import { Check, Maximize2, Plus, Table2, Trash2, TrendingUp } from 'lucide-react';
 import { type FC, useEffect, useMemo, useRef, useState } from 'react';
 import {
   compileMathExpression,
+  computeAutoFitYRange,
   computeDefiniteIntegral,
   formatMathExpressionPretty,
   renderFunctionGraphOnCanvas,
@@ -13,6 +14,10 @@ import { DockedMathPanel } from './DockedMathPanel';
 export interface FunctionGraphPopoverProps {
   readonly initialGraph?: InkGraphItem | null;
   readonly onInsert: (graph: Omit<InkGraphItem, 'id' | 'x' | 'y'>) => void;
+  readonly onInsertWithVariationTable?: (
+    graph: Omit<InkGraphItem, 'id' | 'x' | 'y'>,
+    primaryExpression: string,
+  ) => void;
   readonly onUpdateExisting?: (graphId: string, patch: Partial<InkGraphItem>) => void;
   readonly onClose: () => void;
   readonly smartDarkBoard?: boolean;
@@ -33,6 +38,7 @@ const FUNCTION_PRESETS: readonly { readonly label: string; readonly expr: string
 export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
   initialGraph = null,
   onInsert,
+  onInsertWithVariationTable,
   onUpdateExisting,
   onClose,
   smartDarkBoard = false,
@@ -52,6 +58,9 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
   );
   const [showAsymptotes, setShowAsymptotes] = useState<boolean>(
     () => initialGraph?.showAsymptotes ?? true,
+  );
+  const [showIntersections, setShowIntersections] = useState<boolean>(
+    () => initialGraph?.showIntersections ?? true,
   );
   const [integralEnabled, setIntegralEnabled] = useState<boolean>(
     () => initialGraph?.integral?.enabled ?? false,
@@ -133,6 +142,7 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
         showGrid,
         showSpecialPoints,
         showAsymptotes,
+        showIntersections,
         functions,
         integral: {
           enabled: integralEnabled,
@@ -167,6 +177,7 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
     paramMValue,
     showAsymptotes,
     showGrid,
+    showIntersections,
     showSpecialPoints,
     smartDarkBoard,
     tangentEnabled,
@@ -186,43 +197,69 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
     ]);
   };
 
-  const handleConfirm = () => {
-    const payload: Omit<InkGraphItem, 'id' | 'x' | 'y'> = {
-      width: initialGraph?.width ?? 440,
-      height: initialGraph?.height ?? 300,
-      xMin: Math.min(xMin, xMax - 1),
-      xMax: Math.max(xMax, xMin + 1),
-      yMin: Math.min(yMin, yMax - 1),
-      yMax: Math.max(yMax, yMin + 1),
-      showGrid,
-      showSpecialPoints,
-      showAsymptotes,
-      functions,
-      integral: {
-        enabled: integralEnabled,
-        funcIndex: 0,
-        from: integralFrom,
-        to: integralTo,
-      },
-      tangent: {
-        enabled: tangentEnabled,
-        funcIndex: 0,
-        x0: tangentX0,
-      },
-      paramM: {
-        enabled: paramMEnabled,
-        value: paramMValue,
-        min: Math.min(paramMMin, paramMMax - 1),
-        max: Math.max(paramMMax, paramMMin + 1),
-        showHorizontalLine: paramMShowLine,
-      },
-    };
+  const handleAutoFitY = () => {
+    const mVal = paramMEnabled ? paramMValue : 0;
+    const evals: Array<(x: number) => number> = [];
+    functions.forEach((f, idx) => {
+      const st = compiledStatuses[idx];
+      if (f.visible && st && st.ok) {
+        evals.push((vx: number) => st.evaluate(vx, mVal));
+      }
+    });
+    const effXMin = Math.min(xMin, xMax - 1);
+    const effXMax = Math.max(xMax, xMin + 1);
+    const fitted = computeAutoFitYRange(evals, effXMin, effXMax);
+    setYMin(fitted.yMin);
+    setYMax(fitted.yMax);
+  };
 
+  const buildGraphPayload = (): Omit<InkGraphItem, 'id' | 'x' | 'y'> => ({
+    width: initialGraph?.width ?? 440,
+    height: initialGraph?.height ?? 300,
+    xMin: Math.min(xMin, xMax - 1),
+    xMax: Math.max(xMax, xMin + 1),
+    yMin: Math.min(yMin, yMax - 1),
+    yMax: Math.max(yMax, yMin + 1),
+    showGrid,
+    showSpecialPoints,
+    showAsymptotes,
+    showIntersections,
+    functions,
+    integral: {
+      enabled: integralEnabled,
+      funcIndex: 0,
+      from: integralFrom,
+      to: integralTo,
+    },
+    tangent: {
+      enabled: tangentEnabled,
+      funcIndex: 0,
+      x0: tangentX0,
+    },
+    paramM: {
+      enabled: paramMEnabled,
+      value: paramMValue,
+      min: Math.min(paramMMin, paramMMax - 1),
+      max: Math.max(paramMMax, paramMMin + 1),
+      showHorizontalLine: paramMShowLine,
+    },
+  });
+
+  const handleConfirm = () => {
+    const payload = buildGraphPayload();
     if (initialGraph && onUpdateExisting) {
       onUpdateExisting(initialGraph.id, payload);
     } else {
       onInsert(payload);
     }
+    onClose();
+  };
+
+  const handleConfirmWithVariationTable = () => {
+    if (!onInsertWithVariationTable) return;
+    const primaryExpr = functions.find((f) => f.visible && f.expression.trim())?.expression ?? '';
+    if (!primaryExpr.trim()) return;
+    onInsertWithVariationTable(buildGraphPayload(), primaryExpr.trim());
     onClose();
   };
 
@@ -334,44 +371,61 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
         <canvas ref={previewCanvasRef} className="h-[200px] w-full" />
       </div>
 
-      {/* Miền khảo sát */}
-      <div className="grid grid-cols-4 gap-1.5 font-mono text-[10.5px]">
-        <label className="space-y-0.5">
-          <span className="text-[var(--text-muted)]">x min</span>
-          <input
-            type="number"
-            value={xMin}
-            onChange={(e) => setXMin(Number(e.target.value))}
-            className="w-full rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-1.5 py-1 text-xs"
-          />
-        </label>
-        <label className="space-y-0.5">
-          <span className="text-[var(--text-muted)]">x max</span>
-          <input
-            type="number"
-            value={xMax}
-            onChange={(e) => setXMax(Number(e.target.value))}
-            className="w-full rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-1.5 py-1 text-xs"
-          />
-        </label>
-        <label className="space-y-0.5">
-          <span className="text-[var(--text-muted)]">y min</span>
-          <input
-            type="number"
-            value={yMin}
-            onChange={(e) => setYMin(Number(e.target.value))}
-            className="w-full rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-1.5 py-1 text-xs"
-          />
-        </label>
-        <label className="space-y-0.5">
-          <span className="text-[var(--text-muted)]">y max</span>
-          <input
-            type="number"
-            value={yMax}
-            onChange={(e) => setYMax(Number(e.target.value))}
-            className="w-full rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-1.5 py-1 text-xs"
-          />
-        </label>
+      {/* Miền khảo sát + Tự căn trục */}
+      <div className="space-y-1">
+        <div className="flex items-center justify-between text-[11px]">
+          <span className="font-mono text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
+            Khung trục tọa độ
+          </span>
+          <button
+            type="button"
+            data-testid="graph-autofit-y-btn"
+            onClick={handleAutoFitY}
+            title="Tự động tính y min / y max vừa khít đường cong (bỏ qua cực điểm tiệm cận)"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent-os)] transition-colors hover:border-[var(--accent-os)]"
+          >
+            <Maximize2 className="h-2.5 w-2.5" aria-hidden="true" />
+            <span>Tự căn trục</span>
+          </button>
+        </div>
+        <div className="grid grid-cols-4 gap-1.5 font-mono text-[10.5px]">
+          <label className="space-y-0.5">
+            <span className="text-[var(--text-muted)]">x min</span>
+            <input
+              type="number"
+              value={xMin}
+              onChange={(e) => setXMin(Number(e.target.value))}
+              className="w-full rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-1.5 py-1 text-xs"
+            />
+          </label>
+          <label className="space-y-0.5">
+            <span className="text-[var(--text-muted)]">x max</span>
+            <input
+              type="number"
+              value={xMax}
+              onChange={(e) => setXMax(Number(e.target.value))}
+              className="w-full rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-1.5 py-1 text-xs"
+            />
+          </label>
+          <label className="space-y-0.5">
+            <span className="text-[var(--text-muted)]">y min</span>
+            <input
+              type="number"
+              value={yMin}
+              onChange={(e) => setYMin(Number(e.target.value))}
+              className="w-full rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-1.5 py-1 text-xs"
+            />
+          </label>
+          <label className="space-y-0.5">
+            <span className="text-[var(--text-muted)]">y max</span>
+            <input
+              type="number"
+              value={yMax}
+              onChange={(e) => setYMax(Number(e.target.value))}
+              className="w-full rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-1.5 py-1 text-xs"
+            />
+          </label>
+        </div>
       </div>
 
       {/* Tùy chọn hiển thị + Tiệm cận + Tiếp tuyến + Tích phân */}
@@ -394,6 +448,16 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
               className="accent-[var(--accent-os)]"
             />
             <span>Điểm đặc biệt</span>
+          </label>
+          <label className="inline-flex cursor-pointer items-center gap-1.5">
+            <input
+              type="checkbox"
+              data-testid="graph-toggle-intersections"
+              checked={showIntersections}
+              onChange={(e) => setShowIntersections(e.target.checked)}
+              className="accent-[var(--accent-os)]"
+            />
+            <span>Giao điểm f = g</span>
           </label>
           <label className="inline-flex cursor-pointer items-center gap-1.5">
             <input
@@ -536,7 +600,19 @@ export const FunctionGraphPopover: FC<FunctionGraphPopoverProps> = ({
         )}
       </div>
 
-      <div className="flex justify-end border-t border-[var(--border-hairline)] pt-2.5">
+      <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-[var(--border-hairline)] pt-2.5">
+        {!initialGraph && onInsertWithVariationTable && compiledStatuses[0]?.ok && (
+          <button
+            type="button"
+            data-testid="graph-insert-with-bbt-btn"
+            onClick={handleConfirmWithVariationTable}
+            title="Chèn Đồ thị và tự động sinh luôn Bảng biến thiên tương ứng ngay bên dưới"
+            className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-[var(--accent-os)]/45 bg-[var(--accent-os)]/10 px-2.5 text-xs font-semibold text-[var(--accent-os)] transition-colors hover:bg-[var(--accent-os)]/18"
+          >
+            <Table2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>+ Chèn kèm BBT</span>
+          </button>
+        )}
         <button
           type="button"
           data-testid="insert-graph-confirm"

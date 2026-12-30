@@ -83,6 +83,8 @@ export {
 export {
   collectMovableFreePointIds,
   computeGeoIntersections,
+  computeGeoLengthCm,
+  computePolygonAreaCm2,
   evaluateGeoScene,
   formatRatioLabel,
   hitTestGeoScene,
@@ -131,6 +133,7 @@ export {
   type UserInkBucket,
 } from './ink-store';
 export {
+  computeProtractorArcSweepDeg,
   doesCircleHitStroke,
   doesShapeHitPoint,
   eraseStrokeSegment,
@@ -167,7 +170,9 @@ export {
 } from './laserEngine';
 export {
   compileMathExpression,
+  computeAutoFitYRange,
   computeDefiniteIntegral,
+  findCurveIntersections,
   findSpecialGraphPoints,
   type CompiledMathFunction,
   type MathCompileError,
@@ -179,6 +184,7 @@ export {
   dataUrlToUint8Array,
   downloadPdfFile,
   exportNotebookToPdfBytes,
+  parsePageRangeInput,
   type PdfPageImageSpec,
 } from './pdfExporter';
 export {
@@ -289,9 +295,11 @@ export {
   renderSolid3DOnCanvas,
   resolveSolidVertexLabel,
   rotatePoint3D,
+  SOLID_3D_EXAM_TEMPLATES,
   SOLID_3D_PRESETS,
   type EvaluatedConstructionPoint,
   type Solid3DCategory,
+  type Solid3DExamTemplate,
   type Solid3DPresetMeta,
   type Solid3DPresetSchema,
   type Solid3DSceneHit,
@@ -374,11 +382,14 @@ export {
   type PenKind,
   type PenPreset,
   type RulerState,
+  type RulerToolMode,
   type SelectionMode,
   type ShapeToolKind,
   type Solid3DConstruction,
   type Solid3DPresetKind,
   type StrokeLineStyle,
+  type TeachingCurtainMode,
+  type TeachingCurtainState,
   type VariationMarkerKind,
   type VariationSignValue,
   type VariationTableMode,
@@ -389,14 +400,18 @@ export {
   generateVariationTableFromExpression,
   renderVariationTableOnCanvas,
   VARIATION_TABLE_PRESETS,
+  type ClosedVariationDomain,
   type EvaluatedVariationAnchor,
   type GeneratedVariationTableResult,
+  type VariationExtremaSummary,
   type VariationTablePreset,
   type VariationVerticalSlot,
 } from './variationTableEngine';
 export {
+  copyGeoScenePngToClipboard,
   copyMathObjectPngToClipboard,
   downloadMathObjectPng,
+  exportGeoSceneToPngDataUrl,
   exportMathObjectToPngDataUrl,
   type CopyMathObjectPngResult,
   type ExportedMathObjectPng,

@@ -6,6 +6,7 @@ import {
   mapColorForSmartDarkBoard,
   renderFunctionGraphOnCanvas,
 } from './canvasRenderer';
+import { evaluateGeoScene, renderGeoSceneOnCanvas } from './geoEngine';
 import { renderIntegralVisual } from './integralEngine';
 import { renderSolid3DOnCanvas } from './solid3dEngine';
 import type { InkPage } from './types';
@@ -230,6 +231,117 @@ export async function copyMathObjectPngToClipboard(
       return { ok: true, method: 'clipboard', filename: exported.filename };
     } catch {
       // Rơi về tải file PNG nếu người dùng hoặc trình duyệt từ chối quyền Clipboard
+    }
+  }
+
+  downloadMathObjectPng(exported);
+  return { ok: true, method: 'download-fallback', filename: exported.filename };
+}
+
+/**
+ * Kết xuất toàn bộ hình dựng động GeoGebra trên trang thành ảnh PNG 2× DPI sắc nét (nền trong suốt).
+ */
+export function exportGeoSceneToPngDataUrl(
+  page: InkPage,
+  opts?: ExportMathObjectPngOptions,
+): ExportedMathObjectPng | null {
+  if (typeof document === 'undefined') return null;
+  const geoList = page.geoObjects ?? [];
+  if (geoList.length === 0) return null;
+
+  const scene = evaluateGeoScene(geoList);
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+  let hasAny = false;
+
+  const includePt = (x: number, y: number, r = 0) => {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    if (x - r < minX) minX = x - r;
+    if (y - r < minY) minY = y - r;
+    if (x + r > maxX) maxX = x + r;
+    if (y + r > maxY) maxY = y + r;
+    hasAny = true;
+  };
+
+  for (const pt of scene.points.values()) {
+    includePt(pt.x, pt.y, 18);
+  }
+  for (const ln of scene.lines.values()) {
+    includePt(ln.p1.x, ln.p1.y, 16);
+    includePt(ln.p2.x, ln.p2.y, 16);
+  }
+  for (const cn of scene.conics.values()) {
+    if (cn.kind === 'parabola' && cn.parabolaPoints) {
+      for (const pp of cn.parabolaPoints) includePt(pp.x, pp.y, 10);
+    } else {
+      includePt(cn.cx, cn.cy, Math.max(cn.rx, cn.ry) + 14);
+    }
+  }
+  for (const poly of scene.polygons.values()) {
+    for (const v of poly.vertices) includePt(v.x, v.y, 14);
+  }
+
+  if (!hasAny) return null;
+
+  const scale = Math.max(1, Math.min(3, opts?.scale ?? 2));
+  const padding = Math.max(12, opts?.padding ?? 24);
+  const transparent = opts?.transparent ?? true;
+  const dark = opts?.smartDarkBoard ?? false;
+
+  const outW = Math.max(80, Math.round(maxX - minX + padding * 2));
+  const outH = Math.max(80, Math.round(maxY - minY + padding * 2));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(outW * scale));
+  canvas.height = Math.max(1, Math.round(outH * scale));
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  if (!transparent) {
+    ctx.fillStyle = dark ? '#14181F' : '#FFFFFF';
+    ctx.fillRect(0, 0, outW, outH);
+  }
+
+  ctx.save();
+  ctx.translate(padding - minX, padding - minY);
+  renderGeoSceneOnCanvas(ctx, scene, maxX + padding + 200, maxY + padding + 200);
+  ctx.restore();
+
+  return {
+    dataUrl: canvas.toDataURL('image/png'),
+    filename: 'hinh-dung-geogebra.png',
+    width: outW,
+    height: outH,
+  };
+}
+
+export async function copyGeoScenePngToClipboard(
+  page: InkPage,
+  opts?: ExportMathObjectPngOptions,
+): Promise<CopyMathObjectPngResult> {
+  const exported = exportGeoSceneToPngDataUrl(page, {
+    scale: opts?.scale ?? 2,
+    padding: opts?.padding ?? 24,
+    transparent: opts?.transparent ?? true,
+    smartDarkBoard: opts?.smartDarkBoard ?? false,
+  });
+  if (!exported) return { ok: false, method: 'none' };
+
+  const canWriteClipboard =
+    typeof navigator !== 'undefined' &&
+    typeof navigator.clipboard?.write === 'function' &&
+    typeof ClipboardItem !== 'undefined';
+
+  if (canWriteClipboard) {
+    try {
+      const blob = dataUrlToPngBlob(exported.dataUrl);
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      return { ok: true, method: 'clipboard', filename: exported.filename };
+    } catch {
+      // Fallback sang tải file PNG nếu trình duyệt chặn quyền Clipboard
     }
   }
 

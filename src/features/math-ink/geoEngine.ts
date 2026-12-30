@@ -99,6 +99,24 @@ const NICE_FRACTIONS: readonly { readonly value: number; readonly label: string 
 ];
 
 /** Hút nhẹ tỉ số chia đoạn về các phân số toán học quen thuộc (1/4, 1/3, 1/2, 2/3, 3/4) */
+const GEO_PX_PER_CM = 960 / 21;
+
+export function computeGeoLengthCm(p1: Vec2, p2: Vec2): number {
+  return Math.hypot(p2.x - p1.x, p2.y - p1.y) / GEO_PX_PER_CM;
+}
+
+export function computePolygonAreaCm2(vertices: readonly Vec2[]): number {
+  if (vertices.length < 3) return 0;
+  let sum2 = 0;
+  for (let i = 0; i < vertices.length; i += 1) {
+    const a = vertices[i]!;
+    const b = vertices[(i + 1) % vertices.length]!;
+    sum2 += a.x * b.y - b.x * a.y;
+  }
+  const areaPx2 = Math.abs(sum2) / 2;
+  return areaPx2 / (GEO_PX_PER_CM * GEO_PX_PER_CM);
+}
+
 export function snapRatioToNiceFraction(rawT: number): {
   readonly t: number;
   readonly label: string;
@@ -1207,13 +1225,20 @@ export function renderGeoSceneOnCanvas(
     ctx.fill();
     ctx.stroke();
 
-    if (poly.obj.label?.trim()) {
+    if (poly.obj.label?.trim() || poly.obj.showMeasure) {
       const cx = poly.vertices.reduce((s, v) => s + v.x, 0) / poly.vertices.length;
       const cy = poly.vertices.reduce((s, v) => s + v.y, 0) / poly.vertices.length;
-      ctx.font = 'italic 700 16px "Times New Roman", Georgia, serif';
+      const areaStr = poly.obj.showMeasure
+        ? `S = ${computePolygonAreaCm2(poly.vertices).toFixed(2)} cm²`
+        : '';
+      const rawLabel = poly.obj.label?.trim() ?? '';
+      const combined = rawLabel && areaStr ? `${rawLabel} · ${areaStr}` : rawLabel || areaStr;
+      ctx.font = poly.obj.showMeasure
+        ? '600 12.5px "JetBrains Mono Variable", monospace'
+        : 'italic 700 16px "Times New Roman", Georgia, serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      drawHaloText(ctx, poly.obj.label.trim(), cx, cy, poly.obj.color);
+      drawHaloText(ctx, combined, cx, cy, poly.obj.color);
     }
     ctx.restore();
   }
@@ -1269,6 +1294,24 @@ export function renderGeoSceneOnCanvas(
       ctx.fill();
     }
     ctx.stroke();
+
+    if (
+      conic.obj.showMeasure &&
+      (conic.kind === 'circle' || conic.kind === 'semicircle' || conic.kind === 'arc')
+    ) {
+      const rCm = (conic.rx / GEO_PX_PER_CM).toFixed(1);
+      ctx.setLineDash([]);
+      ctx.font = '600 12px "JetBrains Mono Variable", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      drawHaloText(
+        ctx,
+        `R = ${rCm} cm`,
+        conic.cx,
+        conic.cy - Math.min(26, conic.rx * 0.42),
+        conic.obj.color,
+      );
+    }
     ctx.restore();
   }
 
@@ -1385,14 +1428,21 @@ export function renderGeoSceneOnCanvas(
       );
     }
 
-    // Nhãn tên đoạn / đường (VD: a, b, h, d)
-    if (line.obj.label?.trim() && !line.infinite) {
-      const mx = (line.p1.x + line.p2.x) / 2 - line.dir.y * 13;
-      const my = (line.p1.y + line.p2.y) / 2 + line.dir.x * 13;
-      ctx.font = 'italic 600 15.5px "Times New Roman", Georgia, serif';
+    // Nhãn tên đoạn / đường & số đo độ dài thực (cm) động
+    if ((line.obj.label?.trim() || line.obj.showMeasure) && !line.infinite && !line.ray) {
+      const mx = (line.p1.x + line.p2.x) / 2 - line.dir.y * 14;
+      const my = (line.p1.y + line.p2.y) / 2 + line.dir.x * 14;
+      const rawLbl = line.obj.label?.trim() ?? '';
+      const lenStr = line.obj.showMeasure
+        ? `${computeGeoLengthCm(line.p1, line.p2).toFixed(1)} cm`
+        : '';
+      const text = rawLbl && lenStr ? `${rawLbl} = ${lenStr}` : rawLbl || lenStr;
+      ctx.font = line.obj.showMeasure
+        ? '600 12px "JetBrains Mono Variable", monospace'
+        : 'italic 600 15.5px "Times New Roman", Georgia, serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      drawHaloText(ctx, line.obj.label.trim(), mx, my, line.obj.color);
+      drawHaloText(ctx, text, mx, my, line.obj.color);
     }
 
     // Ký hiệu góc vuông tự động cho đoạn/đường vuông góc, trung trực, tiếp tuyến

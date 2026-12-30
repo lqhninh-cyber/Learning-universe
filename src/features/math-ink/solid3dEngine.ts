@@ -66,11 +66,27 @@ export const SOLID_3D_PRESETS: readonly Solid3DPresetMeta[] = [
     defaultPitch: 20,
   },
   {
+    kind: 'pyramid-tri-sa',
+    category: 'polyhedra',
+    name: 'Hình chóp S.ABC có SA ⊥ (ABC)',
+    shortName: 'Chóp SA⊥ABC',
+    defaultYaw: 32,
+    defaultPitch: 19,
+  },
+  {
     kind: 'pyramid-quad',
     category: 'polyhedra',
     name: 'Hình chóp tứ giác S.ABCD',
     shortName: 'Chóp S.ABCD',
     defaultYaw: 32,
+    defaultPitch: 20,
+  },
+  {
+    kind: 'pyramid-quad-sa',
+    category: 'polyhedra',
+    name: 'Hình chóp S.ABCD có SA ⊥ (ABCD)',
+    shortName: 'Chóp SA⊥ABCD',
+    defaultYaw: 34,
     defaultPitch: 20,
   },
   {
@@ -189,6 +205,174 @@ export const SOLID_3D_PRESETS: readonly Solid3DPresetMeta[] = [
   },
 ];
 
+export interface Solid3DExamTemplate {
+  readonly id: string;
+  readonly label: string;
+  readonly description: string;
+  readonly preset: Solid3DPresetKind;
+  readonly yaw: number;
+  readonly pitch: number;
+  readonly showAuxLines: boolean;
+  readonly constructions: readonly Solid3DConstruction[];
+}
+
+/**
+ * 5 Mẫu bài toán Hình không gian 3D kinh điển 1 chạm (dựng sẵn cạnh vuông góc / đường cao / thiết diện chuẩn SGK).
+ */
+export const SOLID_3D_EXAM_TEMPLATES: readonly Solid3DExamTemplate[] = [
+  {
+    id: 'sa-perp-abc',
+    label: 'Chóp SA ⊥ (ABC)',
+    description: 'SA vuông góc đáy ABC kèm đường cao AH ⊥ BC & đoạn SH',
+    preset: 'pyramid-tri-sa',
+    yaw: 32,
+    pitch: 19,
+    showAuxLines: true,
+    constructions: [
+      {
+        id: 'tpl-ah',
+        kind: 'altitude',
+        apexVertex: 'A',
+        footTarget: 'B',
+        targetEdgeTo: 'C',
+        footLabel: 'H',
+        showRightAngle: true,
+        color: '#DC2626',
+      },
+      {
+        id: 'tpl-sh',
+        kind: 'segment',
+        fromPoint: 'S',
+        toPoint: 'tpl-ah',
+        style: 'solid',
+        color: '#DC2626',
+      },
+    ],
+  },
+  {
+    id: 'sa-perp-abcd',
+    label: 'Chóp SA ⊥ (ABCD)',
+    description: 'SA vuông góc mặt đáy ABCD kèm hình chiếu AH ⊥ SB',
+    preset: 'pyramid-quad-sa',
+    yaw: 34,
+    pitch: 20,
+    showAuxLines: true,
+    constructions: [
+      {
+        id: 'tpl-ah-sb',
+        kind: 'altitude',
+        apexVertex: 'A',
+        footTarget: 'S',
+        targetEdgeTo: 'B',
+        footLabel: 'H',
+        showRightAngle: true,
+        color: '#DC2626',
+      },
+    ],
+  },
+  {
+    id: 'regular-sabcd-so',
+    label: 'Chóp đều SO ⊥ đáy',
+    description: 'Chóp tứ giác đều S.ABCD có tâm O = AC ∩ BD và đường cao SO',
+    preset: 'pyramid-quad',
+    yaw: 32,
+    pitch: 20,
+    showAuxLines: true,
+    constructions: [
+      {
+        id: 'tpl-o-center',
+        kind: 'centroid',
+        vertices: ['A', 'B', 'C', 'D'],
+        label: 'O',
+        showMedians: true,
+        color: '#1D4ED8',
+      },
+      {
+        id: 'tpl-so-alt',
+        kind: 'altitude',
+        apexVertex: 'S',
+        footTarget: 'tpl-o-center',
+        footLabel: 'O',
+        showRightAngle: true,
+        color: '#DC2626',
+      },
+    ],
+  },
+  {
+    id: 'regular-sabc-sg',
+    label: 'Chóp đều SG ⊥ đáy',
+    description: 'Chóp tam giác đều S.ABC có trọng tâm G và đường cao SG',
+    preset: 'pyramid-tri',
+    yaw: 28,
+    pitch: 20,
+    showAuxLines: true,
+    constructions: [
+      {
+        id: 'tpl-g-center',
+        kind: 'centroid',
+        vertices: ['A', 'B', 'C'],
+        label: 'G',
+        showMedians: true,
+        color: '#1D4ED8',
+      },
+      {
+        id: 'tpl-sg-alt',
+        kind: 'altitude',
+        apexVertex: 'S',
+        footTarget: 'tpl-g-center',
+        footLabel: 'G',
+        showRightAngle: true,
+        color: '#DC2626',
+      },
+    ],
+  },
+  {
+    id: 'prism-section-mnp',
+    label: 'Lăng trụ + Thiết diện',
+    description: "Lăng trụ ABC.A'B'C' kèm mặt phẳng thiết diện (MNP) tô màu",
+    preset: 'prism-tri',
+    yaw: 25,
+    pitch: 19,
+    showAuxLines: true,
+    constructions: [
+      {
+        id: 'tpl-m',
+        kind: 'midpoint',
+        fromVertex: 'A',
+        toVertex: 'A1',
+        label: 'M',
+        color: '#1B5E4A',
+      },
+      {
+        id: 'tpl-n',
+        kind: 'midpoint',
+        fromVertex: 'B',
+        toVertex: 'C',
+        label: 'N',
+        color: '#1B5E4A',
+      },
+      {
+        id: 'tpl-p',
+        kind: 'midpoint',
+        fromVertex: 'C',
+        toVertex: 'C1',
+        label: 'P',
+        color: '#1B5E4A',
+      },
+      {
+        id: 'tpl-plane-mnp',
+        kind: 'plane',
+        points: ['tpl-m', 'tpl-n', 'tpl-p'],
+        label: 'α',
+        color: '#1B5E4A',
+        fillOpacity: 0.22,
+        borderStyle: 'auto',
+        showPlaneArc: true,
+      },
+    ],
+  },
+];
+
 export function getSolidPresetSchema(
   kind: Solid3DPresetKind,
   opts?: Solid3DSchemaOptions,
@@ -225,6 +409,34 @@ export function getSolidPresetSchema(
     };
   }
 
+  if (kind === 'pyramid-tri-sa') {
+    return {
+      kind,
+      basePlaneY: -0.75,
+      supportsConstructions: true,
+      vertices: [
+        { id: 'S', label: 'S', pos: { x: -0.78, y: 1.06, z: -0.62 } },
+        { id: 'A', label: 'A', pos: { x: -0.78, y: -0.75, z: -0.62 } },
+        { id: 'B', label: 'B', pos: { x: -0.35, y: -0.75, z: 0.82 } },
+        { id: 'C', label: 'C', pos: { x: 0.96, y: -0.75, z: 0.18 } },
+      ],
+      edges: [
+        { from: 'S', to: 'A' },
+        { from: 'S', to: 'B' },
+        { from: 'S', to: 'C' },
+        { from: 'A', to: 'B' },
+        { from: 'B', to: 'C' },
+        { from: 'C', to: 'A' },
+      ],
+      faces: [
+        { id: 'face-abc', label: 'Đáy ABC', vertices: ['A', 'C', 'B'] },
+        { id: 'face-sbc', label: 'Mặt SBC', vertices: ['S', 'B', 'C'] },
+        { id: 'face-sca', label: 'Mặt SCA', vertices: ['S', 'C', 'A'] },
+        { id: 'face-sab', label: 'Mặt SAB', vertices: ['S', 'A', 'B'] },
+      ],
+    };
+  }
+
   if (kind === 'pyramid-quad') {
     return {
       kind,
@@ -250,6 +462,41 @@ export function getSolidPresetSchema(
         { from: 'A', to: 'C', aux: true, forceDashed: true },
         { from: 'B', to: 'D', aux: true, forceDashed: true },
         { from: 'S', to: 'O', aux: true, forceDashed: true },
+      ],
+      faces: [
+        { id: 'face-abcd', label: 'Đáy ABCD', vertices: ['A', 'D', 'C', 'B'] },
+        { id: 'face-sbc', label: 'Mặt SBC', vertices: ['S', 'B', 'C'] },
+        { id: 'face-scd', label: 'Mặt SCD', vertices: ['S', 'C', 'D'] },
+        { id: 'face-sda', label: 'Mặt SDA', vertices: ['S', 'D', 'A'] },
+        { id: 'face-sab', label: 'Mặt SAB', vertices: ['S', 'A', 'B'] },
+      ],
+    };
+  }
+
+  if (kind === 'pyramid-quad-sa') {
+    return {
+      kind,
+      basePlaneY: -0.72,
+      supportsConstructions: true,
+      vertices: [
+        { id: 'S', label: 'S', pos: { x: -0.72, y: 1.08, z: -0.72 } },
+        { id: 'A', label: 'A', pos: { x: -0.72, y: -0.72, z: -0.72 } },
+        { id: 'B', label: 'B', pos: { x: -0.72, y: -0.72, z: 0.72 } },
+        { id: 'C', label: 'C', pos: { x: 0.72, y: -0.72, z: 0.72 } },
+        { id: 'D', label: 'D', pos: { x: 0.72, y: -0.72, z: -0.72 } },
+        { id: 'O', label: 'O', pos: { x: 0, y: -0.72, z: 0 }, aux: true },
+      ],
+      edges: [
+        { from: 'S', to: 'A' },
+        { from: 'S', to: 'B' },
+        { from: 'S', to: 'C' },
+        { from: 'S', to: 'D' },
+        { from: 'A', to: 'B' },
+        { from: 'B', to: 'C' },
+        { from: 'C', to: 'D' },
+        { from: 'D', to: 'A' },
+        { from: 'A', to: 'C', aux: true, forceDashed: true },
+        { from: 'B', to: 'D', aux: true, forceDashed: true },
       ],
       faces: [
         { id: 'face-abcd', label: 'Đáy ABCD', vertices: ['A', 'D', 'C', 'B'] },

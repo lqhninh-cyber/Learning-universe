@@ -2,9 +2,12 @@ import { Check, Minus, Plus, Sparkles, Table2 } from 'lucide-react';
 import { type FC, useEffect, useRef, useState } from 'react';
 import {
   generateVariationTableFromExpression,
+  mapColorForSmartDarkBoard,
+  parseIntegralBound,
   renderVariationTableOnCanvas,
   VARIATION_TABLE_PRESETS,
   type InkVariationTableItem,
+  type VariationExtremaSummary,
   type VariationMarkerKind,
   type VariationSignValue,
   type VariationTableMode,
@@ -63,18 +66,34 @@ export const VariationTablePopover: FC<VariationTablePopoverProps> = ({
     ...(initialTable?.yValues ?? defaultPreset.yValues),
   ]);
   const [autoExpr, setAutoExpr] = useState<string>('x^3 - 3x + 2');
+  const [useClosedDomain, setUseClosedDomain] = useState<boolean>(false);
+  const [domainAExpr, setDomainAExpr] = useState<string>('-1');
+  const [domainBExpr, setDomainBExpr] = useState<string>('3');
+  const [extremaSummary, setExtremaSummary] = useState<VariationExtremaSummary | null>(null);
   const [autoExprError, setAutoExprError] = useState<string | null>(null);
 
   const previewRef = useRef<HTMLCanvasElement>(null);
   const heightPx = mode === 'sign' ? Math.round(widthPx * 0.25) : Math.round(widthPx * 0.44);
 
   const handleAutoGenerateFromExpr = () => {
-    const res = generateVariationTableFromExpression(autoExpr);
+    let closedDomain: { readonly a: number; readonly b: number } | undefined;
+    if (useClosedDomain) {
+      const a = parseIntegralBound(domainAExpr);
+      const b = parseIntegralBound(domainBExpr);
+      if (a === null || b === null || !(b > a)) {
+        setAutoExprError('Cận đoạn [a; b] không hợp lệ (cần a < b, hỗ trợ số hoặc pi).');
+        return;
+      }
+      closedDomain = { a, b };
+    }
+    const res = generateVariationTableFromExpression(autoExpr, -10, 10, closedDomain);
     if (!res.ok) {
       setAutoExprError(res.error);
+      setExtremaSummary(null);
       return;
     }
     setAutoExprError(null);
+    setExtremaSummary(res.extremaSummary ?? null);
     setMode('variation');
     setXLabel('x');
     setDerivativeLabel("y'");
@@ -147,28 +166,33 @@ export const VariationTablePopover: FC<VariationTablePopoverProps> = ({
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, previewW, previewH);
 
-    renderVariationTableOnCanvas(ctx, {
-      id: 'preview-vt',
-      x: 4,
-      y: 4,
-      width: previewW - 8,
-      height: previewH - 8,
-      mode,
-      color,
-      xLabel,
-      derivativeLabel,
-      valueLabel,
-      xPoints,
-      pointMarkers,
-      intervalSigns,
-      yValues,
-    });
+    renderVariationTableOnCanvas(
+      ctx,
+      {
+        id: 'preview-vt',
+        x: 4,
+        y: 4,
+        width: previewW - 8,
+        height: previewH - 8,
+        mode,
+        color: smartDarkBoard ? mapColorForSmartDarkBoard(color, true) : color,
+        xLabel,
+        derivativeLabel,
+        valueLabel,
+        xPoints,
+        pointMarkers,
+        intervalSigns,
+        yValues,
+      },
+      smartDarkBoard,
+    );
   }, [
     color,
     derivativeLabel,
     intervalSigns,
     mode,
     pointMarkers,
+    smartDarkBoard,
     valueLabel,
     xLabel,
     xPoints,
@@ -208,11 +232,44 @@ export const VariationTablePopover: FC<VariationTablePopoverProps> = ({
       closeAriaLabel="Đóng hộp tạo bảng biến thiên"
       smartDarkBoard={smartDarkBoard}
     >
-      {/* Tạo nhanh Bảng biến thiên tự động từ biểu thức y = f(x) */}
-      <div className="mb-2.5 space-y-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-2">
-        <div className="flex items-center gap-1 font-mono text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
-          <Sparkles className="h-3 w-3 text-[var(--accent-os)]" aria-hidden="true" />
-          <span>Tạo nhanh từ biểu thức y = f(x)</span>
+      {/* Tạo nhanh Bảng biến thiên tự động từ biểu thức y = f(x) (trên ℝ hoặc đoạn [a; b]) */}
+      <div className="mb-2.5 space-y-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1 font-mono text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
+            <Sparkles className="h-3 w-3 text-[var(--accent-os)]" aria-hidden="true" />
+            <span>Tạo tự động từ y = f(x)</span>
+          </span>
+          <div className="inline-flex rounded-md border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-0.5 font-mono text-[10px]">
+            <button
+              type="button"
+              data-testid="vt-domain-full"
+              onClick={() => {
+                setUseClosedDomain(false);
+                setExtremaSummary(null);
+              }}
+              className={cn(
+                'cursor-pointer rounded px-1.5 py-0.5 font-semibold transition-colors',
+                !useClosedDomain
+                  ? 'bg-[var(--accent-os)] text-white'
+                  : 'text-[var(--text-secondary)]',
+              )}
+            >
+              (-∞; +∞)
+            </button>
+            <button
+              type="button"
+              data-testid="vt-domain-closed"
+              onClick={() => setUseClosedDomain(true)}
+              className={cn(
+                'cursor-pointer rounded px-1.5 py-0.5 font-semibold transition-colors',
+                useClosedDomain
+                  ? 'bg-[var(--accent-os)] text-white'
+                  : 'text-[var(--text-secondary)]',
+              )}
+            >
+              Đoạn [a; b]
+            </button>
+          </div>
         </div>
         <div className="flex items-center gap-1.5">
           <input
@@ -242,6 +299,39 @@ export const VariationTablePopover: FC<VariationTablePopoverProps> = ({
             Tự điền
           </button>
         </div>
+        {useClosedDomain && (
+          <div className="flex items-center gap-1.5 font-mono text-[11px]">
+            <span className="text-[var(--text-muted)]">Đoạn từ a =</span>
+            <input
+              type="text"
+              data-testid="vt-domain-a-input"
+              value={domainAExpr}
+              onChange={(e) => setDomainAExpr(e.target.value)}
+              aria-label="Cận dưới đoạn khảo sát a"
+              placeholder="-1"
+              className="w-16 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-1.5 py-0.5 text-center text-xs"
+            />
+            <span className="text-[var(--text-muted)]">đến b =</span>
+            <input
+              type="text"
+              data-testid="vt-domain-b-input"
+              value={domainBExpr}
+              onChange={(e) => setDomainBExpr(e.target.value)}
+              aria-label="Cận trên đoạn khảo sát b"
+              placeholder="3 hoặc pi"
+              className="w-20 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-1.5 py-0.5 text-center text-xs"
+            />
+          </div>
+        )}
+        {extremaSummary && (
+          <p
+            data-testid="vt-extrema-summary"
+            className="rounded-md bg-emerald-500/12 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-emerald-700 dark:text-emerald-300"
+          >
+            Trên [{domainAExpr}; {domainBExpr}]: max y = {extremaSummary.maxLabel} · min y ={' '}
+            {extremaSummary.minLabel}
+          </p>
+        )}
         {autoExprError && (
           <p className="font-mono text-[10px] text-[#DC2626] dark:text-[#FCA5A5]">
             {autoExprError}
@@ -266,7 +356,12 @@ export const VariationTablePopover: FC<VariationTablePopoverProps> = ({
       </div>
 
       {/* Xem trước Canvas trực tiếp */}
-      <div className="mb-2.5 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[#F8FAF9] p-1 dark:bg-[#101816]">
+      <div
+        className={cn(
+          'mb-2.5 overflow-hidden rounded-xl border border-[var(--border-hairline)] p-1',
+          smartDarkBoard ? 'bg-[#14181F]' : 'bg-[#F8FAF9] dark:bg-[#101816]',
+        )}
+      >
         <canvas
           ref={previewRef}
           style={{ width: '100%', height: mode === 'sign' ? 104 : 168 }}

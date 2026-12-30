@@ -1,4 +1,11 @@
-import type { InkPoint, InkRecognitionMode, InkShapeItem, InkStroke, ShapeToolKind } from './types';
+import type {
+  InkPoint,
+  InkRecognitionMode,
+  InkShapeItem,
+  InkStroke,
+  RulerToolMode,
+  ShapeToolKind,
+} from './types';
 
 export interface RecognizedShapeResult {
   readonly kind: ShapeToolKind;
@@ -284,7 +291,7 @@ export function doesShapeHitPoint(
 }
 
 /**
- * Hút điểm con trỏ vào cạnh trên của Thước kẻ nếu đang vẽ sát cạnh thước (<= 18px)
+ * Hút điểm con trỏ vào cạnh trên của Thước thẳng hoặc vành cung / cạnh đáy của Thước đo độ 180° (<= 18px)
  */
 export function snapPointToRulerEdge(
   px: number,
@@ -294,17 +301,44 @@ export function snapPointToRulerEdge(
     readonly y: number;
     readonly angleDeg: number;
     readonly length: number;
+    readonly mode?: RulerToolMode;
+    readonly protractorRadius?: number;
   },
 ): InkPoint | null {
   const rad = (ruler.angleDeg * Math.PI) / 180;
   const cos = Math.cos(rad);
   const sin = Math.sin(rad);
 
-  // Chuyển sang tọa độ cục bộ của thước (gốc tại tâm thước)
+  // Chuyển sang tọa độ cục bộ của dụng cụ (gốc tại tâm thước thẳng hoặc tâm O của thước đo độ)
   const dx = px - ruler.x;
   const dy = py - ruler.y;
   const localX = dx * cos + dy * sin;
   const localY = -dx * sin + dy * cos;
+
+  if (ruler.mode === 'protractor') {
+    const r = Math.max(90, ruler.protractorRadius ?? 170);
+    const dist = Math.hypot(localX, localY);
+    // 1. Ưu tiên hút theo vành cung tròn bán nguyệt phía trên (localY <= 8)
+    if (localY <= 8 && dist > 12 && Math.abs(dist - r) <= 18) {
+      const clampedY = Math.min(0, localY);
+      const norm = Math.max(1e-6, Math.hypot(localX, clampedY));
+      const projX = (localX / norm) * r;
+      const projY = (clampedY / norm) * r;
+      return {
+        x: ruler.x + projX * cos - projY * sin,
+        y: ruler.y + projX * sin + projY * cos,
+      };
+    }
+    // 2. Hút theo đường kính cạnh đáy thẳng của thước đo độ (localY ≈ 0)
+    if (localX >= -r - 14 && localX <= r + 14 && Math.abs(localY) <= 15) {
+      const clampedX = Math.max(-r, Math.min(r, localX));
+      return {
+        x: ruler.x + clampedX * cos,
+        y: ruler.y + clampedX * sin,
+      };
+    }
+    return null;
+  }
 
   const halfLen = ruler.length / 2;
   const edgeY = -28; // Cạnh trên của thanh thước (chiều cao thước 56px)
@@ -317,4 +351,46 @@ export function snapPointToRulerEdge(
     };
   }
   return null;
+}
+
+/**
+ * Tính góc quét cung (0°..180°) khi người dùng dùng bút tô dọc theo vành cong của Thước đo độ 180°.
+ */
+export function computeProtractorArcSweepDeg(
+  startPt: InkPoint,
+  currentPt: InkPoint,
+  ruler: {
+    readonly x: number;
+    readonly y: number;
+    readonly angleDeg: number;
+    readonly mode?: RulerToolMode;
+    readonly protractorRadius?: number;
+  },
+): number | null {
+  if (ruler.mode !== 'protractor') return null;
+  const r = Math.max(90, ruler.protractorRadius ?? 170);
+  const rad = (ruler.angleDeg * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+
+  const toLocal = (pt: InkPoint) => {
+    const dx = pt.x - ruler.x;
+    const dy = pt.y - ruler.y;
+    return {
+      lx: dx * cos + dy * sin,
+      ly: -dx * sin + dy * cos,
+    };
+  };
+
+  const s = toLocal(startPt);
+  const c = toLocal(currentPt);
+  const dStart = Math.hypot(s.lx, s.ly);
+  const dCur = Math.hypot(c.lx, c.ly);
+  if (Math.abs(dStart - r) > 22 || Math.abs(dCur - r) > 22 || s.ly > 8 || c.ly > 8) {
+    return null;
+  }
+
+  const degStart = (Math.atan2(Math.max(0, -s.ly), s.lx) * 180) / Math.PI;
+  const degCur = (Math.atan2(Math.max(0, -c.ly), c.lx) * 180) / Math.PI;
+  return Math.round(Math.abs(degCur - degStart));
 }
