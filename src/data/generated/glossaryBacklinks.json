@@ -1,10 +1,10 @@
 {
   "stats": {
     "totalLessons": 138,
-    "totalTerms": 67,
-    "totalBacklinks": 537,
-    "termsWithBacklinks": 67,
-    "lessonsWithBacklinks": 116
+    "totalTerms": 89,
+    "totalBacklinks": 649,
+    "termsWithBacklinks": 89,
+    "lessonsWithBacklinks": 132
   },
   "byTerm": {
     "dang-cau": [
@@ -3889,6 +3889,946 @@
         "count": 1
       }
     ],
+    "dstt-dinh-thuc": [
+      {
+        "lessonId": "dinh-thuc",
+        "lessonCode": "ĐSTT 1.1",
+        "lessonTitle": "Định thức",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dinh-thuc-ma-tran-va-he-phuong-trinh-tuyen-tinh/dinh-thuc",
+        "count": 99
+      },
+      {
+        "lessonId": "hang-cua-ma-tran",
+        "lessonCode": "ĐSTT 1.3",
+        "lessonTitle": "Hạng của ma trận",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dinh-thuc-ma-tran-va-he-phuong-trinh-tuyen-tinh/hang-cua-ma-tran",
+        "count": 89
+      },
+      {
+        "lessonId": "he-phuong-trinh-tuyen-tinh",
+        "lessonCode": "ĐSTT 1.5",
+        "lessonTitle": "Hệ phương trình tuyến tính",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dinh-thuc-ma-tran-va-he-phuong-trinh-tuyen-tinh/he-phuong-trinh-tuyen-tinh",
+        "count": 67
+      },
+      {
+        "lessonId": "cac-phuong-phap-tinh-dinh-thuc-cap-n",
+        "lessonCode": "ĐSTT 1.2",
+        "lessonTitle": "Các phương pháp tính định thức cấp n",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dinh-thuc-ma-tran-va-he-phuong-trinh-tuyen-tinh/cac-phuong-phap-tinh-dinh-thuc-cap-n",
+        "count": 66
+      },
+      {
+        "lessonId": "ma-tran-kha-nghich",
+        "lessonCode": "ĐSTT 1.4",
+        "lessonTitle": "Ma trận khả nghịch",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dinh-thuc-ma-tran-va-he-phuong-trinh-tuyen-tinh/ma-tran-kha-nghich",
+        "count": 46
+      },
+      {
+        "lessonId": "dang-chinh-tac-luat-quan-tinh-va-tieu-chuan-sylvester",
+        "lessonCode": "ĐSTT 4.2",
+        "lessonTitle": "Dạng chính tắc, Dạng chuẩn tắc, Luật quán tính và Tiêu chuẩn Sylvester",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dang-song-tuyen-tinh-va-dang-toan-phuong/dang-chinh-tac-luat-quan-tinh-va-tieu-chuan-sylvester",
+        "count": 43
+      },
+      {
+        "lessonId": "tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong",
+        "lessonCode": "ĐSTT 3.3",
+        "lessonTitle": "Trị riêng – Vectơ riêng và Chéo hóa ma trận vuông",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong",
+        "count": 37
+      },
+      {
+        "lessonId": "dang-song-tuyen-tinh-dang-toan-phuong-va-ma-tran",
+        "lessonCode": "ĐSTT 4.1",
+        "lessonTitle": "Dạng song tuyến tính, Dạng toàn phương và Ma trận biểu diễn",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dang-song-tuyen-tinh-va-dang-toan-phuong/dang-song-tuyen-tinh-dang-toan-phuong-va-ma-tran",
+        "count": 30
+      },
+      {
+        "lessonId": "khong-gian-vecto-doc-lap-va-phu-thuoc-tuyen-tinh",
+        "lessonCode": "ĐSTT 2.1",
+        "lessonTitle": "Không gian vectơ, Độc lập tuyến tính và Phụ thuộc tuyến tính",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-vecto/khong-gian-vecto-doc-lap-va-phu-thuoc-tuyen-tinh",
+        "count": 26
+      },
+      {
+        "lessonId": "ma-tran-cua-anh-xa-tuyen-tinh",
+        "lessonCode": "ĐSTT 3.2",
+        "lessonTitle": "Ma trận của ánh xạ tuyến tính",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/ma-tran-cua-anh-xa-tuyen-tinh",
+        "count": 19
+      },
+      {
+        "lessonId": "cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "lessonCode": "ĐSTT 5.3",
+        "lessonTitle": "Chéo hóa trực giao ma trận đối xứng và Phép biến đổi trực giao – đối xứng",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "count": 10
+      },
+      {
+        "lessonId": "anh-xa-tuyen-tinh-hat-nhan-va-anh",
+        "lessonCode": "ĐSTT 3.1",
+        "lessonTitle": "Ánh xạ tuyến tính, Hạt nhân và Ảnh",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/anh-xa-tuyen-tinh-hat-nhan-va-anh",
+        "count": 6
+      },
+      {
+        "lessonId": "khong-gian-euclide-truc-giao-va-gram-schmidt",
+        "lessonCode": "ĐSTT 5.1",
+        "lessonTitle": "Không gian Euclide, Vectơ trực giao và Thuật toán Gram–Schmidt",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/khong-gian-euclide-truc-giao-va-gram-schmidt",
+        "count": 6
+      },
+      {
+        "lessonId": "khong-gian-nghiem-he-pttt-thuan-nhat",
+        "lessonCode": "ĐSTT 2.3",
+        "lessonTitle": "Không gian nghiệm của hệ phương trình tuyến tính thuần nhất",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-vecto/khong-gian-nghiem-he-pttt-thuan-nhat",
+        "count": 4
+      },
+      {
+        "lessonId": "khong-gian-con-co-so-so-chieu-toa-do-doi-co-so",
+        "lessonCode": "ĐSTT 2.2",
+        "lessonTitle": "Không gian vectơ con, Cơ sở – Số chiều, Tọa độ và Đổi cơ sở",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-vecto/khong-gian-con-co-so-so-chieu-toa-do-doi-co-so",
+        "count": 2
+      },
+      {
+        "lessonId": "co-so-truc-chuan-hinh-chieu-va-ma-tran-truc-giao",
+        "lessonCode": "ĐSTT 5.2",
+        "lessonTitle": "Cơ sở trực chuẩn, Hình chiếu trực giao, Phần bù trực giao và Ma trận trực giao",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/co-so-truc-chuan-hinh-chieu-va-ma-tran-truc-giao",
+        "count": 1
+      }
+    ],
+    "dstt-khai-trien-laplace": [
+      {
+        "lessonId": "ma-tran-kha-nghich",
+        "lessonCode": "ĐSTT 1.4",
+        "lessonTitle": "Ma trận khả nghịch",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dinh-thuc-ma-tran-va-he-phuong-trinh-tuyen-tinh/ma-tran-kha-nghich",
+        "count": 12
+      },
+      {
+        "lessonId": "dinh-thuc",
+        "lessonCode": "ĐSTT 1.1",
+        "lessonTitle": "Định thức",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dinh-thuc-ma-tran-va-he-phuong-trinh-tuyen-tinh/dinh-thuc",
+        "count": 10
+      },
+      {
+        "lessonId": "dang-song-tuyen-tinh-dang-toan-phuong-va-ma-tran",
+        "lessonCode": "ĐSTT 4.1",
+        "lessonTitle": "Dạng song tuyến tính, Dạng toàn phương và Ma trận biểu diễn",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dang-song-tuyen-tinh-va-dang-toan-phuong/dang-song-tuyen-tinh-dang-toan-phuong-va-ma-tran",
+        "count": 4
+      },
+      {
+        "lessonId": "hang-cua-ma-tran",
+        "lessonCode": "ĐSTT 1.3",
+        "lessonTitle": "Hạng của ma trận",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dinh-thuc-ma-tran-va-he-phuong-trinh-tuyen-tinh/hang-cua-ma-tran",
+        "count": 3
+      },
+      {
+        "lessonId": "he-phuong-trinh-tuyen-tinh",
+        "lessonCode": "ĐSTT 1.5",
+        "lessonTitle": "Hệ phương trình tuyến tính",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dinh-thuc-ma-tran-va-he-phuong-trinh-tuyen-tinh/he-phuong-trinh-tuyen-tinh",
+        "count": 3
+      }
+    ],
+    "dstt-dinh-thuc-vandermonde": [
+      {
+        "lessonId": "cac-phuong-phap-tinh-dinh-thuc-cap-n",
+        "lessonCode": "ĐSTT 1.2",
+        "lessonTitle": "Các phương pháp tính định thức cấp n",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dinh-thuc-ma-tran-va-he-phuong-trinh-tuyen-tinh/cac-phuong-phap-tinh-dinh-thuc-cap-n",
+        "count": 1
+      },
+      {
+        "lessonId": "he-phuong-trinh-tuyen-tinh",
+        "lessonCode": "ĐSTT 1.5",
+        "lessonTitle": "Hệ phương trình tuyến tính",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dinh-thuc-ma-tran-va-he-phuong-trinh-tuyen-tinh/he-phuong-trinh-tuyen-tinh",
+        "count": 1
+      }
+    ],
+    "dstt-hang-ma-tran": [
+      {
+        "lessonId": "hang-cua-ma-tran",
+        "lessonCode": "ĐSTT 1.3",
+        "lessonTitle": "Hạng của ma trận",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dinh-thuc-ma-tran-va-he-phuong-trinh-tuyen-tinh/hang-cua-ma-tran",
+        "count": 88
+      },
+      {
+        "lessonId": "he-phuong-trinh-tuyen-tinh",
+        "lessonCode": "ĐSTT 1.5",
+        "lessonTitle": "Hệ phương trình tuyến tính",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dinh-thuc-ma-tran-va-he-phuong-trinh-tuyen-tinh/he-phuong-trinh-tuyen-tinh",
+        "count": 34
+      },
+      {
+        "lessonId": "khong-gian-vecto-doc-lap-va-phu-thuoc-tuyen-tinh",
+        "lessonCode": "ĐSTT 2.1",
+        "lessonTitle": "Không gian vectơ, Độc lập tuyến tính và Phụ thuộc tuyến tính",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-vecto/khong-gian-vecto-doc-lap-va-phu-thuoc-tuyen-tinh",
+        "count": 23
+      },
+      {
+        "lessonId": "ma-tran-cua-anh-xa-tuyen-tinh",
+        "lessonCode": "ĐSTT 3.2",
+        "lessonTitle": "Ma trận của ánh xạ tuyến tính",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/ma-tran-cua-anh-xa-tuyen-tinh",
+        "count": 22
+      },
+      {
+        "lessonId": "khong-gian-nghiem-he-pttt-thuan-nhat",
+        "lessonCode": "ĐSTT 2.3",
+        "lessonTitle": "Không gian nghiệm của hệ phương trình tuyến tính thuần nhất",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-vecto/khong-gian-nghiem-he-pttt-thuan-nhat",
+        "count": 16
+      },
+      {
+        "lessonId": "dang-song-tuyen-tinh-dang-toan-phuong-va-ma-tran",
+        "lessonCode": "ĐSTT 4.1",
+        "lessonTitle": "Dạng song tuyến tính, Dạng toàn phương và Ma trận biểu diễn",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dang-song-tuyen-tinh-va-dang-toan-phuong/dang-song-tuyen-tinh-dang-toan-phuong-va-ma-tran",
+        "count": 16
+      },
+      {
+        "lessonId": "khong-gian-con-co-so-so-chieu-toa-do-doi-co-so",
+        "lessonCode": "ĐSTT 2.2",
+        "lessonTitle": "Không gian vectơ con, Cơ sở – Số chiều, Tọa độ và Đổi cơ sở",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-vecto/khong-gian-con-co-so-so-chieu-toa-do-doi-co-so",
+        "count": 3
+      },
+      {
+        "lessonId": "ma-tran-kha-nghich",
+        "lessonCode": "ĐSTT 1.4",
+        "lessonTitle": "Ma trận khả nghịch",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dinh-thuc-ma-tran-va-he-phuong-trinh-tuyen-tinh/ma-tran-kha-nghich",
+        "count": 2
+      },
+      {
+        "lessonId": "anh-xa-tuyen-tinh-hat-nhan-va-anh",
+        "lessonCode": "ĐSTT 3.1",
+        "lessonTitle": "Ánh xạ tuyến tính, Hạt nhân và Ảnh",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/anh-xa-tuyen-tinh-hat-nhan-va-anh",
+        "count": 2
+      },
+      {
+        "lessonId": "tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong",
+        "lessonCode": "ĐSTT 3.3",
+        "lessonTitle": "Trị riêng – Vectơ riêng và Chéo hóa ma trận vuông",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong",
+        "count": 1
+      }
+    ],
+    "dstt-ma-tran-kha-nghich": [
+      {
+        "lessonId": "ma-tran-kha-nghich",
+        "lessonCode": "ĐSTT 1.4",
+        "lessonTitle": "Ma trận khả nghịch",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dinh-thuc-ma-tran-va-he-phuong-trinh-tuyen-tinh/ma-tran-kha-nghich",
+        "count": 117
+      },
+      {
+        "lessonId": "tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong",
+        "lessonCode": "ĐSTT 3.3",
+        "lessonTitle": "Trị riêng – Vectơ riêng và Chéo hóa ma trận vuông",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong",
+        "count": 6
+      },
+      {
+        "lessonId": "he-phuong-trinh-tuyen-tinh",
+        "lessonCode": "ĐSTT 1.5",
+        "lessonTitle": "Hệ phương trình tuyến tính",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dinh-thuc-ma-tran-va-he-phuong-trinh-tuyen-tinh/he-phuong-trinh-tuyen-tinh",
+        "count": 5
+      },
+      {
+        "lessonId": "ma-tran-cua-anh-xa-tuyen-tinh",
+        "lessonCode": "ĐSTT 3.2",
+        "lessonTitle": "Ma trận của ánh xạ tuyến tính",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/ma-tran-cua-anh-xa-tuyen-tinh",
+        "count": 3
+      },
+      {
+        "lessonId": "hang-cua-ma-tran",
+        "lessonCode": "ĐSTT 1.3",
+        "lessonTitle": "Hạng của ma trận",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dinh-thuc-ma-tran-va-he-phuong-trinh-tuyen-tinh/hang-cua-ma-tran",
+        "count": 1
+      },
+      {
+        "lessonId": "khong-gian-con-co-so-so-chieu-toa-do-doi-co-so",
+        "lessonCode": "ĐSTT 2.2",
+        "lessonTitle": "Không gian vectơ con, Cơ sở – Số chiều, Tọa độ và Đổi cơ sở",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-vecto/khong-gian-con-co-so-so-chieu-toa-do-doi-co-so",
+        "count": 1
+      },
+      {
+        "lessonId": "dang-song-tuyen-tinh-dang-toan-phuong-va-ma-tran",
+        "lessonCode": "ĐSTT 4.1",
+        "lessonTitle": "Dạng song tuyến tính, Dạng toàn phương và Ma trận biểu diễn",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dang-song-tuyen-tinh-va-dang-toan-phuong/dang-song-tuyen-tinh-dang-toan-phuong-va-ma-tran",
+        "count": 1
+      },
+      {
+        "lessonId": "cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "lessonCode": "ĐSTT 5.3",
+        "lessonTitle": "Chéo hóa trực giao ma trận đối xứng và Phép biến đổi trực giao – đối xứng",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "count": 1
+      }
+    ],
+    "dstt-dinh-ly-kronecker-capelli": [
+      {
+        "lessonId": "he-phuong-trinh-tuyen-tinh",
+        "lessonCode": "ĐSTT 1.5",
+        "lessonTitle": "Hệ phương trình tuyến tính",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dinh-thuc-ma-tran-va-he-phuong-trinh-tuyen-tinh/he-phuong-trinh-tuyen-tinh",
+        "count": 14
+      },
+      {
+        "lessonId": "khong-gian-nghiem-he-pttt-thuan-nhat",
+        "lessonCode": "ĐSTT 2.3",
+        "lessonTitle": "Không gian nghiệm của hệ phương trình tuyến tính thuần nhất",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-vecto/khong-gian-nghiem-he-pttt-thuan-nhat",
+        "count": 4
+      }
+    ],
+    "dstt-khong-gian-vecto": [
+      {
+        "lessonId": "khong-gian-con-co-so-so-chieu-toa-do-doi-co-so",
+        "lessonCode": "ĐSTT 2.2",
+        "lessonTitle": "Không gian vectơ con, Cơ sở – Số chiều, Tọa độ và Đổi cơ sở",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-vecto/khong-gian-con-co-so-so-chieu-toa-do-doi-co-so",
+        "count": 85
+      },
+      {
+        "lessonId": "khong-gian-vecto-doc-lap-va-phu-thuoc-tuyen-tinh",
+        "lessonCode": "ĐSTT 2.1",
+        "lessonTitle": "Không gian vectơ, Độc lập tuyến tính và Phụ thuộc tuyến tính",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-vecto/khong-gian-vecto-doc-lap-va-phu-thuoc-tuyen-tinh",
+        "count": 39
+      },
+      {
+        "lessonId": "anh-xa-tuyen-tinh-hat-nhan-va-anh",
+        "lessonCode": "ĐSTT 3.1",
+        "lessonTitle": "Ánh xạ tuyến tính, Hạt nhân và Ảnh",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/anh-xa-tuyen-tinh-hat-nhan-va-anh",
+        "count": 37
+      },
+      {
+        "lessonId": "khong-gian-euclide-truc-giao-va-gram-schmidt",
+        "lessonCode": "ĐSTT 5.1",
+        "lessonTitle": "Không gian Euclide, Vectơ trực giao và Thuật toán Gram–Schmidt",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/khong-gian-euclide-truc-giao-va-gram-schmidt",
+        "count": 33
+      },
+      {
+        "lessonId": "cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "lessonCode": "ĐSTT 5.3",
+        "lessonTitle": "Chéo hóa trực giao ma trận đối xứng và Phép biến đổi trực giao – đối xứng",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "count": 20
+      },
+      {
+        "lessonId": "co-so-truc-chuan-hinh-chieu-va-ma-tran-truc-giao",
+        "lessonCode": "ĐSTT 5.2",
+        "lessonTitle": "Cơ sở trực chuẩn, Hình chiếu trực giao, Phần bù trực giao và Ma trận trực giao",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/co-so-truc-chuan-hinh-chieu-va-ma-tran-truc-giao",
+        "count": 17
+      },
+      {
+        "lessonId": "dang-chinh-tac-luat-quan-tinh-va-tieu-chuan-sylvester",
+        "lessonCode": "ĐSTT 4.2",
+        "lessonTitle": "Dạng chính tắc, Dạng chuẩn tắc, Luật quán tính và Tiêu chuẩn Sylvester",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dang-song-tuyen-tinh-va-dang-toan-phuong/dang-chinh-tac-luat-quan-tinh-va-tieu-chuan-sylvester",
+        "count": 16
+      },
+      {
+        "lessonId": "khong-gian-nghiem-he-pttt-thuan-nhat",
+        "lessonCode": "ĐSTT 2.3",
+        "lessonTitle": "Không gian nghiệm của hệ phương trình tuyến tính thuần nhất",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-vecto/khong-gian-nghiem-he-pttt-thuan-nhat",
+        "count": 11
+      },
+      {
+        "lessonId": "dang-song-tuyen-tinh-dang-toan-phuong-va-ma-tran",
+        "lessonCode": "ĐSTT 4.1",
+        "lessonTitle": "Dạng song tuyến tính, Dạng toàn phương và Ma trận biểu diễn",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dang-song-tuyen-tinh-va-dang-toan-phuong/dang-song-tuyen-tinh-dang-toan-phuong-va-ma-tran",
+        "count": 11
+      },
+      {
+        "lessonId": "tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong",
+        "lessonCode": "ĐSTT 3.3",
+        "lessonTitle": "Trị riêng – Vectơ riêng và Chéo hóa ma trận vuông",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong",
+        "count": 9
+      },
+      {
+        "lessonId": "ma-tran-cua-anh-xa-tuyen-tinh",
+        "lessonCode": "ĐSTT 3.2",
+        "lessonTitle": "Ma trận của ánh xạ tuyến tính",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/ma-tran-cua-anh-xa-tuyen-tinh",
+        "count": 8
+      }
+    ],
+    "dstt-doc-lap-tuyen-tinh": [
+      {
+        "lessonId": "khong-gian-vecto-doc-lap-va-phu-thuoc-tuyen-tinh",
+        "lessonCode": "ĐSTT 2.1",
+        "lessonTitle": "Không gian vectơ, Độc lập tuyến tính và Phụ thuộc tuyến tính",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-vecto/khong-gian-vecto-doc-lap-va-phu-thuoc-tuyen-tinh",
+        "count": 140
+      },
+      {
+        "lessonId": "anh-xa-tuyen-tinh-hat-nhan-va-anh",
+        "lessonCode": "ĐSTT 3.1",
+        "lessonTitle": "Ánh xạ tuyến tính, Hạt nhân và Ảnh",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/anh-xa-tuyen-tinh-hat-nhan-va-anh",
+        "count": 29
+      },
+      {
+        "lessonId": "khong-gian-con-co-so-so-chieu-toa-do-doi-co-so",
+        "lessonCode": "ĐSTT 2.2",
+        "lessonTitle": "Không gian vectơ con, Cơ sở – Số chiều, Tọa độ và Đổi cơ sở",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-vecto/khong-gian-con-co-so-so-chieu-toa-do-doi-co-so",
+        "count": 23
+      },
+      {
+        "lessonId": "tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong",
+        "lessonCode": "ĐSTT 3.3",
+        "lessonTitle": "Trị riêng – Vectơ riêng và Chéo hóa ma trận vuông",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong",
+        "count": 23
+      },
+      {
+        "lessonId": "khong-gian-euclide-truc-giao-va-gram-schmidt",
+        "lessonCode": "ĐSTT 5.1",
+        "lessonTitle": "Không gian Euclide, Vectơ trực giao và Thuật toán Gram–Schmidt",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/khong-gian-euclide-truc-giao-va-gram-schmidt",
+        "count": 18
+      },
+      {
+        "lessonId": "khong-gian-nghiem-he-pttt-thuan-nhat",
+        "lessonCode": "ĐSTT 2.3",
+        "lessonTitle": "Không gian nghiệm của hệ phương trình tuyến tính thuần nhất",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-vecto/khong-gian-nghiem-he-pttt-thuan-nhat",
+        "count": 9
+      },
+      {
+        "lessonId": "ma-tran-cua-anh-xa-tuyen-tinh",
+        "lessonCode": "ĐSTT 3.2",
+        "lessonTitle": "Ma trận của ánh xạ tuyến tính",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/ma-tran-cua-anh-xa-tuyen-tinh",
+        "count": 5
+      },
+      {
+        "lessonId": "co-so-truc-chuan-hinh-chieu-va-ma-tran-truc-giao",
+        "lessonCode": "ĐSTT 5.2",
+        "lessonTitle": "Cơ sở trực chuẩn, Hình chiếu trực giao, Phần bù trực giao và Ma trận trực giao",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/co-so-truc-chuan-hinh-chieu-va-ma-tran-truc-giao",
+        "count": 2
+      },
+      {
+        "lessonId": "dang-song-tuyen-tinh-dang-toan-phuong-va-ma-tran",
+        "lessonCode": "ĐSTT 4.1",
+        "lessonTitle": "Dạng song tuyến tính, Dạng toàn phương và Ma trận biểu diễn",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dang-song-tuyen-tinh-va-dang-toan-phuong/dang-song-tuyen-tinh-dang-toan-phuong-va-ma-tran",
+        "count": 1
+      },
+      {
+        "lessonId": "dang-chinh-tac-luat-quan-tinh-va-tieu-chuan-sylvester",
+        "lessonCode": "ĐSTT 4.2",
+        "lessonTitle": "Dạng chính tắc, Dạng chuẩn tắc, Luật quán tính và Tiêu chuẩn Sylvester",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dang-song-tuyen-tinh-va-dang-toan-phuong/dang-chinh-tac-luat-quan-tinh-va-tieu-chuan-sylvester",
+        "count": 1
+      },
+      {
+        "lessonId": "cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "lessonCode": "ĐSTT 5.3",
+        "lessonTitle": "Chéo hóa trực giao ma trận đối xứng và Phép biến đổi trực giao – đối xứng",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "count": 1
+      }
+    ],
+    "dstt-co-so-so-chieu": [
+      {
+        "lessonId": "anh-xa-tuyen-tinh-hat-nhan-va-anh",
+        "lessonCode": "ĐSTT 3.1",
+        "lessonTitle": "Ánh xạ tuyến tính, Hạt nhân và Ảnh",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/anh-xa-tuyen-tinh-hat-nhan-va-anh",
+        "count": 31
+      },
+      {
+        "lessonId": "khong-gian-con-co-so-so-chieu-toa-do-doi-co-so",
+        "lessonCode": "ĐSTT 2.2",
+        "lessonTitle": "Không gian vectơ con, Cơ sở – Số chiều, Tọa độ và Đổi cơ sở",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-vecto/khong-gian-con-co-so-so-chieu-toa-do-doi-co-so",
+        "count": 15
+      },
+      {
+        "lessonId": "khong-gian-nghiem-he-pttt-thuan-nhat",
+        "lessonCode": "ĐSTT 2.3",
+        "lessonTitle": "Không gian nghiệm của hệ phương trình tuyến tính thuần nhất",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-vecto/khong-gian-nghiem-he-pttt-thuan-nhat",
+        "count": 6
+      },
+      {
+        "lessonId": "ma-tran-cua-anh-xa-tuyen-tinh",
+        "lessonCode": "ĐSTT 3.2",
+        "lessonTitle": "Ma trận của ánh xạ tuyến tính",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/ma-tran-cua-anh-xa-tuyen-tinh",
+        "count": 6
+      },
+      {
+        "lessonId": "dang-chinh-tac-luat-quan-tinh-va-tieu-chuan-sylvester",
+        "lessonCode": "ĐSTT 4.2",
+        "lessonTitle": "Dạng chính tắc, Dạng chuẩn tắc, Luật quán tính và Tiêu chuẩn Sylvester",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dang-song-tuyen-tinh-va-dang-toan-phuong/dang-chinh-tac-luat-quan-tinh-va-tieu-chuan-sylvester",
+        "count": 4
+      },
+      {
+        "lessonId": "tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong",
+        "lessonCode": "ĐSTT 3.3",
+        "lessonTitle": "Trị riêng – Vectơ riêng và Chéo hóa ma trận vuông",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong",
+        "count": 3
+      }
+    ],
+    "dstt-cong-thuc-grassmann": [
+      {
+        "lessonId": "khong-gian-con-co-so-so-chieu-toa-do-doi-co-so",
+        "lessonCode": "ĐSTT 2.2",
+        "lessonTitle": "Không gian vectơ con, Cơ sở – Số chiều, Tọa độ và Đổi cơ sở",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-vecto/khong-gian-con-co-so-so-chieu-toa-do-doi-co-so",
+        "count": 10
+      },
+      {
+        "lessonId": "khong-gian-nghiem-he-pttt-thuan-nhat",
+        "lessonCode": "ĐSTT 2.3",
+        "lessonTitle": "Không gian nghiệm của hệ phương trình tuyến tính thuần nhất",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-vecto/khong-gian-nghiem-he-pttt-thuan-nhat",
+        "count": 10
+      },
+      {
+        "lessonId": "dang-chinh-tac-luat-quan-tinh-va-tieu-chuan-sylvester",
+        "lessonCode": "ĐSTT 4.2",
+        "lessonTitle": "Dạng chính tắc, Dạng chuẩn tắc, Luật quán tính và Tiêu chuẩn Sylvester",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dang-song-tuyen-tinh-va-dang-toan-phuong/dang-chinh-tac-luat-quan-tinh-va-tieu-chuan-sylvester",
+        "count": 1
+      }
+    ],
+    "dstt-ma-tran-chuyen-co-so": [
+      {
+        "lessonId": "khong-gian-con-co-so-so-chieu-toa-do-doi-co-so",
+        "lessonCode": "ĐSTT 2.2",
+        "lessonTitle": "Không gian vectơ con, Cơ sở – Số chiều, Tọa độ và Đổi cơ sở",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-vecto/khong-gian-con-co-so-so-chieu-toa-do-doi-co-so",
+        "count": 25
+      },
+      {
+        "lessonId": "dang-chinh-tac-luat-quan-tinh-va-tieu-chuan-sylvester",
+        "lessonCode": "ĐSTT 4.2",
+        "lessonTitle": "Dạng chính tắc, Dạng chuẩn tắc, Luật quán tính và Tiêu chuẩn Sylvester",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dang-song-tuyen-tinh-va-dang-toan-phuong/dang-chinh-tac-luat-quan-tinh-va-tieu-chuan-sylvester",
+        "count": 16
+      },
+      {
+        "lessonId": "ma-tran-cua-anh-xa-tuyen-tinh",
+        "lessonCode": "ĐSTT 3.2",
+        "lessonTitle": "Ma trận của ánh xạ tuyến tính",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/ma-tran-cua-anh-xa-tuyen-tinh",
+        "count": 13
+      },
+      {
+        "lessonId": "dang-song-tuyen-tinh-dang-toan-phuong-va-ma-tran",
+        "lessonCode": "ĐSTT 4.1",
+        "lessonTitle": "Dạng song tuyến tính, Dạng toàn phương và Ma trận biểu diễn",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dang-song-tuyen-tinh-va-dang-toan-phuong/dang-song-tuyen-tinh-dang-toan-phuong-va-ma-tran",
+        "count": 8
+      },
+      {
+        "lessonId": "tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong",
+        "lessonCode": "ĐSTT 3.3",
+        "lessonTitle": "Trị riêng – Vectơ riêng và Chéo hóa ma trận vuông",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong",
+        "count": 5
+      },
+      {
+        "lessonId": "co-so-truc-chuan-hinh-chieu-va-ma-tran-truc-giao",
+        "lessonCode": "ĐSTT 5.2",
+        "lessonTitle": "Cơ sở trực chuẩn, Hình chiếu trực giao, Phần bù trực giao và Ma trận trực giao",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/co-so-truc-chuan-hinh-chieu-va-ma-tran-truc-giao",
+        "count": 2
+      },
+      {
+        "lessonId": "cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "lessonCode": "ĐSTT 5.3",
+        "lessonTitle": "Chéo hóa trực giao ma trận đối xứng và Phép biến đổi trực giao – đối xứng",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "count": 2
+      }
+    ],
+    "dstt-he-nghiem-co-ban": [
+      {
+        "lessonId": "khong-gian-nghiem-he-pttt-thuan-nhat",
+        "lessonCode": "ĐSTT 2.3",
+        "lessonTitle": "Không gian nghiệm của hệ phương trình tuyến tính thuần nhất",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-vecto/khong-gian-nghiem-he-pttt-thuan-nhat",
+        "count": 39
+      },
+      {
+        "lessonId": "cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "lessonCode": "ĐSTT 5.3",
+        "lessonTitle": "Chéo hóa trực giao ma trận đối xứng và Phép biến đổi trực giao – đối xứng",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "count": 5
+      },
+      {
+        "lessonId": "tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong",
+        "lessonCode": "ĐSTT 3.3",
+        "lessonTitle": "Trị riêng – Vectơ riêng và Chéo hóa ma trận vuông",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong",
+        "count": 4
+      },
+      {
+        "lessonId": "ma-tran-cua-anh-xa-tuyen-tinh",
+        "lessonCode": "ĐSTT 3.2",
+        "lessonTitle": "Ma trận của ánh xạ tuyến tính",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/ma-tran-cua-anh-xa-tuyen-tinh",
+        "count": 2
+      }
+    ],
+    "dstt-anh-xa-tuyen-tinh": [
+      {
+        "lessonId": "anh-xa-tuyen-tinh-hat-nhan-va-anh",
+        "lessonCode": "ĐSTT 3.1",
+        "lessonTitle": "Ánh xạ tuyến tính, Hạt nhân và Ảnh",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/anh-xa-tuyen-tinh-hat-nhan-va-anh",
+        "count": 81
+      },
+      {
+        "lessonId": "ma-tran-cua-anh-xa-tuyen-tinh",
+        "lessonCode": "ĐSTT 3.2",
+        "lessonTitle": "Ma trận của ánh xạ tuyến tính",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/ma-tran-cua-anh-xa-tuyen-tinh",
+        "count": 37
+      },
+      {
+        "lessonId": "tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong",
+        "lessonCode": "ĐSTT 3.3",
+        "lessonTitle": "Trị riêng – Vectơ riêng và Chéo hóa ma trận vuông",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong",
+        "count": 2
+      }
+    ],
+    "dstt-dinh-ly-so-chieu-axtt": [
+      {
+        "lessonId": "anh-xa-tuyen-tinh-hat-nhan-va-anh",
+        "lessonCode": "ĐSTT 3.1",
+        "lessonTitle": "Ánh xạ tuyến tính, Hạt nhân và Ảnh",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/anh-xa-tuyen-tinh-hat-nhan-va-anh",
+        "count": 26
+      },
+      {
+        "lessonId": "ma-tran-cua-anh-xa-tuyen-tinh",
+        "lessonCode": "ĐSTT 3.2",
+        "lessonTitle": "Ma trận của ánh xạ tuyến tính",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/ma-tran-cua-anh-xa-tuyen-tinh",
+        "count": 8
+      }
+    ],
+    "dstt-ma-tran-dong-dang": [
+      {
+        "lessonId": "ma-tran-cua-anh-xa-tuyen-tinh",
+        "lessonCode": "ĐSTT 3.2",
+        "lessonTitle": "Ma trận của ánh xạ tuyến tính",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/ma-tran-cua-anh-xa-tuyen-tinh",
+        "count": 27
+      },
+      {
+        "lessonId": "tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong",
+        "lessonCode": "ĐSTT 3.3",
+        "lessonTitle": "Trị riêng – Vectơ riêng và Chéo hóa ma trận vuông",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong",
+        "count": 17
+      },
+      {
+        "lessonId": "cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "lessonCode": "ĐSTT 5.3",
+        "lessonTitle": "Chéo hóa trực giao ma trận đối xứng và Phép biến đổi trực giao – đối xứng",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "count": 2
+      }
+    ],
+    "dstt-tri-rieng-vecto-rieng": [
+      {
+        "lessonId": "tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong",
+        "lessonCode": "ĐSTT 3.3",
+        "lessonTitle": "Trị riêng – Vectơ riêng và Chéo hóa ma trận vuông",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong",
+        "count": 271
+      },
+      {
+        "lessonId": "cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "lessonCode": "ĐSTT 5.3",
+        "lessonTitle": "Chéo hóa trực giao ma trận đối xứng và Phép biến đổi trực giao – đối xứng",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "count": 109
+      },
+      {
+        "lessonId": "ma-tran-cua-anh-xa-tuyen-tinh",
+        "lessonCode": "ĐSTT 3.2",
+        "lessonTitle": "Ma trận của ánh xạ tuyến tính",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/ma-tran-cua-anh-xa-tuyen-tinh",
+        "count": 8
+      }
+    ],
+    "dstt-cheo-hoa-ma-tran": [
+      {
+        "lessonId": "tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong",
+        "lessonCode": "ĐSTT 3.3",
+        "lessonTitle": "Trị riêng – Vectơ riêng và Chéo hóa ma trận vuông",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong",
+        "count": 95
+      },
+      {
+        "lessonId": "cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "lessonCode": "ĐSTT 5.3",
+        "lessonTitle": "Chéo hóa trực giao ma trận đối xứng và Phép biến đổi trực giao – đối xứng",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "count": 1
+      }
+    ],
+    "dstt-dang-toan-phuong": [
+      {
+        "lessonId": "dang-song-tuyen-tinh-dang-toan-phuong-va-ma-tran",
+        "lessonCode": "ĐSTT 4.1",
+        "lessonTitle": "Dạng song tuyến tính, Dạng toàn phương và Ma trận biểu diễn",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dang-song-tuyen-tinh-va-dang-toan-phuong/dang-song-tuyen-tinh-dang-toan-phuong-va-ma-tran",
+        "count": 92
+      },
+      {
+        "lessonId": "dang-chinh-tac-luat-quan-tinh-va-tieu-chuan-sylvester",
+        "lessonCode": "ĐSTT 4.2",
+        "lessonTitle": "Dạng chính tắc, Dạng chuẩn tắc, Luật quán tính và Tiêu chuẩn Sylvester",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dang-song-tuyen-tinh-va-dang-toan-phuong/dang-chinh-tac-luat-quan-tinh-va-tieu-chuan-sylvester",
+        "count": 56
+      },
+      {
+        "lessonId": "cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "lessonCode": "ĐSTT 5.3",
+        "lessonTitle": "Chéo hóa trực giao ma trận đối xứng và Phép biến đổi trực giao – đối xứng",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "count": 9
+      },
+      {
+        "lessonId": "khong-gian-euclide-truc-giao-va-gram-schmidt",
+        "lessonCode": "ĐSTT 5.1",
+        "lessonTitle": "Không gian Euclide, Vectơ trực giao và Thuật toán Gram–Schmidt",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/khong-gian-euclide-truc-giao-va-gram-schmidt",
+        "count": 5
+      }
+    ],
+    "dstt-luat-quan-tinh-sylvester": [
+      {
+        "lessonId": "dang-chinh-tac-luat-quan-tinh-va-tieu-chuan-sylvester",
+        "lessonCode": "ĐSTT 4.2",
+        "lessonTitle": "Dạng chính tắc, Dạng chuẩn tắc, Luật quán tính và Tiêu chuẩn Sylvester",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/dang-song-tuyen-tinh-va-dang-toan-phuong/dang-chinh-tac-luat-quan-tinh-va-tieu-chuan-sylvester",
+        "count": 74
+      },
+      {
+        "lessonId": "khong-gian-euclide-truc-giao-va-gram-schmidt",
+        "lessonCode": "ĐSTT 5.1",
+        "lessonTitle": "Không gian Euclide, Vectơ trực giao và Thuật toán Gram–Schmidt",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/khong-gian-euclide-truc-giao-va-gram-schmidt",
+        "count": 16
+      },
+      {
+        "lessonId": "cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "lessonCode": "ĐSTT 5.3",
+        "lessonTitle": "Chéo hóa trực giao ma trận đối xứng và Phép biến đổi trực giao – đối xứng",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "count": 7
+      }
+    ],
+    "dstt-gram-schmidt": [
+      {
+        "lessonId": "khong-gian-euclide-truc-giao-va-gram-schmidt",
+        "lessonCode": "ĐSTT 5.1",
+        "lessonTitle": "Không gian Euclide, Vectơ trực giao và Thuật toán Gram–Schmidt",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/khong-gian-euclide-truc-giao-va-gram-schmidt",
+        "count": 24
+      },
+      {
+        "lessonId": "cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "lessonCode": "ĐSTT 5.3",
+        "lessonTitle": "Chéo hóa trực giao ma trận đối xứng và Phép biến đổi trực giao – đối xứng",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "count": 6
+      },
+      {
+        "lessonId": "co-so-truc-chuan-hinh-chieu-va-ma-tran-truc-giao",
+        "lessonCode": "ĐSTT 5.2",
+        "lessonTitle": "Cơ sở trực chuẩn, Hình chiếu trực giao, Phần bù trực giao và Ma trận trực giao",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/co-so-truc-chuan-hinh-chieu-va-ma-tran-truc-giao",
+        "count": 3
+      }
+    ],
+    "dstt-hinh-chieu-phan-bu-truc-giao": [
+      {
+        "lessonId": "co-so-truc-chuan-hinh-chieu-va-ma-tran-truc-giao",
+        "lessonCode": "ĐSTT 5.2",
+        "lessonTitle": "Cơ sở trực chuẩn, Hình chiếu trực giao, Phần bù trực giao và Ma trận trực giao",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/co-so-truc-chuan-hinh-chieu-va-ma-tran-truc-giao",
+        "count": 61
+      },
+      {
+        "lessonId": "cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "lessonCode": "ĐSTT 5.3",
+        "lessonTitle": "Chéo hóa trực giao ma trận đối xứng và Phép biến đổi trực giao – đối xứng",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "count": 54
+      }
+    ],
+    "dstt-cheo-hoa-truc-giao": [
+      {
+        "lessonId": "cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "lessonCode": "ĐSTT 5.3",
+        "lessonTitle": "Chéo hóa trực giao ma trận đối xứng và Phép biến đổi trực giao – đối xứng",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung",
+        "count": 71
+      },
+      {
+        "lessonId": "co-so-truc-chuan-hinh-chieu-va-ma-tran-truc-giao",
+        "lessonCode": "ĐSTT 5.2",
+        "lessonTitle": "Cơ sở trực chuẩn, Hình chiếu trực giao, Phần bù trực giao và Ma trận trực giao",
+        "subjectId": "dai-so-tuyen-tinh",
+        "href": "/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/co-so-truc-chuan-hinh-chieu-va-ma-tran-truc-giao",
+        "count": 19
+      }
+    ],
     "gdh-ban-chat-xa-hoi": [
       {
         "lessonId": "gdh-c2-b1-giao-duc-la-mot-hien-tuong-xa-hoi-dac-biet",
@@ -5111,22 +6051,150 @@
       "gthmb-cong-thuc-taylor",
       "gthmb-phan-du-lagrange"
     ],
-    "dinh-thuc": [],
-    "cac-phuong-phap-tinh-dinh-thuc-cap-n": [],
-    "hang-cua-ma-tran": [],
-    "ma-tran-kha-nghich": [],
-    "he-phuong-trinh-tuyen-tinh": [],
-    "khong-gian-vecto-doc-lap-va-phu-thuoc-tuyen-tinh": [],
-    "khong-gian-con-co-so-so-chieu-toa-do-doi-co-so": [],
-    "khong-gian-nghiem-he-pttt-thuan-nhat": [],
-    "anh-xa-tuyen-tinh-hat-nhan-va-anh": [],
-    "ma-tran-cua-anh-xa-tuyen-tinh": [],
-    "tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong": [],
-    "dang-song-tuyen-tinh-dang-toan-phuong-va-ma-tran": [],
-    "dang-chinh-tac-luat-quan-tinh-va-tieu-chuan-sylvester": [],
-    "khong-gian-euclide-truc-giao-va-gram-schmidt": [],
-    "co-so-truc-chuan-hinh-chieu-va-ma-tran-truc-giao": [],
-    "cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung": [],
+    "dinh-thuc": [
+      "dstt-dinh-thuc",
+      "dstt-khai-trien-laplace"
+    ],
+    "cac-phuong-phap-tinh-dinh-thuc-cap-n": [
+      "dstt-dinh-thuc",
+      "dstt-dinh-thuc-vandermonde"
+    ],
+    "hang-cua-ma-tran": [
+      "dstt-dinh-thuc",
+      "dstt-hang-ma-tran",
+      "dstt-khai-trien-laplace",
+      "dstt-ma-tran-kha-nghich"
+    ],
+    "ma-tran-kha-nghich": [
+      "dstt-ma-tran-kha-nghich",
+      "dstt-dinh-thuc",
+      "dstt-khai-trien-laplace",
+      "dstt-hang-ma-tran"
+    ],
+    "he-phuong-trinh-tuyen-tinh": [
+      "dstt-dinh-thuc",
+      "dstt-hang-ma-tran",
+      "dstt-dinh-ly-kronecker-capelli",
+      "dstt-ma-tran-kha-nghich",
+      "dstt-khai-trien-laplace",
+      "dstt-dinh-thuc-vandermonde"
+    ],
+    "khong-gian-vecto-doc-lap-va-phu-thuoc-tuyen-tinh": [
+      "dstt-doc-lap-tuyen-tinh",
+      "dstt-khong-gian-vecto",
+      "dstt-dinh-thuc",
+      "dstt-hang-ma-tran"
+    ],
+    "khong-gian-con-co-so-so-chieu-toa-do-doi-co-so": [
+      "dstt-khong-gian-vecto",
+      "dstt-ma-tran-chuyen-co-so",
+      "dstt-doc-lap-tuyen-tinh",
+      "dstt-co-so-so-chieu",
+      "dstt-cong-thuc-grassmann",
+      "dstt-hang-ma-tran",
+      "dstt-dinh-thuc",
+      "dstt-ma-tran-kha-nghich"
+    ],
+    "khong-gian-nghiem-he-pttt-thuan-nhat": [
+      "dstt-he-nghiem-co-ban",
+      "dstt-hang-ma-tran",
+      "dstt-khong-gian-vecto",
+      "dstt-cong-thuc-grassmann",
+      "dstt-doc-lap-tuyen-tinh",
+      "dstt-co-so-so-chieu",
+      "dstt-dinh-ly-kronecker-capelli",
+      "dstt-dinh-thuc"
+    ],
+    "anh-xa-tuyen-tinh-hat-nhan-va-anh": [
+      "dstt-anh-xa-tuyen-tinh",
+      "dstt-khong-gian-vecto",
+      "dstt-co-so-so-chieu",
+      "dstt-doc-lap-tuyen-tinh",
+      "dstt-dinh-ly-so-chieu-axtt",
+      "dstt-dinh-thuc",
+      "dstt-hang-ma-tran"
+    ],
+    "ma-tran-cua-anh-xa-tuyen-tinh": [
+      "dstt-anh-xa-tuyen-tinh",
+      "dstt-ma-tran-dong-dang",
+      "dstt-hang-ma-tran",
+      "dstt-dinh-thuc",
+      "dstt-ma-tran-chuyen-co-so",
+      "dstt-dinh-ly-so-chieu-axtt",
+      "dstt-khong-gian-vecto",
+      "dstt-tri-rieng-vecto-rieng",
+      "dstt-co-so-so-chieu",
+      "dstt-doc-lap-tuyen-tinh",
+      "dstt-ma-tran-kha-nghich",
+      "dstt-he-nghiem-co-ban"
+    ],
+    "tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong": [
+      "dstt-tri-rieng-vecto-rieng",
+      "dstt-cheo-hoa-ma-tran",
+      "dstt-dinh-thuc",
+      "dstt-doc-lap-tuyen-tinh",
+      "dstt-ma-tran-dong-dang",
+      "dstt-khong-gian-vecto",
+      "dstt-ma-tran-kha-nghich",
+      "dstt-ma-tran-chuyen-co-so",
+      "dstt-he-nghiem-co-ban",
+      "dstt-co-so-so-chieu",
+      "dstt-anh-xa-tuyen-tinh",
+      "dstt-hang-ma-tran"
+    ],
+    "dang-song-tuyen-tinh-dang-toan-phuong-va-ma-tran": [
+      "dstt-dang-toan-phuong",
+      "dstt-dinh-thuc",
+      "dstt-hang-ma-tran",
+      "dstt-khong-gian-vecto",
+      "dstt-ma-tran-chuyen-co-so",
+      "dstt-khai-trien-laplace",
+      "dstt-doc-lap-tuyen-tinh",
+      "dstt-ma-tran-kha-nghich"
+    ],
+    "dang-chinh-tac-luat-quan-tinh-va-tieu-chuan-sylvester": [
+      "dstt-luat-quan-tinh-sylvester",
+      "dstt-dang-toan-phuong",
+      "dstt-dinh-thuc",
+      "dstt-khong-gian-vecto",
+      "dstt-ma-tran-chuyen-co-so",
+      "dstt-co-so-so-chieu",
+      "dstt-cong-thuc-grassmann",
+      "dstt-doc-lap-tuyen-tinh"
+    ],
+    "khong-gian-euclide-truc-giao-va-gram-schmidt": [
+      "dstt-khong-gian-vecto",
+      "dstt-gram-schmidt",
+      "dstt-doc-lap-tuyen-tinh",
+      "dstt-luat-quan-tinh-sylvester",
+      "dstt-dinh-thuc",
+      "dstt-dang-toan-phuong"
+    ],
+    "co-so-truc-chuan-hinh-chieu-va-ma-tran-truc-giao": [
+      "dstt-hinh-chieu-phan-bu-truc-giao",
+      "dstt-cheo-hoa-truc-giao",
+      "dstt-khong-gian-vecto",
+      "dstt-gram-schmidt",
+      "dstt-doc-lap-tuyen-tinh",
+      "dstt-ma-tran-chuyen-co-so",
+      "dstt-dinh-thuc"
+    ],
+    "cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung": [
+      "dstt-tri-rieng-vecto-rieng",
+      "dstt-cheo-hoa-truc-giao",
+      "dstt-hinh-chieu-phan-bu-truc-giao",
+      "dstt-khong-gian-vecto",
+      "dstt-dinh-thuc",
+      "dstt-dang-toan-phuong",
+      "dstt-luat-quan-tinh-sylvester",
+      "dstt-gram-schmidt",
+      "dstt-he-nghiem-co-ban",
+      "dstt-ma-tran-chuyen-co-so",
+      "dstt-ma-tran-dong-dang",
+      "dstt-cheo-hoa-ma-tran",
+      "dstt-doc-lap-tuyen-tinh",
+      "dstt-ma-tran-kha-nghich"
+    ],
     "gdh-c1-b1-hoat-dong-su-pham-cua-nguoi-giao-vien": [
       "gdh-hoat-dong-su-pham",
       "gdh-tu-giao-duc",

@@ -17,11 +17,12 @@ describe('Trang Tra cứu Thuật ngữ & Ký hiệu Toán học (GlossaryPage)'
 
     expect(screen.getByPlaceholderText(/Tìm theo tiếng Việt/i)).toBeInTheDocument();
 
-    // Hiển thị một số thuật ngữ tiêu biểu (cả 4 môn học đã được mở rộng cân đối)
+    // Hiển thị một số thuật ngữ tiêu biểu (cả 5 môn học đã được mở rộng cân đối)
     expect(screen.getByText('Nhóm bốn Klein')).toBeInTheDocument();
     expect(screen.getByText('Không gian Affine')).toBeInTheDocument();
     expect(screen.getByText('Đẳng cấu')).toBeInTheDocument();
     expect(screen.getByText('Dãy Cauchy')).toBeInTheDocument();
+    expect(screen.getByText('Định lý Kronecker–Capelli')).toBeInTheDocument();
     expect(screen.getByText('Tam giác sư phạm')).toBeInTheDocument();
   }, 30000);
 
@@ -69,6 +70,15 @@ describe('Trang Tra cứu Thuật ngữ & Ký hiệu Toán học (GlossaryPage)'
     expect(screen.getByText('Dãy Cauchy')).toBeInTheDocument();
     expect(screen.queryByText('Nhóm bốn Klein')).not.toBeInTheDocument();
     expect(screen.queryByText('Không gian Affine')).not.toBeInTheDocument();
+
+    // Nhấn tab Đại số tuyến tính (22 mục)
+    const linearAlgebraTab = screen.getByRole('button', { name: /Đại số tuyến tính/i });
+    expect(linearAlgebraTab).toHaveTextContent('(22)');
+    fireEvent.click(linearAlgebraTab);
+
+    expect(screen.getByText('Định lý Kronecker–Capelli')).toBeInTheDocument();
+    expect(screen.getByText('Thuật toán trực chuẩn hóa Gram–Schmidt')).toBeInTheDocument();
+    expect(screen.queryByText('Nhóm bốn Klein')).not.toBeInTheDocument();
 
     // Nhấn tab Giáo dục học (>= 12 mục)
     const pedagogyTab = screen.getByRole('button', { name: /Giáo dục học/i });

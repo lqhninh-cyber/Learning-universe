@@ -24,7 +24,7 @@ describe('Cơ sở dữ liệu Thuật ngữ Toán học (Math Glossary)', () =>
     for (const item of MATH_GLOSSARY) {
       expect(item.id).toBeTruthy();
       expect(item.subject).toMatch(
-        /^(cau-truc-dai-so|hinh-hoc-affine|giai-tich-ham-mot-bien|giao-duc-hoc)$/,
+        /^(cau-truc-dai-so|hinh-hoc-affine|giai-tich-ham-mot-bien|dai-so-tuyen-tinh|giao-duc-hoc)$/,
       );
       expect(item.patterns.length).toBeGreaterThan(0);
       expect(item.symbol).toBeTruthy();
@@ -146,6 +146,13 @@ describe('Cơ sở dữ liệu Thuật ngữ Toán học (Math Glossary)', () =>
 
     const calculusResults = searchGlossary({ query: 'gia tri trung binh lagrange' });
     expect(calculusResults.some((r) => r.id === 'gthmb-dinh-ly-lagrange')).toBe(true);
+
+    const linearAlgebraResults = searchGlossary({ query: 'kronecker capelli' });
+    expect(linearAlgebraResults.some((r) => r.id === 'dstt-dinh-ly-kronecker-capelli')).toBe(true);
+
+    const gramSchmidt = findGlossaryEntry('trực chuẩn hóa Gram–Schmidt', 'dai-so-tuyen-tinh');
+    expect(gramSchmidt?.id).toBe('dstt-gram-schmidt');
+    expect(gramSchmidt?.subject).toBe('dai-so-tuyen-tinh');
   });
 
   it('tìm kiếm theo ký hiệu TeX', () => {
@@ -161,14 +168,21 @@ describe('Cơ sở dữ liệu Thuật ngữ Toán học (Math Glossary)', () =>
     const algebraOnly = searchGlossary({ subject: 'cau-truc-dai-so' });
     const affineOnly = searchGlossary({ subject: 'hinh-hoc-affine' });
     const calculusOnly = searchGlossary({ subject: 'giai-tich-ham-mot-bien' });
+    const linearAlgebraOnly = searchGlossary({ subject: 'dai-so-tuyen-tinh' });
     const gdhOnly = searchGlossary({ subject: 'giao-duc-hoc' });
 
-    expect(algebraOnly.length + affineOnly.length + calculusOnly.length + gdhOnly.length).toBe(
-      all.length,
-    );
+    expect(
+      algebraOnly.length +
+        affineOnly.length +
+        calculusOnly.length +
+        linearAlgebraOnly.length +
+        gdhOnly.length,
+    ).toBe(all.length);
     expect(algebraOnly.every((e) => e.subject === 'cau-truc-dai-so')).toBe(true);
     expect(affineOnly.every((e) => e.subject === 'hinh-hoc-affine')).toBe(true);
     expect(calculusOnly.every((e) => e.subject === 'giai-tich-ham-mot-bien')).toBe(true);
+    expect(linearAlgebraOnly.length).toBeGreaterThanOrEqual(20);
+    expect(linearAlgebraOnly.every((e) => e.subject === 'dai-so-tuyen-tinh')).toBe(true);
     expect(gdhOnly.every((e) => e.subject === 'giao-duc-hoc')).toBe(true);
   });
 });

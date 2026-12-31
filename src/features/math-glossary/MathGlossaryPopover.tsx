@@ -98,9 +98,12 @@ export function MathGlossaryPopover() {
       : activeEntry.subject === 'giai-tich-ham-mot-bien' ||
           activeEntry.courseId === 'giai-tich-ham-mot-bien'
         ? 'GIẢI TÍCH HÀM MỘT BIẾN'
-        : activeEntry.subject === 'cau-truc-dai-so' || activeEntry.courseId === 'cau-truc-dai-so'
-          ? 'CẤU TRÚC ĐẠI SỐ'
-          : 'HÌNH HỌC AFFINE');
+        : activeEntry.subject === 'dai-so-tuyen-tinh' ||
+            activeEntry.courseId === 'dai-so-tuyen-tinh'
+          ? 'ĐẠI SỐ TUYẾN TÍNH'
+          : activeEntry.subject === 'cau-truc-dai-so' || activeEntry.courseId === 'cau-truc-dai-so'
+            ? 'CẤU TRÚC ĐẠI SỐ'
+            : 'HÌNH HỌC AFFINE');
 
   const displayName = activeEntry.name || activeEntry.nameVi;
   const displayEnglish = activeEntry.englishName || activeEntry.nameEn;

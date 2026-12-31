@@ -5,11 +5,13 @@ import {
   type MathGlossaryEntry,
   type MathGlossarySubject,
 } from './glossary-extra-entries';
+import { LINEAR_ALGEBRA_GLOSSARY_ENTRIES } from './glossary-linear-algebra';
 import rawGlossary from './math-glossary.json';
 
 export {
   CALCULUS_EXTRA_GLOSSARY_ENTRIES,
   GDH_GLOSSARY_ENTRIES,
+  LINEAR_ALGEBRA_GLOSSARY_ENTRIES,
   type MathGlossaryEntry,
   type MathGlossarySubject,
 };
@@ -17,6 +19,7 @@ export {
 export const MATH_GLOSSARY: readonly MathGlossaryEntry[] = [
   ...(rawGlossary as MathGlossaryEntry[]),
   ...CALCULUS_EXTRA_GLOSSARY_ENTRIES,
+  ...LINEAR_ALGEBRA_GLOSSARY_ENTRIES,
   ...GDH_GLOSSARY_ENTRIES,
 ];
 

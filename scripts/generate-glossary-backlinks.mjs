@@ -16,6 +16,7 @@ import {
   CALCULUS_EXTRA_GLOSSARY_ENTRIES,
   GDH_GLOSSARY_ENTRIES,
 } from '../src/data/glossary-extra-entries.ts';
+import { LINEAR_ALGEBRA_GLOSSARY_ENTRIES } from '../src/data/glossary-linear-algebra.ts';
 
 const ROOT_DIR = process.cwd();
 const CONTENT_DIR = path.resolve(ROOT_DIR, 'content');
@@ -390,6 +391,7 @@ function main() {
   const allEntries = [
     ...rawJsonGlossary,
     ...CALCULUS_EXTRA_GLOSSARY_ENTRIES,
+    ...LINEAR_ALGEBRA_GLOSSARY_ENTRIES,
     ...GDH_GLOSSARY_ENTRIES,
   ];
 

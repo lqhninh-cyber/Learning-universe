@@ -36,7 +36,7 @@ export interface GlossaryFlashcardCardProps {
 
 interface GlossarySubjectTheme {
   readonly code: string;
-  readonly washUrl: string;
+  readonly washUrl?: string;
   readonly topBarGradient: string;
   readonly inkClass: string;
   readonly pillClass: string;
@@ -73,6 +73,15 @@ const GLOSSARY_SUBJECT_THEMES: Readonly<Record<MathGlossarySubject, GlossarySubj
       'border-[#C5DFD4] bg-[#F2F9F6] text-[#1B5E4A] dark:border-[#1F3B31] dark:bg-[#111F1A] dark:text-[#52B394]',
     stageGradClass:
       'from-[#EEF7F3] via-[#F3F8F5] to-[#F4F7F5] dark:from-[#101E19] dark:via-[#0F1916] dark:to-[#0F1715]',
+  },
+  'dai-so-tuyen-tinh': {
+    code: 'ĐSTT',
+    topBarGradient: 'linear-gradient(90deg, #732D58 0%, #D98BB8 55%, #D4AF6A 100%)',
+    inkClass: 'text-[#732D58] dark:text-[#D98BB8]',
+    pillClass:
+      'border-[#E5CADB] bg-[#FBF4F8] text-[#732D58] dark:border-[#3E2535] dark:bg-[#1E131A] dark:text-[#D98BB8]',
+    stageGradClass:
+      'from-[#FBF4F8] via-[#F7F2F5] to-[#F3F5F4] dark:from-[#1E131A] dark:via-[#161317] dark:to-[#0F1715]',
   },
   'giao-duc-hoc': {
     code: 'GDH',
@@ -151,6 +160,32 @@ const GlossaryDomainArtwork: FC<{ readonly subject: MathGlossarySubject }> = ({ 
         />
         <path d="M62 94H172" stroke="currentColor" strokeWidth="0.9" strokeDasharray="3 3" />
         <circle cx="124" cy="32" r="3" fill="currentColor" />
+      </svg>
+    );
+  }
+  if (subject === 'dai-so-tuyen-tinh') {
+    return (
+      <svg
+        viewBox="0 0 180 120"
+        fill="none"
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-2 -right-2 h-28 w-40 opacity-[0.18] dark:opacity-[0.24]"
+      >
+        <path
+          d="M92 22H82V94H92M152 22H162V94H152"
+          stroke="currentColor"
+          strokeWidth="1.35"
+          strokeLinecap="round"
+        />
+        <path
+          d="M98 78L146 34M98 78H148"
+          stroke="currentColor"
+          strokeWidth="1.15"
+          strokeDasharray="3 3"
+        />
+        <circle cx="98" cy="78" r="2.6" fill="currentColor" />
+        <circle cx="146" cy="34" r="2.6" fill="currentColor" />
+        <circle cx="148" cy="78" r="2.2" fill="currentColor" />
       </svg>
     );
   }
@@ -516,11 +551,13 @@ export const GlossaryFlashcardCard: FC<GlossaryFlashcardCardProps> = ({
               )}
             >
               {/* Lớp tranh màu nước khoáng thạch cục bộ hòa trộn dịu phía sau công thức */}
-              <div
-                aria-hidden="true"
-                style={{ backgroundImage: `url('${domainTheme.washUrl}')` }}
-                className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-40 mix-blend-multiply transition-transform duration-700 ease-out group-hover:scale-105 dark:opacity-15 dark:mix-blend-screen"
-              />
+              {domainTheme.washUrl && (
+                <div
+                  aria-hidden="true"
+                  style={{ backgroundImage: `url('${domainTheme.washUrl}')` }}
+                  className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-40 mix-blend-multiply transition-transform duration-700 ease-out group-hover:scale-105 dark:opacity-15 dark:mix-blend-screen"
+                />
+              )}
               <GlossaryDomainArtwork subject={entry.subject} />
               <div className="relative z-10 space-y-1 text-[var(--text-main)]">
                 <div className="flex items-start justify-between gap-2">

@@ -41,6 +41,7 @@ function mapSubjectSlugToGlossarySubject(slug: string): MathGlossarySubject | nu
   if (slug === 'giai-tich-ham-mot-bien' || slug === 'single-variable-calculus') {
     return 'giai-tich-ham-mot-bien';
   }
+  if (slug === 'dai-so-tuyen-tinh' || slug === 'linear-algebra') return 'dai-so-tuyen-tinh';
   if (slug === 'giao-duc-hoc' || slug === 'pedagogy') return 'giao-duc-hoc';
   return null;
 }

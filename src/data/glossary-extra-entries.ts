@@ -1,5 +1,9 @@
 export type MathGlossarySubject =
-  'cau-truc-dai-so' | 'hinh-hoc-affine' | 'giai-tich-ham-mot-bien' | 'giao-duc-hoc';
+  | 'cau-truc-dai-so'
+  | 'hinh-hoc-affine'
+  | 'giai-tich-ham-mot-bien'
+  | 'dai-so-tuyen-tinh'
+  | 'giao-duc-hoc';
 
 export interface MathGlossaryEntry {
   readonly id: string;

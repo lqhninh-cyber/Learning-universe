@@ -76,6 +76,17 @@ const SUBJECT_ALMANAC_STYLES: Record<MathGlossarySubject, SubjectAlmanacStyle> =
     activeFilterClass:
       'border-[#1B5E4A] bg-[#1B5E4A] text-white dark:border-[#52B394] dark:bg-[#52B394] dark:text-[#0D1110]',
   },
+  'dai-so-tuyen-tinh': {
+    label: 'Đại số tuyến tính',
+    code: 'ĐSTT',
+    hex: '#732D58',
+    dotClass: 'bg-[#732D58] dark:bg-[#D98BB8]',
+    borderLeftClass: 'border-l-[#732D58] dark:border-l-[#D98BB8]',
+    badgeClass:
+      'border-[#E5CADB] bg-[#FBF4F8] text-[#732D58] dark:border-[#3E2535] dark:bg-[#1E131A] dark:text-[#D98BB8]',
+    activeFilterClass:
+      'border-[#732D58] bg-[#732D58] text-white dark:border-[#D98BB8] dark:bg-[#D98BB8] dark:text-[#0D1110]',
+  },
   'giao-duc-hoc': {
     label: 'Giáo dục học',
     code: 'GDH',
@@ -174,6 +185,7 @@ export function GlossaryPage() {
       'cau-truc-dai-so': 0,
       'hinh-hoc-affine': 0,
       'giai-tich-ham-mot-bien': 0,
+      'dai-so-tuyen-tinh': 0,
       'giao-duc-hoc': 0,
     };
     for (const entry of allEntries) {
@@ -283,7 +295,7 @@ export function GlossaryPage() {
             </h1>
             <p className="max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)]">
               Từ điển tra cứu nhanh định nghĩa chuẩn KaTeX, trực giác hình học – đại số và liên kết
-              thẳng tới bài giảng gốc trên cả 4 học phần.
+              thẳng tới bài giảng gốc trên cả 5 học phần.
             </p>
           </header>
 
@@ -342,6 +354,7 @@ export function GlossaryPage() {
                   'cau-truc-dai-so',
                   'hinh-hoc-affine',
                   'giai-tich-ham-mot-bien',
+                  'dai-so-tuyen-tinh',
                   'giao-duc-hoc',
                 ] as const
               ).map((subjectKey) => {
