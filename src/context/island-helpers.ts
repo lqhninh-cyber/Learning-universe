@@ -1,7 +1,7 @@
 import { resolveLessonShortcut } from '@/content-runtime/manifest';
 import type { ReadingFontSize } from '@/context/ReadingSettingsContext';
 
-export type IslandSubjectCode = 'CTĐS' | 'HHAVE' | 'GTHMB' | 'GDH' | 'PLĐC';
+export type IslandSubjectCode = 'CTĐS' | 'HHAVE' | 'GTHMB' | 'ĐSTT' | 'GDH' | 'PLĐC';
 
 export interface IslandSubjectMeta {
   readonly id: string;
@@ -32,6 +32,13 @@ export const ISLAND_SUBJECT_CATALOG: readonly IslandSubjectMeta[] = [
     code: 'GTHMB',
     name: 'Giải tích hàm một biến',
     accentColor: '#1B5E4A',
+  },
+  {
+    id: 'linear-algebra',
+    slug: 'dai-so-tuyen-tinh',
+    code: 'ĐSTT',
+    name: 'Đại số tuyến tính và Không gian tuyến tính',
+    accentColor: '#732D58',
   },
   {
     id: 'giao-duc-hoc',

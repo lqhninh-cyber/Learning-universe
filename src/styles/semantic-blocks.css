@@ -141,6 +141,20 @@
   --kb-def-pill-text: #ea9990;
 }
 
+[data-subject='dai-so-tuyen-tinh'] .semantic-block[data-kind='def'],
+[data-subject='linear-algebra'] .semantic-block[data-kind='def'] {
+  --kb-def-accent: #732d58;
+  --kb-def-pill-bg: rgba(115, 45, 88, 0.1);
+  --kb-def-pill-text: #732d58;
+}
+
+.dark [data-subject='dai-so-tuyen-tinh'] .semantic-block[data-kind='def'],
+.dark [data-subject='linear-algebra'] .semantic-block[data-kind='def'] {
+  --kb-def-accent: #d98bb8;
+  --kb-def-pill-bg: rgba(217, 139, 184, 0.14);
+  --kb-def-pill-text: #e9acd0;
+}
+
 [data-theme='sepia'],
 [data-reading-theme='sepia'] {
   --kb-def-accent: #1d4f6e;

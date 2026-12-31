@@ -27,6 +27,7 @@ const SUBJECT_CODE_MAP = {
   'cau-truc-dai-so': 'CTĐS',
   'hinh-hoc-affine': 'HHAVE',
   'giai-tich-ham-mot-bien': 'GTHMB',
+  'dai-so-tuyen-tinh': 'ĐSTT',
   'giao-duc-hoc': 'GDH',
 };
 

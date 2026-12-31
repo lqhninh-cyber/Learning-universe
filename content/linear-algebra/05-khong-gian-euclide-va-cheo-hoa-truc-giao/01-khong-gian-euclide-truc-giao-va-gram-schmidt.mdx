@@ -1,0 +1,692 @@
+---
+id: khong-gian-euclide-truc-giao-va-gram-schmidt
+title: 'Không gian Euclide, Vectơ trực giao và Thuật toán Gram–Schmidt'
+description: 'Trình bày khái niệm tích vô hướng, không gian vectơ Euclide, ma trận Gram, chuẩn, bất đẳng thức Cauchy–Schwarz, bất đẳng thức tam giác, khoảng cách, góc giữa hai vectơ, hệ trực giao – trực chuẩn, định lý Pythagoras và thuật toán trực giao hóa – trực chuẩn hóa Gram–Schmidt cùng 4 ví dụ và 6 bài tập có lời giải chi tiết.'
+estimatedMinutes: 35
+level: intermediate
+prerequisites:
+  - khong-gian-con-co-so-so-chieu-toa-do-doi-co-so
+  - dang-song-tuyen-tinh-dang-toan-phuong-va-ma-tran
+tags:
+  - 'không gian Euclide'
+  - 'tích vô hướng'
+  - 'bất đẳng thức Cauchy–Schwarz'
+  - 'Gram–Schmidt'
+  - 'ma trận Gram'
+sources:
+  - source: bg-kgtt-ttnam-2025
+    pages: '140-160'
+    sections: 'Chương 4, Bài 1–2'
+status: published
+version: 1.0.0
+aliases: []
+authoring:
+  aiAssisted: true
+  tools:
+    - 'Learning Universe Authoring Standard'
+  draftedAt: '2026-12-31'
+review:
+  reviewer: null
+  reviewedAt: null
+---
+
+*Nguồn: Slide bài giảng Đại số tuyến tính 2 — PGS. TS. Trần Tuấn Nam (Chương 4: Không gian Vectơ Euclide, Bài 1–2 và Giới hạn ôn tập mục 7).*
+
+## 1. Tích vô hướng, Không gian vectơ Euclide và Ma trận Gram
+
+<Definition>
+**Định nghĩa 1 (Tích vô hướng và không gian vectơ Euclide).** Cho $V$ là một không gian vectơ trên trường số thực $\mathbb{R}$. Một **tích vô hướng** trên $V$ là một dạng song tuyến tính đối xứng, xác định dương:
+$$\langle \cdot, \cdot \rangle: V \times V \to \mathbb{R}, \qquad (x, y) \mapsto \langle x, y \rangle.$$
+Cụ thể, với mọi $x, x_1, x_2, y, y_1, y_2 \in V$ và mọi $k \in \mathbb{R}$, ánh xạ $\langle \cdot, \cdot \rangle$ thỏa mãn bốn tiên đề sau:
+1. *(Tuyến tính theo đối số thứ nhất)* $\langle x_1 + x_2, y \rangle = \langle x_1, y \rangle + \langle x_2, y \rangle$ và $\langle kx, y \rangle = k\langle x, y \rangle$;
+2. *(Tuyến tính theo đối số thứ hai)* $\langle x, y_1 + y_2 \rangle = \langle x, y_1 \rangle + \langle x, y_2 \rangle$ và $\langle x, ky \rangle = k\langle x, y \rangle$;
+3. *(Tính đối xứng)* $\langle x, y \rangle = \langle y, x \rangle$;
+4. *(Tính xác định dương)* $\langle x, x \rangle \ge 0$, và $\langle x, x \rangle = 0 \iff x = 0$.
+
+Một không gian vectơ thực $V$ được trang bị một tích vô hướng $\langle \cdot, \cdot \rangle$ được gọi là một **không gian vectơ Euclide** (thường ký hiệu là $E$).
+</Definition>
+
+<Theorem>
+**Tính chất 1 (Các hệ quả trực tiếp của định nghĩa tích vô hướng).** Trong không gian vectơ Euclide $E$:
+1. $\langle 0, x \rangle = \langle x, 0 \rangle = 0$ với mọi $x \in E$.
+2. Với mọi số nguyên dương $m, n$, mọi vectơ $x_1, \dots, x_m, y_1, \dots, y_n \in E$ và mọi số thực $a_1, \dots, a_m, b_1, \dots, b_n \in \mathbb{R}$:
+$$\left\langle \sum_{i=1}^{m} a_i x_i,\; \sum_{j=1}^{n} b_j y_j \right\rangle = \sum_{i=1}^{m} \sum_{j=1}^{n} a_i b_j \langle x_i, y_j \rangle.$$
+</Theorem>
+
+<Proof>
+1. Với mọi $x \in E$, áp dụng tiên đề (1) cho $k = 0$: $\langle 0, x \rangle = \langle 0 \cdot 0, x \rangle = 0 \cdot \langle 0, x \rangle = 0$. Nhờ tính đối xứng (tiên đề 3), $\langle x, 0 \rangle = \langle 0, x \rangle = 0$.
+2. Vì tích vô hướng là một dạng song tuyến tính trên $E$, đẳng thức mở rộng suy trực tiếp bằng quy nạp theo $m$ và $n$ tương tự như Tính chất 1 của Bài 12: cố định đối số thứ hai và dùng tiên đề (1) tách tổng theo $i$, sau đó với từng $x_i$ dùng tiên đề (2) tách tổng theo $j$.
+</Proof>
+
+<Example>
+**Ví dụ 1.**
+
+**Đề bài.** Chứng minh rằng các không gian vectơ thực sau đây cùng với phép toán tương ứng lập thành không gian vectơ Euclide:
+1. Không gian $\mathbb{R}^n$ với **tích vô hướng chính tắc** (thông thường):
+$$\langle x, y \rangle = x_1 y_1 + x_2 y_2 + \cdots + x_n y_n, \qquad \forall x = (x_1, \dots, x_n),\; y = (y_1, \dots, y_n) \in \mathbb{R}^n.$$
+2. Không gian $C[a, b]$ các hàm số thực liên tục trên đoạn $[a, b]$ ($a \lt b$) với tích vô hướng:
+$$\langle x(t), y(t) \rangle = \int_a^b x(t) y(t)\, dt, \qquad \forall x, y \in C[a, b].$$
+3. Không gian $\mathbb{R}_n[x]$ các đa thức thực có bậc không quá $n$ với tích vô hướng:
+$$\langle f, g \rangle = \sum_{i=1}^{n+1} f(x_i) g(x_i), \qquad \forall f, g \in \mathbb{R}_n[x],$$
+trong đó $x_1, x_2, \dots, x_{n+1} \in \mathbb{R}$ là $n + 1$ số thực đôi một phân biệt cho trước.
+
+**Lời giải.**
+
+1. **Trên $\mathbb{R}^n$:** Tính song tuyến tính và tính đối xứng suy ngay từ các tính chất phân phối và giao hoán của phép cộng, phép nhân trên $\mathbb{R}$. Về tính xác định dương, với mọi $x = (x_1, \dots, x_n) \in \mathbb{R}^n$:
+$$\langle x, x \rangle = x_1^2 + x_2^2 + \cdots + x_n^2 \ge 0,$$
+và $\langle x, x \rangle = 0 \iff x_1^2 + \cdots + x_n^2 = 0 \iff x_1 = \cdots = x_n = 0 \iff x = 0$. Vậy $\mathbb{R}^n$ với tích vô hướng chính tắc là không gian vectơ Euclide.
+
+2. **Trên $C[a, b]$:** Ở Ví dụ 2 của Bài 12 ta đã chứng minh $\langle x(t), y(t) \rangle = \int_a^b x(t) y(t)\, dt$ là một dạng song tuyến tính đối xứng trên $C[a, b]$. Kiểm tra tính xác định dương: với mọi $x \in C[a, b]$, vì $(x(t))^2 \ge 0$ trên $[a, b]$ nên
+$$\langle x, x \rangle = \int_a^b (x(t))^2\, dt \ge 0.$$
+Nếu $x \equiv 0$ thì hiển nhiên $\langle x, x \rangle = 0$. Ngược lại, giả sử $x$ không đồng nhất bằng $0$, tức tồn tại $t_0 \in [a, b]$ sao cho $(x(t_0))^2 = c \gt 0$. Do hàm $t \mapsto (x(t))^2$ liên tục tại $t_0$, tồn tại một đoạn con $[\alpha, \beta] \subset [a, b]$ ($\alpha \lt \beta$) chứa $t_0$ sao cho $(x(t))^2 \ge \frac{c}{2}$ với mọi $t \in [\alpha, \beta]$. Khi đó:
+$$\int_a^b (x(t))^2\, dt \ge \int_\alpha^\beta (x(t))^2\, dt \ge \frac{c}{2}(\beta - \alpha) \gt 0.$$
+Theo mệnh đề phản đảo, $\langle x, x \rangle = 0 \implies x \equiv 0$. Vậy $C[a, b]$ là không gian vectơ Euclide.
+
+3. **Trên $\mathbb{R}_n[x]$:** Tính song tuyến tính và tính đối xứng suy ngay từ phép cộng và nhân giá trị đa thức tại các điểm $x_i$:
+$$\langle f_1 + f_2, g \rangle = \sum_{i=1}^{n+1} \big(f_1(x_i) + f_2(x_i)\big) g(x_i) = \langle f_1, g \rangle + \langle f_2, g \rangle, \qquad \langle kf, g \rangle = k\langle f, g \rangle, \qquad \langle f, g \rangle = \langle g, f \rangle.$$
+Kiểm tra tính xác định dương: với mọi $f \in \mathbb{R}_n[x]$,
+$$\langle f, f \rangle = \sum_{i=1}^{n+1} \big(f(x_i)\big)^2 \ge 0.$$
+Đẳng thức $\langle f, f \rangle = 0$ xảy ra khi và chỉ khi $f(x_1) = f(x_2) = \cdots = f(x_{n+1}) = 0$. Vì $f$ là đa thức có bậc không vượt quá $n$ nhưng có ít nhất $n + 1$ nghiệm đôi một phân biệt $x_1, \dots, x_{n+1}$, theo định lý về số nghiệm của đa thức suy ra $f$ phải là đa thức không ($f \equiv 0$). Vậy $\mathbb{R}_n[x]$ cùng tích vô hướng trên là một không gian vectơ Euclide.
+</Example>
+
+<Definition>
+**Định nghĩa 2 (Ma trận Gram).** Cho $E$ là không gian vectơ Euclide $n$ chiều và $B = \{e_1, e_2, \dots, e_n\}$ là một cơ sở của $E$. Ma trận vuông cấp $n$:
+$$G = [g_{ij}]_{n \times n} = \begin{bmatrix} \langle e_1, e_1 \rangle & \langle e_1, e_2 \rangle & \cdots & \langle e_1, e_n \rangle \\ \langle e_2, e_1 \rangle & \langle e_2, e_2 \rangle & \cdots & \langle e_2, e_n \rangle \\ \vdots & \vdots & \ddots & \vdots \\ \langle e_n, e_1 \rangle & \langle e_n, e_2 \rangle & \cdots & \langle e_n, e_n \rangle \end{bmatrix}$$
+với $g_{ij} = \langle e_i, e_j \rangle$ ($1 \le i, j \le n$) được gọi là **ma trận Gram** của tích vô hướng (hay của hệ vectơ $B$) trong cơ sở $B$.
+
+Khi đó, với mọi $x, y \in E$ có vectơ tọa độ cột $[x]_B = (x_1, \dots, x_n)^T$ và $[y]_B = (y_1, \dots, y_n)^T$, ta có biểu thức tọa độ:
+$$\langle x, y \rangle = [x]_B^T G [y]_B = \sum_{i=1}^{n} \sum_{j=1}^{n} g_{ij} x_i y_j.$$
+</Definition>
+
+<Theorem>
+**Định lý 1 (Tiêu chuẩn ma trận Gram cho tích vô hướng).** Cho $V$ là không gian vectơ thực $n$ chiều với cơ sở $B = \{e_1, \dots, e_n\}$ và ánh xạ $\varphi: V \times V \to \mathbb{R}$ xác định bởi $\varphi(x, y) = [x]_B^T G [y]_B$ ($G \in M_n(\mathbb{R})$). Khi đó $\varphi$ là một tích vô hướng trên $V$ khi và chỉ khi ma trận $G$ là **ma trận đối xứng** ($G^T = G$) và **xác định dương** (tức mọi định thức con chính góc trên trái $\Delta_1, \Delta_2, \dots, \Delta_n$ của $G$ đều dương theo Tiêu chuẩn Sylvester).
+</Theorem>
+
+<Proof>
+Theo Định lý 2 của Bài 12, dạng song tuyến tính $\varphi(x, y) = [x]_B^T G [y]_B$ đối xứng khi và chỉ khi $G^T = G$. Khi $G^T = G$, dạng toàn phương tương ứng $q(x) = \varphi(x, x) = [x]_B^T G [x]_B$ thỏa mãn tiên đề (4) của tích vô hướng ($\varphi(x, x) \gt 0$ với mọi $x \neq 0$) khi và chỉ khi $q$ xác định dương. Theo Tiêu chuẩn Sylvester (Định lý 5, Bài 13), điều này tương đương với tất cả các định thức con chính góc trên trái $\Delta_1, \dots, \Delta_n$ của $G$ đều dương.
+</Proof>
+
+<Example>
+**Ví dụ 2.**
+
+**Đề bài.** Trên $\mathbb{R}^2$, với mọi $x = (x_1, x_2)$ và $y = (y_1, y_2)$, xét ánh xạ
+$$\langle x, y \rangle = 2x_1 y_1 - x_1 y_2 - x_2 y_1 + 3x_2 y_2.$$
+1. Chứng minh ánh xạ trên là một tích vô hướng trên $\mathbb{R}^2$ bằng ma trận Gram.
+2. Tính $\langle u, v \rangle$, $\langle u, u \rangle$ và $\langle v, v \rangle$ với $u = (1, 1)$ và $v = (1, -1)$.
+
+**Lời giải.**
+
+1. Trong cơ sở chính tắc $B = \{e_1, e_2\}$ của $\mathbb{R}^2$, biểu thức trên viết dưới dạng $\langle x, y \rangle = [x]_B^T G [y]_B$ với ma trận:
+$$G = \begin{bmatrix} 2 & -1 \\ -1 & 3 \end{bmatrix}.$$
+Ta có $G^T = G$ (đối xứng) và các định thức con chính góc trên trái là:
+$$\Delta_1 = 2 \gt 0, \qquad \Delta_2 = \det(G) = 2 \cdot 3 - (-1)(-1) = 6 - 1 = 5 \gt 0.$$
+Theo Định lý 1, $G$ đối xứng xác định dương nên $\langle \cdot, \cdot \rangle$ là một tích vô hướng trên $\mathbb{R}^2$.
+
+2. Với $u = (1, 1)$ và $v = (1, -1)$:
+$$\langle u, v \rangle = 2(1)(1) - (1)(-1) - (1)(1) + 3(1)(-1) = 2 + 1 - 1 - 3 = -1,$$
+$$\langle u, u \rangle = 2(1)^2 - 2(1)(1) + 3(1)^2 = 3,$$
+$$\langle v, v \rangle = 2(1)^2 - 2(1)(-1) + 3(-1)^2 = 2 + 2 + 3 = 7.$$
+</Example>
+
+## 2. Chuẩn, Bất đẳng thức Cauchy–Schwarz, Khoảng cách và Góc giữa hai vectơ
+
+<Definition>
+**Định nghĩa 3 (Chuẩn, vectơ đơn vị và khoảng cách).** Cho $E$ là không gian vectơ Euclide với tích vô hướng $\langle \cdot, \cdot \rangle$.
+1. **Độ dài** (hay **chuẩn**) của vectơ $x \in E$, ký hiệu $\|x\|$, được xác định bởi:
+$$\|x\| = \sqrt{\langle x, x \rangle} \qquad (\text{tức } \|x\|^2 = \langle x, x \rangle).$$
+2. Vectơ $x \in E$ có độ dài bằng $1$ ($\|x\| = 1$) được gọi là **vectơ đơn vị**. Với mọi vectơ $x \neq 0$, vectơ
+$$e_x = \frac{1}{\|x\|} x$$
+là một vectơ đơn vị cùng hướng với $x$ (quá trình lập $e_x$ gọi là **chuẩn hóa** vectơ $x$).
+3. **Khoảng cách** giữa hai vectơ $x, y \in E$, ký hiệu $d(x, y)$, được xác định bởi:
+$$d(x, y) = \|x - y\| = \sqrt{\langle x - y, x - y \rangle}.$$
+</Definition>
+
+<Theorem>
+**Định lý 2 (Bất đẳng thức Cauchy–Schwarz).** Trong không gian vectơ Euclide $E$, với mọi $x, y \in E$ ta luôn có:
+$$|\langle x, y \rangle| \le \|x\|\,\|y\|.$$
+Dấu bằng xảy ra khi và chỉ khi hai vectơ $x$ và $y$ phụ thuộc tuyến tính.
+</Theorem>
+
+<Proof>
+- **Trường hợp 1 ($x = 0$):** Khi đó $\langle 0, y \rangle = 0$ và $\|0\|\,\|y\| = 0$, nên bất đẳng thức trở thành đẳng thức $0 = 0$; đồng thời họ $\{0, y\}$ luôn phụ thuộc tuyến tính.
+
+- **Trường hợp 2 ($x \neq 0$):** Khi đó $\|x\|^2 = \langle x, x \rangle \gt 0$. Với mọi số thực $t \in \mathbb{R}$, theo tính xác định dương của tích vô hướng ta có:
+$$0 \le \langle tx + y, tx + y \rangle = \langle x, x \rangle t^2 + 2\langle x, y \rangle t + \langle y, y \rangle = \|x\|^2 t^2 + 2\langle x, y \rangle t + \|y\|^2.$$
+Vế phải là một tam thức bậc hai theo ẩn $t$ có hệ số bậc hai $\|x\|^2 \gt 0$ và luôn không âm với mọi $t \in \mathbb{R}$, nên biệt thức thu gọn $\Delta'$ của nó phải không dương:
+$$\Delta' = \langle x, y \rangle^2 - \|x\|^2 \|y\|^2 \le 0 \iff \langle x, y \rangle^2 \le \|x\|^2 \|y\|^2 \iff |\langle x, y \rangle| \le \|x\|\,\|y\|.$$
+
+- **Điều kiện dấu bằng (khi $x \neq 0$):**
+  $$|\langle x, y \rangle| = \|x\|\,\|y\| \iff \Delta' = 0 \iff \exists t_0 \in \mathbb{R}:\; \|x\|^2 t_0^2 + 2\langle x, y \rangle t_0 + \|y\|^2 = 0.$$
+  Đẳng thức cuối tương đương với $\langle t_0 x + y, t_0 x + y \rangle = 0 \iff t_0 x + y = 0 \iff y = -t_0 x$. Vì $x \neq 0$, điều này xảy ra khi và chỉ khi $\{x, y\}$ phụ thuộc tuyến tính.
+</Proof>
+
+<Remark>
+**Các dạng đặc biệt quan trọng của Bất đẳng thức Cauchy–Schwarz:**
+1. *Trong $\mathbb{R}^n$ với tích vô hướng chính tắc:* Với mọi $x = (x_1, \dots, x_n)$ và $y = (y_1, \dots, y_n)$ thuộc $\mathbb{R}^n$:
+$$\left|\sum_{i=1}^{n} x_i y_i\right| \le \sqrt{\sum_{i=1}^{n} x_i^2}\,\sqrt{\sum_{i=1}^{n} y_i^2}.$$
+2. *Trong $C[a, b]$ với tích vô hướng tích phân:* Với mọi $x, y \in C[a, b]$:
+$$\left|\int_a^b x(t) y(t)\, dt\right| \le \left(\int_a^b (x(t))^2\, dt\right)^{1/2} \left(\int_a^b (y(t))^2\, dt\right)^{1/2}.$$
+</Remark>
+
+<Theorem>
+**Định lý 3 (Các tính chất của chuẩn, bất đẳng thức tam giác, đẳng thức hình bình hành và khoảng cách).** Trong không gian vectơ Euclide $E$, với mọi $x, y, z \in E$ và mọi $k \in \mathbb{R}$:
+1. $\|x\| \ge 0$, và $\|x\| = 0 \iff x = 0$.
+2. $\|kx\| = |k|\,\|x\|$. Đặc biệt, với $x \neq 0$ thì $\left\|\dfrac{1}{\|x\|} x\right\| = 1$.
+3. *(Bất đẳng thức tam giác)* $\|x + y\| \le \|x\| + \|y\|$, và hệ quả:
+$$\big|\|x\| - \|y\|\big| \le \|x \pm y\| \le \|x\| + \|y\|.$$
+4. *(Đẳng thức hình bình hành)* $\|x + y\|^2 + \|x - y\|^2 = 2\big(\|x\|^2 + \|y\|^2\big)$.
+5. *(Tính chất của khoảng cách $d(x, y) = \|x - y\|$)*:
+   - $d(x, y) \ge 0$, và $d(x, y) = 0 \iff x = y$;
+   - $d(x, y) = d(y, x)$;
+   - $d(x, z) \le d(x, y) + d(y, z)$.
+</Theorem>
+
+<Proof>
+1. Suy trực tiếp từ tiên đề xác định dương: $\langle x, x \rangle \ge 0$ và $\langle x, x \rangle = 0 \iff x = 0$.
+2. $\|kx\| = \sqrt{\langle kx, kx \rangle} = \sqrt{k^2 \langle x, x \rangle} = |k|\sqrt{\langle x, x \rangle} = |k|\,\|x\|$. Với $x \neq 0$ và $k = \dfrac{1}{\|x\|} \gt 0$, ta được $\left\|\dfrac{1}{\|x\|} x\right\| = \dfrac{1}{\|x\|}\|x\| = 1$.
+3. Khai triển bình phương chuẩn và áp dụng Bất đẳng thức Cauchy–Schwarz ($\langle x, y \rangle \le |\langle x, y \rangle| \le \|x\|\,\|y\|$):
+$$
+\begin{aligned}
+\|x + y\|^2 &= \langle x + y, x + y \rangle = \|x\|^2 + 2\langle x, y \rangle + \|y\|^2 \\
+&\le \|x\|^2 + 2\|x\|\,\|y\| + \|y\|^2 = (\|x\| + \|y\|)^2.
+\end{aligned}
+$$
+Vì cả hai vế không âm, lấy căn bậc hai ta được $\|x + y\| \le \|x\| + \|y\|$. Thay $y$ bởi $-y$ ta có $\|x - y\| \le \|x\| + \|-y\| = \|x\| + \|y\|$.
+
+Để chứng minh vế trái của hệ quả, viết $x = (x + y) - y$ rồi áp dụng bất đẳng thức tam giác:
+$$\|x\| = \|(x + y) + (-y)\| \le \|x + y\| + \|y\| \implies \|x\| - \|y\| \le \|x + y\|.$$
+Hoán vị vai trò của $x$ và $y$, ta được $\|y\| - \|x\| \le \|x + y\|$. Kết hợp hai bất đẳng thức thu được $\big|\|x\| - \|y\|\big| \le \|x + y\|$. Thay $y$ bởi $-y$ (và chú ý $\|-y\| = \|y\|$) ta cũng có $\big|\|x\| - \|y\|\big| \le \|x - y\|$.
+
+4. Cộng vế theo vế hai khai triển:
+$$
+\begin{aligned}
+\|x + y\|^2 &= \|x\|^2 + 2\langle x, y \rangle + \|y\|^2, \\
+\|x - y\|^2 &= \|x\|^2 - 2\langle x, y \rangle + \|y\|^2,
+\end{aligned}
+$$
+số hạng $2\langle x, y \rangle$ triệt tiêu và ta nhận được $\|x + y\|^2 + \|x - y\|^2 = 2\big(\|x\|^2 + \|y\|^2\big)$.
+
+5. Với mọi $x, y, z \in E$:
+   - Từ ý 1: $d(x, y) = \|x - y\| \ge 0$, và $d(x, y) = 0 \iff x - y = 0 \iff x = y$.
+   - Từ ý 2: $d(x, y) = \|x - y\| = \|(-1)(y - x)\| = \|y - x\| = d(y, x)$.
+   - Từ ý 3: $d(x, z) = \|x - z\| = \|(x - y) + (y - z)\| \le \|x - y\| + \|y - z\| = d(x, y) + d(y, z)$.
+</Proof>
+
+<Definition>
+**Định nghĩa 4 (Góc giữa hai vectơ).** Cho $E$ là không gian vectơ Euclide và hai vectơ khác không $x, y \in E$ ($x \neq 0, y \neq 0$). Theo Bất đẳng thức Cauchy–Schwarz, ta có
+$$-1 \le \frac{\langle x, y \rangle}{\|x\|\,\|y\|} \le 1.$$
+Do đó tồn tại duy nhất một số thực $\theta \in [0, \pi]$, ký hiệu là $(x, y)$, thỏa mãn:
+$$\cos(x, y) = \frac{\langle x, y \rangle}{\|x\|\,\|y\|}, \qquad 0 \le (x, y) \le \pi.$$
+Số $\theta = (x, y)$ được gọi là **góc giữa hai vectơ $x$ và $y$**.
+</Definition>
+
+<Theorem>
+**Tính chất 2 (Góc của hai vectơ khi nhân với vô hướng khác không).** Với mọi $x, y \in E \setminus \{0\}$ và mọi $a, b \in \mathbb{R} \setminus \{0\}$, ta có:
+$$
+(ax, by) = \begin{cases}
+(x, y) & \text{nếu } ab \gt 0, \\
+\pi - (x, y) & \text{nếu } ab \lt 0.
+\end{cases}
+$$
+</Theorem>
+
+<Proof>
+Theo định nghĩa góc và tính chất của chuẩn $\|ax\| = |a|\|x\|$, $\|by\| = |b|\|y\|$:
+$$\cos(ax, by) = \frac{\langle ax, by \rangle}{\|ax\|\,\|by\|} = \frac{ab\langle x, y \rangle}{|a|\,|b|\,\|x\|\,\|y\|} = \frac{ab}{|ab|} \cos(x, y).$$
+- Nếu $ab \gt 0$ thì $\dfrac{ab}{|ab|} = 1$, suy ra $\cos(ax, by) = \cos(x, y)$. Do cả hai góc đều nằm trong $[0, \pi]$ (trên đó hàm $\cos$ đơn ánh), ta có $(ax, by) = (x, y)$.
+- Nếu $ab \lt 0$ thì $\dfrac{ab}{|ab|} = -1$, suy ra $\cos(ax, by) = -\cos(x, y) = \cos\!\big(\pi - (x, y)\big)$. Vì $(ax, by)$ và $\pi - (x, y)$ đều thuộc $[0, \pi]$, suy ra $(ax, by) = \pi - (x, y)$.
+</Proof>
+
+## 3. Vectơ trực giao, Định lý Pythagoras và Hệ vectơ trực giao – trực chuẩn
+
+<Definition>
+**Định nghĩa 5 (Hai vectơ trực giao).** Cho $E$ là không gian vectơ Euclide và $x, y \in E$. Vectơ $x$ được gọi là **trực giao** (hay **vuông góc**) với vectơ $y$, ký hiệu $x \perp y$, nếu:
+$$\langle x, y \rangle = 0.$$
+</Definition>
+
+<Theorem>
+**Định lý 4 (Tính chất trực giao và Định lý Pythagoras).** Trong không gian vectơ Euclide $E$:
+1. $0 \perp x$ với mọi $x \in E$; và $x \perp x \iff x = 0$.
+2. *(Định lý Pythagoras cho hai vectơ)* Với mọi $x, y \in E$:
+$$x \perp y \iff \|x + y\|^2 = \|x\|^2 + \|y\|^2.$$
+Tổng quát, nếu $x_1, x_2, \dots, x_m \in E$ đôi một trực giao ($x_i \perp x_j$ với mọi $i \neq j$), thì:
+$$\left\|\sum_{i=1}^{m} x_i\right\|^2 = \sum_{i=1}^{m} \|x_i\|^2.$$
+3. Với mọi $x, y \in E \setminus \{0\}$: $x \perp y \iff (x, y) = \dfrac{\pi}{2}$.
+</Theorem>
+
+<Proof>
+1. Vì $\langle 0, x \rangle = 0$ nên $0 \perp x$ với mọi $x \in E$. Hơn nữa, $x \perp x \iff \langle x, x \rangle = 0 \iff x = 0$ (theo tiên đề xác định dương).
+2. Ta có $\|x + y\|^2 = \langle x + y, x + y \rangle = \|x\|^2 + 2\langle x, y \rangle + \|y\|^2$, nên:
+$$\|x + y\|^2 = \|x\|^2 + \|y\|^2 \iff 2\langle x, y \rangle = 0 \iff \langle x, y \rangle = 0 \iff x \perp y.$$
+Với hệ $x_1, \dots, x_m$ đôi một trực giao ($\langle x_i, x_j \rangle = 0$ khi $i \neq j$), áp dụng Tính chất 1(2):
+$$\left\|\sum_{i=1}^{m} x_i\right\|^2 = \left\langle \sum_{i=1}^{m} x_i,\; \sum_{j=1}^{m} x_j \right\rangle = \sum_{i=1}^{m} \langle x_i, x_i \rangle + \sum_{i \neq j} \langle x_i, x_j \rangle = \sum_{i=1}^{m} \|x_i\|^2.$$
+3. Với $x, y \neq 0$, ta có $x \perp y \iff \langle x, y \rangle = 0 \iff \cos(x, y) = \dfrac{\langle x, y \rangle}{\|x\|\,\|y\|} = 0 \iff (x, y) = \dfrac{\pi}{2}$ (vì $(x, y) \in [0, \pi]$).
+</Proof>
+
+<Definition>
+**Định nghĩa 6 (Hệ vectơ trực giao và hệ vectơ trực chuẩn).** Cho họ vectơ $S = \{x_1, x_2, \dots, x_m\}$ trong không gian vectơ Euclide $E$.
+1. $S$ được gọi là **hệ trực giao** nếu mọi cặp vectơ phân biệt trong $S$ đều trực giao với nhau:
+$$\langle x_i, x_j \rangle = 0, \qquad \forall i \neq j.$$
+2. $S$ được gọi là **hệ trực chuẩn** nếu $S$ là hệ trực giao và mọi vectơ trong $S$ đều là vectơ đơn vị:
+$$\langle x_i, x_j \rangle = \delta_{ij} = \begin{cases} 1 & \text{nếu } i = j, \\ 0 & \text{nếu } i \neq j. \end{cases}$$
+
+Nếu $\{x_1, x_2, \dots, x_m\}$ là một hệ trực giao không chứa vectơ không ($x_i \neq 0$ với mọi $i$), thì bằng cách chuẩn hóa từng vectơ ta luôn thu được một hệ trực chuẩn:
+$$e_1 = \frac{1}{\|x_1\|} x_1, \qquad e_2 = \frac{1}{\|x_2\|} x_2, \qquad \dots, \qquad e_m = \frac{1}{\|x_m\|} x_m.$$
+</Definition>
+
+<Theorem>
+**Định lý 5 (Tính độc lập tuyến tính của hệ trực giao).** Mọi hệ vectơ trực giao $S = \{x_1, x_2, \dots, x_m\}$ trong không gian vectơ Euclide $E$ không chứa vectơ không ($x_i \neq 0$ với mọi $i = 1, \dots, m$) đều **độc lập tuyến tính**. Đặc biệt, mọi hệ vectơ trực chuẩn đều độc lập tuyến tính.
+</Theorem>
+
+<Proof>
+Giả sử tồn tại các số thực $k_1, k_2, \dots, k_m \in \mathbb{R}$ sao cho
+$$k_1 x_1 + k_2 x_2 + \cdots + k_m x_m = 0.$$
+Với mỗi chỉ số $i \in \{1, 2, \dots, m\}$ cố định, lấy tích vô hướng hai vế với $x_i$ và sử dụng tính tuyến tính cùng giả thiết $\langle x_j, x_i \rangle = 0$ khi $j \neq i$:
+$$0 = \langle 0, x_i \rangle = \left\langle \sum_{j=1}^{m} k_j x_j,\; x_i \right\rangle = \sum_{j=1}^{m} k_j \langle x_j, x_i \rangle = k_i \langle x_i, x_i \rangle = k_i \|x_i\|^2.$$
+Vì $x_i \neq 0$ nên $\|x_i\|^2 \gt 0$, suy ra $k_i = 0$ với mọi $i = 1, 2, \dots, m$. Vậy họ $\{x_1, x_2, \dots, x_m\}$ độc lập tuyến tính. Vì mọi vectơ trong hệ trực chuẩn đều có chuẩn bằng $1 \neq 0$, hệ trực chuẩn không chứa vectơ không nên luôn độc lập tuyến tính.
+</Proof>
+
+## 4. Thuật toán trực giao hóa và trực chuẩn hóa Gram–Schmidt
+
+<Theorem>
+**Định lý 6 (Quá trình trực giao hóa và trực chuẩn hóa Gram–Schmidt).** Cho $\{u_1, u_2, \dots, u_m\}$ là một họ vectơ độc lập tuyến tính trong không gian vectơ Euclide $E$.
+1. **Thuật toán trực giao hóa:** Xác định lần lượt các vectơ $v_1, v_2, \dots, v_m$ bởi:
+$$
+\begin{aligned}
+v_1 &= u_1, \\
+v_2 &= u_2 - \frac{\langle u_2, v_1 \rangle}{\langle v_1, v_1 \rangle} v_1, \\
+&\;\,\vdots \\
+v_k &= u_k - \sum_{i=1}^{k-1} \frac{\langle u_k, v_i \rangle}{\langle v_i, v_i \rangle} v_i \qquad (k = 2, 3, \dots, m).
+\end{aligned}
+$$
+Khi đó $\{v_1, v_2, \dots, v_m\}$ là một **hệ trực giao** không chứa vectơ không và thỏa mãn
+$$\operatorname{Span}\{v_1, v_2, \dots, v_k\} = \operatorname{Span}\{u_1, u_2, \dots, u_k\}, \qquad \forall k = 1, 2, \dots, m.$$
+
+2. **Thuật toán trực chuẩn hóa:** Xác định lần lượt các vectơ $e_1, e_2, \dots, e_m$ bởi:
+$$
+\begin{aligned}
+v_1 &= u_1, \qquad e_1 = \frac{1}{\|v_1\|} v_1, \\
+v_2 &= u_2 - \langle u_2, e_1 \rangle e_1, \qquad e_2 = \frac{1}{\|v_2\|} v_2, \\
+&\;\,\vdots \\
+v_k &= u_k - \sum_{i=1}^{k-1} \langle u_k, e_i \rangle e_i, \qquad e_k = \frac{1}{\|v_k\|} v_k \qquad (k = 2, 3, \dots, m).
+\end{aligned}
+$$
+Khi đó $\{e_1, e_2, \dots, e_m\}$ là một **hệ trực chuẩn** và thỏa mãn
+$$\operatorname{Span}\{e_1, e_2, \dots, e_k\} = \operatorname{Span}\{u_1, u_2, \dots, u_k\}, \qquad \forall k = 1, 2, \dots, m.$$
+</Theorem>
+
+<Proof>
+Ta chứng minh ý (1) bằng quy nạp theo $k \in \{1, 2, \dots, m\}$.
+- **Bước cơ sở ($k = 1$):** Vì $\{u_1, \dots, u_m\}$ độc lập tuyến tính nên $v_1 = u_1 \neq 0$, hệ $\{v_1\}$ hiển nhiên trực giao và $\operatorname{Span}\{v_1\} = \operatorname{Span}\{u_1\}$.
+- **Bước quy nạp:** Giả sử với $k - 1$ ($2 \le k \le m$), ta đã xây dựng được hệ trực giao $\{v_1, \dots, v_{k-1}\}$ gồm các vectơ khác không sao cho $\operatorname{Span}\{v_1, \dots, v_{k-1}\} = \operatorname{Span}\{u_1, \dots, u_{k-1}\}$. Khi đó $\langle v_i, v_i \rangle = \|v_i\|^2 \gt 0$ với mọi $i = 1, \dots, k - 1$, nên công thức xác định $v_k$ hoàn toàn hợp lệ:
+  $$v_k = u_k - \sum_{i=1}^{k-1} \frac{\langle u_k, v_i \rangle}{\langle v_i, v_i \rangle} v_i.$$
+  - *Kiểm tra $v_k \neq 0$:* Nếu $v_k = 0$ thì $u_k = \sum_{i=1}^{k-1} \frac{\langle u_k, v_i \rangle}{\langle v_i, v_i \rangle} v_i \in \operatorname{Span}\{v_1, \dots, v_{k-1}\} = \operatorname{Span}\{u_1, \dots, u_{k-1}\}$, mâu thuẫn với giả thiết $\{u_1, \dots, u_k\}$ độc lập tuyến tính. Vậy $v_k \neq 0$.
+  - *Kiểm tra tính trực giao $v_k \perp v_j$ với mọi $1 \le j \le k - 1$:* Lấy tích vô hướng của $v_k$ với $v_j$ và sử dụng $\langle v_i, v_j \rangle = 0$ với mọi $i \neq j$:
+  $$\langle v_k, v_j \rangle = \langle u_k, v_j \rangle - \sum_{i=1}^{k-1} \frac{\langle u_k, v_i \rangle}{\langle v_i, v_i \rangle} \langle v_i, v_j \rangle = \langle u_k, v_j \rangle - \frac{\langle u_k, v_j \rangle}{\langle v_j, v_j \rangle} \langle v_j, v_j \rangle = 0.$$
+  Do đó $\{v_1, \dots, v_k\}$ là hệ trực giao không chứa vectơ không.
+  - *Kiểm tra bao tuyến tính:* Vì $v_1, \dots, v_{k-1} \in \operatorname{Span}\{u_1, \dots, u_{k-1}\}$ nên $v_k \in \operatorname{Span}\{u_1, \dots, u_k\}$, suy ra $\operatorname{Span}\{v_1, \dots, v_k\} \subseteq \operatorname{Span}\{u_1, \dots, u_k\}$. Ngược lại, $u_k = v_k + \sum_{i=1}^{k-1} \frac{\langle u_k, v_i \rangle}{\langle v_i, v_i \rangle} v_i \in \operatorname{Span}\{v_1, \dots, v_k\}$ và $\operatorname{Span}\{u_1, \dots, u_{k-1}\} = \operatorname{Span}\{v_1, \dots, v_{k-1}\} \subseteq \operatorname{Span}\{v_1, \dots, v_k\}$, suy ra $\operatorname{Span}\{u_1, \dots, u_k\} = \operatorname{Span}\{v_1, \dots, v_k\}$.
+
+Ý (2) suy trực tiếp từ ý (1) bằng cách đặt $e_i = \dfrac{1}{\|v_i\|} v_i$ ($i = 1, \dots, m$). Thật vậy, khi đó $\|e_i\| = 1$, $\langle e_i, e_j \rangle = 0$ ($i \neq j$), và từng số hạng trừ đi khớp hệt nhau:
+$$\langle u_k, e_i \rangle e_i = \left\langle u_k, \frac{1}{\|v_i\|} v_i \right\rangle \frac{1}{\|v_i\|} v_i = \frac{\langle u_k, v_i \rangle}{\|v_i\|^2} v_i = \frac{\langle u_k, v_i \rangle}{\langle v_i, v_i \rangle} v_i.$$
+</Proof>
+
+<Example>
+**Ví dụ 3.**
+
+**Đề bài.** Trong không gian vectơ Euclide $\mathbb{R}^3$ với tích vô hướng chính tắc, hãy trực chuẩn hóa họ vectơ
+$$\{u_1 = (1, 1, 1),\; u_2 = (0, 1, 1),\; u_3 = (0, 0, 1)\}$$
+bằng thuật toán Gram–Schmidt và kiểm chứng tính trực chuẩn của kết quả.
+
+**Lời giải.**
+
+**Bước 0 (Kiểm tra độc lập tuyến tính).** Lập ma trận có các dòng là $u_1, u_2, u_3$:
+$$\det \begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & 1 \\ 0 & 0 & 1 \end{bmatrix} = 1 \neq 0,$$
+suy ra họ $\{u_1, u_2, u_3\}$ độc lập tuyến tính (và là một cơ sở của $\mathbb{R}^3$).
+
+**Bước 1 (Tìm $v_1$ và $e_1$).**
+$$v_1 = u_1 = (1, 1, 1), \qquad \|v_1\| = \sqrt{1^2 + 1^2 + 1^2} = \sqrt{3},$$
+$$e_1 = \frac{1}{\|v_1\|} v_1 = \left(\frac{\sqrt{3}}{3},\; \frac{\sqrt{3}}{3},\; \frac{\sqrt{3}}{3}\right).$$
+
+**Bước 2 (Tìm $v_2$ và $e_2$).** Tính tích vô hướng $\langle u_2, e_1 \rangle$:
+$$\langle u_2, e_1 \rangle = 0 \cdot \frac{\sqrt{3}}{3} + 1 \cdot \frac{\sqrt{3}}{3} + 1 \cdot \frac{\sqrt{3}}{3} = \frac{2\sqrt{3}}{3}.$$
+Suy ra:
+$$v_2 = u_2 - \langle u_2, e_1 \rangle e_1 = (0, 1, 1) - \frac{2\sqrt{3}}{3}\left(\frac{\sqrt{3}}{3}, \frac{\sqrt{3}}{3}, \frac{\sqrt{3}}{3}\right) = (0, 1, 1) - \left(\frac{2}{3}, \frac{2}{3}, \frac{2}{3}\right) = \left(-\frac{2}{3},\; \frac{1}{3},\; \frac{1}{3}\right).$$
+Tính chuẩn của $v_2$ và chuẩn hóa:
+$$\|v_2\| = \sqrt{\left(-\frac{2}{3}\right)^2 + \left(\frac{1}{3}\right)^2 + \left(\frac{1}{3}\right)^2} = \sqrt{\frac{6}{9}} = \frac{\sqrt{6}}{3},$$
+$$e_2 = \frac{1}{\|v_2\|} v_2 = \frac{3}{\sqrt{6}}\left(-\frac{2}{3},\; \frac{1}{3},\; \frac{1}{3}\right) = \left(-\frac{\sqrt{6}}{3},\; \frac{\sqrt{6}}{6},\; \frac{\sqrt{6}}{6}\right).$$
+
+**Bước 3 (Tìm $v_3$ và $e_3$).** Tính hai tích vô hướng $\langle u_3, e_1 \rangle$ và $\langle u_3, e_2 \rangle$:
+$$\langle u_3, e_1 \rangle = \frac{\sqrt{3}}{3}, \qquad \langle u_3, e_2 \rangle = \frac{\sqrt{6}}{6}.$$
+Suy ra:
+$$
+\begin{aligned}
+v_3 &= u_3 - \langle u_3, e_1 \rangle e_1 - \langle u_3, e_2 \rangle e_2 \\
+&= (0, 0, 1) - \frac{\sqrt{3}}{3}\left(\frac{\sqrt{3}}{3}, \frac{\sqrt{3}}{3}, \frac{\sqrt{3}}{3}\right) - \frac{\sqrt{6}}{6}\left(-\frac{\sqrt{6}}{3}, \frac{\sqrt{6}}{6}, \frac{\sqrt{6}}{6}\right) \\
+&= (0, 0, 1) - \left(\frac{1}{3}, \frac{1}{3}, \frac{1}{3}\right) - \left(-\frac{1}{3}, \frac{1}{6}, \frac{1}{6}\right) \\
+&= \left(0 - \frac{1}{3} + \frac{1}{3},\; 0 - \frac{1}{3} - \frac{1}{6},\; 1 - \frac{1}{3} - \frac{1}{6}\right) = \left(0,\; -\frac{1}{2},\; \frac{1}{2}\right).
+\end{aligned}
+$$
+Tính chuẩn của $v_3$ và chuẩn hóa:
+$$\|v_3\| = \sqrt{0^2 + \left(-\frac{1}{2}\right)^2 + \left(\frac{1}{2}\right)^2} = \sqrt{\frac{1}{2}} = \frac{\sqrt{2}}{2},$$
+$$e_3 = \frac{1}{\|v_3\|} v_3 = \sqrt{2}\left(0,\; -\frac{1}{2},\; \frac{1}{2}\right) = \left(0,\; -\frac{\sqrt{2}}{2},\; \frac{\sqrt{2}}{2}\right).$$
+
+**Bước 4 (Kiểm chứng tính trực chuẩn).**
+- Độ dài:
+  $$\|e_1\|^2 = \frac{1}{3} + \frac{1}{3} + \frac{1}{3} = 1, \qquad \|e_2\|^2 = \frac{4}{6} + \frac{1}{6} + \frac{1}{6} = 1, \qquad \|e_3\|^2 = 0 + \frac{1}{2} + \frac{1}{2} = 1.$$
+- Trực giao từng đôi:
+  $$\langle e_1, e_2 \rangle = \frac{\sqrt{18}}{18}(-2 + 1 + 1) = 0, \qquad \langle e_1, e_3 \rangle = \frac{\sqrt{6}}{6}(0 - 1 + 1) = 0, \qquad \langle e_2, e_3 \rangle = \frac{\sqrt{12}}{12}(0 - 1 + 1) = 0.$$
+Vậy hệ trực chuẩn thu được là $\{e_1, e_2, e_3\}$.
+
+**Lưu ý đính chính:** Trong slide bài giảng gốc, phép trừ ở thành phần thứ ba của $v_3$ bị nhầm dấu thành $v_3 = (0, -\frac{1}{2}, -\frac{1}{2})$ và dẫn tới $w_3 = (0, -\frac{1}{\sqrt{2}}, -\frac{1}{\sqrt{2}})$ (khi kiểm tra ngược cho $\langle e_1, (0, -\frac{1}{2}, -\frac{1}{2}) \rangle = -\frac{\sqrt{3}}{3} \neq 0$, vi phạm trực giao). Kết quả đúng là $v_3 = \left(0, -\frac{1}{2}, \frac{1}{2}\right)$ và $e_3 = \left(0, -\frac{\sqrt{2}}{2}, \frac{\sqrt{2}}{2}\right)$ như đã tính và kiểm chứng ở trên.
+</Example>
+
+<Example>
+**Ví dụ 4.**
+
+**Đề bài.** Trong không gian vectơ Euclide $\mathbb{R}_2[x]$ các đa thức thực bậc không quá $2$ với tích vô hướng
+$$\langle f, g \rangle = \int_{-1}^{1} f(x) g(x)\, dx,$$
+hãy trực chuẩn hóa cơ sở chính tắc $\{u_1 = 1,\; u_2 = x,\; u_3 = x^2\}$ bằng thuật toán Gram–Schmidt và kiểm chứng kết quả.
+
+**Lời giải.**
+
+**Bước 1 (Tìm $v_1$ và $e_1$).** Đặt $v_1(x) = 1$. Tính bình phương chuẩn và chuẩn hóa:
+$$\|v_1\|^2 = \int_{-1}^{1} 1^2\, dx = 2 \implies \|v_1\| = \sqrt{2}, \qquad e_1(x) = \frac{1}{\sqrt{2}} = \frac{\sqrt{2}}{2}.$$
+
+**Bước 2 (Tìm $v_2$ và $e_2$).** Tính $\langle u_2, e_1 \rangle$:
+$$\langle x, e_1 \rangle = \int_{-1}^{1} x \cdot \frac{\sqrt{2}}{2}\, dx = \left.\frac{\sqrt{2}}{4} x^2\right|_{-1}^{1} = 0.$$
+Do đó $v_2(x) = x - 0 \cdot e_1(x) = x$. Tính chuẩn và chuẩn hóa:
+$$\|v_2\|^2 = \int_{-1}^{1} x^2\, dx = \left.\frac{x^3}{3}\right|_{-1}^{1} = \frac{2}{3} \implies \|v_2\| = \sqrt{\frac{2}{3}} = \frac{\sqrt{6}}{3}, \qquad e_2(x) = \frac{1}{\|v_2\|} v_2(x) = \frac{\sqrt{6}}{2} x.$$
+
+**Bước 3 (Tìm $v_3$ và $e_3$).** Tính $\langle u_3, e_1 \rangle$ và $\langle u_3, e_2 \rangle$:
+$$\langle x^2, e_1 \rangle = \int_{-1}^{1} x^2 \cdot \frac{\sqrt{2}}{2}\, dx = \frac{\sqrt{2}}{2} \cdot \left.\frac{x^3}{3}\right|_{-1}^{1} = \frac{\sqrt{2}}{3},$$
+$$\langle x^2, e_2 \rangle = \int_{-1}^{1} x^2 \cdot \frac{\sqrt{6}}{2} x\, dx = \frac{\sqrt{6}}{2} \int_{-1}^{1} x^3\, dx = 0 \quad (\text{hàm lẻ trên } [-1, 1]).$$
+Suy ra:
+$$v_3(x) = x^2 - \frac{\sqrt{2}}{3} \cdot \frac{\sqrt{2}}{2} - 0 = x^2 - \frac{1}{3}.$$
+Tính bình phương chuẩn của $v_3$:
+$$\|v_3\|^2 = \int_{-1}^{1} \left(x^2 - \frac{1}{3}\right)^2 dx = \int_{-1}^{1} \left(x^4 - \frac{2}{3}x^2 + \frac{1}{9}\right) dx = 2\left(\frac{1}{5} - \frac{2}{9} + \frac{1}{9}\right) = 2\left(\frac{1}{5} - \frac{1}{9}\right) = \frac{8}{45}.$$
+Suy ra $\|v_3\| = \sqrt{\dfrac{8}{45}} = \dfrac{2\sqrt{10}}{15}$ và:
+$$e_3(x) = \frac{1}{\|v_3\|} v_3(x) = \frac{15}{2\sqrt{10}}\left(x^2 - \frac{1}{3}\right) = \frac{3\sqrt{10}}{4}\left(x^2 - \frac{1}{3}\right) = \frac{\sqrt{10}}{4}(3x^2 - 1).$$
+
+**Bước 4 (Kiểm chứng tính trực chuẩn).**
+- Độ dài: $\|e_1\|^2 = \frac{1}{2} \cdot 2 = 1$; $\|e_2\|^2 = \frac{3}{2} \cdot \frac{2}{3} = 1$; $\|e_3\|^2 = \frac{45}{8} \cdot \frac{8}{45} = 1$.
+- Trực giao từng đôi:
+  $$\langle e_1, e_2 \rangle = \frac{\sqrt{3}}{2}\int_{-1}^{1} x\, dx = 0, \qquad \langle e_2, e_3 \rangle = \frac{\sqrt{15}}{4}\int_{-1}^{1} (3x^3 - x)\, dx = 0,$$
+  $$\langle e_1, e_3 \rangle = \frac{\sqrt{5}}{4}\int_{-1}^{1} (3x^2 - 1)\, dx = \frac{\sqrt{5}}{4}\big[x^3 - x\big]_{-1}^{1} = 0.$$
+Vậy hệ trực chuẩn cần tìm là $\left\{ e_1(x) = \dfrac{\sqrt{2}}{2},\; e_2(x) = \dfrac{\sqrt{6}}{2} x,\; e_3(x) = \dfrac{\sqrt{10}}{4}(3x^2 - 1) \right\}$ (chính là ba đa thức Legendre chuẩn hóa bậc $0, 1, 2$).
+</Example>
+
+## 5. Bài tập
+
+<Exercise>
+**Bài tập 1.**
+
+**Đề bài.** Trong không gian vectơ Euclide $\mathbb{R}^3$ với tích vô hướng chính tắc, hãy trực chuẩn hóa họ vectơ
+$$\{u_1 = (1, 1, 0),\; u_2 = (1, 1, 1),\; u_3 = (1, 0, 0)\}$$
+bằng thuật toán Gram–Schmidt và kiểm chứng kết quả.
+
+**Gợi ý.**
+Kiểm tra nhanh tính độc lập tuyến tính bằng định thức cấp $3$, rồi áp dụng lần lượt công thức trực chuẩn hóa Gram–Schmidt: tìm $e_1$ từ $u_1$, tìm $v_2, e_2$ từ $u_2$ và $e_1$, sau đó tìm $v_3, e_3$ từ $u_3, e_1, e_2$.
+
+**Lời giải.**
+
+**Bước 0 (Kiểm tra độc lập tuyến tính).**
+$$\det \begin{bmatrix} 1 & 1 & 0 \\ 1 & 1 & 1 \\ 1 & 0 & 0 \end{bmatrix} = 1 \cdot \begin{vmatrix} 1 & 0 \\ 1 & 1 \end{vmatrix} = 1 \neq 0,$$
+nên $\{u_1, u_2, u_3\}$ độc lập tuyến tính.
+
+**Bước 1 (Tìm $v_1$ và $e_1$).**
+$$v_1 = u_1 = (1, 1, 0), \qquad \|v_1\| = \sqrt{1^2 + 1^2 + 0^2} = \sqrt{2}, \qquad e_1 = \frac{1}{\|v_1\|} v_1 = \left(\frac{\sqrt{2}}{2},\; \frac{\sqrt{2}}{2},\; 0\right).$$
+
+**Bước 2 (Tìm $v_2$ và $e_2$).** Tính $\langle u_2, e_1 \rangle = 1 \cdot \frac{\sqrt{2}}{2} + 1 \cdot \frac{\sqrt{2}}{2} + 1 \cdot 0 = \sqrt{2}$. Suy ra:
+$$v_2 = u_2 - \langle u_2, e_1 \rangle e_1 = (1, 1, 1) - \sqrt{2}\left(\frac{\sqrt{2}}{2}, \frac{\sqrt{2}}{2}, 0\right) = (1, 1, 1) - (1, 1, 0) = (0, 0, 1).$$
+Vì $\|v_2\| = 1$ nên $e_2 = v_2 = (0, 0, 1)$.
+
+**Bước 3 (Tìm $v_3$ và $e_3$).** Tính $\langle u_3, e_1 \rangle = \frac{\sqrt{2}}{2}$ và $\langle u_3, e_2 \rangle = 0$. Suy ra:
+$$v_3 = u_3 - \langle u_3, e_1 \rangle e_1 - \langle u_3, e_2 \rangle e_2 = (1, 0, 0) - \frac{\sqrt{2}}{2}\left(\frac{\sqrt{2}}{2}, \frac{\sqrt{2}}{2}, 0\right) - 0 = \left(\frac{1}{2},\; -\frac{1}{2},\; 0\right).$$
+Tính chuẩn và chuẩn hóa:
+$$\|v_3\| = \sqrt{\left(\frac{1}{2}\right)^2 + \left(-\frac{1}{2}\right)^2 + 0^2} = \frac{\sqrt{2}}{2}, \qquad e_3 = \frac{1}{\|v_3\|} v_3 = \left(\frac{\sqrt{2}}{2},\; -\frac{\sqrt{2}}{2},\; 0\right).$$
+
+**Bước 4 (Kiểm chứng).**
+- $\|e_1\|^2 = \frac{1}{2} + \frac{1}{2} + 0 = 1$, $\|e_2\|^2 = 1$, $\|e_3\|^2 = \frac{1}{2} + \frac{1}{2} + 0 = 1$.
+- $\langle e_1, e_2 \rangle = 0$, $\langle e_1, e_3 \rangle = \frac{1}{2} - \frac{1}{2} + 0 = 0$, $\langle e_2, e_3 \rangle = 0$.
+
+Vậy hệ trực chuẩn thu được là $\left\{ e_1 = \left(\dfrac{\sqrt{2}}{2}, \dfrac{\sqrt{2}}{2}, 0\right),\; e_2 = (0, 0, 1),\; e_3 = \left(\dfrac{\sqrt{2}}{2}, -\dfrac{\sqrt{2}}{2}, 0\right) \right\}$.
+</Exercise>
+
+<Exercise>
+**Bài tập 2.**
+
+**Đề bài.** Trên $\mathbb{R}^3$, xét ánh xạ $\langle \cdot, \cdot \rangle: \mathbb{R}^3 \times \mathbb{R}^3 \to \mathbb{R}$ xác định với mọi $x = (x_1, x_2, x_3)$ và $y = (y_1, y_2, y_3)$ bởi:
+$$\langle x, y \rangle = 2x_1 y_1 + 2x_2 y_2 + 2x_3 y_3 + x_1 y_2 + x_2 y_1 + x_2 y_3 + x_3 y_2.$$
+1. Chứng minh ánh xạ trên là một tích vô hướng trên $\mathbb{R}^3$ thông qua ma trận Gram $G$ trong cơ sở chính tắc.
+2. Cho $x = (1, -1, 0)$ và $y = (0, 1, -1)$. Theo tích vô hướng vừa cho, hãy tính $\|x\|$, $\|y\|$, $d(x, y)$ và góc $(x, y)$.
+3. Trực chuẩn hóa cơ sở chính tắc $\{u_1 = (1, 0, 0),\; u_2 = (0, 1, 0),\; u_3 = (0, 0, 1)\}$ của $\mathbb{R}^3$ theo tích vô hướng trên.
+
+**Gợi ý.**
+1. Lập ma trận Gram $G$ đối xứng cấp $3$ và kiểm tra $\Delta_1, \Delta_2, \Delta_3 \gt 0$ bằng Tiêu chuẩn Sylvester.
+2. Thay trực tiếp vào công thức tích vô hướng (hoặc dùng $[x]^T G [y]$).
+3. Chú ý rằng khi thực hiện Gram–Schmidt ở ý 3, mọi tích vô hướng $\langle \cdot, \cdot \rangle$ và chuẩn $\|\cdot\|$ đều phải tính theo ma trận Gram $G$ chứ không phải tích vô hướng chính tắc.
+
+**Lời giải.**
+
+1. Trong cơ sở chính tắc của $\mathbb{R}^3$, biểu thức trên viết được thành $\langle x, y \rangle = [x]^T G [y]$ với ma trận:
+$$G = \begin{bmatrix} 2 & 1 & 0 \\ 1 & 2 & 1 \\ 0 & 1 & 2 \end{bmatrix}.$$
+Rõ ràng $G^T = G$. Tính các định thức con chính góc trên trái của $G$:
+$$\Delta_1 = 2 \gt 0, \qquad \Delta_2 = \begin{vmatrix} 2 & 1 \\ 1 & 2 \end{vmatrix} = 4 - 1 = 3 \gt 0,$$
+$$\Delta_3 = \det(G) = 2 \begin{vmatrix} 2 & 1 \\ 1 & 2 \end{vmatrix} - 1 \begin{vmatrix} 1 & 1 \\ 0 & 2 \end{vmatrix} = 2(3) - 1(2) = 4 \gt 0.$$
+Theo Định lý 1, $G$ đối xứng xác định dương nên $\langle \cdot, \cdot \rangle$ là một tích vô hướng trên $\mathbb{R}^3$.
+
+2. Với $x = (1, -1, 0)$ và $y = (0, 1, -1)$:
+   - $\|x\|^2 = \langle x, x \rangle = 2(1)^2 + 2(-1)^2 + 0 + 2(1)(-1) + 0 = 2 \implies \|x\| = \sqrt{2}$.
+   - $\|y\|^2 = \langle y, y \rangle = 0 + 2(1)^2 + 2(-1)^2 + 0 + 2(1)(-1) = 2 \implies \|y\| = \sqrt{2}$.
+   - $\langle x, y \rangle = 2(1)(0) + 2(-1)(1) + 2(0)(-1) + (1)(1) + (-1)(0) + (-1)(-1) + (0)(1) = -2 + 1 + 1 = 0$.
+   - Vì $\langle x, y \rangle = 0$, ta có $x \perp y$, nên góc $(x, y) = \dfrac{\pi}{2}$.
+   - Áp dụng Định lý Pythagoras (hoặc tính trực tiếp với $x - y = (1, -2, 1)$):
+     $$d(x, y) = \|x - y\| = \sqrt{\|x\|^2 + \|y\|^2} = \sqrt{2 + 2} = 2.$$
+
+3. Áp dụng thuật toán Gram–Schmidt cho $\{u_1 = (1, 0, 0),\; u_2 = (0, 1, 0),\; u_3 = (0, 0, 1)\}$ theo tích vô hướng có ma trận Gram $G$ (chú ý $\langle u_i, u_j \rangle = g_{ij}$):
+   - **Bước 1:** $v_1 = u_1 = (1, 0, 0)$, $\|v_1\|^2 = g_{11} = 2 \implies \|v_1\| = \sqrt{2}$,
+     $$e_1 = \frac{1}{\sqrt{2}}(1, 0, 0) = \left(\frac{\sqrt{2}}{2},\; 0,\; 0\right).$$
+   - **Bước 2:** $\langle u_2, e_1 \rangle = \dfrac{\sqrt{2}}{2} \langle u_2, u_1 \rangle = \dfrac{\sqrt{2}}{2} \cdot 1 = \dfrac{\sqrt{2}}{2}$. Suy ra:
+     $$v_2 = u_2 - \langle u_2, e_1 \rangle e_1 = (0, 1, 0) - \left(\frac{1}{2}, 0, 0\right) = \left(-\frac{1}{2},\; 1,\; 0\right).$$
+     Tính chuẩn của $v_2$ theo $G$:
+     $$\|v_2\|^2 = 2\left(-\frac{1}{2}\right)^2 + 2(1)^2 + 2\left(-\frac{1}{2}\right)(1) = \frac{1}{2} + 2 - 1 = \frac{3}{2} \implies \|v_2\| = \frac{\sqrt{6}}{2},$$
+     $$e_2 = \frac{2}{\sqrt{6}}\left(-\frac{1}{2},\; 1,\; 0\right) = \left(-\frac{\sqrt{6}}{6},\; \frac{\sqrt{6}}{3},\; 0\right).$$
+   - **Bước 3:** Tính các tích vô hướng với $u_3$:
+     $$\langle u_3, e_1 \rangle = \frac{\sqrt{2}}{2} g_{31} = 0, \qquad \langle u_3, e_2 \rangle = -\frac{\sqrt{6}}{6} g_{31} + \frac{\sqrt{6}}{3} g_{32} = 0 + \frac{\sqrt{6}}{3} \cdot 1 = \frac{\sqrt{6}}{3}.$$
+     Suy ra:
+     $$v_3 = u_3 - \langle u_3, e_1 \rangle e_1 - \langle u_3, e_2 \rangle e_2 = (0, 0, 1) - \frac{\sqrt{6}}{3}\left(-\frac{\sqrt{6}}{6}, \frac{\sqrt{6}}{3}, 0\right) = \left(\frac{1}{3},\; -\frac{2}{3},\; 1\right).$$
+     Tính chuẩn của $v_3$ theo $G$:
+     $$\|v_3\|^2 = 2\left(\frac{1}{9}\right) + 2\left(\frac{4}{9}\right) + 2(1) + 2\left(\frac{1}{3}\right)\left(-\frac{2}{3}\right) + 2\left(-\frac{2}{3}\right)(1) = \frac{2 + 8 + 18 - 4 - 12}{9} = \frac{4}{3},$$
+     suy ra $\|v_3\| = \dfrac{2\sqrt{3}}{3}$ và:
+     $$e_3 = \frac{3}{2\sqrt{3}}\left(\frac{1}{3},\; -\frac{2}{3},\; 1\right) = \left(\frac{\sqrt{3}}{6},\; -\frac{\sqrt{3}}{3},\; \frac{\sqrt{3}}{2}\right).$$
+   - **Kiểm chứng:** Đặt $P = \begin{bmatrix} \frac{\sqrt{2}}{2} & -\frac{\sqrt{6}}{6} & \frac{\sqrt{3}}{6} \\ 0 & \frac{\sqrt{6}}{3} & -\frac{\sqrt{3}}{3} \\ 0 & 0 & \frac{\sqrt{3}}{2} \end{bmatrix}$ gồm các cột là $e_1, e_2, e_3$, ta kiểm tra trực tiếp $G P = \begin{bmatrix} \sqrt{2} & 0 & 0 \\ \frac{\sqrt{2}}{2} & \frac{\sqrt{6}}{2} & 0 \\ 0 & \frac{\sqrt{6}}{3} & \frac{2\sqrt{3}}{3} \end{bmatrix}$ và $P^T G P = I_3$, xác nhận $\langle e_i, e_j \rangle = \delta_{ij}$ với mọi $i, j \in \{1, 2, 3\}$.
+</Exercise>
+
+<Exercise>
+**Bài tập 3.**
+
+**Đề bài.** Trong không gian vectơ Euclide $\mathbb{R}^4$ với tích vô hướng chính tắc, xét không gian vectơ con $W = \operatorname{Span}\{u_1, u_2, u_3\}$ với
+$$u_1 = (1, 1, 1, 1), \qquad u_2 = (1, -1, 1, 1), \qquad u_3 = (1, 0, 0, 1).$$
+Chứng minh $\{u_1, u_2, u_3\}$ là một cơ sở của $W$ và dùng thuật toán Gram–Schmidt tìm một cơ sở trực chuẩn $\{e_1, e_2, e_3\}$ của $W$.
+
+**Gợi ý.**
+Biến đổi sơ cấp dòng ma trận $3 \times 4$ tạo bởi $u_1, u_2, u_3$ để khẳng định $\operatorname{rank} = 3$, sau đó thực hiện lần lượt ba bước Gram–Schmidt với tích vô hướng chính tắc trên $\mathbb{R}^4$.
+
+**Lời giải.**
+
+**Bước 0 (Kiểm tra độc lập tuyến tính).** Xếp $u_1, u_2, u_3$ thành các dòng của ma trận $M$ và khử Gauss:
+$$
+M = \begin{bmatrix} 1 & 1 & 1 & 1 \\ 1 & -1 & 1 & 1 \\ 1 & 0 & 0 & 1 \end{bmatrix}
+\xrightarrow{\substack{d_2 \to d_2 - d_1 \\ d_3 \to d_3 - d_1}}
+\begin{bmatrix} 1 & 1 & 1 & 1 \\ 0 & -2 & 0 & 0 \\ 0 & -1 & -1 & 0 \end{bmatrix}
+\xrightarrow{d_3 \to d_3 - \frac{1}{2} d_2}
+\begin{bmatrix} 1 & 1 & 1 & 1 \\ 0 & -2 & 0 & 0 \\ 0 & 0 & -1 & 0 \end{bmatrix}.
+$$
+Ta có $\operatorname{rank}(M) = 3$, nên $\{u_1, u_2, u_3\}$ độc lập tuyến tính và là một cơ sở của $W$ ($\dim W = 3$).
+
+**Bước 1 (Tìm $v_1$ và $e_1$).**
+$$v_1 = u_1 = (1, 1, 1, 1), \qquad \|v_1\| = \sqrt{1 + 1 + 1 + 1} = 2, \qquad e_1 = \left(\frac{1}{2},\; \frac{1}{2},\; \frac{1}{2},\; \frac{1}{2}\right).$$
+
+**Bước 2 (Tìm $v_2$ và $e_2$).** Tính $\langle u_2, e_1 \rangle = \frac{1}{2} - \frac{1}{2} + \frac{1}{2} + \frac{1}{2} = 1$. Suy ra:
+$$v_2 = u_2 - \langle u_2, e_1 \rangle e_1 = (1, -1, 1, 1) - \left(\frac{1}{2}, \frac{1}{2}, \frac{1}{2}, \frac{1}{2}\right) = \left(\frac{1}{2},\; -\frac{3}{2},\; \frac{1}{2},\; \frac{1}{2}\right).$$
+Tính chuẩn của $v_2$ và chuẩn hóa:
+$$\|v_2\| = \sqrt{\frac{1}{4} + \frac{9}{4} + \frac{1}{4} + \frac{1}{4}} = \sqrt{3}, \qquad e_2 = \frac{1}{\sqrt{3}}\left(\frac{1}{2},\; -\frac{3}{2},\; \frac{1}{2},\; \frac{1}{2}\right) = \left(\frac{\sqrt{3}}{6},\; -\frac{\sqrt{3}}{2},\; \frac{\sqrt{3}}{6},\; \frac{\sqrt{3}}{6}\right).$$
+
+**Bước 3 (Tìm $v_3$ và $e_3$).** Tính hai tích vô hướng $\langle u_3, e_1 \rangle$ và $\langle u_3, e_2 \rangle$:
+$$\langle u_3, e_1 \rangle = \frac{1}{2} + 0 + 0 + \frac{1}{2} = 1, \qquad \langle u_3, e_2 \rangle = \frac{\sqrt{3}}{6} + 0 + 0 + \frac{\sqrt{3}}{6} = \frac{\sqrt{3}}{3}.$$
+Suy ra:
+$$
+\begin{aligned}
+v_3 &= u_3 - \langle u_3, e_1 \rangle e_1 - \langle u_3, e_2 \rangle e_2 \\
+&= (1, 0, 0, 1) - \left(\frac{1}{2}, \frac{1}{2}, \frac{1}{2}, \frac{1}{2}\right) - \frac{\sqrt{3}}{3}\left(\frac{\sqrt{3}}{6}, -\frac{\sqrt{3}}{2}, \frac{\sqrt{3}}{6}, \frac{\sqrt{3}}{6}\right) \\
+&= \left(\frac{1}{2}, -\frac{1}{2}, -\frac{1}{2}, \frac{1}{2}\right) - \left(\frac{1}{6}, -\frac{1}{2}, \frac{1}{6}, \frac{1}{6}\right) = \left(\frac{1}{3},\; 0,\; -\frac{2}{3},\; \frac{1}{3}\right).
+\end{aligned}
+$$
+Tính chuẩn của $v_3$ và chuẩn hóa:
+$$\|v_3\| = \sqrt{\frac{1}{9} + 0 + \frac{4}{9} + \frac{1}{9}} = \sqrt{\frac{2}{3}} = \frac{\sqrt{6}}{3}, \qquad e_3 = \frac{3}{\sqrt{6}}\left(\frac{1}{3},\; 0,\; -\frac{2}{3},\; \frac{1}{3}\right) = \left(\frac{\sqrt{6}}{6},\; 0,\; -\frac{\sqrt{6}}{3},\; \frac{\sqrt{6}}{6}\right).$$
+
+**Bước 4 (Kiểm chứng).**
+- Độ dài: $\|e_1\|^2 = 4 \cdot \frac{1}{4} = 1$; $\|e_2\|^2 = \frac{3}{36} + \frac{9}{12} + \frac{3}{36} + \frac{3}{36} = 1$; $\|e_3\|^2 = \frac{1}{6} + 0 + \frac{4}{6} + \frac{1}{6} = 1$.
+- Trực giao từng đôi:
+  $$\langle e_1, e_2 \rangle = \frac{\sqrt{3}}{12}(1 - 3 + 1 + 1) = 0, \qquad \langle e_1, e_3 \rangle = \frac{\sqrt{6}}{12}(1 + 0 - 2 + 1) = 0,$$
+  $$\langle e_2, e_3 \rangle = \frac{\sqrt{18}}{36}(1 + 0 - 2 + 1) = 0.$$
+Vậy $\{e_1, e_2, e_3\}$ là một cơ sở trực chuẩn của $W$.
+</Exercise>
+
+<Exercise>
+**Bài tập 4.**
+
+**Đề bài.** Trong không gian vectơ Euclide $\mathbb{R}_2[x]$ với tích vô hướng
+$$\langle f, g \rangle = \int_0^1 f(x) g(x)\, dx,$$
+1. Tính góc giữa hai đa thức $f(x) = 1$ và $g(x) = x$.
+2. Trực chuẩn hóa cơ sở chính tắc $\{u_1 = 1,\; u_2 = x,\; u_3 = x^2\}$ của $\mathbb{R}_2[x]$ bằng thuật toán Gram–Schmidt và kiểm chứng kết quả.
+
+**Gợi ý.**
+Chú ý rằng trên đoạn $[0, 1]$ (không đối xứng qua $0$), tích phân $\int_0^1 x^k\, dx = \dfrac{1}{k + 1}$ luôn khác $0$, nên cả hai phép trừ hình chiếu ở Bước 2 và Bước 3 đều không triệt tiêu.
+
+**Lời giải.**
+
+1. Tính $\langle 1, x \rangle$, $\|1\|$ và $\|x\|$:
+$$\langle 1, x \rangle = \int_0^1 x\, dx = \frac{1}{2}, \qquad \|1\| = \sqrt{\int_0^1 1\, dx} = 1, \qquad \|x\| = \sqrt{\int_0^1 x^2\, dx} = \frac{1}{\sqrt{3}} = \frac{\sqrt{3}}{3}.$$
+Do đó:
+$$\cos(1, x) = \frac{\langle 1, x \rangle}{\|1\|\,\|x\|} = \frac{\frac{1}{2}}{1 \cdot \frac{\sqrt{3}}{3}} = \frac{\sqrt{3}}{2} \implies (1, x) = \frac{\pi}{6}.$$
+
+2. Thực hiện quá trình trực chuẩn hóa Gram–Schmidt cho $\{1, x, x^2\}$:
+   - **Bước 1:** $v_1(x) = 1$, $\|v_1\| = 1 \implies e_1(x) = 1$.
+   - **Bước 2:** $\langle x, e_1 \rangle = \int_0^1 x\, dx = \dfrac{1}{2}$, suy ra:
+     $$v_2(x) = x - \frac{1}{2}.$$
+     Tính bình phương chuẩn của $v_2$:
+     $$\|v_2\|^2 = \int_0^1 \left(x - \frac{1}{2}\right)^2 dx = \left.\frac{1}{3}\left(x - \frac{1}{2}\right)^3\right|_0^1 = \frac{1}{3}\left(\frac{1}{8} - \left(-\frac{1}{8}\right)\right) = \frac{1}{12},$$
+     suy ra $\|v_2\| = \dfrac{\sqrt{3}}{6}$ và:
+     $$e_2(x) = \frac{6}{\sqrt{3}}\left(x - \frac{1}{2}\right) = \sqrt{3}(2x - 1).$$
+   - **Bước 3:** Tính $\langle x^2, e_1 \rangle$ và $\langle x^2, e_2 \rangle$:
+     $$\langle x^2, e_1 \rangle = \int_0^1 x^2\, dx = \frac{1}{3},$$
+     $$\langle x^2, e_2 \rangle = \sqrt{3}\int_0^1 (2x^3 - x^2)\, dx = \sqrt{3}\left(\frac{2}{4} - \frac{1}{3}\right) = \frac{\sqrt{3}}{6}.$$
+     Suy ra:
+     $$v_3(x) = x^2 - \frac{1}{3} \cdot 1 - \frac{\sqrt{3}}{6} \cdot \sqrt{3}(2x - 1) = x^2 - \frac{1}{3} - x + \frac{1}{2} = x^2 - x + \frac{1}{6}.$$
+     Tính bình phương chuẩn của $v_3$:
+     $$
+     \begin{aligned}
+     \|v_3\|^2 &= \int_0^1 \left(x^2 - x + \frac{1}{6}\right)^2 dx = \int_0^1 \left(x^4 - 2x^3 + \frac{4}{3} x^2 - \frac{1}{3} x + \frac{1}{36}\right) dx \\
+     &= \frac{1}{5} - \frac{1}{2} + \frac{4}{9} - \frac{1}{6} + \frac{1}{36} = \frac{36 - 90 + 80 - 30 + 5}{180} = \frac{1}{180}.
+     \end{aligned}
+     $$
+     Suy ra $\|v_3\| = \dfrac{\sqrt{5}}{30}$ và:
+     $$e_3(x) = \frac{30}{\sqrt{5}}\left(x^2 - x + \frac{1}{6}\right) = 6\sqrt{5}\left(x^2 - x + \frac{1}{6}\right) = \sqrt{5}(6x^2 - 6x + 1).$$
+   - **Kiểm chứng:**
+     - $\|e_1\|^2 = 1$, $\|e_2\|^2 = 12 \cdot \frac{1}{12} = 1$, $\|e_3\|^2 = 180 \cdot \frac{1}{180} = 1$.
+     - $\langle e_1, e_2 \rangle = \sqrt{3}\int_0^1 (2x - 1)\, dx = \sqrt{3}(1 - 1) = 0$;
+     - $\langle e_1, e_3 \rangle = \sqrt{5}\int_0^1 (6x^2 - 6x + 1)\, dx = \sqrt{5}(2 - 3 + 1) = 0$;
+     - $\langle e_2, e_3 \rangle = \sqrt{15}\int_0^1 (12x^3 - 18x^2 + 8x - 1)\, dx = \sqrt{15}(3 - 6 + 4 - 1) = 0$.
+
+Vậy hệ trực chuẩn cần tìm là $\left\{ e_1(x) = 1,\; e_2(x) = \sqrt{3}(2x - 1),\; e_3(x) = \sqrt{5}(6x^2 - 6x + 1) \right\}$.
+</Exercise>
+
+<Exercise>
+**Bài tập 5.**
+
+**Đề bài.** Trên không gian đa thức $\mathbb{R}_2[x]$, xét ánh xạ $\langle \cdot, \cdot \rangle: \mathbb{R}_2[x] \times \mathbb{R}_2[x] \to \mathbb{R}$ xác định bởi:
+$$\langle f, g \rangle = f(-1)g(-1) + f(0)g(0) + f(1)g(1).$$
+1. Lập ma trận Gram $G$ của $\langle \cdot, \cdot \rangle$ trong cơ sở chính tắc $B = \{1, x, x^2\}$ và xác nhận lại đây là một tích vô hướng trên $\mathbb{R}_2[x]$.
+2. Trực chuẩn hóa cơ sở $\{1, x, x^2\}$ theo tích vô hướng trên bằng thuật toán Gram–Schmidt và kiểm chứng kết quả.
+
+**Gợi ý.**
+Tính trực tiếp $g_{ij} = \langle x^{i-1}, x^{j-1} \rangle$ tại ba điểm $-1, 0, 1$ (chú ý các lũy thừa lẻ của $x$ có tổng giá trị tại $-1, 0, 1$ bằng $0$), rồi áp dụng Gram–Schmidt.
+
+**Lời giải.**
+
+1. Tính các phần tử $g_{ij} = \langle x^{i-1}, x^{j-1} \rangle = (-1)^{i+j-2} + 0^{i+j-2} + 1^{i+j-2}$ (với quy ước $0^0 = 1$ cho đa thức hằng $1$ tại $x = 0$):
+   - $\langle 1, 1 \rangle = 1 + 1 + 1 = 3$; $\langle 1, x \rangle = -1 + 0 + 1 = 0$; $\langle 1, x^2 \rangle = 1 + 0 + 1 = 2$;
+   - $\langle x, x \rangle = 1 + 0 + 1 = 2$; $\langle x, x^2 \rangle = -1 + 0 + 1 = 0$; $\langle x^2, x^2 \rangle = 1 + 0 + 1 = 2$.
+
+   Suy ra ma trận Gram là:
+   $$G = \begin{bmatrix} 3 & 0 & 2 \\ 0 & 2 & 0 \\ 2 & 0 & 2 \end{bmatrix}.$$
+   Ta có $G^T = G$, $\Delta_1 = 3 \gt 0$, $\Delta_2 = 6 \gt 0$, $\Delta_3 = 3(4) + 2(-4) = 4 \gt 0$, nên theo Định lý 1 đây là một tích vô hướng trên $\mathbb{R}_2[x]$ (khớp với Ví dụ 1(3) ứng với $x_1 = -1, x_2 = 0, x_3 = 1$).
+
+2. Thực hiện Gram–Schmidt cho $\{1, x, x^2\}$:
+   - **Bước 1:** $v_1(x) = 1$, $\|v_1\|^2 = \langle 1, 1 \rangle = 3 \implies \|v_1\| = \sqrt{3}$,
+     $$e_1(x) = \frac{\sqrt{3}}{3}.$$
+   - **Bước 2:** $\langle x, e_1 \rangle = \dfrac{\sqrt{3}}{3}\langle x, 1 \rangle = 0$, nên $v_2(x) = x$. Ta có $\|v_2\|^2 = \langle x, x \rangle = 2 \implies \|v_2\| = \sqrt{2}$,
+     $$e_2(x) = \frac{\sqrt{2}}{2} x.$$
+   - **Bước 3:** $\langle x^2, e_1 \rangle = \dfrac{\sqrt{3}}{3}\langle x^2, 1 \rangle = \dfrac{2\sqrt{3}}{3}$, và $\langle x^2, e_2 \rangle = \dfrac{\sqrt{2}}{2}\langle x^2, x \rangle = 0$. Suy ra:
+     $$v_3(x) = x^2 - \frac{2\sqrt{3}}{3} \cdot \frac{\sqrt{3}}{3} = x^2 - \frac{2}{3}.$$
+     Tính bình phương chuẩn của $v_3$:
+     $$\|v_3\|^2 = \left(1 - \frac{2}{3}\right)^2 + \left(0 - \frac{2}{3}\right)^2 + \left(1 - \frac{2}{3}\right)^2 = \frac{1}{9} + \frac{4}{9} + \frac{1}{9} = \frac{2}{3},$$
+     suy ra $\|v_3\| = \dfrac{\sqrt{6}}{3}$ và:
+     $$e_3(x) = \frac{3}{\sqrt{6}}\left(x^2 - \frac{2}{3}\right) = \frac{\sqrt{6}}{6}(3x^2 - 2).$$
+   - **Kiểm chứng:** Các bộ giá trị tại $(-1, 0, 1)$ của ba đa thức lần lượt là:
+     $$e_1 \mapsto \left(\frac{\sqrt{3}}{3}, \frac{\sqrt{3}}{3}, \frac{\sqrt{3}}{3}\right), \qquad e_2 \mapsto \left(-\frac{\sqrt{2}}{2}, 0, \frac{\sqrt{2}}{2}\right), \qquad e_3 \mapsto \left(\frac{\sqrt{6}}{6}, -\frac{\sqrt{6}}{3}, \frac{\sqrt{6}}{6}\right).$$
+     Ta thấy ngay $\|e_1\|^2 = 1$, $\|e_2\|^2 = 1$, $\|e_3\|^2 = \frac{1}{6} + \frac{4}{6} + \frac{1}{6} = 1$ và $\langle e_1, e_2 \rangle = \langle e_1, e_3 \rangle = \langle e_2, e_3 \rangle = 0$.
+</Exercise>
+
+<Exercise>
+**Bài tập 6.**
+
+**Đề bài.** Cho $E$ là một không gian vectơ Euclide. Chứng minh các mệnh đề sau:
+1. *(Đẳng thức phân cực)* Với mọi $x, y \in E$:
+$$\langle x, y \rangle = \frac{1}{4}\big(\|x + y\|^2 - \|x - y\|^2\big).$$
+2. Nếu vectơ $x \in E$ thỏa mãn $x \perp u$ với mọi $u \in E$ thì $x = 0$. Từ đó suy ra: nếu $\langle x, u \rangle = \langle y, u \rangle$ với mọi $u \in E$ thì $x = y$.
+3. *(Bất đẳng thức Bessel sơ cấp)* Cho $\{e_1, e_2, \dots, e_m\}$ là một hệ vectơ trực chuẩn trong $E$. Với mọi $x \in E$, đặt $z = \sum_{i=1}^{m} \langle x, e_i \rangle e_i$ và $y = x - z$. Chứng minh rằng:
+   - $y \perp e_k$ với mọi $k = 1, 2, \dots, m$, và $y \perp z$;
+   - $\displaystyle\sum_{i=1}^{m} \langle x, e_i \rangle^2 \le \|x\|^2$, và dấu bằng xảy ra khi và chỉ khi $x \in \operatorname{Span}\{e_1, \dots, e_m\}$.
+
+**Gợi ý.**
+1. Trừ vế theo vế hai khai triển của $\|x + y\|^2$ và $\|x - y\|^2$.
+2. Chọn $u = x$ (và với phần sau đặt $w = x - y$).
+3. Tính trực tiếp $\langle y, e_k \rangle$, suy ra $y \perp z$, rồi áp dụng Định lý Pythagoras cho đẳng thức $x = z + y$.
+
+**Lời giải.**
+
+1. Với mọi $x, y \in E$, ta có:
+$$
+\begin{aligned}
+\|x + y\|^2 &= \|x\|^2 + 2\langle x, y \rangle + \|y\|^2, \\
+\|x - y\|^2 &= \|x\|^2 - 2\langle x, y \rangle + \|y\|^2.
+\end{aligned}
+$$
+Trừ vế theo vế đẳng thức trên cho đẳng thức dưới ta được $\|x + y\|^2 - \|x - y\|^2 = 4\langle x, y \rangle$, chia hai vế cho $4$ suy ra $\langle x, y \rangle = \dfrac{1}{4}\big(\|x + y\|^2 - \|x - y\|^2\big)$.
+
+2. Giả sử $\langle x, u \rangle = 0$ với mọi $u \in E$. Chọn $u = x$, ta thu được $\langle x, x \rangle = 0$. Theo tiên đề xác định dương của tích vô hướng, suy ra $x = 0$.
+
+   Nếu $\langle x, u \rangle = \langle y, u \rangle$ với mọi $u \in E$, thì $\langle x - y, u \rangle = \langle x, u \rangle - \langle y, u \rangle = 0$ với mọi $u \in E$. Áp dụng kết quả vừa chứng minh cho vectơ $x - y$, ta có $x - y = 0$, tức là $x = y$.
+
+3. Với mỗi $k \in \{1, 2, \dots, m\}$, sử dụng tính trực chuẩn $\langle e_i, e_k \rangle = \delta_{ik}$:
+$$\langle y, e_k \rangle = \left\langle x - \sum_{i=1}^{m} \langle x, e_i \rangle e_i,\; e_k \right\rangle = \langle x, e_k \rangle - \sum_{i=1}^{m} \langle x, e_i \rangle \langle e_i, e_k \rangle = \langle x, e_k \rangle - \langle x, e_k \rangle = 0.$$
+Vậy $y \perp e_k$ với mọi $k = 1, \dots, m$. Suy ra:
+$$\langle y, z \rangle = \left\langle y,\; \sum_{i=1}^{m} \langle x, e_i \rangle e_i \right\rangle = \sum_{i=1}^{m} \langle x, e_i \rangle \langle y, e_i \rangle = 0 \implies y \perp z.$$
+Từ $x = z + y$ với $z \perp y$, áp dụng Định lý Pythagoras (Định lý 4) cho cả tổng $z + y$ và hệ trực giao $\{\langle x, e_1 \rangle e_1, \dots, \langle x, e_m \rangle e_m\}$:
+$$\|x\|^2 = \|z\|^2 + \|y\|^2 = \sum_{i=1}^{m} \|\langle x, e_i \rangle e_i\|^2 + \|y\|^2 = \sum_{i=1}^{m} \langle x, e_i \rangle^2 + \|y\|^2.$$
+Vì $\|y\|^2 \ge 0$, suy ra $\displaystyle\sum_{i=1}^{m} \langle x, e_i \rangle^2 \le \|x\|^2$.
+
+Dấu bằng xảy ra $\iff \|y\|^2 = 0 \iff y = 0 \iff x = z = \sum_{i=1}^{m} \langle x, e_i \rangle e_i$, tức là $x \in \operatorname{Span}\{e_1, \dots, e_m\}$ (vì ngược lại, nếu $x = \sum_{i=1}^{m} c_i e_i$ thì lấy tích vô hướng với $e_k$ cho ngay $c_k = \langle x, e_k \rangle$, nên $x = z$ và $y = 0$).
+</Exercise>
+
+<Remark>
+**Nguồn tham khảo và lưu ý ký hiệu.** Nội dung lý thuyết và các Ví dụ 1, 3, 4 cùng Bài tập 1 được khôi phục trực tiếp từ *Slide bài giảng Đại số tuyến tính 2* của PGS. TS. Trần Tuấn Nam (Chương 4: Không gian Vectơ Euclide, Bài 1 và Bài 2) kết hợp *Giới hạn ôn tập* mục 7. Các nội dung về ma trận Gram (Định nghĩa 2, Định lý 1, Ví dụ 2), khoảng cách Euclide, chứng minh đầy đủ của Bất đẳng thức tam giác (slide gốc để `(BT)`), Tính chất 2, Định lý 4 (Pythagoras mở rộng), Định lý 6 (chứng minh quy nạp Gram–Schmidt) và Bài tập 2–6 được biên soạn bổ sung nhằm hoàn thiện mạch lập luận và bao quát các dạng toán ôn tập trên $\mathbb{R}^n$ và $\mathbb{R}_2[x]$. Để thống nhất toàn môn học, các ký hiệu từ slide gốc được chuẩn hóa như sau: tích vô hướng `<x, y>` $\to \langle x, y \rangle$; chuẩn `||x||` $\to \|x\|$; không gian sinh $\operatorname{Span}\{\dots\}$; chuyển vị $A^T$; hệ trực chuẩn đầu ra Gram–Schmidt $w_1, \dots, w_m \to e_1, \dots, e_m$. Tại Ví dụ 3 (Gram–Schmidt trên $\mathbb{R}^3$ của slide gốc), lỗi sai dấu ở thành phần thứ ba của $v_3$ và $w_3$ đã được phát hiện và ghi rõ trong **Lưu ý đính chính**; toàn bộ tích vô hướng, định thức con chính ma trận Gram, góc và điều kiện trực chuẩn $\langle e_i, e_j \rangle = \delta_{ij}$ trong toàn bài đều đã được kiểm chứng 100% bằng số học hữu tỉ và căn thức chính xác.
+</Remark>
+
+<KeyTakeaways>
+
+- Trình bày khái niệm tích vô hướng, không gian vectơ Euclide, ma trận Gram, chuẩn, bất đẳng thức Cauchy–Schwarz, bất đẳng thức tam giác, khoảng cách, góc giữa hai vectơ, hệ trực giao – trực chuẩn, định lý Pythagoras và thuật toán trực giao hóa – trực chuẩn hóa Gram–Schmidt cùng 4 ví dụ và 6 bài tập có lời giải chi tiết.
+
+</KeyTakeaways>

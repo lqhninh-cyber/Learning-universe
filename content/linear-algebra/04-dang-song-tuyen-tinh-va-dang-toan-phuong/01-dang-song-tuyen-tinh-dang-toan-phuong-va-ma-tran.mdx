@@ -1,0 +1,643 @@
+---
+id: dang-song-tuyen-tinh-dang-toan-phuong-va-ma-tran
+title: 'Dạng song tuyến tính, Dạng toàn phương và Ma trận biểu diễn'
+description: 'Trình bày khái niệm dạng song tuyến tính, dạng song tuyến tính đối xứng, dạng toàn phương, công thức cực hóa, ma trận biểu diễn trong một cơ sở, biểu thức tọa độ, hạng và công thức đổi cơ sở cùng 4 ví dụ và 5 bài tập có lời giải chi tiết.'
+estimatedMinutes: 30
+level: intermediate
+prerequisites:
+  - khong-gian-con-co-so-so-chieu-toa-do-doi-co-so
+tags:
+  - 'dạng song tuyến tính'
+  - 'dạng toàn phương'
+  - 'dạng cực'
+  - 'ma trận đối xứng'
+  - 'tương đẳng'
+sources:
+  - source: bg-kgtt-ttnam-2025
+    pages: '105-116'
+    sections: 'Chương 3, Bài 1–2'
+status: published
+version: 1.0.0
+aliases: []
+authoring:
+  aiAssisted: true
+  tools:
+    - 'Learning Universe Authoring Standard'
+  draftedAt: '2026-12-31'
+review:
+  reviewer: null
+  reviewedAt: null
+---
+
+*Nguồn: Slide bài giảng Đại số tuyến tính 2 — PGS. TS. Trần Tuấn Nam (Chương 3: Dạng toàn phương, Bài 1 và Bài 2).*
+
+## 1. Dạng song tuyến tính và dạng toàn phương
+
+<Definition>
+**Định nghĩa 1 (Dạng song tuyến tính và dạng song tuyến tính đối xứng).** Cho $V$ là một $\mathbb{K}$-không gian vectơ (với $\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$). Ánh xạ
+$$\varphi: V \times V \to \mathbb{K}$$
+được gọi là một **dạng song tuyến tính** trên $V$ nếu với mọi $x, x_1, x_2, y, y_1, y_2 \in V$ và mọi $k \in \mathbb{K}$, $\varphi$ thỏa mãn bốn điều kiện sau:
+1. $\varphi(x_1 + x_2, y) = \varphi(x_1, y) + \varphi(x_2, y)$;
+2. $\varphi(kx, y) = k\varphi(x, y)$;
+3. $\varphi(x, y_1 + y_2) = \varphi(x, y_1) + \varphi(x, y_2)$;
+4. $\varphi(x, ky) = k\varphi(x, y)$.
+
+Dạng song tuyến tính $\varphi$ được gọi là **đối xứng** nếu
+$$\varphi(x, y) = \varphi(y, x), \quad \forall x, y \in V.$$
+</Definition>
+
+<Theorem>
+**Tính chất 1 (Tính song tuyến tính mở rộng).** Cho $\varphi: V \times V \to \mathbb{K}$ là một dạng song tuyến tính trên $V$. Khi đó, với mọi số nguyên dương $m, n$, mọi vectơ $x_1, \dots, x_m, y_1, \dots, y_n \in V$ và mọi vô hướng $k_1, \dots, k_m, l_1, \dots, l_n \in \mathbb{K}$, ta có:
+$$\varphi\!\left(\sum_{i=1}^{m} k_i x_i,\, \sum_{j=1}^{n} l_j y_j\right) = \sum_{i=1}^{m} \sum_{j=1}^{n} k_i l_j \varphi(x_i, y_j).$$
+</Theorem>
+
+<Proof>
+Trước hết, cố định vectơ $y \in V$. Ta chứng minh bằng quy nạp theo $m$ rằng
+$$\varphi\!\left(\sum_{i=1}^{m} k_i x_i,\, y\right) = \sum_{i=1}^{m} k_i \varphi(x_i, y).$$
+- Với $m = 1$: điều kiện (2) của Định nghĩa 1 cho trực tiếp $\varphi(k_1 x_1, y) = k_1 \varphi(x_1, y)$.
+- Giả sử đẳng thức đúng với $m - 1$ ($m \ge 2$). Áp dụng lần lượt điều kiện (1), giả thiết quy nạp và điều kiện (2), ta được:
+$$
+\begin{aligned}
+\varphi\!\left(\sum_{i=1}^{m} k_i x_i,\, y\right) &= \varphi\!\left(\sum_{i=1}^{m-1} k_i x_i + k_m x_m,\, y\right) \\
+&= \varphi\!\left(\sum_{i=1}^{m-1} k_i x_i,\, y\right) + \varphi(k_m x_m, y) \\
+&= \sum_{i=1}^{m-1} k_i \varphi(x_i, y) + k_m \varphi(x_m, y) = \sum_{i=1}^{m} k_i \varphi(x_i, y).
+\end{aligned}
+$$
+
+Hoàn toàn tương tự, bằng quy nạp theo $n$ nhờ các điều kiện (3) và (4) ở đối số thứ hai, với mọi $u \in V$ ta có
+$$\varphi\!\left(u,\, \sum_{j=1}^{n} l_j y_j\right) = \sum_{j=1}^{n} l_j \varphi(u, y_j).$$
+
+Áp dụng kết quả thứ nhất cho $y = \sum_{j=1}^{n} l_j y_j$, rồi áp dụng kết quả thứ hai cho từng số hạng $u = x_i$, ta thu được:
+$$\varphi\!\left(\sum_{i=1}^{m} k_i x_i,\, \sum_{j=1}^{n} l_j y_j\right) = \sum_{i=1}^{m} k_i \varphi\!\left(x_i,\, \sum_{j=1}^{n} l_j y_j\right) = \sum_{i=1}^{m} \sum_{j=1}^{n} k_i l_j \varphi(x_i, y_j).$$
+</Proof>
+
+<Definition>
+**Định nghĩa 2 (Dạng toàn phương và dạng cực).** Cho $V$ là một $\mathbb{K}$-không gian vectơ. Ánh xạ
+$$q: V \to \mathbb{K}$$
+được gọi là một **dạng toàn phương** trên $V$ nếu tồn tại một dạng song tuyến tính đối xứng $\varphi: V \times V \to \mathbb{K}$ trên $V$ sao cho
+$$q(x) = \varphi(x, x), \quad \forall x \in V.$$
+Khi đó, ta nói dạng toàn phương $q$ được xác định bởi dạng song tuyến tính đối xứng $\varphi$, và $\varphi$ được gọi là **dạng cực** (hay **dạng song tuyến tính cực**) của $q$.
+</Definition>
+
+<Theorem>
+**Định lý 1 (Công thức cực hóa và các tính chất cơ bản).** Cho $q: V \to \mathbb{K}$ là một dạng toàn phương trên $\mathbb{K}$-không gian vectơ $V$ ($\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$). Khi đó:
+1. Dạng song tuyến tính cực $\varphi$ của $q$ là **duy nhất** và được xác định bởi **công thức cực hóa**:
+$$\varphi(x, y) = \frac{1}{2}\big(q(x + y) - q(x) - q(y)\big), \quad \forall x, y \in V.$$
+2. Với mọi $x \in V$ và mọi $k \in \mathbb{K}$, ta có **tính thuần nhất bậc hai**:
+$$q(kx) = k^2 q(x).$$
+Đặc biệt, $q(0) = 0$ và $q(-x) = q(x)$ với mọi $x \in V$.
+3. Khi $V = \mathbb{R}^n$, mọi dạng toàn phương $q: \mathbb{R}^n \to \mathbb{R}$ đều có dạng
+$$q(x) = q(x_1, x_2, \dots, x_n) = \sum_{i=1}^{n} \sum_{j=1}^{n} a_{ij} x_i x_j, \quad \forall x = (x_1, x_2, \dots, x_n) \in \mathbb{R}^n,$$
+trong đó các hệ số $a_{ij} \in \mathbb{R}$ thỏa mãn $a_{ij} = a_{ji}$ với mọi $1 \le i, j \le n$.
+</Theorem>
+
+<Proof>
+1. Giả sử $\varphi$ là một dạng song tuyến tính đối xứng bất kỳ sao cho $q(x) = \varphi(x, x)$ với mọi $x \in V$. Với mọi $x, y \in V$, áp dụng tính song tuyến tính và tính đối xứng $\varphi(y, x) = \varphi(x, y)$, ta có:
+$$
+\begin{aligned}
+q(x + y) &= \varphi(x + y, x + y) \\
+&= \varphi(x, x) + \varphi(x, y) + \varphi(y, x) + \varphi(y, y) \\
+&= q(x) + 2\varphi(x, y) + q(y).
+\end{aligned}
+$$
+Vì $\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$ nên $2 \neq 0$, suy ra
+$$\varphi(x, y) = \frac{1}{2}\big(q(x + y) - q(x) - q(y)\big).$$
+Vì vế phải chỉ phụ thuộc vào $q$, nếu $\varphi_1$ và $\varphi_2$ đều là dạng cực của $q$ thì $\varphi_1(x, y) = \varphi_2(x, y)$ với mọi $x, y \in V$. Vậy dạng cực $\varphi$ là duy nhất.
+
+2. Với mọi $x \in V$ và $k \in \mathbb{K}$, áp dụng điều kiện (2) và (4) của Định nghĩa 1 cho dạng cực $\varphi$:
+$$q(kx) = \varphi(kx, kx) = k\varphi(x, kx) = k^2 \varphi(x, x) = k^2 q(x).$$
+Thay $k = 0$ ta thu được $q(0) = 0^2 q(x) = 0$; thay $k = -1$ ta thu được $q(-x) = (-1)^2 q(x) = q(x)$.
+
+3. Xét cơ sở chính tắc $\{e_1, e_2, \dots, e_n\}$ của $\mathbb{R}^n$. Mọi $x = (x_1, \dots, x_n) \in \mathbb{R}^n$ đều viết được thành $x = \sum_{i=1}^{n} x_i e_i$. Đặt $a_{ij} = \varphi(e_i, e_j)$. Do $\varphi$ đối xứng nên $a_{ij} = \varphi(e_i, e_j) = \varphi(e_j, e_i) = a_{ji}$. Áp dụng Tính chất 1:
+$$q(x) = \varphi(x, x) = \varphi\!\left(\sum_{i=1}^{n} x_i e_i,\, \sum_{j=1}^{n} x_j e_j\right) = \sum_{i=1}^{n} \sum_{j=1}^{n} \varphi(e_i, e_j) x_i x_j = \sum_{i=1}^{n} \sum_{j=1}^{n} a_{ij} x_i x_j.$$
+</Proof>
+
+<Example>
+**Ví dụ 1.**
+
+**Đề bài.** Trên không gian vectơ $V = \mathbb{R}^3$, xét ánh xạ $\varphi: \mathbb{R}^3 \times \mathbb{R}^3 \to \mathbb{R}$ xác định bởi
+$$\varphi(x, y) = x_1 y_1 + x_2 y_2 - 2 x_2 y_3 - 2 x_3 y_2$$
+với mọi $x = (x_1, x_2, x_3)$ và $y = (y_1, y_2, y_3)$ thuộc $\mathbb{R}^3$. Chứng minh rằng $\varphi$ là một dạng song tuyến tính đối xứng trên $\mathbb{R}^3$ và xác định dạng toàn phương tương ứng $q$.
+
+**Lời giải.**
+
+**Bước 1.** Kiểm tra tính tuyến tính theo đối số thứ nhất. Với mọi $x = (x_1, x_2, x_3)$, $x' = (x'_1, x'_2, x'_3)$, $y = (y_1, y_2, y_3) \in \mathbb{R}^3$ và $k \in \mathbb{R}$:
+$$
+\begin{aligned}
+\varphi(x + x', y) &= (x_1 + x'_1)y_1 + (x_2 + x'_2)y_2 - 2(x_2 + x'_2)y_3 - 2(x_3 + x'_3)y_2 \\
+&= (x_1 y_1 + x_2 y_2 - 2 x_2 y_3 - 2 x_3 y_2) + (x'_1 y_1 + x'_2 y_2 - 2 x'_2 y_3 - 2 x'_3 y_2) \\
+&= \varphi(x, y) + \varphi(x', y),
+\end{aligned}
+$$
+và
+$$
+\begin{aligned}
+\varphi(kx, y) &= (kx_1)y_1 + (kx_2)y_2 - 2(kx_2)y_3 - 2(kx_3)y_2 \\
+&= k(x_1 y_1 + x_2 y_2 - 2 x_2 y_3 - 2 x_3 y_2) = k\varphi(x, y).
+\end{aligned}
+$$
+
+**Bước 2.** Kiểm tra tính đối xứng. Với mọi $x, y \in \mathbb{R}^3$:
+$$\varphi(y, x) = y_1 x_1 + y_2 x_2 - 2 y_2 x_3 - 2 y_3 x_2 = x_1 y_1 + x_2 y_2 - 2 x_2 y_3 - 2 x_3 y_2 = \varphi(x, y).$$
+Vì $\varphi$ tuyến tính theo đối số thứ nhất và đối xứng nên $\varphi$ tự động tuyến tính theo đối số thứ hai:
+$$\varphi(x, y + y') = \varphi(y + y', x) = \varphi(y, x) + \varphi(y', x) = \varphi(x, y) + \varphi(x, y'),$$
+$$\varphi(x, ky) = \varphi(ky, x) = k\varphi(y, x) = k\varphi(x, y).$$
+Vậy $\varphi$ là một dạng song tuyến tính đối xứng trên $\mathbb{R}^3$.
+
+**Bước 3.** Xác định dạng toàn phương $q$ tương ứng. Với mọi $x = (x_1, x_2, x_3) \in \mathbb{R}^3$:
+$$q(x) = q(x_1, x_2, x_3) = \varphi(x, x) = x_1^2 + x_2^2 - 2 x_2 x_3 - 2 x_3 x_2 = x_1^2 + x_2^2 - 4 x_2 x_3.$$
+</Example>
+
+<Example>
+**Ví dụ 2.**
+
+**Đề bài.** Cho $V = C[a, b]$ là không gian vectơ thực gồm các hàm số liên tục trên đoạn $[a, b]$ ($a \lt b$). Xét ánh xạ $\varphi: C[a, b] \times C[a, b] \to \mathbb{R}$ xác định bởi
+$$\varphi(x(t), y(t)) = \int_a^b x(t) y(t)\, dt.$$
+Chứng minh rằng $\varphi$ là một dạng song tuyến tính đối xứng trên $C[a, b]$ và viết biểu thức của dạng toàn phương tương ứng $q$.
+
+**Lời giải.**
+
+**Bước 1.** Do $x, y \in C[a, b]$ nên tích $x(t)y(t)$ liên tục trên $[a, b]$ và do đó khả tích Riemann trên $[a, b]$; ánh xạ $\varphi$ hoàn toàn xác định.
+
+**Bước 2.** Kiểm tra tính tuyến tính theo đối số thứ nhất bằng tính tuyến tính của tích phân xác định. Với mọi $x, x_1, x_2, y \in C[a, b]$ và $k \in \mathbb{R}$:
+$$
+\begin{aligned}
+\varphi(x_1 + x_2, y) &= \int_a^b \big(x_1(t) + x_2(t)\big) y(t)\, dt = \int_a^b x_1(t) y(t)\, dt + \int_a^b x_2(t) y(t)\, dt \\
+&= \varphi(x_1, y) + \varphi(x_2, y),
+\end{aligned}
+$$
+$$\varphi(kx, y) = \int_a^b \big(k x(t)\big) y(t)\, dt = k \int_a^b x(t) y(t)\, dt = k\varphi(x, y).$$
+
+**Bước 3.** Kiểm tra tính đối xứng:
+$$\varphi(y, x) = \int_a^b y(t) x(t)\, dt = \int_a^b x(t) y(t)\, dt = \varphi(x, y).$$
+Từ tính tuyến tính theo đối số thứ nhất và tính đối xứng, suy ra $\varphi$ cũng tuyến tính theo đối số thứ hai. Vậy $\varphi$ là một dạng song tuyến tính đối xứng trên $C[a, b]$.
+
+**Bước 4.** Dạng toàn phương tương ứng $q: C[a, b] \to \mathbb{R}$ được xác định bởi
+$$q(x(t)) = \varphi(x(t), x(t)) = \int_a^b (x(t))^2\, dt.$$
+</Example>
+
+## 2. Ma trận của dạng song tuyến tính và dạng toàn phương
+
+<Definition>
+**Định nghĩa 3 (Ma trận và biểu thức tọa độ của dạng song tuyến tính).** Cho $V$ là một $\mathbb{K}$-không gian vectơ $n$ chiều với cơ sở $B = \{e_1, e_2, \dots, e_n\}$, và $\varphi: V \times V \to \mathbb{K}$ là một dạng song tuyến tính trên $V$. Đặt
+$$a_{ij} = \varphi(e_i, e_j) \quad (1 \le i, j \le n).$$
+Ma trận vuông cấp $n$:
+$$A = [a_{ij}]_{n \times n} = \begin{bmatrix} \varphi(e_1, e_1) & \varphi(e_1, e_2) & \cdots & \varphi(e_1, e_n) \\ \varphi(e_2, e_1) & \varphi(e_2, e_2) & \cdots & \varphi(e_2, e_n) \\ \vdots & \vdots & \ddots & \vdots \\ \varphi(e_n, e_1) & \varphi(e_n, e_2) & \cdots & \varphi(e_n, e_n) \end{bmatrix}$$
+được gọi là **ma trận của dạng song tuyến tính $\varphi$ trong cơ sở $B$**.
+
+Với mọi $x, y \in V$ có vectơ tọa độ cột $[x]_B = (x_1, x_2, \dots, x_n)^T$ và $[y]_B = (y_1, y_2, \dots, y_n)^T$, áp dụng Tính chất 1 ta thu được **biểu thức tọa độ của $\varphi$ trong cơ sở $B$**:
+$$\varphi(x, y) = \varphi\!\left(\sum_{i=1}^{n} x_i e_i,\, \sum_{j=1}^{n} y_j e_j\right) = \sum_{i=1}^{n} \sum_{j=1}^{n} a_{ij} x_i y_j = [x]_B^T A [y]_B.$$
+</Definition>
+
+<Theorem>
+**Định lý 2 (Tiêu chuẩn đối xứng qua ma trận biểu diễn).** Cho $A$ là ma trận của dạng song tuyến tính $\varphi: V \times V \to \mathbb{K}$ trong cơ sở $B = \{e_1, e_2, \dots, e_n\}$. Khi đó:
+$$\varphi \text{ là dạng song tuyến tính đối xứng} \iff A \text{ là ma trận đối xứng } (A^T = A).$$
+</Theorem>
+
+<Proof>
+- **Chiều thuận ($\Rightarrow$):** Giả sử $\varphi$ đối xứng. Khi đó với mọi $1 \le i, j \le n$:
+$$a_{ij} = \varphi(e_i, e_j) = \varphi(e_j, e_i) = a_{ji}.$$
+Do đó $A^T = A$, tức là $A$ là ma trận đối xứng.
+
+- **Chiều đảo ($\Leftarrow$):** Giả sử $A^T = A$. Với mọi $x, y \in V$, tích $[x]_B^T A [y]_B$ là một ma trận cỡ $1 \times 1$ (một vô hướng thuộc $\mathbb{K}$) nên bằng chính chuyển vị của nó. Do đó:
+$$\varphi(x, y) = [x]_B^T A [y]_B = \left([x]_B^T A [y]_B\right)^T = [y]_B^T A^T \left([x]_B^T\right)^T = [y]_B^T A [x]_B = \varphi(y, x).$$
+Vậy $\varphi$ là dạng song tuyến tính đối xứng.
+</Proof>
+
+<Definition>
+**Định nghĩa 4 (Ma trận, biểu thức tọa độ, hạng và tính suy biến của dạng toàn phương).** Cho $q: V \to \mathbb{K}$ là dạng toàn phương trên không gian vectơ $n$ chiều $V$, có dạng cực là dạng song tuyến tính đối xứng $\varphi: V \times V \to \mathbb{K}$, và $B = \{e_1, e_2, \dots, e_n\}$ là một cơ sở của $V$.
+1. Ma trận đối xứng $A = [a_{ij}]_{n \times n}$ của dạng cực $\varphi$ trong cơ sở $B$ (với $a_{ij} = \varphi(e_i, e_j) = a_{ji}$) được gọi là **ma trận của dạng toàn phương $q$ trong cơ sở $B$**.
+2. **Biểu thức tọa độ của $q$ trong cơ sở $B$** với $[x]_B = (x_1, x_2, \dots, x_n)^T$ là:
+$$q(x) = \varphi(x, x) = [x]_B^T A [x]_B = \sum_{i=1}^{n} \sum_{j=1}^{n} a_{ij} x_i x_j = \sum_{i=1}^{n} a_{ii} x_i^2 + 2 \sum_{1 \le i \lt j \le n} a_{ij} x_i x_j.$$
+3. **Hạng** của dạng song tuyến tính $\varphi$ và của dạng toàn phương $q$, ký hiệu là $\operatorname{rank}(\varphi)$ và $\operatorname{rank}(q)$, được định nghĩa là hạng của ma trận $A$:
+$$\operatorname{rank}(q) = \operatorname{rank}(\varphi) = \operatorname{rank}(A).$$
+4. Dạng $\varphi$ (và $q$) được gọi là **suy biến** nếu ma trận $A$ suy biến ($\det(A) = 0$, hay $\operatorname{rank}(A) \lt n$), và được gọi là **không suy biến** nếu ma trận $A$ không suy biến ($\det(A) \neq 0$, hay $\operatorname{rank}(A) = n$).
+5. Khi $V = \mathbb{K}^n$, dạng toàn phương $q: \mathbb{K}^n \to \mathbb{K}$ còn được gọi là **dạng toàn phương $n$ biến trên $\mathbb{K}$**.
+</Definition>
+
+<Theorem>
+**Định lý 3 (Thiết lập ma trận đối xứng từ đa thức đẳng cấp bậc hai).** Cho $B = \{e_1, e_2, \dots, e_n\}$ là một cơ sở của $\mathbb{K}$-không gian vectơ $V$. Ánh xạ $q: V \to \mathbb{K}$ có biểu thức tọa độ theo $[x]_B = (x_1, x_2, \dots, x_n)^T$ là một đa thức đẳng cấp bậc hai:
+$$q(x) = \sum_{i=1}^{n} b_{ii} x_i^2 + \sum_{1 \le i \lt j \le n} b_{ij} x_i x_j \quad (b_{ij} \in \mathbb{K})$$
+là một dạng toàn phương trên $V$, với ma trận đối xứng duy nhất $A = [a_{ij}]_{n \times n}$ trong cơ sở $B$ được xác định bởi:
+$$a_{ii} = b_{ii} \quad (1 \le i \le n), \qquad a_{ij} = a_{ji} = \frac{1}{2} b_{ij} \quad (1 \le i \lt j \le n).$$
+</Theorem>
+
+<Proof>
+Xét ma trận $A = [a_{ij}]_{n \times n}$ với $a_{ii} = b_{ii}$ và $a_{ij} = a_{ji} = \frac{1}{2} b_{ij}$ khi $1 \le i \lt j \le n$. Rõ ràng $A^T = A$. Định nghĩa ánh xạ $\varphi: V \times V \to \mathbb{K}$ bởi
+$$\varphi(x, y) = [x]_B^T A [y]_B = \sum_{i=1}^{n} \sum_{j=1}^{n} a_{ij} x_i y_j.$$
+Do phép lấy tọa độ $x \mapsto [x]_B$ là tuyến tính và phép nhân ma trận phân phối đối với phép cộng và nhân vô hướng, $\varphi$ thỏa mãn cả bốn điều kiện của Định nghĩa 1 nên là một dạng song tuyến tính trên $V$ nhận $A$ làm ma trận trong cơ sở $B$. Vì $A^T = A$, theo Định lý 2 thì $\varphi$ là dạng song tuyến tính đối xứng.
+
+Với mọi $x \in V$, ta có:
+$$
+\begin{aligned}
+\varphi(x, x) &= \sum_{i=1}^{n} a_{ii} x_i^2 + \sum_{1 \le i \lt j \le n} (a_{ij} + a_{ji}) x_i x_j \\
+&= \sum_{i=1}^{n} b_{ii} x_i^2 + \sum_{1 \le i \lt j \le n} \left(\frac{1}{2} b_{ij} + \frac{1}{2} b_{ij}\right) x_i x_j \\
+&= \sum_{i=1}^{n} b_{ii} x_i^2 + \sum_{1 \le i \lt j \le n} b_{ij} x_i x_j = q(x).
+\end{aligned}
+$$
+Suy ra $q$ là dạng toàn phương trên $V$ có dạng cực $\varphi$ và ma trận biểu diễn $A$ trong cơ sở $B$. Tính duy nhất của $A$ suy trực tiếp từ tính duy nhất của dạng cực $\varphi$ (Định lý 1) và công thức $a_{ij} = \varphi(e_i, e_j)$.
+</Proof>
+
+<Example>
+**Ví dụ 3.**
+
+**Đề bài.** Xét ánh xạ $q: \mathbb{R}^3 \to \mathbb{R}$ xác định bởi đa thức đẳng cấp bậc hai:
+$$q(x) = q(x_1, x_2, x_3) = 2x_1^2 + 3x_2^2 - x_3^2 - 2x_1 x_2 + 6x_1 x_3 + x_2 x_3.$$
+Hãy lập ma trận $A$ của dạng toàn phương $q$ đối với cơ sở chính tắc $B = \{e_1, e_2, e_3\}$ của $\mathbb{R}^3$, kiểm chứng lại khai triển $[x]_B^T A [x]_B = q(x)$, viết dạng cực $\varphi(x, y)$ và xác định $\operatorname{rank}(q)$.
+
+**Lời giải.**
+
+**Bước 1.** Áp dụng Định lý 3, xác định các phần tử của ma trận đối xứng $A = [a_{ij}]_{3 \times 3}$:
+- Các phần tử trên đường chéo chính bằng hệ số của các bình phương:
+$$a_{11} = 2, \qquad a_{22} = 3, \qquad a_{33} = -1.$$
+- Các phần tử ngoài đường chéo chính bằng một nửa hệ số của các số hạng chéo tương ứng:
+$$a_{12} = a_{21} = \frac{-2}{2} = -1, \qquad a_{13} = a_{31} = \frac{6}{2} = 3, \qquad a_{23} = a_{32} = \frac{1}{2}.$$
+
+Do đó ma trận của $q$ đối với cơ sở chính tắc $B$ là:
+$$A = \begin{bmatrix} 2 & -1 & 3 \\ -1 & 3 & \frac{1}{2} \\ 3 & \frac{1}{2} & -1 \end{bmatrix}.$$
+
+**Bước 2.** Kiểm chứng tính đối xứng và khai triển ngược $[x]_B^T A [x]_B$.
+Dễ thấy $A^T = A$. Với $[x]_B = \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix}$, ta tính:
+$$
+\begin{aligned}
+[x]_B^T A [x]_B &= \begin{bmatrix} x_1 & x_2 & x_3 \end{bmatrix} \begin{bmatrix} 2 & -1 & 3 \\ -1 & 3 & \frac{1}{2} \\ 3 & \frac{1}{2} & -1 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} \\
+&= \begin{bmatrix} x_1 & x_2 & x_3 \end{bmatrix} \begin{bmatrix} 2x_1 - x_2 + 3x_3 \\ -x_1 + 3x_2 + \frac{1}{2} x_3 \\ 3x_1 + \frac{1}{2} x_2 - x_3 \end{bmatrix} \\
+&= x_1(2x_1 - x_2 + 3x_3) + x_2\!\left(-x_1 + 3x_2 + \frac{1}{2} x_3\right) + x_3\!\left(3x_1 + \frac{1}{2} x_2 - x_3\right) \\
+&= 2x_1^2 + 3x_2^2 - x_3^2 - 2x_1 x_2 + 6x_1 x_3 + x_2 x_3 = q(x).
+\end{aligned}
+$$
+
+**Bước 3.** Viết dạng cực $\varphi(x, y) = [x]_B^T A [y]_B$ với $y = (y_1, y_2, y_3) \in \mathbb{R}^3$:
+$$\varphi(x, y) = 2x_1 y_1 + 3x_2 y_2 - x_3 y_3 - (x_1 y_2 + x_2 y_1) + 3(x_1 y_3 + x_3 y_1) + \frac{1}{2}(x_2 y_3 + x_3 y_2).$$
+
+**Bước 4.** Tính $\det(A)$ bằng khai triển Laplace theo dòng 1 để tìm $\operatorname{rank}(q)$:
+$$
+\begin{aligned}
+\det(A) &= 2 \begin{vmatrix} 3 & \frac{1}{2} \\ \frac{1}{2} & -1 \end{vmatrix} - (-1) \begin{vmatrix} -1 & \frac{1}{2} \\ 3 & -1 \end{vmatrix} + 3 \begin{vmatrix} -1 & 3 \\ 3 & \frac{1}{2} \end{vmatrix} \\
+&= 2\!\left(-3 - \frac{1}{4}\right) + 1\!\left(1 - \frac{3}{2}\right) + 3\!\left(-\frac{1}{2} - 9\right) \\
+&= 2\!\left(-\frac{13}{4}\right) + \left(-\frac{1}{2}\right) + 3\!\left(-\frac{19}{2}\right) = -\frac{13}{2} - \frac{1}{2} - \frac{57}{2} = -\frac{71}{2} \neq 0.
+\end{aligned}
+$$
+Vì $\det(A) = -\frac{71}{2} \neq 0$ nên $A$ khả nghịch, do đó $\operatorname{rank}(q) = \operatorname{rank}(A) = 3$ và $q$ là dạng toàn phương không suy biến.
+</Example>
+
+## 3. Công thức đổi cơ sở và tính bất biến của hạng
+
+<Theorem>
+**Định lý 4 (Công thức đổi cơ sở của ma trận biểu diễn).** Cho $V$ là một $\mathbb{K}$-không gian vectơ $n$ chiều với hai cơ sở $B = \{e_1, e_2, \dots, e_n\}$ và $B' = \{e'_1, e'_2, \dots, e'_n\}$. Gọi $P_{B \to B'}$ là ma trận chuyển cơ sở từ $B$ sang $B'$ (các cột của $P_{B \to B'}$ là $[e'_1]_B, \dots, [e'_n]_B$, thỏa mãn $[x]_B = P_{B \to B'} [x]_{B'}$ với mọi $x \in V$).
+
+Nếu $\varphi: V \times V \to \mathbb{K}$ là dạng song tuyến tính (và $q: V \to \mathbb{K}$ là dạng toàn phương xác định bởi $\varphi$ khi $\varphi$ đối xứng) có ma trận đối với cơ sở $B$ là $A$ và ma trận đối với cơ sở $B'$ là $A'$, thì:
+$$A' = P_{B \to B'}^T A P_{B \to B'}.$$
+</Theorem>
+
+<Proof>
+Với mọi $x, y \in V$, theo công thức đổi tọa độ khi chuyển cơ sở từ $B$ sang $B'$, ta có:
+$$[x]_B = P_{B \to B'} [x]_{B'}, \qquad [y]_B = P_{B \to B'} [y]_{B'}.$$
+Lấy chuyển vị hai vế của đẳng thức thứ nhất, sử dụng tính chất $(MN)^T = N^T M^T$:
+$$[x]_B^T = \left(P_{B \to B'} [x]_{B'}\right)^T = [x]_{B'}^T P_{B \to B'}^T.$$
+Thay vào biểu thức tọa độ của $\varphi$ trong cơ sở $B$:
+$$\varphi(x, y) = [x]_B^T A [y]_B = [x]_{B'}^T P_{B \to B'}^T A P_{B \to B'} [y]_{B'} = [x]_{B'}^T \left(P_{B \to B'}^T A P_{B \to B'}\right) [y]_{B'}.$$
+Đặc biệt, với $x = e'_i$ và $y = e'_j$ ($1 \le i, j \le n$), ta có $[e'_i]_{B'}$ là cột thứ $i$ và $[e'_j]_{B'}$ là cột thứ $j$ của ma trận đơn vị $I_n$. Khi đó phần tử ở hàng $i$, cột $j$ của $A'$ thỏa mãn:
+$$a'_{ij} = \varphi(e'_i, e'_j) = [e'_i]_{B'}^T \left(P_{B \to B'}^T A P_{B \to B'}\right) [e'_j]_{B'} = \left(P_{B \to B'}^T A P_{B \to B'}\right)_{ij}.$$
+Do đó $A' = P_{B \to B'}^T A P_{B \to B'}$.
+
+Khi $\varphi$ đối xứng ($A^T = A$), ta thấy ngay ma trận $A'$ cũng đối xứng vì:
+$$(A')^T = \left(P_{B \to B'}^T A P_{B \to B'}\right)^T = P_{B \to B'}^T A^T \left(P_{B \to B'}^T\right)^T = P_{B \to B'}^T A P_{B \to B'} = A',$$
+và biểu thức tọa độ của $q$ trong cơ sở $B'$ là
+$$q(x) = [x]_B^T A [x]_B = [x]_{B'}^T \left(P_{B \to B'}^T A P_{B \to B'}\right) [x]_{B'} = [x]_{B'}^T A' [x]_{B'}.$$
+</Proof>
+
+<Theorem>
+**Hệ quả (Tính bất biến của hạng và tính không suy biến).** Với mọi cặp cơ sở $B$ và $B'$ của $V$, ma trận $A$ và $A' = P_{B \to B'}^T A P_{B \to B'}$ của $\varphi$ (và $q$) thỏa mãn:
+1. $\operatorname{rank}(A') = \operatorname{rank}(A)$;
+2. $\det(A') = \big(\det(P_{B \to B'})\big)^2 \det(A)$.
+
+Do đó, hạng $\operatorname{rank}(q)$ và tính suy biến hay không suy biến của dạng toàn phương $q$ là các đặc trưng nội tại, không phụ thuộc vào việc chọn cơ sở $B$ của $V$.
+</Theorem>
+
+<Proof>
+Đặt $P = P_{B \to B'}$. Vì $P$ là ma trận chuyển cơ sở nên $P$ khả nghịch ($\det(P) \neq 0$), kéo theo $P^T$ cũng khả nghịch (vì $\det(P^T) = \det(P) \neq 0$).
+
+1. Nhân một ma trận với một ma trận khả nghịch ở bên trái hoặc bên phải đều không làm thay đổi hạng của ma trận đó. Thật vậy, ta có
+$$\operatorname{rank}(A') = \operatorname{rank}(P^T A P) \le \operatorname{rank}(AP) \le \operatorname{rank}(A),$$
+và ngược lại, từ $A = (P^T)^{-1} A' P^{-1}$ suy ra
+$$\operatorname{rank}(A) = \operatorname{rank}\!\big((P^T)^{-1} A' P^{-1}\big) \le \operatorname{rank}(A' P^{-1}) \le \operatorname{rank}(A').$$
+Suy ra $\operatorname{rank}(A') = \operatorname{rank}(A)$.
+
+2. Áp dụng tính chất nhân định thức và $\det(P^T) = \det(P)$:
+$$\det(A') = \det(P^T A P) = \det(P^T) \det(A) \det(P) = (\det(P))^2 \det(A).$$
+Vì $\det(P) \neq 0$ nên $(\det(P))^2 \neq 0$, do đó $\det(A') = 0 \iff \det(A) = 0$.
+</Proof>
+
+<Example>
+**Ví dụ 4.**
+
+**Đề bài.** Trong $\mathbb{R}^3$, cho dạng toàn phương $q: \mathbb{R}^3 \to \mathbb{R}$ xác định trong cơ sở chính tắc $B = \{e_1, e_2, e_3\}$ bởi:
+$$q(x_1, x_2, x_3) = x_1^2 + 2x_2^2 - x_3^2 + 4x_1 x_2 - 2x_1 x_3 + 6x_2 x_3.$$
+Xét họ vectơ $B' = \{e'_1 = (1, 1, 0),\, e'_2 = (0, 1, 1),\, e'_3 = (1, 0, 1)\}$.
+1. Chứng minh $B'$ là một cơ sở của $\mathbb{R}^3$ và lập ma trận chuyển cơ sở $P_{B \to B'}$.
+2. Lập ma trận $A$ của $q$ trong cơ sở chính tắc $B$, sau đó tính ma trận $A'$ của $q$ trong cơ sở $B'$ bằng công thức đổi cơ sở $A' = P_{B \to B'}^T A P_{B \to B'}$.
+3. Viết biểu thức tọa độ của $q$ theo tọa độ mới $[x]_{B'} = (x'_1, x'_2, x'_3)^T$ và kiểm chứng lại bằng phép thế trực tiếp tọa độ.
+
+**Lời giải.**
+
+**Bước 1.** Lập ma trận $P = P_{B \to B'}$ gồm các cột là tọa độ của $e'_1, e'_2, e'_3$ trong cơ sở chính tắc $B$:
+$$P = P_{B \to B'} = \begin{bmatrix} 1 & 0 & 1 \\ 1 & 1 & 0 \\ 0 & 1 & 1 \end{bmatrix}.$$
+Tính định thức của $P$ theo dòng 1:
+$$\det(P) = 1 \begin{vmatrix} 1 & 0 \\ 1 & 1 \end{vmatrix} - 0 \begin{vmatrix} 1 & 0 \\ 0 & 1 \end{vmatrix} + 1 \begin{vmatrix} 1 & 1 \\ 0 & 1 \end{vmatrix} = 1(1) + 1(1) = 2 \neq 0.$$
+Vì $\det(P) \neq 0$ nên họ $B'$ gồm 3 vectơ độc lập tuyến tính trong $\mathbb{R}^3$, do đó $B'$ là một cơ sở của $\mathbb{R}^3$ và $P_{B \to B'}$ là ma trận chuyển cơ sở từ $B$ sang $B'$.
+
+**Bước 2.** Từ $q(x_1, x_2, x_3) = x_1^2 + 2x_2^2 - x_3^2 + 4x_1 x_2 - 2x_1 x_3 + 6x_2 x_3$, ma trận đối xứng $A$ của $q$ trong cơ sở $B$ là:
+$$A = \begin{bmatrix} 1 & 2 & -1 \\ 2 & 2 & 3 \\ -1 & 3 & -1 \end{bmatrix}.$$
+Kiểm tra: $A^T = A$ và $\det(A) = 1(-2 - 9) - 2(-2 + 3) + (-1)(6 + 2) = -11 - 2 - 8 = -21 \neq 0$, suy ra $\operatorname{rank}(q) = 3$.
+
+Tính tích $A P$:
+$$A P = \begin{bmatrix} 1 & 2 & -1 \\ 2 & 2 & 3 \\ -1 & 3 & -1 \end{bmatrix} \begin{bmatrix} 1 & 0 & 1 \\ 1 & 1 & 0 \\ 0 & 1 & 1 \end{bmatrix} = \begin{bmatrix} 1+2+0 & 0+2-1 & 1+0-1 \\ 2+2+0 & 0+2+3 & 2+0+3 \\ -1+3+0 & 0+3-1 & -1+0-1 \end{bmatrix} = \begin{bmatrix} 3 & 1 & 0 \\ 4 & 5 & 5 \\ 2 & 2 & -2 \end{bmatrix}.$$
+Suy ra ma trận $A'$ của $q$ trong cơ sở $B'$ là:
+$$A' = P^T (A P) = \begin{bmatrix} 1 & 1 & 0 \\ 0 & 1 & 1 \\ 1 & 0 & 1 \end{bmatrix} \begin{bmatrix} 3 & 1 & 0 \\ 4 & 5 & 5 \\ 2 & 2 & -2 \end{bmatrix} = \begin{bmatrix} 3+4 & 1+5 & 0+5 \\ 4+2 & 5+2 & 5-2 \\ 3+2 & 1+2 & 0-2 \end{bmatrix} = \begin{bmatrix} 7 & 6 & 5 \\ 6 & 7 & 3 \\ 5 & 3 & -2 \end{bmatrix}.$$
+Kiểm chứng: $A'$ là ma trận đối xứng ($(A')^T = A'$), và
+$$\det(A') = 7(-14 - 9) - 6(-12 - 15) + 5(18 - 35) = -161 + 162 - 85 = -84 = 2^2 \cdot (-21) = (\det(P))^2 \det(A).$$
+
+**Bước 3.** Từ ma trận $A'$, biểu thức tọa độ của $q$ theo $[x]_{B'} = (x'_1, x'_2, x'_3)^T$ là:
+$$q(x) = [x]_{B'}^T A' [x]_{B'} = 7(x'_1)^2 + 7(x'_2)^2 - 2(x'_3)^2 + 12 x'_1 x'_2 + 10 x'_1 x'_3 + 6 x'_2 x'_3.$$
+Kiểm chứng bằng phép thế trực tiếp từ $[x]_B = P [x]_{B'}$, tức là $x_1 = x'_1 + x'_3$, $x_2 = x'_1 + x'_2$, $x_3 = x'_2 + x'_3$:
+$$
+\begin{aligned}
+q(x) &= (x'_1 + x'_3)^2 + 2(x'_1 + x'_2)^2 - (x'_2 + x'_3)^2 \\
+&\quad + 4(x'_1 + x'_3)(x'_1 + x'_2) - 2(x'_1 + x'_3)(x'_2 + x'_3) + 6(x'_1 + x'_2)(x'_2 + x'_3) \\
+&= \big((x'_1)^2 + 2x'_1 x'_3 + (x'_3)^2\big) + \big(2(x'_1)^2 + 4x'_1 x'_2 + 2(x'_2)^2\big) - \big((x'_2)^2 + 2x'_2 x'_3 + (x'_3)^2\big) \\
+&\quad + \big(4(x'_1)^2 + 4x'_1 x'_2 + 4x'_1 x'_3 + 4x'_2 x'_3\big) - \big(2x'_1 x'_2 + 2x'_1 x'_3 + 2x'_2 x'_3 + 2(x'_3)^2\big) \\
+&\quad + \big(6x'_1 x'_2 + 6x'_1 x'_3 + 6(x'_2)^2 + 6x'_2 x'_3\big) \\
+&= (1 + 2 + 4)(x'_1)^2 + (2 - 1 + 6)(x'_2)^2 + (1 - 1 - 2)(x'_3)^2 \\
+&\quad + (4 + 4 - 2 + 6)x'_1 x'_2 + (2 + 4 - 2 + 6)x'_1 x'_3 + (-2 + 4 - 2 + 6)x'_2 x'_3 \\
+&= 7(x'_1)^2 + 7(x'_2)^2 - 2(x'_3)^2 + 12 x'_1 x'_2 + 10 x'_1 x'_3 + 6 x'_2 x'_3.
+\end{aligned}
+$$
+Hai cách tính cho kết quả trùng khớp hoàn toàn.
+</Example>
+
+## 4. Bài tập
+
+<Exercise>
+**Bài tập 1.**
+
+**Đề bài.**
+1. Trên $\mathbb{R}^2$, với $x = (x_1, x_2)$ và $y = (y_1, y_2)$, xét hai ánh xạ:
+$$\varphi_1(x, y) = 2x_1 y_1 - 3x_1 y_2 - 3x_2 y_1 + 5x_2 y_2, \qquad \varphi_2(x, y) = x_1 y_1 + x_1 y_2 - x_2 y_1 + 2x_2 y_2.$$
+Hỏi ánh xạ nào là dạng song tuyến tính? Ánh xạ nào là dạng song tuyến tính đối xứng?
+2. Trên $\mathbb{R}^3$, cho dạng toàn phương
+$$q(x_1, x_2, x_3) = 3x_1^2 - 2x_2^2 + 4x_3^2 + 5x_1 x_2 - 2x_1 x_3 + 3x_2 x_3.$$
+Sử dụng công thức cực hóa để tìm dạng song tuyến tính cực $\varphi(x, y)$ của $q$ và kiểm chứng tính đối xứng.
+
+**Gợi ý.**
+1. Biểu diễn $\varphi_1(x, y)$ và $\varphi_2(x, y)$ dưới dạng $[x]_B^T M [y]_B$ trong cơ sở chính tắc $B$ của $\mathbb{R}^2$, rồi kiểm tra $M^T = M$ (hoặc thử cặp vectơ $x = (1, 0)$, $y = (0, 1)$).
+2. Áp dụng trực tiếp công thức cực hóa $\varphi(x, y) = \frac{1}{2}\big(q(x + y) - q(x) - q(y)\big)$ và gom các hạng tử theo từng cặp $x_i y_j$.
+
+**Lời giải.**
+1. Với cơ sở chính tắc $B = \{e_1, e_2\}$ của $\mathbb{R}^2$, ta viết:
+$$\varphi_1(x, y) = \begin{bmatrix} x_1 & x_2 \end{bmatrix} \begin{bmatrix} 2 & -3 \\ -3 & 5 \end{bmatrix} \begin{bmatrix} y_1 \\ y_2 \end{bmatrix}, \qquad \varphi_2(x, y) = \begin{bmatrix} x_1 & x_2 \end{bmatrix} \begin{bmatrix} 1 & 1 \\ -1 & 2 \end{bmatrix} \begin{bmatrix} y_1 \\ y_2 \end{bmatrix}.$$
+Do dạng $[x]_B^T M [y]_B$ luôn tuyến tính theo từng đối số $[x]_B$ và $[y]_B$, cả $\varphi_1$ và $\varphi_2$ đều là các dạng song tuyến tính trên $\mathbb{R}^2$.
+- Với $\varphi_1$: ma trận $M_1 = \begin{bmatrix} 2 & -3 \\ -3 & 5 \end{bmatrix}$ thỏa mãn $M_1^T = M_1$, nên theo Định lý 2, $\varphi_1$ là **dạng song tuyến tính đối xứng**.
+- Với $\varphi_2$: ma trận $M_2 = \begin{bmatrix} 1 & 1 \\ -1 & 2 \end{bmatrix}$ có $M_2^T \neq M_2$. Cụ thể, với $x = (1, 0)$ và $y = (0, 1)$ ta có $\varphi_2(x, y) = 1$ nhưng $\varphi_2(y, x) = -1 \neq \varphi_2(x, y)$. Do đó $\varphi_2$ **không đối xứng**.
+
+2. Với mọi $x = (x_1, x_2, x_3)$ và $y = (y_1, y_2, y_3)$ thuộc $\mathbb{R}^3$, ta khai triển hiệu $q(x + y) - q(x) - q(y)$ cho từng hạng tử:
+- $(x_1 + y_1)^2 - x_1^2 - y_1^2 = 2x_1 y_1$; tương tự cho $x_2^2$ và $x_3^2$.
+- $(x_1 + y_1)(x_2 + y_2) - x_1 x_2 - y_1 y_2 = x_1 y_2 + x_2 y_1$; tương tự cho các cặp chỉ số $(1, 3)$ và $(2, 3)$.
+
+Thay vào công thức cực hóa:
+$$
+\begin{aligned}
+\varphi(x, y) &= \frac{1}{2}\big(q(x + y) - q(x) - q(y)\big) \\
+&= \frac{1}{2}\Big(3(2x_1 y_1) - 2(2x_2 y_2) + 4(2x_3 y_3) + 5(x_1 y_2 + x_2 y_1) - 2(x_1 y_3 + x_3 y_1) + 3(x_2 y_3 + x_3 y_2)\Big) \\
+&= 3x_1 y_1 - 2x_2 y_2 + 4x_3 y_3 + \frac{5}{2}(x_1 y_2 + x_2 y_1) - (x_1 y_3 + x_3 y_1) + \frac{3}{2}(x_2 y_3 + x_3 y_2).
+\end{aligned}
+$$
+Kiểm chứng: hoán vị vai trò của $x$ và $y$ không làm thay đổi biểu thức của $\varphi(x, y)$ nên $\varphi(y, x) = \varphi(x, y)$; khi đặt $y = x$, ta thu được
+$$\varphi(x, x) = 3x_1^2 - 2x_2^2 + 4x_3^2 + 5x_1 x_2 - 2x_1 x_3 + 3x_2 x_3 = q(x).$$
+</Exercise>
+
+<Exercise>
+**Bài tập 2.**
+
+**Đề bài.** Lập ma trận đối xứng $A$ của các dạng toàn phương sau đối với cơ sở chính tắc $B$ của $\mathbb{R}^3$, kiểm chứng lại khai triển $[x]_B^T A [x]_B = q(x)$, tính $\operatorname{rank}(q)$ và kết luận dạng toàn phương đã cho suy biến hay không suy biến:
+1. $q_1(x_1, x_2, x_3) = x_1^2 + 5x_2^2 + 2x_3^2 - 4x_1 x_2 + 2x_1 x_3 - 6x_2 x_3$;
+2. $q_2(x_1, x_2, x_3) = 2x_1^2 + x_2^2 - x_3^2 + 3x_1 x_2 - x_1 x_3 + 4x_2 x_3$.
+
+**Gợi ý.**
+Áp dụng Định lý 3: $a_{ii} = b_{ii}$ và $a_{ij} = a_{ji} = \frac{1}{2} b_{ij}$ với $i \neq j$. Để xác định hạng, tính $\det(A)$; nếu $\det(A) = 0$, dùng biến đổi sơ cấp dòng đưa $A$ về dạng bậc thang.
+
+**Lời giải.**
+1. Với $q_1(x_1, x_2, x_3) = x_1^2 + 5x_2^2 + 2x_3^2 - 4x_1 x_2 + 2x_1 x_3 - 6x_2 x_3$:
+   - **Lập ma trận:** $a_{11} = 1$, $a_{22} = 5$, $a_{33} = 2$; $a_{12} = a_{21} = -2$, $a_{13} = a_{31} = 1$, $a_{23} = a_{32} = -3$. Do đó:
+   $$A_1 = \begin{bmatrix} 1 & -2 & 1 \\ -2 & 5 & -3 \\ 1 & -3 & 2 \end{bmatrix}.$$
+   - **Kiểm chứng:** $A_1^T = A_1$ và
+   $$
+   \begin{aligned}
+   [x]_B^T A_1 [x]_B &= \begin{bmatrix} x_1 & x_2 & x_3 \end{bmatrix} \begin{bmatrix} x_1 - 2x_2 + x_3 \\ -2x_1 + 5x_2 - 3x_3 \\ x_1 - 3x_2 + 2x_3 \end{bmatrix} \\
+   &= x_1^2 + 5x_2^2 + 2x_3^2 - 4x_1 x_2 + 2x_1 x_3 - 6x_2 x_3 = q_1(x).
+   \end{aligned}
+   $$
+   - **Tìm hạng và tính suy biến:** Dùng biến đổi sơ cấp dòng:
+   $$
+   \begin{aligned}
+   A_1 = \begin{bmatrix} 1 & -2 & 1 \\ -2 & 5 & -3 \\ 1 & -3 & 2 \end{bmatrix}
+   &\xrightarrow{\substack{d_2 \to d_2 + 2d_1 \\ d_3 \to d_3 - d_1}}
+   \begin{bmatrix} 1 & -2 & 1 \\ 0 & 1 & -1 \\ 0 & -1 & 1 \end{bmatrix} \\
+   &\xrightarrow{d_3 \to d_3 + d_2}
+   \begin{bmatrix} 1 & -2 & 1 \\ 0 & 1 & -1 \\ 0 & 0 & 0 \end{bmatrix}.
+   \end{aligned}
+   $$
+   Ma trận bậc thang có $2$ dòng khác không, suy ra $\operatorname{rank}(q_1) = \operatorname{rank}(A_1) = 2 \lt 3$ (và $\det(A_1) = 0$). Vậy $q_1$ là dạng toàn phương **suy biến**.
+
+2. Với $q_2(x_1, x_2, x_3) = 2x_1^2 + x_2^2 - x_3^2 + 3x_1 x_2 - x_1 x_3 + 4x_2 x_3$:
+   - **Lập ma trận:** $a_{11} = 2$, $a_{22} = 1$, $a_{33} = -1$; $a_{12} = a_{21} = \frac{3}{2}$, $a_{13} = a_{31} = -\frac{1}{2}$, $a_{23} = a_{32} = 2$. Do đó:
+   $$A_2 = \begin{bmatrix} 2 & \frac{3}{2} & -\frac{1}{2} \\ \frac{3}{2} & 1 & 2 \\ -\frac{1}{2} & 2 & -1 \end{bmatrix}.$$
+   - **Kiểm chứng:** $A_2^T = A_2$ và
+   $$
+   \begin{aligned}
+   [x]_B^T A_2 [x]_B &= \begin{bmatrix} x_1 & x_2 & x_3 \end{bmatrix} \begin{bmatrix} 2x_1 + \frac{3}{2}x_2 - \frac{1}{2}x_3 \\ \frac{3}{2}x_1 + x_2 + 2x_3 \\ -\frac{1}{2}x_1 + 2x_2 - x_3 \end{bmatrix} \\
+   &= 2x_1^2 + x_2^2 - x_3^2 + 3x_1 x_2 - x_1 x_3 + 4x_2 x_3 = q_2(x).
+   \end{aligned}
+   $$
+   - **Tìm hạng và tính suy biến:** Khai triển $\det(A_2)$ theo dòng 1:
+   $$
+   \begin{aligned}
+   \det(A_2) &= 2 \begin{vmatrix} 1 & 2 \\ 2 & -1 \end{vmatrix} - \frac{3}{2} \begin{vmatrix} \frac{3}{2} & 2 \\ -\frac{1}{2} & -1 \end{vmatrix} + \left(-\frac{1}{2}\right) \begin{vmatrix} \frac{3}{2} & 1 \\ -\frac{1}{2} & 2 \end{vmatrix} \\
+   &= 2(-1 - 4) - \frac{3}{2}\!\left(-\frac{3}{2} + 1\right) - \frac{1}{2}\!\left(3 + \frac{1}{2}\right) \\
+   &= -10 + \frac{3}{4} - \frac{7}{4} = -10 - 1 = -11 \neq 0.
+   \end{aligned}
+   $$
+   Vì $\det(A_2) = -11 \neq 0$ nên $\operatorname{rank}(q_2) = \operatorname{rank}(A_2) = 3$, và $q_2$ là dạng toàn phương **không suy biến**.
+</Exercise>
+
+<Exercise>
+**Bài tập 3.**
+
+**Đề bài.** Trên không gian vectơ $\mathbb{R}_2[t]$ các đa thức thực bậc không quá $2$ với cơ sở chính tắc $B = \{e_1 = 1,\, e_2 = t,\, e_3 = t^2\}$, xét ánh xạ $\varphi: \mathbb{R}_2[t] \times \mathbb{R}_2[t] \to \mathbb{R}$ xác định bởi:
+$$\varphi(p, r) = \int_0^1 p(t) r(t)\, dt.$$
+1. Chứng minh $\varphi$ là dạng song tuyến tính đối xứng trên $\mathbb{R}_2[t]$.
+2. Tìm ma trận $A$ của $\varphi$ (và của dạng toàn phương tương ứng $q(p) = \varphi(p, p)$) trong cơ sở $B$.
+3. Viết biểu thức tọa độ của $q(p)$ theo $[p]_B = (a_0, a_1, a_2)^T$ (với $p(t) = a_0 + a_1 t + a_2 t^2$), tính $\det(A)$ và xác định $\operatorname{rank}(q)$.
+
+**Gợi ý.**
+Áp dụng Định nghĩa 3 với $a_{ij} = \varphi(e_i, e_j) = \int_0^1 t^{i-1} t^{j-1}\, dt = \frac{1}{i + j - 1}$, sau đó tính $\det(A)$ bằng khai triển Laplace theo dòng 1.
+
+**Lời giải.**
+1. Vì $\mathbb{R}_2[t]$ là không gian vectơ con của $C[0, 1]$ nên $\varphi$ là thu hẹp của dạng song tuyến tính đối xứng ở Ví dụ 2 (với $a = 0, b = 1$) lên $\mathbb{R}_2[t] \times \mathbb{R}_2[t]$. Cụ thể, với mọi $p, p_1, p_2, r \in \mathbb{R}_2[t]$ và $k \in \mathbb{R}$:
+$$\varphi(p_1 + p_2, r) = \int_0^1 (p_1(t) + p_2(t)) r(t)\, dt = \varphi(p_1, r) + \varphi(p_2, r),$$
+$$\varphi(kp, r) = \int_0^1 k p(t) r(t)\, dt = k\varphi(p, r), \qquad \varphi(r, p) = \int_0^1 r(t) p(t)\, dt = \varphi(p, r).$$
+Từ tính tuyến tính theo đối số thứ nhất và tính đối xứng, suy ra $\varphi$ tuyến tính theo cả đối số thứ hai. Vậy $\varphi$ là dạng song tuyến tính đối xứng trên $\mathbb{R}_2[t]$.
+
+2. Tính các phần tử $a_{ij} = \varphi(e_i, e_j)$ với $e_i(t) = t^{i-1}$ ($i, j \in \{1, 2, 3\}$):
+$$a_{ij} = \int_0^1 t^{i-1} \cdot t^{j-1}\, dt = \int_0^1 t^{i+j-2}\, dt = \left.\frac{t^{i+j-1}}{i+j-1}\right|_0^1 = \frac{1}{i + j - 1}.$$
+Suy ra ma trận của $\varphi$ và $q$ trong cơ sở $B$ là ma trận Hilbert cấp $3$:
+$$A = \begin{bmatrix} 1 & \frac{1}{2} & \frac{1}{3} \\ \frac{1}{2} & \frac{1}{3} & \frac{1}{4} \\ \frac{1}{3} & \frac{1}{4} & \frac{1}{5} \end{bmatrix}.$$
+Dễ thấy $A^T = A$.
+
+3. Với $p(t) = a_0 + a_1 t + a_2 t^2$ có $[p]_B = (a_0, a_1, a_2)^T$, biểu thức tọa độ của $q(p)$ là:
+$$
+\begin{aligned}
+q(p) = [p]_B^T A [p]_B &= a_0^2 + \frac{1}{3} a_1^2 + \frac{1}{5} a_2^2 + 2 \cdot \frac{1}{2} a_0 a_1 + 2 \cdot \frac{1}{3} a_0 a_2 + 2 \cdot \frac{1}{4} a_1 a_2 \\
+&= a_0^2 + \frac{1}{3} a_1^2 + \frac{1}{5} a_2^2 + a_0 a_1 + \frac{2}{3} a_0 a_2 + \frac{1}{2} a_1 a_2.
+\end{aligned}
+$$
+Kiểm chứng trực tiếp qua tích phân:
+$$\int_0^1 (a_0 + a_1 t + a_2 t^2)^2\, dt = \int_0^1 \big(a_0^2 + 2a_0 a_1 t + (a_1^2 + 2a_0 a_2)t^2 + 2a_1 a_2 t^3 + a_2^2 t^4\big)\, dt = a_0^2 + a_0 a_1 + \frac{1}{3}a_1^2 + \frac{2}{3}a_0 a_2 + \frac{1}{2}a_1 a_2 + \frac{1}{5}a_2^2.$$
+
+Tính $\det(A)$ theo dòng 1:
+$$
+\begin{aligned}
+\det(A) &= 1 \begin{vmatrix} \frac{1}{3} & \frac{1}{4} \\ \frac{1}{4} & \frac{1}{5} \end{vmatrix} - \frac{1}{2} \begin{vmatrix} \frac{1}{2} & \frac{1}{4} \\ \frac{1}{3} & \frac{1}{5} \end{vmatrix} + \frac{1}{3} \begin{vmatrix} \frac{1}{2} & \frac{1}{3} \\ \frac{1}{3} & \frac{1}{4} \end{vmatrix} \\
+&= 1\!\left(\frac{1}{15} - \frac{1}{16}\right) - \frac{1}{2}\!\left(\frac{1}{10} - \frac{1}{12}\right) + \frac{1}{3}\!\left(\frac{1}{8} - \frac{1}{9}\right) \\
+&= \frac{1}{240} - \frac{1}{120} + \frac{1}{216} = \frac{9 - 18 + 10}{2160} = \frac{1}{2160} \neq 0.
+\end{aligned}
+$$
+Vậy $\operatorname{rank}(q) = \operatorname{rank}(A) = 3$ và $q$ là dạng toàn phương không suy biến.
+</Exercise>
+
+<Exercise>
+**Bài tập 4.**
+
+**Đề bài.** Trong $\mathbb{R}^3$, cho dạng toàn phương $q: \mathbb{R}^3 \to \mathbb{R}$ xác định trong cơ sở chính tắc $B = \{e_1, e_2, e_3\}$ bởi
+$$q(x_1, x_2, x_3) = 2x_1^2 - x_2^2 + 3x_3^2 + 2x_1 x_2 - 4x_1 x_3 + 2x_2 x_3$$
+và cơ sở mới $B' = \{e'_1 = (1, 0, -1),\, e'_2 = (1, 1, 0),\, e'_3 = (0, 1, 2)\}$.
+1. Tìm ma trận $A$ của $q$ trong cơ sở chính tắc $B$, tính $\det(A)$ và $\operatorname{rank}(q)$.
+2. Lập ma trận chuyển cơ sở $P_{B \to B'}$ và tìm ma trận $A'$ của $q$ trong cơ sở $B'$ theo công thức $A' = P_{B \to B'}^T A P_{B \to B'}$. Viết biểu thức tọa độ của $q$ theo $[x]_{B'} = (x'_1, x'_2, x'_3)^T$.
+3. Kiểm chứng hệ thức $\det(A') = \big(\det(P_{B \to B'})\big)^2 \det(A)$ và khẳng định $\operatorname{rank}(A') = \operatorname{rank}(A)$.
+
+**Gợi ý.**
+Xếp tọa độ của $e'_1, e'_2, e'_3$ theo từng cột để lập $P_{B \to B'}$, nhân theo thứ tự $A' = P_{B \to B'}^T (A P_{B \to B'})$, kiểm tra tính đối xứng $(A')^T = A'$, rồi tính $\det(A')$ bằng khai triển Laplace.
+
+**Lời giải.**
+1. Từ biểu thức của $q$, ta có $a_{11} = 2$, $a_{22} = -1$, $a_{33} = 3$, $a_{12} = a_{21} = 1$, $a_{13} = a_{31} = -2$, $a_{23} = a_{32} = 1$. Do đó ma trận đối xứng của $q$ trong cơ sở $B$ là:
+$$A = \begin{bmatrix} 2 & 1 & -2 \\ 1 & -1 & 1 \\ -2 & 1 & 3 \end{bmatrix}.$$
+Tính $\det(A)$ theo dòng 1:
+$$
+\begin{aligned}
+\det(A) &= 2 \begin{vmatrix} -1 & 1 \\ 1 & 3 \end{vmatrix} - 1 \begin{vmatrix} 1 & 1 \\ -2 & 3 \end{vmatrix} + (-2) \begin{vmatrix} 1 & -1 \\ -2 & 1 \end{vmatrix} \\
+&= 2(-3 - 1) - 1(3 + 2) - 2(1 - 2) = -8 - 5 + 2 = -11 \neq 0.
+\end{aligned}
+$$
+Vậy $\operatorname{rank}(q) = \operatorname{rank}(A) = 3$.
+
+2. Ma trận chuyển cơ sở từ $B$ sang $B'$ là:
+$$P = P_{B \to B'} = \begin{bmatrix} 1 & 1 & 0 \\ 0 & 1 & 1 \\ -1 & 0 & 2 \end{bmatrix}.$$
+Tính định thức của $P$ theo dòng 1:
+$$\det(P) = 1 \begin{vmatrix} 1 & 1 \\ 0 & 2 \end{vmatrix} - 1 \begin{vmatrix} 0 & 1 \\ -1 & 2 \end{vmatrix} + 0 = 1(2) - 1(1) = 1 \neq 0,$$
+xác nhận $B'$ đúng là một cơ sở của $\mathbb{R}^3$.
+
+Tính tích $A P$:
+$$A P = \begin{bmatrix} 2 & 1 & -2 \\ 1 & -1 & 1 \\ -2 & 1 & 3 \end{bmatrix} \begin{bmatrix} 1 & 1 & 0 \\ 0 & 1 & 1 \\ -1 & 0 & 2 \end{bmatrix} = \begin{bmatrix} 2+0+2 & 2+1+0 & 0+1-4 \\ 1+0-1 & 1-1+0 & 0-1+2 \\ -2+0-3 & -2+1+0 & 0+1+6 \end{bmatrix} = \begin{bmatrix} 4 & 3 & -3 \\ 0 & 0 & 1 \\ -5 & -1 & 7 \end{bmatrix}.$$
+Áp dụng Định lý 4, ma trận $A'$ của $q$ trong cơ sở $B'$ là:
+$$A' = P^T (A P) = \begin{bmatrix} 1 & 0 & -1 \\ 1 & 1 & 0 \\ 0 & 1 & 2 \end{bmatrix} \begin{bmatrix} 4 & 3 & -3 \\ 0 & 0 & 1 \\ -5 & -1 & 7 \end{bmatrix} = \begin{bmatrix} 4+5 & 3+1 & -3-7 \\ 4+0 & 3+0 & -3+1 \\ 0-10 & 0-2 & 1+14 \end{bmatrix} = \begin{bmatrix} 9 & 4 & -10 \\ 4 & 3 & -2 \\ -10 & -2 & 15 \end{bmatrix}.$$
+Kiểm tra: $(A')^T = A'$. Do đó biểu thức tọa độ của $q$ trong cơ sở $B'$ theo $[x]_{B'} = (x'_1, x'_2, x'_3)^T$ là:
+$$q(x) = [x]_{B'}^T A' [x]_{B'} = 9(x'_1)^2 + 3(x'_2)^2 + 15(x'_3)^2 + 8 x'_1 x'_2 - 20 x'_1 x'_3 - 4 x'_2 x'_3.$$
+
+3. Tính trực tiếp $\det(A')$ theo dòng 1:
+$$
+\begin{aligned}
+\det(A') &= 9 \begin{vmatrix} 3 & -2 \\ -2 & 15 \end{vmatrix} - 4 \begin{vmatrix} 4 & -2 \\ -10 & 15 \end{vmatrix} + (-10) \begin{vmatrix} 4 & 3 \\ -10 & -2 \end{vmatrix} \\
+&= 9(45 - 4) - 4(60 - 20) - 10(-8 + 30) \\
+&= 9(41) - 4(40) - 10(22) = 369 - 160 - 220 = -11.
+\end{aligned}
+$$
+Ta thấy $\det(A') = -11 = 1^2 \cdot (-11) = (\det(P))^2 \det(A)$, và vì $\det(A') \neq 0$ nên $\operatorname{rank}(A') = 3 = \operatorname{rank}(A)$.
+</Exercise>
+
+<Exercise>
+**Bài tập 5.**
+
+**Đề bài.**
+1. Tìm tham số thực $m$ để dạng toàn phương trên $\mathbb{R}^3$:
+$$q(x_1, x_2, x_3) = x_1^2 + 2x_2^2 + m x_3^2 + 2x_1 x_2 - 4x_1 x_3 + 2x_2 x_3$$
+suy biến. Với giá trị $m$ tìm được, hãy xác định $\operatorname{rank}(q)$.
+2. Chứng minh rằng với mọi dạng toàn phương $q: V \to \mathbb{K}$ và mọi $x, y \in V$, ta luôn có **đẳng thức hình bình hành**:
+$$q(x + y) + q(x - y) = 2q(x) + 2q(y).$$
+3. Chứng minh rằng mọi dạng song tuyến tính $\varphi: V \times V \to \mathbb{K}$ (với $\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$) đều phân tích duy nhất dưới dạng $\varphi = \varphi_s + \varphi_a$, trong đó $\varphi_s$ là dạng song tuyến tính đối xứng, $\varphi_a$ là dạng song tuyến tính phản đối xứng ($\varphi_a(x, y) = -\varphi_a(y, x)$ với mọi $x, y \in V$), và $\varphi_s(x, x) = \varphi(x, x)$ với mọi $x \in V$.
+
+**Gợi ý.**
+1. Lập ma trận đối xứng $A$ của $q$ trong cơ sở chính tắc và giải phương trình $\det(A) = 0$; sau đó thay $m$ vào $A$ và khử Gauss tìm hạng.
+2. Viết $q(x + y) = \varphi(x + y, x + y)$ và $q(x - y) = \varphi(x - y, x - y)$, khai triển bằng tính song tuyến tính và tính đối xứng của dạng cực $\varphi$.
+3. Xét hai ánh xạ $\varphi_s(x, y) = \frac{1}{2}\big(\varphi(x, y) + \varphi(y, x)\big)$ và $\varphi_a(x, y) = \frac{1}{2}\big(\varphi(x, y) - \varphi(y, x)\big)$.
+
+**Lời giải.**
+1. Ma trận đối xứng của $q$ trong cơ sở chính tắc của $\mathbb{R}^3$ là:
+$$A = \begin{bmatrix} 1 & 1 & -2 \\ 1 & 2 & 1 \\ -2 & 1 & m \end{bmatrix}.$$
+Tính $\det(A)$ bằng khai triển Laplace theo dòng 1:
+$$
+\begin{aligned}
+\det(A) &= 1 \begin{vmatrix} 2 & 1 \\ 1 & m \end{vmatrix} - 1 \begin{vmatrix} 1 & 1 \\ -2 & m \end{vmatrix} + (-2) \begin{vmatrix} 1 & 2 \\ -2 & 1 \end{vmatrix} \\
+&= (2m - 1) - (m + 2) - 2(1 + 4) = 2m - 1 - m - 2 - 10 = m - 13.
+\end{aligned}
+$$
+Dạng toàn phương $q$ suy biến khi và chỉ khi $\det(A) = 0 \iff m - 13 = 0 \iff m = 13$.
+
+Khi $m = 13$, ta biến đổi sơ cấp dòng trên ma trận $A$:
+$$
+\begin{aligned}
+A = \begin{bmatrix} 1 & 1 & -2 \\ 1 & 2 & 1 \\ -2 & 1 & 13 \end{bmatrix}
+&\xrightarrow{\substack{d_2 \to d_2 - d_1 \\ d_3 \to d_3 + 2d_1}}
+\begin{bmatrix} 1 & 1 & -2 \\ 0 & 1 & 3 \\ 0 & 3 & 9 \end{bmatrix} \\
+&\xrightarrow{d_3 \to d_3 - 3d_2}
+\begin{bmatrix} 1 & 1 & -2 \\ 0 & 1 & 3 \\ 0 & 0 & 0 \end{bmatrix}.
+\end{aligned}
+$$
+Ma trận bậc thang có $2$ dòng khác không, do đó khi $m = 13$ ta có $\operatorname{rank}(q) = \operatorname{rank}(A) = 2$.
+
+2. Gọi $\varphi: V \times V \to \mathbb{K}$ là dạng song tuyến tính cực của $q$. Với mọi $x, y \in V$, áp dụng tính song tuyến tính và tính đối xứng $\varphi(y, x) = \varphi(x, y)$:
+$$
+\begin{aligned}
+q(x + y) &= \varphi(x + y, x + y) = \varphi(x, x) + 2\varphi(x, y) + \varphi(y, y) = q(x) + 2\varphi(x, y) + q(y), \\
+q(x - y) &= \varphi(x - y, x - y) = \varphi(x, x) - 2\varphi(x, y) + \varphi(y, y) = q(x) - 2\varphi(x, y) + q(y).
+\end{aligned}
+$$
+Cộng vế theo vế hai đẳng thức trên, số hạng $2\varphi(x, y)$ triệt tiêu và ta thu được:
+$$q(x + y) + q(x - y) = 2q(x) + 2q(y).$$
+
+3. Ta chứng minh cả hai phần: tồn tại và duy nhất.
+   - **Sự tồn tại:** Định nghĩa hai ánh xạ $\varphi_s, \varphi_a: V \times V \to \mathbb{K}$ bởi:
+   $$\varphi_s(x, y) = \frac{1}{2}\big(\varphi(x, y) + \varphi(y, x)\big), \qquad \varphi_a(x, y) = \frac{1}{2}\big(\varphi(x, y) - \varphi(y, x)\big).$$
+   Vì $\varphi$ là dạng song tuyến tính nên ánh xạ $(x, y) \mapsto \varphi(y, x)$ cũng là dạng song tuyến tính; do tổ hợp tuyến tính của các dạng song tuyến tính vẫn là dạng song tuyến tính, cả $\varphi_s$ và $\varphi_a$ đều là các dạng song tuyến tính trên $V$. Hơn nữa, với mọi $x, y \in V$:
+   $$\varphi_s(y, x) = \frac{1}{2}\big(\varphi(y, x) + \varphi(x, y)\big) = \varphi_s(x, y),$$
+   $$\varphi_a(y, x) = \frac{1}{2}\big(\varphi(y, x) - \varphi(x, y)\big) = -\varphi_a(x, y),$$
+   $$\varphi_s(x, y) + \varphi_a(x, y) = \frac{1}{2}\big(\varphi(x, y) + \varphi(y, x)\big) + \frac{1}{2}\big(\varphi(x, y) - \varphi(y, x)\big) = \varphi(x, y).$$
+   Vậy $\varphi = \varphi_s + \varphi_a$ với $\varphi_s$ đối xứng và $\varphi_a$ phản đối xứng.
+   - **Tính duy nhất:** Giả sử $\varphi = \psi_s + \psi_a$ là một phân tích bất kỳ với $\psi_s$ đối xứng và $\psi_a$ phản đối xứng. Với mọi $x, y \in V$:
+   $$\begin{cases} \varphi(x, y) = \psi_s(x, y) + \psi_a(x, y), \\ \varphi(y, x) = \psi_s(y, x) + \psi_a(y, x) = \psi_s(x, y) - \psi_a(x, y). \end{cases}$$
+   Cộng và trừ vế theo vế hai đẳng thức trên rồi chia cho $2$ (hợp lệ vì $\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$), ta thu được:
+   $$\psi_s(x, y) = \frac{1}{2}\big(\varphi(x, y) + \varphi(y, x)\big) = \varphi_s(x, y), \qquad \psi_a(x, y) = \frac{1}{2}\big(\varphi(x, y) - \varphi(y, x)\big) = \varphi_a(x, y).$$
+   Do đó phân tích là duy nhất.
+   - **Đẳng thức trên đường chéo:** Với mọi $x \in V$, do $\varphi_a(x, x) = -\varphi_a(x, x)$ nên $2\varphi_a(x, x) = 0 \implies \varphi_a(x, x) = 0$, suy ra:
+   $$\varphi_s(x, x) = \varphi(x, x) - \varphi_a(x, x) = \varphi(x, x).$$
+   (Nếu $M$ là ma trận của $\varphi$ trong cơ sở $B$, thì phần đối xứng $\varphi_s$ có ma trận $\frac{1}{2}(M + M^T)$ và phần phản đối xứng $\varphi_a$ có ma trận $\frac{1}{2}(M - M^T)$.)
+</Exercise>
+
+<Remark>
+**Nguồn tham khảo và lưu ý ký hiệu.** Nội dung lý thuyết và các Ví dụ 1–3 được khôi phục từ *Slide bài giảng Đại số tuyến tính 2* của PGS. TS. Trần Tuấn Nam (Chương 3: Dạng toàn phương, Bài 1 và Bài 2). Các chứng minh chi tiết của Tính chất 1, Định lý 1(2)–(3), Định lý 2, Định lý 3, Hệ quả bất biến hạng, cùng Ví dụ 4 và hệ thống Bài tập 1–5 (do slide gốc Chương 3 Bài 1–2 không có mục bài tập riêng) được biên soạn bổ sung bám sát hệ thống kiến thức bài học. Để thống nhất toàn môn học, các ký hiệu trong slide gốc được chuẩn hóa như sau: cơ sở $E, E' \to B, B'$; tọa độ hàng $(x)_E \to [x]_B^T$ và tọa độ cột $[x]_E \to [x]_B$; ma trận chuyển cơ sở $C \to P_{B \to B'}$; chuyển vị $C^t \to P_{B \to B'}^T$; công thức đổi cơ sở $A' = C^t A C \to A' = P_{B \to B'}^T A P_{B \to B'}$; trường số $K \to \mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$; hạng $r(A) \to \operatorname{rank}(A)$ và $\operatorname{rank}(q)$. Mọi phép tính ma trận, kiểm tra đối xứng $A^T = A$, khai triển $[x]_B^T A [x]_B = q(x)$, định thức và tích $P_{B \to B'}^T A P_{B \to B'}$ trong toàn bài đều đã được kiểm chứng ngược bằng số học hữu tỉ chính xác.
+</Remark>
+
+<KeyTakeaways>
+
+- Trình bày khái niệm dạng song tuyến tính, dạng song tuyến tính đối xứng, dạng toàn phương, công thức cực hóa, ma trận biểu diễn trong một cơ sở, biểu thức tọa độ, hạng và công thức đổi cơ sở cùng 4 ví dụ và 5 bài tập có lời giải chi tiết.
+
+</KeyTakeaways>

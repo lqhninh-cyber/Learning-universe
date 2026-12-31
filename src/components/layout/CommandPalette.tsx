@@ -83,6 +83,8 @@ const SUBJECT_DOT_COLORS: Record<string, string> = {
   'affine-geometry': '#1D4F6E',
   'giai-tich-ham-mot-bien': '#1B5E4A',
   'single-variable-calculus': '#1B5E4A',
+  'dai-so-tuyen-tinh': '#732D58',
+  'linear-algebra': '#732D58',
   'giao-duc-hoc': '#8F3D35',
   pedagogy: '#8F3D35',
 };
@@ -94,6 +96,8 @@ const SUBJECT_CODES: Record<string, string> = {
   'affine-geometry': 'HHAVE',
   'giai-tich-ham-mot-bien': 'GTHMB',
   'single-variable-calculus': 'GTHMB',
+  'dai-so-tuyen-tinh': 'ĐSTT',
+  'linear-algebra': 'ĐSTT',
   'giao-duc-hoc': 'GDH',
   pedagogy: 'GDH',
 };
@@ -102,6 +106,7 @@ const SUBJECT_NAMES: Record<string, string> = {
   'cau-truc-dai-so': 'Cấu trúc đại số',
   'hinh-hoc-affine': 'Hình học Affine & Euclide',
   'giai-tich-ham-mot-bien': 'Giải tích hàm một biến',
+  'dai-so-tuyen-tinh': 'Đại số tuyến tính và Không gian tuyến tính',
   'giao-duc-hoc': 'Giáo dục học',
 };
 

@@ -1,0 +1,8 @@
+id: khong-gian-euclide-va-cheo-hoa-truc-giao
+number: 5
+title: 'Không gian Euclide và Chéo hóa trực giao'
+description: 'Tích vô hướng, chuẩn, bất đẳng thức Cauchy–Schwarz, thuật toán Gram–Schmidt, hình chiếu và phần bù trực giao, ma trận trực giao, chéo hóa trực giao và phép biến đổi trực giao – đối xứng.'
+objectives:
+  - 'Tính tích vô hướng, chuẩn, góc, khoảng cách và áp dụng thuật toán trực giao hóa – trực chuẩn hóa Gram–Schmidt.'
+  - 'Xác định hình chiếu trực giao, phần bù trực giao và khoảng cách từ một vectơ đến không gian con trong không gian Euclide.'
+  - 'Thực hiện chéo hóa trực giao ma trận đối xứng thực, đưa dạng toàn phương về dạng chính tắc trực giao và nắm đặc trưng phép biến đổi trực giao, đối xứng.'

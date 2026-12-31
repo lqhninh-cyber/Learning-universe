@@ -789,9 +789,104 @@ export function createGdhScene(): SubjectScene {
   };
 }
 
+// ---------------------------------------------------------------------------
+// 5. ĐẠI SỐ TUYẾN TÍNH (ĐSTT) — Lưới biến đổi tuyến tính & Trục riêng trực giao
+// ---------------------------------------------------------------------------
+const DSTT_PLUM = '#E294C2';
+const DSTT_GOLD = '#F4C97A';
+
+function createDsttScene(): SubjectScene {
+  const dust = createParticles(32, 4219);
+
+  return ({ ctx, width, height, time, dtScale, pointer }) => {
+    const cx = width * 0.72 + pointer.nx * 16;
+    const cy = height * 0.48 + pointer.ny * 12;
+    const unit = Math.min(width * 0.24, height * 0.34);
+
+    // Biến đổi tuyến tính A(t) tác động lên lưới trực chuẩn
+    const shear = Math.sin(time * 0.55) * 0.34 + pointer.nx * 0.22;
+    const stretchX = 1.08 + Math.cos(time * 0.42) * 0.12;
+    const stretchY = 0.88 + Math.sin(time * 0.48) * 0.12;
+    const rot = time * 0.12;
+    const cr = Math.cos(rot);
+    const sr = Math.sin(rot);
+
+    const mapVec = (u: number, v: number) => {
+      const tx = (u * stretchX + v * shear) * unit * 0.34;
+      const ty = v * stretchY * unit * 0.34;
+      return {
+        x: cx + tx * cr - ty * sr,
+        y: cy - (tx * sr + ty * cr),
+      };
+    };
+
+    // Lưới không gian biến hình
+    ctx.save();
+    for (let k = -3; k <= 3; k++) {
+      const isAxis = k === 0;
+      ctx.strokeStyle = hexToRgba(DSTT_PLUM, isAxis ? 0.52 : 0.18);
+      ctx.lineWidth = isAxis ? 1.5 : 0.9;
+
+      const a1 = mapVec(k, -3);
+      const a2 = mapVec(k, 3);
+      ctx.beginPath();
+      ctx.moveTo(a1.x, a1.y);
+      ctx.lineTo(a2.x, a2.y);
+      ctx.stroke();
+
+      const b1 = mapVec(-3, k);
+      const b2 = mapVec(3, k);
+      ctx.beginPath();
+      ctx.moveTo(b1.x, b1.y);
+      ctx.lineTo(b2.x, b2.y);
+      ctx.stroke();
+    }
+
+    // Hình bình hành định thức det(A)
+    const p0 = mapVec(0, 0);
+    const p1 = mapVec(2, 0);
+    const p2 = mapVec(2, 2);
+    const p3 = mapVec(0, 2);
+    ctx.beginPath();
+    ctx.moveTo(p0.x, p0.y);
+    ctx.lineTo(p1.x, p1.y);
+    ctx.lineTo(p2.x, p2.y);
+    ctx.lineTo(p3.x, p3.y);
+    ctx.closePath();
+    ctx.fillStyle = hexToRgba(DSTT_GOLD, 0.14);
+    ctx.fill();
+    ctx.strokeStyle = hexToRgba(DSTT_GOLD, 0.72);
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // Hai vectơ riêng trực giao phát sáng
+    for (const [tip, color] of [
+      [p1, DSTT_PLUM],
+      [p3, DSTT_GOLD],
+    ] as const) {
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(tip.x, tip.y);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      drawGlow(ctx, color, tip.x, tip.y, 12, 0.85);
+    }
+    drawGlow(ctx, DSTT_GOLD, p0.x, p0.y, 10, 0.75);
+    ctx.restore();
+
+    stepParticles(dust, dtScale, time);
+    for (const p of dust) {
+      const color = p.tone < 0.6 ? DSTT_PLUM : DSTT_GOLD;
+      drawGlow(ctx, color, p.x * width, p.y * height, 2.5 + p.size * 1.6, 0.45);
+    }
+  };
+}
+
 export const SUBJECT_SCENE_FACTORIES: Readonly<Record<SubjectUniverseId, () => SubjectScene>> = {
   ctds: createCtdsScene,
   hhave: createHhaveScene,
   gthmb: createGthmbScene,
+  dstt: createDsttScene,
   gdh: createGdhScene,
 };

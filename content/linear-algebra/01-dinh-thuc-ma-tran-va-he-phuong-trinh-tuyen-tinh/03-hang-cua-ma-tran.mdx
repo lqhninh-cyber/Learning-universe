@@ -1,0 +1,951 @@
+---
+id: hang-cua-ma-tran
+title: 'Hạng của ma trận'
+description: 'Định nghĩa và các tính chất cơ bản của hạng ma trận; hai phương pháp tìm hạng bằng định thức bao quanh và phép biến đổi sơ cấp Gauss; chín bài tập có lời giải và biện luận chi tiết.'
+estimatedMinutes: 30
+level: basic
+prerequisites:
+  - dinh-thuc
+tags:
+  - 'hạng ma trận'
+  - 'ma trận bậc thang'
+  - 'định thức bao quanh'
+  - 'khử Gauss'
+sources:
+  - source: gt-dstt-mvq-2004
+    pages: '25-38'
+    sections: 'Chuyên đề Hạng của ma trận'
+status: published
+version: 1.0.0
+aliases: []
+authoring:
+  aiAssisted: true
+  tools:
+    - 'Learning Universe Authoring Standard'
+  draftedAt: '2026-12-31'
+review:
+  reviewer: null
+  reviewedAt: null
+---
+
+## 0. Kiến thức chuẩn bị
+
+<Remark>
+
+**Ký hiệu và công cụ.** Trong toàn bài, $\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$; $A = (a_{ij})_{m \times n}$ là ma trận cỡ $m \times n$ trên $\mathbb{K}$, $O$ là ma trận không, $I_n$ là ma trận đơn vị cấp $n$, $A^T$ là ma trận chuyển vị của $A$; $d_i$ là dòng thứ $i$ và $c_j$ là cột thứ $j$. Bài này vận dụng trực tiếp các tính chất của định thức (Tính chất 2.1 đến 2.6, Định lý Laplace và Tính chất 3.3, 3.4 ở Bài 1).
+
+</Remark>
+
+## 1. Định nghĩa và các tính chất cơ bản
+
+### 1.1. Định thức con và định nghĩa hạng của ma trận
+
+<Definition>
+
+**Ma trận con và định thức con cấp $k$.** Cho $A$ là ma trận cỡ $m \times n$ và $k$ là số tự nhiên thỏa mãn $1 \leq k \leq \min\{m, n\}$. Chọn ra $k$ dòng và $k$ cột bất kỳ của $A$. Các phần tử nằm trên giao của $k$ dòng và $k$ cột đó tạo thành một ma trận vuông cấp $k$, gọi là một **ma trận con cấp $k$** của $A$. Định thức của ma trận con này gọi là một **định thức con cấp $k$** của $A$.
+
+</Definition>
+
+<Definition>
+
+**Hạng của ma trận.** Cho $A$ là ma trận cỡ $m \times n$ khác ma trận không ($A \neq O$). **Hạng của ma trận $A$**, ký hiệu $\operatorname{rank}(A)$, là số tự nhiên $r$ ($1 \leq r \leq \min\{m, n\}$) thỏa mãn hai điều kiện sau:
+
+1. Tồn tại ít nhất một định thức con cấp $r$ của $A$ khác $0$.
+2. Mọi định thức con cấp lớn hơn $r$ (nếu có) của $A$ đều bằng $0$.
+
+Nói cách khác, hạng của ma trận $A \neq O$ là **cấp cao nhất của các định thức con khác $0$** của $A$.
+
+**Quy ước:** Hạng của ma trận không $O$ bằng $0$, tức $\operatorname{rank}(O) = 0$.
+
+</Definition>
+
+<Remark>
+
+Nếu $A$ là ma trận cỡ $m \times n$ thì luôn có $0 \leq \operatorname{rank}(A) \leq \min\{m, n\}$, và $\operatorname{rank}(A) = 0 \iff A = O$.
+
+</Remark>
+
+### 1.2. Các tính chất cơ bản về hạng của ma trận
+
+<Theorem>
+
+**Tính chất 1.2.1.** Hạng của ma trận không thay đổi qua phép chuyển vị:
+
+$$
+\operatorname{rank}(A^T) = \operatorname{rank}(A).
+$$
+
+</Theorem>
+
+<Proof>
+
+Nếu $A = O$ thì $A^T = O$ nên $\operatorname{rank}(A^T) = \operatorname{rank}(A) = 0$.
+
+Giả sử $A \neq O$ có cỡ $m \times n$ và $1 \leq k \leq \min\{m, n\}$. Mọi ma trận con cấp $k$ của $A^T$ lấy từ $k$ dòng $i_1 \lt \cdots \lt i_k$ và $k$ cột $j_1 \lt \cdots \lt j_k$ chính là ma trận chuyển vị của ma trận con cấp $k$ của $A$ lấy từ $k$ dòng $j_1 \lt \cdots \lt j_k$ và $k$ cột $i_1 \lt \cdots \lt i_k$. Theo Tính chất 2.1 của Bài 1, định thức không đổi qua phép chuyển vị ($\det M^T = \det M$). Do đó với mọi $k$, $A^T$ có định thức con cấp $k$ khác $0$ khi và chỉ khi $A$ có định thức con cấp $k$ khác $0$. Suy ra cấp cao nhất của các định thức con khác $0$ của $A^T$ và của $A$ bằng nhau, tức $\operatorname{rank}(A^T) = \operatorname{rank}(A)$. $\blacksquare$
+
+</Proof>
+
+<Theorem>
+
+**Tính chất 1.2.2.** Cho $A$ là ma trận vuông cấp $n$. Khi đó:
+
+$$
+\operatorname{rank}(A) = n \iff \det A \neq 0, \qquad \operatorname{rank}(A) \lt n \iff \det A = 0.
+$$
+
+Nếu $\det A \neq 0$, ta nói $A$ là **ma trận vuông không suy biến**; nếu $\det A = 0$, ta nói $A$ là **ma trận vuông suy biến**.
+
+</Theorem>
+
+<Proof>
+
+Ma trận vuông $A$ cấp $n$ có duy nhất một định thức con cấp $n$, đó chính là $\det A$, và không có định thức con cấp lớn hơn $n$. Theo định nghĩa hạng của ma trận, $\operatorname{rank}(A) = n$ khi và chỉ khi tồn tại định thức con cấp $n$ khác $0$, tức $\det A \neq 0$. Vì luôn có $\operatorname{rank}(A) \leq n$, phủ định hai vế cho ngay $\operatorname{rank}(A) \lt n \iff \det A = 0$. $\blacksquare$
+
+</Proof>
+
+<Theorem>
+
+**Tính chất 1.2.3.** Nếu $A, B$ là hai ma trận cùng cỡ $m \times n$ thì
+
+$$
+\operatorname{rank}(A + B) \leq \operatorname{rank}(A) + \operatorname{rank}(B).
+$$
+
+</Theorem>
+
+<Proof>
+
+Trước hết ta chứng minh bổ đề phụ: *nếu một ma trận $P$ cỡ $p \times k$ ($1 \leq p \leq k$) có mọi định thức con cấp $p$ bằng $0$, thì tồn tại một dãy hữu hạn các phép biến đổi dòng (đổi chỗ hai dòng, hoặc cộng bội của một dòng vào dòng khác) đưa $P$ về ma trận có ít nhất một dòng bằng $0$.*
+
+Ta quy nạp theo $p$. Với $p = 1$, $P$ gồm một dòng duy nhất và mọi phần tử (định thức con cấp $1$) đều bằng $0$, nên khẳng định đúng. Giả sử bổ đề đúng với $p - 1 \geq 1$. Xét ma trận $P$ cỡ $p \times k$ có mọi định thức con cấp $p$ bằng $0$. Nếu $P = O$ thì hiển nhiên. Nếu $P \neq O$, tồn tại phần tử $p_{i_0 j_0} \neq 0$. Đổi dòng $i_0$ lên dòng $1$, rồi với mỗi $i = 2, \dots, p$ thực hiện $d_i \to d_i - \dfrac{p_{i j_0}}{p_{1 j_0}} d_1$ để khử toàn bộ cột $j_0$ từ dòng $2$ trở xuống. Gọi $Q$ là ma trận thu được. Hai phép biến đổi này chỉ đổi dấu hoặc giữ nguyên mỗi định thức con cấp $p$, nên mọi định thức con cấp $p$ của $Q$ vẫn bằng $0$. Gọi $P'$ là ma trận con cỡ $(p-1) \times (k-1)$ nhận được từ $Q$ bằng cách xóa dòng $1$ và cột $j_0$. Với mọi định thức con cấp $p-1$ bất kỳ $\Delta$ của $P'$, bổ sung thêm dòng $1$ và cột $j_0$ ta được một định thức con cấp $p$ của $Q$; khai triển theo cột chứa $q_{1 j_0} = p_{1 j_0} \neq 0$ (các phần tử còn lại của cột này đều bằng $0$), ta có $\pm p_{1 j_0} \Delta = 0$, suy ra $\Delta = 0$. Như vậy mọi định thức con cấp $p-1$ của $P'$ đều bằng $0$. Theo giả thiết quy nạp, một dãy các phép biến đổi dòng nêu trên tác động vào $P'$ tạo ra một dòng bằng $0$; thực hiện đúng dãy phép biến đổi đó trên các dòng $2, \dots, p$ của $Q$ (vốn đã có phần tử ở cột $j_0$ bằng $0$) sẽ cho một dòng bằng $0$ của $Q$. Bổ đề được chứng minh.
+
+Bây giờ đặt $r_1 = \operatorname{rank}(A)$ và $r_2 = \operatorname{rank}(B)$. Nếu $r_1 + r_2 \geq \min\{m, n\}$ thì bất đẳng thức hiển nhiên đúng vì $\operatorname{rank}(A + B) \leq \min\{m, n\}$. Xét trường hợp $k = r_1 + r_2 + 1 \leq \min\{m, n\}$. Ta chứng minh mọi định thức con cấp $k$ của $A + B$ đều bằng $0$.
+
+Lấy một ma trận con cấp $k$ bất kỳ $M$ của $A + B$; khi đó $M = M_A + M_B$, với $M_A, M_B$ là hai ma trận con cấp $k$ tương ứng của $A$ và $B$. Áp dụng Tính chất 2.4 của định thức (tách từng dòng thành tổng) lần lượt cho cả $k$ dòng của $M$, ta biểu diễn $\det M$ thành tổng của $2^k$ định thức cấp $k$, trong đó mỗi định thức $D_S$ có $p$ dòng lấy từ $M_A$ và $q = k - p$ dòng lấy từ $M_B$ ($0 \leq p \leq k$).
+
+Vì $p + q = r_1 + r_2 + 1$, phải xảy ra ít nhất một trong hai trường hợp: $p \geq r_1 + 1$ hoặc $q \geq r_2 + 1$.
+
+- Nếu $p \geq r_1 + 1$: xét ma trận $P$ cỡ $p \times k$ gồm $p$ dòng lấy từ $M_A$ trong $D_S$. Mọi định thức con cấp $p$ của $P$ là định thức con cấp $p \gt r_1 = \operatorname{rank}(A)$ của $A$ nên đều bằng $0$. Theo bổ đề trên, tồn tại một dãy phép đổi chỗ dòng và cộng bội dòng biến $P$ thành ma trận có một dòng bằng $0$. Áp dụng đúng dãy phép biến đổi đó trên $p$ dòng tương ứng của $D_S$, giá trị định thức chỉ đổi dấu hoặc giữ nguyên (Tính chất 2.2 và 2.6 của Bài 1), còn định thức thu được có một dòng bằng $0$ nên bằng $0$. Vậy $D_S = 0$.
+- Nếu $q \geq r_2 + 1$: lập luận hoàn toàn tương tự với $q$ dòng lấy từ $M_B$, ta cũng có $D_S = 0$.
+
+Do mọi số hạng $D_S$ đều bằng $0$, suy ra $\det M = 0$. Vì $M$ là ma trận con cấp $k = r_1 + r_2 + 1$ bất kỳ của $A + B$, ta kết luận $\operatorname{rank}(A + B) \leq r_1 + r_2 = \operatorname{rank}(A) + \operatorname{rank}(B)$. $\blacksquare$
+
+</Proof>
+
+<Theorem>
+
+**Tính chất 1.2.4.** Cho $A$ cỡ $m \times p$ và $B$ cỡ $p \times n$ (sao cho tồn tại tích $AB$). Khi đó:
+
+1. $\operatorname{rank}(AB) \leq \min\{\operatorname{rank}(A),\, \operatorname{rank}(B)\}$.
+2. Nếu $A$ là ma trận vuông cấp $m$ không suy biến thì $\operatorname{rank}(AB) = \operatorname{rank}(B)$. Tương tự, nếu $B$ là ma trận vuông cấp $n$ không suy biến thì $\operatorname{rank}(AB) = \operatorname{rank}(A)$.
+
+</Theorem>
+
+<Proof>
+
+**Ý 1.** Trước hết ta chứng minh $\operatorname{rank}(AB) \leq \operatorname{rank}(B)$. Đặt $r = \operatorname{rank}(B)$. Nếu $r = 0$ thì $B = O$, suy ra $AB = O$ và $\operatorname{rank}(AB) = 0$. Nếu $r \geq \min\{m, n\}$ thì bất đẳng thức hiển nhiên đúng. Xét trường hợp $1 \leq r \lt \min\{m, n\}$ và đặt $k = r + 1$.
+
+Lấy một ma trận con cấp $k$ bất kỳ $M$ của $AB$, tạo bởi $k$ dòng $i_1 \lt \cdots \lt i_k$ và $k$ cột $j_1 \lt \cdots \lt j_k$. Với mỗi $u \in \{1, \dots, k\}$, phần tử $(u, v)$ của $M$ là $(AB)_{i_u j_v} = \sum_{s=1}^{p} a_{i_u s} b_{s j_v}$. Gọi $b'_s = (b_{s j_1}, \dots, b_{s j_k})$ là đoạn dòng $s$ của $B$ trên $k$ cột đã chọn. Khi đó dòng thứ $u$ của $M$ là $\sum_{s=1}^{p} a_{i_u s} b'_s$. Áp dụng Tính chất 2.4 và 2.3 của định thức lần lượt cho cả $k$ dòng của $M$:
+
+$$
+\det M = \sum_{s_1=1}^{p} \cdots \sum_{s_k=1}^{p} a_{i_1 s_1} \cdots a_{i_k s_k} \det \begin{bmatrix} b'_{s_1} \\ \vdots \\ b'_{s_k} \end{bmatrix}.
+$$
+
+Xét từng định thức ở vế phải:
+
+- Nếu trong bộ $(s_1, \dots, s_k)$ có hai chỉ số bằng nhau thì định thức có hai dòng giống nhau nên bằng $0$ (Tính chất 2.5 của Bài 1).
+- Nếu $s_1, \dots, s_k$ đôi một phân biệt thì bằng cách sắp xếp lại các dòng theo thứ tự chỉ số tăng dần (chỉ đổi dấu định thức), ta thu được một định thức con cấp $k = r + 1$ của $B$. Vì $\operatorname{rank}(B) = r$, mọi định thức con cấp $r + 1$ của $B$ đều bằng $0$.
+
+Do đó mọi số hạng trong tổng đều bằng $0$, suy ra $\det M = 0$. Vậy $\operatorname{rank}(AB) \leq r = \operatorname{rank}(B)$.
+
+Tiếp theo, áp dụng kết quả vừa chứng minh cho cặp ma trận $B^T, A^T$ kết hợp với Tính chất 1.2.1 và đẳng thức $(AB)^T = B^T A^T$:
+
+$$
+\operatorname{rank}(AB) = \operatorname{rank}\big((AB)^T\big) = \operatorname{rank}(B^T A^T) \leq \operatorname{rank}(A^T) = \operatorname{rank}(A).
+$$
+
+Kết hợp hai bất đẳng thức, ta có $\operatorname{rank}(AB) \leq \min\{\operatorname{rank}(A), \operatorname{rank}(B)\}$.
+
+**Ý 2.** Giả sử $A$ là ma trận vuông cấp $m$ không suy biến ($\det A \neq 0$). Gọi $A_{ij}$ là phần bù đại số của phần tử $(A)_{ij}$ và xét ma trận phụ hợp $\operatorname{adj}(A)$ có phần tử ở vị trí $(i, j)$ bằng $A_{ji}$. Với mọi $i, l \in \{1, \dots, m\}$, phần tử ở vị trí $(i, l)$ của tích $\operatorname{adj}(A) \cdot A$ là
+
+$$
+\sum_{s=1}^{m} A_{si} a_{sl}.
+$$
+
+- Khi $i = l$, tổng trên chính là khai triển Laplace của $\det A$ theo cột $i$, nên bằng $\det A$.
+- Khi $i \neq l$, tổng trên là khai triển Laplace theo cột $i$ của ma trận nhận được từ $A$ bằng cách thay cột $i$ bởi cột $l$; ma trận này có hai cột giống nhau nên định thức bằng $0$.
+
+Vậy $\operatorname{adj}(A) \cdot A = (\det A)\,I_m$. Đặt $C = \dfrac{1}{\det A}\operatorname{adj}(A)$, ta có $CA = I_m$, do đó $B = I_m B = (CA)B = C(AB)$. Áp dụng Ý 1 hai lần:
+
+$$
+\operatorname{rank}(B) = \operatorname{rank}\big(C(AB)\big) \leq \operatorname{rank}(AB) \leq \operatorname{rank}(B).
+$$
+
+Suy ra $\operatorname{rank}(AB) = \operatorname{rank}(B)$. Nếu $B$ là ma trận vuông không suy biến thì áp dụng kết quả trên cho $(AB)^T = B^T A^T$ (lưu ý $\det B^T = \det B \neq 0$) và Tính chất 1.2.1, ta được $\operatorname{rank}(AB) = \operatorname{rank}(B^T A^T) = \operatorname{rank}(A^T) = \operatorname{rank}(A)$. $\blacksquare$
+
+</Proof>
+
+## 2. Tìm hạng của ma trận bằng phương pháp định thức
+
+### 2.1. Thuật toán định thức bao quanh
+
+<Theorem>
+
+**Định lý định thức bao quanh.** Cho $A$ là ma trận cỡ $m \times n$ ($A \neq O$) và $D_k$ là một định thức con cấp $k$ khác $0$ của $A$ ($1 \leq k \lt \min\{m, n\}$). Nếu **mọi** định thức con cấp $k + 1$ của $A$ chứa $D_k$ (gọi là các định thức con bao quanh $D_k$) đều bằng $0$, thì $\operatorname{rank}(A) = k$.
+
+</Theorem>
+
+<Proof>
+
+Bằng cách đổi thứ tự các dòng và các cột (không làm thay đổi hạng hay tính bằng $0$ của các định thức con), không mất tính tổng quát ta giả sử $D_k$ nằm trên giao của $k$ dòng đầu $d_1, \dots, d_k$ và $k$ cột đầu $c_1, \dots, c_k$.
+
+Lấy một dòng bất kỳ $d_i$ với $i \gt k$. Với mỗi chỉ số cột $j \in \{1, \dots, n\}$, xét định thức cấp $k + 1$:
+
+$$
+\Delta_{i, j} = \begin{vmatrix} a_{11} & \cdots & a_{1k} & a_{1j} \\ \vdots & \ddots & \vdots & \vdots \\ a_{k1} & \cdots & a_{kk} & a_{kj} \\ a_{i1} & \cdots & a_{ik} & a_{ij} \end{vmatrix}.
+$$
+
+Ta có $\Delta_{i, j} = 0$ với mọi $j \in \{1, \dots, n\}$: thật vậy, nếu $j \leq k$ thì định thức có hai cột trùng nhau; nếu $j \gt k$ thì $\Delta_{i, j}$ là một định thức con cấp $k + 1$ bao quanh $D_k$, nên bằng $0$ theo giả thiết.
+
+Khai triển $\Delta_{i, j}$ theo cột cuối (Định lý Laplace):
+
+$$
+\sum_{t=1}^{k} (-1)^{t + k + 1} M_{i, t}\, a_{tj} + D_k\, a_{ij} = 0,
+$$
+
+trong đó $M_{i, t}$ là định thức con cấp $k$ tạo bởi $k$ dòng $\{1, \dots, k, i\} \setminus \{t\}$ và $k$ cột đầu $1, \dots, k$. Điểm then chốt là các số $M_{i, t}$ **không phụ thuộc vào $j$**. Vì $D_k \neq 0$, chia hai vế cho $D_k$ và đặt $\alpha_{it} = (-1)^{t + k} \dfrac{M_{i, t}}{D_k}$, ta thu được
+
+$$
+a_{ij} = \sum_{t=1}^{k} \alpha_{it}\, a_{tj} \qquad (\forall j = 1, \dots, n),
+$$
+
+nghĩa là mọi dòng $d_i$ ($i \gt k$) đều là tổ hợp tuyến tính của $k$ dòng đầu $d_1, \dots, d_k$.
+
+Bây giờ xét một ma trận con cấp $k + 1$ bất kỳ $M$ của $A$. Thay mỗi dòng $d_i$ ($i \gt k$) xuất hiện trong $M$ bằng tổ hợp tuyến tính $\sum_{t=1}^{k} \alpha_{it} d_t$ rồi khai triển bằng tính đa tuyến tính (Tính chất 2.3 và 2.4 của Bài 1), ta biểu diễn $\det M$ thành tổ hợp tuyến tính của các định thức cấp $k + 1$ mà toàn bộ $k + 1$ dòng của chúng đều lấy từ tập $k$ dòng $\{d_1, \dots, d_k\}$. Theo nguyên lý Dirichlet, mỗi định thức như vậy có ít nhất hai dòng trùng nhau nên bằng $0$ (Tính chất 2.5 của Bài 1). Suy ra $\det M = 0$ với mọi ma trận con cấp $k + 1$ của $A$. Vì $D_k \neq 0$, theo định nghĩa ta kết luận $\operatorname{rank}(A) = k$. $\blacksquare$
+
+</Proof>
+
+<Remark>
+
+**Thuật toán tìm hạng bằng định thức (cho $A$ cỡ $m \times n$, $A \neq O$).**
+
+1. **Bước 1:** Tìm một định thức con cấp $k$ khác $0$ của $A$ (chọn $k$ càng lớn càng tốt). Giả sử định thức con đó là $D_k$.
+2. **Bước 2:** Xét tất cả các định thức con cấp $k + 1$ của $A$ chứa $D_k$. Có ba khả năng xảy ra:
+   - Không có định thức con cấp $k + 1$ nào của $A$ (khi $k = \min\{m, n\}$): kết luận $\operatorname{rank}(A) = k = \min\{m, n\}$, thuật toán kết thúc.
+   - Mọi định thức con cấp $k + 1$ chứa $D_k$ đều bằng $0$: theo Định lý định thức bao quanh, kết luận $\operatorname{rank}(A) = k$, thuật toán kết thúc.
+   - Tồn tại một định thức con cấp $k + 1$ là $D_{k+1}$ chứa $D_k$ sao cho $D_{k+1} \neq 0$: lặp lại Bước 2 với $D_{k+1}$ thay cho $D_k$ cho đến khi rơi vào một trong hai trường hợp đầu.
+
+</Remark>
+
+### 2.2. Ví dụ
+
+<Example>
+
+**Ví dụ 2.1.**
+
+**Đề bài.** Tìm hạng của ma trận sau bằng phương pháp định thức:
+
+$$
+A = \begin{bmatrix} 1 & 2 & 2 & 1 & 4 \\ -1 & 1 & 1 & 1 & 3 \\ 1 & 3 & 3 & 2 & 2 \\ 2 & 1 & 1 & 0 & 1 \end{bmatrix}.
+$$
+
+**Lời giải.**
+
+**Bước 1.** Chọn định thức con cấp $2$ tạo bởi hai dòng đầu và hai cột đầu của $A$:
+
+$$
+D_2 = \begin{vmatrix} 1 & 2 \\ -1 & 1 \end{vmatrix} = 1 - (-2) = 3 \neq 0.
+$$
+
+**Bước 2.** Xét các định thức con cấp $3$ của $A$ bao quanh $D_2$. Chọn định thức con tạo bởi các dòng $1, 2, 3$ và các cột $1, 2, 4$:
+
+$$
+D_3 = \begin{vmatrix} 1 & 2 & 1 \\ -1 & 1 & 1 \\ 1 & 3 & 2 \end{vmatrix} = 1(2 - 3) - 2(-2 - 1) + 1(-3 - 1) = -1 + 6 - 4 = 1 \neq 0.
+$$
+
+**Bước 3.** Xét tất cả các định thức con cấp $4$ của $A$ chứa $D_3$. Vì $A$ có $4$ dòng và $5$ cột, có đúng hai định thức con cấp $4$ bao quanh $D_3$ (tạo bởi cả $4$ dòng cùng các cột $1, 2, 3, 4$ hoặc $1, 2, 4, 5$):
+
+$$
+D_{4,1} = \begin{vmatrix} 1 & 2 & 2 & 1 \\ -1 & 1 & 1 & 1 \\ 1 & 3 & 3 & 2 \\ 2 & 1 & 1 & 0 \end{vmatrix}, \qquad D_{4,2} = \begin{vmatrix} 1 & 2 & 1 & 4 \\ -1 & 1 & 1 & 3 \\ 1 & 3 & 2 & 2 \\ 2 & 1 & 0 & 1 \end{vmatrix}.
+$$
+
+Nhận xét rằng trên toàn bộ ma trận $A$, dòng $4$ thỏa mãn $d_4 = d_1 - d_2$, vì
+
+$$
+(1 - (-1),\; 2 - 1,\; 2 - 1,\; 1 - 1,\; 4 - 3) = (2, 1, 1, 0, 1) = d_4.
+$$
+
+Theo Tính chất 2.5 của Bài 1, cả hai định thức $D_{4,1}$ và $D_{4,2}$ đều bằng $0$ (ngoài ra $D_{4,1}$ còn có hai cột $2$ và $3$ giống nhau).
+
+Vì $D_3 \neq 0$ và mọi định thức con cấp $4$ bao quanh $D_3$ đều bằng $0$, ta kết luận $\operatorname{rank}(A) = 3$.
+
+</Example>
+
+<Remark>
+
+Việc tìm hạng bằng phương pháp định thức đòi hỏi tính nhiều định thức con khi cỡ ma trận lớn. Trong thực hành, ta thường dùng phương pháp phép biến đổi sơ cấp (phương pháp Gauss) ở Mục 3.
+
+</Remark>
+
+## 3. Tìm hạng của ma trận bằng phép biến đổi sơ cấp (Phương pháp Gauss)
+
+### 3.1. Ma trận bậc thang
+
+<Definition>
+
+**Ma trận bậc thang.** Ma trận $A$ cỡ $m \times n$ khác không gọi là một **ma trận bậc thang** nếu tồn tại số tự nhiên $r$ ($1 \leq r \leq \min\{m, n\}$) thỏa mãn hai điều kiện sau:
+
+1. $r$ dòng đầu của $A$ khác không; các dòng từ thứ $r + 1$ trở đi (nếu có) đều bằng $0$.
+2. Với mỗi dòng thứ $k$ ($1 \leq k \leq r$), gọi $(A)_{k i_k}$ là phần tử đầu tiên khác $0$ tính từ trái sang phải của dòng $k$; khi đó chỉ số cột tăng ngặt:
+
+$$
+i_1 \lt i_2 \lt \cdots \lt i_r.
+$$
+
+Các phần tử $(A)_{k i_k}$ gọi là các **phần tử được đánh dấu** (hay **phần tử chốt**), và các cột $i_1, i_2, \dots, i_r$ gọi là các **cột đánh dấu** (hay **cột chốt**). Nói cách khác, đi từ trên xuống dưới, các phần tử chốt lùi dần sang phải:
+
+$$
+A = \begin{bmatrix}
+0 & \cdots & 0 & a_{1 i_1}^* & \cdots & \cdots & \cdots & \cdots & \cdots \\
+0 & \cdots & 0 & 0 & \cdots & a_{2 i_2}^* & \cdots & \cdots & \cdots \\
+\vdots & & \vdots & \vdots & & \vdots & \ddots & & \vdots \\
+0 & \cdots & 0 & 0 & \cdots & 0 & \cdots & a_{r i_r}^* & \cdots \\
+0 & \cdots & 0 & 0 & \cdots & 0 & \cdots & 0 & \cdots \\
+\vdots & & \vdots & \vdots & & \vdots & & \vdots & \\
+0 & \cdots & 0 & 0 & \cdots & 0 & \cdots & 0 & \cdots
+\end{bmatrix}.
+$$
+
+</Definition>
+
+<Theorem>
+
+**Hạng của ma trận bậc thang.** Nếu $A$ là ma trận bậc thang có $r$ dòng khác không thì $\operatorname{rank}(A) = r$.
+
+</Theorem>
+
+<Proof>
+
+Xét định thức con cấp $r$ của $A$ tạo bởi $r$ dòng đầu và $r$ cột chốt $i_1 \lt i_2 \lt \cdots \lt i_r$. Vì $i_1 \lt \cdots \lt i_r$ và mọi phần tử nằm bên trái $(A)_{k i_k}$ trên dòng $k$ đều bằng $0$, ma trận con này là ma trận tam giác trên với các phần tử trên đường chéo chính là $(A)_{1 i_1}, (A)_{2 i_2}, \dots, (A)_{r i_r}$ đều khác $0$. Theo Tính chất 3.3 của Bài 1:
+
+$$
+D_r = \begin{vmatrix}
+(A)_{1 i_1} & \cdots & \cdots & \cdots \\
+0 & (A)_{2 i_2} & \cdots & \cdots \\
+\vdots & \vdots & \ddots & \vdots \\
+0 & 0 & \cdots & (A)_{r i_r}
+\end{vmatrix} = (A)_{1 i_1}(A)_{2 i_2}\cdots(A)_{r i_r} \neq 0.
+$$
+
+Mặt khác, nếu $r \lt \min\{m, n\}$ thì mọi định thức con cấp lớn hơn $r$ của $A$ lấy ít nhất $r + 1$ dòng của $A$, nên chắc chắn chứa ít nhất một dòng thuộc nhóm các dòng từ $r + 1$ đến $m$ (toàn số $0$), do đó bằng $0$. Theo định nghĩa, $\operatorname{rank}(A) = r$. $\blacksquare$
+
+</Proof>
+
+<Example>
+
+**Ví dụ 3.1.** Hai ma trận dưới đây đều là ma trận bậc thang (các phần tử chốt được đánh dấu $*$):
+
+$$
+A = \begin{bmatrix}
+0 & 1^* & 2 & 0 & 0 & 3 & 4 & 0 \\
+0 & 0 & 0 & 3^* & 4 & -1 & 0 & 0 \\
+0 & 0 & 0 & 0 & 1^* & 0 & 0 & 0 \\
+0 & 0 & 0 & 0 & 0 & 0 & 2^* & 3 \\
+0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+0 & 0 & 0 & 0 & 0 & 0 & 0 & 0
+\end{bmatrix}, \qquad
+B = \begin{bmatrix}
+1^* & 0 & 0 & 0 & 0 & 0 & 0 \\
+0 & -1^* & 2 & 0 & 0 & 3 & 4 \\
+0 & 0 & 0 & 0 & 3^* & 0 & 0 \\
+0 & 0 & 0 & 0 & 0 & 4^* & 1 \\
+0 & 0 & 0 & 0 & 0 & 0 & 5^*
+\end{bmatrix}.
+$$
+
+Ma trận $A$ có các phần tử chốt ở các cột $2 \lt 4 \lt 5 \lt 7$ (bốn dòng khác không), nên $\operatorname{rank}(A) = 4$. Ma trận $B$ có các phần tử chốt ở các cột $1 \lt 2 \lt 5 \lt 6 \lt 7$ (năm dòng khác không), nên $\operatorname{rank}(B) = 5$.
+
+</Example>
+
+### 3.2. Phép biến đổi sơ cấp trên ma trận
+
+<Definition>
+
+**Phép biến đổi sơ cấp.** Ba phép biến đổi sau gọi là các **phép biến đổi sơ cấp trên dòng** của một ma trận:
+
+1. Đổi chỗ hai dòng cho nhau ($d_p \leftrightarrow d_q$, với $p \neq q$).
+2. Nhân một dòng với một số $k \neq 0$ ($d_p \to k\,d_p$).
+3. Nhân một dòng với một số $k$ bất kỳ rồi cộng vào dòng khác ($d_q \to d_q + k\,d_p$, với $q \neq p$).
+
+Thay “dòng” bằng “cột”, ta được ba **phép biến đổi sơ cấp trên cột**: $c_p \leftrightarrow c_q$, $c_p \to k\,c_p$ ($k \neq 0$) và $c_q \to c_q + k\,c_p$ ($q \neq p$).
+
+</Definition>
+
+### 3.3. Cơ sở lý thuyết và thuật toán Gauss đưa về dạng bậc thang
+
+<Theorem>
+
+**Định lý cơ sở của phương pháp Gauss.**
+
+1. Các phép biến đổi sơ cấp trên dòng và trên cột không làm thay đổi hạng của ma trận.
+2. Mọi ma trận $A \neq O$ đều đưa được về dạng bậc thang sau một số hữu hạn các phép biến đổi sơ cấp trên dòng.
+
+</Theorem>
+
+<Proof>
+
+**Ý 1.** Xét ma trận $A$ cỡ $m \times n$. Mỗi phép biến đổi sơ cấp trên dòng của $A$ tương ứng với phép nhân bên trái $EA$, trong đó $E$ là ma trận vuông cấp $m$ nhận được từ ma trận đơn vị $I_m$ bằng đúng phép biến đổi sơ cấp đó:
+
+- Nếu là phép đổi chỗ $d_p \leftrightarrow d_q$ ($p \neq q$): theo Tính chất 2.2 của Bài 1, $\det E = -\det I_m = -1 \neq 0$.
+- Nếu là phép nhân $d_p \to k\,d_p$ ($k \neq 0$): theo Tính chất 2.3 của Bài 1, $\det E = k \det I_m = k \neq 0$.
+- Nếu là phép cộng $d_q \to d_q + k\,d_p$ ($q \neq p$): theo Tính chất 2.6 của Bài 1, $\det E = \det I_m = 1 \neq 0$.
+
+Trong cả ba trường hợp, $E$ là ma trận vuông không suy biến. Theo Tính chất 1.2.4(2), $\operatorname{rank}(EA) = \operatorname{rank}(A)$.
+
+Đối với phép biến đổi sơ cấp trên cột: thực hiện phép biến đổi sơ cấp trên cột của $A$ cho kết quả là $(E A^T)^T$, trong đó $E$ là ma trận sơ cấp vuông cấp $n$ không suy biến ứng với phép biến đổi dòng tương ứng trên $A^T$. Áp dụng Tính chất 1.2.1 và kết quả vừa chứng minh:
+
+$$
+\operatorname{rank}\big((EA^T)^T\big) = \operatorname{rank}(EA^T) = \operatorname{rank}(A^T) = \operatorname{rank}(A).
+$$
+
+**Ý 2.** Ta chứng minh bằng quy nạp theo số dòng $m$ (đồng thời thu được thuật toán Gauss). Nếu $m = 1$ và $A \neq O$, bản thân $A$ đã là ma trận bậc thang. Giả sử khẳng định đúng với mọi ma trận có ít hơn $m$ dòng ($m \geq 2$). Xét ma trận $A$ cỡ $m \times n$ ($A \neq O$). Gọi $j_1$ là cột đầu tiên tính từ trái sang phải có ít nhất một phần tử khác $0$. Đổi dòng chứa phần tử khác $0$ đó lên dòng $1$, ta được $a'_{1 j_1} \neq 0$. Với mỗi $i = 2, \dots, m$, thực hiện $d_i \to d_i - \dfrac{a'_{i j_1}}{a'_{1 j_1}} d_1$ để khử toàn bộ cột $j_1$ từ dòng $2$ trở xuống:
+
+$$
+A_1 = \begin{bmatrix}
+0 & \cdots & 0 & a'_{1 j_1} & a'_{1, j_1+1} & \cdots & a'_{1n} \\
+0 & \cdots & 0 & 0 & b_{2, j_1+1} & \cdots & b_{2n} \\
+\vdots & & \vdots & \vdots & \vdots & & \vdots \\
+0 & \cdots & 0 & 0 & b_{m, j_1+1} & \cdots & b_{mn}
+\end{bmatrix}.
+$$
+
+Xét ma trận con $B$ cỡ $(m-1) \times (n - j_1)$ nằm từ dòng $2$ đến dòng $m$ và từ cột $j_1 + 1$ đến cột $n$. Nếu $j_1 = n$ hoặc $B = O$ thì $A_1$ đã là ma trận bậc thang. Nếu $B \neq O$, theo giả thiết quy nạp, một dãy hữu hạn các phép biến đổi sơ cấp trên $m - 1$ dòng của $B$ đưa $B$ về dạng bậc thang. Thực hiện đúng dãy phép biến đổi đó trên các dòng $2, \dots, m$ của $A_1$ (không làm thay đổi các số $0$ ở $j_1$ cột đầu của các dòng này), ta thu được ma trận bậc thang với cột chốt đầu tiên là $j_1$ nhỏ hơn ngặt mọi cột chốt của $B$. $\blacksquare$
+
+</Proof>
+
+<Remark>
+
+**Thuật toán Gauss tìm hạng của ma trận $A \neq O$:**
+
+1. Dùng các phép biến đổi sơ cấp (chủ yếu trên dòng; có thể kết hợp biến đổi trên cột khi có tham số) đưa $A$ về ma trận bậc thang $A'$.
+2. Đếm số dòng khác không $r$ của $A'$ và kết luận $\operatorname{rank}(A) = \operatorname{rank}(A') = r$.
+
+Kỹ năng đưa ma trận về dạng bậc thang không chỉ dùng để tìm hạng mà còn là công cụ nền tảng cho các bài ma trận khả nghịch và hệ phương trình tuyến tính.
+
+</Remark>
+
+### 3.4. Các ví dụ
+
+<Example>
+
+**Ví dụ 3.2.**
+
+**Đề bài.** Tìm hạng của ma trận
+
+$$
+A = \begin{bmatrix} 0 & 1 & 3 & 4 & 6 \\ 1 & -3 & 4 & 5 & 2 \\ -3 & 5 & -2 & -3 & -4 \\ -2 & 3 & 5 & 6 & 4 \end{bmatrix}.
+$$
+
+**Lời giải.** Ta dùng các phép biến đổi sơ cấp trên dòng để đưa $A$ về dạng bậc thang:
+
+$$
+\begin{aligned}
+A &\xrightarrow{d_1 \leftrightarrow d_2}
+\begin{bmatrix} 1 & -3 & 4 & 5 & 2 \\ 0 & 1 & 3 & 4 & 6 \\ -3 & 5 & -2 & -3 & -4 \\ -2 & 3 & 5 & 6 & 4 \end{bmatrix}
+\xrightarrow{\substack{d_3 \to d_3 + 3d_1 \\ d_4 \to d_4 + 2d_1}}
+\begin{bmatrix} 1 & -3 & 4 & 5 & 2 \\ 0 & 1 & 3 & 4 & 6 \\ 0 & -4 & 10 & 12 & 2 \\ 0 & -3 & 13 & 16 & 8 \end{bmatrix} \\
+&\xrightarrow{\substack{d_3 \to d_3 + 4d_2 \\ d_4 \to d_4 + 3d_2}}
+\begin{bmatrix} 1 & -3 & 4 & 5 & 2 \\ 0 & 1 & 3 & 4 & 6 \\ 0 & 0 & 22 & 28 & 26 \\ 0 & 0 & 22 & 28 & 26 \end{bmatrix}
+\xrightarrow{d_4 \to d_4 - d_3}
+\begin{bmatrix} 1 & -3 & 4 & 5 & 2 \\ 0 & 1 & 3 & 4 & 6 \\ 0 & 0 & 22 & 28 & 26 \\ 0 & 0 & 0 & 0 & 0 \end{bmatrix}.
+\end{aligned}
+$$
+
+Ma trận bậc thang cuối cùng có $3$ dòng khác không. Vậy $\operatorname{rank}(A) = 3$.
+
+**Lưu ý đính chính:** ở Ví dụ 3.4.1 trong giáo trình gốc, hai ký hiệu mũi tên ở các bước cuối bị in nhầm thành $d_3 \leftrightarrow 4d_2 + d_3$ và $d_4 \to -d_1 + d_4$ (thực tế phải là $d_3 \to d_3 + 4d_2$ và $d_4 \to d_4 - d_3$).
+
+</Example>
+
+<Example>
+
+**Ví dụ 3.3.**
+
+**Đề bài.** Tìm hạng của ma trận vuông cấp $n$ ($n \geq 2$) theo tham số $a \in \mathbb{K}$:
+
+$$
+B = \begin{bmatrix}
+a & 1 & 1 & \cdots & 1 \\
+1 & a & 1 & \cdots & 1 \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+1 & 1 & 1 & \cdots & a
+\end{bmatrix}.
+$$
+
+**Lời giải.**
+
+**Bước 1.** Thực hiện phép biến đổi sơ cấp trên cột $c_1 \to c_1 + c_2 + \cdots + c_n$, rồi trên dòng $d_i \to d_i - d_1$ với $i = 2, \dots, n$:
+
+$$
+B \xrightarrow{c_1 \to c_1 + \cdots + c_n}
+\begin{bmatrix}
+a+n-1 & 1 & 1 & \cdots & 1 \\
+a+n-1 & a & 1 & \cdots & 1 \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+a+n-1 & 1 & 1 & \cdots & a
+\end{bmatrix}
+\xrightarrow{\substack{d_i \to d_i - d_1 \\ (i = 2, \dots, n)}}
+\begin{bmatrix}
+a+n-1 & 1 & 1 & \cdots & 1 \\
+0 & a-1 & 0 & \cdots & 0 \\
+0 & 0 & a-1 & \cdots & 0 \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+0 & 0 & 0 & \cdots & a-1
+\end{bmatrix} = C.
+$$
+
+**Bước 2.** Biện luận theo $a$ (vì $n \geq 2$ nên $1 - n \neq 1$):
+
+1. Nếu $a \neq 1$ và $a \neq 1 - n$: khi đó $a + n - 1 \neq 0$ và $a - 1 \neq 0$, nên $C$ là ma trận bậc thang có $n$ dòng khác không. Vậy $\operatorname{rank}(B) = \operatorname{rank}(C) = n$.
+2. Nếu $a = 1$: khi đó $a + n - 1 = n \neq 0$ và $a - 1 = 0$, nên $C$ là ma trận bậc thang chỉ có $1$ dòng khác không (dòng $1$). Vậy $\operatorname{rank}(B) = \operatorname{rank}(C) = 1$.
+3. Nếu $a = 1 - n$: khi đó $a + n - 1 = 0$ và $a - 1 = -n \neq 0$, nên
+
+$$
+C = \begin{bmatrix}
+0 & 1 & 1 & \cdots & 1 \\
+0 & -n & 0 & \cdots & 0 \\
+0 & 0 & -n & \cdots & 0 \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+0 & 0 & 0 & \cdots & -n
+\end{bmatrix}.
+$$
+
+Cột $1$ của $C$ toàn số $0$ nên $\det C = 0$, suy ra $\operatorname{rank}(C) \leq n - 1$. Mặt khác, định thức con cấp $n - 1$ tạo bởi $n - 1$ dòng cuối và $n - 1$ cột cuối là
+
+$$
+D_{n-1} = \begin{vmatrix}
+-n & 0 & \cdots & 0 \\
+0 & -n & \cdots & 0 \\
+\vdots & \vdots & \ddots & \vdots \\
+0 & 0 & \cdots & -n
+\end{vmatrix} = (-n)^{n-1} \neq 0.
+$$
+
+Do đó $\operatorname{rank}(B) = \operatorname{rank}(C) = n - 1$. (Ta cũng có thể thực hiện $d_1 \to d_1 + \dfrac{1}{n}(d_2 + \cdots + d_n)$ để khử dòng $1$ thành dòng $0$ rồi đẩy xuống dòng cuối, thu được ma trận bậc thang có đúng $n - 1$ dòng khác không.)
+
+**Kết luận (với $n \geq 2$):** $\operatorname{rank}(B) = n$ khi $a \notin \{1,\, 1 - n\}$; $\operatorname{rank}(B) = 1$ khi $a = 1$; $\operatorname{rank}(B) = n - 1$ khi $a = 1 - n$. (Nếu $n = 1$ thì $B = [a]$, có hạng $1$ khi $a \neq 0$ và $0$ khi $a = 0$.)
+
+</Example>
+
+## 4. Bài tập
+
+<Exercise>
+
+**Bài tập 1.**
+
+**Đề bài.** Tìm hạng của ma trận
+
+$$
+A = \begin{bmatrix} 4 & 3 & -5 & 2 & 3 \\ 8 & 6 & -7 & 4 & 2 \\ 4 & 3 & -8 & 2 & 7 \\ 8 & 6 & -1 & 4 & -6 \end{bmatrix}.
+$$
+
+**Gợi ý.** Dùng dòng $1$ để khử cột $1$ (sẽ đồng thời triệt tiêu luôn cột $2$ và cột $4$ ở ba dòng dưới).
+
+**Lời giải.** Biến đổi sơ cấp trên dòng đưa $A$ về dạng bậc thang:
+
+$$
+A \xrightarrow{\substack{d_2 \to d_2 - 2d_1 \\ d_3 \to d_3 - d_1 \\ d_4 \to d_4 - 2d_1}}
+\begin{bmatrix} 4 & 3 & -5 & 2 & 3 \\ 0 & 0 & 3 & 0 & -4 \\ 0 & 0 & -3 & 0 & 4 \\ 0 & 0 & 9 & 0 & -12 \end{bmatrix}
+\xrightarrow{\substack{d_3 \to d_3 + d_2 \\ d_4 \to d_4 - 3d_2}}
+\begin{bmatrix} 4 & 3 & -5 & 2 & 3 \\ 0 & 0 & 3 & 0 & -4 \\ 0 & 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 & 0 \end{bmatrix}.
+$$
+
+Ma trận bậc thang thu được có đúng $2$ dòng khác không (hai phần tử chốt nằm ở cột $1$ và cột $3$). Vậy $\operatorname{rank}(A) = 2$.
+
+**Lưu ý đính chính:** Trong lời giải gốc (BT 13), giáo trình biến đổi ra đúng ma trận bậc thang có $2$ dòng khác không nhưng kết luận nhầm là $\operatorname{rank}(A) = 3$ (và in nhầm ký hiệu bước hai là $d_3 \to -d_2 + d_3$ thay vì $d_3 \to d_3 + d_2$). Kết quả đúng là $\operatorname{rank}(A) = 2$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 2.**
+
+**Đề bài.** Tìm hạng của ma trận
+
+$$
+A = \begin{bmatrix} 3 & -1 & 3 & 2 & 5 \\ 5 & -3 & 2 & 3 & 4 \\ 1 & -3 & 5 & 0 & 7 \\ 7 & -5 & 1 & 4 & 1 \end{bmatrix}.
+$$
+
+**Gợi ý.** Đưa dòng $3$ (có phần tử đầu bằng $1$) lên dòng $1$ để khử cột $1$ không xuất hiện phân số, sau đó rút gọn hệ số chung trước khi khử tiếp.
+
+**Lời giải.** Ta biến đổi sơ cấp trên dòng như sau:
+
+$$
+\begin{aligned}
+A &\xrightarrow{d_1 \leftrightarrow d_3}
+\begin{bmatrix} 1 & -3 & 5 & 0 & 7 \\ 5 & -3 & 2 & 3 & 4 \\ 3 & -1 & 3 & 2 & 5 \\ 7 & -5 & 1 & 4 & 1 \end{bmatrix}
+\xrightarrow{\substack{d_2 \to d_2 - 5d_1 \\ d_3 \to d_3 - 3d_1 \\ d_4 \to d_4 - 7d_1}}
+\begin{bmatrix} 1 & -3 & 5 & 0 & 7 \\ 0 & 12 & -23 & 3 & -31 \\ 0 & 8 & -12 & 2 & -16 \\ 0 & 16 & -34 & 4 & -48 \end{bmatrix} \\
+&\xrightarrow{\substack{d_2 \leftrightarrow d_3 \\ d_2 \to \frac{1}{2}d_2}}
+\begin{bmatrix} 1 & -3 & 5 & 0 & 7 \\ 0 & 4 & -6 & 1 & -8 \\ 0 & 12 & -23 & 3 & -31 \\ 0 & 16 & -34 & 4 & -48 \end{bmatrix}
+\xrightarrow{\substack{d_3 \to d_3 - 3d_2 \\ d_4 \to d_4 - 4d_2}}
+\begin{bmatrix} 1 & -3 & 5 & 0 & 7 \\ 0 & 4 & -6 & 1 & -8 \\ 0 & 0 & -5 & 0 & -7 \\ 0 & 0 & -10 & 0 & -16 \end{bmatrix} \\
+&\xrightarrow{d_4 \to d_4 - 2d_3}
+\begin{bmatrix} 1 & -3 & 5 & 0 & 7 \\ 0 & 4 & -6 & 1 & -8 \\ 0 & 0 & -5 & 0 & -7 \\ 0 & 0 & 0 & 0 & -2 \end{bmatrix}.
+\end{aligned}
+$$
+
+Ma trận bậc thang thu được có $4$ dòng khác không (các phần tử chốt nằm ở cột $1, 2, 3, 5$). Vậy $\operatorname{rank}(A) = 4$.
+
+**Lưu ý đính chính:** Trong lời giải gốc (BT 14), nhãn phép biến đổi ở dòng $4$ bị in nhầm là $d_4 \to -2d_1 + d_4$ thay vì $d_4 \to d_4 - 7d_1$, mặc dù kết quả tính ra dòng $(0, 16, -34, 4, -48)$ vẫn ứng với $d_4 - 7d_1$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 3.**
+
+**Đề bài.** Tìm hạng của ma trận
+
+$$
+A = \begin{bmatrix} 2 & 1 & 2 & 1 & 2 & 1 \\ 1 & 2 & 1 & 2 & 1 & 2 \\ 3 & 4 & 3 & 4 & 3 & 4 \\ 5 & 5 & 6 & 7 & 5 & 5 \end{bmatrix}.
+$$
+
+**Gợi ý.** Đổi chỗ dòng $1$ và dòng $2$ để lấy phần tử chốt bằng $1$ ở góc trên trái, sau đó khử dần theo cột $1$ và cột $2$.
+
+**Lời giải.** Ta biến đổi sơ cấp trên dòng:
+
+$$
+\begin{aligned}
+A &\xrightarrow{d_1 \leftrightarrow d_2}
+\begin{bmatrix} 1 & 2 & 1 & 2 & 1 & 2 \\ 2 & 1 & 2 & 1 & 2 & 1 \\ 3 & 4 & 3 & 4 & 3 & 4 \\ 5 & 5 & 6 & 7 & 5 & 5 \end{bmatrix}
+\xrightarrow{\substack{d_2 \to d_2 - 2d_1 \\ d_3 \to d_3 - 3d_1 \\ d_4 \to d_4 - 5d_1}}
+\begin{bmatrix} 1 & 2 & 1 & 2 & 1 & 2 \\ 0 & -3 & 0 & -3 & 0 & -3 \\ 0 & -2 & 0 & -2 & 0 & -2 \\ 0 & -5 & 1 & -3 & 0 & -5 \end{bmatrix} \\
+&\xrightarrow{d_2 \to -\frac{1}{3}d_2}
+\begin{bmatrix} 1 & 2 & 1 & 2 & 1 & 2 \\ 0 & 1 & 0 & 1 & 0 & 1 \\ 0 & -2 & 0 & -2 & 0 & -2 \\ 0 & -5 & 1 & -3 & 0 & -5 \end{bmatrix}
+\xrightarrow{\substack{d_3 \to d_3 + 2d_2 \\ d_4 \to d_4 + 5d_2}}
+\begin{bmatrix} 1 & 2 & 1 & 2 & 1 & 2 \\ 0 & 1 & 0 & 1 & 0 & 1 \\ 0 & 0 & 0 & 0 & 0 & 0 \\ 0 & 0 & 1 & 2 & 0 & 0 \end{bmatrix} \\
+&\xrightarrow{d_3 \leftrightarrow d_4}
+\begin{bmatrix} 1 & 2 & 1 & 2 & 1 & 2 \\ 0 & 1 & 0 & 1 & 0 & 1 \\ 0 & 0 & 1 & 2 & 0 & 0 \\ 0 & 0 & 0 & 0 & 0 & 0 \end{bmatrix}.
+\end{aligned}
+$$
+
+Ma trận bậc thang thu được có đúng $3$ dòng khác không. Vậy $\operatorname{rank}(A) = 3$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 4.**
+
+**Đề bài.** Tìm hạng của ma trận
+
+$$
+A = \begin{bmatrix} 2 & 1 & 1 & 1 \\ 1 & 3 & 1 & 1 \\ 1 & 1 & 4 & 1 \\ 1 & 1 & 1 & 5 \\ 1 & 2 & 3 & 4 \\ 1 & 1 & 1 & 1 \end{bmatrix}.
+$$
+
+**Gợi ý.** Lấy năm dòng đầu trừ đi dòng cuối $(1, 1, 1, 1)$ để tạo ngay khối đường chéo ở bốn dòng đầu.
+
+**Lời giải.** Thực hiện $d_i \to d_i - d_6$ với $i = 1, 2, 3, 4, 5$:
+
+$$
+A \xrightarrow{\substack{d_i \to d_i - d_6 \\ (i = 1, \dots, 5)}}
+\begin{bmatrix} 1 & 0 & 0 & 0 \\ 0 & 2 & 0 & 0 \\ 0 & 0 & 3 & 0 \\ 0 & 0 & 0 & 4 \\ 0 & 1 & 2 & 3 \\ 1 & 1 & 1 & 1 \end{bmatrix}.
+$$
+
+Khử hoàn toàn dòng $5$ và dòng $6$ bằng bốn dòng đầu qua phép biến đổi $d_5 \to d_5 - \dfrac{1}{2}d_2 - \dfrac{2}{3}d_3 - \dfrac{3}{4}d_4$ và $d_6 \to d_6 - d_1 - \dfrac{1}{2}d_2 - \dfrac{1}{3}d_3 - \dfrac{1}{4}d_4$:
+
+$$
+\longrightarrow
+\begin{bmatrix} 1 & 0 & 0 & 0 \\ 0 & 2 & 0 & 0 \\ 0 & 0 & 3 & 0 \\ 0 & 0 & 0 & 4 \\ 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 \end{bmatrix}.
+$$
+
+Ma trận bậc thang cuối cùng có $4$ dòng khác không. Vậy $\operatorname{rank}(A) = 4$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 5.**
+
+**Đề bài.** Tìm hạng của ma trận sau theo tham số $a \in \mathbb{K}$:
+
+$$
+A = \begin{bmatrix} 3 & 1 & 1 & 4 \\ a & 4 & 10 & 1 \\ 1 & 7 & 17 & 3 \\ 2 & 2 & 4 & 3 \end{bmatrix}.
+$$
+
+**Gợi ý.** Đưa dòng $3$ (có phần tử đầu là $1$) lên dòng $1$ và đẩy dòng chứa tham số $a$ xuống dòng cuối để biện luận ở bước sau cùng.
+
+**Lời giải.** Ta biến đổi sơ cấp trên dòng để đưa dòng chứa tham số $a$ xuống cuối:
+
+$$
+\begin{aligned}
+A &\xrightarrow{\substack{d_1 \leftrightarrow d_3 \\ d_2 \leftrightarrow d_4}}
+\begin{bmatrix} 1 & 7 & 17 & 3 \\ 2 & 2 & 4 & 3 \\ 3 & 1 & 1 & 4 \\ a & 4 & 10 & 1 \end{bmatrix}
+\xrightarrow{\substack{d_2 \to d_2 - 2d_1 \\ d_3 \to d_3 - 3d_1 \\ d_4 \to d_4 - a\,d_1}}
+\begin{bmatrix} 1 & 7 & 17 & 3 \\ 0 & -12 & -30 & -3 \\ 0 & -20 & -50 & -5 \\ 0 & 4 - 7a & 10 - 17a & 1 - 3a \end{bmatrix} \\
+&\xrightarrow{d_2 \to -\frac{1}{3}d_2}
+\begin{bmatrix} 1 & 7 & 17 & 3 \\ 0 & 4 & 10 & 1 \\ 0 & -20 & -50 & -5 \\ 0 & 4 - 7a & 10 - 17a & 1 - 3a \end{bmatrix}
+\xrightarrow{\substack{d_3 \to d_3 + 5d_2 \\ d_4 \to d_4 - d_2}}
+\begin{bmatrix} 1 & 7 & 17 & 3 \\ 0 & 4 & 10 & 1 \\ 0 & 0 & 0 & 0 \\ 0 & -7a & -17a & -3a \end{bmatrix} \\
+&\xrightarrow{d_4 \to d_4 + \frac{7a}{4}d_2}
+\begin{bmatrix} 1 & 7 & 17 & 3 \\ 0 & 4 & 10 & 1 \\ 0 & 0 & 0 & 0 \\ 0 & 0 & \frac{a}{2} & -\frac{5a}{4} \end{bmatrix}
+\xrightarrow{d_3 \leftrightarrow d_4}
+\begin{bmatrix} 1 & 7 & 17 & 3 \\ 0 & 4 & 10 & 1 \\ 0 & 0 & \frac{a}{2} & -\frac{5a}{4} \\ 0 & 0 & 0 & 0 \end{bmatrix}.
+\end{aligned}
+$$
+
+Từ ma trận bậc thang cuối cùng, ta biện luận theo $a$:
+
+- Nếu $a \neq 0$: ta có $\dfrac{a}{2} \neq 0$, nên ma trận có $3$ dòng khác không. Vậy $\operatorname{rank}(A) = 3$.
+- Nếu $a = 0$: dòng $3$ trở thành $(0, 0, 0, 0)$, nên ma trận chỉ còn $2$ dòng khác không. Vậy $\operatorname{rank}(A) = 2$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 6.**
+
+**Đề bài.** Tìm hạng của ma trận sau theo tham số $a \in \mathbb{K}$:
+
+$$
+A = \begin{bmatrix} -1 & 2 & 1 & -1 & 1 \\ a & -1 & 1 & -1 & -1 \\ 1 & a & 0 & 1 & 1 \\ 1 & 2 & 2 & -1 & 1 \end{bmatrix}.
+$$
+
+**Gợi ý.** Ba cột $c_3, c_4, c_5$ không chứa tham số $a$; hãy hoán đổi cột để đưa ba cột này lên đầu (không làm thay đổi hạng) rồi khử Gauss trên dòng.
+
+**Lời giải.** Thực hiện lần lượt ba phép đổi chỗ cột $c_1 \leftrightarrow c_3$, $c_2 \leftrightarrow c_4$, $c_3 \leftrightarrow c_5$ (thứ tự cột mới là $c_3, c_4, c_5, c_2, c_1$), hạng của ma trận không đổi:
+
+$$
+A \longrightarrow
+\begin{bmatrix} 1 & -1 & 1 & 2 & -1 \\ 1 & -1 & -1 & -1 & a \\ 0 & 1 & 1 & a & 1 \\ 2 & -1 & 1 & 2 & 1 \end{bmatrix}.
+$$
+
+Bây giờ thực hiện các phép biến đổi sơ cấp trên dòng:
+
+$$
+\begin{aligned}
+&\xrightarrow{\substack{d_2 \to d_2 - d_1 \\ d_4 \to d_4 - 2d_1}}
+\begin{bmatrix} 1 & -1 & 1 & 2 & -1 \\ 0 & 0 & -2 & -3 & a + 1 \\ 0 & 1 & 1 & a & 1 \\ 0 & 1 & -1 & -2 & 3 \end{bmatrix}
+\xrightarrow{d_2 \leftrightarrow d_3}
+\begin{bmatrix} 1 & -1 & 1 & 2 & -1 \\ 0 & 1 & 1 & a & 1 \\ 0 & 0 & -2 & -3 & a + 1 \\ 0 & 1 & -1 & -2 & 3 \end{bmatrix} \\
+&\xrightarrow{d_4 \to d_4 - d_2}
+\begin{bmatrix} 1 & -1 & 1 & 2 & -1 \\ 0 & 1 & 1 & a & 1 \\ 0 & 0 & -2 & -3 & a + 1 \\ 0 & 0 & -2 & -2 - a & 2 \end{bmatrix}
+\xrightarrow{d_4 \to d_4 - d_3}
+\begin{bmatrix} 1 & -1 & 1 & 2 & -1 \\ 0 & 1 & 1 & a & 1 \\ 0 & 0 & -2 & -3 & a + 1 \\ 0 & 0 & 0 & 1 - a & 1 - a \end{bmatrix}.
+\end{aligned}
+$$
+
+Từ ma trận bậc thang cuối cùng, ta biện luận theo $a$:
+
+- Nếu $a \neq 1$: ta có $1 - a \neq 0$, nên ma trận có $4$ dòng khác không. Vậy $\operatorname{rank}(A) = 4$.
+- Nếu $a = 1$: dòng $4$ trở thành $(0, 0, 0, 0, 0)$ (ứng với quan hệ $d_4 = d_1 + d_2 + d_3$ ở ma trận ban đầu), nên ma trận còn $3$ dòng khác không. Vậy $\operatorname{rank}(A) = 3$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 7.**
+
+**Đề bài.** Tìm hạng của ma trận vuông cấp $n$ sau theo tham số $a \in \mathbb{K}$:
+
+$$
+A = \begin{bmatrix}
+1+a & a & \cdots & a \\
+a & 1+a & \cdots & a \\
+\vdots & \vdots & \ddots & \vdots \\
+a & a & \cdots & 1+a
+\end{bmatrix}.
+$$
+
+**Gợi ý.** Cộng toàn bộ các cột vào cột $1$, rồi trừ dòng $1$ khỏi các dòng còn lại.
+
+**Lời giải.** Thực hiện $c_1 \to c_1 + c_2 + \cdots + c_n$, tiếp theo thực hiện $d_i \to d_i - d_1$ với $i = 2, \dots, n$:
+
+$$
+A \xrightarrow{c_1 \to c_1 + \cdots + c_n}
+\begin{bmatrix}
+1+na & a & \cdots & a \\
+1+na & 1+a & \cdots & a \\
+\vdots & \vdots & \ddots & \vdots \\
+1+na & a & \cdots & 1+a
+\end{bmatrix}
+\xrightarrow{\substack{d_i \to d_i - d_1 \\ (i = 2, \dots, n)}}
+\begin{bmatrix}
+1+na & a & a & \cdots & a \\
+0 & 1 & 0 & \cdots & 0 \\
+0 & 0 & 1 & \cdots & 0 \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+0 & 0 & 0 & \cdots & 1
+\end{bmatrix} = C.
+$$
+
+Ta biện luận theo $a$:
+
+- Nếu $a \neq -\dfrac{1}{n}$: khi đó $1 + na \neq 0$, nên $C$ là ma trận bậc thang có $n$ dòng khác không. Vậy $\operatorname{rank}(A) = \operatorname{rank}(C) = n$.
+- Nếu $a = -\dfrac{1}{n}$: khi đó $1 + na = 0$. Với $n = 1$ ta có $A = [0]$ nên $\operatorname{rank}(A) = 0 = n - 1$. Với $n \geq 2$, thực hiện $d_1 \to d_1 + \dfrac{1}{n}(d_2 + \cdots + d_n)$ sẽ biến dòng $1$ thành dòng không $(0, 0, \dots, 0)$; đẩy dòng này xuống cuối, ta thu được ma trận bậc thang có đúng $n - 1$ dòng khác không (mọi phần tử chốt đều bằng $1$). Vậy $\operatorname{rank}(A) = n - 1$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 8.**
+
+**Đề bài.** Tìm hạng của ma trận vuông cấp $n$ ($n \geq 2$) sau theo tham số $x \in \mathbb{K}$:
+
+$$
+A = \begin{bmatrix}
+0 & 1 & 1 & \cdots & 1 \\
+1 & 0 & x & \cdots & x \\
+1 & x & 0 & \cdots & x \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+1 & x & x & \cdots & 0
+\end{bmatrix}.
+$$
+
+**Gợi ý.** Xét riêng hai trường hợp $x \neq 0$ (nhân dòng $1$ và cột $1$ với $x$ để đồng nhất hóa mọi phần tử ngoài đường chéo) và $x = 0$.
+
+**Lời giải.**
+
+**Trường hợp 1: $x \neq 0$.** Thực hiện hai phép biến đổi sơ cấp $d_1 \to x\,d_1$ và $c_1 \to x\,c_1$ (hợp lệ vì $x \neq 0$), sau đó cộng tất cả các cột vào cột $1$ và lấy các dòng sau trừ dòng $1$:
+
+$$
+\begin{aligned}
+A &\xrightarrow{\substack{d_1 \to x\,d_1 \\ c_1 \to x\,c_1}}
+\begin{bmatrix}
+0 & x & x & \cdots & x \\
+x & 0 & x & \cdots & x \\
+x & x & 0 & \cdots & x \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+x & x & x & \cdots & 0
+\end{bmatrix}
+\xrightarrow{c_1 \to c_1 + \cdots + c_n}
+\begin{bmatrix}
+(n-1)x & x & x & \cdots & x \\
+(n-1)x & 0 & x & \cdots & x \\
+(n-1)x & x & 0 & \cdots & x \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+(n-1)x & x & x & \cdots & 0
+\end{bmatrix} \\
+&\xrightarrow{\substack{d_i \to d_i - d_1 \\ (i = 2, \dots, n)}}
+\begin{bmatrix}
+(n-1)x & x & x & \cdots & x \\
+0 & -x & 0 & \cdots & 0 \\
+0 & 0 & -x & \cdots & 0 \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+0 & 0 & 0 & \cdots & -x
+\end{bmatrix}.
+\end{aligned}
+$$
+
+Vì $n \geq 2$ và $x \neq 0$, ta có $(n - 1)x \neq 0$ và $-x \neq 0$. Đây là ma trận bậc thang có $n$ dòng khác không, nên $\operatorname{rank}(A) = n$.
+
+**Trường hợp 2: $x = 0$.** Khi đó
+
+$$
+A = \begin{bmatrix}
+0 & 1 & 1 & \cdots & 1 \\
+1 & 0 & 0 & \cdots & 0 \\
+1 & 0 & 0 & \cdots & 0 \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+1 & 0 & 0 & \cdots & 0
+\end{bmatrix}
+\xrightarrow{\substack{d_i \to d_i - d_2 \\ (i = 3, \dots, n)}}
+\begin{bmatrix}
+0 & 1 & 1 & \cdots & 1 \\
+1 & 0 & 0 & \cdots & 0 \\
+0 & 0 & 0 & \cdots & 0 \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+0 & 0 & 0 & \cdots & 0
+\end{bmatrix}
+\xrightarrow{d_1 \leftrightarrow d_2}
+\begin{bmatrix}
+1 & 0 & 0 & \cdots & 0 \\
+0 & 1 & 1 & \cdots & 1 \\
+0 & 0 & 0 & \cdots & 0 \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+0 & 0 & 0 & \cdots & 0
+\end{bmatrix}.
+$$
+
+Ma trận bậc thang cuối cùng có đúng $2$ dòng khác không (với $n = 2$ thì không cần bước $d_i \to d_i - d_2$, chỉ cần $d_1 \leftrightarrow d_2$ là thu được $I_2$). Do đó $\operatorname{rank}(A) = 2$.
+
+**Kết luận (với $n \geq 2$):** $\operatorname{rank}(A) = n$ nếu $x \neq 0$; $\operatorname{rank}(A) = 2$ nếu $x = 0$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 9.**
+
+**Đề bài.** Tìm hạng của ma trận vuông cấp $n$ ($n \geq 2$) sau theo các tham số $a, b \in \mathbb{K}$:
+
+$$
+A = \begin{bmatrix}
+a & b & b & \cdots & b \\
+b & a & b & \cdots & b \\
+b & b & a & \cdots & b \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+b & b & b & \cdots & a
+\end{bmatrix}.
+$$
+
+**Gợi ý.** Cộng tất cả các cột vào cột $1$, trừ dòng $1$ khỏi các dòng còn lại, rồi biện luận đầy đủ theo hai giá trị tới hạn $a = b$ và $a = (1 - n)b$.
+
+**Lời giải.** Thực hiện $c_1 \to c_1 + c_2 + \cdots + c_n$, sau đó $d_i \to d_i - d_1$ với $i = 2, \dots, n$:
+
+$$
+A \xrightarrow{c_1 \to c_1 + \cdots + c_n}
+\begin{bmatrix}
+a+(n-1)b & b & b & \cdots & b \\
+a+(n-1)b & a & b & \cdots & b \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+a+(n-1)b & b & b & \cdots & a
+\end{bmatrix}
+\xrightarrow{\substack{d_i \to d_i - d_1 \\ (i = 2, \dots, n)}}
+\begin{bmatrix}
+a+(n-1)b & b & b & \cdots & b \\
+0 & a-b & 0 & \cdots & 0 \\
+0 & 0 & a-b & \cdots & 0 \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+0 & 0 & 0 & \cdots & a-b
+\end{bmatrix} = C.
+$$
+
+Ta biện luận theo các tham số $a, b$ (với $n \geq 2$):
+
+1. **Nếu $a \neq b$ và $a \neq (1 - n)b$:** Khi đó $a + (n - 1)b \neq 0$ và $a - b \neq 0$, nên $C$ là ma trận bậc thang có $n$ dòng khác không. Vậy $\operatorname{rank}(A) = \operatorname{rank}(C) = n$.
+2. **Nếu $a = b \neq 0$:** Khi đó $a + (n - 1)b = nb \neq 0$ và $a - b = 0$, nên $C$ là ma trận bậc thang chỉ có $1$ dòng khác không (dòng $1$). Vậy $\operatorname{rank}(A) = 1$.
+3. **Nếu $a = b = 0$:** Khi đó $A = O$, nên $\operatorname{rank}(A) = 0$.
+4. **Nếu $a = (1 - n)b$ và $b \neq 0$:** Khi đó $a + (n - 1)b = 0$ và $a - b = -nb \neq 0$. Cột $1$ của $C$ toàn số $0$ nên $\det C = 0$, suy ra $\operatorname{rank}(C) \leq n - 1$. Mặt khác, định thức con cấp $n - 1$ tạo bởi $n - 1$ dòng cuối và $n - 1$ cột cuối là
+
+$$
+D_{n-1} = \begin{vmatrix}
+a-b & 0 & \cdots & 0 \\
+0 & a-b & \cdots & 0 \\
+\vdots & \vdots & \ddots & \vdots \\
+0 & 0 & \cdots & a-b
+\end{vmatrix} = (a - b)^{n-1} = (-nb)^{n-1} \neq 0.
+$$
+
+Do đó $\operatorname{rank}(A) = \operatorname{rank}(C) = n - 1$. (Tương đương, thực hiện $d_1 \to d_1 + \dfrac{1}{n}(d_2 + \cdots + d_n)$ sẽ khử dòng $1$ thành dòng không rồi chuyển xuống cuối.)
+
+(Ghi chú thêm: nếu $n = 1$ thì $A = [a]$, có hạng bằng $1$ khi $a \neq 0$ và bằng $0$ khi $a = 0$.)
+
+**Lưu ý đính chính:** Trong lời giải gốc (BT 21), giáo trình in nhầm điều kiện trường hợp cuối là “$a = (n - 1)b = 0$”; điều kiện chính xác là $a = (1 - n)b$ với $b \neq 0$ (nếu $b = 0$ thì $a = b = 0$ và $\operatorname{rank}(A) = 0$).
+
+</Exercise>
+
+<Remark>
+
+**Nguồn, ánh xạ bài tập và quy ước ký hiệu.** Nội dung biên soạn từ PGS. TS Mỵ Vinh Quang, *Đại số tuyến tính* (tài liệu ôn thi cao học), chuyên đề *Hạng của ma trận* và *Giải bài tập hạng của ma trận*. Các bài tập cục bộ **Bài tập 1–9** trong bài này tương ứng lần lượt với **BT 13–21** trong giáo trình gốc (giáo trình gốc đánh số trùng BT 13 với bài cuối của Bài 2). Toàn bài áp dụng bảng ký hiệu thống nhất ($\operatorname{rank}(A)$ thay cho $\operatorname{rank} A$ và $r(A)$; $A^T$ thay cho $A^t$; $I_n$ thay cho $E_n$; $\operatorname{adj}(A)$ cho ma trận phụ hợp). Các chứng minh của Tính chất 1.2.1–1.2.4, Định lý định thức bao quanh và Định lý cơ sở của phương pháp Gauss được biên soạn bổ sung đầy đủ để bảo đảm tính khép kín học thuật.
+
+</Remark>
+
+<KeyTakeaways>
+
+- Định nghĩa và các tính chất cơ bản của hạng ma trận.
+- Hai phương pháp tìm hạng bằng định thức bao quanh và phép biến đổi sơ cấp Gauss.
+- Chín bài tập có lời giải và biện luận chi tiết.
+
+</KeyTakeaways>

@@ -58,6 +58,7 @@ const SUBJECT_OPTIONS: readonly {
   { value: 'cau-truc-dai-so', label: 'CTĐS' },
   { value: 'hinh-hoc-affine', label: 'HHAVE' },
   { value: 'giai-tich-ham-mot-bien', label: 'GTHMB' },
+  { value: 'dai-so-tuyen-tinh', label: 'ĐSTT' },
   { value: 'giao-duc-hoc', label: 'GDH' },
 ];
 

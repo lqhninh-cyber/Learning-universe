@@ -75,6 +75,18 @@ const SUBJECT_STAGE_VISUALS: Readonly<Record<string, SubjectStageVisualSpec>> = 
     ringStrokeClass: 'text-[#1B5E4A] dark:text-[#52B394]',
     badgeLabel: '∫ f(x) dx · Taylor',
   },
+  'dai-so-tuyen-tinh': {
+    stageSurfaceClass:
+      'border-[#E5CADB]/90 bg-gradient-to-br from-[#FCF5F9] via-[#F6EBF2] to-[#EEDCE7] dark:border-[#3E2535] dark:from-[#251620] dark:via-[#1C1219] dark:to-[#150E13]',
+    washUrl: '/assets/atmosphere/subject-wash-ctds.webp',
+    topBarGradient: 'linear-gradient(90deg, #732D58 0%, #D98BB8 55%, #732D58 100%)',
+    inkTextClass: 'text-[#732D58] dark:text-[#D98BB8]',
+    dotColor: 'rgba(115, 45, 88, 0.25)',
+    darkDotColor: 'rgba(217, 139, 184, 0.26)',
+    progressBgClass: 'bg-[#732D58] dark:bg-[#D98BB8]',
+    ringStrokeClass: 'text-[#732D58] dark:text-[#D98BB8]',
+    badgeLabel: 'Av = λv · PᵀAP = D',
+  },
   'giao-duc-hoc': {
     stageSurfaceClass:
       'border-[#E4CCC8]/90 bg-gradient-to-br from-[#FAF2F0] via-[#F3E5E2] to-[#EAD8D4] dark:border-[#3F2624] dark:from-[#241615] dark:via-[#1A1212] dark:to-[#140F0F]',
@@ -392,6 +404,99 @@ const SubjectMathStageModel: FC<{ readonly slug: string }> = ({ slug }) => {
           className="lu-dg-pulse-ring"
         />
         <circle cx="114" cy="26" r="3.4" fill="currentColor" />
+      </svg>
+    );
+  }
+
+  if (slug === 'dai-so-tuyen-tinh') {
+    // Lưới biến đổi tuyến tính + hình bình hành định thức + hai trục vectơ riêng trực giao
+    return (
+      <svg
+        viewBox="0 0 280 112"
+        fill="none"
+        aria-hidden="true"
+        data-testid="subject-svg-dai-so-tuyen-tinh"
+        className="h-full w-full transition-transform duration-500 ease-out group-hover/card:scale-[1.04]"
+      >
+        <defs>
+          <radialGradient id="dstt-mini-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="currentColor" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cx="96" cy="56" r="44" fill="url(#dstt-mini-glow)" />
+
+        {/* Lưới biến hình tuyến tính & hình bình hành định thức det(A) */}
+        <g stroke="currentColor" strokeOpacity="0.34" strokeWidth="0.85">
+          <line x1="34" y1="88" x2="152" y2="54" />
+          <line x1="42" y1="62" x2="160" y2="28" />
+          <line x1="60" y1="96" x2="110" y2="18" />
+          <line x1="94" y1="96" x2="144" y2="18" />
+        </g>
+        <polygon
+          points="72,77 124,62 142,34 90,49"
+          fill="currentColor"
+          fillOpacity="0.16"
+          stroke="currentColor"
+          strokeWidth="1.25"
+        />
+        <path d="M72 77L124 62" stroke="currentColor" strokeWidth="1.8" className="lu-dg-stream" />
+        <path d="M72 77L90 49" stroke="currentColor" strokeWidth="1.8" />
+        <circle cx="72" cy="77" r="3" fill="currentColor" />
+        <circle cx="124" cy="62" r="2.8" fill="currentColor" />
+        <circle cx="90" cy="49" r="2.8" fill="currentColor" />
+
+        {/* Ma trận đường chéo hóa PᵀAP = D bên phải */}
+        <g transform="translate(168, 22)">
+          <path d="M12 4H4V64H12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M72 4H80V64H72" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          <line
+            x1="18"
+            y1="14"
+            x2="66"
+            y2="54"
+            stroke="currentColor"
+            strokeWidth="1.15"
+            strokeDasharray="3 3"
+            opacity="0.55"
+          />
+          <circle
+            cx="22"
+            cy="18"
+            r="5"
+            fill="currentColor"
+            fillOpacity="0.22"
+            stroke="currentColor"
+            strokeWidth="1.2"
+          />
+          <circle
+            cx="42"
+            cy="34"
+            r="5"
+            fill="currentColor"
+            fillOpacity="0.22"
+            stroke="currentColor"
+            strokeWidth="1.2"
+          />
+          <circle
+            cx="62"
+            cy="50"
+            r="5"
+            fill="currentColor"
+            fillOpacity="0.22"
+            stroke="currentColor"
+            strokeWidth="1.2"
+          />
+          <circle cx="22" cy="18" r="2" fill="currentColor" />
+          <circle cx="42" cy="34" r="2" fill="currentColor" />
+          <circle cx="62" cy="50" r="2" fill="currentColor" />
+          <circle cx="42" cy="18" r="1.4" fill="currentColor" opacity="0.35" />
+          <circle cx="62" cy="18" r="1.4" fill="currentColor" opacity="0.35" />
+          <circle cx="22" cy="34" r="1.4" fill="currentColor" opacity="0.35" />
+          <circle cx="62" cy="34" r="1.4" fill="currentColor" opacity="0.35" />
+          <circle cx="22" cy="50" r="1.4" fill="currentColor" opacity="0.35" />
+          <circle cx="42" cy="50" r="1.4" fill="currentColor" opacity="0.35" />
+        </g>
       </svg>
     );
   }

@@ -180,12 +180,43 @@ const CURATED_THEOREMS: readonly CuratedTheoremItem[] = [
     href: '/mon-hoc/hinh-hoc-affine/khong-gian-xa-anh/nguyen-tac-doi-ngau-trong-khong-gian-xa-anh',
     keywords: 'nguyen tac doi ngau xa anh diem sieu phang tỉ số kép',
   },
+  {
+    id: 'thm-kronecker-capelli',
+    title: 'Định lý Kronecker–Capelli (Hệ PTTT)',
+    formula: '\\operatorname{rank}(A) = \\operatorname{rank}(\\overline{A})',
+    courseTitle: 'Đại số tuyến tính và Không gian tuyến tính',
+    summary:
+      'Điều kiện cần và đủ để hệ phương trình tuyến tính AX = B có nghiệm là hạng ma trận hệ số bằng hạng ma trận mở rộng.',
+    href: '/mon-hoc/dai-so-tuyen-tinh/dinh-thuc-ma-tran-va-he-phuong-trinh-tuyen-tinh/he-phuong-trinh-tuyen-tinh',
+    keywords: 'dinh ly kronecker capelli he phuong trinh tuyen tinh hang ma tran co nghiem',
+  },
+  {
+    id: 'thm-sylvester-criterion',
+    title: 'Tiêu chuẩn Sylvester (Xét dấu Dạng toàn phương)',
+    formula: '\\Delta_1 > 0,\\; \\Delta_2 > 0,\\; \\dots,\\; \\Delta_n > 0',
+    courseTitle: 'Đại số tuyến tính và Không gian tuyến tính',
+    summary:
+      'Dạng toàn phương thực xác định dương khi và chỉ khi mọi định thức con chính góc trên trái đều dương.',
+    href: '/mon-hoc/dai-so-tuyen-tinh/dang-song-tuyen-tinh-va-dang-toan-phuong/dang-chinh-tac-luat-quan-tinh-va-tieu-chuan-sylvester',
+    keywords: 'tieu chuan sylvester xac dinh duong xac dinh am dang toan phuong luat quan tinh',
+  },
+  {
+    id: 'thm-gram-schmidt',
+    title: 'Thuật toán Trực chuẩn hóa Gram–Schmidt',
+    formula: 'v_k = u_k - \\sum_{j=1}^{k-1} \\frac{\\langle u_k, v_j \\rangle}{\\|v_j\\|^2} v_j',
+    courseTitle: 'Đại số tuyến tính và Không gian tuyến tính',
+    summary:
+      'Xây dựng hệ trực giao và cơ sở trực chuẩn từ một hệ vectơ độc lập tuyến tính bất kỳ trong không gian Euclide.',
+    href: '/mon-hoc/dai-so-tuyen-tinh/khong-gian-euclide-va-cheo-hoa-truc-giao/khong-gian-euclide-truc-giao-va-gram-schmidt',
+    keywords: 'gram schmidt truc giao hoa truc chuan hoa khong gian euclide tich vo huong',
+  },
 ];
 
 const SUBJECT_LABELS: Readonly<Record<string, string>> = {
   'cau-truc-dai-so': 'Cấu trúc đại số',
   'hinh-hoc-affine': 'Hình học Affine & Euclide',
   'giai-tich-ham-mot-bien': 'Giải tích hàm một biến',
+  'dai-so-tuyen-tinh': 'Đại số tuyến tính và Không gian tuyến tính',
   'giao-duc-hoc': 'Giáo dục học',
 };
 

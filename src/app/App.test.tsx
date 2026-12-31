@@ -150,8 +150,13 @@ describe('App routing smoke test', () => {
     expect(algebraLinks[0]).toHaveAttribute('href', '/mon-hoc/cau-truc-dai-so');
 
     const enterCourseLinks = screen.getAllByRole('link', { name: /Vào học phần/i });
-    expect(enterCourseLinks.length).toBe(5);
+    expect(enterCourseLinks.length).toBe(6);
     expect(enterCourseLinks[0]).toHaveAttribute('href', '/courses/cau-truc-dai-so');
+    expect(
+      screen.getByRole('link', {
+        name: /Vào học phần Đại số tuyến tính và Không gian tuyến tính/i,
+      }),
+    ).toHaveAttribute('href', '/courses/dai-so-tuyen-tinh');
 
     // Pháp luật đại cương (POLI1903) nằm ngang hàng trong lưới học phần chính, không còn mục tách riêng
     expect(screen.queryByTestId('quiz-only-courses')).not.toBeInTheDocument();

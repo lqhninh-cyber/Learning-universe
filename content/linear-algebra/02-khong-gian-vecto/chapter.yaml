@@ -1,0 +1,8 @@
+id: khong-gian-vecto
+number: 2
+title: 'Không gian vectơ'
+description: 'Hệ tiên đề không gian vectơ, độc lập – phụ thuộc tuyến tính, không gian con, cơ sở, số chiều, tọa độ, ma trận chuyển cơ sở và không gian nghiệm hệ thuần nhất.'
+objectives:
+  - 'Nhận biết không gian vectơ, không gian vectơ con và xét sự độc lập hay phụ thuộc tuyến tính của một họ vectơ.'
+  - 'Tìm cơ sở, số chiều của không gian sinh, giao và tổng hai không gian con (công thức Grassmann) cùng tọa độ và ma trận chuyển cơ sở.'
+  - 'Xác định số chiều và hệ nghiệm cơ bản của không gian nghiệm hệ phương trình tuyến tính thuần nhất.'

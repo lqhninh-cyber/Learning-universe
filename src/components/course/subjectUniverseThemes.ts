@@ -8,7 +8,7 @@ import type { CSSProperties } from 'react';
  * thư mục `content/` hoặc dữ liệu học phần), không tự tạo thêm chương mới.
  */
 
-export type SubjectUniverseId = 'ctds' | 'hhave' | 'gthmb' | 'gdh';
+export type SubjectUniverseId = 'ctds' | 'hhave' | 'gthmb' | 'dstt' | 'gdh';
 
 export interface SubjectUniverseStage {
   readonly id: string;
@@ -125,6 +125,50 @@ export const SUBJECT_UNIVERSE_THEMES: Readonly<Record<SubjectUniverseId, Subject
       },
     ],
   },
+  dstt: {
+    id: 'dstt',
+    slug: 'dai-so-tuyen-tinh',
+    code: 'ĐSTT',
+    background: 'linear-gradient(135deg, #170C13 0%, #271320 55%, #381B2D 100%)',
+    baseRgb: [23, 12, 19],
+    accent: '#E294C2',
+    accentSecondary: '#F4C97A',
+    accentInk: '#732D58',
+    surface: '#FBF4F8',
+    widgetTitle: 'Kiến Trúc 5 Chương Tuyến Tính',
+    stages: [
+      {
+        id: 'dinh-thuc-ma-tran',
+        label: 'Định thức & Ma trận',
+        detail: 'det A, rank(A), AX = B',
+        chapterNumbers: [1],
+      },
+      {
+        id: 'khong-gian-vecto',
+        label: 'Không gian vectơ',
+        detail: 'dim, cơ sở, P',
+        chapterNumbers: [2],
+      },
+      {
+        id: 'anh-xa-cheo-hoa',
+        label: 'Ánh xạ & Chéo hóa',
+        detail: 'ker, Im, Av = λv',
+        chapterNumbers: [3],
+      },
+      {
+        id: 'dang-toan-phuong',
+        label: 'Dạng toàn phương',
+        detail: 'Lagrange, Sylvester',
+        chapterNumbers: [4],
+      },
+      {
+        id: 'euclide-truc-giao',
+        label: 'Euclide & Trực giao',
+        detail: '⟨x, y⟩, PᵀAP = D',
+        chapterNumbers: [5],
+      },
+    ],
+  },
   gdh: {
     id: 'gdh',
     slug: 'giao-duc-hoc',
@@ -159,6 +203,8 @@ const SLUG_TO_UNIVERSE: Readonly<Record<string, SubjectUniverseId>> = {
   'cau-truc-dai-so': 'ctds',
   'hinh-hoc-affine': 'hhave',
   'giai-tich-ham-mot-bien': 'gthmb',
+  'dai-so-tuyen-tinh': 'dstt',
+  'linear-algebra': 'dstt',
   'giao-duc-hoc': 'gdh',
 };
 

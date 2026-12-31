@@ -53,6 +53,14 @@ const STAGE_THEMES: Record<string, StageTheme> = {
     dotColor: '#245746',
     dotColorDark: '#52B394',
   },
+  'dai-so-tuyen-tinh': {
+    background: 'linear-gradient(135deg, #F6EDF3 0%, #ECE0E8 100%)',
+    darkBackground: 'linear-gradient(135deg, #1E131A 0%, #150E13 100%)',
+    borderClass: 'border-[#DEC7D6]',
+    darkBorderClass: 'dark:border-[#3E2535]',
+    dotColor: '#732D58',
+    dotColorDark: '#D98BB8',
+  },
   'giao-duc-hoc': {
     background: 'linear-gradient(135deg, #F3ECE9 0%, #E9DFDB 100%)',
     darkBackground: 'linear-gradient(135deg, #1D1413 0%, #141010 100%)',
@@ -699,6 +707,120 @@ function drawCalculusStage(
   );
 }
 
+// 3b. Đại số tuyến tính: Lưới biến đổi tuyến tính, hình bình hành det(A) & trục riêng trực giao
+function drawLinearAlgebraStage(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  t: number,
+  interaction: StageInteraction,
+  isDark: boolean,
+): void {
+  const cx = width * 0.5;
+  const cy = height * 0.52;
+  const unit = Math.min(width, height) * 0.24;
+
+  const bgGlow = ctx.createRadialGradient(cx, cy, 4, cx, cy, width * 0.44);
+  bgGlow.addColorStop(0, isDark ? 'rgba(217, 139, 184, 0.22)' : 'rgba(115, 45, 88, 0.14)');
+  bgGlow.addColorStop(1, isDark ? 'rgba(30, 19, 26, 0)' : 'rgba(246, 237, 243, 0)');
+  ctx.fillStyle = bgGlow;
+  ctx.fillRect(0, 0, width, height);
+
+  const shear = Math.sin(t * 0.72) * 0.38 + interaction.rotOffsetX * 0.42;
+  const scaleX = 1.08 + Math.cos(t * 0.58) * 0.14;
+  const scaleY = 0.92 + Math.sin(t * 0.52) * 0.12 - interaction.rotOffsetY * 0.2;
+  const rot = t * 0.16;
+  const cr = Math.cos(rot);
+  const sr = Math.sin(rot);
+
+  const mapPt = (u: number, v: number) => {
+    const tx = (u * scaleX + v * shear) * unit;
+    const ty = v * scaleY * unit;
+    return {
+      x: cx + tx * cr - ty * sr,
+      y: cy - (tx * sr + ty * cr),
+    };
+  };
+
+  for (let k = -2; k <= 2; k += 1) {
+    const isAxis = k === 0;
+    const stroke = isDark
+      ? isAxis
+        ? 'rgba(233, 172, 208, 0.65)'
+        : 'rgba(217, 139, 184, 0.28)'
+      : isAxis
+        ? 'rgba(115, 45, 88, 0.56)'
+        : 'rgba(115, 45, 88, 0.22)';
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = isAxis ? 1.4 : 0.9;
+
+    const a1 = mapPt(k, -2);
+    const a2 = mapPt(k, 2);
+    ctx.beginPath();
+    ctx.moveTo(a1.x, a1.y);
+    ctx.lineTo(a2.x, a2.y);
+    ctx.stroke();
+
+    const b1 = mapPt(-2, k);
+    const b2 = mapPt(2, k);
+    ctx.beginPath();
+    ctx.moveTo(b1.x, b1.y);
+    ctx.lineTo(b2.x, b2.y);
+    ctx.stroke();
+  }
+
+  const o = mapPt(0, 0);
+  const e1 = mapPt(1.3, 0);
+  const e2 = mapPt(0, 1.3);
+  const e12 = mapPt(1.3, 1.3);
+
+  ctx.beginPath();
+  ctx.moveTo(o.x, o.y);
+  ctx.lineTo(e1.x, e1.y);
+  ctx.lineTo(e12.x, e12.y);
+  ctx.lineTo(e2.x, e2.y);
+  ctx.closePath();
+  ctx.fillStyle = isDark ? 'rgba(217, 139, 184, 0.22)' : 'rgba(115, 45, 88, 0.14)';
+  ctx.fill();
+  ctx.strokeStyle = isDark ? '#E9ACD0' : '#732D58';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+
+  const primary = isDark ? '#E9ACD0' : '#732D58';
+  const secondary = isDark ? '#F4C97A' : '#9C7A4C';
+
+  for (const [tip, color, label] of [
+    [e1, primary, 'λ₁v₁'],
+    [e2, secondary, 'λ₂v₂'],
+  ] as const) {
+    ctx.beginPath();
+    ctx.moveTo(o.x, o.y);
+    ctx.lineTo(tip.x, tip.y);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.1;
+    ctx.stroke();
+    drawGlowingNode(
+      ctx,
+      tip.x,
+      tip.y,
+      3.5,
+      color,
+      isDark ? 'rgba(233, 172, 208, 0.55)' : 'rgba(115, 45, 88, 0.36)',
+    );
+    ctx.font = '600 10.5px "JetBrains Mono", monospace';
+    ctx.fillStyle = color;
+    ctx.fillText(label, tip.x + 6, tip.y - 4);
+  }
+  drawGlowingNode(
+    ctx,
+    o.x,
+    o.y,
+    3.6,
+    primary,
+    isDark ? 'rgba(233, 172, 208, 0.58)' : 'rgba(115, 45, 88, 0.42)',
+  );
+}
+
 // 4. Giáo dục học: Hệ Sinh Thái Sư Phạm & Đường Xoắn Ốc Trưởng Thành (120fps)
 function drawPedagogyStage(
   ctx: CanvasRenderingContext2D,
@@ -1217,6 +1339,8 @@ export function SubjectStageCanvas({ slug, isCardHovered = false }: SubjectStage
         drawAffineStage(ctx, width, height, time, interaction, darkActive);
       } else if (slug === 'giai-tich-ham-mot-bien') {
         drawCalculusStage(ctx, width, height, time, interaction, darkActive);
+      } else if (slug === 'dai-so-tuyen-tinh') {
+        drawLinearAlgebraStage(ctx, width, height, time, interaction, darkActive);
       } else if (slug === 'giao-duc-hoc') {
         drawPedagogyStage(ctx, width, height, time, interaction, darkActive);
       } else {

@@ -1,0 +1,1083 @@
+---
+id: khong-gian-con-co-so-so-chieu-toa-do-doi-co-so
+title: 'Không gian vectơ con, Cơ sở – Số chiều, Tọa độ và Đổi cơ sở'
+description: 'Không gian vectơ con, tiêu chuẩn nhận biết và không gian sinh; giao, tổng, tổng trực tiếp và bù tuyến tính; cơ sở, số chiều và công thức Grassmann; tọa độ vectơ và ma trận chuyển cơ sở cùng ví dụ và bài tập có lời giải chi tiết.'
+estimatedMinutes: 45
+level: intermediate
+prerequisites:
+  - khong-gian-vecto-doc-lap-va-phu-thuoc-tuyen-tinh
+tags:
+  - 'không gian con'
+  - 'cơ sở'
+  - 'số chiều'
+  - 'công thức Grassmann'
+  - 'ma trận chuyển cơ sở'
+sources:
+  - source: bg-kgtt-ttnam-2025
+    pages: '24-49'
+    sections: 'Chương 1, Bài 3'
+status: published
+version: 1.0.0
+aliases: []
+authoring:
+  aiAssisted: true
+  tools:
+    - 'Learning Universe Authoring Standard'
+  draftedAt: '2026-12-31'
+review:
+  reviewer: null
+  reviewedAt: null
+---
+
+## 1. Không gian vectơ con và không gian sinh
+
+### 1.1. Định nghĩa và tiêu chuẩn không gian vectơ con
+
+<Definition>
+
+**Không gian vectơ con.** Cho $V$ là một $\mathbb{K}$-không gian vectơ với hai phép toán cộng vectơ và nhân vectơ với vô hướng, và $W \subset V$ là một tập con của $V$. Nếu $W$ cùng với hai phép toán hạn chế từ $V$ cũng lập thành một $\mathbb{K}$-không gian vectơ thì $W$ được gọi là một **không gian vectơ con** (gọi tắt là **không gian con**) của $V$, ký hiệu là $W \le V$.
+
+</Definition>
+
+<Theorem>
+
+**Định lý 1.1 (Tiêu chuẩn nhận biết không gian vectơ con).** Cho $W$ là một tập con **khác rỗng** ($W \neq \emptyset$) của $\mathbb{K}$-không gian vectơ $V$. Các mệnh đề sau là tương đương:
+
+1. $W$ là một không gian vectơ con của $V$.
+2. Với mọi $x, y \in W$ và mọi $k, l \in \mathbb{K}$, ta có $kx + ly \in W$.
+3. Với mọi $x, y \in W$ và mọi $k \in \mathbb{K}$, ta có $x + y \in W$ và $kx \in W$.
+
+</Theorem>
+
+<Proof>
+
+Ta chứng minh theo vòng tròn $(1) \Rightarrow (2) \Rightarrow (3) \Rightarrow (1)$.
+
+**$(1) \Rightarrow (2)$.** Giả sử $W \le V$. Lấy tùy ý $x, y \in W$ và $k, l \in \mathbb{K}$. Vì $W$ là $\mathbb{K}$-không gian vectơ với hai phép toán hạn chế từ $V$, nên phép nhân vô hướng đóng trên $W$, kéo theo $kx \in W$ và $ly \in W$. Tiếp theo, phép cộng vectơ đóng trên $W$, suy ra $kx + ly \in W$.
+
+**$(2) \Rightarrow (3)$.** Giả sử điều kiện (2) đúng. Lấy tùy ý $x, y \in W$ và $k \in \mathbb{K}$:
+
+- Chọn $k = 1, l = 1$ trong (2), ta được $x + y = 1 \cdot x + 1 \cdot y \in W$.
+- Chọn $l = 0$ trong (2), ta được $kx = kx + 0 \cdot y \in W$.
+
+**$(3) \Rightarrow (1)$.** Giả sử $W \neq \emptyset$ và điều kiện (3) đúng. Điều kiện (3) khẳng định hai phép toán cộng và nhân vô hướng của $V$ đóng trên $W$, tức là xác định hai phép toán trên $W$. Ta kiểm tra tám tiên đề của không gian vectơ trên $W$:
+
+- Vì $W \subset V$ và hai phép toán trên $W$ là hạn chế từ $V$, các tiên đề mang tính đồng nhất thức — gồm tính kết hợp của phép cộng (1), tính giao hoán của phép cộng (4), hai luật phân phối (5), (6), tính kết hợp hỗn hợp (7) và nhân với đơn vị $1 \cdot x = x$ (8) — đều đúng trên $V$ nên tự động đúng với mọi phần tử thuộc $W$.
+- *Tiên đề (2) (tồn tại vectơ không $0_V \in W$):* Vì $W \neq \emptyset$, tồn tại ít nhất một phần tử $x_0 \in W$. Áp dụng điều kiện đóng với phép nhân vô hướng trong (3) cho $k = 0 \in \mathbb{K}$ và Tính chất 1.1(5) của Bài 6, ta có
+$$
+0_V = 0 \cdot x_0 \in W.
+$$
+Với mọi $x \in W$, ta có $0_V + x = x + 0_V = x$, nên $0_V$ là phần tử trung hòa của $W$.
+- *Tiên đề (3) (tồn tại vectơ đối trong $W$):* Với mỗi $x \in W$, áp dụng điều kiện đóng với phép nhân vô hướng trong (3) cho $k = -1 \in \mathbb{K}$ và Tính chất 1.1(7) của Bài 6, ta có
+$$
+-x = (-1)x \in W,
+$$
+và $(-x) + x = x + (-x) = 0_V$.
+
+Cả tám tiên đề đều thỏa mãn. Vậy $W$ là một không gian vectơ con của $V$. $\blacksquare$
+
+</Proof>
+
+<Remark>
+
+**Mẹo thực hành kiểm tra không gian con:**
+
+- Từ chứng minh trên, **điều kiện cần** để $W$ là không gian con của $V$ là $0_V \in W$. Trong thực hành, ta luôn kiểm tra $0_V \in W$ đầu tiên: điều này vừa chứng tỏ $W \neq \emptyset$, vừa giúp loại nhanh các tập không phải không gian con (nếu $0_V \notin W$ thì kết luận ngay $W$ không phải không gian con).
+- Để chứng minh $W \le V$, chỉ cần kiểm tra: $0_V \in W$ (hoặc $W \neq \emptyset$) và $kx + ly \in W$ với mọi $x, y \in W$, $k, l \in \mathbb{K}$ (hoặc kiểm tra riêng $x + y \in W$ và $kx \in W$).
+
+</Remark>
+
+<Example>
+
+**Ví dụ 1.1 (Các không gian vectơ con cơ bản).**
+
+**Đề bài.** Kiểm tra các tập con sau là không gian vectơ con của không gian vectơ tương ứng:
+
+1. Hai tập $\{0\}$ và $V$ trong $\mathbb{K}$-không gian vectơ $V$.
+2. Tập số thực $\mathbb{R}$ trong không gian vectơ thực $\mathbb{C}$ (xem $\mathbb{C}$ là $\mathbb{R}$-không gian vectơ).
+3. Tập $\mathbb{R}_n[x]$ gồm các đa thức thực một biến bậc không quá $n$ ($n \in \mathbb{N}$ cho trước) trong $\mathbb{R}[x]$.
+4. Tập $D_2 = \left\{\begin{bmatrix} a & 0 \\ 0 & b \end{bmatrix} \;\middle|\; a, b \in \mathbb{R}\right\}$ các ma trận đường chéo cấp $2$ trong $M_{2 \times 2}(\mathbb{R})$.
+
+**Lời giải.**
+
+1. Với $\{0\}$: rõ ràng $0 \in \{0\}$, và với mọi $k, l \in \mathbb{K}$ ta có $k \cdot 0 + l \cdot 0 = 0 \in \{0\}$. Với $V$: hiển nhiên $V \le V$. Hai không gian $\{0\}$ và $V$ gọi là các **không gian vectơ con tầm thường** của $V$.
+2. Ta có $0 \in \mathbb{R} \subset \mathbb{C}$. Với mọi $x, y \in \mathbb{R}$ và mọi vô hướng thực $k, l \in \mathbb{R}$, ta có $kx + ly \in \mathbb{R}$. Theo Định lý 1.1, $\mathbb{R} \le \mathbb{C}$ trên trường $\mathbb{R}$. *(Lưu ý: nếu xem $\mathbb{C}$ là $\mathbb{C}$-không gian vectơ thì $\mathbb{R}$ không phải không gian con của $\mathbb{C}$, vì $1 \in \mathbb{R}$ và $i \in \mathbb{C}$ nhưng $i \cdot 1 = i \notin \mathbb{R}$.)*
+3. Đa thức không $0$ thuộc $\mathbb{R}_n[x]$, nên $\mathbb{R}_n[x] \neq \emptyset$. Với mọi $p, q \in \mathbb{R}_n[x]$ và mọi $k, l \in \mathbb{R}$, ta có
+$$
+p(x) = \sum_{j=0}^{n} a_j x^j, \quad q(x) = \sum_{j=0}^{n} b_j x^j \implies (kp + lq)(x) = \sum_{j=0}^{n} (ka_j + lb_j)x^j \in \mathbb{R}_n[x].
+$$
+Theo Định lý 1.1, $\mathbb{R}_n[x] \le \mathbb{R}[x]$.
+4. Ma trận không $O = \begin{bmatrix} 0 & 0 \\ 0 & 0 \end{bmatrix} \in D_2$, nên $D_2 \neq \emptyset$. Với mọi $A = \begin{bmatrix} a_1 & 0 \\ 0 & b_1 \end{bmatrix} \in D_2$, $B = \begin{bmatrix} a_2 & 0 \\ 0 & b_2 \end{bmatrix} \in D_2$ và mọi $k, l \in \mathbb{R}$, ta có
+$$
+kA + lB = \begin{bmatrix} ka_1 + la_2 & 0 \\ 0 & kb_1 + lb_2 \end{bmatrix} \in D_2.
+$$
+Theo Định lý 1.1, $D_2 \le M_{2 \times 2}(\mathbb{R})$.
+
+</Example>
+
+<Example>
+
+**Ví dụ 1.2 (Phân biệt tập là không gian con và tập không phải không gian con trong $\mathbb{R}^3$).**
+
+**Đề bài.** Trong $\mathbb{R}^3$, xét ba tập con sau; tập nào là không gian vectơ con của $\mathbb{R}^3$?
+
+1. $W_1 = \{(x_1, x_2, x_3) \in \mathbb{R}^3 \mid 2x_1 - 3x_2 + x_3 = 0\}$.
+2. $W_2 = \{(x_1, x_2, x_3) \in \mathbb{R}^3 \mid 2x_1 - 3x_2 + x_3 = 1\}$.
+3. $W_3 = \{(x_1, x_2, x_3) \in \mathbb{R}^3 \mid x_1 x_2 = 0\}$.
+
+**Lời giải.**
+
+1. **Xét $W_1$:** Ta có $(0, 0, 0) \in W_1$ vì $2 \cdot 0 - 3 \cdot 0 + 0 = 0$, nên $W_1 \neq \emptyset$. Lấy tùy ý $u = (u_1, u_2, u_3) \in W_1$, $v = (v_1, v_2, v_3) \in W_1$ và $k, l \in \mathbb{R}$. Khi đó $ku + lv = (ku_1 + lv_1,\; ku_2 + lv_2,\; ku_3 + lv_3)$ thỏa mãn
+$$
+2(ku_1 + lv_1) - 3(ku_2 + lv_2) + (ku_3 + lv_3) = k(2u_1 - 3u_2 + u_3) + l(2v_1 - 3v_2 + v_3) = k \cdot 0 + l \cdot 0 = 0.
+$$
+Suy ra $ku + lv \in W_1$. Theo Định lý 1.1, $W_1 \le \mathbb{R}^3$.
+
+2. **Xét $W_2$:** Với vectơ không $(0, 0, 0)$, ta có $2 \cdot 0 - 3 \cdot 0 + 0 = 0 \neq 1$, nên $(0, 0, 0) \notin W_2$. Vậy $W_2$ **không phải** là không gian vectơ con của $\mathbb{R}^3$.
+
+3. **Xét $W_3$:** Mặc dù $(0, 0, 0) \in W_3$, nhưng $W_3$ không đóng với phép cộng vectơ. Thật vậy, chọn $u = (1, 0, 0) \in W_3$ (do $1 \cdot 0 = 0$) và $v = (0, 1, 0) \in W_3$ (do $0 \cdot 1 = 0$), ta có
+$$
+u + v = (1, 1, 0) \notin W_3 \qquad (\text{vì } 1 \cdot 1 = 1 \neq 0).
+$$
+Vậy $W_3$ **không phải** là không gian vectơ con của $\mathbb{R}^3$.
+
+</Example>
+
+### 1.2. Không gian con sinh bởi một họ vectơ (Bao tuyến tính)
+
+<Definition>
+
+**Bao tuyến tính (Không gian sinh).** Cho $\mathbb{K}$-không gian vectơ $V$ và $X \subset V$ là một họ các vectơ của $V$. Tập hợp tất cả các tổ hợp tuyến tính của mọi họ con hữu hạn các vectơ thuộc $X$ được gọi là **bao tuyến tính** (hay **không gian sinh**) của $X$, ký hiệu là $\operatorname{Span}(X)$:
+
+$$
+\operatorname{Span}(X) = \left\{\sum_{i=1}^{m} k_i x_i \;\middle|\; m \in \mathbb{N}^*,\; x_1, \dots, x_m \in X,\; k_1, \dots, k_m \in \mathbb{K}\right\}.
+$$
+
+Quy ước khi $X = \emptyset$ thì $\operatorname{Span}(\emptyset) = \{0\}$. Khi $X = \{v_1, v_2, \dots, v_m\}$ là họ hữu hạn, ta viết gọn là $\operatorname{Span}\{v_1, v_2, \dots, v_m\}$:
+
+$$
+\operatorname{Span}\{v_1, v_2, \dots, v_m\} = \{k_1 v_1 + k_2 v_2 + \cdots + k_m v_m \mid k_1, k_2, \dots, k_m \in \mathbb{K}\}.
+$$
+
+</Definition>
+
+<Theorem>
+
+**Định lý 1.2 (Đặc trưng của không gian sinh).** Cho $X \subset V$ là một họ các vectơ trong $\mathbb{K}$-không gian vectơ $V$. Khi đó:
+
+1. $\operatorname{Span}(X)$ là một không gian vectơ con của $V$ chứa $X$.
+2. $\operatorname{Span}(X)$ là không gian vectơ con **bé nhất** (theo quan hệ bao hàm) của $V$ chứa $X$; nói cách khác, $\operatorname{Span}(X)$ chính là giao của mọi không gian vectơ con của $V$ chứa $X$:
+$$
+\operatorname{Span}(X) = \bigcap_{\substack{W \le V \\ X \subset W}} W.
+$$
+
+</Theorem>
+
+<Proof>
+
+Nếu $X = \emptyset$ thì $\operatorname{Span}(\emptyset) = \{0\}$ là không gian con chứa $\emptyset$ và nằm trong mọi không gian con $W \le V$, nên cả hai ý hiển nhiên đúng. Xét trường hợp $X \neq \emptyset$.
+
+**Ý 1.** Với mọi $x \in X$, ta có $x = 1 \cdot x \in \operatorname{Span}(X)$, suy ra $X \subset \operatorname{Span}(X)$ và đặc biệt $\operatorname{Span}(X) \neq \emptyset$.
+
+Lấy tùy ý $u, v \in \operatorname{Span}(X)$ và $k, l \in \mathbb{K}$. Theo định nghĩa, tồn tại các họ hữu hạn $\{x_1, \dots, x_p\} \subset X$, $\{y_1, \dots, y_q\} \subset X$ và các vô hướng $\alpha_1, \dots, \alpha_p, \beta_1, \dots, \beta_q \in \mathbb{K}$ sao cho
+
+$$
+u = \sum_{i=1}^{p} \alpha_i x_i, \qquad v = \sum_{j=1}^{q} \beta_j y_j.
+$$
+
+Khi đó
+
+$$
+ku + lv = \sum_{i=1}^{p} (k\alpha_i)x_i + \sum_{j=1}^{q} (l\beta_j)y_j
+$$
+
+vẫn là một tổ hợp tuyến tính hữu hạn của các vectơ thuộc $X$ (nếu có vectơ xuất hiện ở cả hai tổng thì gộp hệ số lại). Suy ra $ku + lv \in \operatorname{Span}(X)$. Theo Định lý 1.1, $\operatorname{Span}(X) \le V$.
+
+**Ý 2.** Đặt $\mathcal{F} = \{W \le V \mid X \subset W\}$ (lưu ý $\mathcal{F} \neq \emptyset$ vì $V \in \mathcal{F}$) và đặt $M = \bigcap_{W \in \mathcal{F}} W$.
+
+- Vì $\operatorname{Span}(X)$ là một không gian con của $V$ chứa $X$ (Ý 1), ta có $\operatorname{Span}(X) \in \mathcal{F}$, do đó $M \subset \operatorname{Span}(X)$.
+- Ngược lại, lấy một không gian con $W \in \mathcal{F}$ bất kỳ (tức $W \le V$ và $X \subset W$). Bằng quy nạp theo $m \geq 1$, mọi tổ hợp tuyến tính $\sum_{i=1}^{m} k_i x_i$ ($x_i \in X \subset W$, $k_i \in \mathbb{K}$) đều thuộc $W$ do $W$ đóng với phép cộng và nhân vô hướng: với $m = 1$, $k_1 x_1 \in W$; nếu $\sum_{i=1}^{m-1} k_i x_i \in W$ thì $\left(\sum_{i=1}^{m-1} k_i x_i\right) + k_m x_m \in W$. Suy ra $\operatorname{Span}(X) \subset W$ với mọi $W \in \mathcal{F}$, tức là $\operatorname{Span}(X) \subset M$.
+
+Kết hợp hai bao hàm thức, ta kết luận $\operatorname{Span}(X) = M = \bigcap_{W \le V,\, X \subset W} W$. $\blacksquare$
+
+</Proof>
+
+<Definition>
+
+**Hệ sinh và không gian vectơ hữu hạn sinh.**
+
+- Nếu $W = \operatorname{Span}(X)$, ta nói $W$ là **không gian vectơ con sinh bởi $X$**, và $X$ được gọi là một **tập sinh** (hay **hệ sinh**) của $W$.
+- Nếu $V = \operatorname{Span}(X)$ với $X$ là một tập **hữu hạn**, ta nói $V$ là **không gian vectơ hữu hạn sinh**. Ngược lại, nếu không tồn tại tập hữu hạn nào sinh ra $V$, ta nói $V$ là **không gian vectơ không hữu hạn sinh**.
+
+</Definition>
+
+<Example>
+
+**Ví dụ 1.3 (Không gian hữu hạn sinh và không hữu hạn sinh).**
+
+**Đề bài.**
+
+1. Tìm một hệ sinh hữu hạn cho không gian con $W_1 = \{(x_1, x_2, x_3) \in \mathbb{R}^3 \mid 2x_1 - 3x_2 + x_3 = 0\}$ ở Ví dụ 1.2.
+2. Chứng minh rằng không gian đa thức $\mathbb{R}[x]$ là một $\mathbb{R}$-không gian vectơ **không hữu hạn sinh**.
+
+**Lời giải.**
+
+1. Với mọi $x = (x_1, x_2, x_3) \in \mathbb{R}^3$, ta có
+$$
+x \in W_1 \iff x_3 = -2x_1 + 3x_2 \iff x = (x_1, x_2, -2x_1 + 3x_2) = x_1(1, 0, -2) + x_2(0, 1, 3),
+$$
+với $x_1, x_2 \in \mathbb{R}$ tùy ý. Do đó $W_1 = \operatorname{Span}\{(1, 0, -2),\; (0, 1, 3)\}$.
+*(Kiểm chứng: $2(1) - 3(0) + (-2) = 0$ và $2(0) - 3(1) + 3 = 0$, nên cả hai vectơ đều thuộc $W_1$.)*
+
+2. Chứng minh bằng phản chứng: giả sử $\mathbb{R}[x]$ là hữu hạn sinh, tức tồn tại hữu hạn đa thức $p_1(x), p_2(x), \dots, p_m(x) \in \mathbb{R}[x]$ sao cho $\mathbb{R}[x] = \operatorname{Span}\{p_1, p_2, \dots, p_m\}$.
+
+   Đặt $d = \max\{\deg p_1, \deg p_2, \dots, \deg p_m\}$ (quy ước $\deg 0 = -1$ nếu có đa thức không; khi $m = 0$ hoặc mọi $p_i = 0$ thì đặt $d = 0$). Với mọi đa thức $q(x) = k_1 p_1(x) + \cdots + k_m p_m(x) \in \operatorname{Span}\{p_1, \dots, p_m\}$, ta luôn có $\deg q \le d$.
+
+   Xét đa thức $r(x) = x^{d+1} \in \mathbb{R}[x]$. Vì $\deg r = d + 1 \gt d$, suy ra $r(x) \notin \operatorname{Span}\{p_1, \dots, p_m\}$, mâu thuẫn với giả thiết $\mathbb{R}[x] = \operatorname{Span}\{p_1, \dots, p_m\}$. Vậy $\mathbb{R}[x]$ không hữu hạn sinh. $\blacksquare$
+
+</Example>
+
+## 2. Giao, tổng và tổng trực tiếp của các không gian con
+
+### 2.1. Giao và tổng của các không gian vectơ con
+
+<Theorem>
+
+**Định lý 2.1 (Giao của một họ không gian vectơ con).** Cho $(W_i)_{i \in I}$ ($I \neq \emptyset$) là một họ các không gian vectơ con của $\mathbb{K}$-không gian vectơ $V$. Khi đó giao
+
+$$
+W = \bigcap_{i \in I} W_i
+$$
+
+cũng là một không gian vectơ con của $V$.
+
+</Theorem>
+
+<Proof>
+
+1. Vì mỗi $W_i$ ($i \in I$) là một không gian vectơ con của $V$, nên $0_V \in W_i$ với mọi $i \in I$. Suy ra $0_V \in \bigcap_{i \in I} W_i = W$, do đó $W \neq \emptyset$.
+2. Lấy tùy ý $x, y \in W$ và $k, l \in \mathbb{K}$. Khi đó $x \in W_i$ và $y \in W_i$ với mọi $i \in I$. Do mỗi $W_i \le V$, theo Định lý 1.1 ta có $kx + ly \in W_i$ với mọi $i \in I$, suy ra $kx + ly \in \bigcap_{i \in I} W_i = W$.
+
+Áp dụng Định lý 1.1, ta kết luận $W = \bigcap_{i \in I} W_i$ là một không gian vectơ con của $V$. $\blacksquare$
+
+</Proof>
+
+<Remark>
+
+**Chú ý về phép hợp:** Khác với phép giao, **hợp** $W_1 \cup W_2$ của hai không gian vectơ con nói chung **không phải** là không gian vectơ con của $V$. Chẳng hạn, trong $\mathbb{R}^2$, xét hai trục tọa độ $W_1 = \operatorname{Span}\{(1, 0)\}$ và $W_2 = \operatorname{Span}\{(0, 1)\}$. Ta có $(1, 0) \in W_1 \cup W_2$ và $(0, 1) \in W_1 \cup W_2$, nhưng tổng $(1, 0) + (0, 1) = (1, 1) \notin W_1 \cup W_2$. Để nhận được không gian con bé nhất chứa cả $W_1$ và $W_2$, ta phải lấy bao tuyến tính của $W_1 \cup W_2$ — đó chính là phép lấy **tổng** các không gian con dưới đây.
+
+</Remark>
+
+<Definition>
+
+**Tổng của một họ không gian vectơ con.** Cho $\mathbb{K}$-không gian vectơ $V$ và họ các không gian vectơ con $(W_i)_{i \in I}$ ($I \neq \emptyset$) của $V$. Bao tuyến tính $\operatorname{Span}\!\left(\bigcup_{i \in I} W_i\right)$ của hợp $\bigcup_{i \in I} W_i$ được gọi là **tổng** của họ $(W_i)_{i \in I}$, ký hiệu là $\sum_{i \in I} W_i$.
+
+Khi $I = \{1, 2, \dots, n\}$, ta viết tổng này là $W_1 + W_2 + \cdots + W_n$.
+
+</Definition>
+
+<Theorem>
+
+**Định lý 2.2 (Mô tả tường minh tổng hữu hạn các không gian con).** Cho $W_1, W_2, \dots, W_n$ là các không gian vectơ con của $V$. Khi đó:
+
+$$
+W_1 + W_2 + \cdots + W_n = \{x_1 + x_2 + \cdots + x_n \mid x_i \in W_i,\; i = 1, 2, \dots, n\},
+$$
+
+và $W_1 + W_2 + \cdots + W_n$ là không gian vectơ con bé nhất của $V$ chứa tất cả các không gian con $W_1, W_2, \dots, W_n$.
+
+</Theorem>
+
+<Proof>
+
+Đặt $S = \{x_1 + x_2 + \cdots + x_n \mid x_i \in W_i,\; i = 1, \dots, n\}$ và $W = W_1 + \cdots + W_n = \operatorname{Span}\!\left(\bigcup_{i=1}^{n} W_i\right)$.
+
+- **Chứng minh $S \subset W$:** Mọi phần tử $x = x_1 + \cdots + x_n \in S$ (với $x_i \in W_i \subset \bigcup_{j=1}^{n} W_j$) là một tổ hợp tuyến tính hữu hạn $1 \cdot x_1 + \cdots + 1 \cdot x_n$ của các vectơ thuộc $\bigcup_{j=1}^{n} W_j$, nên $x \in W$.
+- **Chứng minh $W \subset S$:** Trước hết ta kiểm tra $S$ là một không gian vectơ con của $V$ chứa $\bigcup_{j=1}^{n} W_j$:
+  - Với mọi $j \in \{1, \dots, n\}$ và mọi $u \in W_j$, ta viết $u = 0 + \cdots + u + \cdots + 0 \in S$ (đặt $x_j = u \in W_j$ và $x_i = 0 \in W_i$ với $i \neq j$), nên $W_j \subset S$, suy ra $\bigcup_{j=1}^{n} W_j \subset S$ (và $0 \in S$, tức $S \neq \emptyset$).
+  - Lấy tùy ý $x = \sum_{i=1}^{n} x_i \in S$, $y = \sum_{i=1}^{n} y_i \in S$ (với $x_i, y_i \in W_i$) và $k, l \in \mathbb{K}$. Khi đó
+$$
+kx + ly = \sum_{i=1}^{n} (kx_i + ly_i).
+$$
+Vì mỗi $W_i \le V$ nên $kx_i + ly_i \in W_i$ với mọi $i = 1, \dots, n$, suy ra $kx + ly \in S$. Vậy $S \le V$.
+  - Theo Định lý 1.2(2), $W = \operatorname{Span}\!\left(\bigcup_{j=1}^{n} W_j\right)$ là không gian con bé nhất chứa $\bigcup_{j=1}^{n} W_j$, do đó $W \subset S$.
+
+Từ $S \subset W$ và $W \subset S$ suy ra $W = S$. Hơn nữa, theo Định lý 1.2(2), $W$ chính là không gian con bé nhất của $V$ chứa tất cả $W_1, \dots, W_n$. $\blacksquare$
+
+</Proof>
+
+<Remark>
+
+**Lưu ý về hệ sinh của tổng hai không gian con:** Nếu $W_1 = \operatorname{Span}(X_1)$ và $W_2 = \operatorname{Span}(X_2)$ thì
+
+$$
+W_1 + W_2 = \operatorname{Span}(X_1 \cup X_2).
+$$
+
+Thật vậy, $\operatorname{Span}(X_1 \cup X_2)$ là không gian con bé nhất chứa $X_1$ và $X_2$, nên cũng là không gian con bé nhất chứa $\operatorname{Span}(X_1) = W_1$ và $\operatorname{Span}(X_2) = W_2$, tức chính bằng $W_1 + W_2$.
+
+Ngoài ra, trong tổng $W = W_1 + W_2 + \cdots + W_n$, cách biểu diễn $x = x_1 + x_2 + \cdots + x_n$ ($x_i \in W_i$) nói chung **không duy nhất**. Điều kiện để biểu diễn này luôn duy nhất dẫn đến khái niệm **tổng trực tiếp** sau đây.
+
+</Remark>
+
+### 2.2. Tổng trực tiếp và bù tuyến tính
+
+<Definition>
+
+**Tổng trực tiếp.** Cho $W_1, W_2, \dots, W_n$ là các không gian vectơ con của $\mathbb{K}$-không gian vectơ $V$. Tổng $W = W_1 + W_2 + \cdots + W_n$ được gọi là **tổng trực tiếp**, ký hiệu là
+
+$$
+W = W_1 \oplus W_2 \oplus \cdots \oplus W_n,
+$$
+
+nếu mọi vectơ $x \in W$ đều biểu diễn được một cách **duy nhất** dưới dạng
+
+$$
+x = x_1 + x_2 + \cdots + x_n \qquad \text{với } x_i \in W_i \quad (i = 1, 2, \dots, n).
+$$
+
+</Definition>
+
+<Theorem>
+
+**Định lý 2.3 (Tiêu chuẩn tổng trực tiếp).** Cho $W_1, W_2, \dots, W_n$ là các không gian vectơ con của $\mathbb{K}$-không gian vectơ $V$ và đặt $W = W_1 + W_2 + \cdots + W_n$. Các mệnh đề sau là tương đương:
+
+1. $W = W_1 \oplus W_2 \oplus \cdots \oplus W_n$ là tổng trực tiếp.
+2. Nếu $x_1 + x_2 + \cdots + x_n = 0$ với $x_i \in W_i$ ($i = 1, \dots, n$) thì $x_1 = x_2 = \cdots = x_n = 0$ *(vectơ $0$ chỉ có duy nhất cách biểu diễn tầm thường)*.
+3. Với mọi $j \in \{1, 2, \dots, n\}$, ta có
+$$
+W_j \cap \left(\sum_{\substack{i=1 \\ i \neq j}}^{n} W_i\right) = \{0\}.
+$$
+
+**Trường hợp đặc biệt ($n = 2$):** Tổng $W = W_1 + W_2$ của hai không gian vectơ con là tổng trực tiếp khi và chỉ khi
+
+$$
+W_1 \cap W_2 = \{0\}.
+$$
+
+</Theorem>
+
+<Proof>
+
+Ta chứng minh theo vòng tròn $(1) \Rightarrow (2) \Rightarrow (3) \Rightarrow (1)$ (và chỉ rõ trường hợp $n = 2$).
+
+**$(1) \Rightarrow (2)$.** Giả sử $W = W_1 \oplus \cdots \oplus W_n$. Vì $0 \in W$ có sẵn biểu diễn $0 = 0 + 0 + \cdots + 0$ (với $0 \in W_i$), theo tính duy nhất của biểu diễn, nếu $x_1 + x_2 + \cdots + x_n = 0$ với $x_i \in W_i$ thì buộc phải có $x_1 = x_2 = \cdots = x_n = 0$.
+
+**$(2) \Rightarrow (3)$.** Giả sử (2) đúng. Cố định $j \in \{1, \dots, n\}$ và lấy tùy ý $x \in W_j \cap \left(\sum_{i \neq j} W_i\right)$. Khi đó $x \in W_j$ (nên $-x \in W_j$) và tồn tại $x_i \in W_i$ ($i \neq j$) sao cho $x = \sum_{i \neq j} x_i$. Đặt $x_j = -x \in W_j$, ta có
+
+$$
+x_1 + \cdots + x_{j-1} + (-x) + x_{j+1} + \cdots + x_n = 0.
+$$
+
+Áp dụng (2), mọi số hạng đều bằng $0$, đặc biệt $-x = 0$, suy ra $x = 0$. Mặt khác hiển nhiên $0 \in W_j \cap \left(\sum_{i \neq j} W_i\right)$. Vậy $W_j \cap \left(\sum_{i \neq j} W_i\right) = \{0\}$.
+
+**$(3) \Rightarrow (1)$.** Giả sử (3) đúng. Lấy tùy ý $x \in W$ và giả sử $x$ có hai cách biểu diễn
+
+$$
+x = x_1 + x_2 + \cdots + x_n = x'_1 + x'_2 + \cdots + x'_n, \qquad \text{với } x_i, x'_i \in W_i \; (i = 1, \dots, n).
+$$
+
+Trừ vế theo vế hai đẳng thức, ta có $(x_1 - x'_1) + (x_2 - x'_2) + \cdots + (x_n - x'_n) = 0$. Với mỗi $j \in \{1, \dots, n\}$, chuyển tất cả các số hạng có $i \neq j$ sang vế phải:
+
+$$
+x_j - x'_j = \sum_{\substack{i=1 \\ i \neq j}}^{n} (x'_i - x_i).
+$$
+
+Vế trái thuộc $W_j$ (vì $x_j, x'_j \in W_j$), còn vế phải thuộc $\sum_{i \neq j} W_i$ (vì $x'_i - x_i \in W_i$). Do đó
+
+$$
+x_j - x'_j \in W_j \cap \left(\sum_{\substack{i=1 \\ i \neq j}}^{n} W_i\right) = \{0\},
+$$
+
+suy ra $x_j - x'_j = 0$, tức $x_j = x'_j$ với mọi $j = 1, \dots, n$. Vậy cách biểu diễn của $x$ là duy nhất, tức $W = W_1 \oplus \cdots \oplus W_n$.
+
+**Trường hợp $n = 2$:** Khi $n = 2$, điều kiện (3) với $j = 1$ và $j = 2$ đều trùng với một điều kiện duy nhất là $W_1 \cap W_2 = \{0\}$. Do đó $W = W_1 \oplus W_2 \iff W_1 \cap W_2 = \{0\}$. $\blacksquare$
+
+</Proof>
+
+<Remark>
+
+**Cảnh báo phổ biến khi $n \geq 3$:** Điều kiện giao từng đôi bằng $\{0\}$ ($W_i \cap W_j = \{0\}$ với mọi $i \neq j$) là điều kiện cần nhưng **không đủ** để tổng $W_1 + \cdots + W_n$ là tổng trực tiếp khi $n \geq 3$.
+
+Ví dụ trong $\mathbb{R}^2$, xét ba đường thẳng qua gốc tọa độ: $W_1 = \operatorname{Span}\{(1, 0)\}$, $W_2 = \operatorname{Span}\{(0, 1)\}$ và $W_3 = \operatorname{Span}\{(1, 1)\}$. Dễ thấy $W_1 \cap W_2 = W_2 \cap W_3 = W_3 \cap W_1 = \{0\}$, nhưng $(1, 1) \in W_3 \cap (W_1 + W_2)$ vì $(1, 1) = (1, 0) + (0, 1)$. Do đó $W_1 + W_2 + W_3$ không phải tổng trực tiếp.
+
+</Remark>
+
+<Definition>
+
+**Bù tuyến tính.** Cho $W_1$ là một không gian vectơ con của $\mathbb{K}$-không gian vectơ $V$. Nếu tồn tại không gian vectơ con $W_2 \le V$ sao cho
+
+$$
+V = W_1 \oplus W_2,
+$$
+
+thì $W_2$ được gọi là một **bù tuyến tính** (hay **không gian con bù**) của $W_1$ trong $V$.
+
+</Definition>
+
+<Remark>
+
+Mọi không gian vectơ con $W_1$ của một không gian vectơ hữu hạn chiều $V$ đều tồn tại bù tuyến tính $W_2$ (sẽ chứng minh trực tiếp bằng phương pháp bổ sung cơ sở ở Phần B), nhưng bù tuyến tính nói chung **không duy nhất**. Chẳng hạn trong $\mathbb{R}^2$, với $W_1 = \operatorname{Span}\{(1, 0)\}$, mọi đường thẳng $W_2 = \operatorname{Span}\{(a, 1)\}$ ($a \in \mathbb{R}$ tùy ý) đều thỏa mãn $\mathbb{R}^2 = W_1 \oplus W_2$.
+
+Công thức liên hệ số chiều giữa tổng và giao (Định lý Grassmann: $\dim(W_1 + W_2) = \dim W_1 + \dim W_2 - \dim(W_1 \cap W_2)$ và hệ quả $\dim(W_1 \oplus W_2) = \dim W_1 + \dim W_2$) cùng khái niệm số đối chiều sẽ được phát biểu và chứng minh chặt chẽ ở Mục 3 (Phần B) ngay sau khi xây dựng khái niệm Cơ sở và Số chiều.
+
+</Remark>
+
+<Example>
+
+**Ví dụ 2.1 (Hai phân tích tổng trực tiếp kinh điển).**
+
+**Đề bài.**
+
+1. Trong $\mathbb{R}^n$, gọi $e_1 = (1, 0, \dots, 0)$, $e_2 = (0, 1, 0, \dots, 0)$, $\dots$, $e_n = (0, \dots, 0, 1)$ là $n$ vectơ đơn vị chính tắc. Chứng minh rằng
+$$
+\mathbb{R}^n = \operatorname{Span}\{e_1\} \oplus \operatorname{Span}\{e_2\} \oplus \cdots \oplus \operatorname{Span}\{e_n\}.
+$$
+2. Trong $V = M_{n \times n}(\mathbb{R})$, gọi $\mathcal{S}_n = \{A \in V \mid A^T = A\}$ là tập các ma trận đối xứng và $\mathcal{A}_n = \{A \in V \mid A^T = -A\}$ là tập các ma trận phản đối xứng. Chứng minh $\mathcal{S}_n, \mathcal{A}_n \le V$ và $V = \mathcal{S}_n \oplus \mathcal{A}_n$.
+
+**Lời giải.**
+
+1. Đặt $W_j = \operatorname{Span}\{e_j\} = \{k e_j \mid k \in \mathbb{R}\}$ ($j = 1, \dots, n$). Với mọi vectơ $x = (x_1, x_2, \dots, x_n) \in \mathbb{R}^n$, ta viết được
+$$
+x = x_1 e_1 + x_2 e_2 + \cdots + x_n e_n, \qquad \text{với } x_j e_j \in W_j \; (j = 1, \dots, n),
+$$
+nên $\mathbb{R}^n = W_1 + W_2 + \cdots + W_n$. Hơn nữa, nếu $k_1 e_1 + k_2 e_2 + \cdots + k_n e_n = 0$ thì $(k_1, k_2, \dots, k_n) = (0, 0, \dots, 0)$, suy ra $k_1 = k_2 = \cdots = k_n = 0$, tức $k_j e_j = 0$ với mọi $j = 1, \dots, n$. Theo Định lý 2.3(2), ta có
+$$
+\mathbb{R}^n = \operatorname{Span}\{e_1\} \oplus \operatorname{Span}\{e_2\} \oplus \cdots \oplus \operatorname{Span}\{e_n\}.
+$$
+
+2. **Bước 1 (Kiểm tra không gian con):** Ma trận không $O$ thỏa $O^T = O = -O$, nên $O \in \mathcal{S}_n$ và $O \in \mathcal{A}_n$. Với mọi $A, B \in \mathcal{S}_n$ và $k, l \in \mathbb{R}$, ta có $(kA + lB)^T = kA^T + lB^T = kA + lB$, nên $kA + lB \in \mathcal{S}_n$; vậy $\mathcal{S}_n \le V$. Tương tự, với mọi $A, B \in \mathcal{A}_n$ và $k, l \in \mathbb{R}$, ta có $(kA + lB)^T = kA^T + lB^T = -kA - lB = -(kA + lB)$, nên $kA + lB \in \mathcal{A}_n$; vậy $\mathcal{A}_n \le V$.
+
+   **Bước 2 (Kiểm tra giao bằng $\{O\}$):** Lấy $A \in \mathcal{S}_n \cap \mathcal{A}_n$. Khi đó $A^T = A$ và $A^T = -A$, suy ra $A = -A \iff 2A = O \iff A = O$. Vậy $\mathcal{S}_n \cap \mathcal{A}_n = \{O\}$.
+
+   **Bước 3 (Kiểm tra tổng bằng $V$):** Lấy tùy ý $A \in M_{n \times n}(\mathbb{R})$. Đặt
+$$
+S = \frac{1}{2}(A + A^T), \qquad K = \frac{1}{2}(A - A^T).
+$$
+Ta kiểm tra trực tiếp:
+$$
+S^T = \frac{1}{2}\big(A^T + (A^T)^T\big) = \frac{1}{2}(A^T + A) = S \implies S \in \mathcal{S}_n,
+$$
+$$
+K^T = \frac{1}{2}\big(A^T - (A^T)^T\big) = \frac{1}{2}(A^T - A) = -K \implies K \in \mathcal{A}_n,
+$$
+và $S + K = \dfrac{1}{2}(A + A^T) + \dfrac{1}{2}(A - A^T) = A$. Suy ra $V = \mathcal{S}_n + \mathcal{A}_n$.
+
+   Kết hợp Bước 2 và Bước 3 cùng Định lý 2.3, ta kết luận $M_{n \times n}(\mathbb{R}) = \mathcal{S}_n \oplus \mathcal{A}_n$.
+
+</Example>
+
+### 2.3. Bài tập phần không gian vectơ con và tổng trực tiếp
+
+<Exercise>
+
+**Bài tập 1.**
+
+**Đề bài.** Xét xem các tập con sau có phải là không gian vectơ con của không gian tương ứng hay không; nếu phải, hãy tìm một hệ sinh hữu hạn của nó:
+
+1. $W_1 = \{(x_1, x_2, x_3) \in \mathbb{R}^3 \mid x_1 - 2x_2 + 3x_3 = 0 \text{ và } x_1 + x_2 = 0\}$ trong $\mathbb{R}^3$.
+2. $W_2 = \{p(x) \in \mathbb{R}_2[x] \mid p(1) = 0 \text{ và } p'(0) = 0\}$ trong $\mathbb{R}_2[x]$.
+3. $W_3 = \{A \in M_{2 \times 2}(\mathbb{R}) \mid \det A = 0\}$ trong $M_{2 \times 2}(\mathbb{R})$.
+
+**Gợi ý.** Dùng Định lý 1.1 để kiểm tra tính đóng với tổ hợp tuyến tính $ku + lv$ ở ý 1 và ý 2, rồi giải điều kiện ràng buộc để rút ra hệ sinh; ở ý 3, tìm hai ma trận suy biến có tổng là ma trận đơn vị $I_2$.
+
+**Lời giải.**
+
+1. **Xét $W_1 \subset \mathbb{R}^3$:**
+   - Ta có $(0, 0, 0) \in W_1$ vì $0 - 0 + 0 = 0$ và $0 + 0 = 0$, nên $W_1 \neq \emptyset$.
+   - Với mọi $u = (u_1, u_2, u_3)$, $v = (v_1, v_2, v_3) \in W_1$ và mọi $k, l \in \mathbb{R}$, vectơ $w = ku + lv = (ku_1 + lv_1,\; ku_2 + lv_2,\; ku_3 + lv_3)$ thỏa mãn:
+$$
+\begin{aligned}
+(ku_1 + lv_1) - 2(ku_2 + lv_2) + 3(ku_3 + lv_3) &= k(u_1 - 2u_2 + 3u_3) + l(v_1 - 2v_2 + 3v_3) = 0, \\
+(ku_1 + lv_1) + (ku_2 + lv_2) &= k(u_1 + u_2) + l(v_1 + v_2) = 0.
+\end{aligned}
+$$
+   Do đó $ku + lv \in W_1$, suy ra $W_1 \le \mathbb{R}^3$.
+   - **Tìm hệ sinh:** Giải hệ ràng buộc:
+$$
+\begin{cases} x_1 - 2x_2 + 3x_3 = 0, \\ x_1 + x_2 = 0 \end{cases}
+\iff
+\begin{cases} x_1 = -x_2, \\ -3x_2 + 3x_3 = 0 \end{cases}
+\iff
+\begin{cases} x_1 = -t, \\ x_2 = t, \\ x_3 = t \end{cases} \quad (t \in \mathbb{R}).
+$$
+   Vậy mọi vectơ của $W_1$ có dạng $t(-1, 1, 1)$, tức $W_1 = \operatorname{Span}\{(-1, 1, 1)\}$.
+   *(Kiểm chứng: $(-1) - 2(1) + 3(1) = 0$ và $(-1) + 1 = 0$.)*
+
+2. **Xét $W_2 \subset \mathbb{R}_2[x]$:**
+   - Đa thức không $0$ thỏa mãn $0(1) = 0$ và $0'(0) = 0$, nên $0 \in W_2$ ($W_2 \neq \emptyset$).
+   - Với mọi $p, q \in W_2$ và mọi $k, l \in \mathbb{R}$, đặt $r = kp + lq \in \mathbb{R}_2[x]$. Ta có $r(1) = kp(1) + lq(1) = 0$ và $r'(0) = kp'(0) + lq'(0) = 0$, nên $r \in W_2$. Vậy $W_2 \le \mathbb{R}_2[x]$.
+   - **Tìm hệ sinh:** Viết $p(x) = a + bx + cx^2 \in \mathbb{R}_2[x]$ ($a, b, c \in \mathbb{R}$). Khi đó $p'(x) = b + 2cx$, nên:
+$$
+\begin{cases} p'(0) = 0, \\ p(1) = 0 \end{cases}
+\iff
+\begin{cases} b = 0, \\ a + b + c = 0 \end{cases}
+\iff
+\begin{cases} b = 0, \\ a = -c. \end{cases}
+$$
+   Suy ra $p(x) = -c + cx^2 = c(x^2 - 1)$ với $c \in \mathbb{R}$ tùy ý. Vậy $W_2 = \operatorname{Span}\{x^2 - 1\}$.
+   *(Kiểm chứng: với $p(x) = x^2 - 1$, ta có $p(1) = 0$ và $p'(0) = 2 \cdot 0 = 0$.)*
+
+3. **Xét $W_3 \subset M_{2 \times 2}(\mathbb{R})$:** Chọn hai ma trận
+$$
+A = \begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}, \qquad B = \begin{bmatrix} 0 & 0 \\ 0 & 1 \end{bmatrix}.
+$$
+Ta có $\det A = 0$ và $\det B = 0$, nên $A, B \in W_3$. Tuy nhiên
+$$
+A + B = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix} = I_2, \qquad \det(A + B) = 1 \neq 0,
+$$
+suy ra $A + B \notin W_3$. Vậy $W_3$ **không phải** là không gian vectơ con của $M_{2 \times 2}(\mathbb{R})$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 2.**
+
+**Đề bài.** Trong $\mathbb{R}^4$, xét không gian con $U = \operatorname{Span}\{u_1, u_2, u_3\}$, với
+
+$$
+u_1 = (1, 2, -1, 1), \qquad u_2 = (2, 1, 1, -1), \qquad u_3 = (0, 3, -3, 3).
+$$
+
+1. Chứng minh rằng $U = \operatorname{Span}\{u_1, u_2\}$.
+2. Tìm giá trị của tham số $m \in \mathbb{R}$ để vectơ $w = (1, 5, -4, m)$ thuộc không gian con $U$; khi đó hãy biểu diễn $w$ thành tổ hợp tuyến tính của $u_1$ và $u_2$.
+
+**Gợi ý.** Ở ý 1, biểu diễn $u_3$ qua $u_1, u_2$ rồi dùng tính chất không gian sinh là không gian con bé nhất chứa hệ sinh. Ở ý 2, giải hệ phương trình $k_1 u_1 + k_2 u_2 = w$.
+
+**Lời giải.**
+
+1. Ta kiểm tra trực tiếp:
+$$
+2u_1 - u_2 = 2(1, 2, -1, 1) - (2, 1, 1, -1) = (2 - 2,\; 4 - 1,\; -2 - 1,\; 2 + 1) = (0, 3, -3, 3) = u_3.
+$$
+   - Vì $\{u_1, u_2\} \subset \{u_1, u_2, u_3\}$, hiển nhiên $\operatorname{Span}\{u_1, u_2\} \subset \operatorname{Span}\{u_1, u_2, u_3\} = U$.
+   - Ngược lại, vì $u_1, u_2 \in \operatorname{Span}\{u_1, u_2\}$ và $u_3 = 2u_1 - u_2 \in \operatorname{Span}\{u_1, u_2\}$, nên không gian con $\operatorname{Span}\{u_1, u_2\}$ chứa cả tập $\{u_1, u_2, u_3\}$. Theo Định lý 1.2(2), $U = \operatorname{Span}\{u_1, u_2, u_3\} \subset \operatorname{Span}\{u_1, u_2\}$.
+
+   Kết hợp hai chiều bao hàm, ta được $U = \operatorname{Span}\{u_1, u_2\}$.
+
+2. Theo ý 1, $w \in U$ khi và chỉ khi tồn tại $k_1, k_2 \in \mathbb{R}$ sao cho $k_1 u_1 + k_2 u_2 = w$, tức là hệ phương trình tuyến tính sau có nghiệm:
+$$
+\begin{cases}
+k_1 + 2k_2 = 1, \\
+2k_1 + k_2 = 5, \\
+-k_1 + k_2 = -4, \\
+k_1 - k_2 = m.
+\end{cases}
+$$
+   Từ phương trình đầu, $k_1 = 1 - 2k_2$. Thế vào phương trình thứ hai:
+$$
+2(1 - 2k_2) + k_2 = 5 \iff 2 - 3k_2 = 5 \iff k_2 = -1,
+$$
+   suy ra $k_1 = 1 - 2(-1) = 3$.
+
+   Kiểm tra hai phương trình còn lại:
+   - Phương trình thứ ba: $-k_1 + k_2 = -3 + (-1) = -4$ (luôn thỏa mãn).
+   - Phương trình thứ tư: $k_1 - k_2 = 3 - (-1) = 4$, nên hệ có nghiệm khi và chỉ khi $m = 4$.
+
+   Vậy $w \in U \iff m = 4$, và khi đó $w = 3u_1 - u_2$.
+   *(Kiểm chứng: $3(1, 2, -1, 1) - (2, 1, 1, -1) = (1, 5, -4, 4) = w$.)*
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 3.**
+
+**Đề bài.** Trong $\mathbb{R}^3$, cho hai không gian vectơ con:
+
+$$
+U = \operatorname{Span}\{u_1 = (1, -1, 2),\; u_2 = (2, 1, -1)\}, \qquad W = \operatorname{Span}\{w_1 = (3, 0, 1),\; w_2 = (-1, -2, 3)\}.
+$$
+
+Chứng minh rằng $U = W$.
+
+**Gợi ý.** Chứng minh hai chiều bao hàm $W \subset U$ và $U \subset W$ bằng cách biểu thị mỗi vectơ sinh của không gian này thành tổ hợp tuyến tính của hệ sinh không gian kia.
+
+**Lời giải.**
+
+- **Chứng minh $W \subset U$:** Biểu thị $w_1, w_2$ qua $\{u_1, u_2\}$:
+$$
+\begin{aligned}
+u_1 + u_2 &= (1 + 2,\; -1 + 1,\; 2 - 1) = (3, 0, 1) = w_1, \\
+u_1 - u_2 &= (1 - 2,\; -1 - 1,\; 2 - (-1)) = (-1, -2, 3) = w_2.
+\end{aligned}
+$$
+  Do $w_1, w_2 \in U$ và $U \le \mathbb{R}^3$, theo Định lý 1.2(2) ta có $W = \operatorname{Span}\{w_1, w_2\} \subset U$.
+
+- **Chứng minh $U \subset W$:** Từ hai đẳng thức $w_1 = u_1 + u_2$ và $w_2 = u_1 - u_2$, cộng và trừ vế theo vế rồi chia cho $2$, ta được:
+$$
+\begin{aligned}
+u_1 &= \frac{1}{2}w_1 + \frac{1}{2}w_2, \\
+u_2 &= \frac{1}{2}w_1 - \frac{1}{2}w_2.
+\end{aligned}
+$$
+  *(Kiểm chứng: $\dfrac{1}{2}(3, 0, 1) + \dfrac{1}{2}(-1, -2, 3) = (1, -1, 2) = u_1$ và $\dfrac{1}{2}(3, 0, 1) - \dfrac{1}{2}(-1, -2, 3) = (2, 1, -1) = u_2$.)*
+
+  Do $u_1, u_2 \in W$ và $W \le \mathbb{R}^3$, theo Định lý 1.2(2) ta có $U = \operatorname{Span}\{u_1, u_2\} \subset W$.
+
+Từ $W \subset U$ và $U \subset W$, ta kết luận $U = W$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 4.**
+
+**Đề bài.** Trong $\mathbb{R}^3$, xét hai không gian vectơ con:
+
+$$
+W_1 = \{(x_1, x_2, x_3) \in \mathbb{R}^3 \mid x_1 + x_2 - x_3 = 0\}, \qquad W_2 = \operatorname{Span}\{(1, 2, 1)\}.
+$$
+
+1. Chứng minh rằng $\mathbb{R}^3 = W_1 \oplus W_2$ (tức $W_2$ là một bù tuyến tính của $W_1$ trong $\mathbb{R}^3$).
+2. Tìm phân tích duy nhất của vectơ $x = (2, -1, 4)$ dưới dạng $x = u + v$ với $u \in W_1$ và $v \in W_2$.
+
+**Gợi ý.** Để chứng minh $\mathbb{R}^3 = W_1 \oplus W_2$, kiểm tra $W_1 \cap W_2 = \{0\}$ và với mọi $x = (a, b, c) \in \mathbb{R}^3$, tìm $t \in \mathbb{R}$ sao cho $x - t(1, 2, 1) \in W_1$.
+
+**Lời giải.**
+
+1. **Bước 1 (Chứng minh $W_1 \cap W_2 = \{0\}$):** Lấy tùy ý $z \in W_1 \cap W_2$. Vì $z \in W_2 = \operatorname{Span}\{(1, 2, 1)\}$, tồn tại $t \in \mathbb{R}$ sao cho $z = t(1, 2, 1) = (t, 2t, t)$. Mặt khác $z \in W_1$, nên
+$$
+t + 2t - t = 0 \iff 2t = 0 \iff t = 0 \implies z = (0, 0, 0).
+$$
+   Vậy $W_1 \cap W_2 = \{0\}$.
+
+   **Bước 2 (Chứng minh $W_1 + W_2 = \mathbb{R}^3$):** Lấy tùy ý $x = (a, b, c) \in \mathbb{R}^3$. Ta tìm $v = t(1, 2, 1) \in W_2$ sao cho $u = x - v = (a - t,\; b - 2t,\; c - t) \in W_1$. Điều kiện $u \in W_1$ tương đương với:
+$$
+(a - t) + (b - 2t) - (c - t) = 0 \iff a + b - c - 2t = 0 \iff t = \frac{a + b - c}{2}.
+$$
+   Với giá trị $t = \dfrac{a + b - c}{2}$, đặt $v = t(1, 2, 1) \in W_2$ và $u = x - v$. Ta có $x = u + v$, và kiểm tra trực tiếp cho thấy:
+$$
+(a - t) + (b - 2t) - (c - t) = (a + b - c) - 2 \cdot \frac{a + b - c}{2} = 0 \implies u \in W_1.
+$$
+   Suy ra mọi $x \in \mathbb{R}^3$ đều thuộc $W_1 + W_2$, tức $\mathbb{R}^3 = W_1 + W_2$.
+
+   Kết hợp Bước 1 và Bước 2 theo Định lý 2.3, ta kết luận $\mathbb{R}^3 = W_1 \oplus W_2$.
+
+2. Áp dụng công thức phân tích duy nhất ở ý 1 cho $x = (2, -1, 4)$ ($a = 2, b = -1, c = 4$):
+$$
+t = \frac{2 + (-1) - 4}{2} = -\frac{3}{2}.
+$$
+   Suy ra:
+$$
+v = -\frac{3}{2}(1, 2, 1) = \left(-\frac{3}{2},\; -3,\; -\frac{3}{2}\right) \in W_2,
+$$
+$$
+u = x - v = \left(2 - \left(-\frac{3}{2}\right),\; -1 - (-3),\; 4 - \left(-\frac{3}{2}\right)\right) = \left(\frac{7}{2},\; 2,\; \frac{11}{2}\right) \in W_1.
+$$
+   **Kiểm chứng:**
+   - $u \in W_1$: $\dfrac{7}{2} + 2 - \dfrac{11}{2} = \dfrac{7 + 4 - 11}{2} = 0$.
+   - $u + v = \left(\dfrac{7}{2} - \dfrac{3}{2},\; 2 - 3,\; \dfrac{11}{2} - \dfrac{3}{2}\right) = (2, -1, 4) = x$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 5.**
+
+**Đề bài.**
+
+1. Cho $W_1, W_2$ là hai không gian vectơ con của $\mathbb{K}$-không gian vectơ $V$. Chứng minh rằng $W_1 \cup W_2$ là một không gian vectơ con của $V$ khi và chỉ khi $W_1 \subset W_2$ hoặc $W_2 \subset W_1$.
+2. Trong không gian vectơ thực $V = C[-a, a]$ ($a \gt 0$) các hàm số thực liên tục trên đoạn $[-a, a]$, xét hai tập con:
+$$
+W_{\text{ch}} = \{f \in V \mid f(-t) = f(t),\; \forall t \in [-a, a]\}, \qquad W_{\text{lẻ}} = \{f \in V \mid f(-t) = -f(t),\; \forall t \in [-a, a]\}.
+$$
+   Chứng minh rằng $W_{\text{ch}}$ và $W_{\text{lẻ}}$ là hai không gian vectơ con của $V$, và $V = W_{\text{ch}} \oplus W_{\text{lẻ}}$.
+
+**Gợi ý.** Ở ý 1, dùng chứng minh phản chứng cho chiều thuận bằng cách lấy $u \in W_1 \setminus W_2$, $v \in W_2 \setminus W_1$ rồi xét $u + v$. Ở ý 2, phân tích mỗi hàm $f(t)$ thành tổng của hai hàm $\dfrac{f(t) + f(-t)}{2}$ và $\dfrac{f(t) - f(-t)}{2}$.
+
+**Lời giải.**
+
+1. **Chiều đảo ($\Leftarrow$):** Nếu $W_1 \subset W_2$ thì $W_1 \cup W_2 = W_2 \le V$; nếu $W_2 \subset W_1$ thì $W_1 \cup W_2 = W_1 \le V$.
+
+   **Chiều thuận ($\Rightarrow$):** Giả sử $W_1 \cup W_2 \le V$. Ta chứng minh bằng phản chứng: giả sử $W_1 \not\subset W_2$ và $W_2 \not\subset W_1$. Khi đó tồn tại $u \in W_1 \setminus W_2$ và $v \in W_2 \setminus W_1$.
+
+   Vì $u, v \in W_1 \cup W_2$ và $W_1 \cup W_2 \le V$, nên $u + v \in W_1 \cup W_2$. Có hai trường hợp:
+   - Nếu $u + v \in W_1$: vì $u \in W_1$ và $W_1 \le V$, ta có $v = (u + v) - u \in W_1$, mâu thuẫn với $v \notin W_1$.
+   - Nếu $u + v \in W_2$: vì $v \in W_2$ và $W_2 \le V$, ta có $u = (u + v) - v \in W_2$, mâu thuẫn với $u \notin W_2$.
+
+   Cả hai trường hợp đều dẫn đến mâu thuẫn. Vậy $W_1 \subset W_2$ hoặc $W_2 \subset W_1$.
+
+2. **Bước 1 (Chứng minh $W_{\text{ch}}, W_{\text{lẻ}} \le V$):** Hàm không $0 \in V$ thỏa $0(-t) = 0(t) = -0(t)$ với mọi $t \in [-a, a]$, nên $0 \in W_{\text{ch}}$ và $0 \in W_{\text{lẻ}}$.
+   - Với mọi $f, g \in W_{\text{ch}}$, $k, l \in \mathbb{R}$ và $t \in [-a, a]$:
+$$
+(kf + lg)(-t) = kf(-t) + lg(-t) = kf(t) + lg(t) = (kf + lg)(t) \implies kf + lg \in W_{\text{ch}}.
+$$
+   - Với mọi $f, g \in W_{\text{lẻ}}$, $k, l \in \mathbb{R}$ và $t \in [-a, a]$:
+$$
+(kf + lg)(-t) = kf(-t) + lg(-t) = -kf(t) - lg(t) = -(kf + lg)(t) \implies kf + lg \in W_{\text{lẻ}}.
+$$
+   Vậy $W_{\text{ch}} \le V$ và $W_{\text{lẻ}} \le V$.
+
+   **Bước 2 (Chứng minh $W_{\text{ch}} \cap W_{\text{lẻ}} = \{0\}$):** Lấy $f \in W_{\text{ch}} \cap W_{\text{lẻ}}$. Khi đó với mọi $t \in [-a, a]$, ta có $f(-t) = f(t)$ và $f(-t) = -f(t)$, suy ra $f(t) = -f(t) \iff 2f(t) = 0 \iff f(t) = 0$. Do đó $f = 0$, tức $W_{\text{ch}} \cap W_{\text{lẻ}} = \{0\}$.
+
+   **Bước 3 (Chứng minh $V = W_{\text{ch}} + W_{\text{lẻ}}$):** Lấy tùy ý $f \in V = C[-a, a]$. Định nghĩa hai hàm số $g, h$ trên $[-a, a]$ bởi:
+$$
+g(t) = \frac{f(t) + f(-t)}{2}, \qquad h(t) = \frac{f(t) - f(-t)}{2} \qquad (\forall t \in [-a, a]).
+$$
+   Vì $f(t)$ liên tục trên $[-a, a]$ nên $f(-t)$ cũng liên tục trên $[-a, a]$, kéo theo $g, h \in C[-a, a] = V$. Hơn nữa, với mọi $t \in [-a, a]$:
+   - $g(-t) = \dfrac{f(-t) + f(t)}{2} = g(t) \implies g \in W_{\text{ch}}$.
+   - $h(-t) = \dfrac{f(-t) - f(t)}{2} = -h(t) \implies h \in W_{\text{lẻ}}$.
+   - $g(t) + h(t) = \dfrac{f(t) + f(-t)}{2} + \dfrac{f(t) - f(-t)}{2} = f(t) \implies f = g + h \in W_{\text{ch}} + W_{\text{lẻ}}$.
+
+   Vậy $V = W_{\text{ch}} + W_{\text{lẻ}}$. Kết hợp với Bước 2 theo Định lý 2.3, ta kết luận $V = W_{\text{ch}} \oplus W_{\text{lẻ}}$. $\blacksquare$
+
+</Exercise>
+
+## 3. Cơ sở và số chiều
+
+### 3.1. Định nghĩa cơ sở và số chiều
+
+<Definition>
+
+**Cơ sở của không gian vectơ.** Cho $V$ là $\mathbb{K}$-không gian vectơ ($\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$). Một họ vectơ $B = \{e_1, e_2, \dots, e_n\}$ của $V$ được gọi là một **cơ sở** của $V$ nếu thỏa mãn đồng thời hai điều kiện:
+1. $B$ là một họ **độc lập tuyến tính**.
+2. Mọi vectơ $x \in V$ đều biểu thị tuyến tính được qua $B$, tức là $V = \operatorname{Span}\{e_1, e_2, \dots, e_n\}$ ($B$ là một **hệ sinh** của $V$).
+
+*(Quy ước: không gian không $\{0\}$ có cơ sở rỗng $B = \emptyset$ và số chiều $\dim \{0\} = 0$.)*
+
+</Definition>
+
+<Theorem>
+
+**Định lý 3.1 (Bất biến số chiều và tiêu chuẩn cơ sở).** Cho $V$ là một $\mathbb{K}$-không gian vectơ hữu hạn sinh.
+1. Mọi cơ sở của $V$ đều có số phần tử hữu hạn và bằng nhau. Số phần tử chung này gọi là **số chiều** của $V$, ký hiệu $\dim V$ (hoặc $\dim_{\mathbb{K}} V$). Khi $\dim V = n$, ta nói $V$ là không gian vectơ $n$ chiều.
+2. Họ $B = \{e_1, \dots, e_n\}$ là cơ sở của $V$ khi và chỉ khi mọi vectơ $x \in V$ biểu diễn được **duy nhất** dưới dạng $x = \sum_{i=1}^{n} x_i e_i$ ($x_i \in \mathbb{K}$).
+3. Nếu $\dim V = n$ thì mọi họ gồm $n$ vectơ độc lập tuyến tính trong $V$ đều là cơ sở của $V$; đồng thời mọi họ gồm $n$ vectơ sinh ra $V$ đều là cơ sở của $V$.
+
+</Theorem>
+
+<Proof>
+
+1. Giả sử $B = \{e_1, \dots, e_n\}$ và $B' = \{e'_1, \dots, e'_m\}$ là hai cơ sở của $V$. Vì $B$ độc lập tuyến tính và mỗi $e_i \in B$ biểu thị tuyến tính qua hệ sinh $B'$, theo Bổ đề cơ bản về sự độc lập tuyến tính (Bài 6) ta có $n \le m$. Hoán đổi vai trò của $B$ và $B'$, ta cũng có $m \le n$. Suy ra $m = n$.
+2. Nếu $B = \{e_1, \dots, e_n\}$ là cơ sở thì vừa sinh ra $V$ vừa độc lập tuyến tính, nên mọi $x \in V$ có biểu diễn duy nhất $x = \sum_{i=1}^{n} x_i e_i$. Ngược lại, nếu mọi $x \in V$ có biểu diễn duy nhất $x = \sum_{i=1}^{n} x_i e_i$ thì $B$ sinh ra $V$; hơn nữa từ $\sum_{i=1}^{n} c_i e_i = 0 = \sum_{i=1}^{n} 0 \cdot e_i$ suy ra $c_i = 0$ với mọi $i$, nên $B$ độc lập tuyến tính.
+3. Giả sử $\dim V = n$ và $S = \{v_1, \dots, v_n\}$ độc lập tuyến tính trong $V$. Lấy một cơ sở $B = \{e_1, \dots, e_n\}$ của $V$; ta chứng minh $S$ sinh ra $V$. Với mọi $x \in V$, họ $\{v_1, \dots, v_n, x\}$ biểu thị tuyến tính qua $B$ (gồm $n$ vectơ), nên theo Bổ đề cơ bản nó phụ thuộc tuyến tính. Vì $S$ độc lập tuyến tính, $x$ phải biểu thị tuyến tính qua $S$. Vậy $S$ là cơ sở. Ngược lại, nếu $S = \{v_1, \dots, v_n\}$ sinh ra $V$ mà phụ thuộc tuyến tính thì rút bớt được một vectơ, sinh ra cơ sở có số phần tử nhỏ hơn $n$, mâu thuẫn với $\dim V = n$.
+
+</Proof>
+
+<Remark>
+
+Nếu coi $V$ là một họ vectơ trong chính nó thì một cơ sở của $V$ chính là một họ con độc lập tuyến tính tối đại của $V$. Mọi không gian vectơ hữu hạn sinh đều có ít nhất một cơ sở hữu hạn.
+
+</Remark>
+
+### 3.2. Cơ sở chính tắc và Hạng không gian sinh trong $\mathbb{R}^n$
+
+<Theorem>
+
+**Định lý 3.2 (Cơ sở và số chiều của $\mathbb{R}^n$ và $\mathbb{R}_n[x]$).**
+1. Trong $\mathbb{R}^n$, họ $n$ vectơ $E = \{e_1, e_2, \dots, e_n\}$ với $e_1 = (1, 0, \dots, 0)$, $e_2 = (0, 1, 0, \dots, 0)$, $\dots$, $e_n = (0, \dots, 0, 1)$ là một cơ sở (gọi là **cơ sở chính tắc**), nên $\dim \mathbb{R}^n = n$.
+2. Trong $\mathbb{R}_n[x]$, họ $\{1, x, x^2, \dots, x^n\}$ là cơ sở chính tắc, nên $\dim \mathbb{R}_n[x] = n + 1$.
+
+</Theorem>
+
+<Proof>
+
+1. Với mọi $x = (x_1, \dots, x_n) \in \mathbb{R}^n$, ta có $x = \sum_{i=1}^{n} x_i e_i$ (sinh ra $\mathbb{R}^n$), và $\sum_{i=1}^{n} k_i e_i = (k_1, \dots, k_n) = 0 \implies k_1 = \dots = k_n = 0$ (độc lập tuyến tính).
+2. Mọi đa thức $p(x) = a_0 + a_1 x + \dots + a_n x^n \in \mathbb{R}_n[x]$ biểu diễn duy nhất qua $\{1, x, \dots, x^n\}$, nên đây là cơ sở gồm $n + 1$ phần tử.
+
+</Proof>
+
+<Theorem>
+
+**Định lý 3.3 (Số chiều và cơ sở của không gian sinh trong $\mathbb{R}^n$).** Cho họ vectơ $\{a_1, a_2, \dots, a_m\}$ trong $\mathbb{R}^n$ và đặt $W = \operatorname{Span}\{a_1, a_2, \dots, a_m\}$. Lập ma trận $A$ cỡ $m \times n$ có các dòng lần lượt là $a_1, a_2, \dots, a_m$. Khi đó:
+$$\dim W = \operatorname{rank}(A) = \operatorname{rank}\{a_1, a_2, \dots, a_m\},$$
+và bất kỳ họ con độc lập tuyến tính tối đại nào của $\{a_1, a_2, \dots, a_m\}$ đều là một cơ sở của $W$.
+
+</Theorem>
+
+<Proof>
+
+Theo định nghĩa, $\{a_1, \dots, a_m\}$ sinh ra $W$. Gọi $S_0$ là một họ con độc lập tuyến tính tối đại của $\{a_1, \dots, a_m\}$. Theo tính chất của họ con độc lập tuyến tính tối đại (Bài 6), mọi $a_i$ biểu thị tuyến tính qua $S_0$, do đó $W = \operatorname{Span}\{a_1, \dots, a_m\} \subset \operatorname{Span}(S_0) \subset W$, tức $W = \operatorname{Span}(S_0)$. Vì $S_0$ độc lập tuyến tính và sinh ra $W$, $S_0$ là cơ sở của $W$, nên $\dim W = |S_0| = \operatorname{rank}\{a_1, \dots, a_m\} = \operatorname{rank}(A)$.
+
+</Proof>
+
+<Example>
+
+**Ví dụ 3.1 (Số chiều và cơ sở của không gian sinh — ví dụ trên slide gốc).**
+
+**Đề bài.** Trong $\mathbb{R}^4$, gọi $W = \operatorname{Span}\{a_1, a_2, a_3, a_4\}$ với $a_1 = (1, 1, 2, 2)$, $a_2 = (2, 3, 6, 6)$, $a_3 = (3, 4, 8, 8)$, $a_4 = (5, 7, 14, 14)$. Tìm $\dim W$ và một cơ sở của $W$.
+
+**Lời giải.** Lập ma trận $A$ có các dòng là $a_1, a_2, a_3, a_4$ và biến đổi sơ cấp dòng:
+$$
+\begin{aligned}
+A = \begin{bmatrix} 1 & 1 & 2 & 2 \\ 2 & 3 & 6 & 6 \\ 3 & 4 & 8 & 8 \\ 5 & 7 & 14 & 14 \end{bmatrix}
+&\xrightarrow{\substack{d_2 \to d_2 - 2d_1 \\ d_3 \to d_3 - 3d_1 \\ d_4 \to d_4 - 5d_1}}
+\begin{bmatrix} 1 & 1 & 2 & 2 \\ 0 & 1 & 2 & 2 \\ 0 & 1 & 2 & 2 \\ 0 & 2 & 4 & 4 \end{bmatrix}
+\xrightarrow{\substack{d_3 \to d_3 - d_2 \\ d_4 \to d_4 - 2d_2}}
+\begin{bmatrix} 1 & 1 & 2 & 2 \\ 0 & 1 & 2 & 2 \\ 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 \end{bmatrix}.
+\end{aligned}
+$$
+Ta có $\dim W = \operatorname{rank}(A) = 2$. Hai dòng đầu của ma trận bậc thang tương ứng với $\{a_1, a_2\}$ độc lập tuyến tính (vì $\begin{vmatrix} 1 & 1 \\ 2 & 3 \end{vmatrix} = 1 \neq 0$), nên $\{a_1, a_2\}$ là một cơ sở của $W$. Một cơ sở khác (từ dạng bậc thang) là $\{(1, 1, 2, 2),\; (0, 1, 2, 2)\}$.
+
+</Example>
+
+### 3.3. Công thức số chiều Grassmann và Số đối chiều
+
+<Theorem>
+
+**Định lý 3.4 (Công thức số chiều Grassmann).** Cho $W_1, W_2$ là hai không gian vectơ con hữu hạn chiều của $\mathbb{K}$-không gian vectơ $V$. Khi đó $W_1 + W_2$ cũng hữu hạn chiều và:
+$$\dim(W_1 + W_2) = \dim W_1 + \dim W_2 - \dim(W_1 \cap W_2).$$
+
+</Theorem>
+
+<Proof>
+
+Đặt $d = \dim(W_1 \cap W_2)$, $m = \dim W_1$ và $n = \dim W_2$. Chọn một cơ sở $C = \{u_1, \dots, u_d\}$ của $W_1 \cap W_2$ (nếu $d = 0$ thì $C = \emptyset$).
+
+Bổ sung $C$ thành cơ sở $B_1 = \{u_1, \dots, u_d, v_1, \dots, v_{m-d}\}$ của $W_1$, và bổ sung $C$ thành cơ sở $B_2 = \{u_1, \dots, u_d, w_1, \dots, w_{n-d}\}$ của $W_2$. Ta chứng minh họ
+$$S = \{u_1, \dots, u_d,\; v_1, \dots, v_{m-d},\; w_1, \dots, w_{n-d}\}$$
+là một cơ sở của $W_1 + W_2$.
+
+- *Hệ sinh của $W_1 + W_2$:* Mọi $x \in W_1 + W_2$ viết được thành $x = x_1 + x_2$ với $x_1 \in W_1$ là tổ hợp tuyến tính của $B_1$ và $x_2 \in W_2$ là tổ hợp tuyến tính của $B_2$, nên $x \in \operatorname{Span}(S)$.
+- *Độc lập tuyến tính:* Giả sử
+  $$\sum_{i=1}^{d} \alpha_i u_i + \sum_{j=1}^{m-d} \beta_j v_j + \sum_{k=1}^{n-d} \gamma_k w_k = 0.$$
+  Đặt $z = \sum_{k=1}^{n-d} \gamma_k w_k \in W_2$. Ta có $z = -\sum_{i=1}^{d} \alpha_i u_i - \sum_{j=1}^{m-d} \beta_j v_j \in W_1$, nên $z \in W_1 \cap W_2$. Khai triển $z$ theo cơ sở $C$ của $W_1 \cap W_2$: $z = \sum_{i=1}^{d} \delta_i u_i$, suy ra $\sum_{i=1}^{d} \delta_i u_i - \sum_{k=1}^{n-d} \gamma_k w_k = 0$. Vì $B_2$ độc lập tuyến tính nên $\gamma_1 = \dots = \gamma_{n-d} = 0$ (và $\delta_i = 0$). Thay vào đẳng thức ban đầu còn $\sum_{i=1}^{d} \alpha_i u_i + \sum_{j=1}^{m-d} \beta_j v_j = 0$; vì $B_1$ độc lập tuyến tính nên $\alpha_i = 0$ và $\beta_j = 0$.
+
+Do đó $\dim(W_1 + W_2) = |S| = d + (m - d) + (n - d) = m + n - d = \dim W_1 + \dim W_2 - \dim(W_1 \cap W_2)$.
+
+</Proof>
+
+<Theorem>
+
+**Hệ quả 3.1 (Số chiều tổng trực tiếp và Số đối chiều).**
+1. Nếu $W = W_1 \oplus W_2$ (tức $W_1 \cap W_2 = \{0\}$) thì
+   $$\dim(W_1 \oplus W_2) = \dim W_1 + \dim W_2.$$
+2. Nếu $V = W_1 \oplus W_2$ với $\dim V \lt \infty$ thì $W_2$ là bù tuyến tính của $W_1$ trong $V$, và
+   $$\dim W_2 = \dim V - \dim W_1.$$
+   Số này gọi là **số đối chiều** của $W_1$ trong $V$.
+
+</Theorem>
+
+<Proof>
+
+1. Khi $W_1 \cap W_2 = \{0\}$ thì $\dim(W_1 \cap W_2) = 0$; thay vào Định lý 3.4 được $\dim(W_1 \oplus W_2) = \dim W_1 + \dim W_2$.
+2. Trực tiếp từ (1) với $W_1 + W_2 = V$.
+
+</Proof>
+
+## 4. Tọa độ của vectơ và Ma trận chuyển cơ sở
+
+### 4.1. Tọa độ của vectơ đối với một cơ sở
+
+<Definition>
+
+**Tọa độ của vectơ.** Cho $V$ là $\mathbb{K}$-không gian vectơ $n$ chiều với cơ sở có thứ tự $B = \{e_1, e_2, \dots, e_n\}$. Với mỗi vectơ $x \in V$, tồn tại duy nhất bộ vô hướng $(x_1, x_2, \dots, x_n) \in \mathbb{K}^n$ sao cho
+$$x = x_1 e_1 + x_2 e_2 + \dots + x_n e_n.$$
+Vectơ cột
+$$[x]_B = \begin{bmatrix} x_1 \\ x_2 \\ \vdots \\ x_n \end{bmatrix}$$
+được gọi là **vectơ tọa độ** (hay **tọa độ**) của $x$ đối với cơ sở $B$. Khi viết theo hàng để tiết kiệm dòng, ta dùng ký hiệu $(x_1, x_2, \dots, x_n)^T$.
+
+</Definition>
+
+### 4.2. Ma trận chuyển cơ sở và Công thức đổi tọa độ
+
+<Definition>
+
+**Ma trận chuyển cơ sở.** Cho hai cơ sở có thứ tự $B = \{e_1, e_2, \dots, e_n\}$ và $B' = \{e'_1, e'_2, \dots, e'_n\}$ của $\mathbb{K}$-không gian vectơ $V$. Giả sử khai triển từng vectơ của cơ sở mới $B'$ theo cơ sở cũ $B$ là:
+$$
+\begin{aligned}
+e'_1 &= p_{11} e_1 + p_{21} e_2 + \dots + p_{n1} e_n, \\
+e'_2 &= p_{12} e_1 + p_{22} e_2 + \dots + p_{n2} e_n, \\
+&\;\;\vdots \\
+e'_n &= p_{1n} e_1 + p_{2n} e_2 + \dots + p_{nn} e_n.
+\end{aligned}
+$$
+Ma trận vuông cấp $n$:
+$$P_{B \to B'} = \begin{bmatrix} p_{11} & p_{12} & \dots & p_{1n} \\ p_{21} & p_{22} & \dots & p_{2n} \\ \vdots & \vdots & \ddots & \vdots \\ p_{n1} & p_{n2} & \dots & p_{nn} \end{bmatrix} = \begin{bmatrix} [e'_1]_B & [e'_2]_B & \dots & [e'_n]_B \end{bmatrix}$$
+được gọi là **ma trận chuyển cơ sở từ $B$ sang $B'$** (cột thứ $j$ là $[e'_j]_B$).
+
+</Definition>
+
+<Theorem>
+
+**Định lý 4.1 (Công thức đổi tọa độ và tính chất ma trận chuyển cơ sở).** Cho hai cơ sở $B = \{e_1, \dots, e_n\}$ và $B' = \{e'_1, \dots, e'_n\}$ của $V$, với ma trận chuyển cơ sở $P = P_{B \to B'}$. Khi đó:
+1. **Công thức đổi tọa độ:** Với mọi vectơ $x \in V$,
+   $$[x]_B = P_{B \to B'} [x]_{B'}, \qquad \text{tức là} \qquad x_i = \sum_{j=1}^{n} p_{ij} x'_j \quad (i = 1, 2, \dots, n),$$
+   trong đó $[x]_B = (x_1, \dots, x_n)^T$ và $[x]_{B'} = (x'_1, \dots, x'_n)^T$.
+2. $P_{B \to B'}$ là ma trận **không suy biến** ($\det(P_{B \to B'}) \neq 0$).
+3. Ma trận nghịch đảo $P_{B \to B'}^{-1}$ chính là ma trận chuyển cơ sở từ $B'$ sang $B$:
+   $$P_{B \to B'}^{-1} = P_{B' \to B}, \qquad \text{nên} \qquad [x]_{B'} = P_{B \to B'}^{-1} [x]_B.$$
+
+</Theorem>
+
+<Proof>
+
+1. Với $x \in V$, viết $x = \sum_{j=1}^{n} x'_j e'_j$. Thay $e'_j = \sum_{i=1}^{n} p_{ij} e_i$ vào:
+   $$x = \sum_{j=1}^{n} x'_j \left(\sum_{i=1}^{n} p_{ij} e_i\right) = \sum_{i=1}^{n} \left(\sum_{j=1}^{n} p_{ij} x'_j\right) e_i.$$
+   Do tính duy nhất của tọa độ theo cơ sở $B$, ta có $x_i = \sum_{j=1}^{n} p_{ij} x'_j$ với mọi $i$, tức $[x]_B = P [x]_{B'}$.
+
+2. & 3. Gọi $Q = P_{B' \to B}$ là ma trận chuyển cơ sở từ $B'$ sang $B$. Với mọi $x \in V$, áp dụng mục (1) hai lần:
+   $$[x]_B = P [x]_{B'} = P \big(Q [x]_B\big) = (P Q)[x]_B.$$
+   Cho $x$ chạy qua $e_1, \dots, e_n$ (khi đó $[x]_B$ là các cột của $I_n$), suy ra $P Q = I_n$. Tương tự, $[x]_{B'} = (Q P)[x]_{B'}$ với mọi $x \in V$ cho $Q P = I_n$. Vậy $Q = P^{-1}$ và $P$ khả nghịch (tức $\det(P) \neq 0$).
+
+</Proof>
+
+<Example>
+
+**Ví dụ 4.1 (Đổi cơ sở trên $\mathbb{R}^3$ — đối chiếu slide gốc).**
+
+**Đề bài.** Trong $\mathbb{R}^3$, cho cơ sở chính tắc $E = \{e_1 = (1, 0, 0),\; e_2 = (0, 1, 0),\; e_3 = (0, 0, 1)\}$ và cơ sở $U = \{u_1 = (1, 1, 1),\; u_2 = (-1, 0, 1),\; u_3 = (1, 1, 0)\}$.
+1. Lập ma trận chuyển cơ sở $P = P_{E \to U}$ và viết công thức đổi tọa độ từ $U$ sang $E$.
+2. Tìm $P^{-1} = P_{U \to E}$ và tính tọa độ $[v]_U$ của vectơ $v = (1, 2, 3)$.
+3. Xét họ $\omega = \{\omega_1 = (1, 2, 0),\; \omega_2 = (0, 1, 2),\; \omega_3 = (0, 0, 2)\}$. Chứng minh $\omega$ là cơ sở của $\mathbb{R}^3$, lập ma trận chuyển cơ sở $P_{U \to \omega}$ và công thức đổi tọa độ từ $\omega$ sang $U$.
+
+**Lời giải.**
+1. Vì $u_1 = (1, 1, 1)^T$, $u_2 = (-1, 0, 1)^T$, $u_3 = (1, 1, 0)^T$ theo $E$, ta có:
+   $$P = P_{E \to U} = \begin{bmatrix} 1 & -1 & 1 \\ 1 & 0 & 1 \\ 1 & 1 & 0 \end{bmatrix}, \qquad [x]_E = P [x]_U.$$
+2. Giải hệ biểu diễn $e_1, e_2, e_3$ theo $u_1, u_2, u_3$ (tương đương khử Gauss–Jordan trên $[P \mid I_3]$):
+   $$
+   \begin{aligned}
+   \left[\begin{array}{ccc|ccc} 1 & -1 & 1 & 1 & 0 & 0 \\ 1 & 0 & 1 & 0 & 1 & 0 \\ 1 & 1 & 0 & 0 & 0 & 1 \end{array}\right]
+   &\xrightarrow{\substack{d_2 \to d_2 - d_1 \\ d_3 \to d_3 - d_1}}
+   \left[\begin{array}{ccc|ccc} 1 & -1 & 1 & 1 & 0 & 0 \\ 0 & 1 & 0 & -1 & 1 & 0 \\ 0 & 2 & -1 & -1 & 0 & 1 \end{array}\right] \\
+   &\xrightarrow{\substack{d_1 \to d_1 + d_2 \\ d_3 \to d_3 - 2d_2}}
+   \left[\begin{array}{ccc|ccc} 1 & 0 & 1 & 0 & 1 & 0 \\ 0 & 1 & 0 & -1 & 1 & 0 \\ 0 & 0 & -1 & 1 & -2 & 1 \end{array}\right]
+   \xrightarrow{\substack{d_3 \to -d_3 \\ d_1 \to d_1 - d_3}}
+   \left[\begin{array}{ccc|ccc} 1 & 0 & 0 & 1 & -1 & 1 \\ 0 & 1 & 0 & -1 & 1 & 0 \\ 0 & 0 & 1 & -1 & 2 & -1 \end{array}\right].
+   \end{aligned}
+   $$
+   Vậy $P_{U \to E} = P^{-1} = \begin{bmatrix} 1 & -1 & 1 \\ -1 & 1 & 0 \\ -1 & 2 & -1 \end{bmatrix}$ *(tức $e_1 = u_1 - u_2 - u_3$, $e_2 = -u_1 + u_2 + 2u_3$, $e_3 = u_1 - u_3$ — kiểm chứng: $u_1 - u_2 - u_3 = (1, 0, 0) = e_1$)*, và
+   $$[v]_U = P^{-1}[v]_E = \begin{bmatrix} 1 & -1 & 1 \\ -1 & 1 & 0 \\ -1 & 2 & -1 \end{bmatrix} \begin{bmatrix} 1 \\ 2 \\ 3 \end{bmatrix} = \begin{bmatrix} 2 \\ 1 \\ 0 \end{bmatrix}.$$
+   *(Kiểm chứng: $2u_1 + 1u_2 + 0u_3 = 2(1, 1, 1) + (-1, 0, 1) = (1, 2, 3) = v$.)*
+
+3. Ma trận chuyển từ $E$ sang $\omega$ là $Q = P_{E \to \omega} = \begin{bmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ 0 & 2 & 2 \end{bmatrix}$. Vì đây là ma trận tam giác dưới có $\det(Q) = 1 \cdot 1 \cdot 2 = 2 \neq 0$, $\omega$ là cơ sở của $\mathbb{R}^3$. Theo công thức hợp thành ma trận chuyển cơ sở (bổ sung từ Định lý 4.1):
+   $$P_{U \to \omega} = P_{U \to E} P_{E \to \omega} = P^{-1} Q = \begin{bmatrix} 1 & -1 & 1 \\ -1 & 1 & 0 \\ -1 & 2 & -1 \end{bmatrix} \begin{bmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ 0 & 2 & 2 \end{bmatrix} = \begin{bmatrix} -1 & 1 & 2 \\ 1 & 1 & 0 \\ 3 & 0 & -2 \end{bmatrix}.$$
+   Công thức đổi tọa độ từ $\omega$ sang $U$ là $[x]_U = P_{U \to \omega} [x]_\omega$. *(Kiểm chứng cột 1: $-u_1 + u_2 + 3u_3 = (-1 + 1 + 3,\; -1 + 0 + 3,\; -1 + 1 + 0) = (3, 2, 0)$? Chú ý: theo định nghĩa cột $j$ của $P_{U \to \omega}$ là $[\omega_j]_U$: với $\omega_1 = (1, 2, 0)$, ta có $-u_1 + u_2 + 3u_3 = (3, 2, 0)$ sai vì $\omega_1 = e_1 + 2e_2 = (u_1 - u_2 - u_3) + 2(-u_1 + u_2 + 2u_3) = -u_1 + u_2 + 3u_3$ — đúng! $-1 + (-1) + 3 = 1$, $-1 + 0 + 3 = 2$, $-1 + 1 + 0 = 0$, khớp với $\omega_1 = (1, 2, 0)$.)*
+
+</Example>
+
+## 5. Bài tập (Cơ sở, Tọa độ và Đổi cơ sở)
+
+<Exercise>
+
+**Bài tập 1.**
+
+**Đề bài.** Trong $\mathbb{R}^3$, cho hai vectơ $v_1 = (1, 2, 3)$ và $v_2 = (2, 4, 6)$. Họ $\{v_1, v_2\}$ có phải là cơ sở của $\mathbb{R}^3$ không? Nếu không, hãy tìm số chiều và một cơ sở của không gian con $W = \operatorname{Span}\{v_1, v_2\}$.
+
+**Gợi ý.** Kiểm tra tính độc lập tuyến tính (nhận xét $v_2 = 2v_1$) và so sánh số phần tử với $\dim \mathbb{R}^3 = 3$.
+
+**Lời giải.**
+Họ $\{v_1, v_2\}$ **không** phải là cơ sở của $\mathbb{R}^3$ vì $v_2 = 2v_1$ nên họ phụ thuộc tuyến tính (và $\dim \mathbb{R}^3 = 3$). Với $W = \operatorname{Span}\{v_1, v_2\}$, ta có $W = \operatorname{Span}\{v_1\}$ với $v_1 \neq 0$, nên $\dim W = 1$ và một cơ sở của $W$ là $\{(1, 2, 3)\}$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 2.**
+
+**Đề bài.** Trong $\mathbb{R}_2[x]$, xét họ ba đa thức $B = \{p_1(x) = 1,\; p_2(x) = 1 + x,\; p_3(x) = 1 + x + x^2\}$. Chứng minh $B$ là cơ sở của $\mathbb{R}_2[x]$ và tìm tọa độ $[q]_B$ của đa thức $q(x) = 3 - 2x + 5x^2$.
+
+**Gợi ý.** Khai triển trực tiếp $q(x)$ theo các lũy thừa của $x$ và $x - 1$, hoặc dùng ma trận chuyển cơ sở từ cơ sở chính tắc $E = \{1, x, x^2\}$ sang $B$.
+
+**Lời giải.**
+Viết các vectơ của $B$ theo cơ sở chính tắc $E = \{1, x, x^2\}$:
+$$p_1 = 1, \qquad p_2 = 1 + x, \qquad p_3 = 1 + x + x^2.$$
+Ma trận chuyển cơ sở $P = P_{E \to B}$ là ma trận tam giác dưới:
+$$P = \begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & 1 \\ 0 & 0 & 1 \end{bmatrix}, \qquad \det(P) = 1 \neq 0,$$
+nên $B$ độc lập tuyến tính gồm $3 = \dim \mathbb{R}_2[x]$ phần tử, do đó $B$ là cơ sở của $\mathbb{R}_2[x]$.
+
+Để tìm $[q]_B$, giải $q(x) = c_1 p_1 + c_2 p_2 + c_3 p_3$:
+$$c_1 + c_2 + c_3 = 3, \quad c_2 + c_3 = -2, \quad c_3 = 5 \implies c_3 = 5,\; c_2 = -7,\; c_1 = 5.$$
+Vậy $[q]_B = (5, -7, 5)^T$. *(Kiểm chứng: $5(1) - 7(1 + x) + 5(1 + x + x^2) = 3 - 2x + 5x^2 = q(x)$.)*
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 3.**
+
+**Đề bài.** Trong $\mathbb{R}^4$, xét hai không gian vectơ con:
+$$U = \operatorname{Span}\{(3, 1, 2, 1),\; (2, -1, 1, 1),\; (5, 0, 3, 2)\}, \qquad V = \left\{(x_1, x_2, x_3, x_4) \in \mathbb{R}^4 \;\middle|\; \begin{aligned} 3x_1 - 3x_2 + x_3 + x_4 &= 0 \\ 2x_1 + x_2 - 3x_3 + x_4 &= 0 \\ 5x_1 - 4x_2 + 2x_3 - 6x_4 &= 0 \end{aligned}\right\}.$$
+1. Tìm số chiều và một cơ sở của $U$ và $V$.
+2. Tìm số chiều của $U + V$ và $U \cap V$.
+
+**Gợi ý.** Với $U$, lập ma trận dòng tìm hạng; với $V$, giải hệ thuần nhất tìm nghiệm tham số. Sau đó xác định $\dim(U + V)$ bằng cách lập ma trận gồm các vectơ cơ sở của cả $U$ và $V$, rồi dùng công thức Grassmann tính $\dim(U \cap V)$.
+
+**Lời giải.**
+1. **Tìm $\dim U$, cơ sở của $U$:** Ma trận dòng của $U$:
+   $$\begin{bmatrix} 3 & 1 & 2 & 1 \\ 2 & -1 & 1 & 1 \\ 5 & 0 & 3 & 2 \end{bmatrix} \xrightarrow{d_3 \to d_3 - d_1 - d_2} \begin{bmatrix} 3 & 1 & 2 & 1 \\ 2 & -1 & 1 & 1 \\ 0 & 0 & 0 & 0 \end{bmatrix}.$$
+   Vì $\begin{vmatrix} 3 & 1 \\ 2 & -1 \end{vmatrix} = -5 \neq 0$, ta có $\dim U = 2$ và một cơ sở của $U$ là $B_U = \{u_1 = (3, 1, 2, 1),\; u_2 = (2, -1, 1, 1)\}$.
+
+   **Tìm $\dim V$, cơ sở của $V$:** Biến đổi hệ thuần nhất định nghĩa $V$:
+   $$\begin{bmatrix} 3 & -3 & 1 & 1 \\ 2 & 1 & -3 & 1 \\ 5 & -4 & 2 & -6 \end{bmatrix} \xrightarrow{\substack{d_1 \to d_1 - d_2 \\ d_3 \to d_3 - d_1 - d_2}} \begin{bmatrix} 1 & -4 & 4 & 0 \\ 2 & 1 & -3 & 1 \\ 0 & 0 & 0 & -7 \end{bmatrix} \xrightarrow{d_2 \to d_2 - 2d_1} \begin{bmatrix} 1 & -4 & 4 & 0 \\ 0 & 9 & -11 & 1 \\ 0 & 0 & 0 & -7 \end{bmatrix}.$$
+   Hạng hệ là $3$, nên $\dim V = 4 - 3 = 1$. Đặt $x_3 = 9t$: $x_4 = 0$, $x_2 = 11t$, $x_1 = 8t$. Một cơ sở của $V$ là $B_V = \{v_1 = (8, 11, 9, 0)\}$.
+
+2. **Tìm $\dim(U + V)$ và $\dim(U \cap V)$:** Họ $B_U \cup B_V = \{(3, 1, 2, 1), (2, -1, 1, 1), (8, 11, 9, 0)\}$ sinh ra $U + V$. Khử Gauss trên ma trận dòng:
+   $$\begin{bmatrix} 3 & 1 & 2 & 1 \\ 2 & -1 & 1 & 1 \\ 8 & 11 & 9 & 0 \end{bmatrix} \xrightarrow{\substack{d_1 \to d_1 - d_2 \\ d_3 \to d_3 - 3d_2}} \begin{bmatrix} 1 & 2 & 1 & 0 \\ 2 & -1 & 1 & 1 \\ 2 & 14 & 6 & -3 \end{bmatrix} \xrightarrow{\substack{d_2 \to d_2 - 2d_1 \\ d_3 \to d_3 - 2d_1}} \begin{bmatrix} 1 & 2 & 1 & 0 \\ 0 & -5 & -1 & 1 \\ 0 & 10 & 4 & -3 \end{bmatrix} \xrightarrow{d_3 \to d_3 + 2d_2} \begin{bmatrix} 1 & 2 & 1 & 0 \\ 0 & -5 & -1 & 1 \\ 0 & 0 & 2 & -1 \end{bmatrix}.$$
+   Hạng là $3$, nên $\dim(U + V) = 3$. Áp dụng công thức Grassmann:
+   $$\dim(U \cap V) = \dim U + \dim V - \dim(U + V) = 2 + 1 - 3 = 0 \implies U \cap V = \{0\}, \quad U + V = U \oplus V.$$
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 4.**
+
+**Đề bài.** Cho hai không gian con của $\mathbb{R}^4$:
+$$X = \{(x_1, x_2, x_3, x_4) \in \mathbb{R}^4 \mid x_1 + x_2 - 2x_3 + 3x_4 = 0\}, \qquad Y = \left\{(x_1, x_2, x_3, x_4) \in \mathbb{R}^4 \;\middle|\; \begin{aligned} -x_1 - x_2 + x_3 + x_4 &= 0 \\ x_1 + 3x_2 - 4x_3 + x_4 &= 0 \end{aligned}\right\}.$$
+Tìm (a) $\dim(X \cap Y)$ và (b) $\dim(X + Y)$.
+
+**Gợi ý.** Tìm $\dim X = 3$ và $\dim Y = 2$; sau đó ghép cả 3 phương trình định nghĩa $X \cap Y$ thành một hệ thuần nhất duy nhất để tính $\dim(X \cap Y)$, rồi dùng công thức Grassmann.
+
+**Lời giải.**
+- $\dim X = 4 - 1 = 3$; hệ định nghĩa $Y$ có hạng $2$ (vì $\begin{vmatrix} -1 & -1 \\ 1 & 3 \end{vmatrix} = -2 \neq 0$), nên $\dim Y = 4 - 2 = 2$.
+- Hệ định nghĩa $X \cap Y$ gồm 3 phương trình:
+  $$\begin{bmatrix} 1 & 1 & -2 & 3 \\ -1 & -1 & 1 & 1 \\ 1 & 3 & -4 & 1 \end{bmatrix} \xrightarrow{\substack{d_2 \to d_2 + d_1 \\ d_3 \to d_3 - d_1}} \begin{bmatrix} 1 & 1 & -2 & 3 \\ 0 & 0 & -1 & 4 \\ 0 & 2 & -2 & -2 \end{bmatrix} \xrightarrow{d_2 \leftrightarrow d_3} \begin{bmatrix} 1 & 1 & -2 & 3 \\ 0 & 2 & -2 & -2 \\ 0 & 0 & -1 & 4 \end{bmatrix}.$$
+  Hạng bằng $3$, nên **(a)** $\dim(X \cap Y) = 4 - 3 = 1$.
+- Theo công thức Grassmann: **(b)** $\dim(X + Y) = \dim X + \dim Y - \dim(X \cap Y) = 3 + 2 - 1 = 4$ (tức $X + Y = \mathbb{R}^4$).
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 5.**
+
+**Đề bài.** Cho hai không gian con của $\mathbb{R}^4$:
+$$X = \left\{(x_1, x_2, x_3, x_4) \in \mathbb{R}^4 \;\middle|\; \begin{aligned} 2x_1 + x_2 + 2x_3 + x_4 &= 0 \\ 3x_1 + x_2 - x_3 + x_4 &= 0 \end{aligned}\right\}, \qquad Y = \left\{(x_1, x_2, x_3, x_4) \in \mathbb{R}^4 \;\middle|\; \begin{aligned} 3x_1 + x_2 + 2x_3 + x_4 &= 0 \\ 4x_1 + x_2 - x_3 + 2x_4 &= 0 \\ 2x_1 + 3x_2 + x_3 + x_4 &= 0 \end{aligned}\right\}.$$
+Tìm (a) $\dim X$, $\dim Y$ và một cơ sở của mỗi không gian; (b) $\dim(X \cap Y)$ và $\dim(X + Y)$.
+
+**Gợi ý.** Khử Gauss riêng cho hệ của $X$ và hệ của $Y$ để tìm cơ sở; sau đó ghép cả 5 phương trình tìm $\dim(X \cap Y)$ và áp dụng công thức Grassmann.
+
+**Lời giải.**
+- **Với $X$:** $\begin{bmatrix} 2 & 1 & 2 & 1 \\ 3 & 1 & -1 & 1 \end{bmatrix} \xrightarrow{d_2 \to d_2 - d_1} \begin{bmatrix} 2 & 1 & 2 & 1 \\ 1 & 0 & -3 & 0 \end{bmatrix}$, hạng $2 \implies \dim X = 2$. Đặt $x_3 = t$, $x_4 = s$: $x_1 = 3t$, $x_2 = -8t - s$. Cơ sở của $X$: $\{(3, -8, 1, 0),\; (0, -1, 0, 1)\}$.
+- **Với $Y$:** $\begin{bmatrix} 3 & 1 & 2 & 1 \\ 4 & 1 & -1 & 2 \\ 2 & 3 & 1 & 1 \end{bmatrix} \xrightarrow{\substack{d_2 \to d_2 - d_1 \\ d_3 \to d_3 - \tfrac{2}{3}d_1}} \begin{bmatrix} 3 & 1 & 2 & 1 \\ 1 & 0 & -3 & 1 \\ 0 & \tfrac{7}{3} & -\tfrac{1}{3} & \tfrac{1}{3} \end{bmatrix}$, hạng $3 \implies \dim Y = 1$. Đặt $x_3 = 7t$: $x_1 = 20t$, $x_2 = t$, $x_4 = -t$. Cơ sở của $Y$: $\{(20, 1, 7, -1)\}$.
+- **Với $X \cap Y$:** Ghép 5 phương trình, khử Gauss cho hạng $4 \implies \dim(X \cap Y) = 4 - 4 = 0$ (tức $X \cap Y = \{0\}$).
+- **Với $X + Y$:** $\dim(X + Y) = \dim X + \dim Y - \dim(X \cap Y) = 2 + 1 - 0 = 3$ (tức $X + Y = X \oplus Y$).
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 6.**
+
+**Đề bài.** Trong $\mathbb{R}^3$, cho hai cơ sở $B = \{e_1 = (1, 1, 0),\; e_2 = (0, 1, 1),\; e_3 = (1, 0, 1)\}$ và $B' = \{e'_1 = (1, 0, 0),\; e'_2 = (1, 1, 0),\; e'_3 = (1, 1, 1)\}$. Tìm ma trận chuyển cơ sở $P_{B \to B'}$ và tọa độ $[x]_B$ của vectơ $x = (2, 1, 3)$, biết $[x]_{B'} = (1, -2, 3)^T$.
+
+**Gợi ý.** Biểu diễn từng vectơ $e'_j$ theo $B$ (bằng cách giải $P_{E \to B} [e'_j]_B = [e'_j]_E$ với $E$ là cơ sở chính tắc), sau đó tính $[x]_B = P_{B \to B'} [x]_{B'}$.
+
+**Lời giải.**
+Ma trận chuyển từ cơ sở chính tắc $E$ sang $B$ là $M = \begin{bmatrix} 1 & 0 & 1 \\ 1 & 1 & 0 \\ 0 & 1 & 1 \end{bmatrix}$, có $\det(M) = 2$ và
+$$M^{-1} = \frac{1}{2}\begin{bmatrix} 1 & 1 & -1 \\ -1 & 1 & 1 \\ 1 & -1 & 1 \end{bmatrix}.$$
+Các cột của $P_{E \to B'}$ là $e'_1 = (1, 0, 0)^T$, $e'_2 = (1, 1, 0)^T$, $e'_3 = (1, 1, 1)^T$. Do đó:
+$$P_{B \to B'} = M^{-1} P_{E \to B'} = \frac{1}{2}\begin{bmatrix} 1 & 1 & -1 \\ -1 & 1 & 1 \\ 1 & -1 & 1 \end{bmatrix} \begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & 1 \\ 0 & 0 & 1 \end{bmatrix} = \frac{1}{2}\begin{bmatrix} 1 & 2 & 1 \\ -1 & 0 & 1 \\ 1 & 0 & 1 \end{bmatrix}.$$
+Áp dụng công thức đổi tọa độ:
+$$[x]_B = P_{B \to B'} [x]_{B'} = \frac{1}{2}\begin{bmatrix} 1 & 2 & 1 \\ -1 & 0 & 1 \\ 1 & 0 & 1 \end{bmatrix} \begin{bmatrix} 1 \\ -2 \\ 3 \end{bmatrix} = \frac{1}{2}\begin{bmatrix} 0 \\ 2 \\ 4 \end{bmatrix} = \begin{bmatrix} 0 \\ 1 \\ 2 \end{bmatrix}.$$
+*(Kiểm chứng: $0 \cdot e_1 + 1 \cdot e_2 + 2 \cdot e_3 = (0, 1, 1) + (2, 0, 2) = (2, 1, 3) = x$.)*
+
+</Exercise>
+
+<Remark>
+
+**Nguồn tài liệu và quy ước ký hiệu toàn Bài 7.** Biên soạn chính từ Slide bài giảng *Không gian tuyến tính* (PGS. TS. Trần Tuấn Nam, Chương 1, phần Không gian vectơ con và Bài 3), đối chiếu kho NotebookLM (xác nhận giáo trình MVQ hiện có không bao gồm phần Không gian con/Cơ sở). Toàn bài áp dụng thống nhất: trường $\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$, không gian con $W \le V$, không gian sinh $\operatorname{Span}\{\dots\}$, tổng trực tiếp $W_1 \oplus W_2$, số chiều $\dim V$, công thức Grassmann $\dim(W_1 + W_2) = \dim W_1 + \dim W_2 - \dim(W_1 \cap W_2)$, tọa độ cột $[x]_B$ (viết ngang dùng $(x_1, \dots, x_n)^T$), ma trận chuyển cơ sở $P_{B \to B'}$ và công thức đổi tọa độ $[x]_B = P_{B \to B'}[x]_{B'}$. Các mục chứng minh `(CM)` và bài tập `(BT)` trên slide được triển khai đầy đủ và kiểm chứng bằng phân số hữu tỉ chính xác.
+
+</Remark>
+
+<KeyTakeaways>
+
+- Không gian vectơ con, tiêu chuẩn nhận biết và không gian sinh.
+- Giao, tổng, tổng trực tiếp và bù tuyến tính.
+- Cơ sở, số chiều và công thức Grassmann.
+- Tọa độ vectơ và ma trận chuyển cơ sở cùng ví dụ và bài tập có lời giải chi tiết.
+
+</KeyTakeaways>

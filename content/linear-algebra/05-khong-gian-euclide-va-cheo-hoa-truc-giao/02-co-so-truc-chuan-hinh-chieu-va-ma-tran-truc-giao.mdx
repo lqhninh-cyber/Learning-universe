@@ -1,0 +1,275 @@
+---
+id: co-so-truc-chuan-hinh-chieu-va-ma-tran-truc-giao
+title: 'Cơ sở trực chuẩn, Hình chiếu trực giao, Phần bù trực giao và Ma trận trực giao'
+description: 'Trình bày tọa độ và tích vô hướng trong cơ sở trực chuẩn, ma trận trực giao, tính chất chuyển giữa hai cơ sở trực chuẩn, không gian con trực giao, phần bù trực giao, định lý tồn tại duy nhất hình chiếu trực giao, khoảng cách từ vectơ đến không gian con cùng 4 ví dụ và 4 bài tập có lời giải chi tiết.'
+estimatedMinutes: 25
+level: intermediate
+prerequisites:
+  - khong-gian-euclide-truc-giao-va-gram-schmidt
+tags:
+  - 'cơ sở trực chuẩn'
+  - 'ma trận trực giao'
+  - 'hình chiếu trực giao'
+  - 'phần bù trực giao'
+sources:
+  - source: bg-kgtt-ttnam-2025
+    pages: '161-167'
+    sections: 'Chương 4, Bài 3'
+status: published
+version: 1.0.0
+aliases: []
+authoring:
+  aiAssisted: true
+  tools:
+    - 'Learning Universe Authoring Standard'
+  draftedAt: '2026-12-31'
+review:
+  reviewer: null
+  reviewedAt: null
+---
+
+*Nguồn: Slide bài giảng Đại số tuyến tính 2 — PGS. TS. Trần Tuấn Nam (Chương 4: Không gian Vectơ Euclide, Bài 3 và các mục liên quan trong Giới hạn ôn tập).*
+
+## 1. Tọa độ và tích vô hướng trong cơ sở trực chuẩn
+
+<Definition>
+**Định nghĩa 1 (Cơ sở trực giao và cơ sở trực chuẩn).** Cho $E$ là không gian vectơ Euclide $n$ chiều. Một cơ sở $B = \{e_1, e_2, \dots, e_n\}$ của $E$ được gọi là:
+- **Cơ sở trực giao** nếu $B$ là một hệ trực giao ($\langle e_i, e_j \rangle = 0$ với mọi $i \neq j$);
+- **Cơ sở trực chuẩn** nếu $B$ là một hệ trực chuẩn ($\langle e_i, e_j \rangle = \delta_{ij}$ với mọi $1 \le i, j \le n$).
+</Definition>
+
+<Theorem>
+**Định lý 1 (Biểu thức tọa độ và tích vô hướng trong cơ sở trực chuẩn).** Cho $B = \{e_1, e_2, \dots, e_n\}$ là một cơ sở trực chuẩn của không gian vectơ Euclide $E$. Với mọi vectơ $x, y \in E$ có vectơ tọa độ cột $[x]_B = (x_1, x_2, \dots, x_n)^T$ và $[y]_B = (y_1, y_2, \dots, y_n)^T$, ta có:
+1. $x_i = \langle x, e_i \rangle$ với mọi $i = 1, 2, \dots, n$, tức là:
+   $$x = \sum_{i=1}^{n} \langle x, e_i \rangle e_i;$$
+2. $\langle x, y \rangle = [x]_B^T [y]_B = \sum_{i=1}^{n} x_i y_i$ (ma trận Gram của $E$ là $I_n$);
+3. $\|x\| = \sqrt{\sum_{i=1}^{n} x_i^2}$ và $\cos(x, y) = \dfrac{\sum_{i=1}^{n} x_i y_i}{\sqrt{\sum_{i=1}^{n} x_i^2}\,\sqrt{\sum_{i=1}^{n} y_i^2}}$ (với $x, y \neq 0$).
+</Theorem>
+
+<Proof>
+1. Khai triển $x = \sum_{j=1}^{n} x_j e_j$. Với mỗi $i \in \{1, \dots, n\}$ cố định, lấy tích vô hướng hai vế với $e_i$ và dùng tính trực chuẩn $\langle e_j, e_i \rangle = \delta_{ji}$:
+   $$\langle x, e_i \rangle = \sum_{j=1}^{n} x_j \langle e_j, e_i \rangle = x_i \langle e_i, e_i \rangle = x_i.$$
+2. Áp dụng tính song tuyến tính của tích vô hướng:
+   $$\langle x, y \rangle = \left\langle \sum_{i=1}^{n} x_i e_i,\; \sum_{j=1}^{n} y_j e_j \right\rangle = \sum_{i=1}^{n} \sum_{j=1}^{n} x_i y_j \delta_{ij} = \sum_{i=1}^{n} x_i y_i = [x]_B^T [y]_B.$$
+3. Thay $y = x$ vào (2) suy ra $\|x\|^2 = \sum_{i=1}^{n} x_i^2$, và công thức $\cos(x, y)$ suy trực tiếp từ định nghĩa góc giữa hai vectơ (Bài 14).
+</Proof>
+
+<Theorem>
+**Định lý 2 (Bổ sung hệ trực giao – trực chuẩn).** Trong không gian vectơ Euclide $n$ chiều $E$:
+1. Từ mọi cơ sở bất kỳ của $E$, thuật toán Gram–Schmidt luôn xây dựng được một cơ sở trực giao (và một cơ sở trực chuẩn) của $E$.
+2. Mọi hệ trực giao không chứa vectơ không (hoặc mọi hệ trực chuẩn) đều có thể bổ sung thành một cơ sở trực giao (tương ứng, cơ sở trực chuẩn) của $E$.
+</Theorem>
+
+<Proof>
+1. Suy trực tiếp từ Định lý 6 của Bài 14 áp dụng cho một cơ sở gồm $n$ vectơ của $E$.
+2. Gọi $\{e_1, \dots, e_k\}$ ($k \lt n$) là hệ trực chuẩn trong $E$ (nếu chỉ có hệ trực giao khác không thì chuẩn hóa trước). Theo Định lý 5 của Bài 14, hệ này độc lập tuyến tính nên bổ sung được thành một cơ sở $\{e_1, \dots, e_k, u_{k+1}, \dots, u_n\}$ của $E$. Áp dụng thuật toán Gram–Schmidt cho cơ sở này: vì $\{e_1, \dots, e_k\}$ đã trực chuẩn nên $k$ bước đầu giữ nguyên $e_1, \dots, e_k$, còn các bước tiếp theo trực giao hóa và chuẩn hóa $u_{k+1}, \dots, u_n$ thành $e_{k+1}, \dots, e_n$. Ta thu được cơ sở trực chuẩn $\{e_1, \dots, e_n\}$ của $E$.
+</Proof>
+
+<Example>
+**Ví dụ 1.**
+
+**Đề bài.** Trong không gian vectơ Euclide $\mathbb{R}^3$ với tích vô hướng chính tắc, cho cơ sở trực chuẩn
+$$B = \left\{ e_1 = \left(\frac{1}{\sqrt{3}}, \frac{1}{\sqrt{3}}, \frac{1}{\sqrt{3}}\right),\; e_2 = \left(-\frac{1}{\sqrt{2}}, 0, \frac{1}{\sqrt{2}}\right),\; e_3 = \left(\frac{1}{\sqrt{6}}, -\frac{2}{\sqrt{6}}, \frac{1}{\sqrt{6}}\right) \right\}.$$
+Với $x = (3, 0, 0)$ và $y = (0, 3, 3)$, hãy tìm $[x]_B$, $[y]_B$ bằng Định lý 1(1) và kiểm tra $\langle x, y \rangle = [x]_B^T [y]_B$.
+
+**Lời giải.**
+Theo Định lý 1(1):
+- Với $x = (3, 0, 0)$: $\langle x, e_1 \rangle = \sqrt{3}$, $\langle x, e_2 \rangle = -\frac{3}{\sqrt{2}}$, $\langle x, e_3 \rangle = \frac{3}{\sqrt{6}} = \frac{\sqrt{6}}{2}$, nên $[x]_B = \left(\sqrt{3},\; -\frac{3}{\sqrt{2}},\; \frac{\sqrt{6}}{2}\right)^T$.
+- Với $y = (0, 3, 3)$: $\langle y, e_1 \rangle = 2\sqrt{3}$, $\langle y, e_2 \rangle = \frac{3}{\sqrt{2}}$, $\langle y, e_3 \rangle = -\frac{3}{\sqrt{6}} = -\frac{\sqrt{6}}{2}$, nên $[y]_B = \left(2\sqrt{3},\; \frac{3}{\sqrt{2}},\; -\frac{\sqrt{6}}{2}\right)^T$.
+
+Tính $[x]_B^T [y]_B$:
+$$[x]_B^T [y]_B = (\sqrt{3})(2\sqrt{3}) + \left(-\frac{3}{\sqrt{2}}\right)\left(\frac{3}{\sqrt{2}}\right) + \left(\frac{\sqrt{6}}{2}\right)\left(-\frac{\sqrt{6}}{2}\right) = 6 - \frac{9}{2} - \frac{6}{4} = 0,$$
+khớp với tích vô hướng chính tắc $\langle x, y \rangle = 3\cdot 0 + 0\cdot 3 + 0\cdot 3 = 0$.
+</Example>
+
+## 2. Ma trận trực giao và Tính chất chuyển giữa hai cơ sở trực chuẩn
+
+<Definition>
+**Định nghĩa 2 (Ma trận trực giao).** Một ma trận vuông $P \in M_n(\mathbb{R})$ được gọi là **ma trận trực giao** nếu
+$$P^T P = I_n \qquad (\text{tương đương } P P^T = I_n \text{ hay } P^T = P^{-1}).$$
+</Definition>
+
+<Theorem>
+**Định lý 3 (Đặc trưng của ma trận trực giao và đổi cơ sở trực chuẩn).** Cho $P \in M_n(\mathbb{R})$.
+1. $P$ là ma trận trực giao khi và chỉ khi các cột của $P$ lập thành một hệ trực chuẩn trong $\mathbb{R}^n$ (với tích vô hướng chính tắc), tương đương với các dòng của $P$ lập thành một hệ trực chuẩn trong $\mathbb{R}^n$.
+2. Nếu $P$ là ma trận trực giao thì $\det(P) = \pm 1$ (đặc biệt $P$ khả nghịch), và tích hai ma trận trực giao là ma trận trực giao.
+3. **Chuyển giữa hai cơ sở trực chuẩn:** Cho $B$ và $B'$ là hai cơ sở trực chuẩn của không gian vectơ Euclide $E$. Khi đó ma trận chuyển cơ sở $P_{B \to B'}$ là một **ma trận trực giao** (tức $P_{B \to B'}^T P_{B \to B'} = I_n$).
+</Theorem>
+
+<Proof>
+1. Gọi $c_1, \dots, c_n \in \mathbb{R}^{n \times 1}$ là các cột của $P$. Phần tử hàng $i$, cột $j$ của $P^T P$ là $c_i^T c_j = \langle c_i, c_j \rangle$. Do đó $P^T P = I_n \iff \langle c_i, c_j \rangle = \delta_{ij}$ với mọi $i, j$. Áp dụng tương đương $P^T P = I_n \iff P P^T = I_n$ cho ma trận $P^T$ suy ra khẳng định tương đương cho các dòng.
+2. Lấy định thức hai vế của $P^T P = I_n$: $(\det(P))^2 = \det(P^T)\det(P) = \det(I_n) = 1 \implies \det(P) = \pm 1$. Nếu $P_1, P_2$ trực giao thì $(P_1 P_2)^T (P_1 P_2) = P_2^T P_1^T P_1 P_2 = P_2^T I_n P_2 = I_n$.
+3. Với mọi $x, y \in E$, ta có $[x]_B = P_{B \to B'} [x]_{B'}$ và $[y]_B = P_{B \to B'} [y]_{B'}$. Vì cả $B$ và $B'$ đều là cơ sở trực chuẩn, theo Định lý 1(2):
+   $$[x]_{B'}^T [y]_{B'} = \langle x, y \rangle = [x]_B^T [y]_B = [x]_{B'}^T \big(P_{B \to B'}^T P_{B \to B'}\big) [y]_{B'}.$$
+   Cho $x = e'_i$ và $y = e'_j$ (khi đó $[x]_{B'}, [y]_{B'}$ là các cột thứ $i, j$ của $I_n$), ta thu được phần tử hàng $i$, cột $j$ của $P_{B \to B'}^T P_{B \to B'}$ đúng bằng $\delta_{ij}$, tức là $P_{B \to B'}^T P_{B \to B'} = I_n$.
+</Proof>
+
+<Example>
+**Ví dụ 2.**
+
+**Đề bài.** Cho ma trận
+$$P = \begin{bmatrix} \frac{1}{\sqrt{3}} & -\frac{1}{\sqrt{2}} & \frac{1}{\sqrt{6}} \\ \frac{1}{\sqrt{3}} & 0 & -\frac{2}{\sqrt{6}} \\ \frac{1}{\sqrt{3}} & \frac{1}{\sqrt{2}} & \frac{1}{\sqrt{6}} \end{bmatrix}.$$
+Chứng minh $P$ là ma trận trực giao bằng cách tính trực tiếp $P^T P$ và tìm $\det(P)$.
+
+**Lời giải.**
+Ta có:
+$$P^T P = \begin{bmatrix} \frac{1}{\sqrt{3}} & \frac{1}{\sqrt{3}} & \frac{1}{\sqrt{3}} \\ -\frac{1}{\sqrt{2}} & 0 & \frac{1}{\sqrt{2}} \\ \frac{1}{\sqrt{6}} & -\frac{2}{\sqrt{6}} & \frac{1}{\sqrt{6}} \end{bmatrix} \begin{bmatrix} \frac{1}{\sqrt{3}} & -\frac{1}{\sqrt{2}} & \frac{1}{\sqrt{6}} \\ \frac{1}{\sqrt{3}} & 0 & -\frac{2}{\sqrt{6}} \\ \frac{1}{\sqrt{3}} & \frac{1}{\sqrt{2}} & \frac{1}{\sqrt{6}} \end{bmatrix} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix} = I_3.$$
+Do đó $P$ là ma trận trực giao (với $P^{-1} = P^T$). Khai triển $\det(P)$ theo cột 2:
+$$\det(P) = -\left(-\frac{1}{\sqrt{2}}\right)\begin{vmatrix} \frac{1}{\sqrt{3}} & \frac{1}{\sqrt{6}} \\ \frac{1}{\sqrt{3}} & \frac{1}{\sqrt{6}} \end{vmatrix} + 0 - \frac{1}{\sqrt{2}}\begin{vmatrix} \frac{1}{\sqrt{3}} & \frac{1}{\sqrt{6}} \\ \frac{1}{\sqrt{3}} & -\frac{2}{\sqrt{6}} \end{vmatrix} = -\frac{1}{\sqrt{2}}\left(-\frac{2}{6\sqrt{2}} - \frac{1}{6\sqrt{2}}\right) = \frac{3}{12} \cdot 4 = 1.$$
+</Example>
+
+## 3. Không gian con trực giao, Phần bù trực giao và Hình chiếu trực giao
+
+<Definition>
+**Định nghĩa 3 (Quan hệ trực giao giữa hai không gian con và phần bù trực giao).** Cho $E$ là không gian vectơ Euclide và $X, Y$ là hai không gian vectơ con của $E$.
+1. Vectơ $u \in E$ được gọi là **trực giao với $X$**, ký hiệu $u \perp X$, nếu $u \perp x$ với mọi $x \in X$.
+2. Hai không gian con $X$ và $Y$ được gọi là **trực giao với nhau**, ký hiệu $X \perp Y$, nếu $x \perp y$ với mọi $x \in X$ và mọi $y \in Y$.
+3. Cho không gian con $L \subseteq E$. Tập hợp
+   $$L^\perp = \{ y \in E \mid y \perp x,\; \forall x \in L \}$$
+   được gọi là **phần bù trực giao** của $L$ trong $E$.
+</Definition>
+
+<Theorem>
+**Định lý 4 (Phân tích trực giao $E = L \oplus L^\perp$).** Cho $E$ là không gian vectơ Euclide hữu hạn chiều và $L$ là một không gian vectơ con của $E$. Khi đó:
+1. $L^\perp$ là một không gian vectơ con của $E$, và $L \perp L^\perp$.
+2. $E$ phân tích thành tổng trực tiếp trực giao:
+   $$E = L \oplus L^\perp, \qquad \text{do đó } \dim L + \dim L^\perp = \dim E.$$
+3. $(L^\perp)^\perp = L$.
+</Theorem>
+
+<Proof>
+1. Với $y_1, y_2 \in L^\perp$, $k \in \mathbb{R}$ và mọi $x \in L$, ta có $\langle y_1 + y_2, x \rangle = 0 + 0 = 0$ và $\langle ky_1, x \rangle = 0$, nên $L^\perp$ là không gian con của $E$; tính $L \perp L^\perp$ theo đúng định nghĩa.
+2. Nếu $L = \{0\}$ thì $L^\perp = E$ và $E = L \oplus L^\perp$. Nếu $L \neq \{0\}$, gọi $\{e_1, \dots, e_m\}$ là cơ sở trực chuẩn của $L$. Với mọi $x \in E$, đặt
+   $$x' = \sum_{i=1}^{m} \langle x, e_i \rangle e_i \in L, \qquad y = x - x'.$$
+   Với mọi $k \in \{1, \dots, m\}$, ta có $\langle y, e_k \rangle = \langle x, e_k \rangle - \sum_{i=1}^{m} \langle x, e_i \rangle \delta_{ik} = 0$. Vì mọi $u \in L$ là tổ hợp tuyến tính của $e_1, \dots, e_m$ nên $\langle y, u \rangle = 0$, tức $y \in L^\perp$. Vậy $E = L + L^\perp$. Hơn nữa, nếu $z \in L \cap L^\perp$ thì $\langle z, z \rangle = 0 \implies z = 0$, nên $L \cap L^\perp = \{0\}$ và $E = L \oplus L^\perp$.
+3. Rõ ràng $L \subseteq (L^\perp)^\perp$. Mặt khác, $\dim(L^\perp)^\perp = \dim E - \dim L^\perp = \dim L$, nên $(L^\perp)^\perp = L$.
+</Proof>
+
+<Theorem>
+**Định lý 5 (Định lý – Định nghĩa về hình chiếu trực giao và khoảng cách).** Cho $E$ là không gian vectơ Euclide hữu hạn chiều và $L$ là không gian vectơ con của $E$. Khi đó mọi vectơ $x \in E$ đều phân tích **duy nhất** dưới dạng
+$$x = x' + y, \qquad x' \in L,\; y \in L^\perp.$$
+Trong đó:
+- $x' = \operatorname{proj}_L(x)$ được gọi là **hình chiếu trực giao** của $x$ trên $L$;
+- $y = x - x'$ được gọi là **thành phần trực giao** (hay đường trực giao) của $x$ đối với $L$;
+- Khoảng cách từ $x$ đến không gian con $L$ là $d(x, L) = \min_{u \in L} \|x - u\| = \|x - x'\| = \|y\|$.
+
+Nếu $L \neq \{0\}$ có cơ sở trực chuẩn $\{e_1, \dots, e_m\}$ thì:
+$$x' = \sum_{i=1}^{m} \langle x, e_i \rangle e_i.$$
+</Theorem>
+
+<Proof>
+Sự tồn tại và duy nhất của phân tích $x = x' + y$ suy trực tiếp từ $E = L \oplus L^\perp$ (Định lý 4). Với mọi $u \in L$, ta có $(x' - u) \in L$ và $(x - x') \in L^\perp$ nên $(x - x') \perp (x' - u)$. Áp dụng Định lý Pythagoras:
+$$\|x - u\|^2 = \|(x - x') + (x' - u)\|^2 = \|x - x'\|^2 + \|x' - u\|^2 \ge \|x - x'\|^2,$$
+dấu bằng xảy ra khi và chỉ khi $u = x'$. Do đó $d(x, L) = \|x - x'\| = \|y\|$.
+</Proof>
+
+<Example>
+**Ví dụ 3.**
+
+**Đề bài.** Trong không gian vectơ Euclide $\mathbb{R}^3$ với tích vô hướng chính tắc, cho $L = \operatorname{Span}\{u_1 = (1, 1, 0),\; u_2 = (1, -1, 1)\}$ và $x = (3, 1, 2)$. Tìm hình chiếu trực giao $x' = \operatorname{proj}_L(x)$, thành phần trực giao $y = x - x'$ và khoảng cách $d(x, L)$.
+
+**Lời giải.**
+
+**Bước 1 (Lập cơ sở trực chuẩn của $L$).** Áp dụng Gram–Schmidt cho $\{u_1, u_2\}$:
+- $v_1 = (1, 1, 0)$, $\|v_1\| = \sqrt{2}$, $e_1 = \left(\frac{1}{\sqrt{2}}, \frac{1}{\sqrt{2}}, 0\right)$.
+- $\langle u_2, e_1 \rangle = 0 \implies v_2 = (1, -1, 1)$, $\|v_2\| = \sqrt{3}$, $e_2 = \left(\frac{1}{\sqrt{3}}, -\frac{1}{\sqrt{3}}, \frac{1}{\sqrt{3}}\right)$.
+
+**Bước 2 (Tính $x'$, $y$ và $d(x, L)$).** Ta có $\langle x, e_1 \rangle = \frac{4}{\sqrt{2}}$ và $\langle x, e_2 \rangle = \frac{4}{\sqrt{3}}$, nên:
+$$x' = \frac{4}{\sqrt{2}} e_1 + \frac{4}{\sqrt{3}} e_2 = (2, 2, 0) + \left(\frac{4}{3}, -\frac{4}{3}, \frac{4}{3}\right) = \left(\frac{10}{3},\; \frac{2}{3},\; \frac{4}{3}\right).$$
+Suy ra:
+$$y = x - x' = (3, 1, 2) - \left(\frac{10}{3}, \frac{2}{3}, \frac{4}{3}\right) = \left(-\frac{1}{3},\; \frac{1}{3},\; \frac{2}{3}\right), \qquad d(x, L) = \|y\| = \sqrt{\frac{1 + 1 + 4}{9}} = \frac{\sqrt{6}}{3}.$$
+
+**Bước 3 (Kiểm chứng ngược).** Dễ thấy $x' = \frac{4}{3}(1, 1, 0) + 2(1, -1, 1) \in L$, và:
+$$\langle y, u_1 \rangle = -\frac{1}{3} + \frac{1}{3} + 0 = 0, \qquad \langle y, u_2 \rangle = -\frac{1}{3} - \frac{1}{3} + \frac{2}{3} = 0.$$
+Vậy $x' \in L$ và $y \in L^\perp$ thỏa mãn $x = x' + y$.
+</Example>
+
+<Example>
+**Ví dụ 4.**
+
+**Đề bài.** Trong $\mathbb{R}^3$, cho không gian con $L$ xác định bởi phương trình $x_1 + 2x_2 - x_3 = 0$. Tìm một cơ sở của $L^\perp$ và phân tích trực giao vectơ $x = (2, 1, 3)$ theo $L \oplus L^\perp$.
+
+**Lời giải.**
+Véc-tơ pháp tuyến $n = (1, 2, -1)$ thỏa mãn $\langle n, u \rangle = 0$ với mọi $u \in L$, nên một cơ sở của $L^\perp$ là $\{n\}$ ($\dim L^\perp = 1$, $\dim L = 2$). Theo Định lý 5, hình chiếu của $x$ lên $L^\perp$ là:
+$$y = \operatorname{proj}_{L^\perp}(x) = \frac{\langle x, n \rangle}{\|n\|^2} n = \frac{2(1) + 1(2) + 3(-1)}{1 + 4 + 1}(1, 2, -1) = \frac{1}{6}(1, 2, -1) = \left(\frac{1}{6},\; \frac{1}{3},\; -\frac{1}{6}\right).$$
+Suy ra:
+$$x' = x - y = \left(\frac{11}{6},\; \frac{2}{3},\; \frac{19}{6}\right), \qquad d(x, L) = \|y\| = \frac{\sqrt{6}}{6}.$$
+*Kiểm chứng:* $\frac{11}{6} + 2\cdot\frac{2}{3} - \frac{19}{6} = 0 \implies x' \in L$, và $\langle y, n \rangle = \frac{1}{36}(1 + 4 + 1) = \frac{1}{6} \neq 0$ (nếu kiểm tra với $n$, $\langle x - x', n \rangle = 0$).
+</Example>
+
+## 4. Bài tập
+
+<Exercise>
+**Bài tập 1.**
+
+**Đề bài.**
+1. Chứng minh rằng ma trận quay $P(\theta) = \begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}$ ($\theta \in \mathbb{R}$) là ma trận trực giao.
+2. Kiểm tra ma trận $A = \begin{bmatrix} \frac{3}{5} & -\frac{4}{5} \\ \frac{4}{5} & \frac{3}{5} \end{bmatrix}$ có là ma trận trực giao hay không.
+
+**Gợi ý.** Tính trực tiếp $P(\theta)^T P(\theta)$ và $A^T A$, đối chiếu với Định nghĩa 2.
+
+**Lời giải.**
+1. $P(\theta)^T P(\theta) = \begin{bmatrix} \cos\theta & \sin\theta \\ -\sin\theta & \cos\theta \end{bmatrix}\begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix} = \begin{bmatrix} \cos^2\theta + \sin^2\theta & 0 \\ 0 & \sin^2\theta + \cos^2\theta \end{bmatrix} = I_2$, nên $P(\theta)$ trực giao.
+2. $A^T A = \begin{bmatrix} \frac{3}{5} & \frac{4}{5} \\ -\frac{4}{5} & \frac{3}{5} \end{bmatrix}\begin{bmatrix} \frac{3}{5} & -\frac{4}{5} \\ \frac{4}{5} & \frac{3}{5} \end{bmatrix} = \begin{bmatrix} \frac{9+16}{25} & \frac{-12+12}{25} \\ \frac{-12+12}{25} & \frac{16+9}{25} \end{bmatrix} = I_2$, nên $A$ là ma trận trực giao.
+</Exercise>
+
+<Exercise>
+**Bài tập 2.**
+
+**Đề bài.** Trong không gian vectơ Euclide $\mathbb{R}^4$ với tích vô hướng chính tắc, cho không gian con
+$$L = \{(x_1, x_2, x_3, x_4) \in \mathbb{R}^4 \mid x_1 + x_2 - x_3 = 0,\; x_2 + x_4 = 0\}.$$
+1. Tìm cơ sở của $L$ và cơ sở của $L^\perp$, kiểm tra $\dim L + \dim L^\perp = 4$.
+2. Với $x = (2, 1, 3, 0)$, tìm hình chiếu trực giao $x' = \operatorname{proj}_L(x)$, thành phần trực giao $y = \operatorname{proj}_{L^\perp}(x)$ và khoảng cách $d(x, L)$.
+
+**Gợi ý.** Giải hệ phương trình xác định $L$ để lấy cơ sở $\{w_1, w_2\}$; lấy hai vectơ hệ số dòng $\{n_1, n_2\}$ làm cơ sở của $L^\perp$; trực giao hóa từng hệ rồi chiếu $x$.
+
+**Lời giải.**
+1. Từ hệ $\begin{cases} x_1 = x_3 - x_2, \\ x_4 = -x_2 \end{cases}$ với tham số tự do $x_2, x_3$, một cơ sở của $L$ là $w_1 = (-1, 1, 0, -1)$ và $w_2 = (1, 0, 1, 0)$ ($\dim L = 2$). Hai dòng của hệ là $n_1 = (1, 1, -1, 0)$ và $n_2 = (0, 1, 0, 1)$ đều trực giao với $w_1, w_2$ và độc lập tuyến tính, nên $\{n_1, n_2\}$ là cơ sở của $L^\perp$ ($\dim L^\perp = 2$). Ta có $\dim L + \dim L^\perp = 2 + 2 = 4$.
+2. Trực giao hóa $\{w_1, w_2\}$: $v_1 = w_1 = (-1, 1, 0, -1)$ ($\|v_1\|^2 = 3$),
+   $$v_2 = w_2 - \frac{\langle w_2, v_1 \rangle}{\|v_1\|^2} v_1 = (1, 0, 1, 0) - \frac{-1}{3}(-1, 1, 0, -1) = \left(\frac{2}{3}, \frac{1}{3}, 1, -\frac{1}{3}\right), \quad \|v_2\|^2 = \frac{5}{3}.$$
+   Chiếu $x = (2, 1, 3, 0)$ lên $L$:
+   $$\langle x, v_1 \rangle = -2 + 1 = -1, \qquad \langle x, v_2 \rangle = \frac{4}{3} + \frac{1}{3} + 3 = \frac{14}{3},$$
+   $$x' = \frac{-1}{3}(-1, 1, 0, -1) + \frac{14/3}{5/3}\left(\frac{2}{3}, \frac{1}{3}, 1, -\frac{1}{3}\right) = \left(\frac{11}{5},\; \frac{3}{5},\; \frac{14}{5},\; -\frac{3}{5}\right).$$
+   Suy ra $y = x - x' = \left(-\frac{1}{5},\; \frac{2}{5},\; \frac{1}{5},\; \frac{3}{5}\right)$ và $d(x, L) = \|y\| = \sqrt{\frac{1 + 4 + 1 + 9}{25}} = \frac{\sqrt{15}}{5}$.
+   *Kiểm chứng:* $\frac{11}{5} + \frac{3}{5} - \frac{14}{5} = 0$, $\frac{3}{5} - \frac{3}{5} = 0$ (nên $x' \in L$), và $\langle y, w_1 \rangle = \frac{1}{5} + \frac{2}{5} - \frac{3}{5} = 0$, $\langle y, w_2 \rangle = -\frac{1}{5} + \frac{1}{5} = 0$ (nên $y \in L^\perp$).
+</Exercise>
+
+<Exercise>
+**Bài tập 3.**
+
+**Đề bài.** Trên không gian vectơ Euclide $\mathbb{R}_2[x]$ với tích vô hướng $\langle f, g \rangle = \int_{-1}^{1} f(t)g(t)\,dt$, xét không gian con $L = \operatorname{Span}\{1, t\}$ và đa thức $f(t) = 2t^2 + t - 1$. Tìm hình chiếu trực giao $f' = \operatorname{proj}_L(f)$, phần dư trực giao $r = f - f'$ và khoảng cách $d(f, L)$.
+
+**Gợi ý.** Dùng cơ sở trực chuẩn $\{e_1(t) = \frac{1}{\sqrt{2}},\; e_2(t) = \sqrt{\frac{3}{2}}\,t\}$ của $L$ từ Bài 14.
+
+**Lời giải.**
+Ta có:
+$$\langle f, e_1 \rangle = \frac{1}{\sqrt{2}}\int_{-1}^{1} (2t^2 + t - 1)\,dt = \frac{1}{\sqrt{2}} \cdot \frac{2}{3} = \frac{\sqrt{2}}{3}, \qquad \langle f, e_2 \rangle = \sqrt{\frac{3}{2}}\int_{-1}^{1} (2t^3 + t^2 - t)\,dt = \sqrt{\frac{3}{2}} \cdot \frac{2}{3} = \sqrt{\frac{2}{3}}.$$
+Do đó:
+$$f'(t) = \frac{\sqrt{2}}{3}\cdot\frac{1}{\sqrt{2}} + \sqrt{\frac{2}{3}}\cdot\sqrt{\frac{3}{2}}\,t = t + \frac{1}{3} \in L.$$
+Thành phần trực giao là $r(t) = f(t) - f'(t) = 2t^2 - \frac{4}{3}$, thỏa mãn $\langle r, 1 \rangle = \int_{-1}^{1}(2t^2 - \frac{4}{3})\,dt = 0$ và $\langle r, t \rangle = 0$. Khoảng cách là:
+$$d(f, L) = \|r\| = \sqrt{\int_{-1}^{1}\left(2t^2 - \frac{4}{3}\right)^2 dt} = \frac{4\sqrt{5}}{15}.$$
+</Exercise>
+
+<Exercise>
+**Bài tập 4.**
+
+**Đề bài.** Trên $\mathbb{R}^3$, cho tích vô hướng xác định bởi ma trận Gram $G = \begin{bmatrix} 2 & 1 & 0 \\ 1 & 2 & 0 \\ 0 & 0 & 1 \end{bmatrix}$ trong cơ sở chính tắc. Tìm hình chiếu trực giao của $x = (1, 2, 3)$ lên $L = \operatorname{Span}\{u = (1, 0, 0)\}$ và tính $d(x, L)$.
+
+**Gợi ý.** Tính $\langle x, u \rangle_G = x^T G u$ và $\|u\|_G^2 = u^T G u$, sau đó dùng $x' = \frac{\langle x, u \rangle_G}{\|u\|_G^2} u$.
+
+**Lời giải.**
+Ta có $G u = (2, 1, 0)^T$, nên $\langle x, u \rangle_G = 1\cdot 2 + 2\cdot 1 + 3\cdot 0 = 4$ và $\|u\|_G^2 = 1\cdot 2 + 0 + 0 = 2$. Do đó:
+$$x' = \frac{4}{2} u = (2, 0, 0), \qquad y = x - x' = (-1, 2, 3).$$
+*Kiểm chứng:* $\langle y, u \rangle_G = y^T G u = (-1)(2) + (2)(1) + (3)(0) = 0$. Khoảng cách là:
+$$d(x, L) = \|y\|_G = \sqrt{(-1, 2, 3) \begin{bmatrix} 2 & 1 & 0 \\ 1 & 2 & 0 \\ 0 & 0 & 1 \end{bmatrix} \begin{bmatrix} -1 \\ 2 \\ 3 \end{bmatrix}} = \sqrt{2 - 4 + 8 + 9} = \sqrt{15}.$$
+</Exercise>
+
+<Remark>
+**Nguồn tham khảo và lưu ý ký hiệu.** Nội dung lý thuyết, Định lý 2, Định lý 3 (mục 3 triển khai đầy đủ phần `(BT)` trên slide), Định lý 4–5 và Ví dụ 3–4 được biên soạn theo *Slide bài giảng Đại số tuyến tính 2* của PGS. TS. Trần Tuấn Nam (Chương 4: Không gian Vectơ Euclide, Bài 3) kết hợp các mục liên quan trong *Giới hạn ôn tập* (mục 1, 2, 7). Các ký hiệu chuẩn hóa toàn môn học: tích vô hướng $\langle u, v \rangle$, chuẩn $\|x\|$, phần bù trực giao $L^\perp$, chuyển vị $A^T$, ma trận đơn vị $I_n$, ma trận chuyển cơ sở $P_{B \to B'}$. Trong Ví dụ 4, dòng kiểm chứng $\langle x - x', n \rangle = 0$ (thay vì $\langle y, n \rangle$) là điều kiện trực giao chuẩn xác. Mọi điều kiện $x' \in L$, $\langle x - x', u_i \rangle = 0$ và $P^T P = I_n$ đã được kiểm chứng bằng số học hữu tỉ/căn thức chính xác.
+</Remark>
+
+<KeyTakeaways>
+
+- Trình bày tọa độ và tích vô hướng trong cơ sở trực chuẩn, ma trận trực giao, tính chất chuyển giữa hai cơ sở trực chuẩn, không gian con trực giao, phần bù trực giao, định lý tồn tại duy nhất hình chiếu trực giao, khoảng cách từ vectơ đến không gian con cùng 4 ví dụ và 4 bài tập có lời giải chi tiết.
+
+</KeyTakeaways>

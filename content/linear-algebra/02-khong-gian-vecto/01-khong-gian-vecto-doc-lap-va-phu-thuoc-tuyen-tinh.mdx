@@ -1,0 +1,918 @@
+---
+id: khong-gian-vecto-doc-lap-va-phu-thuoc-tuyen-tinh
+title: 'Không gian vectơ, Độc lập tuyến tính và Phụ thuộc tuyến tính'
+description: 'Định nghĩa không gian vectơ và các tính chất suy từ tám tiên đề; tổ hợp tuyến tính, độc lập tuyến tính và phụ thuộc tuyến tính; tiêu chuẩn hạng ma trận trong không gian tọa độ n chiều; họ con độc lập tuyến tính tối đại, Bổ đề cơ bản và hạng của họ hữu hạn vectơ cùng ví dụ và sáu bài tập có lời giải chi tiết.'
+estimatedMinutes: 30
+level: basic
+prerequisites:
+  - hang-cua-ma-tran
+  - he-phuong-trinh-tuyen-tinh
+tags:
+  - 'không gian vectơ'
+  - 'tổ hợp tuyến tính'
+  - 'độc lập tuyến tính'
+  - 'phụ thuộc tuyến tính'
+  - 'hạng họ vectơ'
+sources:
+  - source: bg-kgtt-ttnam-2025
+    pages: '2-23'
+    sections: 'Chương 1, Bài 1–2'
+status: published
+version: 1.0.0
+aliases: []
+authoring:
+  aiAssisted: true
+  tools:
+    - 'Learning Universe Authoring Standard'
+  draftedAt: '2026-12-31'
+review:
+  reviewer: null
+  reviewedAt: null
+---
+
+## 1. Không gian vectơ
+
+### 1.1. Định nghĩa không gian vectơ
+
+<Definition>
+
+**Không gian vectơ.** Cho một tập hợp khác rỗng $V \neq \emptyset$ (các phần tử của $V$ gọi là các **vectơ**) và một trường số $\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$ (các phần tử của $\mathbb{K}$ gọi là các **vô hướng**). Tập hợp $V$ cùng với hai phép toán:
+
+- **Phép cộng vectơ:** với mọi $x, y \in V$, tồn tại duy nhất một vectơ $x + y \in V$;
+- **Phép nhân vectơ với vô hướng:** với mọi $x \in V$ và mọi $k \in \mathbb{K}$, tồn tại duy nhất một vectơ $kx \in V$;
+
+được gọi là một **không gian vectơ trên trường $\mathbb{K}$** (viết tắt là **$\mathbb{K}$-không gian vectơ**) nếu thỏa mãn tám tiên đề sau với mọi $x, y, z \in V$ và mọi $k, l \in \mathbb{K}$:
+
+1. $(x + y) + z = x + (y + z)$ *(tính kết hợp của phép cộng)*.
+2. Tồn tại phần tử $0_V \in V$ sao cho $0_V + x = x + 0_V = x$ với mọi $x \in V$ *(tồn tại phần tử trung hòa)*.
+3. Với mỗi $x \in V$, tồn tại phần tử $x' \in V$ sao cho $x' + x = x + x' = 0_V$ *(tồn tại vectơ đối)*.
+4. $x + y = y + x$ *(tính giao hoán của phép cộng)*.
+5. $(k + l)x = kx + lx$ *(tính phân phối đối với phép cộng vô hướng)*.
+6. $k(x + y) = kx + ky$ *(tính phân phối đối với phép cộng vectơ)*.
+7. $k(lx) = (kl)x$ *(tính kết hợp hỗn hợp)*.
+8. $1 \cdot x = x$, trong đó $1$ là phần tử đơn vị của trường $\mathbb{K}$.
+
+Khi $\mathbb{K} = \mathbb{R}$, $V$ gọi là **không gian vectơ thực**; khi $\mathbb{K} = \mathbb{C}$, $V$ gọi là **không gian vectơ phức**. Khi không cần nhấn mạnh trường số $\mathbb{K}$, ta gọi tắt là **không gian vectơ**.
+
+</Definition>
+
+<Example>
+
+**Ví dụ 1.1 (Các không gian vectơ cơ bản).**
+
+1. Tập hợp các vectơ tự do trong không gian hình học $3$ chiều thông thường với phép cộng vectơ theo quy tắc hình bình hành và phép nhân vectơ với một số thực là một không gian vectơ thực.
+2. Tích Descartes $\mathbb{K}^n = \{(x_1, x_2, \dots, x_n) \mid x_i \in \mathbb{K}\}$ ($n \geq 1$) với hai phép toán theo từng tọa độ:
+$$
+(x_1, \dots, x_n) + (y_1, \dots, y_n) = (x_1 + y_1, \dots, x_n + y_n), \qquad k(x_1, \dots, x_n) = (kx_1, \dots, kx_n)
+$$
+là một $\mathbb{K}$-không gian vectơ. Đặc biệt, $\mathbb{R}^n$ là không gian vectơ thực và $\mathbb{C}^n$ là không gian vectơ phức.
+3. Tập hợp $\mathbb{R}[x]$ gồm mọi đa thức một biến $x$ với hệ số thực, cùng phép cộng đa thức và phép nhân đa thức với số thực, là một không gian vectơ thực. Tương tự, tập hợp $\mathbb{R}_n[x]$ gồm mọi đa thức một biến $x$ có bậc không vượt quá $n$ (kể cả đa thức không) với hệ số thực là một không gian vectơ thực.
+4. Tập hợp $C[a, b]$ gồm mọi hàm số thực liên tục trên đoạn $[a, b]$ với phép cộng hai hàm số $(f + g)(t) = f(t) + g(t)$ và phép nhân vô hướng $(kf)(t) = k\,f(t)$ ($t \in [a, b]$) là một không gian vectơ thực.
+5. Tập hợp $M_{m \times n}(\mathbb{R})$ gồm mọi ma trận thực cỡ $m \times n$ với phép cộng ma trận và phép nhân ma trận với số thực là một không gian vectơ thực (tổng quát, $M_{m \times n}(\mathbb{K})$ là $\mathbb{K}$-không gian vectơ).
+
+</Example>
+
+### 1.2. Các tính chất cơ bản suy từ tám tiên đề
+
+<Theorem>
+
+**Tính chất 1.1.** Cho $V$ là một $\mathbb{K}$-không gian vectơ. Khi đó:
+
+1. Phần tử trung hòa $0_V \in V$ là duy nhất (gọi là **vectơ không** của $V$).
+2. Với mỗi $x \in V$, vectơ đối $x' \in V$ là duy nhất, ký hiệu là $-x$.
+3. *(Luật giản ước)* Với mọi $a, b, c \in V$, nếu $a + c = b + c$ thì $a = b$.
+4. Phương trình ẩn $x$: $x + a = b$ có nghiệm duy nhất $x = b + (-a)$. Ta ký hiệu $b - a = b + (-a)$ và gọi là **hiệu** của hai vectơ $b$ và $a$.
+5. Với mọi $x \in V$, ta có $0 \cdot x = 0_V$ (trong đó $0 \in \mathbb{K}$ là số không của trường).
+6. Với mọi $k \in \mathbb{K}$, ta có $k \cdot 0_V = 0_V$.
+7. Với mọi $x \in V$ và $k \in \mathbb{K}$, ta có $(-1)x = -x$ và $(-k)x = k(-x) = -(kx)$.
+8. Với mọi $k \in \mathbb{K}$ và $x \in V$, ta có $kx = 0_V \iff k = 0 \text{ hoặc } x = 0_V$.
+
+</Theorem>
+
+<Proof>
+
+1. Giả sử $0_V$ và $0'_V$ đều là phần tử trung hòa của $V$. Áp dụng Tiên đề (2) lần lượt cho $0_V$ và $0'_V$:
+$$
+0_V = 0_V + 0'_V = 0'_V.
+$$
+Vậy phần tử trung hòa là duy nhất.
+
+2. Với $x \in V$, giả sử $x'$ và $x''$ đều là vectơ đối của $x$. Áp dụng lần lượt Tiên đề (2), (3) và (1):
+$$
+x' = x' + 0_V = x' + (x + x'') = (x' + x) + x'' = 0_V + x'' = x''.
+$$
+Vậy vectơ đối của $x$ là duy nhất.
+
+3. Giả sử $a + c = b + c$. Cộng hai vế với vectơ đối $-c$ của $c$ rồi dùng Tiên đề (1), (3), (2):
+$$
+a = a + 0_V = a + (c + (-c)) = (a + c) + (-c) = (b + c) + (-c) = b + (c + (-c)) = b + 0_V = b.
+$$
+
+4. Trước hết kiểm tra $x = b + (-a)$ là nghiệm của $x + a = b$: theo Tiên đề (1), (4), (3), (2),
+$$
+\big(b + (-a)\big) + a = b + \big((-a) + a\big) = b + 0_V = b.
+$$
+Về tính duy nhất, nếu $x_1$ cũng thỏa mãn $x_1 + a = b$ thì $x_1 + a = \big(b + (-a)\big) + a$; áp dụng luật giản ước ở Ý 3 suy ra $x_1 = b + (-a)$.
+
+5. Với mọi $x \in V$, theo Tiên đề (5) và tính chất $0 + 0 = 0$ trong trường $\mathbb{K}$:
+$$
+0 \cdot x + 0 \cdot x = (0 + 0)x = 0 \cdot x = 0_V + 0 \cdot x.
+$$
+Áp dụng luật giản ước ở Ý 3 cho hai vế (giản ước $0 \cdot x$), suy ra $0 \cdot x = 0_V$.
+
+6. Với mọi $k \in \mathbb{K}$, theo Tiên đề (6) và (2):
+$$
+k \cdot 0_V + k \cdot 0_V = k(0_V + 0_V) = k \cdot 0_V = 0_V + k \cdot 0_V.
+$$
+Giản ước $k \cdot 0_V$ ở hai vế theo Ý 3, suy ra $k \cdot 0_V = 0_V$.
+
+7. Với mọi $x \in V$, theo Tiên đề (8), (5) và Ý 5:
+$$
+x + (-1)x = 1 \cdot x + (-1)x = \big(1 + (-1)\big)x = 0 \cdot x = 0_V,
+$$
+và tương tự $(-1)x + x = 0_V$. Do tính duy nhất của vectơ đối (Ý 2), ta được $(-1)x = -x$. Hơn nữa, với mọi $k \in \mathbb{K}$, dùng Tiên đề (7) và kết quả vừa chứng minh:
+$$
+(-k)x = \big((-1)k\big)x = (-1)(kx) = -(kx), \qquad k(-x) = k\big((-1)x\big) = \big(k(-1)\big)x = (-k)x = -(kx).
+$$
+
+8. Chiều đảo ($\Leftarrow$) suy trực tiếp từ Ý 5 và Ý 6. Xét chiều thuận ($\Rightarrow$): giả sử $kx = 0_V$. Nếu $k = 0$ thì khẳng định đúng. Nếu $k \neq 0$, vì $\mathbb{K}$ là trường nên tồn tại phần tử nghịch đảo $k^{-1} \in \mathbb{K}$ sao cho $k^{-1}k = 1$. Nhân hai vế với $k^{-1}$ rồi dùng Tiên đề (8), (7) và Ý 6:
+$$
+x = 1 \cdot x = (k^{-1}k)x = k^{-1}(kx) = k^{-1} \cdot 0_V = 0_V.
+$$
+Vậy $kx = 0_V \iff k = 0 \text{ hoặc } x = 0_V$. $\blacksquare$
+
+</Proof>
+
+<Remark>
+
+Từ đây về sau, khi ngữ cảnh không gây nhầm lẫn, ta viết chung $0$ thay cho $0_V$ để chỉ vectơ không của không gian vectơ $V$.
+
+</Remark>
+
+## 2. Tổ hợp tuyến tính, Độc lập tuyến tính và Phụ thuộc tuyến tính
+
+### 2.1. Tổ hợp tuyến tính của một họ vectơ
+
+<Definition>
+
+**Tổ hợp tuyến tính.** Cho họ hữu hạn vectơ $\{x_1, x_2, \dots, x_n\}$ trong $\mathbb{K}$-không gian vectơ $V$. Một vectơ $x \in V$ được gọi là một **tổ hợp tuyến tính** của họ $\{x_1, x_2, \dots, x_n\}$ nếu tồn tại các vô hướng $k_1, k_2, \dots, k_n \in \mathbb{K}$ sao cho
+
+$$
+x = k_1 x_1 + k_2 x_2 + \cdots + k_n x_n.
+$$
+
+Khi đó ta cũng nói vectơ $x$ **biểu thị tuyến tính được** qua họ $\{x_1, x_2, \dots, x_n\}$.
+
+- Tổ hợp tuyến tính $k_1 x_1 + \cdots + k_n x_n$ được gọi là **tầm thường** nếu $k_1 = k_2 = \cdots = k_n = 0$.
+- Trái lại, nếu tồn tại ít nhất một hệ số $k_j \neq 0$ thì tổ hợp tuyến tính được gọi là **không tầm thường**.
+
+Tập hợp tất cả các tổ hợp tuyến tính của họ $\{x_1, \dots, x_n\}$ được ký hiệu là $\operatorname{Span}\{x_1, \dots, x_n\}$ (sẽ được khảo sát chi tiết ở Bài 7).
+
+</Definition>
+
+<Example>
+
+**Ví dụ 2.1.**
+
+- **(a)** Vectơ $0$ luôn là tổ hợp tuyến tính của mọi họ vectơ $\{x_1, \dots, x_n\}$ (ứng với tổ hợp tầm thường $0 = 0\cdot x_1 + \cdots + 0\cdot x_n$).
+- **(b)** Trong $\mathbb{R}^n$, xét các vectơ đơn vị chính tắc $e_1 = (1, 0, \dots, 0)$, $e_2 = (0, 1, 0, \dots, 0)$, $\dots$, $e_n = (0, \dots, 0, 1)$. Khi đó mọi vectơ $x = (x_1, \dots, x_n) \in \mathbb{R}^n$ đều biểu thị tuyến tính được dưới dạng:
+  $$
+  x = x_1 e_1 + x_2 e_2 + \cdots + x_n e_n.
+  $$
+- **(c) Minh họa tính toán trong $\mathbb{R}^3$:** Cho hai vectơ $v_1 = (1, 0, -1)$ và $v_2 = (0, 1, 2)$. Xét xem các vectơ $x = (2, -3, -8)$ và $y = (1, 1, 0)$ có biểu thị tuyến tính được qua họ $\{v_1, v_2\}$ hay không.
+
+**Lời giải.**
+
+- **Với $x = (2, -3, -8)$:** Ta tìm $k_1, k_2 \in \mathbb{R}$ sao cho $k_1 v_1 + k_2 v_2 = x$, tức là
+$$
+(k_1,\; k_2,\; -k_1 + 2k_2) = (2, -3, -8) \iff \begin{cases} k_1 = 2, \\ k_2 = -3, \\ -k_1 + 2k_2 = -8. \end{cases}
+$$
+Thử lại phương trình thứ ba: $-2 + 2(-3) = -8$ (thỏa mãn). Do đó $x = 2v_1 - 3v_2$, nghĩa là $x$ là một tổ hợp tuyến tính của $\{v_1, v_2\}$.
+
+- **Với $y = (1, 1, 0)$:** Phương trình $k_1 v_1 + k_2 v_2 = y$ tương đương với hệ
+$$
+\begin{cases} k_1 = 1, \\ k_2 = 1, \\ -k_1 + 2k_2 = 0. \end{cases}
+$$
+Thay $k_1 = 1, k_2 = 1$ vào phương trình cuối ta được $-1 + 2 = 1 \neq 0$, vô nghiệm. Vậy $y$ không biểu thị tuyến tính được qua họ $\{v_1, v_2\}$.
+
+</Example>
+
+### 2.2. Độc lập tuyến tính và phụ thuộc tuyến tính
+
+<Definition>
+
+**Độc lập tuyến tính và phụ thuộc tuyến tính.** Cho họ hữu hạn vectơ $\{\alpha_1, \alpha_2, \dots, \alpha_m\}$ ($m \geq 1$) trong $\mathbb{K}$-không gian vectơ $V$. Xét đẳng thức vectơ theo các vô hướng $k_1, k_2, \dots, k_m \in \mathbb{K}$:
+
+$$
+k_1 \alpha_1 + k_2 \alpha_2 + \cdots + k_m \alpha_m = 0.
+$$
+
+1. Họ $\{\alpha_1, \alpha_2, \dots, \alpha_m\}$ được gọi là **độc lập tuyến tính** (viết tắt: đltt) nếu đẳng thức trên chỉ xảy ra với tổ hợp tuyến tính tầm thường, tức là:
+$$
+k_1 \alpha_1 + k_2 \alpha_2 + \cdots + k_m \alpha_m = 0 \implies k_1 = k_2 = \cdots = k_m = 0.
+$$
+2. Họ $\{\alpha_1, \alpha_2, \dots, \alpha_m\}$ được gọi là **phụ thuộc tuyến tính** (viết tắt: pttt) nếu nó không độc lập tuyến tính, tức là tồn tại các vô hướng $k_1, k_2, \dots, k_m \in \mathbb{K}$ **không đồng thời bằng $0$** sao cho
+$$
+k_1 \alpha_1 + k_2 \alpha_2 + \cdots + k_m \alpha_m = 0.
+$$
+
+Đối với một họ vô hạn vectơ $S \subset V$: $S$ được gọi là độc lập tuyến tính nếu mọi họ con hữu hạn của $S$ đều độc lập tuyến tính; ngược lại, $S$ phụ thuộc tuyến tính nếu tồn tại ít nhất một họ con hữu hạn của $S$ phụ thuộc tuyến tính.
+
+</Definition>
+
+<Theorem>
+
+**Tính chất 2.1.** Cho $V$ là một $\mathbb{K}$-không gian vectơ. Khi đó:
+
+1. - **(a)** Nếu một họ vectơ chứa vectơ $0$ thì họ đó phụ thuộc tuyến tính.
+   - **(b)** Mọi họ con khác rỗng của một họ độc lập tuyến tính đều độc lập tuyến tính.
+   - **(c)** Mọi họ vectơ chứa một họ con phụ thuộc tuyến tính đều phụ thuộc tuyến tính.
+2. - **(a)** Họ gồm một vectơ $\{\alpha_1\}$ phụ thuộc tuyến tính khi và chỉ khi $\alpha_1 = 0$ (tương đương: $\{\alpha_1\}$ độc lập tuyến tính khi và chỉ khi $\alpha_1 \neq 0$).
+   - **(b)** Họ gồm $m$ vectơ $\{\alpha_1, \alpha_2, \dots, \alpha_m\}$ ($m \geq 2$) phụ thuộc tuyến tính khi và chỉ khi có ít nhất một vectơ trong họ biểu thị tuyến tính được qua $m - 1$ vectơ còn lại.
+3. Nếu họ vectơ $\{\alpha_1, \alpha_2, \dots, \alpha_n\}$ của $V$ là độc lập tuyến tính thì:
+   - Mọi vectơ $\beta \in V$ có **không quá một** cách biểu thị tuyến tính qua họ $\{\alpha_1, \alpha_2, \dots, \alpha_n\}$.
+   - Họ $\{\alpha_1, \alpha_2, \dots, \alpha_n, \beta\}$ phụ thuộc tuyến tính khi và chỉ khi vectơ $\beta$ biểu thị tuyến tính được qua họ $\{\alpha_1, \alpha_2, \dots, \alpha_n\}$ (và khi đó cách biểu thị tuyến tính là duy nhất).
+
+</Theorem>
+
+<Proof>
+
+**Ý 1.**
+
+- **(a)** Giả sử họ $\{\alpha_1, \dots, \alpha_m\}$ chứa vectơ $0$; không mất tính tổng quát, giả sử $\alpha_1 = 0$. Khi đó ta có tổ hợp tuyến tính không tầm thường
+$$
+1 \cdot \alpha_1 + 0 \cdot \alpha_2 + \cdots + 0 \cdot \alpha_m = 1 \cdot 0 + 0 + \cdots + 0 = 0
+$$
+với hệ số $k_1 = 1 \neq 0$. Vậy họ đã cho phụ thuộc tuyến tính.
+- **(b)** Giả sử $S = \{\alpha_1, \dots, \alpha_m\}$ độc lập tuyến tính và xét một họ con khác rỗng của $S$, không mất tính tổng quát là $S' = \{\alpha_1, \dots, \alpha_p\}$ ($1 \leq p \leq m$). Nếu $k_1 \alpha_1 + \cdots + k_p \alpha_p = 0$ thì bổ sung các hệ số bằng $0$ cho các vectơ còn lại, ta có
+$$
+k_1 \alpha_1 + \cdots + k_p \alpha_p + 0 \cdot \alpha_{p+1} + \cdots + 0 \cdot \alpha_m = 0.
+$$
+Vì $S$ độc lập tuyến tính nên mọi hệ số đều bằng $0$, suy ra $k_1 = \cdots = k_p = 0$. Vậy $S'$ độc lập tuyến tính.
+- **(c)** Đây chính là mệnh đề phản đảo của (b): nếu $S$ chứa họ con $S'$ phụ thuộc tuyến tính mà $S$ lại độc lập tuyến tính thì theo (b), $S'$ phải độc lập tuyến tính, mâu thuẫn. Vậy $S$ phụ thuộc tuyến tính.
+
+**Ý 2.**
+
+- **(a)** Theo Tính chất 1.1(8), tồn tại $k_1 \neq 0$ sao cho $k_1 \alpha_1 = 0$ khi và chỉ khi $\alpha_1 = 0$. Do đó $\{\alpha_1\}$ phụ thuộc tuyến tính $\iff \alpha_1 = 0$.
+- **(b)** Xét họ $m \geq 2$ vectơ $\{\alpha_1, \alpha_2, \dots, \alpha_m\}$.
+  - *Chiều thuận ($\Rightarrow$):* Giả sử họ phụ thuộc tuyến tính. Khi đó tồn tại $k_1, k_2, \dots, k_m \in \mathbb{K}$ không đồng thời bằng $0$ sao cho
+$$
+k_1 \alpha_1 + k_2 \alpha_2 + \cdots + k_i \alpha_i + \cdots + k_m \alpha_m = 0.
+$$
+Vì các hệ số không đồng thời bằng $0$, tồn tại chỉ số $i \in \{1, \dots, m\}$ sao cho $k_i \neq 0$. Chuyển $k_i \alpha_i$ sang vế phải rồi chia hai vế cho $-k_i \neq 0$:
+$$
+\alpha_i = -\frac{k_1}{k_i}\alpha_1 - \cdots - \frac{k_{i-1}}{k_i}\alpha_{i-1} - \frac{k_{i+1}}{k_i}\alpha_{i+1} - \cdots - \frac{k_m}{k_i}\alpha_m.
+$$
+Như vậy $\alpha_i$ biểu thị tuyến tính được qua $m - 1$ vectơ còn lại.
+  - *Chiều đảo ($\Leftarrow$):* Giả sử tồn tại một vectơ $\alpha_i$ biểu thị tuyến tính được qua các vectơ còn lại:
+$$
+\alpha_i = c_1 \alpha_1 + \cdots + c_{i-1}\alpha_{i-1} + c_{i+1}\alpha_{i+1} + \cdots + c_m \alpha_m.
+$$
+Chuyển $\alpha_i$ sang cùng vế, ta thu được tổ hợp tuyến tính bằng $0$:
+$$
+c_1 \alpha_1 + \cdots + c_{i-1}\alpha_{i-1} + (-1)\alpha_i + c_{i+1}\alpha_{i+1} + \cdots + c_m \alpha_m = 0,
+$$
+trong đó hệ số của $\alpha_i$ là $-1 \neq 0$. Vậy họ $\{\alpha_1, \dots, \alpha_m\}$ phụ thuộc tuyến tính.
+
+**Ý 3.** Giả sử $\{\alpha_1, \dots, \alpha_n\}$ độc lập tuyến tính.
+
+- *Tính duy nhất của cách biểu thị:* Giả sử vectơ $\beta \in V$ có hai cách biểu thị tuyến tính qua $\{\alpha_1, \dots, \alpha_n\}$:
+$$
+\beta = k_1 \alpha_1 + \cdots + k_n \alpha_n = l_1 \alpha_1 + \cdots + l_n \alpha_n \qquad (k_i, l_i \in \mathbb{K}).
+$$
+Trừ vế theo vế hai đẳng thức trên:
+$$
+(k_1 - l_1)\alpha_1 + (k_2 - l_2)\alpha_2 + \cdots + (k_n - l_n)\alpha_n = 0.
+$$
+Vì $\{\alpha_1, \dots, \alpha_n\}$ độc lập tuyến tính nên $k_i - l_i = 0$, tức $k_i = l_i$ với mọi $i = 1, \dots, n$. Vậy $\beta$ có không quá một cách biểu thị tuyến tính qua $\{\alpha_1, \dots, \alpha_n\}$.
+- *Điều kiện tương đương cho $\{\alpha_1, \dots, \alpha_n, \beta\}$:*
+  - ($\Leftarrow$) Nếu $\beta$ biểu thị tuyến tính được qua $\{\alpha_1, \dots, \alpha_n\}$, tức $\beta = k_1 \alpha_1 + \cdots + k_n \alpha_n$, thì $k_1 \alpha_1 + \cdots + k_n \alpha_n + (-1)\beta = 0$ với hệ số của $\beta$ bằng $-1 \neq 0$, suy ra $\{\alpha_1, \dots, \alpha_n, \beta\}$ phụ thuộc tuyến tính.
+  - ($\Rightarrow$) Ngược lại, giả sử $\{\alpha_1, \dots, \alpha_n, \beta\}$ phụ thuộc tuyến tính. Khi đó tồn tại $k_1, \dots, k_n, c \in \mathbb{K}$ không đồng thời bằng $0$ sao cho
+$$
+k_1 \alpha_1 + \cdots + k_n \alpha_n + c\beta = 0.
+$$
+Ta khẳng định $c \neq 0$: thật vậy, nếu $c = 0$ thì $k_1 \alpha_1 + \cdots + k_n \alpha_n = 0$, và vì $\{\alpha_1, \dots, \alpha_n\}$ độc lập tuyến tính nên $k_1 = \cdots = k_n = 0$, mâu thuẫn với việc $(k_1, \dots, k_n, c) \neq (0, \dots, 0)$. Do $c \neq 0$, chia hai vế cho $c$ ta thu được
+$$
+\beta = -\frac{k_1}{c}\alpha_1 - \cdots - \frac{k_n}{c}\alpha_n,
+$$
+nghĩa là $\beta$ biểu thị tuyến tính được qua $\{\alpha_1, \dots, \alpha_n\}$ (và theo phần trên, cách biểu thị đó là duy nhất). $\blacksquare$
+
+</Proof>
+
+<Remark>
+
+**Lưu ý đính chính:** Trong chứng minh Tính chất 2(b) trên slide bài giảng gốc, bước chia hai vế đẳng thức $-x_i \alpha_i = \sum_{j \neq i} x_j \alpha_j$ cho $x_i \neq 0$ bị thiếu mẫu số $x_i$ (in nhầm thành $\alpha_i = -x_1 \alpha_1 - \cdots$); biểu thức chính xác đã được khôi phục đầy đủ ở chứng minh trên.
+
+</Remark>
+
+## 3. Xét độc lập tuyến tính và phụ thuộc tuyến tính trong $\mathbb{R}^n$
+
+<Theorem>
+
+**Định lý 3.1 (Tiêu chuẩn hạng ma trận trong $\mathbb{K}^n$).** Cho họ gồm $m$ vectơ $S = \{a_1, a_2, \dots, a_m\}$ trong không gian $\mathbb{K}^n$ (đặc biệt trong $\mathbb{R}^n$). Lập ma trận $A$ cỡ $m \times n$ có các dòng lần lượt là $a_1, a_2, \dots, a_m$ (hoặc ma trận $A^T$ cỡ $n \times m$ có các cột lần lượt là $a_1^T, a_2^T, \dots, a_m^T$). Khi đó:
+
+1. $\{a_1, a_2, \dots, a_m\}$ độc lập tuyến tính $\iff \operatorname{rank}(A) = m$.
+2. $\{a_1, a_2, \dots, a_m\}$ phụ thuộc tuyến tính $\iff \operatorname{rank}(A) \lt m$.
+
+Từ đó suy ra hai hệ quả trực tiếp:
+
+- **Trường hợp $m = n$ ($A$ là ma trận vuông cấp $n$):** $\{a_1, \dots, a_n\}$ độc lập tuyến tính $\iff \det A \neq 0$; phụ thuộc tuyến tính $\iff \det A = 0$.
+- **Trường hợp $m \gt n$:** Mọi họ có nhiều hơn $n$ vectơ trong $\mathbb{K}^n$ đều phụ thuộc tuyến tính.
+
+</Theorem>
+
+<Proof>
+
+Viết mỗi vectơ $a_i = (a_{i1}, a_{i2}, \dots, a_{in}) \in \mathbb{K}^n$ ($i = 1, \dots, m$). Đẳng thức vectơ $k_1 a_1 + k_2 a_2 + \cdots + k_m a_m = 0$ trong $\mathbb{K}^n$ tương đương với hệ phương trình tuyến tính thuần nhất gồm $n$ phương trình và $m$ ẩn $k_1, k_2, \dots, k_m$:
+
+$$
+\begin{cases}
+a_{11}k_1 + a_{21}k_2 + \cdots + a_{m1}k_m = 0, \\
+a_{12}k_1 + a_{22}k_2 + \cdots + a_{m2}k_m = 0, \\
+\cdots \\
+a_{1n}k_1 + a_{2n}k_2 + \cdots + a_{mn}k_m = 0,
+\end{cases}
+$$
+
+viết dưới dạng ma trận là $A^T K = 0$, với $K = (k_1, k_2, \dots, k_m)^T$.
+
+Theo định lý về hệ phương trình tuyến tính thuần nhất (Bài 5A) và Tính chất $\operatorname{rank}(A^T) = \operatorname{rank}(A)$ (Bài 3):
+
+1. Họ $\{a_1, \dots, a_m\}$ độc lập tuyến tính $\iff$ hệ $A^T K = 0$ chỉ có nghiệm tầm thường $K = 0 \iff \operatorname{rank}(A^T) = m \iff \operatorname{rank}(A) = m$.
+2. Họ $\{a_1, \dots, a_m\}$ phụ thuộc tuyến tính $\iff$ hệ $A^T K = 0$ có nghiệm không tầm thường $\iff \operatorname{rank}(A^T) \lt m \iff \operatorname{rank}(A) \lt m$.
+
+Khi $m = n$, theo Tính chất 1.2.2 của Bài 3, $\operatorname{rank}(A) = n \iff \det A \neq 0$ và $\operatorname{rank}(A) \lt n \iff \det A = 0$. Khi $m \gt n$, ta luôn có $\operatorname{rank}(A) \leq \min\{m, n\} = n \lt m$, nên họ luôn phụ thuộc tuyến tính. $\blacksquare$
+
+</Proof>
+
+<Remark>
+
+**Trường hợp họ hai vectơ.** Trong $\mathbb{K}^n$, họ gồm hai vectơ $\{a, b\}$ phụ thuộc tuyến tính khi và chỉ khi có một vectơ là bội vô hướng của vectơ kia (khi hai vectơ đều khác $0$, điều này tương đương với các thành phần tương ứng của $a$ và $b$ tỉ lệ với nhau).
+
+</Remark>
+
+<Example>
+
+**Ví dụ 3.1.**
+
+**Đề bài.** Trong $\mathbb{R}^4$, xét tính độc lập tuyến tính hay phụ thuộc tuyến tính của họ bốn vectơ:
+
+$$
+a_1 = (1, 1, 2, 2), \quad a_2 = (2, 3, 6, 6), \quad a_3 = (3, 4, 8, 8), \quad a_4 = (5, 7, 14, 14).
+$$
+
+**Lời giải.** Lập ma trận $A$ cỡ $4 \times 4$ có các dòng là bốn vectơ đã cho và biến đổi sơ cấp trên dòng để tìm $\operatorname{rank}(A)$:
+
+$$
+\begin{aligned}
+A = \begin{bmatrix}
+1 & 1 & 2 & 2 \\
+2 & 3 & 6 & 6 \\
+3 & 4 & 8 & 8 \\
+5 & 7 & 14 & 14
+\end{bmatrix}
+&\xrightarrow{\substack{d_2 \to d_2 - 2d_1 \\ d_3 \to d_3 - 3d_1 \\ d_4 \to d_4 - 5d_1}}
+\begin{bmatrix}
+1 & 1 & 2 & 2 \\
+0 & 1 & 2 & 2 \\
+0 & 1 & 2 & 2 \\
+0 & 2 & 4 & 4
+\end{bmatrix} \\
+&\xrightarrow{\substack{d_3 \to d_3 - d_2 \\ d_4 \to d_4 - 2d_2}}
+\begin{bmatrix}
+1 & 1 & 2 & 2 \\
+0 & 1 & 2 & 2 \\
+0 & 0 & 0 & 0 \\
+0 & 0 & 0 & 0
+\end{bmatrix}.
+\end{aligned}
+$$
+
+Từ ma trận bậc thang cuối cùng ta có $\operatorname{rank}(A) = 2 \lt 4$. Theo Định lý 3.1, họ $\{a_1, a_2, a_3, a_4\}$ phụ thuộc tuyến tính.
+
+Ngoài ra, xét riêng hai vectơ đầu $\{a_1, a_2\}$, ma trận $\begin{bmatrix} 1 & 1 & 2 & 2 \\ 2 & 3 & 6 & 6 \end{bmatrix}$ có định thức con cấp $2$ là $\begin{vmatrix} 1 & 1 \\ 2 & 3 \end{vmatrix} = 1 \neq 0$, nên $\{a_1, a_2\}$ độc lập tuyến tính (thực tế ta có $a_3 = a_1 + a_2$ và $a_4 = a_1 + 2a_2$).
+
+</Example>
+
+<Example>
+
+**Ví dụ 3.2.**
+
+**Đề bài.** Trong $\mathbb{R}^3$, cho ba vectơ $u = (-1, 0, 2)$, $v = (1, 1, 3)$ và $w = (0, 2, m)$. Tìm giá trị của tham số $m \in \mathbb{R}$ để vectơ $w$ là tổ hợp tuyến tính của hai vectơ $u$ và $v$.
+
+**Lời giải.**
+
+**Cách 1 (Dùng định nghĩa tổ hợp tuyến tính).** Vectơ $w$ là tổ hợp tuyến tính của $\{u, v\}$ khi và chỉ khi tồn tại $k_1, k_2 \in \mathbb{R}$ sao cho $k_1 u + k_2 v = w$, tức là
+
+$$
+\begin{cases}
+-k_1 + k_2 = 0, \\
+0 \cdot k_1 + k_2 = 2, \\
+2k_1 + 3k_2 = m.
+\end{cases}
+$$
+
+Từ hai phương trình đầu ta có nghiệm duy nhất $k_2 = 2$ và $k_1 = k_2 = 2$. Thay vào phương trình cuối ta thu được
+
+$$
+m = 2 \cdot 2 + 3 \cdot 2 = 10.
+$$
+
+**Cách 2 (Dùng Tính chất 2.1(3) và định thức).** Hai vectơ $u = (-1, 0, 2)$ và $v = (1, 1, 3)$ có các tọa độ tương ứng không tỉ lệ (vì thành phần thứ hai của $u$ bằng $0$ còn của $v$ bằng $1$, còn thành phần thứ nhất của $u$ khác $0$), nên họ $\{u, v\}$ độc lập tuyến tính. Theo Tính chất 2.1(3), $w$ là tổ hợp tuyến tính của $\{u, v\}$ khi và chỉ khi họ $\{u, v, w\}$ phụ thuộc tuyến tính.
+
+Lập ma trận vuông $A$ cấp $3$ có các dòng là $u, v, w$:
+
+$$
+A = \begin{bmatrix} -1 & 0 & 2 \\ 1 & 1 & 3 \\ 0 & 2 & m \end{bmatrix}.
+$$
+
+Theo Định lý 3.1, $\{u, v, w\}$ phụ thuộc tuyến tính khi và chỉ khi $\operatorname{rank}(A) \lt 3 \iff \det A = 0$. Khai triển $\det A$ theo dòng $1$:
+
+$$
+\det A = (-1)(m - 6) - 0 + 2(2 - 0) = 10 - m.
+$$
+
+Do đó $\det A = 0 \iff 10 - m = 0 \iff m = 10$.
+
+**Kiểm chứng:** Với $m = 10$, ta có $2u + 2v = 2(-1, 0, 2) + 2(1, 1, 3) = (0, 2, 10) = w$. Vậy $m = 10$ là giá trị duy nhất cần tìm.
+
+</Example>
+
+## 4. Hạng của một họ hữu hạn vectơ
+
+### 4.1. Họ con độc lập tuyến tính tối đại
+
+<Definition>
+
+**Họ con độc lập tuyến tính tối đại.** Cho họ vectơ $S = \{x_i\}_{i \in I}$ trong $\mathbb{K}$-không gian vectơ $V$. Một họ con $S_0 = \{x_j\}_{j \in J}$ ($J \subset I$) được gọi là **họ con độc lập tuyến tính tối đại** của $S$ nếu thỏa mãn đồng thời hai điều kiện:
+
+1. $S_0$ là một họ độc lập tuyến tính.
+2. Khi thêm bất kỳ vectơ $x_i$ nào với $i \in I \setminus J$ vào $S_0$, họ thu được $S_0 \cup \{x_i\}$ là phụ thuộc tuyến tính.
+
+*(Quy ước: nếu mọi vectơ trong $S$ đều bằng $0$ thì họ con độc lập tuyến tính tối đại duy nhất của $S$ là tập rỗng $\emptyset$, có số phần tử bằng $0$.)*
+
+</Definition>
+
+<Theorem>
+
+**Tính chất 4.1.** Cho họ vectơ $S = \{x_i\}_{i \in I}$ trong $\mathbb{K}$-không gian vectơ $V$.
+
+1. Nếu $S_0 = \{x_j\}_{j \in J}$ ($J \subset I$) là một họ con độc lập tuyến tính tối đại của $S$ thì mọi vectơ $x_i$ ($i \in I$) đều biểu thị tuyến tính được một cách **duy nhất** qua $S_0$.
+2. Nếu $S$ là họ hữu hạn vectơ ($I$ là tập hữu hạn) và $S_1 = \{x_j\}_{j \in J}$ ($J \subset I$, có thể $J = \emptyset$ hoặc $J = I$) là một họ con độc lập tuyến tính của $S$, thì luôn xây dựng được một họ con độc lập tuyến tính tối đại của $S$ chứa $S_1$.
+
+</Theorem>
+
+<Proof>
+
+1. Nếu $S_0 = \emptyset$ thì mọi $x_i = 0$ nên khẳng định đúng theo quy ước tổng rỗng bằng $0$. Xét $S_0 \neq \emptyset$ và lấy bất kỳ $i \in I$:
+   - Nếu $i \in J$ thì $x_i = 1 \cdot x_i$ biểu thị tuyến tính qua $S_0$ (với hệ số $1$ tại $x_i$ và $0$ tại các vectơ khác); cách biểu thị này là duy nhất theo Tính chất 2.1(3) vì $S_0$ độc lập tuyến tính.
+   - Nếu $i \in I \setminus J$ thì theo định nghĩa tính tối đại, họ $S_0 \cup \{x_i\}$ phụ thuộc tuyến tính trong khi $S_0$ độc lập tuyến tính. Áp dụng Tính chất 2.1(3), $x_i$ biểu thị tuyến tính được qua $S_0$ và cách biểu thị đó là duy nhất.
+
+2. Vì $I$ là tập hữu hạn, đặt $N = |I| \lt \infty$ và bắt đầu từ họ con độc lập tuyến tính $T_0 = S_1$. Ta xây dựng dãy họ con độc lập tuyến tính $T_0 \subsetneq T_1 \subsetneq \cdots$ theo bước lặp sau: tại bước thứ $k$, nếu với mọi $x_i \in S \setminus T_k$ họ $T_k \cup \{x_i\}$ đều phụ thuộc tuyến tính thì $T_k$ chính là họ con độc lập tuyến tính tối đại của $S$ chứa $S_1$ và quá trình dừng lại; ngược lại, chọn một vectơ $x_{i_k} \in S \setminus T_k$ sao cho $T_{k+1} = T_k \cup \{x_{i_k}\}$ độc lập tuyến tính rồi lặp lại bước kiểm tra. Vì $|T_k| = |S_1| + k \leq N$ ở mọi bước, quá trình phải dừng sau tối đa $N - |S_1|$ bước, tạo ra một họ con độc lập tuyến tính tối đại của $S$ chứa $S_1$. $\blacksquare$
+
+</Proof>
+
+### 4.2. Bổ đề cơ bản và hạng của một họ hữu hạn vectơ
+
+<Theorem>
+
+**Bổ đề 4.1 (Bổ đề cơ bản về sự độc lập tuyến tính).** Trong $\mathbb{K}$-không gian vectơ $V$, cho họ vectơ $X = \{x_1, x_2, \dots, x_m\}$ độc lập tuyến tính và họ vectơ $Y = \{y_1, y_2, \dots, y_n\}$. Nếu mọi vectơ $x_i$ ($i = 1, 2, \dots, m$) đều biểu thị tuyến tính được qua họ $Y = \{y_1, y_2, \dots, y_n\}$, thì
+
+$$
+m \leq n.
+$$
+
+</Theorem>
+
+<Proof>
+
+Ta chứng minh bằng phản chứng: giả sử $m \gt n$. Ta sẽ chứng minh bằng quy nạp theo $k \in \{0, 1, \dots, n\}$ mệnh đề $P(k)$: *có thể đánh lại thứ tự các vectơ $y_1, y_2, \dots, y_n$ sao cho mọi vectơ $x_i$ ($i = 1, \dots, m$) đều biểu thị tuyến tính được qua họ $Y_k = \{x_1, \dots, x_k, y_{k+1}, \dots, y_n\}$.*
+
+- **Bước cơ sở ($k = 0$):** $Y_0 = \{y_1, \dots, y_n\}$, mệnh đề $P(0)$ đúng theo giả thiết.
+- **Bước quy nạp:** Giả sử $P(k - 1)$ đúng với $1 \leq k \leq n$, tức mọi $x_i$ ($1 \leq i \leq m$) đều biểu thị tuyến tính qua $Y_{k-1} = \{x_1, \dots, x_{k-1}, y_k, \dots, y_n\}$. Đặc biệt, xét vectơ $x_k$: tồn tại các vô hướng $\lambda_1, \dots, \lambda_{k-1}, \mu_k, \dots, \mu_n \in \mathbb{K}$ sao cho
+$$
+x_k = \lambda_1 x_1 + \cdots + \lambda_{k-1} x_{k-1} + \mu_k y_k + \cdots + \mu_n y_n.
+$$
+Các hệ số $\mu_k, \dots, \mu_n$ không thể đồng thời bằng $0$, bởi nếu $\mu_k = \cdots = \mu_n = 0$ thì $x_k = \lambda_1 x_1 + \cdots + \lambda_{k-1} x_{k-1}$ (khi $k = 1$ thì $x_1 = 0$), mâu thuẫn với tính độc lập tuyến tính của họ $X = \{x_1, \dots, x_m\}$ theo Tính chất 2.1(1b) và 2.1(2).
+
+Do đó tồn tại chỉ số $s \in \{k, \dots, n\}$ sao cho $\mu_s \neq 0$. Đổi chỗ hai vectơ $y_k$ và $y_s$ (vẫn giữ nguyên các chỉ số cũ từ $1$ đến $k - 1$), không mất tính tổng quát ta giả sử $\mu_k \neq 0$. Khi đó ta giải được $y_k$ theo $x_1, \dots, x_k, y_{k+1}, \dots, y_n$:
+$$
+y_k = -\frac{\lambda_1}{\mu_k}x_1 - \cdots - \frac{\lambda_{k-1}}{\mu_k}x_{k-1} + \frac{1}{\mu_k}x_k - \frac{\mu_{k+1}}{\mu_k}y_{k+1} - \cdots - \frac{\mu_n}{\mu_k}y_n.
+$$
+Vì mọi vectơ $x_i$ ($1 \leq i \leq m$) là tổ hợp tuyến tính của $Y_{k-1} = \{x_1, \dots, x_{k-1}, y_k, y_{k+1}, \dots, y_n\}$, thay biểu thức vừa tìm của $y_k$ vào, ta thấy mọi $x_i$ ($1 \leq i \leq m$) đều là tổ hợp tuyến tính của $Y_k = \{x_1, \dots, x_k, y_{k+1}, \dots, y_n\}$. Vậy $P(k)$ đúng.
+
+Theo nguyên lý quy nạp, $P(n)$ đúng: mọi vectơ $x_i$ ($1 \leq i \leq m$) đều biểu thị tuyến tính được qua $Y_n = \{x_1, x_2, \dots, x_n\}$. Vì $m \gt n$, tồn tại vectơ $x_{n+1} \in X$ biểu thị tuyến tính được qua $\{x_1, \dots, x_n\}$. Theo Tính chất 2.1(2b), họ con $\{x_1, \dots, x_n, x_{n+1}\} \subset X$ phụ thuộc tuyến tính, kéo theo $X$ phụ thuộc tuyến tính (Tính chất 2.1(1c)), mâu thuẫn với giả thiết $X$ độc lập tuyến tính. Vậy $m \leq n$. $\blacksquare$
+
+</Proof>
+
+<Theorem>
+
+**Định lý 4.1.** Cho họ hữu hạn vectơ $S = \{x_1, x_2, \dots, x_m\}$ trong $\mathbb{K}$-không gian vectơ $V$. Số phần tử của mọi họ con độc lập tuyến tính tối đại của $S$ đều bằng nhau.
+
+</Theorem>
+
+<Proof>
+
+Nếu mọi vectơ của $S$ đều bằng $0$ thì họ con độc lập tuyến tính tối đại duy nhất là $\emptyset$, có $0$ phần tử. Giả sử $S$ có ít nhất một vectơ khác $0$ (nên theo Tính chất 4.1(2) luôn tồn tại ít nhất một họ con độc lập tuyến tính tối đại khác rỗng).
+
+Gọi $S_1 = \{u_1, \dots, u_p\}$ và $S_2 = \{v_1, \dots, v_q\}$ là hai họ con độc lập tuyến tính tối đại bất kỳ của $S$.
+
+- Vì $S_2$ là họ con độc lập tuyến tính tối đại của $S$, theo Tính chất 4.1(1), mọi vectơ của $S$ — đặc biệt mọi vectơ $u_1, \dots, u_p$ của $S_1$ — đều biểu thị tuyến tính được qua $S_2$. Mặt khác $S_1$ độc lập tuyến tính, nên áp dụng Bổ đề 4.1 ta có $p \leq q$.
+- Hoán đổi vai trò của $S_1$ và $S_2$, ta thu được $q \leq p$.
+
+Từ $p \leq q$ và $q \leq p$ suy ra $p = q$. $\blacksquare$
+
+</Proof>
+
+<Definition>
+
+**Hạng của một họ hữu hạn vectơ.** Cho họ hữu hạn vectơ $S = \{x_1, x_2, \dots, x_m\}$ trong $\mathbb{K}$-không gian vectơ $V$. Số phần tử chung của mọi họ con độc lập tuyến tính tối đại của $S$ được gọi là **hạng của họ vectơ $S$**, ký hiệu là $\operatorname{rank}(S)$ (hay $\operatorname{rank}\{x_1, \dots, x_m\}$).
+
+Đặc biệt: $\operatorname{rank}(S) = 0 \iff x_1 = \cdots = x_m = 0$; và $S$ độc lập tuyến tính $\iff \operatorname{rank}(S) = m$.
+
+</Definition>
+
+<Theorem>
+
+**Định lý 4.2 (Tính hạng của họ vectơ trong $\mathbb{K}^n$).** Cho họ hữu hạn vectơ $S = \{a_1, a_2, \dots, a_m\}$ trong $\mathbb{K}^n$, và gọi $A$ là ma trận cỡ $m \times n$ có các dòng lần lượt là $a_1, a_2, \dots, a_m$ (hoặc ma trận $A^T$ cỡ $n \times m$ có các cột lần lượt là $a_1^T, a_2^T, \dots, a_m^T$). Khi đó:
+
+$$
+\operatorname{rank}(S) = \operatorname{rank}(A).
+$$
+
+</Theorem>
+
+<Proof>
+
+Nếu $A = O$ thì mọi $a_i = 0$ nên $\operatorname{rank}(S) = 0 = \operatorname{rank}(A)$.
+
+Giả sử $A \neq O$ và đặt $r = \operatorname{rank}(A) \geq 1$. Theo định nghĩa hạng ma trận (Bài 3), tồn tại ít nhất một định thức con cấp $r$ khác $0$ của $A$; giả sử định thức con đó nằm trên $r$ dòng $i_1, i_2, \dots, i_r$ ($1 \leq i_1 \lt \cdots \lt i_r \leq m$). Xét họ con $S_0 = \{a_{i_1}, a_{i_2}, \dots, a_{i_r}\} \subset S$:
+
+- Ma trận $A_0$ cỡ $r \times n$ tạo bởi $r$ dòng $a_{i_1}, \dots, a_{i_r}$ chứa định thức con cấp $r$ khác $0$, nên $\operatorname{rank}(A_0) = r$. Theo Định lý 3.1, $S_0$ là một họ độc lập tuyến tính.
+- Nếu $r = m$ thì $S_0 = S$ là họ con độc lập tuyến tính tối đại duy nhất của $S$. Nếu $r \lt m$, lấy bất kỳ vectơ $a_j \in S \setminus S_0$ ($j \notin \{i_1, \dots, i_r\}$) và xét ma trận $A_1$ cỡ $(r + 1) \times n$ tạo bởi $r + 1$ dòng $a_{i_1}, \dots, a_{i_r}, a_j$. Mọi định thức con cấp $r + 1$ của $A_1$ đều là định thức con cấp $r + 1$ của $A$, nên đều bằng $0$ (vì $\operatorname{rank}(A) = r$). Suy ra $\operatorname{rank}(A_1) \leq r \lt r + 1$. Theo Định lý 3.1, họ $S_0 \cup \{a_j\}$ phụ thuộc tuyến tính.
+
+Vậy $S_0$ là một họ con độc lập tuyến tính tối đại của $S$ gồm $r$ phần tử, do đó $\operatorname{rank}(S) = r = \operatorname{rank}(A)$. $\blacksquare$
+
+</Proof>
+
+<Remark>
+
+**Mẹo tìm nhanh một họ con độc lập tuyến tính tối đại trong $\mathbb{K}^n$:** Nếu xếp $m$ vectơ $a_1, \dots, a_m$ thành **các cột** của ma trận $M$ cỡ $n \times m$ rồi chỉ dùng các phép biến đổi sơ cấp **trên dòng** đưa $M$ về dạng bậc thang $U$, thì mọi quan hệ tuyến tính giữa các cột được bảo toàn tuyệt đối (vì $U = PM$ với $P$ khả nghịch, nên $\sum_{j=1}^{m} k_j a_j^T = 0 \iff \sum_{j=1}^{m} k_j u_j = 0$). Do đó, nếu các cột chốt của $U$ nằm ở các vị trí $j_1 \lt j_2 \lt \cdots \lt j_r$, thì $\{a_{j_1}, a_{j_2}, \dots, a_{j_r}\}$ chắc chắn là một họ con độc lập tuyến tính tối đại của $S$, đồng thời hệ phương trình đọc trực tiếp từ $U$ cho ngay biểu diễn duy nhất của các vectơ còn lại qua họ con tối đại đó.
+
+</Remark>
+
+## 5. Bài tập
+
+<Exercise>
+
+**Bài tập 1.**
+
+**Đề bài.** Xét xem các tập hợp sau cùng hai phép toán đi kèm có lập thành một $\mathbb{R}$-không gian vectơ hay không:
+
+1. Tập hợp $V = (0, +\infty)$ gồm mọi số thực dương, với phép cộng vectơ $\oplus$ và phép nhân vô hướng $\odot$ xác định bởi:
+$$
+x \oplus y = xy, \qquad k \odot x = x^k \qquad (\forall x, y \in V,\; \forall k \in \mathbb{R}).
+$$
+2. Tập hợp $W = \mathbb{R}^2$ với phép cộng thông thường $(x_1, x_2) + (y_1, y_2) = (x_1 + y_1, x_2 + y_2)$ và phép nhân vô hướng định nghĩa bởi:
+$$
+k \odot (x_1, x_2) = (kx_1, 0) \qquad (\forall (x_1, x_2) \in \mathbb{R}^2,\; \forall k \in \mathbb{R}).
+$$
+
+**Gợi ý.** Ở ý 1, kiểm tra tính đóng và lần lượt cả tám tiên đề (chú ý phần tử trung hòa của phép $\oplus$ là số $1$, còn vectơ đối của $x$ là $x^{-1}$). Ở ý 2, thử kiểm tra Tiên đề (8) với $k = 1$.
+
+**Lời giải.**
+
+1. **Xét $V = (0, +\infty)$:** Với mọi $x, y \gt 0$ và $k \in \mathbb{R}$, ta luôn có $xy \gt 0$ và $x^k \gt 0$, nên hai phép toán $\oplus, \odot$ xác định và đóng trên $V$. Kiểm tra tám tiên đề với mọi $x, y, z \in V$ và $k, l \in \mathbb{R}$:
+   - *(1) Tính kết hợp:* $(x \oplus y) \oplus z = (xy)z = x(yz) = x \oplus (y \oplus z)$.
+   - *(2) Phần tử trung hòa:* Chọn $0_V = 1 \in V$; khi đó $1 \oplus x = 1 \cdot x = x = x \cdot 1 = x \oplus 1$.
+   - *(3) Vectơ đối:* Với mỗi $x \in V$, chọn $x' = x^{-1} = \dfrac{1}{x} \in V$; khi đó $x' \oplus x = x^{-1}x = 1 = 0_V = x \oplus x'$.
+   - *(4) Tính giao hoán:* $x \oplus y = xy = yx = y \oplus x$.
+   - *(5) Phân phối với phép cộng vô hướng:* $(k + l) \odot x = x^{k+l} = x^k x^l = (k \odot x) \oplus (l \odot x)$.
+   - *(6) Phân phối với phép cộng vectơ:* $k \odot (x \oplus y) = (xy)^k = x^k y^k = (k \odot x) \oplus (k \odot y)$.
+   - *(7) Tính kết hợp hỗn hợp:* $k \odot (l \odot x) = (x^l)^k = x^{kl} = (kl) \odot x$.
+   - *(8) Nhân với đơn vị:* $1 \odot x = x^1 = x$.
+
+   Cả tám tiên đề đều thỏa mãn. Vậy $(V, \oplus, \odot)$ là một $\mathbb{R}$-không gian vectơ.
+
+2. **Xét $W = \mathbb{R}^2$:** Chọn vectơ $x = (0, 1) \in W$ và vô hướng $1 \in \mathbb{R}$. Khi đó:
+$$
+1 \odot (0, 1) = (1 \cdot 0, 0) = (0, 0) \neq (0, 1).
+$$
+Như vậy Tiên đề (8) bị vi phạm. Vậy $W$ với hai phép toán trên **không phải** là một $\mathbb{R}$-không gian vectơ.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 2.**
+
+**Đề bài.** Trong $\mathbb{R}^4$, xét họ bốn vectơ:
+
+$$
+a_1 = (1, 3, 1, 2), \quad a_2 = (-2, 3, 0, 6), \quad a_3 = (3, 4, 1, 2), \quad a_4 = (4, 7, 4, 1).
+$$
+
+Họ $\{a_1, a_2, a_3, a_4\}$ là độc lập tuyến tính hay phụ thuộc tuyến tính? Tìm hạng và một họ con độc lập tuyến tính tối đại của họ đó.
+
+**Gợi ý.** Xếp bốn vectơ thành bốn dòng của ma trận vuông $A$ cấp $4$ rồi đưa về dạng bậc thang bằng phép biến đổi sơ cấp trên dòng để tính $\operatorname{rank}(A)$ (hoặc tính $\det A$).
+
+**Lời giải.** Lập ma trận vuông $A$ cấp $4$ có các dòng là $a_1, a_2, a_3, a_4$ và biến đổi sơ cấp trên dòng:
+
+$$
+\begin{aligned}
+A = \begin{bmatrix}
+1 & 3 & 1 & 2 \\
+-2 & 3 & 0 & 6 \\
+3 & 4 & 1 & 2 \\
+4 & 7 & 4 & 1
+\end{bmatrix}
+&\xrightarrow{\substack{d_2 \to d_2 + 2d_1 \\ d_3 \to d_3 - 3d_1 \\ d_4 \to d_4 - 4d_1}}
+\begin{bmatrix}
+1 & 3 & 1 & 2 \\
+0 & 9 & 2 & 10 \\
+0 & -5 & -2 & -4 \\
+0 & -5 & 0 & -7
+\end{bmatrix}
+\xrightarrow{d_2 \leftrightarrow d_4}
+\begin{bmatrix}
+1 & 3 & 1 & 2 \\
+0 & -5 & 0 & -7 \\
+0 & -5 & -2 & -4 \\
+0 & 9 & 2 & 10
+\end{bmatrix} \\
+&\xrightarrow{\substack{d_3 \to d_3 - d_2 \\ d_4 \to d_4 + \frac{9}{5}d_2}}
+\begin{bmatrix}
+1 & 3 & 1 & 2 \\
+0 & -5 & 0 & -7 \\
+0 & 0 & -2 & 3 \\
+0 & 0 & 2 & -\frac{13}{5}
+\end{bmatrix}
+\xrightarrow{d_4 \to d_4 + d_3}
+\begin{bmatrix}
+1 & 3 & 1 & 2 \\
+0 & -5 & 0 & -7 \\
+0 & 0 & -2 & 3 \\
+0 & 0 & 0 & \frac{2}{5}
+\end{bmatrix}.
+\end{aligned}
+$$
+
+Ma trận bậc thang cuối cùng có $4$ dòng khác không (và từ phép biến đổi chỉ có một lần đổi chỗ dòng $d_2 \leftrightarrow d_4$, ta kiểm chứng được $\det A = -1 \cdot (-5) \cdot (-2) \cdot \dfrac{2}{5} = -4 \neq 0$).
+
+Do đó $\operatorname{rank}\{a_1, a_2, a_3, a_4\} = \operatorname{rank}(A) = 4$. Theo Định lý 3.1, họ $\{a_1, a_2, a_3, a_4\}$ **độc lập tuyến tính**, và họ con độc lập tuyến tính tối đại duy nhất của nó là chính họ $\{a_1, a_2, a_3, a_4\}$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 3.**
+
+**Đề bài.** Trong $\mathbb{R}^4$, cho họ năm vectơ:
+
+$$
+S = \{v_1 = (1, -1, 2, 1),\; v_2 = (2, 1, 1, -1),\; v_3 = (1, 2, -1, -2),\; v_4 = (0, 3, -3, -3),\; v_5 = (3, 1, 2, 0)\}.
+$$
+
+1. Họ $S$ độc lập tuyến tính hay phụ thuộc tuyến tính? Tìm hạng $\operatorname{rank}(S)$ và chỉ ra một họ con độc lập tuyến tính tối đại của $S$.
+2. Biểu thị tuyến tính các vectơ còn lại của $S$ qua họ con độc lập tuyến tính tối đại vừa tìm.
+
+**Gợi ý.** Xếp năm vectơ thành năm **cột** của ma trận $M$ cỡ $4 \times 5$ rồi đưa về dạng bậc thang bằng các phép biến đổi sơ cấp trên dòng; các cột chốt sẽ cho biết ngay một họ con độc lập tuyến tính tối đại và hệ phương trình biểu diễn các cột tự do.
+
+**Lời giải.**
+
+1. Xếp $v_1, v_2, v_3, v_4, v_5$ thành năm cột của ma trận $M$ cỡ $4 \times 5$ và biến đổi sơ cấp trên dòng:
+$$
+\begin{aligned}
+M = \begin{bmatrix}
+1 & 2 & 1 & 0 & 3 \\
+-1 & 1 & 2 & 3 & 1 \\
+2 & 1 & -1 & -3 & 2 \\
+1 & -1 & -2 & -3 & 0
+\end{bmatrix}
+&\xrightarrow{\substack{d_2 \to d_2 + d_1 \\ d_3 \to d_3 - 2d_1 \\ d_4 \to d_4 - d_1}}
+\begin{bmatrix}
+1 & 2 & 1 & 0 & 3 \\
+0 & 3 & 3 & 3 & 4 \\
+0 & -3 & -3 & -3 & -4 \\
+0 & -3 & -3 & -3 & -3
+\end{bmatrix} \\
+&\xrightarrow{\substack{d_3 \to d_3 + d_2 \\ d_4 \to d_4 + d_2}}
+\begin{bmatrix}
+1 & 2 & 1 & 0 & 3 \\
+0 & 3 & 3 & 3 & 4 \\
+0 & 0 & 0 & 0 & 0 \\
+0 & 0 & 0 & 0 & 1
+\end{bmatrix}
+\xrightarrow{d_3 \leftrightarrow d_4}
+\begin{bmatrix}
+1^* & 2 & 1 & 0 & 3 \\
+0 & 3^* & 3 & 3 & 4 \\
+0 & 0 & 0 & 0 & 1^* \\
+0 & 0 & 0 & 0 & 0
+\end{bmatrix} = U.
+\end{aligned}
+$$
+Ma trận bậc thang $U$ có $3$ dòng khác không, nên theo Định lý 4.2, $\operatorname{rank}(S) = \operatorname{rank}(M) = 3 \lt 5$. Vậy họ $S$ **phụ thuộc tuyến tính**.
+
+Ba cột chốt của $U$ nằm ở các vị trí $1, 2, 5$, suy ra $S_0 = \{v_1, v_2, v_5\}$ là một họ con độc lập tuyến tính tối đại của $S$.
+
+2. Vì các phép biến đổi sơ cấp trên dòng bảo toàn mọi quan hệ tuyến tính giữa các cột, hệ số biểu diễn $v_3$ và $v_4$ theo $\{v_1, v_2, v_5\}$ được tìm trực tiếp từ các cột tương ứng của $U$:
+   - **Biểu thị $v_3 = c_1 v_1 + c_2 v_2 + c_5 v_5$:** Từ các cột $1, 2, 5$ và cột $3$ của $U$, ta có hệ
+$$
+\begin{cases}
+c_1 + 2c_2 + 3c_5 = 1, \\
+3c_2 + 4c_5 = 3, \\
+c_5 = 0
+\end{cases}
+\iff
+\begin{cases}
+c_1 = -1, \\
+c_2 = 1, \\
+c_5 = 0.
+\end{cases}
+$$
+Suy ra $v_3 = -v_1 + v_2$.
+   - **Biểu thị $v_4 = d_1 v_1 + d_2 v_2 + d_5 v_5$:** Từ các cột $1, 2, 5$ và cột $4$ của $U$, ta có hệ
+$$
+\begin{cases}
+d_1 + 2d_2 + 3d_5 = 0, \\
+3d_2 + 4d_5 = 3, \\
+d_5 = 0
+\end{cases}
+\iff
+\begin{cases}
+d_1 = -2, \\
+d_2 = 1, \\
+d_5 = 0.
+\end{cases}
+$$
+Suy ra $v_4 = -2v_1 + v_2$.
+
+**Kiểm chứng:**
+- $-v_1 + v_2 = (-1 + 2,\; 1 + 1,\; -2 + 1,\; -1 - 1) = (1, 2, -1, -2) = v_3$.
+- $-2v_1 + v_2 = (-2 + 2,\; 2 + 1,\; -4 + 1,\; -2 - 1) = (0, 3, -3, -3) = v_4$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 4.**
+
+**Đề bài.** Trong $\mathbb{R}^3$, cho họ vectơ phụ thuộc tham số $m \in \mathbb{R}$:
+
+$$
+S = \{u_1 = (1, 1, 1),\; u_2 = (2, m, 1),\; u_3 = (1, -1, m)\}.
+$$
+
+1. Tìm tất cả các giá trị của $m$ để họ $S$ độc lập tuyến tính; để họ $S$ phụ thuộc tuyến tính.
+2. Với mỗi giá trị $m$ làm cho $S$ phụ thuộc tuyến tính, tìm hạng $\operatorname{rank}(S)$ và biểu thị $u_3$ thành tổ hợp tuyến tính của $u_1$ và $u_2$.
+
+**Gợi ý.** Lập ma trận vuông $A$ cấp $3$ gồm các dòng $u_1, u_2, u_3$ rồi xét $\det A \neq 0$ (hoặc khử Gauss trực tiếp trên $A$ để vừa tính $\det A$, vừa đọc ra mối liên hệ tuyến tính giữa các dòng ở các giá trị tới hạn).
+
+**Lời giải.**
+
+1. Lập ma trận vuông $A$ cấp $3$ có các dòng lần lượt là $u_1, u_2, u_3$ và biến đổi sơ cấp trên dòng (chỉ dùng phép cộng bội dòng nên định thức không đổi):
+$$
+A = \begin{bmatrix} 1 & 1 & 1 \\ 2 & m & 1 \\ 1 & -1 & m \end{bmatrix}
+\xrightarrow{\substack{d_2 \to d_2 - 2d_1 \\ d_3 \to d_3 - d_1}}
+\begin{bmatrix} 1 & 1 & 1 \\ 0 & m - 2 & -1 \\ 0 & -2 & m - 1 \end{bmatrix}.
+$$
+Khai triển theo cột $1$:
+$$
+\det A = \begin{vmatrix} m - 2 & -1 \\ -2 & m - 1 \end{vmatrix} = (m - 2)(m - 1) - 2 = m^2 - 3m = m(m - 3).
+$$
+Theo Định lý 3.1:
+- Họ $S$ **độc lập tuyến tính** $\iff \det A \neq 0 \iff m \neq 0 \text{ và } m \neq 3$.
+- Họ $S$ **phụ thuộc tuyến tính** $\iff \det A = 0 \iff m = 0 \text{ hoặc } m = 3$.
+
+2. Xét từng giá trị $m \in \{0, 3\}$:
+   - **Khi $m = 0$:** Ta có $u_1 = (1, 1, 1)$, $u_2 = (2, 0, 1)$, $u_3 = (1, -1, 0)$. Ma trận sau bước khử trên là
+$$
+\begin{bmatrix} 1 & 1 & 1 \\ 0 & -2 & -1 \\ 0 & -2 & -1 \end{bmatrix}
+\xrightarrow{d_3 \to d_3 - d_2}
+\begin{bmatrix} 1 & 1 & 1 \\ 0 & -2 & -1 \\ 0 & 0 & 0 \end{bmatrix}.
+$$
+Suy ra $\operatorname{rank}(S) = 2$. Theo dõi các phép biến đổi trên dòng $3$: $(u_3 - u_1) - (u_2 - 2u_1) = 0 \iff u_3 = -u_1 + u_2$.
+*(Kiểm chứng: $-u_1 + u_2 = (-1 + 2, -1 + 0, -1 + 1) = (1, -1, 0) = u_3$.)*
+
+   - **Khi $m = 3$:** Ta có $u_1 = (1, 1, 1)$, $u_2 = (2, 3, 1)$, $u_3 = (1, -1, 3)$. Ma trận sau bước khử trên là
+$$
+\begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & -1 \\ 0 & -2 & 2 \end{bmatrix}
+\xrightarrow{d_3 \to d_3 + 2d_2}
+\begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & -1 \\ 0 & 0 & 0 \end{bmatrix}.
+$$
+Suy ra $\operatorname{rank}(S) = 2$. Theo dõi các phép biến đổi trên dòng $3$: $(u_3 - u_1) + 2(u_2 - 2u_1) = 0 \iff u_3 = 5u_1 - 2u_2$.
+*(Kiểm chứng: $5u_1 - 2u_2 = (5 - 4, 5 - 6, 5 - 2) = (1, -1, 3) = u_3$.)*
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 5.**
+
+**Đề bài.** Xét tính độc lập tuyến tính hay phụ thuộc tuyến tính và tìm hạng của các họ vectơ sau:
+
+1. Trong không gian đa thức $\mathbb{R}_2[x]$:
+$$
+S_1 = \{p_1(x) = 1 + x + x^2,\; p_2(x) = 1 - x + 2x^2,\; p_3(x) = 2 + 3x + x^2\}.
+$$
+2. Trong không gian ma trận $M_{2 \times 2}(\mathbb{R})$:
+$$
+S_2 = \left\{ A_1 = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix},\; A_2 = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix},\; A_3 = \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix} \right\}.
+$$
+
+**Gợi ý.** Sử dụng trực tiếp định nghĩa bằng cách đồng nhất các hệ số của đa thức (ý 1) và các phần tử tương ứng của ma trận (ý 2) về $0$.
+
+**Lời giải.**
+
+1. **Xét họ $S_1$ trong $\mathbb{R}_2[x]$:** Xét đẳng thức $k_1 p_1(x) + k_2 p_2(x) + k_3 p_3(x) = 0$ (đa thức không) với $k_1, k_2, k_3 \in \mathbb{R}$. Nhóm theo các lũy thừa của $x$:
+$$
+(k_1 + k_2 + 2k_3) + (k_1 - k_2 + 3k_3)x + (k_1 + 2k_2 + k_3)x^2 = 0.
+$$
+Một đa thức đồng nhất bằng $0$ khi và chỉ khi mọi hệ số của nó bằng $0$, do đó ta có hệ phương trình tuyến tính thuần nhất:
+$$
+\begin{cases}
+k_1 + k_2 + 2k_3 = 0, \\
+k_1 - k_2 + 3k_3 = 0, \\
+k_1 + 2k_2 + k_3 = 0.
+\end{cases}
+$$
+Tính định thức của ma trận hệ số $M$:
+$$
+\det M = \begin{vmatrix} 1 & 1 & 2 \\ 1 & -1 & 3 \\ 1 & 2 & 1 \end{vmatrix}
+\xrightarrow{\substack{d_2 \to d_2 - d_1 \\ d_3 \to d_3 - d_1}}
+\begin{vmatrix} 1 & 1 & 2 \\ 0 & -2 & 1 \\ 0 & 1 & -1 \end{vmatrix} = (-2)(-1) - 1 \cdot 1 = 1 \neq 0.
+$$
+Do $\det M \neq 0$, hệ chỉ có nghiệm duy nhất $k_1 = k_2 = k_3 = 0$. Vậy $S_1$ **độc lập tuyến tính** và $\operatorname{rank}(S_1) = 3$.
+
+2. **Xét họ $S_2$ trong $M_{2 \times 2}(\mathbb{R})$:** Nhận xét trực tiếp $A_1 + A_2 = \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix} = A_3$, nên tồn tại tổ hợp tuyến tính không tầm thường
+$$
+1 \cdot A_1 + 1 \cdot A_2 + (-1)A_3 = O.
+$$
+Vậy $S_2$ **phụ thuộc tuyến tính**.
+
+Mặt khác, xét họ con $\{A_1, A_2\}$: từ $k_1 A_1 + k_2 A_2 = \begin{bmatrix} k_1 & k_2 \\ k_2 & k_1 \end{bmatrix} = \begin{bmatrix} 0 & 0 \\ 0 & 0 \end{bmatrix}$ suy ra $k_1 = k_2 = 0$, nên $\{A_1, A_2\}$ độc lập tuyến tính (và là họ con độc lập tuyến tính tối đại của $S_2$). Vậy $\operatorname{rank}(S_2) = 2$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 6.**
+
+**Đề bài.** Cho $\{\alpha_1, \alpha_2, \alpha_3\}$ là một họ vectơ độc lập tuyến tính trong $\mathbb{K}$-không gian vectơ $V$. Xét tính độc lập tuyến tính hay phụ thuộc tuyến tính và tìm hạng của hai họ vectơ sau:
+
+1. $S_1 = \{\alpha_1 + \alpha_2,\; \alpha_2 + \alpha_3,\; \alpha_3 + \alpha_1\}$.
+2. $S_2 = \{\alpha_1 - \alpha_2,\; \alpha_2 - \alpha_3,\; \alpha_3 - \alpha_1\}$.
+
+**Gợi ý.** Khai triển tổ hợp tuyến tính bằng $0$, nhóm các hệ số theo $\alpha_1, \alpha_2, \alpha_3$, rồi dùng giả thiết $\{\alpha_1, \alpha_2, \alpha_3\}$ độc lập tuyến tính để đưa về hệ phương trình tuyến tính thuần nhất đối với các hệ số.
+
+**Lời giải.**
+
+1. **Xét họ $S_1$:** Giả sử $k_1, k_2, k_3 \in \mathbb{K}$ thỏa mãn
+$$
+k_1(\alpha_1 + \alpha_2) + k_2(\alpha_2 + \alpha_3) + k_3(\alpha_3 + \alpha_1) = 0.
+$$
+Áp dụng các tiên đề phân phối và kết hợp để nhóm theo $\alpha_1, \alpha_2, \alpha_3$:
+$$
+(k_1 + k_3)\alpha_1 + (k_1 + k_2)\alpha_2 + (k_2 + k_3)\alpha_3 = 0.
+$$
+Vì $\{\alpha_1, \alpha_2, \alpha_3\}$ độc lập tuyến tính, cả ba hệ số phải đồng thời bằng $0$:
+$$
+\begin{cases}
+k_1 + k_3 = 0, \\
+k_1 + k_2 = 0, \\
+k_2 + k_3 = 0.
+\end{cases}
+$$
+Cộng vế theo vế cả ba phương trình ta được $2(k_1 + k_2 + k_3) = 0$. Vì $\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$ nên $2 \neq 0$, suy ra $k_1 + k_2 + k_3 = 0$. Lấy đẳng thức này trừ lần lượt từng phương trình của hệ, ta thu được $k_2 = 0$, $k_3 = 0$ và $k_1 = 0$.
+
+Vậy $S_1$ **độc lập tuyến tính** và $\operatorname{rank}(S_1) = 3$.
+
+2. **Xét họ $S_2$:** Ta có tổ hợp tuyến tính không tầm thường (với $k_1 = k_2 = k_3 = 1 \neq 0$):
+$$
+1 \cdot (\alpha_1 - \alpha_2) + 1 \cdot (\alpha_2 - \alpha_3) + 1 \cdot (\alpha_3 - \alpha_1) = 0.
+$$
+Do đó $S_2$ **phụ thuộc tuyến tính**.
+
+Để tìm hạng của $S_2$, xét họ con $T = \{\alpha_1 - \alpha_2,\; \alpha_2 - \alpha_3\}$. Giả sử $c_1(\alpha_1 - \alpha_2) + c_2(\alpha_2 - \alpha_3) = 0$, tức là
+$$
+c_1 \alpha_1 + (c_2 - c_1)\alpha_2 - c_2 \alpha_3 = 0.
+$$
+Vì $\{\alpha_1, \alpha_2, \alpha_3\}$ độc lập tuyến tính nên $c_1 = 0$, $c_2 - c_1 = 0$ và $-c_2 = 0$, suy ra $c_1 = c_2 = 0$. Vậy $T$ độc lập tuyến tính (và là họ con độc lập tuyến tính tối đại của $S_2$), suy ra $\operatorname{rank}(S_2) = 2$.
+
+</Exercise>
+
+<Remark>
+
+**Nguồn và quy ước ký hiệu.** Nội dung biên soạn chính từ slide bài giảng *Không gian tuyến tính* (ĐSTT 2) của PGS. TS. Trần Tuấn Nam, Chương 1, Bài 1–2 (qua đối chiếu trực tiếp trong NotebookLM, tệp *Giáo trình Đại số tuyến tính* của PGS. TS. Mỵ Vinh Quang chỉ gồm Phần I từ Định thức đến Hệ PTTT và không có chương Không gian vectơ). Toàn bài áp dụng bảng quy ước ký hiệu thống nhất ($\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$, $\mathbb{R}^n$, $\mathbb{R}_n[x]$, $\operatorname{Span}\{x_1, \dots, x_n\}$ thay cho $\langle x_1, \dots, x_n \rangle$, $\operatorname{rank}(A)$ và $\operatorname{rank}(S)$ thay cho $r(A)$ và $r(S)$, $A^T$ thay cho $A^t$, $I_n$ cho ma trận đơn vị). Các chứng minh của Tính chất 1.1, Tính chất 2.1(1, 3), Định lý 3.1, Tính chất 4.1, Định lý 4.1–4.2 và hệ thống bài tập củng cố (Bài tập 1–6, trong đó Bài tập 2 sử dụng trực tiếp bộ vectơ $\mathbb{R}^4$ từ slide Chương 1) được triển khai đầy đủ và kiểm chứng bằng số học hữu tỉ chính xác.
+
+</Remark>
+
+<KeyTakeaways>
+
+- Định nghĩa không gian vectơ và các tính chất suy từ tám tiên đề.
+- Tổ hợp tuyến tính, độc lập tuyến tính và phụ thuộc tuyến tính.
+- Tiêu chuẩn hạng ma trận trong không gian tọa độ n chiều.
+- Họ con độc lập tuyến tính tối đại, Bổ đề cơ bản và hạng của họ hữu hạn vectơ cùng ví dụ và sáu bài tập có lời giải chi tiết.
+
+</KeyTakeaways>

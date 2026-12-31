@@ -34,6 +34,12 @@ const HERO_SUBJECT_ORBITS: ReadonlyArray<{
     label: 'Giải tích hàm một biến',
     color: '#1B5E4A',
   },
+  {
+    slug: 'dai-so-tuyen-tinh',
+    code: 'ĐSTT',
+    label: 'Đại số tuyến tính',
+    color: '#732D58',
+  },
   { slug: 'giao-duc-hoc', code: 'GDH', label: 'Giáo dục học', color: '#8F3D35' },
   {
     slug: 'phap-luat-dai-cuong',

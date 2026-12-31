@@ -80,6 +80,16 @@ export const SUBJECT_WASH_ASSETS: Readonly<Record<string, SubjectWashAssetConfig
     darkRgb: '82, 179, 148',
     objectPosition: 'center 35%',
   },
+  'dai-so-tuyen-tinh': {
+    slug: 'dai-so-tuyen-tinh',
+    shortCode: 'ĐSTT',
+    src: `${ATMOSPHERE_BASE_PATH}/subject-wash-ctds.webp`,
+    accentHex: '#732D58',
+    darkAccentHex: '#D98BB8',
+    rgb: '115, 45, 88',
+    darkRgb: '217, 139, 184',
+    objectPosition: 'center 35%',
+  },
   'giao-duc-hoc': {
     slug: 'giao-duc-hoc',
     shortCode: 'GDH',

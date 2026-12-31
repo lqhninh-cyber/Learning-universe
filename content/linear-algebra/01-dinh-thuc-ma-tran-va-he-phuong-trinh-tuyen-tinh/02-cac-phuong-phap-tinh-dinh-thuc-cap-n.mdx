@@ -1,0 +1,647 @@
+---
+id: cac-phuong-phap-tinh-dinh-thuc-cap-n
+title: 'Các phương pháp tính định thức cấp n'
+description: 'Bốn phương pháp tính định thức cấp n: đưa về dạng tam giác, quy nạp truy hồi, tách thành tổng và phân tích thành tích; kèm tám bài tập có lời giải chi tiết.'
+estimatedMinutes: 25
+level: basic
+prerequisites:
+  - dinh-thuc
+tags:
+  - 'định thức cấp n'
+  - 'biến đổi sơ cấp'
+  - 'quy nạp truy hồi'
+  - 'định thức Vandermonde'
+sources:
+  - source: gt-dstt-mvq-2004
+    pages: '8-24'
+    sections: 'Bài 2–3'
+status: published
+version: 1.0.0
+aliases: []
+authoring:
+  aiAssisted: true
+  tools:
+    - 'Learning Universe Authoring Standard'
+  draftedAt: '2026-12-31'
+review:
+  reviewer: null
+  reviewedAt: null
+---
+
+## 0. Kiến thức dùng lại
+
+<Remark>
+
+**Ký hiệu và công cụ.** Trong toàn bài, $\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$; $d_i$ là dòng thứ $i$, $c_j$ là cột thứ $j$ và $I_n$ là ma trận đơn vị cấp $n$. Bài này dùng lại các kết quả của Bài 1: Tính chất 2.1 đến 2.6, Định lý Laplace, định thức ma trận tam giác (Tính chất 3.3) và $\det(BC) = \det B \cdot \det C$ (Tính chất 3.4).
+
+</Remark>
+
+<Remark>
+
+Định nghĩa định thức khá phức tạp, nên khi tính các định thức cấp lớn hơn $3$, ta hầu như không dùng định nghĩa trực tiếp mà vận dụng các tính chất của định thức theo bốn phương pháp dưới đây.
+
+</Remark>
+
+## 1. Phương pháp biến đổi định thức về dạng tam giác
+
+<Remark>
+
+**Phương pháp.** Dùng các phép biến đổi sơ cấp trên dòng (cột) và các tính chất của định thức để đưa ma trận về dạng tam giác. Định thức sau cùng bằng tích các phần tử trên đường chéo chính (Tính chất 3.3).
+
+**Lưu ý khi biến đổi:** đổi chỗ hai dòng làm định thức đổi dấu; nhân một dòng với $k \neq 0$ làm định thức được nhân với $k$; cộng vào một dòng một bội của dòng khác không làm thay đổi định thức.
+
+</Remark>
+
+<Example>
+
+**Ví dụ 1.1.**
+
+**Đề bài.** Tính định thức cấp $n$ $(n \geq 2)$:
+
+$$
+D = \begin{vmatrix} 1 & 2 & 2 & \cdots & 2 \\ 2 & 2 & 2 & \cdots & 2 \\ 2 & 2 & 3 & \cdots & 2 \\ \vdots & \vdots & \vdots & \ddots & \vdots \\ 2 & 2 & 2 & \cdots & n \end{vmatrix}.
+$$
+
+**Lời giải.**
+
+**Bước 1.** Thực hiện $d_i \to d_i - d_2$ với $i = 3, \dots, n$:
+
+$$
+D = \begin{vmatrix} 1 & 2 & 2 & \cdots & 2 \\ 2 & 2 & 2 & \cdots & 2 \\ 0 & 0 & 1 & \cdots & 0 \\ \vdots & \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & 0 & \cdots & n-2 \end{vmatrix}.
+$$
+
+**Bước 2.** Thực hiện $d_2 \to d_2 - 2d_1$:
+
+$$
+D = \begin{vmatrix} 1 & 2 & 2 & \cdots & 2 \\ 0 & -2 & -2 & \cdots & -2 \\ 0 & 0 & 1 & \cdots & 0 \\ \vdots & \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & 0 & \cdots & n-2 \end{vmatrix}.
+$$
+
+**Bước 3.** Đây là định thức tam giác trên với đường chéo chính là $1, -2, 1, 2, \dots, n-2$. Vậy
+
+$$
+D = 1 \cdot (-2) \cdot (n-2)! = -2\,(n-2)!.
+$$
+
+Với $n = 2$, ta có $0! = 1$ nên $D = -2$.
+
+</Example>
+
+<Example>
+
+**Ví dụ 1.2.**
+
+**Đề bài.** Tính định thức cấp $n$:
+
+$$
+D = \begin{vmatrix} a & b & b & \cdots & b \\ b & a & b & \cdots & b \\ b & b & a & \cdots & b \\ \vdots & \vdots & \vdots & \ddots & \vdots \\ b & b & b & \cdots & a \end{vmatrix}.
+$$
+
+**Lời giải.**
+
+**Bước 1.** Mỗi dòng có tổng bằng $a + (n-1)b$. Thực hiện $c_1 \to c_1 + c_2 + \cdots + c_n$:
+
+$$
+D = \begin{vmatrix} a+(n-1)b & b & b & \cdots & b \\ a+(n-1)b & a & b & \cdots & b \\ a+(n-1)b & b & a & \cdots & b \\ \vdots & \vdots & \vdots & \ddots & \vdots \\ a+(n-1)b & b & b & \cdots & a \end{vmatrix}.
+$$
+
+**Bước 2.** Thực hiện $d_i \to d_i - d_1$ với $i = 2, \dots, n$:
+
+$$
+D = \begin{vmatrix} a+(n-1)b & b & b & \cdots & b \\ 0 & a-b & 0 & \cdots & 0 \\ 0 & 0 & a-b & \cdots & 0 \\ \vdots & \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & 0 & \cdots & a-b \end{vmatrix} = \big(a+(n-1)b\big)(a-b)^{n-1}.
+$$
+
+</Example>
+
+## 2. Phương pháp quy nạp
+
+<Remark>
+
+**Phương pháp.** Biến đổi, khai triển theo dòng hoặc cột để biểu diễn định thức cần tính qua các định thức cấp bé hơn có cùng dạng, từ đó thiết lập công thức truy hồi. Tiếp theo, tính trực tiếp các định thức cùng dạng ở cấp $1$, cấp $2$ để suy ra kết quả tổng quát.
+
+</Remark>
+
+<Example>
+
+**Ví dụ 2.1.**
+
+**Đề bài.** Tính
+
+$$
+D_n = \begin{vmatrix} 1+a_1b_1 & a_1b_2 & \cdots & a_1b_n \\ a_2b_1 & 1+a_2b_2 & \cdots & a_2b_n \\ \vdots & \vdots & \ddots & \vdots \\ a_nb_1 & a_nb_2 & \cdots & 1+a_nb_n \end{vmatrix}.
+$$
+
+**Lời giải.**
+
+**Bước 1.** Với $n \geq 2$, cột $n$ là tổng của cột $(0, \dots, 0, 1)^T$ và cột $(a_1b_n, \dots, a_nb_n)^T$. Theo Tính chất 2.4 và 2.3:
+
+$$
+D_n = \begin{vmatrix} 1+a_1b_1 & \cdots & a_1b_{n-1} & 0 \\ \vdots & \ddots & \vdots & \vdots \\ a_{n-1}b_1 & \cdots & 1+a_{n-1}b_{n-1} & 0 \\ a_nb_1 & \cdots & a_nb_{n-1} & 1 \end{vmatrix} + b_n \begin{vmatrix} 1+a_1b_1 & \cdots & a_1b_{n-1} & a_1 \\ \vdots & \ddots & \vdots & \vdots \\ a_{n-1}b_1 & \cdots & 1+a_{n-1}b_{n-1} & a_{n-1} \\ a_nb_1 & \cdots & a_nb_{n-1} & a_n \end{vmatrix}.
+$$
+
+**Bước 2.** Khai triển định thức thứ nhất theo cột $n$, ta được $D_{n-1}$.
+
+**Bước 3.** Trong định thức thứ hai, thực hiện $c_i \to c_i - b_i c_n$ với $i = 1, \dots, n-1$. Định thức này trở thành
+
+$$
+\begin{vmatrix} 1 & 0 & \cdots & 0 & a_1 \\ 0 & 1 & \cdots & 0 & a_2 \\ \vdots & \vdots & \ddots & \vdots & \vdots \\ 0 & 0 & \cdots & 1 & a_{n-1} \\ 0 & 0 & \cdots & 0 & a_n \end{vmatrix} = a_n.
+$$
+
+**Bước 4.** Vậy $D_n = D_{n-1} + a_nb_n$. Áp dụng liên tiếp và dùng $D_1 = 1 + a_1b_1$:
+
+$$
+D_n = D_1 + a_2b_2 + \cdots + a_nb_n = 1 + \sum_{i=1}^{n} a_ib_i.
+$$
+
+</Example>
+
+<Example>
+
+**Ví dụ 2.2.**
+
+**Đề bài.** Cho $a, b \in \mathbb{R}$, $a \neq b$. Tính định thức cấp $n$ (chép nguyên bản như giáo trình in):
+
+$$
+D_n = \begin{vmatrix} a+b & ab & 0 & \cdots & 0 & 0 \\ 1 & a+b & ab & \cdots & 0 & 0 \\ \vdots & \vdots & \vdots & \ddots & \vdots & \vdots \\ 0 & 0 & 0 & \cdots & a+b & ab \\ 0 & 0 & 0 & \cdots & 0 & a+b \end{vmatrix}.
+$$
+
+**Lời giải.** Ta tính định thức ba đường chéo đúng, tức là dòng cuối bằng $(0, \dots, 0, 1, a+b)$.
+
+**Bước 1.** Khai triển theo dòng $1$:
+
+$$
+D_n = (a+b)D_{n-1} - ab \begin{vmatrix} 1 & ab & 0 & \cdots & 0 & 0 \\ 0 & a+b & ab & \cdots & 0 & 0 \\ \vdots & \vdots & \vdots & \ddots & \vdots & \vdots \\ 0 & 0 & 0 & \cdots & a+b & ab \\ 0 & 0 & 0 & \cdots & 1 & a+b \end{vmatrix}.
+$$
+
+**Bước 2.** Khai triển định thức còn lại theo cột $1$, ta được $D_{n-2}$. Vậy với $n \geq 3$:
+
+$$
+D_n = (a+b)D_{n-1} - ab\,D_{n-2}. \tag{*}
+$$
+
+**Bước 3.** Tính trực tiếp: $D_1 = a+b$ và $D_2 = (a+b)^2 - ab = a^2 + ab + b^2$.
+
+**Bước 4.** Từ $(*)$ suy ra $D_n - aD_{n-1} = b(D_{n-1} - aD_{n-2})$. Áp dụng liên tiếp đến cấp $2$ và dùng $D_2 - aD_1 = b^2$, ta có
+
+$$
+D_n - aD_{n-1} = b^n. \tag{1}
+$$
+
+Tương tự, từ $(*)$ có $D_n - bD_{n-1} = a(D_{n-1} - bD_{n-2}) = a^2(D_{n-2} - bD_{n-3})$. Áp dụng liên tiếp đến cấp $2$ và dùng $D_2 - bD_1 = a^2$, ta có
+
+$$
+D_n - bD_{n-1} = a^n. \tag{2}
+$$
+
+**Bước 5.** Lấy $a \cdot (2) - b \cdot (1)$ để khử $D_{n-1}$, thu được $(a-b)D_n = a^{n+1} - b^{n+1}$. Vậy
+
+$$
+D_n = \frac{a^{n+1} - b^{n+1}}{a-b}.
+$$
+
+**Lưu ý đính chính:** giáo trình (trang 10) in thiếu số $1$ ở vị trí $(n, n-1)$ trên dòng cuối (khi đó định thức bằng $(a+b)D_{n-1}$, không khớp đáp số), và in nhầm $a^2(D_{n-3} - bD_{n-4})$ thay cho $a^2(D_{n-2} - bD_{n-3})$.
+
+</Example>
+
+<Remark>
+
+**Trường hợp $a = b$.** Khi $a = b$, công thức $(*)$ trở thành $D_n = 2aD_{n-1} - a^2D_{n-2}$ với $D_1 = 2a$, $D_2 = 3a^2$. Giả sử công thức $D_k = (k+1)a^k$ đúng với mọi $k \leq n-1$; khi đó
+
+$$
+D_n = 2a \cdot na^{n-1} - a^2 \cdot (n-1)a^{n-2} = (n+1)a^n.
+$$
+
+Theo nguyên lý quy nạp, $D_n = (n+1)a^n$ với mọi $n \geq 1$.
+
+</Remark>
+
+## 3. Phương pháp biểu diễn định thức thành tổng các định thức
+
+<Remark>
+
+**Phương pháp.** Nhiều định thức cấp $n$ tính được bằng cách tách theo dòng hoặc cột (Tính chất 2.4) thành tổng các định thức cùng cấp, trong đó các định thức mới thường bằng $0$ hoặc tính được ngay.
+
+</Remark>
+
+<Example>
+
+**Ví dụ 3.1.**
+
+**Đề bài.** Tính định thức $D_n$ của Ví dụ 2.1 bằng phương pháp tách thành tổng.
+
+**Lời giải.** Đặt $u = (a_1, \dots, a_n)^T$ và gọi $e_j$ là cột thứ $j$ của ma trận đơn vị $I_n$. Cột $j$ của $D_n$ bằng $e_j + b_j u$; gọi $e_j$ là cột loại (1) và $b_j u$ là cột loại (2). Tách lần lượt cả $n$ cột, ta được $D_n$ là tổng của $2^n$ định thức, chia thành ba dạng:
+
+**Dạng 1.** Có từ hai cột loại (2) trở lên. Các cột loại (2) tỉ lệ với nhau nên mọi định thức dạng này đều bằng $0$.
+
+**Dạng 2.** Có đúng một cột loại (2), nằm ở vị trí $i$:
+
+$$
+D_{n,i} = \begin{vmatrix} 1 & 0 & \cdots & a_1b_i & \cdots & 0 \\ 0 & 1 & \cdots & a_2b_i & \cdots & 0 \\ \vdots & \vdots & & \vdots & & \vdots \\ 0 & 0 & \cdots & a_nb_i & \cdots & 1 \end{vmatrix} = a_ib_i.
+$$
+
+Thật vậy, dòng $i$ chỉ có thể khác $0$ ở cột $i$; khai triển theo dòng này còn lại định thức của ma trận đơn vị $I_{n-1}$, bằng $1$.
+
+**Dạng 3.** Không có cột loại (2). Đó là định thức của ma trận đơn vị $I_n$, bằng $1$.
+
+Cộng ba dạng lại, ta thu được
+
+$$
+D_n = 1 + \sum_{i=1}^{n} a_ib_i.
+$$
+
+</Example>
+
+<Remark>
+
+**Nhận xét.** Mọi định thức có các cột (hoặc dòng) viết được thành tổng hai cột (dòng), trong đó các cột (dòng) loại (2) tỉ lệ với nhau, đều tính được theo cách trình bày trên.
+
+</Remark>
+
+## 4. Phương pháp biểu diễn định thức thành tích các định thức
+
+<Remark>
+
+**Phương pháp.** Để tính $D = \det A$, ta phân tích $A = BC$ với $B, C$ là các ma trận vuông cấp $n$ đơn giản hơn. Theo Tính chất 3.4:
+
+$$
+D = \det A = \det(BC) = \det B \cdot \det C.
+$$
+
+</Remark>
+
+<Example>
+
+**Ví dụ 4.1.**
+
+**Đề bài.** Tính định thức cấp $n$ $(n \geq 2)$:
+
+$$
+D = \begin{vmatrix} 1+x_1y_1 & 1+x_1y_2 & \cdots & 1+x_1y_n \\ 1+x_2y_1 & 1+x_2y_2 & \cdots & 1+x_2y_n \\ \vdots & \vdots & \ddots & \vdots \\ 1+x_ny_1 & 1+x_ny_2 & \cdots & 1+x_ny_n \end{vmatrix}.
+$$
+
+**Lời giải.** Gọi $A$ là ma trận của $D$. Ta có $A = BC$ với
+
+$$
+B = \begin{bmatrix} 1 & x_1 & 0 & \cdots & 0 \\ 1 & x_2 & 0 & \cdots & 0 \\ \vdots & \vdots & \vdots & & \vdots \\ 1 & x_n & 0 & \cdots & 0 \end{bmatrix}, \qquad C = \begin{bmatrix} 1 & 1 & \cdots & 1 \\ y_1 & y_2 & \cdots & y_n \\ 0 & 0 & \cdots & 0 \\ \vdots & \vdots & & \vdots \\ 0 & 0 & \cdots & 0 \end{bmatrix},
+$$
+
+vì phần tử $(i,j)$ của $BC$ bằng $1 + x_iy_j$.
+
+Nếu $n \geq 3$ thì $B$ có cột $3$ bằng $0$ nên $\det B = 0$, do đó $D = 0$.
+
+Nếu $n = 2$ thì
+
+$$
+D = \begin{vmatrix} 1 & x_1 \\ 1 & x_2 \end{vmatrix} \cdot \begin{vmatrix} 1 & 1 \\ y_1 & y_2 \end{vmatrix} = (x_2 - x_1)(y_2 - y_1).
+$$
+
+</Example>
+
+<Example>
+
+**Ví dụ 4.2.**
+
+**Đề bài.** Tính định thức cấp $n$ $(n \geq 2)$:
+
+$$
+D = \begin{vmatrix} \sin 2\alpha_1 & \sin(\alpha_1+\alpha_2) & \cdots & \sin(\alpha_1+\alpha_n) \\ \sin(\alpha_2+\alpha_1) & \sin 2\alpha_2 & \cdots & \sin(\alpha_2+\alpha_n) \\ \vdots & \vdots & \ddots & \vdots \\ \sin(\alpha_n+\alpha_1) & \sin(\alpha_n+\alpha_2) & \cdots & \sin 2\alpha_n \end{vmatrix}.
+$$
+
+**Lời giải.** Vì $\sin(\alpha_i+\alpha_j) = \sin\alpha_i\cos\alpha_j + \cos\alpha_i\sin\alpha_j$ nên ma trận của $D$ phân tích được thành $BC$ với
+
+$$
+B = \begin{bmatrix} \sin\alpha_1 & \cos\alpha_1 & 0 & \cdots & 0 \\ \vdots & \vdots & \vdots & & \vdots \\ \sin\alpha_n & \cos\alpha_n & 0 & \cdots & 0 \end{bmatrix}, \qquad C = \begin{bmatrix} \cos\alpha_1 & \cdots & \cos\alpha_n \\ \sin\alpha_1 & \cdots & \sin\alpha_n \\ 0 & \cdots & 0 \\ \vdots & & \vdots \\ 0 & \cdots & 0 \end{bmatrix}.
+$$
+
+Nếu $n \geq 3$ thì $B$ có cột $3$ bằng $0$ nên $D = 0$. Nếu $n = 2$ thì
+
+$$
+\begin{aligned}
+\det B &= \sin\alpha_1\cos\alpha_2 - \cos\alpha_1\sin\alpha_2 = \sin(\alpha_1-\alpha_2), \\
+\det C &= \cos\alpha_1\sin\alpha_2 - \cos\alpha_2\sin\alpha_1 = \sin(\alpha_2-\alpha_1).
+\end{aligned}
+$$
+
+Vậy $D = -\sin^2(\alpha_1-\alpha_2)$.
+
+</Example>
+
+## 5. Bài tập
+
+<Exercise>
+
+**Bài tập 1.**
+
+**Đề bài.** Tính định thức cấp $n$:
+
+$$
+D = \begin{vmatrix} 1+a_1 & a_2 & a_3 & \cdots & a_n \\ a_1 & 1+a_2 & a_3 & \cdots & a_n \\ a_1 & a_2 & 1+a_3 & \cdots & a_n \\ \vdots & \vdots & \vdots & \ddots & \vdots \\ a_1 & a_2 & a_3 & \cdots & 1+a_n \end{vmatrix}.
+$$
+
+**Gợi ý.** Các dòng có tổng bằng nhau; hãy cộng tất cả các cột vào cột $1$.
+
+**Lời giải.** Đặt $S = 1 + a_1 + a_2 + \cdots + a_n$. Thực hiện $c_1 \to c_1 + c_2 + \cdots + c_n$:
+
+$$
+D = \begin{vmatrix} S & a_2 & a_3 & \cdots & a_n \\ S & 1+a_2 & a_3 & \cdots & a_n \\ S & a_2 & 1+a_3 & \cdots & a_n \\ \vdots & \vdots & \vdots & \ddots & \vdots \\ S & a_2 & a_3 & \cdots & 1+a_n \end{vmatrix}.
+$$
+
+Thực hiện $d_i \to d_i - d_1$ với $i = 2, \dots, n$:
+
+$$
+D = \begin{vmatrix} S & a_2 & a_3 & \cdots & a_n \\ 0 & 1 & 0 & \cdots & 0 \\ 0 & 0 & 1 & \cdots & 0 \\ \vdots & \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & 0 & \cdots & 1 \end{vmatrix} = S = 1 + \sum_{i=1}^{n} a_i.
+$$
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 2.**
+
+**Đề bài.** Tính định thức cấp $n$ $(n \geq 2)$:
+
+$$
+D = \begin{vmatrix} 0 & 1 & 1 & \cdots & 1 \\ 1 & 0 & x & \cdots & x \\ 1 & x & 0 & \cdots & x \\ \vdots & \vdots & \vdots & \ddots & \vdots \\ 1 & x & x & \cdots & 0 \end{vmatrix}.
+$$
+
+**Gợi ý.** Trừ $x$ lần dòng $1$ khỏi các dòng còn lại rồi khử cột $1$; xét riêng $x = 0$.
+
+**Lời giải.**
+
+**Trường hợp $x \neq 0$.** Thực hiện $d_i \to d_i - x\,d_1$ với $i = 2, \dots, n$:
+
+$$
+D = \begin{vmatrix} 0 & 1 & 1 & \cdots & 1 \\ 1 & -x & 0 & \cdots & 0 \\ 1 & 0 & -x & \cdots & 0 \\ \vdots & \vdots & \vdots & \ddots & \vdots \\ 1 & 0 & 0 & \cdots & -x \end{vmatrix}.
+$$
+
+Thực hiện $c_1 \to c_1 + \dfrac{1}{x}(c_2 + c_3 + \cdots + c_n)$:
+
+$$
+D = \begin{vmatrix} \dfrac{n-1}{x} & 1 & 1 & \cdots & 1 \\ 0 & -x & 0 & \cdots & 0 \\ 0 & 0 & -x & \cdots & 0 \\ \vdots & \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & 0 & \cdots & -x \end{vmatrix} = \frac{n-1}{x}(-x)^{n-1} = (-1)^{n-1}(n-1)x^{n-2}.
+$$
+
+**Trường hợp $x = 0$.** Nếu $n = 2$ thì
+
+$$
+D = \begin{vmatrix} 0 & 1 \\ 1 & 0 \end{vmatrix} = -1.
+$$
+
+Nếu $n \geq 3$ thì dòng $2$ và dòng $3$ cùng bằng $(1, 0, \dots, 0)$ nên $D = 0$.
+
+Hai kết quả này đều khớp công thức trên (với quy ước $x^0 = 1$). Vậy $D = (-1)^{n-1}(n-1)x^{n-2}$ với mọi $x$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 3.**
+
+**Đề bài.** Tính định thức cấp $n$:
+
+$$
+D_n = \begin{vmatrix} 5 & 3 & 0 & 0 & \cdots & 0 & 0 \\ 2 & 5 & 3 & 0 & \cdots & 0 & 0 \\ 0 & 2 & 5 & 3 & \cdots & 0 & 0 \\ \vdots & \vdots & \vdots & \vdots & \ddots & \vdots & \vdots \\ 0 & 0 & 0 & 0 & \cdots & 2 & 5 \end{vmatrix}.
+$$
+
+**Gợi ý.** Khai triển theo dòng $1$ rồi theo cột $1$ để thiết lập công thức truy hồi.
+
+**Lời giải.** Khai triển theo dòng $1$:
+
+$$
+D_n = 5D_{n-1} - 3 \begin{vmatrix} 2 & 3 & 0 & \cdots & 0 & 0 \\ 0 & 5 & 3 & \cdots & 0 & 0 \\ 0 & 2 & 5 & \cdots & 0 & 0 \\ \vdots & \vdots & \vdots & \ddots & \vdots & \vdots \\ 0 & 0 & 0 & \cdots & 2 & 5 \end{vmatrix}.
+$$
+
+Khai triển định thức còn lại theo cột $1$, ta được $2D_{n-2}$. Vậy với $n \geq 3$:
+
+$$
+D_n = 5D_{n-1} - 6D_{n-2}.
+$$
+
+Tính trực tiếp được $D_1 = 5$ và $D_2 = 19$. Từ hệ thức truy hồi trên, ta tách thành hai cấp số nhân:
+
+$$
+\begin{aligned}
+D_n - 2D_{n-1} &= 3(D_{n-1} - 2D_{n-2}) = \cdots = 3^{n-2}(D_2 - 2D_1) = 3^n, \\
+D_n - 3D_{n-1} &= 2(D_{n-1} - 3D_{n-2}) = \cdots = 2^{n-2}(D_2 - 3D_1) = 2^n.
+\end{aligned}
+$$
+
+Nhân đẳng thức thứ nhất với $3$ rồi trừ đi $2$ lần đẳng thức thứ hai để khử $D_{n-1}$:
+
+$$
+D_n = 3^{n+1} - 2^{n+1}.
+$$
+
+Công thức đúng cả với $n = 1$. Đây cũng là trường hợp $a = 3$, $b = 2$ của Ví dụ 2.2 (cùng hệ thức truy hồi và cùng hai giá trị đầu).
+
+**Lưu ý đính chính:** giáo trình (trang 19) đề nghị so sánh với “ví dụ 4”; đúng ra là Ví dụ 2.2.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 4.**
+
+**Đề bài.** Tính định thức cấp $n$:
+
+$$
+D = \begin{vmatrix} a_1 & x & \cdots & x \\ x & a_2 & \cdots & x \\ \vdots & \vdots & \ddots & \vdots \\ x & x & \cdots & a_n \end{vmatrix}.
+$$
+
+**Gợi ý.** Viết phần tử trên đường chéo chính thành $(a_j - x) + x$, các phần tử ngoài đường chéo thành $0 + x$, rồi tách từng cột.
+
+**Lời giải.** Đặt $u = (1, \dots, 1)^T$. Cột $j$ bằng $(a_j - x)e_j + x\,u$; gọi phần thứ nhất là cột loại (1), phần thứ hai là cột loại (2). Tách cả $n$ cột được $2^n$ định thức, chia thành ba dạng:
+
+**Dạng 1.** Có từ hai cột loại (2) trở lên. Các cột này bằng nhau nên định thức bằng $0$.
+
+**Dạng 2.** Có đúng một cột loại (2), nằm ở vị trí $i$:
+
+$$
+D_i = \begin{vmatrix} a_1-x & 0 & \cdots & x & \cdots & 0 \\ 0 & a_2-x & \cdots & x & \cdots & 0 \\ \vdots & \vdots & \ddots & \vdots & & \vdots \\ 0 & 0 & \cdots & x & \cdots & a_n-x \end{vmatrix} = x \prod_{k \neq i} (a_k - x),
+$$
+
+vì dòng $i$ chỉ có thể khác $0$ ở cột $i$, và khai triển theo dòng này còn lại một định thức đường chéo.
+
+**Dạng 3.** Không có cột loại (2): đây là định thức đường chéo, bằng $\prod_{k=1}^{n}(a_k - x)$.
+
+Cộng ba dạng lại, ta thu được
+
+$$
+D = \prod_{k=1}^{n}(a_k - x) + x \sum_{i=1}^{n} \prod_{k \neq i}(a_k - x).
+$$
+
+Khi $x \neq 0$ và $x \neq a_k$ với mọi $k$, kết quả viết gọn được thành
+
+$$
+D = x(a_1-x)\cdots(a_n-x)\left(\frac{1}{x} + \frac{1}{a_1-x} + \cdots + \frac{1}{a_n-x}\right).
+$$
+
+**Lưu ý đính chính:** giáo trình (trang 20) chỉ ghi dạng sau cùng, dạng này không xác định khi $x = 0$ hoặc $x = a_k$; dạng tổng các tích ở trên đúng với mọi giá trị.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 5.**
+
+**Đề bài.** Tính định thức cấp $n$:
+
+$$
+D = \begin{vmatrix} a_1+b_1 & a_1+b_2 & \cdots & a_1+b_n \\ a_2+b_1 & a_2+b_2 & \cdots & a_2+b_n \\ \vdots & \vdots & \ddots & \vdots \\ a_n+b_1 & a_n+b_2 & \cdots & a_n+b_n \end{vmatrix}.
+$$
+
+**Gợi ý.** Phân tích ma trận thành tích hai ma trận có nhiều cột, dòng bằng $0$.
+
+**Lời giải.** Với $n = 1$ thì $D = a_1 + b_1$. Với $n \geq 2$, ma trận của $D$ phân tích thành $BC$, trong đó
+
+$$
+B = \begin{bmatrix} a_1 & 1 & 0 & \cdots & 0 \\ a_2 & 1 & 0 & \cdots & 0 \\ \vdots & \vdots & \vdots & & \vdots \\ a_n & 1 & 0 & \cdots & 0 \end{bmatrix}, \qquad C = \begin{bmatrix} 1 & 1 & \cdots & 1 \\ b_1 & b_2 & \cdots & b_n \\ 0 & 0 & \cdots & 0 \\ \vdots & \vdots & & \vdots \\ 0 & 0 & \cdots & 0 \end{bmatrix},
+$$
+
+vì phần tử $(i,j)$ của $BC$ bằng $a_i + b_j$.
+
+Nếu $n \geq 3$ thì $B$ có cột $3$ bằng $0$ nên $D = 0$. Nếu $n = 2$ thì
+
+$$
+D = \begin{vmatrix} a_1 & 1 \\ a_2 & 1 \end{vmatrix} \cdot \begin{vmatrix} 1 & 1 \\ b_1 & b_2 \end{vmatrix} = (a_1-a_2)(b_2-b_1).
+$$
+
+**Cách 2 (tách thành tổng các định thức).** Đặt $v = (a_1, \dots, a_n)^T$, $u = (1, \dots, 1)^T$; cột $j$ bằng $v + b_j u$. Khi tách các cột, mọi định thức có ít nhất hai cột cùng bằng $v$, hoặc có ít nhất hai cột dạng $b_j u$, đều bằng $0$. Với $n \geq 3$, mọi định thức tách ra đều rơi vào một trong hai trường hợp đó nên $D = 0$. Với $n = 2$ còn lại
+
+$$
+D = \det[v,\; b_2u] + \det[b_1u,\; v] = b_2(a_1-a_2) - b_1(a_1-a_2) = (a_1-a_2)(b_2-b_1).
+$$
+
+**Lưu ý đính chính:** với $n = 2$, giáo trình (trang 21) in nhầm $(a_1-a_2)(b_2-a_1)$, đúng là $(a_1-a_2)(b_2-b_1)$; ngoài ra trang 20–21 in $a_n+b_3$ thay cho $a_n+b_2$, và đề chép lại ở trang 20 bị thừa “$= 0$”.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 6.**
+
+**Đề bài.** Tính định thức cấp $n$:
+
+$$
+D = \begin{vmatrix} \cos(\alpha_1-\beta_1) & \cos(\alpha_1-\beta_2) & \cdots & \cos(\alpha_1-\beta_n) \\ \cos(\alpha_2-\beta_1) & \cos(\alpha_2-\beta_2) & \cdots & \cos(\alpha_2-\beta_n) \\ \vdots & \vdots & \ddots & \vdots \\ \cos(\alpha_n-\beta_1) & \cos(\alpha_n-\beta_2) & \cdots & \cos(\alpha_n-\beta_n) \end{vmatrix}.
+$$
+
+**Gợi ý.** Dùng $\cos(\alpha-\beta) = \cos\alpha\cos\beta + \sin\alpha\sin\beta$ để viết ma trận thành tích.
+
+**Lời giải.** Với $n = 1$ thì $D = \cos(\alpha_1-\beta_1)$. Với $n \geq 2$, ma trận của $D$ phân tích thành $BC$, trong đó
+
+$$
+B = \begin{bmatrix} \cos\alpha_1 & \sin\alpha_1 & 0 & \cdots & 0 \\ \vdots & \vdots & \vdots & & \vdots \\ \cos\alpha_n & \sin\alpha_n & 0 & \cdots & 0 \end{bmatrix}, \qquad C = \begin{bmatrix} \cos\beta_1 & \cdots & \cos\beta_n \\ \sin\beta_1 & \cdots & \sin\beta_n \\ 0 & \cdots & 0 \\ \vdots & & \vdots \\ 0 & \cdots & 0 \end{bmatrix}.
+$$
+
+Nếu $n \geq 3$ thì $B$ có cột $3$ bằng $0$ nên $D = 0$. Nếu $n = 2$ thì
+
+$$
+\begin{aligned}
+\det B &= \cos\alpha_1\sin\alpha_2 - \sin\alpha_1\cos\alpha_2 = \sin(\alpha_2-\alpha_1), \\
+\det C &= \cos\beta_1\sin\beta_2 - \cos\beta_2\sin\beta_1 = \sin(\beta_2-\beta_1).
+\end{aligned}
+$$
+
+Vậy $D = \sin(\alpha_2-\alpha_1)\sin(\beta_2-\beta_1)$.
+
+**Lưu ý đính chính:** giáo trình (trang 21) in nhầm $\sin(\alpha_2-\alpha_1)\sin(\beta_2-\alpha_1)$, đúng là $\sin(\alpha_2-\alpha_1)\sin(\beta_2-\beta_1)$ (thử $\alpha_1 = 0$, $\alpha_2 = \beta_1 = \frac{\pi}{2}$, $\beta_2 = \pi$: định thức bằng $1$, còn biểu thức in bằng $0$).
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 7.**
+
+**Đề bài.** Tính định thức cấp $2n$ (đường chéo chính là $a$, đường chéo phụ là $b$, các vị trí còn lại là $0$):
+
+$$
+D_{2n} = \begin{vmatrix} a & 0 & \cdots & 0 & 0 & \cdots & 0 & b \\ 0 & a & \cdots & 0 & 0 & \cdots & b & 0 \\ \vdots & \vdots & \ddots & \vdots & \vdots & & \vdots & \vdots \\ 0 & 0 & \cdots & a & b & \cdots & 0 & 0 \\ 0 & 0 & \cdots & b & a & \cdots & 0 & 0 \\ \vdots & \vdots & & \vdots & \vdots & \ddots & \vdots & \vdots \\ 0 & b & \cdots & 0 & 0 & \cdots & a & 0 \\ b & 0 & \cdots & 0 & 0 & \cdots & 0 & a \end{vmatrix}.
+$$
+
+**Gợi ý.** Khi $a \neq 0$, dùng dòng $i$ để khử số $b$ ở dòng $2n+1-i$; xét riêng $a = 0$.
+
+**Lời giải.**
+
+**Trường hợp $a \neq 0$.** Với $i = 1, \dots, n$, thực hiện $d_{2n+1-i} \to d_{2n+1-i} - \dfrac{b}{a}\, d_i$. Số $b$ ở cột $i$ của dòng $2n+1-i$ bị khử, còn phần tử trên đường chéo chính của dòng đó trở thành $a - \dfrac{b^2}{a} = \dfrac{a^2-b^2}{a}$. Ma trận thu được là tam giác trên, có $n$ phần tử chéo bằng $a$ và $n$ phần tử chéo bằng $\dfrac{a^2-b^2}{a}$, nên
+
+$$
+D_{2n} = a^n \left(\frac{a^2-b^2}{a}\right)^{n} = (a^2-b^2)^n.
+$$
+
+**Trường hợp $a = 0$.** Đổi chỗ cột $i$ với cột $2n+1-i$ lần lượt cho $i = 1, \dots, n$ (tất cả $n$ lần đổi chỗ), ta thu được ma trận $bI_{2n}$. Vậy $D_{2n} = (-1)^n b^{2n} = (-b^2)^n$, khớp với công thức trên.
+
+**Cách 2 (phương pháp truy hồi).** Khai triển theo dòng $1$, dòng này chỉ có $a$ ở cột $1$ và $b$ ở cột $2n$:
+
+$$
+D_{2n} = a \det M_{11} - b \det M_{1,2n}.
+$$
+
+Dòng cuối của $M_{11}$ chỉ có số $a$ ở cột cuối nên $\det M_{11} = a\,D_{2n-2}$. Dòng cuối của $M_{1,2n}$ chỉ có số $b$ ở cột đầu, với dấu $(-1)^{(2n-1)+1} = 1$, nên $\det M_{1,2n} = b\,D_{2n-2}$. Do đó
+
+$$
+D_{2n} = (a^2-b^2)\,D_{2n-2}, \qquad D_2 = a^2-b^2,
+$$
+
+suy ra $D_{2n} = (a^2-b^2)^n$.
+
+**Lưu ý đính chính:** ở trang 22, câu “Khi $a \neq 0$, do tính liên tục” phải sửa là “Khi $a = 0$”, và ma trận tam giác in sót một số $b$ ở dòng $n+2$ (vị trí đó bằng $0$).
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 8.**
+
+**Đề bài.** Tính định thức cấp $2n$:
+
+$$
+D_{2n} = \begin{vmatrix} a_1 & 0 & \cdots & 0 & b_1 & 0 & \cdots & 0 \\ 0 & a_2 & \cdots & 0 & 0 & b_2 & \cdots & 0 \\ \vdots & \vdots & \ddots & \vdots & \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & \cdots & a_n & 0 & 0 & \cdots & b_n \\ c_1 & 0 & \cdots & 0 & d_1 & 0 & \cdots & 0 \\ 0 & c_2 & \cdots & 0 & 0 & d_2 & \cdots & 0 \\ \vdots & \vdots & \ddots & \vdots & \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & \cdots & c_n & 0 & 0 & \cdots & d_n \end{vmatrix}.
+$$
+
+**Gợi ý.** Khi mọi $a_i \neq 0$, dùng $n$ dòng đầu khử các $c_i$; trường hợp còn lại dùng tính đa thức của định thức.
+
+**Lời giải.**
+
+**Trường hợp mọi $a_i \neq 0$.** Với $i = 1, \dots, n$, thực hiện $d_{n+i} \to d_{n+i} - \dfrac{c_i}{a_i}\, d_i$. Số $c_i$ bị khử, còn phần tử trên đường chéo chính ở dòng $n+i$ trở thành $\dfrac{a_id_i - b_ic_i}{a_i}$. Ma trận thu được là tam giác trên nên
+
+$$
+D_{2n} = \prod_{i=1}^{n} a_i \cdot \prod_{i=1}^{n} \frac{a_id_i - b_ic_i}{a_i} = \prod_{i=1}^{n} (a_id_i - b_ic_i).
+$$
+
+**Trường hợp có $a_i = 0$.** Thay mỗi $a_i$ bởi $a_i + t$. Khi đó $D_{2n}$ và tích $\prod_{i=1}^{n}\big((a_i+t)d_i - b_ic_i\big)$ đều là các đa thức theo $t$. Chỉ có hữu hạn giá trị $t$ làm một số $a_i + t$ bằng $0$, nên hai đa thức bằng nhau tại vô số điểm, suy ra chúng đồng nhất với mọi $t$, đặc biệt tại $t = 0$.
+
+Vậy trong mọi trường hợp
+
+$$
+D_{2n} = \prod_{i=1}^{n} (a_id_i - b_ic_i).
+$$
+
+**Cách 2 (phương pháp truy hồi).** Khai triển theo dòng $n$, dòng này chỉ có $a_n$ ở cột $n$ và $b_n$ ở cột $2n$:
+
+$$
+D_{2n} = (-1)^{2n} a_n \det M_{n,n} + (-1)^{3n} b_n \det M_{n,2n}.
+$$
+
+Trong $M_{n,n}$, dòng cuối chỉ có $d_n$ ở cột cuối nên $\det M_{n,n} = d_n D_{2n-2}$. Trong $M_{n,2n}$, dòng cuối (dòng $2n-1$) chỉ có $c_n$ ở cột $n$ nên $\det M_{n,2n} = (-1)^{(2n-1)+n} c_n D_{2n-2}$, với $D_{2n-2}$ là định thức cùng dạng ứng với các chỉ số từ $1$ đến $n-1$. Tích hai dấu là $(-1)^{3n} \cdot (-1)^{3n-1} = -1$, do đó
+
+$$
+D_{2n} = (a_nd_n - b_nc_n)\,D_{2n-2}, \qquad D_2 = a_1d_1 - b_1c_1,
+$$
+
+và ta lại thu được kết quả trên.
+
+**Lưu ý đính chính:** ở trang 24, chuỗi đẳng thức kết thúc bằng $D_1$, đúng phải là $D_2 = a_1d_1 - b_1c_1$; câu “khi các $a_i$ bằng $0$” cần hiểu là “khi có ít nhất một $a_i = 0$”.
+
+</Exercise>
+
+<Remark>
+
+**Nguồn, ánh xạ bài tập và quy ước ký hiệu.** Nội dung biên soạn từ PGS. TS Mỵ Vinh Quang, *Đại số tuyến tính* (tài liệu ôn thi cao học), Bài 2 (trang 8–14) và phần lời giải tương ứng ở Bài 3 (trang 17–24). Các bài tập cục bộ **Bài tập 1–8** trong bài này tương ứng lần lượt với **BT 6–13** ở phần đề Bài 2 và các mục **5–12** ở phần giải Bài 3 của giáo trình gốc (giáo trình nhảy số từ BT 4 ở Bài 1 sang BT 6 ở Bài 2 và đánh lùi 1 đơn vị ở phần giải). Toàn bài áp dụng bảng ký hiệu thống nhất ($I_n$ thay cho $E_n$, $A^T$ thay cho $A^t$, phép biến đổi dòng/cột $d_i, c_j$); các bước chứng minh bổ sung (trường hợp $a = b$ của Ví dụ 2.2, chi tiết Cách 2 ở Bài tập 5, 7, 8) được biên tập bổ sung nhằm đảm bảo lập luận khép kín.
+
+</Remark>
+
+<KeyTakeaways>
+
+- Bốn phương pháp tính định thức cấp n: đưa về dạng tam giác, quy nạp truy hồi, tách thành tổng và phân tích thành tích.
+- Kèm tám bài tập có lời giải chi tiết.
+
+</KeyTakeaways>

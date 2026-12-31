@@ -85,3 +85,32 @@ sources:
     publisher: 'Bộ môn Giải tích — Tài liệu giảng dạy học phần MATH1403'
     language: 'vi'
 
+  - id: bg-kgtt-ttnam-2025
+    type: lecture-notes
+    title: 'Slide bài giảng Không gian tuyến tính (Đại số tuyến tính 2)'
+    authors:
+      - 'Trần Tuấn Nam'
+    year: 2025
+    publisher: 'Trường Đại học Sư phạm TP. Hồ Chí Minh'
+    language: 'vi'
+    note: '182 trang slide PDF (TTNAM_DHSP_DSTT2 - TimeNewRoman_2025.pdf), gồm Chương 1–4 và Giới hạn ôn tập.'
+
+  - id: gt-dstt-mvq-2004
+    type: textbook
+    title: 'Đại số tuyến tính'
+    authors:
+      - 'Mỵ Vinh Quang'
+    year: 2004
+    publisher: 'Tài liệu giảng dạy và bồi dưỡng Đại số tuyến tính (bản ngày 11/10/2004)'
+    language: 'vi'
+    note: 'Định thức, các phương pháp tính định thức, hạng ma trận, ma trận khả nghịch và hệ phương trình tuyến tính.'
+
+  - id: bg-dstt-ttnam-2025
+    type: lecture-notes
+    title: 'Bài giảng Đại số tuyến tính'
+    authors:
+      - 'Trần Tuấn Nam'
+    year: 2025
+    publisher: 'Trường Đại học Sư phạm TP. Hồ Chí Minh (bản ngày 17/09/2025)'
+    language: 'vi'
+

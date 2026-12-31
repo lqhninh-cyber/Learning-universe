@@ -1,6 +1,6 @@
 {
   "stats": {
-    "totalLessons": 122,
+    "totalLessons": 138,
     "totalTerms": 67,
     "totalBacklinks": 537,
     "termsWithBacklinks": 67,
@@ -5111,6 +5111,22 @@
       "gthmb-cong-thuc-taylor",
       "gthmb-phan-du-lagrange"
     ],
+    "dinh-thuc": [],
+    "cac-phuong-phap-tinh-dinh-thuc-cap-n": [],
+    "hang-cua-ma-tran": [],
+    "ma-tran-kha-nghich": [],
+    "he-phuong-trinh-tuyen-tinh": [],
+    "khong-gian-vecto-doc-lap-va-phu-thuoc-tuyen-tinh": [],
+    "khong-gian-con-co-so-so-chieu-toa-do-doi-co-so": [],
+    "khong-gian-nghiem-he-pttt-thuan-nhat": [],
+    "anh-xa-tuyen-tinh-hat-nhan-va-anh": [],
+    "ma-tran-cua-anh-xa-tuyen-tinh": [],
+    "tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong": [],
+    "dang-song-tuyen-tinh-dang-toan-phuong-va-ma-tran": [],
+    "dang-chinh-tac-luat-quan-tinh-va-tieu-chuan-sylvester": [],
+    "khong-gian-euclide-truc-giao-va-gram-schmidt": [],
+    "co-so-truc-chuan-hinh-chieu-va-ma-tran-truc-giao": [],
+    "cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung": [],
     "gdh-c1-b1-hoat-dong-su-pham-cua-nguoi-giao-vien": [
       "gdh-hoat-dong-su-pham",
       "gdh-tu-giao-duc",

@@ -1,0 +1,782 @@
+---
+id: dinh-thuc
+title: 'Định thức'
+description: 'Định thức cấp 2, 3 và cấp n; các tính chất cơ bản; phần bù đại số và khai triển Laplace; ví dụ và bốn bài tập có lời giải.'
+estimatedMinutes: 25
+level: basic
+prerequisites: []
+tags:
+  - 'định thức'
+  - 'quy tắc Sarrus'
+  - 'khai triển Laplace'
+  - 'phần bù đại số'
+sources:
+  - source: gt-dstt-mvq-2004
+    pages: '1-7'
+    sections: 'Bài 1'
+status: published
+version: 1.0.0
+aliases: []
+authoring:
+  aiAssisted: true
+  tools:
+    - 'Learning Universe Authoring Standard'
+  draftedAt: '2026-12-31'
+review:
+  reviewer: null
+  reviewedAt: null
+---
+
+*Nguồn: PGS. TS Mỵ Vinh Quang, Đại số tuyến tính (tài liệu ôn thi cao học), Bài 1, trang 1-7. Lời giải gốc của bài tập nằm ở Bài 3, trang 15-16.*
+
+## 0. Kiến thức chuẩn bị
+
+<Remark>
+
+**Ma trận và ký hiệu.** Người học cần nắm khái niệm ma trận và các phép cộng, trừ, nhân ma trận. Trong toàn bài, $\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$ và $A = (a_{ij})_{n \times n}$ là ma trận vuông cấp $n$ trên $\mathbb{K}$; $(A)_{ij}$ là phần tử ở dòng $i$, cột $j$. Ký hiệu $d_i$ là dòng thứ $i$, $c_j$ là cột thứ $j$.
+
+</Remark>
+
+<Remark>
+
+**Phép thế (bổ sung, dùng trong các chứng minh).** $S_n$ là tập các phép thế bậc $n$, tức các song ánh từ $\{1, \dots, n\}$ lên chính nó. Gọi $N(f)$ là số nghịch thế của $f$, tức số cặp chỉ số $i$ đứng trước $j$ mà $f(i)$ lớn hơn $f(j)$. Dấu của $f$ là $s(f) = (-1)^{N(f)}$. Ta thừa nhận các kết quả đã biết: $s(f \circ g) = s(f)\,s(g)$; $s(f^{-1}) = s(f)$; mỗi chuyển trí (phép đổi chỗ đúng hai số) có dấu $-1$.
+
+</Remark>
+
+## 1. Định nghĩa định thức
+
+### 1.1. Định thức cấp 2, cấp 3
+
+<Definition>
+
+**Định thức cấp 2.** Cho ma trận vuông cấp 2
+
+$$
+A = \begin{bmatrix} a_{11} & a_{12} \\ a_{21} & a_{22} \end{bmatrix}.
+$$
+
+Định thức (cấp 2) của $A$ là một số, ký hiệu $\det A$ (hoặc $\lvert A \rvert$), xác định bởi
+
+$$
+\det A = \begin{vmatrix} a_{11} & a_{12} \\ a_{21} & a_{22} \end{vmatrix} = a_{11}a_{22} - a_{12}a_{21}. \tag{1}
+$$
+
+</Definition>
+
+<Definition>
+
+**Định thức cấp 3.** Cho ma trận vuông cấp 3
+
+$$
+A = \begin{bmatrix} a_{11} & a_{12} & a_{13} \\ a_{21} & a_{22} & a_{23} \\ a_{31} & a_{32} & a_{33} \end{bmatrix}.
+$$
+
+Định thức (cấp 3) của $A$ là số xác định bởi
+
+$$
+\begin{aligned}
+\det A &= \begin{vmatrix} a_{11} & a_{12} & a_{13} \\ a_{21} & a_{22} & a_{23} \\ a_{31} & a_{32} & a_{33} \end{vmatrix} \\
+&= a_{11}a_{22}a_{33} + a_{12}a_{23}a_{31} + a_{13}a_{21}a_{32} \\
+&\quad - a_{13}a_{22}a_{31} - a_{11}a_{23}a_{32} - a_{12}a_{21}a_{33}.
+\end{aligned} \tag{2}
+$$
+
+</Definition>
+
+<Remark>
+
+**Quy tắc Sarrus.** Công thức (2) thường được nhớ theo quy tắc Sarrus. Ba tích **giữ nguyên dấu** ứng với đường chéo chính và hai tam giác có một cạnh song song với đường chéo chính. Ba tích **đổi dấu** ứng với đường chéo phụ và hai tam giác có một cạnh song song với đường chéo phụ.
+
+- Giữ nguyên dấu: $a_{11}a_{22}a_{33}$, $a_{12}a_{23}a_{31}$, $a_{13}a_{21}a_{32}$.
+- Đổi dấu: $a_{13}a_{22}a_{31}$, $a_{11}a_{23}a_{32}$, $a_{12}a_{21}a_{33}$.
+
+</Remark>
+
+<Example>
+
+**Ví dụ (quy tắc Sarrus).**
+
+**Đề bài.** Tính
+
+$$
+D = \begin{vmatrix} -1 & 2 & 3 \\ 1 & -2 & 1 \\ -1 & 0 & 4 \end{vmatrix}.
+$$
+
+**Lời giải.**
+
+Tổng ba tích giữ nguyên dấu:
+
+$$
+(-1)(-2) \cdot 4 + 2 \cdot 1 \cdot (-1) + 3 \cdot 1 \cdot 0 = 8 - 2 + 0 = 6.
+$$
+
+Tổng ba tích đổi dấu:
+
+$$
+3 \cdot (-2) \cdot (-1) + (-1) \cdot 1 \cdot 0 + 2 \cdot 1 \cdot 4 = 6 + 0 + 8 = 14.
+$$
+
+Vậy $D = 6 - 14 = -8$.
+
+</Example>
+
+<Remark>
+
+**Viết lại theo phép thế.** Các công thức (1) và (2) viết được thành
+
+$$
+\det A = \sum_{f \in S_2} s(f)\, a_{1f(1)} a_{2f(2)} \qquad \text{và} \qquad \det A = \sum_{f \in S_3} s(f)\, a_{1f(1)} a_{2f(2)} a_{3f(3)}.
+$$
+
+Đối chiếu với (2) (bổ sung): ghi $f$ bằng bộ $(f(1), f(2), f(3))$. Các phép thế chẵn $(1,2,3)$, $(2,3,1)$, $(3,1,2)$ cho ba tích mang dấu cộng; các phép thế lẻ $(3,2,1)$, $(1,3,2)$, $(2,1,3)$ cho ba tích mang dấu trừ. Cách viết này gợi ý định nghĩa định thức cấp $n$.
+
+</Remark>
+
+### 1.2. Định thức cấp $n$
+
+<Definition>
+
+**Định thức cấp $n$.** Cho ma trận vuông cấp $n$
+
+$$
+A = \begin{bmatrix} a_{11} & a_{12} & \cdots & a_{1n} \\ a_{21} & a_{22} & \cdots & a_{2n} \\ \vdots & \vdots & \ddots & \vdots \\ a_{n1} & a_{n2} & \cdots & a_{nn} \end{bmatrix}.
+$$
+
+Định thức (cấp $n$) của $A$, ký hiệu $\det A$ (hoặc $\lvert A \rvert$), là số
+
+$$
+\det A = \begin{vmatrix} a_{11} & a_{12} & \cdots & a_{1n} \\ a_{21} & a_{22} & \cdots & a_{2n} \\ \vdots & \vdots & \ddots & \vdots \\ a_{n1} & a_{n2} & \cdots & a_{nn} \end{vmatrix} = \sum_{f \in S_n} s(f)\, a_{1f(1)} a_{2f(2)} \cdots a_{nf(n)}. \tag{3}
+$$
+
+</Definition>
+
+<Remark>
+
+Định nghĩa (3) khá khó hình dung và hiếm khi được dùng để tính trực tiếp. Khi làm việc với định thức, ta chủ yếu dùng các tính chất ở Mục 2, vì vậy cần nắm vững các tính chất này.
+
+</Remark>
+
+## 2. Các tính chất của định thức
+
+### 2.1. Chuyển vị
+
+<Theorem>
+
+**Tính chất 2.1.** Định thức không đổi qua phép chuyển vị: $\det A^T = \det A$.
+
+</Theorem>
+
+<Proof>
+
+**Chứng minh.** Phần tử ở dòng $i$, cột $j$ của $A^T$ là $a_{ji}$. Theo (3),
+
+$$
+\det A^T = \sum_{f \in S_n} s(f) \prod_{i=1}^{n} a_{f(i)\,i}.
+$$
+
+Đặt $g = f^{-1}$ và $j = f(i)$, tức $i = g(j)$. Khi $i$ chạy khắp $\{1, \dots, n\}$ thì $j$ cũng vậy, nên
+
+$$
+\prod_{i=1}^{n} a_{f(i)\,i} = \prod_{j=1}^{n} a_{j\,g(j)}.
+$$
+
+Ta có $s(g) = s(f)$, và khi $f$ chạy khắp $S_n$ thì $g$ cũng chạy khắp $S_n$, mỗi phép thế đúng một lần. Do đó
+
+$$
+\det A^T = \sum_{g \in S_n} s(g) \prod_{j=1}^{n} a_{j\,g(j)} = \det A. \qquad \blacksquare
+$$
+
+</Proof>
+
+<Example>
+
+**Đề bài.** Minh họa Tính chất 2.1 với ma trận có các dòng $(1,2,3)$, $(4,5,6)$, $(7,8,9)$.
+
+**Lời giải.** Chuyển vị biến dòng thành cột, nên
+
+$$
+\begin{vmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \\ 7 & 8 & 9 \end{vmatrix} = \begin{vmatrix} 1 & 4 & 7 \\ 2 & 5 & 8 \\ 3 & 6 & 9 \end{vmatrix}.
+$$
+
+</Example>
+
+<Remark>
+
+**Chú ý.** Nhờ Tính chất 2.1, một mệnh đề về định thức đúng với dòng thì cũng đúng với cột, và ngược lại. Vì vậy các chứng minh dưới đây chỉ cần thực hiện cho dòng.
+
+</Remark>
+
+### 2.2. Đổi chỗ hai dòng (hai cột)
+
+<Theorem>
+
+**Tính chất 2.2.** Nếu đổi chỗ hai dòng bất kỳ (hoặc hai cột bất kỳ) thì định thức đổi dấu.
+
+</Theorem>
+
+<Proof>
+
+**Chứng minh.** Gọi $B = (b_{ij})$ là ma trận nhận được từ $A$ bằng cách đổi chỗ dòng $p$ và dòng $q$, với $p \neq q$; gọi $\tau \in S_n$ là chuyển trí đổi chỗ $p$ với $q$. Khi đó $b_{ij} = a_{\tau(i)\,j}$ nên
+
+$$
+\det B = \sum_{f \in S_n} s(f) \prod_{i=1}^{n} a_{\tau(i)\,f(i)}.
+$$
+
+Đặt $k = \tau(i)$, tức $i = \tau(k)$ (vì $\tau \circ \tau$ là phép đồng nhất). Khi đó
+
+$$
+\prod_{i=1}^{n} a_{\tau(i)\,f(i)} = \prod_{k=1}^{n} a_{k\,(f \circ \tau)(k)}.
+$$
+
+Đặt $g = f \circ \tau$. Tương ứng $f \mapsto g$ là song ánh từ $S_n$ lên $S_n$, và $s(g) = s(f)\,s(\tau) = -s(f)$. Vậy
+
+$$
+\det B = \sum_{g \in S_n} \big(-s(g)\big) \prod_{k=1}^{n} a_{k\,g(k)} = -\det A.
+$$
+
+Trường hợp đổi chỗ hai cột suy ra từ Tính chất 2.1. $\blacksquare$
+
+</Proof>
+
+<Example>
+
+**Đề bài.** Đổi chỗ dòng 1 và dòng 3 của định thức có các dòng $(1,2,3)$, $(4,5,6)$, $(7,8,9)$.
+
+**Lời giải.**
+
+$$
+\begin{vmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \\ 7 & 8 & 9 \end{vmatrix} = - \begin{vmatrix} 7 & 8 & 9 \\ 4 & 5 & 6 \\ 1 & 2 & 3 \end{vmatrix}.
+$$
+
+Bổ sung: cả hai định thức trên đều bằng $0$ nên chưa cho thấy rõ việc đổi dấu. Ví dụ rõ hơn là
+
+$$
+\begin{vmatrix} 1 & 2 \\ 3 & 4 \end{vmatrix} = -2, \qquad \begin{vmatrix} 3 & 4 \\ 1 & 2 \end{vmatrix} = 2.
+$$
+
+</Example>
+
+### 2.3. Nhân một dòng (một cột) với một số
+
+<Theorem>
+
+**Tính chất 2.3.** Nếu mọi phần tử của một dòng (hoặc một cột) được nhân với $\lambda$ thì định thức mới bằng định thức ban đầu nhân với $\lambda$.
+
+</Theorem>
+
+<Proof>
+
+**Chứng minh.** Giả sử dòng $p$ của $A$ được nhân với $\lambda$. Trong (3), mỗi tích chứa đúng một phần tử của dòng $p$ là $a_{p f(p)}$, và phần tử này trở thành $\lambda a_{p f(p)}$. Do đó mỗi số hạng được nhân với $\lambda$, nên cả tổng được nhân với $\lambda$. Trường hợp cột suy ra từ Tính chất 2.1. $\blacksquare$
+
+</Proof>
+
+<Example>
+
+**Đề bài.** Đưa thừa số chung ở dòng 2 ra ngoài định thức có các dòng $(1,2,3)$, $(4,2,6)$, $(6,4,9)$.
+
+**Lời giải.** Vì $(4,2,6) = 2 \cdot (2,1,3)$ nên
+
+$$
+\begin{vmatrix} 1 & 2 & 3 \\ 4 & 2 & 6 \\ 6 & 4 & 9 \end{vmatrix} = 2 \begin{vmatrix} 1 & 2 & 3 \\ 2 & 1 & 3 \\ 6 & 4 & 9 \end{vmatrix}.
+$$
+
+</Example>
+
+<Remark>
+
+**Chú ý.** Nếu $A$ là ma trận vuông cấp $n$ thì $\det(\lambda A) = \lambda^{n} \det A$. Thật vậy, $\lambda A$ nhận được từ $A$ bằng cách nhân lần lượt cả $n$ dòng với $\lambda$, mỗi lần định thức được nhân thêm $\lambda$.
+
+</Remark>
+
+### 2.4. Tách một dòng (một cột) thành tổng
+
+<Theorem>
+
+**Tính chất 2.4.** Giả sử dòng thứ $i$ của $A$ biểu diễn được dưới dạng $a_{ij} = a'_{ij} + a''_{ij}$ với $j = 1, 2, \dots, n$. Khi đó
+
+$$
+\begin{aligned}
+\det A &= \begin{vmatrix} \cdots & \cdots & \cdots \\ a'_{i1}+a''_{i1} & \cdots & a'_{in}+a''_{in} \\ \cdots & \cdots & \cdots \end{vmatrix} \\
+&= \begin{vmatrix} \cdots & \cdots & \cdots \\ a'_{i1} & \cdots & a'_{in} \\ \cdots & \cdots & \cdots \end{vmatrix} + \begin{vmatrix} \cdots & \cdots & \cdots \\ a''_{i1} & \cdots & a''_{in} \\ \cdots & \cdots & \cdots \end{vmatrix},
+\end{aligned}
+$$
+
+trong đó các dòng còn lại của hai định thức ở vế phải chính là các dòng còn lại của $A$. Kết quả này cũng đúng đối với cột.
+
+</Theorem>
+
+<Proof>
+
+**Chứng minh.** Mỗi tích trong (3) chứa đúng một phần tử của dòng $i$, nên
+
+$$
+\begin{aligned}
+\det A &= \sum_{f \in S_n} s(f)\, a_{1f(1)} \cdots \big(a'_{i f(i)} + a''_{i f(i)}\big) \cdots a_{n f(n)} \\
+&= \sum_{f \in S_n} s(f)\, a_{1f(1)} \cdots a'_{i f(i)} \cdots a_{n f(n)} + \sum_{f \in S_n} s(f)\, a_{1f(1)} \cdots a''_{i f(i)} \cdots a_{n f(n)}.
+\end{aligned}
+$$
+
+Hai tổng ở dòng cuối lần lượt là định thức có dòng $i$ bằng $(a'_{i1}, \dots, a'_{in})$ và $(a''_{i1}, \dots, a''_{in})$. Với cột, áp dụng Tính chất 2.1 để chuyển về dòng. $\blacksquare$
+
+</Proof>
+
+<Example>
+
+**Đề bài.** Tách dòng 2 của định thức có các dòng $(1,2,3)$, $(4,5,6)$, $(7,8,9)$ theo $(4,5,6) = (6,5,4) + (-2,0,2)$.
+
+**Lời giải.** Theo Tính chất 2.4,
+
+$$
+\begin{vmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \\ 7 & 8 & 9 \end{vmatrix} = \begin{vmatrix} 1 & 2 & 3 \\ 6 & 5 & 4 \\ 7 & 8 & 9 \end{vmatrix} + \begin{vmatrix} 1 & 2 & 3 \\ -2 & 0 & 2 \\ 7 & 8 & 9 \end{vmatrix}.
+$$
+
+</Example>
+
+<Remark>
+
+**Chú ý.** Các Tính chất 2.2, 2.3, 2.4 chính là tính đa tuyến tính thay phiên của định thức.
+
+</Remark>
+
+### 2.5. Các trường hợp định thức bằng 0
+
+<Theorem>
+
+**Tính chất 2.5.** Định thức bằng $0$ nếu:
+
+1. có hai dòng (hai cột) bằng nhau hoặc tỉ lệ;
+2. có một dòng (một cột) là tổ hợp tuyến tính của các dòng khác (cột khác).
+
+</Theorem>
+
+<Proof>
+
+**Chứng minh.** Theo Tính chất 2.1, chỉ cần xét dòng.
+
+**Hai dòng bằng nhau.** Giả sử dòng $p$ bằng dòng $q$, với $p \neq q$. Đổi chỗ hai dòng này thì ma trận không đổi, nhưng theo Tính chất 2.2 định thức đổi dấu. Vậy $\det A = -\det A$, tức $2 \det A = 0$. Vì $\mathbb{K}$ là $\mathbb{R}$ hoặc $\mathbb{C}$ nên $2 \neq 0$, suy ra $\det A = 0$.
+
+**Hai dòng tỉ lệ.** Giả sử $d_q = k\, d_p$, với $p \neq q$. Gọi $A'$ là ma trận nhận được từ $A$ bằng cách thay dòng $q$ bởi $d_p$. Theo Tính chất 2.3, $\det A = k \det A'$. Ma trận $A'$ có hai dòng bằng nhau nên $\det A' = 0$. Vậy $\det A = 0$.
+
+**Tổ hợp tuyến tính.** Giả sử $d_q = \sum_{p \neq q} k_p d_p$. Áp dụng Tính chất 2.4 nhiều lần cho dòng $q$, ta được $\det A = \sum_{p \neq q} \det A_p$, trong đó $A_p$ là ma trận nhận được từ $A$ bằng cách thay dòng $q$ bởi $k_p d_p$. Mỗi $A_p$ có dòng $q$ bằng $k_p$ lần dòng $p$ nên $\det A_p = 0$. Vậy $\det A = 0$. $\blacksquare$
+
+</Proof>
+
+### 2.6. Các phép biến đổi không làm đổi định thức
+
+<Theorem>
+
+**Tính chất 2.6.** Định thức không thay đổi nếu:
+
+1. nhân một dòng (một cột) với một số bất kỳ rồi cộng vào dòng khác (cột khác);
+2. cộng vào một dòng (một cột) một tổ hợp tuyến tính của các dòng khác (cột khác).
+
+</Theorem>
+
+<Proof>
+
+**Chứng minh.** Theo Tính chất 2.1, chỉ cần xét dòng.
+
+**Ý 1.** Gọi $B$ là ma trận nhận được từ $A$ bằng cách cộng $k\, d_p$ vào dòng $q$, với $p \neq q$. Theo Tính chất 2.4, $\det B = \det A + \det C$, trong đó $C$ là ma trận nhận được từ $A$ bằng cách thay dòng $q$ bởi $k\, d_p$. Ma trận $C$ có hai dòng tỉ lệ nên $\det C = 0$. Vậy $\det B = \det A$.
+
+**Ý 2.** Cộng $\sum_{p \neq q} k_p d_p$ vào dòng $q$ chính là lần lượt cộng $k_p d_p$ vào dòng $q$ với từng $p \neq q$. Trong quá trình đó, các dòng khác dòng $q$ không thay đổi, nên mỗi bước là một phép biến đổi ở Ý 1 và giữ nguyên định thức. $\blacksquare$
+
+</Proof>
+
+<Example>
+
+**Đề bài.** Dùng Tính chất 2.6 để tạo các số $0$ ở cột 1 (từ dòng 2 trở xuống) của định thức
+
+$$
+D = \begin{vmatrix} 1 & 1 & -1 & 0 \\ 2 & 1 & 3 & 2 \\ -1 & 0 & 1 & 2 \\ -3 & 1 & 2 & 4 \end{vmatrix}.
+$$
+
+**Lời giải.** Thực hiện $d_2 \to d_2 - 2d_1$, $d_3 \to d_3 + d_1$, $d_4 \to d_4 + 3d_1$. Định thức không đổi:
+
+$$
+D = \begin{vmatrix} 1 & 1 & -1 & 0 \\ 0 & -1 & 5 & 2 \\ 0 & 1 & 0 & 2 \\ 0 & 4 & -1 & 4 \end{vmatrix}.
+$$
+
+Bổ sung: khai triển theo cột 1 (Định lý Laplace ở Mục 3) rồi dùng (2), ta được
+
+$$
+D = \begin{vmatrix} -1 & 5 & 2 \\ 1 & 0 & 2 \\ 4 & -1 & 4 \end{vmatrix} = (0 + 40 - 2) - (0 + 2 + 20) = 16.
+$$
+
+</Example>
+
+## 3. Định lý Laplace
+
+### 3.1. Định thức con và phần bù đại số
+
+<Definition>
+
+**Định thức con cấp $k$.** Cho $A$ là ma trận vuông cấp $n$ và $k$ là số tự nhiên, $1 \leq k \leq n$. Các phần tử nằm trên giao của $k$ dòng bất kỳ và $k$ cột bất kỳ của $A$ lập thành một ma trận vuông cấp $k$. Định thức của ma trận này gọi là một định thức con cấp $k$ của $A$.
+
+</Definition>
+
+<Definition>
+
+**Phần bù đại số.** Với $n \geq 2$ và $1 \leq i, j \leq n$, gọi $M_{ij}$ là ma trận con cấp $n-1$ nhận được từ $A$ bằng cách xóa dòng $i$ và cột $j$. Số
+
+$$
+A_{ij} = (-1)^{i+j} \det M_{ij}
+$$
+
+gọi là phần bù đại số của phần tử $(A)_{ij}$.
+
+</Definition>
+
+### 3.2. Định lý Laplace
+
+<Theorem>
+
+**Định lý Laplace.** Cho $A$ là ma trận vuông cấp $n \geq 2$.
+
+Khai triển định thức theo dòng $i$:
+
+$$
+\det A = a_{i1}A_{i1} + a_{i2}A_{i2} + \cdots + a_{in}A_{in} = \sum_{k=1}^{n} a_{ik} A_{ik}.
+$$
+
+Khai triển định thức theo cột $j$:
+
+$$
+\det A = a_{1j}A_{1j} + a_{2j}A_{2j} + \cdots + a_{nj}A_{nj} = \sum_{k=1}^{n} a_{kj} A_{kj}.
+$$
+
+</Theorem>
+
+<Proof>
+
+**Chứng minh.**
+
+**Bước 1.** Cho $B = (b_{ij})$ vuông cấp $n$ có dòng cuối là $(0, \dots, 0, 1)$, và $C$ là ma trận nhận được từ $B$ bằng cách xóa dòng $n$, cột $n$. Ta chứng minh $\det B = \det C$. Trong (3), tích ứng với $f$ chứa thừa số $b_{n f(n)}$, thừa số này bằng $0$ nếu $f(n) \neq n$. Chỉ còn các $f$ với $f(n) = n$; khi đó hạn chế $f'$ của $f$ trên $\{1, \dots, n-1\}$ chạy khắp $S_{n-1}$. Cặp $(i, n)$ không là nghịch thế vì $f(i) \lt n = f(n)$, nên $N(f) = N(f')$ và $s(f) = s(f')$. Vậy
+
+$$
+\det B = \sum_{f' \in S_{n-1}} s(f') \prod_{i=1}^{n-1} b_{i f'(i)} = \det C.
+$$
+
+**Bước 2.** Gọi $e_k$ là dòng có số $1$ ở vị trí $k$ và số $0$ ở các vị trí khác; gọi $B_{ik}$ là ma trận nhận được từ $A$ bằng cách thay dòng $i$ bởi $e_k$. Đổi chỗ liên tiếp các dòng kề nhau để đưa dòng $i$ xuống cuối ($n-i$ lần), rồi đổi chỗ liên tiếp các cột kề nhau để đưa cột $k$ sang cuối ($n-k$ lần). Các dòng, cột còn lại giữ nguyên thứ tự tương đối, nên ma trận thu được có dòng cuối $(0, \dots, 0, 1)$, và khi xóa dòng cuối, cột cuối ta được $M_{ik}$. Theo Tính chất 2.2 và Bước 1,
+
+$$
+\det B_{ik} = (-1)^{(n-i)+(n-k)} \det M_{ik} = (-1)^{i+k} \det M_{ik} = A_{ik}.
+$$
+
+**Bước 3.** Dòng $i$ của $A$ bằng $\sum_{k=1}^{n} a_{ik} e_k$. Áp dụng Tính chất 2.4 rồi Tính chất 2.3 cho dòng $i$:
+
+$$
+\det A = \sum_{k=1}^{n} a_{ik} \det B_{ik} = \sum_{k=1}^{n} a_{ik} A_{ik}.
+$$
+
+**Khai triển theo cột.** Áp dụng công thức vừa chứng minh cho dòng $j$ của $A^T$. Phần tử ở vị trí $(j,k)$ của $A^T$ là $a_{kj}$. Xóa dòng $j$, cột $k$ của $A^T$ ta được $M_{kj}^{T}$, nên phần bù đại số tương ứng là
+
+$$
+(-1)^{j+k} \det M_{kj}^{T} = (-1)^{k+j} \det M_{kj} = A_{kj}.
+$$
+
+Do đó, theo Tính chất 2.1,
+
+$$
+\det A = \det A^T = \sum_{k=1}^{n} a_{kj} A_{kj}. \qquad \blacksquare
+$$
+
+</Proof>
+
+### 3.3. Định thức của ma trận tam giác
+
+<Theorem>
+
+**Tính chất 3.3.** Nếu $A$ là ma trận tam giác trên (hoặc tam giác dưới) thì $\det A$ bằng tích các phần tử trên đường chéo chính. Chẳng hạn
+
+$$
+\begin{vmatrix} a_{11} & 0 & 0 & \cdots & 0 \\ a_{21} & a_{22} & 0 & \cdots & 0 \\ \vdots & \vdots & \vdots & & \vdots \\ a_{n1} & a_{n2} & a_{n3} & \cdots & a_{nn} \end{vmatrix} = a_{11} a_{22} \cdots a_{nn}.
+$$
+
+</Theorem>
+
+<Proof>
+
+**Chứng minh.** Xét ma trận tam giác dưới và quy nạp theo $n$. Với $n = 1$, theo (3) ta có $\det A = a_{11}$. Giả sử khẳng định đúng với cấp $n-1$. Khai triển theo dòng 1, vì $a_{1k} = 0$ với mọi $k \geq 2$ nên
+
+$$
+\det A = a_{11} A_{11} = a_{11} \det M_{11}.
+$$
+
+Ma trận $M_{11}$ là tam giác dưới cấp $n-1$ với đường chéo chính $a_{22}, \dots, a_{nn}$. Theo giả thiết quy nạp, $\det M_{11} = a_{22} \cdots a_{nn}$. Vậy $\det A = a_{11} a_{22} \cdots a_{nn}$.
+
+Nếu $A$ là tam giác trên thì $A^T$ là tam giác dưới có cùng đường chéo chính, nên theo Tính chất 2.1, $\det A = \det A^T = a_{11} a_{22} \cdots a_{nn}$. $\blacksquare$
+
+</Proof>
+
+### 3.4. Định thức của tích hai ma trận
+
+<Theorem>
+
+**Tính chất 3.4.** Nếu $A, B$ là các ma trận vuông cấp $n$ thì
+
+$$
+\det(AB) = \det A \cdot \det B.
+$$
+
+</Theorem>
+
+<Proof>
+
+**Chứng minh.** Gọi $B_1, \dots, B_n$ là các dòng của $B$. Dòng $i$ của $AB$ là $\sum_{k=1}^{n} a_{ik} B_k$. Áp dụng Tính chất 2.4 và 2.3 lần lượt cho cả $n$ dòng:
+
+$$
+\det(AB) = \sum_{k_1=1}^{n} \cdots \sum_{k_n=1}^{n} a_{1k_1} \cdots a_{nk_n} \, \Delta(k_1, \dots, k_n),
+$$
+
+trong đó $\Delta(k_1, \dots, k_n)$ là định thức có các dòng $B_{k_1}, \dots, B_{k_n}$.
+
+Nếu có hai chỉ số trùng nhau thì $\Delta$ có hai dòng bằng nhau nên bằng $0$ (Tính chất 2.5). Vậy chỉ còn các bộ $k_i = f(i)$ với $f \in S_n$. Dùng (3), rồi đặt $j = f(i)$ và $h = g \circ f^{-1}$ (khi đó $g = h \circ f$ và $s(g) = s(h)\,s(f)$):
+
+$$
+\Delta\big(f(1), \dots, f(n)\big) = \sum_{g \in S_n} s(g) \prod_{i=1}^{n} b_{f(i)\,g(i)} = \sum_{h \in S_n} s(h)\, s(f) \prod_{j=1}^{n} b_{j\,h(j)} = s(f) \det B.
+$$
+
+Do đó
+
+$$
+\det(AB) = \sum_{f \in S_n} s(f)\, a_{1f(1)} \cdots a_{nf(n)} \det B = \det A \cdot \det B. \qquad \blacksquare
+$$
+
+</Proof>
+
+## 4. Các ví dụ và áp dụng
+
+<Remark>
+
+**Cách tính định thức cấp cao.** Nhờ Định lý Laplace, một định thức cấp lớn hơn 3 đưa được về các định thức cấp bé hơn, cuối cùng về cấp 2, 3. Tuy nhiên khai triển trực tiếp tốn khá nhiều phép tính, nên làm như sau:
+
+1. Chọn dòng (cột) có nhiều số $0$ nhất để khai triển.
+2. Dùng Tính chất 2.6 để biến đổi sao cho dòng (cột) đã chọn chỉ còn một số khác $0$.
+3. Khai triển theo dòng (cột) đó, đưa định thức cấp $n$ về một định thức cấp $n-1$; lặp lại cho đến khi còn cấp 2, 3.
+
+</Remark>
+
+<Example>
+
+**Ví dụ 1.**
+
+**Đề bài.** Tính
+
+$$
+D = \begin{vmatrix} 1 & 0 & 1 & -1 & 2 \\ 0 & 1 & 1 & 2 & -1 \\ 1 & 2 & 1 & 0 & 1 \\ -1 & 0 & 1 & 0 & 2 \\ -1 & 1 & 1 & 1 & 1 \end{vmatrix}.
+$$
+
+**Lời giải.**
+
+**Bước 1.** Chọn cột 2. Thực hiện $d_3 \to d_3 - 2d_2$ và $d_5 \to d_5 - d_2$ (Tính chất 2.6):
+
+$$
+D = \begin{vmatrix} 1 & 0 & 1 & -1 & 2 \\ 0 & 1 & 1 & 2 & -1 \\ 1 & 0 & -1 & -4 & 3 \\ -1 & 0 & 1 & 0 & 2 \\ -1 & 0 & 0 & -1 & 2 \end{vmatrix}.
+$$
+
+**Bước 2.** Khai triển theo cột 2. Phần tử khác $0$ duy nhất ở vị trí $(2,2)$, bằng $1$, với dấu $(-1)^{2+2} = 1$:
+
+$$
+D = \begin{vmatrix} 1 & 1 & -1 & 2 \\ 1 & -1 & -4 & 3 \\ -1 & 1 & 0 & 2 \\ -1 & 0 & -1 & 2 \end{vmatrix}.
+$$
+
+**Bước 3.** Chọn dòng 4. Thực hiện $c_3 \to c_3 - c_1$ và $c_4 \to c_4 + 2c_1$:
+
+$$
+D = \begin{vmatrix} 1 & 1 & -2 & 4 \\ 1 & -1 & -5 & 5 \\ -1 & 1 & 1 & 0 \\ -1 & 0 & 0 & 0 \end{vmatrix}.
+$$
+
+**Bước 4.** Khai triển theo dòng 4:
+
+$$
+D = (-1) \cdot (-1)^{4+1} \begin{vmatrix} 1 & -2 & 4 \\ -1 & -5 & 5 \\ 1 & 1 & 0 \end{vmatrix} = \begin{vmatrix} 1 & -2 & 4 \\ -1 & -5 & 5 \\ 1 & 1 & 0 \end{vmatrix}.
+$$
+
+**Bước 5.** Theo (2):
+
+$$
+D = (0 - 10 - 4) - (-20 + 5 + 0) = -14 + 15 = 1.
+$$
+
+Vậy $D = 1$.
+
+</Example>
+
+<Example>
+
+**Ví dụ 2.**
+
+**Đề bài.** Giải phương trình ẩn $x$:
+
+$$
+\begin{vmatrix} 1 & x & x-1 & x+2 \\ 0 & 0 & x^2-1 & 0 \\ x & 1 & x & x-2 \\ 0 & 0 & x^5+1 & x^{100} \end{vmatrix} = 0.
+$$
+
+**Lời giải.** Gọi $F(x)$ là vế trái.
+
+**Bước 1.** Khai triển theo dòng 2. Dòng này chỉ có thể khác $0$ ở cột 3, với dấu $(-1)^{2+3}$:
+
+$$
+F(x) = (-1)^{5} (x^2-1) \begin{vmatrix} 1 & x & x+2 \\ x & 1 & x-2 \\ 0 & 0 & x^{100} \end{vmatrix}.
+$$
+
+**Bước 2.** Khai triển theo dòng 3, với dấu $(-1)^{3+3} = 1$:
+
+$$
+F(x) = (1-x^2)\, x^{100} \begin{vmatrix} 1 & x \\ x & 1 \end{vmatrix} = (1-x^2)^2\, x^{100}.
+$$
+
+**Bước 3.** Ta có
+
+$$
+F(x) = 0 \iff (1-x^2)^2\, x^{100} = 0 \iff x \in \{-1, 0, 1\}.
+$$
+
+Vậy tập nghiệm của phương trình là $\{-1, 0, 1\}$.
+
+</Example>
+
+## 5. Bài tập
+
+<Exercise>
+
+**Bài tập 1.**
+
+**Đề bài.** Tính
+
+$$
+D = \begin{vmatrix} \alpha & \beta & \gamma \\ \beta & \gamma & \alpha \\ \gamma & \alpha & \beta \end{vmatrix},
+$$
+
+trong đó $\alpha, \beta, \gamma$ là các nghiệm của phương trình $x^3 + px + q = 0$.
+
+**Gợi ý.** Dùng định lý Viète để tính $\alpha + \beta + \gamma$, rồi cộng cả ba cột vào một cột.
+
+**Lời giải.** Với ba nghiệm trong $\mathbb{C}$ (kể cả bội), ta có $x^3 + px + q = (x-\alpha)(x-\beta)(x-\gamma)$. So sánh hệ số của $x^2$ ở hai vế được $0 = -(\alpha+\beta+\gamma)$, tức $\alpha+\beta+\gamma = 0$.
+
+Thực hiện $c_3 \to c_3 + c_1 + c_2$ (Tính chất 2.6):
+
+$$
+D = \begin{vmatrix} \alpha & \beta & \alpha+\beta+\gamma \\ \beta & \gamma & \alpha+\beta+\gamma \\ \gamma & \alpha & \alpha+\beta+\gamma \end{vmatrix} = \begin{vmatrix} \alpha & \beta & 0 \\ \beta & \gamma & 0 \\ \gamma & \alpha & 0 \end{vmatrix} = 0.
+$$
+
+Đẳng thức cuối đúng vì định thức có một cột bằng $0$ (Tính chất 2.3 với $\lambda = 0$). Vậy $D = 0$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 2.**
+
+**Đề bài.** Giải phương trình:
+
+$$
+\begin{vmatrix} 1 & x & x^2 & x^3 \\ 1 & 2 & 4 & 8 \\ 1 & 3 & 9 & 27 \\ 1 & 4 & 16 & 64 \end{vmatrix} = 0.
+$$
+
+**Gợi ý.** Vế trái là một đa thức theo $x$. Xác định bậc của nó, rồi thử cho dòng 1 trùng với một dòng khác.
+
+**Lời giải.** Gọi $f(x)$ là vế trái. Khai triển theo dòng 1:
+
+$$
+f(x) = A_{11} + A_{12}\, x + A_{13}\, x^2 + A_{14}\, x^3,
+$$
+
+trong đó các phần bù đại số $A_{1k}$ không phụ thuộc $x$. Hệ số của $x^3$ là
+
+$$
+A_{14} = (-1)^{1+4} \begin{vmatrix} 1 & 2 & 4 \\ 1 & 3 & 9 \\ 1 & 4 & 16 \end{vmatrix} = -2.
+$$
+
+Vì $A_{14} \neq 0$ nên $f$ có bậc đúng bằng $3$. Khi $x = 2$, $x = 3$, $x = 4$, dòng 1 lần lượt trùng với dòng 2, dòng 3, dòng 4, nên $f(2) = f(3) = f(4) = 0$ (Tính chất 2.5). Đa thức bậc ba có không quá ba nghiệm, do đó
+
+$$
+f(x) = -2\,(x-2)(x-3)(x-4).
+$$
+
+Vậy tập nghiệm của phương trình là $\{2, 3, 4\}$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 3.**
+
+**Đề bài.** Chứng minh:
+
+$$
+\begin{vmatrix} a_1+b_1 & b_1+c_1 & c_1+a_1 \\ a_2+b_2 & b_2+c_2 & c_2+a_2 \\ a_3+b_3 & b_3+c_3 & c_3+a_3 \end{vmatrix} = 0.
+$$
+
+**Gợi ý.** Thực hiện $c_1 \to c_1 - c_2 + c_3$, rút gọn đến cùng và kiểm tra xem kết quả có luôn bằng $0$ hay không.
+
+**Lời giải.** Gọi $D$ là vế trái. Thực hiện $c_1 \to c_1 - c_2 + c_3$ (Tính chất 2.6), cột 1 trở thành $2a_1, 2a_2, 2a_3$. Đưa thừa số $2$ ra ngoài (Tính chất 2.3):
+
+$$
+D = 2 \begin{vmatrix} a_1 & b_1+c_1 & c_1+a_1 \\ a_2 & b_2+c_2 & c_2+a_2 \\ a_3 & b_3+c_3 & c_3+a_3 \end{vmatrix}.
+$$
+
+Thực hiện $c_3 \to c_3 - c_1$:
+
+$$
+D = 2 \begin{vmatrix} a_1 & b_1+c_1 & c_1 \\ a_2 & b_2+c_2 & c_2 \\ a_3 & b_3+c_3 & c_3 \end{vmatrix}.
+$$
+
+Thực hiện $c_2 \to c_2 - c_3$:
+
+$$
+D = 2 \begin{vmatrix} a_1 & b_1 & c_1 \\ a_2 & b_2 & c_2 \\ a_3 & b_3 & c_3 \end{vmatrix}.
+$$
+
+Vế phải không nhất thiết bằng $0$. Phản ví dụ: với $(a_1, a_2, a_3) = (1,0,0)$, $(b_1, b_2, b_3) = (0,1,0)$, $(c_1, c_2, c_3) = (0,0,1)$ ta được $D = 2 \neq 0$.
+
+**Lưu ý đính chính:** đề gốc (trang 7) sai; đẳng thức đúng là $D = 2\det M$, với $M$ là ma trận có ba cột lần lượt là $(a_i)$, $(b_i)$, $(c_i)$, nên $D = 0$ khi và chỉ khi $\det M = 0$ (lời giải gốc ở trang 16 cũng chỉ biến đổi được đến $2\det M$).
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 4.**
+
+**Đề bài.** Chứng minh:
+
+$$
+\begin{vmatrix} a^2 & (a+1)^2 & (a+2)^2 & (a+3)^2 \\ b^2 & (b+1)^2 & (b+2)^2 & (b+3)^2 \\ c^2 & (c+1)^2 & (c+2)^2 & (c+3)^2 \\ d^2 & (d+1)^2 & (d+2)^2 & (d+3)^2 \end{vmatrix} = 0.
+$$
+
+**Gợi ý.** Trừ cột 1 khỏi cột 4, trừ cột 2 khỏi cột 3, rồi so sánh hai cột mới.
+
+**Lời giải.** Gọi $D$ là vế trái. Với mỗi $t \in \{a, b, c, d\}$ ta có
+
+$$
+(t+3)^2 - t^2 = 6t + 9 = 3(2t+3), \qquad (t+2)^2 - (t+1)^2 = 2t + 3.
+$$
+
+Thực hiện $c_4 \to c_4 - c_1$ và $c_3 \to c_3 - c_2$ (Tính chất 2.6):
+
+$$
+D = \begin{vmatrix} a^2 & (a+1)^2 & 2a+3 & 6a+9 \\ b^2 & (b+1)^2 & 2b+3 & 6b+9 \\ c^2 & (c+1)^2 & 2c+3 & 6c+9 \\ d^2 & (d+1)^2 & 2d+3 & 6d+9 \end{vmatrix}.
+$$
+
+Cột 4 bằng $3$ lần cột 3, tức hai cột này tỉ lệ. Theo Tính chất 2.5, $D = 0$.
+
+</Exercise>
+
+<Remark>
+
+**Nguồn và ghi chú ký hiệu.**
+
+- Giáo trình gốc viết ma trận chuyển vị là $A^t$; bài này dùng $A^T$ theo quy ước chung của môn học.
+- $M_{ij}$ là **ma trận** con cấp $n-1$ (không phải giá trị của định thức con); $A_{ij}$ là phần bù đại số, khác với phần tử $(A)_{ij}$.
+- Số mục và số tính chất theo giáo trình gốc. Các chứng minh và đoạn ghi “bổ sung” không có trong giáo trình gốc.
+
+</Remark>
+
+<KeyTakeaways>
+
+- Định thức cấp 2, 3 và cấp n.
+- Các tính chất cơ bản.
+- Phần bù đại số và khai triển Laplace.
+- Ví dụ và bốn bài tập có lời giải.
+
+</KeyTakeaways>

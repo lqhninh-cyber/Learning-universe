@@ -148,6 +148,26 @@ export const SUBJECT_CURRICULUM_METADATA: readonly SubjectCurriculumMetadata[] =
       },
     ],
   },
+  {
+    canonicalSlug: 'dai-so-tuyen-tinh',
+    aliases: ['dai-so-tuyen-tinh', 'linear-algebra', 'dstt', 'MATH1304'],
+    curriculumSource:
+      'Slide bài giảng Không gian tuyến tính — PGS.TS. Trần Tuấn Nam (HCMUE, 2025) & Đại số tuyến tính — PGS.TS. Mỵ Vinh Quang (2004)',
+    cloFallbackDescription:
+      'Vận dụng lý thuyết định thức, ma trận, không gian vectơ, ánh xạ tuyến tính, dạng toàn phương và không gian Euclide',
+    defaultClos: [
+      {
+        code: 'CLO 1.1',
+        description:
+          'Tính toán định thức, hạng ma trận, ma trận khả nghịch và giải biện luận hệ phương trình tuyến tính',
+      },
+      {
+        code: 'CLO 2.1',
+        description:
+          'Phân tích cấu trúc không gian vectơ, ánh xạ tuyến tính, trị riêng – chéo hóa, dạng toàn phương và không gian Euclide',
+      },
+    ],
+  },
 ];
 
 const DEFAULT_CURRICULUM_SOURCE = 'Giáo trình chuẩn Đại học Sư phạm';

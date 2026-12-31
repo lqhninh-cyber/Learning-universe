@@ -1,0 +1,1001 @@
+---
+id: anh-xa-tuyen-tinh-hat-nhan-va-anh
+title: 'Ánh xạ tuyến tính, Hạt nhân và Ảnh'
+description: 'Trình bày định nghĩa ánh xạ tuyến tính, các ví dụ và phản ví dụ trên không gian vectơ tọa độ, không gian đa thức và không gian hàm liên tục, các tính chất bảo toàn cấu trúc, định lý xác định ánh xạ tuyến tính trên cơ sở, hạt nhân, ảnh, định lý số chiều, các tiêu chuẩn đơn cấu, toàn cấu, đẳng cấu cùng 10 bài tập chứng minh và tính toán có lời giải chi tiết.'
+estimatedMinutes: 45
+level: intermediate
+prerequisites:
+  - khong-gian-con-co-so-so-chieu-toa-do-doi-co-so
+tags:
+  - 'ánh xạ tuyến tính'
+  - 'hạt nhân'
+  - 'ảnh'
+  - 'định lý số chiều'
+  - 'đẳng cấu'
+sources:
+  - source: bg-kgtt-ttnam-2025
+    pages: '57-79'
+    sections: 'Chương 2, Bài 1–2'
+status: published
+version: 1.0.0
+aliases: []
+authoring:
+  aiAssisted: true
+  tools:
+    - 'Learning Universe Authoring Standard'
+  draftedAt: '2026-12-31'
+review:
+  reviewer: null
+  reviewedAt: null
+---
+
+*Nguồn chính: Slide bài giảng Không gian tuyến tính (PGS. TS. Trần Tuấn Nam), Chương 2, Bài 1–2 và Giới hạn ôn tập (mục 3).*
+
+## 1. Nhắc lại về ánh xạ và Định nghĩa ánh xạ tuyến tính
+
+### 1.1. Ánh xạ tổng quát: đơn ánh, toàn ánh, song ánh và ánh xạ ngược
+
+<Definition>
+
+**Định nghĩa 1.1 (Ánh xạ, đơn ánh, toàn ánh, song ánh và ánh xạ ngược).** Cho hai tập hợp $X$ và $Y$ tùy ý. Một **ánh xạ** $f$ từ $X$ đến $Y$ là một quy tắc cho tương ứng mỗi phần tử $x \in X$ với một phần tử duy nhất $f(x) \in Y$. Ta viết
+$$f: X \to Y, \quad x \mapsto f(x).$$
+Trong đó, $X$ gọi là **tập nguồn** (tập xác định), $Y$ gọi là **tập đích**, $f(x)$ là **ảnh** của $x$ qua $f$ và $x$ là một **tạo ảnh** của $f(x)$. Với tập hợp $X$ tùy ý, ánh xạ $\operatorname{id}_X: X \to X$, $x \mapsto x$, gọi là **ánh xạ đồng nhất** trên $X$.
+
+Cho ánh xạ $f: X \to Y$. Khi đó:
+1. $f$ gọi là **đơn ánh** nếu với mọi $x, x' \in X$, $x \neq x' \implies f(x) \neq f(x')$, hay tương đương:
+   $$f(x) = f(x') \implies x = x'.$$
+2. $f$ gọi là **toàn ánh** nếu mọi phần tử $y \in Y$ đều có tạo ảnh trong $X$, tức là với mọi $y \in Y$, phương trình $f(x) = y$ có ít nhất một nghiệm $x \in X$.
+3. $f$ gọi là **song ánh** nếu $f$ vừa là đơn ánh vừa là toàn ánh.
+4. Nếu $f: X \to Y$ là song ánh, ta có **ánh xạ ngược**
+   $$f^{-1}: Y \to X, \quad y \mapsto x \quad \text{với } f(x) = y.$$
+
+</Definition>
+
+<Example>
+
+**Ví dụ 1.1 (Nhận diện ánh xạ và tính đơn ánh, toàn ánh, song ánh).**
+
+**Đề bài.**
+1. Xét $X = \{1, 2, 3, 4\}$ và $Y = \{a, b, c, d, e\}$. Kiểm tra các quy tắc tương ứng sau có phải là ánh xạ từ $X$ đến $Y$ hay không:
+   - Quy tắc (i): $1 \mapsto a$, $2 \mapsto a$, $3 \mapsto c$, $4 \mapsto d$;
+   - Quy tắc (ii): $1 \mapsto a$, $2 \mapsto b$, $3 \mapsto c$;
+   - Quy tắc (iii): $1 \mapsto a$, $2 \mapsto b$, $3 \mapsto c$, $3 \mapsto d$, $4 \mapsto e$.
+2. Xét tính đơn ánh, toàn ánh, song ánh của ánh xạ $g: \mathbb{R} \to \mathbb{R}$, $x \mapsto x^3$, và xác định $g^{-1}$ (nếu có). So sánh với $h: \mathbb{R} \to \mathbb{R}$, $x \mapsto x^2$.
+
+**Lời giải.**
+1. Với $X = \{1, 2, 3, 4\}$ và $Y = \{a, b, c, d, e\}$:
+   - Quy tắc (i) cho ta một ánh xạ $f: X \to Y$ vì mỗi phần tử của $X$ có đúng một ảnh trong $Y$. Tuy nhiên, $f$ không đơn ánh (vì $1 \neq 2$ nhưng $f(1) = f(2) = a$) và không toàn ánh (vì $b, e \in Y$ không có tạo ảnh).
+   - Quy tắc (ii) không phải là ánh xạ vì phần tử $4 \in X$ không có tương ứng nào trong $Y$.
+   - Quy tắc (iii) không phải là ánh xạ vì phần tử $3 \in X$ tương ứng với hai phần tử phân biệt $c, d \in Y$ (vi phạm tính duy nhất).
+2. Xét $g: \mathbb{R} \to \mathbb{R}$, $x \mapsto x^3$:
+   - *Đơn ánh:* Với mọi $x, x' \in \mathbb{R}$, nếu $g(x) = g(x')$ thì $x^3 = (x')^3 \implies x = x'$.
+   - *Toàn ánh:* Với mọi $y \in \mathbb{R}$, phương trình $g(x) = y \iff x^3 = y$ luôn có nghiệm thực duy nhất $x = \sqrt[3]{y} \in \mathbb{R}$.
+   - Do đó $g$ là song ánh và có ánh xạ ngược $g^{-1}: \mathbb{R} \to \mathbb{R}$, $y \mapsto \sqrt[3]{y}$.
+   - Trong khi đó, $h: \mathbb{R} \to \mathbb{R}$, $x \mapsto x^2$, là một ánh xạ nhưng không đơn ánh (vì $h(-2) = h(2) = 4$) và không toàn ánh (vì không tồn tại $x \in \mathbb{R}$ sao cho $x^2 = -1$).
+
+</Example>
+
+### 1.2. Định nghĩa ánh xạ tuyến tính và các hệ quả trực tiếp
+
+<Definition>
+
+**Định nghĩa 1.2 (Ánh xạ tuyến tính).** Cho $V$ và $W$ là hai không gian vectơ trên cùng một trường số $\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$. Ánh xạ $f: V \to W$ được gọi là **ánh xạ tuyến tính** (hay **đồng cấu tuyến tính**) nếu thỏa mãn hai điều kiện sau với mọi $x, y \in V$ và mọi $k \in \mathbb{K}$:
+1. $f(x + y) = f(x) + f(y)$ (bảo toàn phép cộng vectơ);
+2. $f(kx) = k f(x)$ (bảo toàn phép nhân vô hướng).
+
+Khi $V = W$, ánh xạ tuyến tính $f: V \to V$ còn được gọi là một **tự đồng cấu** (hay **phép biến đổi tuyến tính**) của $V$.
+
+</Definition>
+
+<Theorem>
+
+**Mệnh đề 1.1 (Tiêu chuẩn gộp và các tính chất bảo toàn sơ cấp).** Cho $V, W$ là hai $\mathbb{K}$-không gian vectơ và ánh xạ $f: V \to W$.
+1. $f$ là ánh xạ tuyến tính khi và chỉ khi
+   $$f(kx + ly) = k f(x) + l f(y) \quad \forall x, y \in V,\; \forall k, l \in \mathbb{K}.$$
+2. Nếu $f: V \to W$ là ánh xạ tuyến tính thì:
+   - $f(0_V) = 0_W$ (bảo toàn vectơ không);
+   - $f(-x) = -f(x)$ với mọi $x \in V$ (bảo toàn vectơ đối);
+   - $f\!\left(\sum_{i=1}^{n} k_i x_i\right) = \sum_{i=1}^{n} k_i f(x_i)$ với mọi $x_1, \dots, x_n \in V$ và $k_1, \dots, k_n \in \mathbb{K}$ (bảo toàn tổ hợp tuyến tính).
+
+</Theorem>
+
+<Proof>
+
+1. *Chiều thuận ($\implies$):* Nếu $f$ là ánh xạ tuyến tính thì với mọi $x, y \in V$ và $k, l \in \mathbb{K}$, ta có
+   $$f(kx + ly) = f(kx) + f(ly) = k f(x) + l f(y).$$
+   *Chiều đảo ($\impliedby$):* Giả sử $f(kx + ly) = k f(x) + l f(y)$ với mọi $x, y \in V$ và $k, l \in \mathbb{K}$.
+   - Chọn $k = l = 1$, ta được $f(x + y) = f(1 \cdot x + 1 \cdot y) = 1 \cdot f(x) + 1 \cdot f(y) = f(x) + f(y)$.
+   - Chọn $l = 0$, ta được $f(kx) = f(kx + 0 \cdot y) = k f(x) + 0 \cdot f(y) = k f(x)$.
+   Vậy $f$ là ánh xạ tuyến tính.
+
+2. Giả sử $f: V \to W$ là ánh xạ tuyến tính:
+   - *Bảo toàn vectơ không:* Vì $0_V = 0 \cdot 0_V$, ta có $f(0_V) = f(0 \cdot 0_V) = 0 \cdot f(0_V) = 0_W$.
+   - *Bảo toàn vectơ đối:* Với mọi $x \in V$, ta có $f(-x) = f((-1)x) = (-1)f(x) = -f(x)$.
+   - *Bảo toàn tổ hợp tuyến tính:* Ta chứng minh bằng quy nạp theo $n \ge 1$.
+     - Với $n = 1$: $f(k_1 x_1) = k_1 f(x_1)$ đúng theo định nghĩa.
+     - Giả sử đẳng thức đúng đến $n - 1$ ($n \ge 2$). Khi đó,
+       $$
+       \begin{aligned}
+       f\!\left(\sum_{i=1}^{n} k_i x_i\right) &= f\!\left(\sum_{i=1}^{n-1} k_i x_i + k_n x_n\right) = f\!\left(\sum_{i=1}^{n-1} k_i x_i\right) + f(k_n x_n) \\
+       &= \sum_{i=1}^{n-1} k_i f(x_i) + k_n f(x_n) = \sum_{i=1}^{n} k_i f(x_i).
+       \end{aligned}
+       $$
+     Theo nguyên lý quy nạp, đẳng thức đúng với mọi số nguyên dương $n$.
+
+</Proof>
+
+<Remark>
+
+Hệ quả $f(0_V) = 0_W$ cung cấp một **điều kiện cần rất nhanh để bác bỏ tính tuyến tính**: nếu $f(0_V) \neq 0_W$ thì kết luận ngay $f$ **không** phải là ánh xạ tuyến tính. Tuy nhiên, $f(0_V) = 0_W$ không phải là điều kiện đủ (chẳng hạn $h(x, y) = (x, x + y, xy)$ có $h(0, 0) = (0, 0, 0)$ nhưng vẫn không tuyến tính).
+
+</Remark>
+
+### 1.3. Các ví dụ và phản ví dụ kinh điển
+
+<Example>
+
+**Ví dụ 1.2 (Các ánh xạ tuyến tính cơ bản trên không gian tổng quát, $\mathbb{R}^n$, $\mathbb{R}_n[x]$ và $C[a, b]$).**
+
+**Đề bài.** Kiểm tra tính tuyến tính của các ánh xạ sau:
+1. Ánh xạ không $0: V \to W$, $x \mapsto 0_W$.
+2. Ánh xạ đồng nhất $\operatorname{id}_V: V \to V$, $x \mapsto x$, và tổng quát phép vị tự $T_k: V \to V$, $x \mapsto kx$ ($k \in \mathbb{K}$ cố định).
+3. Phiếm hàm tuyến tính $f: \mathbb{R}^2 \to \mathbb{R}$, $(x, y) \mapsto ax + by$ (với $a, b \in \mathbb{R}$ cố định).
+4. Ánh xạ $\varphi: \mathbb{R}^2 \to \mathbb{R}^3$, $(x, y) \mapsto (x, x + y, x - y)$.
+5. Trên không gian hàm số thực liên tục $C[a, b]$: toán tử tích phân $I: C[a, b] \to \mathbb{R}$, $g \mapsto \int_a^b g(x)\,dx$, và toán tử đạo hàm $D: C^1[a, b] \to C[a, b]$, $g \mapsto g'$; trên không gian đa thức $\mathbb{R}_n[x]$: toán tử đạo hàm $D_n: \mathbb{R}_n[x] \to \mathbb{R}_n[x]$, $p(x) \mapsto p'(x)$.
+
+**Lời giải.**
+1. Với mọi $x, y \in V$ và $k, l \in \mathbb{K}$, ta có $0(kx + ly) = 0_W = k \cdot 0_W + l \cdot 0_W = k \cdot 0(x) + l \cdot 0(y)$, nên ánh xạ không là ánh xạ tuyến tính.
+2. Với mọi $x, y \in V$ và $\alpha, \beta \in \mathbb{K}$, ta có
+   $$T_k(\alpha x + \beta y) = k(\alpha x + \beta y) = \alpha(kx) + \beta(ky) = \alpha T_k(x) + \beta T_k(y).$$
+   Vậy $T_k$ là ánh xạ tuyến tính. Đặc biệt, khi $k = 1$ ta thu được $\operatorname{id}_V$ là ánh xạ tuyến tính.
+3. Với mọi $(x, y), (x', y') \in \mathbb{R}^2$ và $k, l \in \mathbb{R}$:
+   $$
+   \begin{aligned}
+   f\big(k(x, y) + l(x', y')\big) &= f(kx + lx', ky + ly') = a(kx + lx') + b(ky + ly') \\
+   &= k(ax + by) + l(ax' + by') = k f(x, y) + l f(x', y').
+   \end{aligned}
+   $$
+   Do đó $f$ là ánh xạ tuyến tính.
+4. Với mọi $(x, y), (x', y') \in \mathbb{R}^2$ và $k \in \mathbb{R}$, ta kiểm tra trực tiếp hai điều kiện định nghĩa:
+   $$
+   \begin{aligned}
+   \varphi\big((x, y) + (x', y')\big) &= \varphi(x + x', y + y') \\
+   &= (x + x',\; x + x' + y + y',\; x + x' - y - y') \\
+   &= (x, x + y, x - y) + (x', x' + y', x' - y') \\
+   &= \varphi(x, y) + \varphi(x', y'),
+   \end{aligned}
+   $$
+   $$
+   \begin{aligned}
+   \varphi\big(k(x, y)\big) &= \varphi(kx, ky) = (kx, kx + ky, kx - ky) \\
+   &= k(x, x + y, x - y) = k\varphi(x, y).
+   \end{aligned}
+   $$
+   Vậy $\varphi$ là ánh xạ tuyến tính.
+5. Theo tính chất tuyến tính của tích phân xác định và đạo hàm trong Giải tích:
+   - Với mọi $g_1, g_2 \in C[a, b]$ và $k, l \in \mathbb{R}$, ta có
+     $$I(k g_1 + l g_2) = \int_a^b \big(k g_1(x) + l g_2(x)\big)\,dx = k \int_a^b g_1(x)\,dx + l \int_a^b g_2(x)\,dx = k I(g_1) + l I(g_2).$$
+   - Với mọi $g_1, g_2 \in C^1[a, b]$ và $k, l \in \mathbb{R}$, ta có
+     $$D(k g_1 + l g_2) = (k g_1 + l g_2)' = k g_1' + l g_2' = k D(g_1) + l D(g_2).$$
+   - Tương tự, vì đạo hàm của đa thức bậc không quá $n$ cũng là đa thức bậc không quá $n$, nên $D_n(k p + l q) = (k p + l q)' = k p' + l q' = k D_n(p) + l D_n(q)$ với mọi $p, q \in \mathbb{R}_n[x]$ và $k, l \in \mathbb{R}$.
+   Vậy $I$, $D$ và $D_n$ đều là các ánh xạ tuyến tính.
+
+**Lưu ý đính chính:** Slide gốc viết gọn toán tử đạo hàm là $C[a, b] \to C[a, b]$, $g \mapsto g'$. Về mặt giải tích chặt chẽ, một hàm chỉ liên tục trên $[a, b]$ chưa chắc khả vi, nên miền xác định đúng phải là không gian $C^1[a, b]$ các hàm có đạo hàm liên tục trên $[a, b]$ (và tập đích là $C[a, b]$). Nếu muốn tự đồng cấu đạo hàm có tập nguồn trùng tập đích, ta dùng không gian $C^\infty[a, b]$ hoặc không gian đa thức $\mathbb{R}_n[x]$.
+
+</Example>
+
+<Example>
+
+**Ví dụ 1.3 (Phản ví dụ về ánh xạ không tuyến tính).**
+
+**Đề bài.** Chứng minh ánh xạ $\varphi: \mathbb{R}^2 \to \mathbb{R}^3$ xác định bởi $\varphi(x, y) = (x + 1, x + y, x - y)$ không phải là ánh xạ tuyến tính.
+
+**Lời giải.**
+
+**Cách 1 (Dùng định nghĩa — theo slide gốc).** Chọn hai vectơ $u = (1, 2)$ và $v = (3, -4)$ thuộc $\mathbb{R}^2$. Ta có $u + v = (4, -2)$, suy ra:
+$$
+\begin{aligned}
+\varphi(u + v) &= \varphi(4, -2) = (5, 2, 6), \\
+\varphi(u) + \varphi(v) &= \varphi(1, 2) + \varphi(3, -4) = (2, 3, -1) + (4, -1, 7) = (6, 2, 6).
+\end{aligned}
+$$
+Vì $\varphi(u + v) \neq \varphi(u) + \varphi(v)$ nên $\varphi$ không phải là ánh xạ tuyến tính.
+
+**Cách 2 (Kiểm tra điều kiện bảo toàn vectơ không).** Ta có $\varphi(0, 0) = (1, 0, 0) \neq (0, 0, 0)$. Theo Mệnh đề 1.1, $\varphi$ không phải là ánh xạ tuyến tính.
+
+</Example>
+
+## 2. Tính chất cơ bản và Xác định ánh xạ tuyến tính trên cơ sở
+
+### 2.1. Hợp thành, bảo toàn phụ thuộc tuyến tính và bất đẳng thức hạng
+
+<Theorem>
+
+**Định lý 2.1 (Các tính chất cơ bản của ánh xạ tuyến tính).** Cho $V, V', V''$ là các $\mathbb{K}$-không gian vectơ và $f: V \to V'$, $g: V' \to V''$ là các ánh xạ tuyến tính. Khi đó:
+1. **Tích (hợp thành) của các ánh xạ tuyến tính:** Ánh xạ hợp thành $h = g \circ f: V \to V''$, $x \mapsto g\big(f(x)\big)$, là một ánh xạ tuyến tính.
+2. **Bảo toàn tính phụ thuộc tuyến tính:** Ảnh của một họ vectơ phụ thuộc tuyến tính trong $V$ qua $f$ là một họ vectơ phụ thuộc tuyến tính trong $V'$. Tương đương: nếu họ ảnh $\{f(u_1), \dots, f(u_m)\}$ độc lập tuyến tính trong $V'$ thì họ $\{u_1, \dots, u_m\}$ độc lập tuyến tính trong $V$.
+3. **Bất đẳng thức hạng:** Với mọi họ hữu hạn vectơ $\{u_1, \dots, u_m\} \subset V$, ta có
+   $$\operatorname{rank}\{f(u_1), \dots, f(u_m)\} \le \operatorname{rank}\{u_1, \dots, u_m\}.$$
+4. **Ảnh của không gian sinh:** Với mọi họ vectơ $\{u_1, \dots, u_m\} \subset V$,
+   $$f\big(\operatorname{Span}\{u_1, \dots, u_m\}\big) = \operatorname{Span}\{f(u_1), \dots, f(u_m)\}.$$
+
+</Theorem>
+
+<Proof>
+
+1. Với mọi $x, y \in V$ và $k, l \in \mathbb{K}$, nhờ tính tuyến tính của $f$ rồi của $g$, ta có
+   $$
+   \begin{aligned}
+   (g \circ f)(kx + ly) &= g\big(f(kx + ly)\big) = g\big(k f(x) + l f(y)\big) \\
+   &= k g\big(f(x)\big) + l g\big(f(y)\big) = k (g \circ f)(x) + l (g \circ f)(y).
+   \end{aligned}
+   $$
+   Theo Mệnh đề 1.1, $g \circ f$ là ánh xạ tuyến tính.
+
+2. Giả sử $\{u_1, \dots, u_m\} \subset V$ là họ vectơ phụ thuộc tuyến tính. Khi đó tồn tại các vô hướng $k_1, \dots, k_m \in \mathbb{K}$ không đồng thời bằng $0$ sao cho $k_1 u_1 + \dots + k_m u_m = 0_V$. Tác động $f$ lên hai vế và dùng tính tuyến tính:
+   $$k_1 f(u_1) + \dots + k_m f(u_m) = f(k_1 u_1 + \dots + k_m u_m) = f(0_V) = 0_{V'}.$$
+   Vì $k_1, \dots, k_m$ không đồng thời bằng $0$, họ $\{f(u_1), \dots, f(u_m)\}$ phụ thuộc tuyến tính trong $V'$. Mệnh đề phản đảo cho ngay: nếu $\{f(u_1), \dots, f(u_m)\}$ độc lập tuyến tính thì $\{u_1, \dots, u_m\}$ cũng độc lập tuyến tính.
+
+3. Đặt $r = \operatorname{rank}\{f(u_1), \dots, f(u_m)\}$. Nếu $r = 0$ thì bất đẳng thức hiển nhiên đúng. Nếu $r \ge 1$, gọi $\{f(u_{i_1}), \dots, f(u_{i_r})\}$ là một họ con độc lập tuyến tính tối đại của $\{f(u_1), \dots, f(u_m)\}$. Theo tính chất (2), họ con $\{u_{i_1}, \dots, u_{i_r}\}$ cũng độc lập tuyến tính trong $\{u_1, \dots, u_m\}$. Vì hạng của một họ vectơ bằng số phần tử lớn nhất của các họ con độc lập tuyến tính của nó, ta suy ra
+   $$\operatorname{rank}\{u_1, \dots, u_m\} \ge r = \operatorname{rank}\{f(u_1), \dots, f(u_m)\}.$$
+
+4. Với mọi $w \in V'$, ta có:
+   $$
+   \begin{aligned}
+   w \in f\big(\operatorname{Span}\{u_1, \dots, u_m\}\big) &\iff \exists k_1, \dots, k_m \in \mathbb{K},\; w = f\!\left(\sum_{i=1}^{m} k_i u_i\right) \\
+   &\iff \exists k_1, \dots, k_m \in \mathbb{K},\; w = \sum_{i=1}^{m} k_i f(u_i) \\
+   &\iff w \in \operatorname{Span}\{f(u_1), \dots, f(u_m)\}.
+   \end{aligned}
+   $$
+   Vậy $f\big(\operatorname{Span}\{u_1, \dots, u_m\}\big) = \operatorname{Span}\{f(u_1), \dots, f(u_m)\}$.
+
+</Proof>
+
+### 2.2. Định lý xác định ánh xạ tuyến tính trên cơ sở
+
+<Theorem>
+
+**Định lý 2.2 (Xác định ánh xạ tuyến tính trên một cơ sở).** Cho $V$ và $W$ là hai $\mathbb{K}$-không gian vectơ, $E = \{e_1, e_2, \dots, e_n\}$ là một cơ sở của $V$, và $\{a_1, a_2, \dots, a_n\}$ là một họ gồm $n$ vectơ tùy ý trong $W$. Khi đó, tồn tại **duy nhất** một ánh xạ tuyến tính $f: V \to W$ thỏa mãn
+$$f(e_i) = a_i \quad \forall i = 1, 2, \dots, n.$$
+
+</Theorem>
+
+<Proof>
+
+**Phần 1: Tồn tại.** Vì $E = \{e_1, \dots, e_n\}$ là một cơ sở của $V$, mọi vectơ $x \in V$ đều biểu diễn duy nhất dưới dạng $x = \sum_{i=1}^{n} x_i e_i$ với $x_1, \dots, x_n \in \mathbb{K}$. Ta định nghĩa quy tắc $f: V \to W$ bởi
+$$f(x) = \sum_{i=1}^{n} x_i a_i.$$
+Do bộ tọa độ $(x_1, \dots, x_n)$ là duy nhất nên $f$ là một ánh xạ xác định tốt. Hơn nữa, với mọi $i \in \{1, \dots, n\}$, khai triển của $e_i$ theo cơ sở $E$ có hệ số thứ $i$ bằng $1$ và các hệ số còn lại bằng $0$, nên $f(e_i) = a_i$.
+
+Ta kiểm tra $f$ là ánh xạ tuyến tính. Lấy tùy ý $x = \sum_{i=1}^{n} x_i e_i$, $y = \sum_{i=1}^{n} y_i e_i \in V$ và $k, l \in \mathbb{K}$. Khi đó $kx + ly = \sum_{i=1}^{n} (k x_i + l y_i) e_i$, suy ra
+$$f(kx + ly) = \sum_{i=1}^{n} (k x_i + l y_i) a_i = k \sum_{i=1}^{n} x_i a_i + l \sum_{i=1}^{n} y_i a_i = k f(x) + l f(y).$$
+Vậy $f$ là ánh xạ tuyến tính thỏa yêu cầu.
+
+**Phần 2: Duy nhất.** Giả sử tồn tại một ánh xạ tuyến tính $g: V \to W$ khác cũng thỏa $g(e_i) = a_i$ với mọi $i = 1, \dots, n$. Với mọi vectơ $x = \sum_{i=1}^{n} x_i e_i \in V$, nhờ tính bảo toàn tổ hợp tuyến tính của $g$ ta có
+$$g(x) = g\!\left(\sum_{i=1}^{n} x_i e_i\right) = \sum_{i=1}^{n} x_i g(e_i) = \sum_{i=1}^{n} x_i a_i = f(x).$$
+Suy ra $g = f$, chứng tỏ ánh xạ tuyến tính $f$ là duy nhất.
+
+</Proof>
+
+<Example>
+
+**Ví dụ 2.1 (Xác định ánh xạ tuyến tính cho trước giá trị trên một cơ sở).**
+
+**Đề bài.** Cho ánh xạ tuyến tính $f: \mathbb{R}^3 \to \mathbb{R}^3$ thỏa mãn
+$$f(2, 1, 1) = (2, 2, 6), \qquad f(1, 2, 1) = (0, 2, 5), \qquad f(0, 1, 2) = (1, -1, 3).$$
+Chứng tỏ $f$ xác định duy nhất và tìm công thức tổng quát $f(x_1, x_2, x_3)$ với mọi $x = (x_1, x_2, x_3) \in \mathbb{R}^3$.
+
+**Lời giải.**
+
+**Bước 1 (Kiểm tra tính cơ sở).** Xét họ vectơ $B = \{u_1 = (2, 1, 1),\; u_2 = (1, 2, 1),\; u_3 = (0, 1, 2)\}$ trong $\mathbb{R}^3$. Định thức của ma trận lập bởi các dòng $u_1, u_2, u_3$ là
+$$\begin{vmatrix} 2 & 1 & 1 \\ 1 & 2 & 1 \\ 0 & 1 & 2 \end{vmatrix} = 2(4 - 1) - 1(2 - 0) + 1(1 - 0) = 6 - 2 + 1 = 5 \neq 0.$$
+Do đó $B$ là một cơ sở của $\mathbb{R}^3$. Theo Định lý 2.2, tồn tại duy nhất ánh xạ tuyến tính $f: \mathbb{R}^3 \to \mathbb{R}^3$ thỏa mãn giả thiết.
+
+**Bước 2 (Xác định $f(x_1, x_2, x_3)$).**
+
+*Cách 1 (Tìm ảnh của cơ sở chính tắc).* Gọi $E = \{e_1 = (1, 0, 0),\; e_2 = (0, 1, 0),\; e_3 = (0, 0, 1)\}$ là cơ sở chính tắc của $\mathbb{R}^3$. Nhờ tính tuyến tính của $f$, giả thiết tương đương với hệ phương trình vectơ:
+$$
+\left\{
+\begin{aligned}
+2f(e_1) + f(e_2) + f(e_3) &= (2, 2, 6), \\
+f(e_1) + 2f(e_2) + f(e_3) &= (0, 2, 5), \\
+f(e_2) + 2f(e_3) &= (1, -1, 3).
+\end{aligned}
+\right.
+$$
+Trừ phương trình thứ nhất cho phương trình thứ hai ta được $f(e_1) - f(e_2) = (2, 0, 1) \implies f(e_1) = f(e_2) + (2, 0, 1)$. Thay vào phương trình thứ hai:
+$$3f(e_2) + f(e_3) = (-2, 2, 4) \implies f(e_3) = (-2, 2, 4) - 3f(e_2).$$
+Thay $f(e_3)$ vào phương trình thứ ba:
+$$f(e_2) + 2\big((-2, 2, 4) - 3f(e_2)\big) = (1, -1, 3) \iff -5f(e_2) = (5, -5, -5) \iff f(e_2) = (-1, 1, 1).$$
+Từ đó suy ra lần lượt:
+$$
+\begin{aligned}
+f(e_1) &= (-1, 1, 1) + (2, 0, 1) = (1, 1, 2), \\
+f(e_3) &= (-2, 2, 4) - 3(-1, 1, 1) = (1, -1, 1).
+\end{aligned}
+$$
+Với mọi $x = (x_1, x_2, x_3) = x_1 e_1 + x_2 e_2 + x_3 e_3 \in \mathbb{R}^3$, ta có:
+$$
+\begin{aligned}
+f(x_1, x_2, x_3) &= x_1 f(e_1) + x_2 f(e_2) + x_3 f(e_3) \\
+&= x_1(1, 1, 2) + x_2(-1, 1, 1) + x_3(1, -1, 1) \\
+&= (x_1 - x_2 + x_3,\; x_1 + x_2 - x_3,\; 2x_1 + x_2 + x_3).
+\end{aligned}
+$$
+
+*Cách 2 (Phương pháp hệ số bất định).* Mọi ánh xạ tuyến tính $f: \mathbb{R}^3 \to \mathbb{R}^3$ đều có dạng
+$$f(x_1, x_2, x_3) = (a_{11}x_1 + a_{12}x_2 + a_{13}x_3,\; a_{21}x_1 + a_{22}x_2 + a_{23}x_3,\; a_{31}x_1 + a_{32}x_2 + a_{33}x_3).$$
+Thay ba vectơ $(2, 1, 1)$, $(1, 2, 1)$, $(0, 1, 2)$ vào công thức trên và đồng nhất từng thành phần ta thu được ba hệ phương trình tuyến tính cùng ma trận hệ số $M = \begin{bmatrix} 2 & 1 & 1 \\ 1 & 2 & 1 \\ 0 & 1 & 2 \end{bmatrix}$:
+- Hệ cho thành phần thứ nhất: $(a_{11}, a_{12}, a_{13}) = (1, -1, 1)$;
+- Hệ cho thành phần thứ hai: $(a_{21}, a_{22}, a_{23}) = (1, 1, -1)$;
+- Hệ cho thành phần thứ ba: $(a_{31}, a_{32}, a_{33}) = (2, 1, 1)$.
+
+Thử lại: $f(2, 1, 1) = (2, 2, 6)$, $f(1, 2, 1) = (0, 2, 5)$, $f(0, 1, 2) = (1, -1, 3)$ (đều khớp chính xác). Vậy
+$$f(x_1, x_2, x_3) = (x_1 - x_2 + x_3,\; x_1 + x_2 - x_3,\; 2x_1 + x_2 + x_3).$$
+
+</Example>
+
+## 3. Hạt nhân, Ảnh và Định lý số chiều
+
+### 3.1. Ảnh và ảnh ngược của một không gian con
+
+<Definition>
+
+**Định nghĩa 3.1 (Ảnh và ảnh ngược của không gian con).** Cho ánh xạ tuyến tính $f: V \to W$, $X$ là một không gian vectơ con của $V$ và $Y$ là một không gian vectơ con của $W$. Khi đó:
+1. Tập hợp $f(X) = \{f(x) \in W \mid x \in X\}$ gọi là **ảnh** của không gian con $X$ qua $f$.
+2. Tập hợp $f^{-1}(Y) = \{u \in V \mid f(u) \in Y\}$ gọi là **ảnh ngược** (nghịch ảnh) của không gian con $Y$ qua $f$.
+
+</Definition>
+
+<Theorem>
+
+**Định lý 3.1 (Tính bảo toàn cấu trúc không gian con).** Cho ánh xạ tuyến tính $f: V \to W$, $X$ là không gian vectơ con của $V$ và $Y$ là không gian vectơ con của $W$. Khi đó $f(X)$ là không gian vectơ con của $W$ và $f^{-1}(Y)$ là không gian vectơ con của $V$.
+
+</Theorem>
+
+*(Chứng minh chi tiết của Định lý 3.1 được triển khai trọn vẹn tại **Bài tập 2** ở Mục 5.)*
+
+### 3.2. Hạt nhân, Ảnh, Hạng và Định lý số chiều
+
+<Definition>
+
+**Định nghĩa 3.2 (Hạt nhân, ảnh và hạng của ánh xạ tuyến tính).** Cho ánh xạ tuyến tính $f: V \to W$.
+1. Tập hợp
+   $$\ker f = f^{-1}(\{0_W\}) = \{x \in V \mid f(x) = 0_W\} \subseteq V$$
+   được gọi là **hạt nhân** (hay **nhân**) của ánh xạ tuyến tính $f$.
+2. Tập hợp
+   $$\operatorname{Im} f = f(V) = \{f(x) \mid x \in V\} \subseteq W$$
+   được gọi là **ảnh** của ánh xạ tuyến tính $f$.
+3. Khi $\operatorname{Im} f$ là không gian vectơ hữu hạn chiều, số chiều của $\operatorname{Im} f$ được gọi là **hạng** của ánh xạ tuyến tính $f$, ký hiệu
+   $$\operatorname{rank}(f) = \dim \operatorname{Im} f.$$
+
+</Definition>
+
+<Remark>
+
+Từ Định lý 3.1 (lấy $X = V$ và $Y = \{0_W\}$) và Định lý 2.1 (mục 4), ta có ngay hai hệ quả thực hành quan trọng:
+- $\ker f$ là một không gian vectơ con của $V$, và $\operatorname{Im} f$ là một không gian vectơ con của $W$.
+- Nếu $\{e_1, e_2, \dots, e_n\}$ là một hệ sinh (đặc biệt là một cơ sở) của $V$, thì
+  $$\operatorname{Im} f = f\big(\operatorname{Span}\{e_1, \dots, e_n\}\big) = \operatorname{Span}\{f(e_1), \dots, f(e_n)\}.$$
+  Như vậy, để tìm cơ sở và số chiều của $\operatorname{Im} f$, ta chỉ cần tìm cơ sở và số chiều của không gian con sinh bởi họ ảnh $\{f(e_1), \dots, f(e_n)\}$.
+
+</Remark>
+
+<Theorem>
+
+**Định lý 3.2 (Định lý số chiều — Rank–Nullity).** Cho $f: V \to W$ là một ánh xạ tuyến tính trong đó $V$ là $\mathbb{K}$-không gian vectơ hữu hạn chiều. Khi đó $\ker f$ và $\operatorname{Im} f$ đều là các không gian vectơ hữu hạn chiều và
+$$\dim V = \dim \ker f + \dim \operatorname{Im} f = \dim \ker f + \operatorname{rank}(f).$$
+
+</Theorem>
+
+<Proof>
+
+Đặt $n = \dim V \lt \infty$. Vì $\ker f$ là không gian con của $V$ nên $\ker f$ hữu hạn chiều với $k = \dim \ker f \le n$. Ta xét ba trường hợp:
+
+- **Trường hợp 1:** $k = n$. Khi đó $\ker f = V$, tức $f(x) = 0_W$ với mọi $x \in V$, suy ra $\operatorname{Im} f = \{0_W\}$ và $\dim \operatorname{Im} f = 0$. Vậy $\dim \ker f + \dim \operatorname{Im} f = n + 0 = n = \dim V$.
+
+- **Trường hợp 2:** $k = 0$. Khi đó $\ker f = \{0_V\}$. Gọi $\{v_1, \dots, v_n\}$ là một cơ sở của $V$. Ta có $\operatorname{Im} f = \operatorname{Span}\{f(v_1), \dots, f(v_n)\}$. Hơn nữa, nếu $\sum_{j=1}^{n} c_j f(v_j) = 0_W$ thì $f\!\left(\sum_{j=1}^{n} c_j v_j\right) = 0_W$, nên $\sum_{j=1}^{n} c_j v_j \in \ker f = \{0_V\}$, kéo theo $c_1 = \dots = c_n = 0$ (vì $\{v_1, \dots, v_n\}$ độc lập tuyến tính). Do đó $\{f(v_1), \dots, f(v_n)\}$ là cơ sở của $\operatorname{Im} f$, suy ra $\dim \operatorname{Im} f = n$ và $\dim \ker f + \dim \operatorname{Im} f = 0 + n = n = \dim V$.
+
+- **Trường hợp 3:** $1 \le k \lt n$. Gọi $\{u_1, \dots, u_k\}$ là một cơ sở của $\ker f$. Bổ sung họ độc lập tuyến tính này thành một cơ sở của $V$:
+  $$B = \{u_1, \dots, u_k, v_1, \dots, v_r\}, \quad \text{với } r = n - k.$$
+  Ta chứng minh họ $S = \{f(v_1), \dots, f(v_r)\}$ là một cơ sở của $\operatorname{Im} f$:
+  1. *$S$ là hệ sinh của $\operatorname{Im} f$:* Lấy tùy ý $y \in \operatorname{Im} f$. Khi đó tồn tại $x \in V$ sao cho $y = f(x)$. Biểu diễn $x = \sum_{i=1}^{k} a_i u_i + \sum_{j=1}^{r} b_j v_j$ ($a_i, b_j \in \mathbb{K}$). Vì $u_i \in \ker f$ nên $f(u_i) = 0_W$, do đó
+     $$y = f(x) = \sum_{i=1}^{k} a_i f(u_i) + \sum_{j=1}^{r} b_j f(v_j) = \sum_{j=1}^{r} b_j f(v_j) \in \operatorname{Span}(S).$$
+  2. *$S$ độc lập tuyến tính:* Giả sử tồn tại $b_1, \dots, b_r \in \mathbb{K}$ sao cho $\sum_{j=1}^{r} b_j f(v_j) = 0_W$. Khi đó $f\!\left(\sum_{j=1}^{r} b_j v_j\right) = 0_W$, nên $\sum_{j=1}^{r} b_j v_j \in \ker f = \operatorname{Span}\{u_1, \dots, u_k\}$. Suy ra tồn tại $a_1, \dots, a_k \in \mathbb{K}$ sao cho
+     $$\sum_{j=1}^{r} b_j v_j = \sum_{i=1}^{k} a_i u_i \iff \sum_{i=1}^{k} (-a_i) u_i + \sum_{j=1}^{r} b_j v_j = 0_V.$$
+     Vì $B = \{u_1, \dots, u_k, v_1, \dots, v_r\}$ là cơ sở của $V$ (độc lập tuyến tính), ta có $a_1 = \dots = a_k = 0$ và $b_1 = \dots = b_r = 0$.
+
+  Vậy $S$ là cơ sở của $\operatorname{Im} f$, kéo theo $\dim \operatorname{Im} f = r = n - k$, tức là
+  $$\dim \ker f + \dim \operatorname{Im} f = k + (n - k) = n = \dim V.$$
+
+</Proof>
+
+<Example>
+
+**Ví dụ 3.1 (Tìm cơ sở, số chiều của $\ker f$ và $\operatorname{Im} f$ và kiểm chứng Định lý số chiều).**
+
+**Đề bài.** Cho ánh xạ tuyến tính $f: \mathbb{R}^4 \to \mathbb{R}^3$ xác định bởi
+$$f(x_1, x_2, x_3, x_4) = (x_1 + 2x_2 - x_3 + x_4,\; 2x_1 + 4x_2 - x_3 + 3x_4,\; x_1 + 2x_2 + x_3 + 3x_4).$$
+Tìm một cơ sở và số chiều của $\ker f$ và $\operatorname{Im} f$, đồng thời kiểm chứng đẳng thức $\dim \mathbb{R}^4 = \dim \ker f + \dim \operatorname{Im} f$.
+
+**Lời giải.**
+
+**Bước 1 (Tìm cơ sở và số chiều của $\ker f$).** Một vectơ $x = (x_1, x_2, x_3, x_4) \in \ker f$ khi và chỉ khi $f(x) = (0, 0, 0)$, tức là nghiệm của hệ phương trình tuyến tính thuần nhất:
+$$
+\left\{
+\begin{aligned}
+x_1 + 2x_2 - x_3 + x_4 &= 0, \\
+2x_1 + 4x_2 - x_3 + 3x_4 &= 0, \\
+x_1 + 2x_2 + x_3 + 3x_4 &= 0.
+\end{aligned}
+\right.
+$$
+Biến đổi sơ cấp trên dòng ma trận hệ số $A$:
+$$
+\begin{aligned}
+A = \begin{bmatrix} 1 & 2 & -1 & 1 \\ 2 & 4 & -1 & 3 \\ 1 & 2 & 1 & 3 \end{bmatrix}
+&\xrightarrow{\substack{d_2 \to d_2 - 2d_1 \\ d_3 \to d_3 - d_1}}
+\begin{bmatrix} 1 & 2 & -1 & 1 \\ 0 & 0 & 1 & 1 \\ 0 & 0 & 2 & 2 \end{bmatrix}
+\xrightarrow{d_3 \to d_3 - 2d_2}
+\begin{bmatrix} 1 & 2 & -1 & 1 \\ 0 & 0 & 1 & 1 \\ 0 & 0 & 0 & 0 \end{bmatrix}.
+\end{aligned}
+$$
+Suy ra $\operatorname{rank}(A) = 2$ và hệ tương đương với
+$$
+\left\{
+\begin{aligned}
+x_1 + 2x_2 - x_3 + x_4 &= 0, \\
+x_3 + x_4 &= 0.
+\end{aligned}
+\right.
+$$
+Đặt các ẩn tự do $x_2 = s \in \mathbb{R}$, $x_4 = t \in \mathbb{R}$, ta giải được $x_3 = -t$ và $x_1 = -2s + x_3 - x_4 = -2s - 2t$. Vậy
+$$x = (-2s - 2t,\; s,\; -t,\; t) = s(-2, 1, 0, 0) + t(-2, 0, -1, 1), \quad s, t \in \mathbb{R}.$$
+Cho lần lượt $(s, t) = (1, 0)$ và $(s, t) = (0, 1)$, ta thu được một cơ sở của $\ker f$ là
+$$B_{\ker} = \{(-2, 1, 0, 0),\; (-2, 0, -1, 1)\}, \qquad \dim \ker f = 2.$$
+*(Kiểm tra ngược: $f(-2, 1, 0, 0) = (0, 0, 0)$ và $f(-2, 0, -1, 1) = (0, 0, 0)$, hai vectơ độc lập tuyến tính.)*
+
+**Bước 2 (Tìm cơ sở và số chiều của $\operatorname{Im} f$).** Gọi $\{e_1, e_2, e_3, e_4\}$ là cơ sở chính tắc của $\mathbb{R}^4$. Khi đó
+$$\operatorname{Im} f = \operatorname{Span}\{f(e_1), f(e_2), f(e_3), f(e_4)\},$$
+trong đó $f(e_1) = (1, 2, 1)$, $f(e_2) = (2, 4, 2)$, $f(e_3) = (-1, -1, 1)$, $f(e_4) = (1, 3, 3)$.
+Xếp các vectơ này thành các dòng của ma trận $A^T$ và đưa về bậc thang:
+$$
+\begin{aligned}
+A^T = \begin{bmatrix} 1 & 2 & 1 \\ 2 & 4 & 2 \\ -1 & -1 & 1 \\ 1 & 3 & 3 \end{bmatrix}
+&\xrightarrow{\substack{d_2 \to d_2 - 2d_1 \\ d_3 \to d_3 + d_1 \\ d_4 \to d_4 - d_1}}
+\begin{bmatrix} 1 & 2 & 1 \\ 0 & 0 & 0 \\ 0 & 1 & 2 \\ 0 & 1 & 2 \end{bmatrix}
+\xrightarrow{\substack{d_2 \leftrightarrow d_3 \\ d_4 \to d_4 - d_2}}
+\begin{bmatrix} 1 & 2 & 1 \\ 0 & 1 & 2 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{bmatrix}.
+\end{aligned}
+$$
+Suy ra $\dim \operatorname{Im} f = \operatorname{rank}(f) = 2$. Một cơ sở của $\operatorname{Im} f$ là các dòng khác không của ma trận bậc thang:
+$$B_{\operatorname{Im}} = \{(1, 2, 1),\; (0, 1, 2)\}$$
+(hoặc chọn hai vectơ gốc ứng với hai dòng chốt là $\{f(e_1), f(e_3)\} = \{(1, 2, 1),\; (-1, -1, 1)\}$).
+
+**Bước 3 (Kiểm chứng Định lý số chiều).** Ta có $\dim \ker f + \dim \operatorname{Im} f = 2 + 2 = 4 = \dim \mathbb{R}^4$, khớp hoàn toàn với Định lý 3.2.
+
+</Example>
+
+## 4. Đơn cấu, Toàn cấu và Đẳng cấu
+
+### 4.1. Khái niệm đơn cấu, toàn cấu, đẳng cấu
+
+<Definition>
+
+**Định nghĩa 4.1 (Đơn cấu, toàn cấu, đẳng cấu và tự đẳng cấu).** Cho $V, W$ là hai $\mathbb{K}$-không gian vectơ và $f: V \to W$ là một ánh xạ tuyến tính. Khi đó:
+1. $f$ được gọi là **đơn cấu** nếu $f$ là đơn ánh.
+2. $f$ được gọi là **toàn cấu** nếu $f$ là toàn ánh.
+3. $f$ được gọi là **đẳng cấu** nếu $f$ là song ánh (vừa là đơn cấu vừa là toàn cấu).
+4. Khi $V = W$, một đẳng cấu $f: V \to V$ còn được gọi là một **tự đẳng cấu** của $V$.
+
+</Definition>
+
+### 4.2. Các tiêu chuẩn tương đương của đơn cấu, toàn cấu và đẳng cấu
+
+<Theorem>
+
+**Định lý 4.1 (Tiêu chuẩn đơn cấu).** Cho ánh xạ tuyến tính $f: V \to W$. Các mệnh đề sau là tương đương:
+- (i) $f$ là đơn cấu;
+- (ii) $\ker f = \{0_V\}$;
+- (iii) $f$ biến mọi họ vectơ độc lập tuyến tính trong $V$ thành một họ vectơ độc lập tuyến tính trong $W$;
+- (iv) $f$ giữ nguyên hạng của mọi họ hữu hạn vectơ trong $V$, tức là $\operatorname{rank}\{f(u_1), \dots, f(u_m)\} = \operatorname{rank}\{u_1, \dots, u_m\}$;
+- (v) $f$ giữ nguyên số chiều của mọi không gian con hữu hạn chiều $X$ của $V$, tức là $\dim f(X) = \dim X$.
+
+Nếu $V$ là không gian vectơ hữu hạn chiều ($\dim V \lt \infty$), các mệnh đề trên còn tương đương với:
+- (vi) $\operatorname{rank}(f) = \dim V$.
+
+</Theorem>
+
+<Proof>
+
+Ta chứng minh theo vòng tròn (i) $\implies$ (ii) $\implies$ (iii) $\implies$ (iv) $\implies$ (v) $\implies$ (i), và khi $\dim V \lt \infty$ chứng minh thêm (v) $\implies$ (vi) (chiều (vi) $\implies$ (i) được triển khai chi tiết tại **Bài tập 3**).
+
+- **(i) $\implies$ (ii):** Lấy $x \in \ker f$. Khi đó $f(x) = 0_W = f(0_V)$. Vì $f$ là đơn cấu nên $x = 0_V$. Vậy $\ker f = \{0_V\}$.
+
+- **(ii) $\implies$ (iii):** Giả sử $\{u_1, u_2, \dots, u_m\}$ là một họ vectơ độc lập tuyến tính trong $V$. Xét hệ thức
+  $$k_1 f(u_1) + k_2 f(u_2) + \dots + k_m f(u_m) = 0_W \quad (k_1, \dots, k_m \in \mathbb{K}).$$
+  Nhờ tính tuyến tính của $f$, hệ thức trên viết lại thành $f(k_1 u_1 + k_2 u_2 + \dots + k_m u_m) = 0_W$, suy ra $k_1 u_1 + \dots + k_m u_m \in \ker f = \{0_V\}$, tức là $k_1 u_1 + \dots + k_m u_m = 0_V$. Do $\{u_1, \dots, u_m\}$ độc lập tuyến tính nên $k_1 = k_2 = \dots = k_m = 0$. Vậy $\{f(u_1), \dots, f(u_m)\}$ độc lập tuyến tính trong $W$.
+
+- **(iii) $\implies$ (iv):** Xét họ hữu hạn vectơ $\{u_1, \dots, u_m\} \subset V$. Theo Định lý 2.1 (mục 3), ta luôn có
+  $$\operatorname{rank}\{f(u_1), \dots, f(u_m)\} \le \operatorname{rank}\{u_1, \dots, u_m\}.$$
+  Mặt khác, gọi $\{u_{i_1}, \dots, u_{i_r}\}$ là một họ con độc lập tuyến tính tối đại của $\{u_1, \dots, u_m\}$ (với $r = \operatorname{rank}\{u_1, \dots, u_m\}$). Theo (iii), họ $\{f(u_{i_1}), \dots, f(u_{i_r})\}$ độc lập tuyến tính trong $W$. Do đó
+  $$\operatorname{rank}\{f(u_1), \dots, f(u_m)\} \ge r = \operatorname{rank}\{u_1, \dots, u_m\}.$$
+  Kết hợp hai bất đẳng thức, ta có $\operatorname{rank}\{f(u_1), \dots, f(u_m)\} = \operatorname{rank}\{u_1, \dots, u_m\}$.
+
+- **(iv) $\implies$ (v):** Cho $X$ là không gian con hữu hạn chiều của $V$. Nếu $X = \{0_V\}$ thì $f(X) = \{0_W\}$ và $\dim X = \dim f(X) = 0$. Nếu $\dim X \ge 1$, gọi $U = \{u_1, \dots, u_d\}$ là một cơ sở của $X$. Khi đó $X = \operatorname{Span}(U)$, nên theo Định lý 2.1 (mục 4) ta có $f(X) = \operatorname{Span}\big(f(U)\big)$. Do đó
+  $$\dim X = \operatorname{rank}(U) = \operatorname{rank}\big(f(U)\big) = \dim f(X).$$
+
+- **(v) $\implies$ (i):** Lấy hai vectơ tùy ý $u, v \in V$ thỏa mãn $f(u) = f(v)$. Ta cần chứng minh $u = v$.
+  - Trước hết, với mọi $w \in V \setminus \{0_V\}$, đặt $X_w = \operatorname{Span}\{w\}$ thì $\dim X_w = 1$. Theo (v), $\dim f(X_w) = \dim \operatorname{Span}\{f(w)\} = 1$, suy ra $f(w) \neq 0_W$.
+  - Nếu $u = 0_V$ thì $f(v) = f(0_V) = 0_W$, suy ra $v = 0_V = u$ (vì mọi vectơ khác không đều có ảnh khác không).
+  - Nếu $u \neq 0_V$ thì $f(u) \neq 0_W$. Xét không gian con $X = \operatorname{Span}\{u, v\}$ của $V$. Theo (v) và giả thiết $f(u) = f(v)$, ta có
+    $$\operatorname{rank}\{u, v\} = \dim X = \dim f(X) = \operatorname{rank}\{f(u), f(v)\} = \operatorname{rank}\{f(u)\} = 1.$$
+    Vì $u \neq 0_V$ và $\operatorname{rank}\{u, v\} = 1$, tồn tại $k \in \mathbb{K}$ sao cho $v = ku$. Khi đó
+    $$f(u) = f(v) = f(ku) = k f(u) \implies (1 - k)f(u) = 0_W.$$
+    Vì $f(u) \neq 0_W$ nên $1 - k = 0 \implies k = 1 \implies v = u$. Vậy $f$ là đơn cấu.
+
+- **Trường hợp $\dim V \lt \infty$, (v) $\implies$ (vi):** Áp dụng (v) cho không gian con $X = V$ của chính $V$, ta thu được
+  $$\operatorname{rank}(f) = \dim \operatorname{Im} f = \dim f(V) = \dim V.$$
+
+</Proof>
+
+<Theorem>
+
+**Định lý 4.2 (Tiêu chuẩn toàn cấu).** Cho ánh xạ tuyến tính $f: V \to W$. Các mệnh đề sau là tương đương:
+- (i) $f$ là toàn cấu;
+- (ii) $\operatorname{Im} f = W$;
+- (iii) $\operatorname{rank}(f) = \dim W$ (trong trường hợp $\dim W \lt \infty$);
+- (iv) $f$ biến mọi hệ sinh của $V$ thành một hệ sinh của $W$.
+
+</Theorem>
+
+*(Chứng minh chi tiết của Định lý 4.2 được triển khai trọn vẹn tại **Bài tập 4** ở Mục 5.)*
+
+<Theorem>
+
+**Hệ quả 4.1 (Tiêu chuẩn đẳng cấu giữa hai không gian cùng số chiều hữu hạn và ánh xạ ngược).**
+1. Cho ánh xạ tuyến tính $f: V \to W$ với $\dim V = \dim W = n \lt \infty$. Khi đó ba mệnh đề sau tương đương:
+   - (i) $f$ là đơn cấu;
+   - (ii) $f$ là toàn cấu;
+   - (iii) $f$ là đẳng cấu.
+2. Nếu $f: V \to W$ là một đẳng cấu tuyến tính thì ánh xạ ngược $f^{-1}: W \to V$ cũng là một đẳng cấu tuyến tính.
+
+</Theorem>
+
+<Proof>
+
+1. Nhờ Định lý số chiều (Định lý 3.2), Định lý 4.1 và Định lý 4.2, khi $\dim V = \dim W = n \lt \infty$, ta có chuỗi tương đương:
+   $$f \text{ là đơn cấu} \iff \dim \ker f = 0 \iff \operatorname{rank}(f) = \dim V = n = \dim W \iff f \text{ là toàn cấu}.$$
+   Vì đẳng cấu là ánh xạ tuyến tính vừa đơn cấu vừa toàn cấu, ta suy ra (i) $\iff$ (ii) $\iff$ (iii).
+
+2. Vì $f$ là song ánh nên ánh xạ ngược $f^{-1}: W \to V$ tồn tại và là song ánh. Ta chỉ cần kiểm tra tính tuyến tính của $f^{-1}$. Lấy tùy ý $y_1, y_2 \in W$ và $k, l \in \mathbb{K}$. Đặt $x_1 = f^{-1}(y_1)$ và $x_2 = f^{-1}(y_2)$, tức là $f(x_1) = y_1$ và $f(x_2) = y_2$. Khi đó
+   $$f(k x_1 + l x_2) = k f(x_1) + l f(x_2) = k y_1 + l y_2.$$
+   Tác động $f^{-1}$ lên hai vế ta được
+   $$f^{-1}(k y_1 + l y_2) = k x_1 + l x_2 = k f^{-1}(y_1) + l f^{-1}(y_2).$$
+   Vậy $f^{-1}$ là ánh xạ tuyến tính, do đó là một đẳng cấu.
+
+</Proof>
+
+### 4.3. Sự đẳng cấu giữa các không gian vectơ hữu hạn chiều
+
+<Definition>
+
+**Định nghĩa 4.2 (Hai không gian vectơ đẳng cấu).** Hai $\mathbb{K}$-không gian vectơ $U$ và $V$ được gọi là **đẳng cấu** với nhau, ký hiệu $U \cong V$, nếu tồn tại một đẳng cấu tuyến tính $f: U \to V$.
+
+</Definition>
+
+<Theorem>
+
+**Định lý 4.3 (Phân loại không gian vectơ hữu hạn chiều theo số chiều).** Hai $\mathbb{K}$-không gian vectơ hữu hạn chiều $U$ và $V$ đẳng cấu với nhau khi và chỉ khi chúng có cùng số chiều:
+$$U \cong V \iff \dim U = \dim V.$$
+Đặc biệt, mọi $\mathbb{K}$-không gian vectơ $n$ chiều đều đẳng cấu với không gian tọa độ $\mathbb{K}^n$.
+
+</Theorem>
+
+*(Chứng minh chi tiết của Định lý 4.3 được triển khai trọn vẹn tại **Bài tập 5** ở Mục 5.)*
+
+<Example>
+
+**Ví dụ 4.1 (Xét tính đơn cấu, toàn cấu và đẳng cấu).**
+
+**Đề bài.** Xét tính đơn cấu, toàn cấu và đẳng cấu của hai ánh xạ tuyến tính sau:
+1. $\varphi: \mathbb{R}^2 \to \mathbb{R}^3$, $\varphi(x, y) = (x, x + y, x - y)$ (Ví dụ 1.2);
+2. $f: \mathbb{R}^3 \to \mathbb{R}^3$, $f(x_1, x_2, x_3) = (x_1 - x_2 + x_3,\; x_1 + x_2 - x_3,\; 2x_1 + x_2 + x_3)$ (Ví dụ 2.1).
+
+**Lời giải.**
+1. Xét $\varphi: \mathbb{R}^2 \to \mathbb{R}^3$:
+   - *Tìm $\ker \varphi$:* $(x, y) \in \ker \varphi \iff (x, x + y, x - y) = (0, 0, 0) \iff x = 0,\; y = 0$. Do đó $\ker \varphi = \{(0, 0)\}$, suy ra $\varphi$ **là đơn cấu** (theo Định lý 4.1).
+   - *Xét toàn cấu:* Theo Định lý số chiều, $\operatorname{rank}(\varphi) = \dim \mathbb{R}^2 - \dim \ker \varphi = 2 - 0 = 2 \lt 3 = \dim \mathbb{R}^3$. Theo Định lý 4.2, $\varphi$ **không là toàn cấu**, nên cũng **không là đẳng cấu**.
+   *(Cơ sở của $\operatorname{Im} \varphi$ là $\{\varphi(1, 0), \varphi(0, 1)\} = \{(1, 1, 1), (0, 1, -1)\}$.)*
+
+2. Xét $f: \mathbb{R}^3 \to \mathbb{R}^3$:
+   - *Tìm $\ker f$:* Xét hệ $f(x_1, x_2, x_3) = (0, 0, 0)$, có ma trận hệ số
+     $$A = \begin{bmatrix} 1 & -1 & 1 \\ 1 & 1 & -1 \\ 2 & 1 & 1 \end{bmatrix}.$$
+     Tính định thức:
+     $$\det(A) = 1(1 + 1) - (-1)(1 + 2) + 1(1 - 2) = 2 + 3 - 1 = 4 \neq 0.$$
+     Hệ thuần nhất $A [x] = 0$ chỉ có nghiệm tầm thường $x_1 = x_2 = x_3 = 0$, nên $\ker f = \{(0, 0, 0)\}$.
+   - Do đó $f$ là đơn cấu. Vì $\dim \mathbb{R}^3 = \dim \mathbb{R}^3 = 3$, theo Hệ quả 4.1, $f$ đồng thời là **đơn cấu, toàn cấu và đẳng cấu** (tự đẳng cấu của $\mathbb{R}^3$).
+
+</Example>
+
+## 5. Bài tập
+
+<Exercise>
+
+**Bài tập 1.**
+
+**Đề bài.** Chứng minh các ánh xạ sau từ $\mathbb{R}^2$ vào $\mathbb{R}^3$ không phải là ánh xạ tuyến tính:
+1. $\psi: \mathbb{R}^2 \to \mathbb{R}^3$, $(x, y) \mapsto (x, x + y, 2)$;
+2. $h: \mathbb{R}^2 \to \mathbb{R}^3$, $(x, y) \mapsto (x, x + y, xy)$.
+
+**Gợi ý.** Với $\psi$, kiểm tra điều kiện cần $\psi(0, 0) = (0, 0, 0)$. Với $h$, mặc dù $h(0, 0) = (0, 0, 0)$, thành phần thứ ba là tích $xy$ có bậc hai nên sẽ vi phạm tính thuần nhất $h(k u) = k h(u)$ (hoặc tính cộng tính) với một vectơ cụ thể.
+
+**Lời giải.**
+1. Xét $\psi(x, y) = (x, x + y, 2)$. Tại vectơ không $(0, 0) \in \mathbb{R}^2$, ta có
+   $$\psi(0, 0) = (0, 0, 2) \neq (0, 0, 0).$$
+   Theo Mệnh đề 1.1, $\psi$ không phải là ánh xạ tuyến tính.
+2. Xét $h(x, y) = (x, x + y, xy)$. Chọn $u = (1, 1) \in \mathbb{R}^2$ và $k = 2 \in \mathbb{R}$. Ta tính:
+   $$
+   \begin{aligned}
+   h(2u) &= h(2, 2) = (2, 4, 4), \\
+   2h(u) &= 2h(1, 1) = 2(1, 2, 1) = (2, 4, 2).
+   \end{aligned}
+   $$
+   Vì $h(2u) \neq 2h(u)$ nên $h$ không thỏa mãn điều kiện bảo toàn phép nhân vô hướng. Vậy $h$ không phải là ánh xạ tuyến tính.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 2.**
+
+**Đề bài.** Cho ánh xạ tuyến tính $f: V \to W$, $X$ là không gian vectơ con của $V$ và $Y$ là không gian vectơ con của $W$. Chứng minh rằng:
+1. $f(X)$ là không gian vectơ con của $W$;
+2. $f^{-1}(Y)$ là không gian vectơ con của $V$;
+3. Từ đó suy ra $\ker f$ là không gian con của $V$ và $\operatorname{Im} f$ là không gian con của $W$.
+
+**Gợi ý.** Áp dụng tiêu chuẩn không gian vectơ con: một tập con $S$ khác rỗng (chẳng hạn chứa vectơ không) đóng kín với phép lấy tổ hợp tuyến tính $k w_1 + l w_2 \in S$ với mọi $w_1, w_2 \in S$ và $k, l \in \mathbb{K}$.
+
+**Lời giải.**
+1. *Chứng minh $f(X)$ là không gian con của $W$:*
+   - Vì $X$ là không gian con của $V$ nên $0_V \in X$, suy ra $0_W = f(0_V) \in f(X)$. Do đó $f(X) \neq \emptyset$.
+   - Lấy tùy ý $w_1, w_2 \in f(X)$ và $k, l \in \mathbb{K}$. Theo định nghĩa ảnh, tồn tại $x_1, x_2 \in X$ sao cho $w_1 = f(x_1)$ và $w_2 = f(x_2)$. Do $X$ là không gian con của $V$, ta có $k x_1 + l x_2 \in X$. Nhờ tính tuyến tính của $f$:
+     $$k w_1 + l w_2 = k f(x_1) + l f(x_2) = f(k x_1 + l x_2) \in f(X).$$
+   Vậy $f(X)$ là không gian vectơ con của $W$.
+
+2. *Chứng minh $f^{-1}(Y)$ là không gian con của $V$:*
+   - Vì $Y$ là không gian con của $W$ nên $0_W \in Y$. Do $f(0_V) = 0_W \in Y$, ta có $0_V \in f^{-1}(Y)$, suy ra $f^{-1}(Y) \neq \emptyset$.
+   - Lấy tùy ý $u_1, u_2 \in f^{-1}(Y)$ và $k, l \in \mathbb{K}$. Khi đó $f(u_1) \in Y$ và $f(u_2) \in Y$. Vì $Y$ là không gian con của $W$ và $f$ tuyến tính, ta có
+     $$f(k u_1 + l u_2) = k f(u_1) + l f(u_2) \in Y \implies k u_1 + l u_2 \in f^{-1}(Y).$$
+   Vậy $f^{-1}(Y)$ là không gian vectơ con của $V$.
+
+3. Chọn $Y = \{0_W\}$ (là không gian con của $W$) thì $\ker f = f^{-1}(\{0_W\})$ là không gian con của $V$. Chọn $X = V$ (là không gian con của $V$) thì $\operatorname{Im} f = f(V)$ là không gian con của $W$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 3.**
+
+**Đề bài.** Cho $V$ là $\mathbb{K}$-không gian vectơ hữu hạn chiều và $f: V \to W$ là ánh xạ tuyến tính thỏa mãn $\operatorname{rank}(f) = \dim V$. Chứng minh $f$ là đơn cấu (chiều (vi) $\implies$ (i) của Định lý 4.1).
+
+**Gợi ý.** Sử dụng Định lý số chiều $\dim V = \dim \ker f + \operatorname{rank}(f)$ để suy ra $\dim \ker f = 0$.
+
+**Lời giải.**
+Vì $V$ hữu hạn chiều, theo Định lý 3.2 (Định lý số chiều) ta có
+$$\dim V = \dim \ker f + \dim \operatorname{Im} f = \dim \ker f + \operatorname{rank}(f).$$
+Thay giả thiết $\operatorname{rank}(f) = \dim V$ vào đẳng thức trên, ta được
+$$\dim \ker f = \dim V - \operatorname{rank}(f) = 0.$$
+Không gian vectơ con duy nhất có số chiều bằng $0$ là không gian tầm thường, nên $\ker f = \{0_V\}$.
+
+Lấy tùy ý $u, v \in V$ thỏa mãn $f(u) = f(v)$. Khi đó $f(u - v) = f(u) - f(v) = 0_W$, suy ra $u - v \in \ker f = \{0_V\}$, tức là $u = v$. Vậy $f$ là đơn cấu.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 4.**
+
+**Đề bài.** Cho ánh xạ tuyến tính $f: V \to W$. Chứng minh các mệnh đề sau tương đương (Định lý 4.2):
+- (i) $f$ là toàn cấu;
+- (ii) $\operatorname{Im} f = W$;
+- (iii) $\operatorname{rank}(f) = \dim W$ (khi $\dim W \lt \infty$);
+- (iv) $f$ biến mọi hệ sinh của $V$ thành một hệ sinh của $W$.
+
+**Gợi ý.** Chứng minh (i) $\iff$ (ii) trực tiếp từ định nghĩa; dùng tính chất không gian con có cùng số chiều hữu hạn cho (ii) $\iff$ (iii); và dùng $f(\operatorname{Span}(S)) = \operatorname{Span}(f(S))$ cho (ii) $\iff$ (iv).
+
+**Lời giải.**
+- **(i) $\iff$ (ii):** Theo định nghĩa, $f$ là toàn cấu khi và chỉ khi mọi $y \in W$ đều tồn tại $x \in V$ sao cho $y = f(x)$, nghĩa là $W \subseteq \operatorname{Im} f$. Vì ta luôn có $\operatorname{Im} f \subseteq W$, điều kiện này tương đương với $\operatorname{Im} f = W$.
+
+- **(ii) $\iff$ (iii) (khi $\dim W \lt \infty$):**
+  - Nếu $\operatorname{Im} f = W$ thì hiển nhiên $\operatorname{rank}(f) = \dim \operatorname{Im} f = \dim W$.
+  - Ngược lại, giả sử $\operatorname{rank}(f) = \dim \operatorname{Im} f = \dim W \lt \infty$. Vì $\operatorname{Im} f$ là không gian con của không gian hữu hạn chiều $W$ và có cùng số chiều với $W$, mọi cơ sở của $\operatorname{Im} f$ đều gồm $\dim W$ vectơ độc lập tuyến tính trong $W$, do đó cũng là cơ sở của $W$. Suy ra $\operatorname{Im} f = W$.
+
+- **(ii) $\iff$ (iv):**
+  - *(ii) $\implies$ (iv):* Giả sử $\operatorname{Im} f = W$ và $S$ là một hệ sinh bất kỳ của $V$ (tức mọi $x \in V$ là tổ hợp tuyến tính hữu hạn của các phần tử thuộc $S$). Lấy tùy ý $y \in W = \operatorname{Im} f$, tồn tại $x \in V$ sao cho $y = f(x)$. Viết $x = \sum_{i=1}^{m} k_i s_i$ với $s_i \in S$ và $k_i \in \mathbb{K}$, ta được
+    $$y = f(x) = \sum_{i=1}^{m} k_i f(s_i) \in \operatorname{Span}\big(f(S)\big).$$
+    Vậy $f(S)$ là một hệ sinh của $W$.
+  - *(iv) $\implies$ (ii):* Tập $S = V$ hiển nhiên là một hệ sinh của $V$. Áp dụng (iv) cho $S = V$, ta có $f(V) = \operatorname{Im} f$ là hệ sinh của $W$. Mà $\operatorname{Im} f$ đã là một không gian con của $W$, nên $\operatorname{Im} f = \operatorname{Span}(\operatorname{Im} f) = W$.
+
+Vậy cả bốn mệnh đề đều tương đương.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 5.**
+
+**Đề bài.**
+1. Chứng minh hai $\mathbb{K}$-không gian vectơ hữu hạn chiều $U$ và $V$ đẳng cấu với nhau khi và chỉ khi $\dim U = \dim V$ (Định lý 4.3).
+2. Áp dụng kết quả trên, chứng minh $\mathbb{R}_n[x] \cong \mathbb{R}^{n+1}$ và chỉ rõ một đẳng cấu tường minh từ $\mathbb{R}_n[x]$ vào $\mathbb{R}^{n+1}$.
+
+**Gợi ý.** Chiều thuận dùng Định lý 4.1 và 4.2 (hoặc Hệ quả 4.1). Chiều đảo chọn cơ sở $E = \{e_1, \dots, e_n\}$ của $U$ và $B = \{u_1, \dots, u_n\}$ của $V$, rồi áp dụng Định lý 2.2 xây dựng $f$ biến $e_i \mapsto u_i$.
+
+**Lời giải.**
+1. *Chiều thuận ($\implies$):* Giả sử $U \cong V$, tức là tồn tại một đẳng cấu tuyến tính $f: U \to V$. Vì $f$ vừa là đơn cấu vừa là toàn cấu, theo Định lý 4.1 và Định lý 4.2 ta có
+   $$\dim U = \operatorname{rank}(f) = \dim V.$$
+   *Chiều đảo ($\impliedby$):* Giả sử $\dim U = \dim V = n \lt \infty$.
+   - Nếu $n = 0$ thì $U = \{0_U\}$ và $V = \{0_V\}$, ánh xạ không $f: 0_U \mapsto 0_V$ hiển nhiên là một đẳng cấu.
+   - Nếu $n \ge 1$, gọi $E = \{e_1, \dots, e_n\}$ là một cơ sở của $U$ và $B = \{u_1, \dots, u_n\}$ là một cơ sở của $V$. Theo Định lý 2.2, tồn tại duy nhất ánh xạ tuyến tính $f: U \to V$ sao cho $f(e_i) = u_i$ với mọi $i = 1, \dots, n$.
+   - Ta kiểm tra $\ker f = \{0_U\}$: với mọi $x = \sum_{i=1}^{n} x_i e_i \in \ker f$, ta có
+     $$0_V = f(x) = \sum_{i=1}^{n} x_i f(e_i) = \sum_{i=1}^{n} x_i u_i.$$
+     Do $B = \{u_1, \dots, u_n\}$ độc lập tuyến tính nên $x_1 = \dots = x_n = 0$, suy ra $x = 0_U$.
+   - Vậy $f$ là đơn cấu. Vì $\dim U = \dim V = n$, theo Hệ quả 4.1, $f$ là một đẳng cấu, do đó $U \cong V$.
+
+2. Không gian $\mathbb{R}_n[x]$ có cơ sở chính tắc $\{1, x, x^2, \dots, x^n\}$ nên $\dim \mathbb{R}_n[x] = n + 1 = \dim \mathbb{R}^{n+1}$, suy ra $\mathbb{R}_n[x] \cong \mathbb{R}^{n+1}$. Một đẳng cấu tường minh là ánh xạ tọa độ:
+   $$\Phi: \mathbb{R}_n[x] \to \mathbb{R}^{n+1}, \qquad a_0 + a_1 x + \dots + a_n x^n \mapsto (a_0, a_1, \dots, a_n).$$
+   Ánh xạ $\Phi$ hiển nhiên tuyến tính và biến cơ sở chính tắc $\{1, x, \dots, x^n\}$ thành cơ sở chính tắc $\{e_1, e_2, \dots, e_{n+1}\}$ của $\mathbb{R}^{n+1}$, nên là một đẳng cấu.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 6.**
+
+**Đề bài.** Trong các ánh xạ sau, ánh xạ nào là ánh xạ tuyến tính?
+- (a) $f: \mathbb{R}^3 \to \mathbb{R}^2$, $(x_1, x_2, x_3) \mapsto (2x_1 + x_2,\; x_2 - x_3)$;
+- (b) $g: \mathbb{R}^3 \to \mathbb{R}^3$, $(x_1, x_2, x_3) \mapsto (x_1 + x_2,\; x_2 + x_3,\; x_3 + x_1)$;
+- (c) $h: \mathbb{R}^3 \to \mathbb{R}^3$, $(x_1, x_2, x_3) \mapsto (x_1 - x_2,\; x_2 + 2,\; x_3 - x_1)$;
+- (d) $k: \mathbb{R}^3 \to \mathbb{R}^3$, $(x_1, x_2, x_3) \mapsto (x_1 + x_2,\; x_2 - x_3,\; 1)$.
+
+**Gợi ý.** Kiểm tra điều kiện cần ảnh của vectơ không $(0, 0, 0)$ trước để loại nhanh (c) và (d); dùng tiêu chuẩn gộp Mệnh đề 1.1 để chứng minh (a) và (b).
+
+**Lời giải.**
+Xét hai vectơ tùy ý $x = (x_1, x_2, x_3)$, $y = (y_1, y_2, y_3) \in \mathbb{R}^3$ và hai số thực $\alpha, \beta \in \mathbb{R}$. Ta có $\alpha x + \beta y = (\alpha x_1 + \beta y_1,\; \alpha x_2 + \beta y_2,\; \alpha x_3 + \beta y_3)$.
+
+- **(a) $f$ là ánh xạ tuyến tính.** Thật vậy:
+  $$
+  \begin{aligned}
+  f(\alpha x + \beta y) &= \big(2(\alpha x_1 + \beta y_1) + (\alpha x_2 + \beta y_2),\; (\alpha x_2 + \beta y_2) - (\alpha x_3 + \beta y_3)\big) \\
+  &= \alpha(2x_1 + x_2,\; x_2 - x_3) + \beta(2y_1 + y_2,\; y_2 - y_3) \\
+  &= \alpha f(x) + \beta f(y).
+  \end{aligned}
+  $$
+
+- **(b) $g$ là ánh xạ tuyến tính.** Thật vậy:
+  $$
+  \begin{aligned}
+  g(\alpha x + \beta y) &= \big((\alpha x_1 + \beta y_1) + (\alpha x_2 + \beta y_2),\; (\alpha x_2 + \beta y_2) + (\alpha x_3 + \beta y_3),\; (\alpha x_3 + \beta y_3) + (\alpha x_1 + \beta y_1)\big) \\
+  &= \alpha(x_1 + x_2,\; x_2 + x_3,\; x_3 + x_1) + \beta(y_1 + y_2,\; y_2 + y_3,\; y_3 + y_1) \\
+  &= \alpha g(x) + \beta g(y).
+  \end{aligned}
+  $$
+
+- **(c) $h$ không là ánh xạ tuyến tính.** Ta có $h(0, 0, 0) = (0, 2, 0) \neq (0, 0, 0)$, vi phạm Mệnh đề 1.1.
+
+- **(d) $k$ không là ánh xạ tuyến tính.** Ta có $k(0, 0, 0) = (0, 0, 1) \neq (0, 0, 0)$, vi phạm Mệnh đề 1.1.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 7.**
+
+**Đề bài.** Chứng minh các ánh xạ sau đều là ánh xạ tuyến tính:
+- (a) $\varphi: \mathbb{R}_n[x] \to \mathbb{R}_n[x]$, $p(x) \mapsto p'(x)$;
+- (b) $\psi_1: \mathbb{R}_n[x] \to \mathbb{R}_n[x]$, $p(x) \mapsto \int_0^1 p(t)\,dt + 2p(x)$;
+- (c) $\psi_2: \mathbb{R}_n[x] \to \mathbb{R}_{n+1}[x]$, $p(x) \mapsto x p(x)$;
+- (d) $\omega: M_n(\mathbb{K}) \to M_n(\mathbb{K})$, $N \mapsto ANB$ (với $A, B \in M_n(\mathbb{K})$ cố định cho trước).
+
+**Gợi ý.** Trước hết kiểm tra ảnh của mỗi ánh xạ có rơi đúng vào tập đích hay không (bậc đa thức, cỡ ma trận), sau đó dùng tiêu chuẩn gộp Mệnh đề 1.1.
+
+**Lời giải.**
+- **(a)** Với mọi $p \in \mathbb{R}_n[x]$, đạo hàm $p'(x)$ là đa thức có bậc không vượt quá $n - 1 \lt n$ (hoặc là đa thức không), nên $\varphi(p) \in \mathbb{R}_n[x]$. Với mọi $p, q \in \mathbb{R}_n[x]$ và $\alpha, \beta \in \mathbb{R}$:
+  $$\varphi(\alpha p + \beta q)(x) = (\alpha p + \beta q)'(x) = \alpha p'(x) + \beta q'(x) = \big(\alpha \varphi(p) + \beta \varphi(q)\big)(x).$$
+  Vậy $\varphi$ là ánh xạ tuyến tính.
+
+- **(b)** Với mọi $p \in \mathbb{R}_n[x]$, giá trị $\int_0^1 p(t)\,dt$ là một hằng số thực (đa thức bậc $0$), nên $\psi_1(p)(x) = \int_0^1 p(t)\,dt + 2p(x) \in \mathbb{R}_n[x]$. Với mọi $p, q \in \mathbb{R}_n[x]$ và $\alpha, \beta \in \mathbb{R}$:
+  $$
+  \begin{aligned}
+  \psi_1(\alpha p + \beta q)(x) &= \int_0^1 \big(\alpha p(t) + \beta q(t)\big)\,dt + 2\big(\alpha p(x) + \beta q(x)\big) \\
+  &= \alpha\!\left(\int_0^1 p(t)\,dt + 2p(x)\right) + \beta\!\left(\int_0^1 q(t)\,dt + 2q(x)\right) \\
+  &= \big(\alpha \psi_1(p) + \beta \psi_1(q)\big)(x).
+  \end{aligned}
+  $$
+  Vậy $\psi_1$ là ánh xạ tuyến tính.
+
+- **(c)** Với mọi $p \in \mathbb{R}_n[x]$, đa thức $x p(x)$ có bậc không vượt quá $n + 1$, nên $\psi_2(p) \in \mathbb{R}_{n+1}[x]$. Với mọi $p, q \in \mathbb{R}_n[x]$ và $\alpha, \beta \in \mathbb{R}$:
+  $$\psi_2(\alpha p + \beta q)(x) = x\big(\alpha p(x) + \beta q(x)\big) = \alpha \big(x p(x)\big) + \beta \big(x q(x)\big) = \big(\alpha \psi_2(p) + \beta \psi_2(q)\big)(x).$$
+  Vậy $\psi_2$ là ánh xạ tuyến tính.
+
+- **(d)** Với mọi $N \in M_n(\mathbb{K})$, tích $ANB$ là ma trận vuông cấp $n$ trên $\mathbb{K}$, nên $\omega(N) \in M_n(\mathbb{K})$. Với mọi $N_1, N_2 \in M_n(\mathbb{K})$ và $\alpha, \beta \in \mathbb{K}$, sử dụng tính phân phối và kết hợp của phép nhân ma trận:
+  $$
+  \begin{aligned}
+  \omega(\alpha N_1 + \beta N_2) &= A(\alpha N_1 + \beta N_2)B = (\alpha A N_1 + \beta A N_2)B \\
+  &= \alpha(A N_1 B) + \beta(A N_2 B) = \alpha \omega(N_1) + \beta \omega(N_2).
+  \end{aligned}
+  $$
+  Vậy $\omega$ là ánh xạ tuyến tính.
+
+**Lưu ý đính chính:** Trên slide gốc, cả ý (f) và ý (g) đều ký hiệu cùng chữ cái $\psi$, đồng thời ý (f) viết $\int_0^1 p(x)\,dx + 2p(x)$ dùng trùng biến $x$. Ở đây đã phân biệt thành $\psi_1, \psi_2$ và đổi biến lấy tích phân thành $t$ để bảo đảm chặt chẽ toán học.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 8.**
+
+**Đề bài.** Với mỗi ánh xạ tuyến tính trong Bài tập 6 và Bài tập 7 dưới đây, hãy tìm một cơ sở và số chiều của hạt nhân và ảnh, kiểm chứng Định lý số chiều, rồi kết luận ánh xạ đó có là đơn cấu, toàn cấu, đẳng cấu hay không:
+- (a) $f: \mathbb{R}^3 \to \mathbb{R}^2$, $f(x_1, x_2, x_3) = (2x_1 + x_2,\; x_2 - x_3)$;
+- (b) $g: \mathbb{R}^3 \to \mathbb{R}^3$, $g(x_1, x_2, x_3) = (x_1 + x_2,\; x_2 + x_3,\; x_3 + x_1)$;
+- (c) $\varphi: \mathbb{R}_n[x] \to \mathbb{R}_n[x]$, $\varphi(p)(x) = p'(x)$ (với $n \ge 1$);
+- (d) $\psi_1: \mathbb{R}_n[x] \to \mathbb{R}_n[x]$, $\psi_1(p)(x) = \int_0^1 p(t)\,dt + 2p(x)$ (với $n \ge 0$);
+- (e) $\psi_2: \mathbb{R}_n[x] \to \mathbb{R}_{n+1}[x]$, $\psi_2(p)(x) = x p(x)$ (với $n \ge 0$).
+
+**Gợi ý.** Giải phương trình $T(u) = 0$ để tìm $\ker T$, tính ảnh của cơ sở chính tắc để tìm $\operatorname{Im} T$, và vận dụng Định lý 4.1, Định lý 4.2 cùng Hệ quả 4.1. Riêng với $\psi_1$, để giải $\psi_1(p) = 0$, hãy nhận xét $\int_0^1 p(t)\,dt$ là một hằng số.
+
+**Lời giải.**
+
+- **(a) $f: \mathbb{R}^3 \to \mathbb{R}^2$, $f(x_1, x_2, x_3) = (2x_1 + x_2,\; x_2 - x_3)$:**
+  - *Hạt nhân:* $(x_1, x_2, x_3) \in \ker f \iff \left\{ \begin{aligned} 2x_1 + x_2 &= 0 \\ x_2 - x_3 &= 0 \end{aligned} \right. \iff \left\{ \begin{aligned} x_1 &= -\tfrac{1}{2}t \\ x_2 &= t \\ x_3 &= t \end{aligned} \right.$ ($t \in \mathbb{R}$).
+    Chọn $t = 2$ (hoặc $t = 1$), ta thu được một cơ sở của $\ker f$ là $\{(-1, 2, 2)\}$ (hoặc $\{(-\tfrac{1}{2}, 1, 1)\}$), và $\dim \ker f = 1$.
+  - *Ảnh:* $\operatorname{Im} f = \operatorname{Span}\{f(e_1), f(e_2), f(e_3)\} = \operatorname{Span}\{(2, 0), (1, 1), (0, -1)\}$. Vì $\begin{vmatrix} 2 & 1 \\ 0 & 1 \end{vmatrix} = 2 \neq 0$, hai vectơ $(2, 0)$ và $(1, 1)$ độc lập tuyến tính trong $\mathbb{R}^2$, nên $\operatorname{Im} f = \mathbb{R}^2$, một cơ sở là $\{(2, 0), (1, 1)\}$ (hoặc cơ sở chính tắc $\{(1, 0), (0, 1)\}$), và $\dim \operatorname{Im} f = 2$.
+  - *Kiểm chứng:* $\dim \ker f + \dim \operatorname{Im} f = 1 + 2 = 3 = \dim \mathbb{R}^3$.
+  - *Kết luận:* Vì $\ker f \neq \{0\}$ nên $f$ **không đơn cấu**; vì $\operatorname{Im} f = \mathbb{R}^2$ nên $f$ **là toàn cấu**; do đó $f$ **không là đẳng cấu**.
+
+- **(b) $g: \mathbb{R}^3 \to \mathbb{R}^3$, $g(x_1, x_2, x_3) = (x_1 + x_2,\; x_2 + x_3,\; x_3 + x_1)$:**
+  - *Hạt nhân:* Xét hệ $g(x_1, x_2, x_3) = (0, 0, 0)$ với ma trận hệ số $A = \begin{bmatrix} 1 & 1 & 0 \\ 0 & 1 & 1 \\ 1 & 0 & 1 \end{bmatrix}$. Ta có
+    $$\det(A) = 1(1 - 0) - 1(0 - 1) + 0 = 2 \neq 0.$$
+    Do đó hệ chỉ có nghiệm tầm thường $(0, 0, 0)$, suy ra $\ker g = \{(0, 0, 0)\}$ (không có cơ sở khác rỗng; quy ước cơ sở là $\emptyset$) và $\dim \ker g = 0$.
+  - *Ảnh:* Vì $\dim \mathbb{R}^3 = \dim \mathbb{R}^3 = 3$ và $\dim \ker g = 0$, ta có $\dim \operatorname{Im} g = 3 - 0 = 3$, suy ra $\operatorname{Im} g = \mathbb{R}^3$ với một cơ sở là $\{(1, 0, 1), (1, 1, 0), (0, 1, 1)\}$ (hoặc cơ sở chính tắc của $\mathbb{R}^3$).
+  - *Kiểm chứng:* $\dim \ker g + \dim \operatorname{Im} g = 0 + 3 = 3 = \dim \mathbb{R}^3$.
+  - *Kết luận:* Theo Hệ quả 4.1, $g$ vừa là **đơn cấu**, vừa là **toàn cấu**, nên là một **đẳng cấu** (có ánh xạ ngược $g^{-1}(y_1, y_2, y_3) = \big(\tfrac{1}{2}(y_1 - y_2 + y_3),\; \tfrac{1}{2}(y_1 + y_2 - y_3),\; \tfrac{1}{2}(-y_1 + y_2 + y_3)\big)$).
+
+- **(c) $\varphi: \mathbb{R}_n[x] \to \mathbb{R}_n[x]$, $\varphi(p)(x) = p'(x)$ ($n \ge 1$):**
+  - *Hạt nhân:* $p \in \ker \varphi \iff p'(x) = 0 \iff p(x) = c$ (đa thức hằng, $c \in \mathbb{R}$). Vậy $\ker \varphi = \operatorname{Span}\{1\}$, có một cơ sở là $\{1\}$ và $\dim \ker \varphi = 1$.
+  - *Ảnh:* Với cơ sở chính tắc $\{1, x, x^2, \dots, x^n\}$ của $\mathbb{R}_n[x]$, ta có $\varphi(1) = 0$ và $\varphi(x^k) = k x^{k-1}$ ($k = 1, \dots, n$). Do đó
+    $$\operatorname{Im} \varphi = \operatorname{Span}\{0, 1, 2x, \dots, n x^{n-1}\} = \operatorname{Span}\{1, x, \dots, x^{n-1}\} = \mathbb{R}_{n-1}[x].$$
+    Một cơ sở của $\operatorname{Im} \varphi$ là $\{1, x, \dots, x^{n-1}\}$ và $\dim \operatorname{Im} \varphi = n$.
+  - *Kiểm chứng:* $\dim \ker \varphi + \dim \operatorname{Im} \varphi = 1 + n = n + 1 = \dim \mathbb{R}_n[x]$.
+  - *Kết luận:* Vì $\dim \ker \varphi = 1 \neq 0$ và $\dim \operatorname{Im} \varphi = n \lt n + 1$, nên $\varphi$ **không đơn cấu**, **không toàn cấu** và **không đẳng cấu**.
+
+- **(d) $\psi_1: \mathbb{R}_n[x] \to \mathbb{R}_n[x]$, $\psi_1(p)(x) = \int_0^1 p(t)\,dt + 2p(x)$ ($n \ge 0$):**
+  - *Hạt nhân:* Giả sử $p \in \ker \psi_1$, tức là $\int_0^1 p(t)\,dt + 2p(x) = 0$ với mọi $x \in \mathbb{R}$. Đặt $c = \int_0^1 p(t)\,dt \in \mathbb{R}$, suy ra $p(x) = -\tfrac{c}{2}$ là đa thức hằng. Thay ngược lại vào định nghĩa của $c$:
+    $$c = \int_0^1 \left(-\frac{c}{2}\right) dt = -\frac{c}{2} \implies \frac{3}{2}c = 0 \implies c = 0 \implies p(x) = 0.$$
+    Vậy $\ker \psi_1 = \{0\}$ và $\dim \ker \psi_1 = 0$.
+  - *Ảnh:* Vì $\dim \mathbb{R}_n[x] = n + 1 \lt \infty$ và $\psi_1$ là tự đồng cấu đơn cấu, theo Hệ quả 4.1 ta có $\operatorname{Im} \psi_1 = \mathbb{R}_n[x]$, $\dim \operatorname{Im} \psi_1 = n + 1$, với một cơ sở là cơ sở chính tắc $\{1, x, \dots, x^n\}$.
+  - *Kiểm chứng:* $\dim \ker \psi_1 + \dim \operatorname{Im} \psi_1 = 0 + (n + 1) = n + 1 = \dim \mathbb{R}_n[x]$.
+  - *Kết luận:* $\psi_1$ là **đơn cấu**, **toàn cấu** và **đẳng cấu** *(ánh xạ ngược tường minh là $\psi_1^{-1}(q)(x) = \tfrac{1}{2}q(x) - \tfrac{1}{6}\int_0^1 q(t)\,dt$)*.
+
+- **(e) $\psi_2: \mathbb{R}_n[x] \to \mathbb{R}_{n+1}[x]$, $\psi_2(p)(x) = x p(x)$ ($n \ge 0$):**
+  - *Hạt nhân:* $p \in \ker \psi_2 \iff x p(x) = 0$ (đồng nhất thức đa thức) $\iff p(x) = 0$. Vậy $\ker \psi_2 = \{0\}$ và $\dim \ker \psi_2 = 0$.
+  - *Ảnh:* Với cơ sở chính tắc $\{1, x, \dots, x^n\}$ của $\mathbb{R}_n[x]$, ta có
+    $$\operatorname{Im} \psi_2 = \operatorname{Span}\{x, x^2, \dots, x^{n+1}\} = \{q \in \mathbb{R}_{n+1}[x] \mid q(0) = 0\}.$$
+    Họ $\{x, x^2, \dots, x^{n+1}\}$ độc lập tuyến tính nên là một cơ sở của $\operatorname{Im} \psi_2$, suy ra $\dim \operatorname{Im} \psi_2 = n + 1$.
+  - *Kiểm chứng:* $\dim \ker \psi_2 + \dim \operatorname{Im} \psi_2 = 0 + (n + 1) = n + 1 = \dim \mathbb{R}_n[x]$.
+  - *Kết luận:* Vì $\ker \psi_2 = \{0\}$ nên $\psi_2$ **là đơn cấu**; vì $\dim \operatorname{Im} \psi_2 = n + 1 \lt n + 2 = \dim \mathbb{R}_{n+1}[x]$ nên $\psi_2$ **không toàn cấu** và **không đẳng cấu**.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 9.**
+
+**Đề bài.** Cho ánh xạ tuyến tính $f: \mathbb{R}^2 \to \mathbb{R}^2$ xác định bởi $f(1, 2) = (0, 1)$ và $f(1, 1) = (1, 0)$.
+- (a) Chứng tỏ $f$ xác định duy nhất và tìm công thức $f(x_1, x_2)$.
+- (b) Tìm $\ker f$, $\operatorname{Im} f$, chứng tỏ $f$ là một đẳng cấu và xác định ánh xạ ngược $f^{-1}(y_1, y_2)$.
+
+**Gợi ý.** Kiểm tra $\{(1, 2), (1, 1)\}$ là cơ sở của $\mathbb{R}^2$, biểu diễn $(1, 0)$ và $(0, 1)$ qua cơ sở này (hoặc giải trực tiếp $f(e_1), f(e_2)$), rồi giải hệ $f(x_1, x_2) = (y_1, y_2)$ để tìm $f^{-1}$.
+
+**Lời giải.**
+- **(a)** Xét họ $B = \{u_1 = (1, 2),\; u_2 = (1, 1)\} \subset \mathbb{R}^2$. Vì $\begin{vmatrix} 1 & 2 \\ 1 & 1 \end{vmatrix} = -1 \neq 0$, $B$ là một cơ sở của $\mathbb{R}^2$. Theo Định lý 2.2, $f$ được xác định duy nhất.
+  Gọi $e_1 = (1, 0)$, $e_2 = (0, 1)$ là cơ sở chính tắc của $\mathbb{R}^2$. Từ $u_1 = e_1 + 2e_2$ và $u_2 = e_1 + e_2$, ta rút ra:
+  $$e_2 = u_1 - u_2, \qquad e_1 = u_2 - e_2 = 2u_2 - u_1.$$
+  Nhờ tính tuyến tính của $f$:
+  $$
+  \begin{aligned}
+  f(e_1) &= 2f(u_2) - f(u_1) = 2(1, 0) - (0, 1) = (2, -1), \\
+  f(e_2) &= f(u_1) - f(u_2) = (0, 1) - (1, 0) = (-1, 1).
+  \end{aligned}
+  $$
+  Do đó, với mọi $(x_1, x_2) \in \mathbb{R}^2$:
+  $$f(x_1, x_2) = x_1(2, -1) + x_2(-1, 1) = (2x_1 - x_2,\; -x_1 + x_2).$$
+  *(Kiểm tra lại: $f(1, 2) = (2 - 2, -1 + 2) = (0, 1)$ và $f(1, 1) = (2 - 1, -1 + 1) = (1, 0)$.)*
+
+- **(b)** Xét hệ $f(x_1, x_2) = (y_1, y_2)$:
+  $$
+  \left\{
+  \begin{aligned}
+  2x_1 - x_2 &= y_1, \\
+  -x_1 + x_2 &= y_2.
+  \end{aligned}
+  \right.
+  $$
+  Cộng hai phương trình ta được $x_1 = y_1 + y_2$, thay vào phương trình thứ hai được $x_2 = x_1 + y_2 = y_1 + 2y_2$.
+  - Cho $(y_1, y_2) = (0, 0)$, ta có nghiệm duy nhất $(x_1, x_2) = (0, 0)$, nên $\ker f = \{(0, 0)\}$ và $\dim \ker f = 0$.
+  - Theo Hệ quả 4.1 (do $\dim \mathbb{R}^2 = 2$), $f$ là một **đẳng cấu**, suy ra $\operatorname{Im} f = \mathbb{R}^2$ và $\dim \operatorname{Im} f = 2$ (với một cơ sở là $\{(2, -1), (-1, 1)\}$ hay $\{(1, 0), (0, 1)\}$).
+  - Ánh xạ ngược của $f$ là
+    $$f^{-1}: \mathbb{R}^2 \to \mathbb{R}^2, \qquad f^{-1}(y_1, y_2) = (y_1 + y_2,\; y_1 + 2y_2).$$
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 10.**
+
+**Đề bài.** Cho ánh xạ tuyến tính $f_m: \mathbb{R}^3 \to \mathbb{R}^3$ phụ thuộc tham số thực $m$ xác định bởi
+$$f_m(x_1, x_2, x_3) = (x_1 + x_2 + m x_3,\; x_1 + m x_2 + x_3,\; m x_1 + x_2 + x_3).$$
+- (a) Tìm tất cả các giá trị thực của $m$ để $f_m$ là đơn cấu, toàn cấu, đẳng cấu.
+- (b) Với mỗi giá trị của $m$ làm cho $f_m$ không phải đẳng cấu, hãy tìm một cơ sở và số chiều của $\ker f_m$ và $\operatorname{Im} f_m$, đồng thời kiểm chứng Định lý số chiều.
+
+**Gợi ý.** Vì $\dim \mathbb{R}^3 = \dim \mathbb{R}^3 = 3$, theo Hệ quả 4.1 ba tính chất đơn cấu, toàn cấu, đẳng cấu là tương đương và cùng tương đương với $\det(A_m) \neq 0$, trong đó $A_m$ là ma trận hệ số của hệ $f_m(x) = 0$.
+
+**Lời giải.**
+- **(a)** Vì $f_m$ là tự đồng cấu trên không gian hữu hạn chiều $\mathbb{R}^3$, theo Hệ quả 4.1:
+  $$f_m \text{ đơn cấu} \iff f_m \text{ toàn cấu} \iff f_m \text{ đẳng cấu} \iff \ker f_m = \{(0, 0, 0)\}.$$
+  Ma trận hệ số của hệ thuần nhất $f_m(x_1, x_2, x_3) = (0, 0, 0)$ là
+  $$A_m = \begin{bmatrix} 1 & 1 & m \\ 1 & m & 1 \\ m & 1 & 1 \end{bmatrix}.$$
+  Tính định thức (cộng cột 2 và cột 3 vào cột 1):
+  $$
+  \begin{aligned}
+  \det(A_m) &= \begin{vmatrix} m + 2 & 1 & m \\ m + 2 & m & 1 \\ m + 2 & 1 & 1 \end{vmatrix}
+  = (m + 2) \begin{vmatrix} 1 & 1 & m \\ 1 & m & 1 \\ 1 & 1 & 1 \end{vmatrix} \\
+  &= (m + 2) \begin{vmatrix} 1 & 1 & m \\ 0 & m - 1 & 1 - m \\ 0 & 0 & 1 - m \end{vmatrix}
+  = -(m + 2)(m - 1)^2.
+  \end{aligned}
+  $$
+  Hệ thuần nhất chỉ có nghiệm tầm thường khi và chỉ khi $\det(A_m) \neq 0 \iff m \neq 1$ và $m \neq -2$.
+  Vậy $f_m$ là đơn cấu (đồng thời là toàn cấu và đẳng cấu) khi và chỉ khi $m \in \mathbb{R} \setminus \{1, -2\}$.
+
+- **(b)** Xét hai giá trị mà $f_m$ không là đẳng cấu:
+  - **Trường hợp 1: $m = 1$.** Khi đó $f_1(x_1, x_2, x_3) = (x_1 + x_2 + x_3,\; x_1 + x_2 + x_3,\; x_1 + x_2 + x_3)$.
+    - *Hạt nhân:* $(x_1, x_2, x_3) \in \ker f_1 \iff x_1 + x_2 + x_3 = 0 \iff x_1 = -s - t,\; x_2 = s,\; x_3 = t$ ($s, t \in \mathbb{R}$).
+      Một cơ sở của $\ker f_1$ là $\{(-1, 1, 0),\; (-1, 0, 1)\}$ và $\dim \ker f_1 = 2$.
+    - *Ảnh:* $\operatorname{Im} f_1 = \operatorname{Span}\{f_1(e_1), f_1(e_2), f_1(e_3)\} = \operatorname{Span}\{(1, 1, 1)\}$.
+      Một cơ sở của $\operatorname{Im} f_1$ là $\{(1, 1, 1)\}$ và $\dim \operatorname{Im} f_1 = 1$.
+    - *Kiểm chứng:* $\dim \ker f_1 + \dim \operatorname{Im} f_1 = 2 + 1 = 3 = \dim \mathbb{R}^3$.
+
+  - **Trường hợp 2: $m = -2$.** Ma trận hệ số là $A_{-2} = \begin{bmatrix} 1 & 1 & -2 \\ 1 & -2 & 1 \\ -2 & 1 & 1 \end{bmatrix}$.
+    - *Hạt nhân:* Biến đổi sơ cấp trên dòng $A_{-2}$:
+      $$
+      \begin{aligned}
+      A_{-2} = \begin{bmatrix} 1 & 1 & -2 \\ 1 & -2 & 1 \\ -2 & 1 & 1 \end{bmatrix}
+      &\xrightarrow{\substack{d_2 \to d_2 - d_1 \\ d_3 \to d_3 + 2d_1}}
+      \begin{bmatrix} 1 & 1 & -2 \\ 0 & -3 & 3 \\ 0 & 3 & -3 \end{bmatrix}
+      \xrightarrow{\substack{d_2 \to -\tfrac{1}{3} d_2 \\ d_3 \to d_3 + 3d_2}}
+      \begin{bmatrix} 1 & 1 & -2 \\ 0 & 1 & -1 \\ 0 & 0 & 0 \end{bmatrix}
+      \xrightarrow{d_1 \to d_1 - d_2}
+      \begin{bmatrix} 1 & 0 & -1 \\ 0 & 1 & -1 \\ 0 & 0 & 0 \end{bmatrix}.
+      \end{aligned}
+      $$
+      Hệ tương đương với $x_1 = x_3$ và $x_2 = x_3$. Đặt $x_3 = t \in \mathbb{R}$, ta được $x = t(1, 1, 1)$.
+      Vậy một cơ sở của $\ker f_{-2}$ là $\{(1, 1, 1)\}$ và $\dim \ker f_{-2} = 1$.
+    - *Ảnh:* $\operatorname{Im} f_{-2} = \operatorname{Span}\{f_{-2}(e_1), f_{-2}(e_2), f_{-2}(e_3)\} = \operatorname{Span}\{(1, 1, -2),\; (1, -2, 1),\; (-2, 1, 1)\}$.
+      Vì $A_{-2}^T = A_{-2}$, phép khử Gauss trên chính các dòng cho ma trận bậc thang có hai dòng khác không $(1, 0, -1)$ và $(0, 1, -1)$. Do đó $\dim \operatorname{Im} f_{-2} = 2$ và một cơ sở của $\operatorname{Im} f_{-2}$ là $\{(1, 0, -1),\; (0, 1, -1)\}$ (hoặc hai vectơ gốc $\{(1, 1, -2),\; (1, -2, 1)\}$).
+    - *Kiểm chứng:* $\dim \ker f_{-2} + \dim \operatorname{Im} f_{-2} = 1 + 2 = 3 = \dim \mathbb{R}^3$.
+
+</Exercise>
+
+<Remark>
+
+**Nguồn tài liệu, đối chiếu và quy ước ký hiệu.**
+- **Nguồn sử dụng:** Biên soạn theo Slide bài giảng *Không gian tuyến tính* (PGS. TS. Trần Tuấn Nam, `TTNAM_DHSP_DSTT2 - TimeNewRoman_2025.pdf`), Chương 2, Bài 1–2 (bao gồm các mục `(CM)`, `(BT)`, Bài tập 1 và Bài tập 3 ý a) kết hợp *Giới hạn ôn tập* mục 3.
+- **Ánh xạ bài tập cục bộ sang nguồn gốc:** Bài tập 1 ứng với Slide Ch.2 Bài 1 Ví dụ (f) `(CM)`; Bài tập 2 ứng với Ch.2 Bài 2 mục 1 `CM (BT)`; Bài tập 3 ứng với Ch.2 Bài 2 Định lý 1 chiều (vi) $\implies$ (i) `(BT)`; Bài tập 4 ứng với Ch.2 Bài 2 Định lý 2 `CM (BT)`; Bài tập 5 ứng với Ch.2 Bài 2 Định lý 3 `CM (BT)`; Bài tập 6 và Bài tập 7 ứng với trọn bộ Slide Ch.2 Bài tập 1 (ý a–h); Bài tập 8 triển khai mở rộng tìm $\ker$, $\operatorname{Im}$ và xét đơn cấu/toàn cấu/đẳng cấu cho Bài tập 1 (a, b, e, f, g) theo Giới hạn ôn tập mục 3; Bài tập 9 ứng với Slide Ch.2 Bài tập 3 (ý a) mở rộng xét đẳng cấu và $f^{-1}$; Bài tập 10 là bài tập tổng hợp biện luận tham số bám sát Giới hạn ôn tập mục 3. Các chứng minh định lý, ví dụ minh họa bổ sung (Ví dụ 3.1) và lời giải chi tiết đều đã được kiểm chứng đại số chính xác bằng phân số hữu tỉ.
+- **Chuẩn hóa ký hiệu so với slide gốc:** Chuẩn hóa trường số $K \to \mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$, không gian tọa độ $R^n \to \mathbb{R}^n$, không gian đa thức $R_n[x] \to \mathbb{R}_n[x]$, không gian ma trận $M(n, K) \to M_n(\mathbb{K})$, ký hiệu ánh xạ chung $\phi \to f$, không gian sinh $\langle U \rangle \to \operatorname{Span}(U)$, hạt nhân và ảnh $\text{Ker}\phi, \text{Im}\phi \to \ker f, \operatorname{Im} f$, hạng $r(A), \text{rank}\phi \to \operatorname{rank}(A), \operatorname{rank}(f)$, chuyển vị $A^t \to A^T$, và ký hiệu biến đổi sơ cấp dòng theo chuẩn $d_i \leftrightarrow d_j$, $d_i \to k d_i$, $d_i \to d_i + k d_j$.
+
+</Remark>
+
+<KeyTakeaways>
+
+- Trình bày định nghĩa ánh xạ tuyến tính, các ví dụ và phản ví dụ trên không gian vectơ tọa độ, không gian đa thức và không gian hàm liên tục, các tính chất bảo toàn cấu trúc, định lý xác định ánh xạ tuyến tính trên cơ sở, hạt nhân, ảnh, định lý số chiều, các tiêu chuẩn đơn cấu, toàn cấu, đẳng cấu cùng 10 bài tập chứng minh và tính toán có lời giải chi tiết.
+
+</KeyTakeaways>

@@ -1,0 +1,1198 @@
+---
+id: dang-chinh-tac-luat-quan-tinh-va-tieu-chuan-sylvester
+title: 'Dạng chính tắc, Dạng chuẩn tắc, Luật quán tính và Tiêu chuẩn Sylvester'
+description: 'Trình bày dạng chính tắc và phương pháp Lagrange tìm cơ sở q-chính tắc, dạng chuẩn tắc trên trường thực và trường phức, định lý quán tính và tiêu chuẩn Sylvester xét dấu dạng toàn phương cùng hệ thống ví dụ và bài tập có lời giải chi tiết.'
+estimatedMinutes: 50
+level: advanced
+prerequisites:
+  - dang-song-tuyen-tinh-dang-toan-phuong-va-ma-tran
+tags:
+  - 'dạng chính tắc'
+  - 'phương pháp Lagrange'
+  - 'luật quán tính'
+  - 'tiêu chuẩn Sylvester'
+  - 'xác định dương'
+sources:
+  - source: bg-kgtt-ttnam-2025
+    pages: '117-139'
+    sections: 'Chương 3, Bài 3'
+status: published
+version: 1.0.0
+aliases: []
+authoring:
+  aiAssisted: true
+  tools:
+    - 'Learning Universe Authoring Standard'
+  draftedAt: '2026-12-31'
+review:
+  reviewer: null
+  reviewedAt: null
+---
+
+*Nguồn: Slide bài giảng Đại số tuyến tính 2 — PGS. TS. Trần Tuấn Nam (Chương 3: Dạng toàn phương, Bài 3 — Phần A).*
+
+## 1. Dạng chính tắc và phương pháp Lagrange
+
+<Definition>
+**Định nghĩa 1 (Dạng chính tắc và cơ sở $q$-chính tắc).** Cho $V$ là một $\mathbb{K}$-không gian vectơ $n$ chiều ($\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$) và $q: V \to \mathbb{K}$ là một dạng toàn phương trên $V$. Nếu tồn tại một cơ sở $B' = \{u_1, u_2, \dots, u_n\}$ của $V$ sao cho biểu thức tọa độ của $q$ theo $[x]_{B'} = (x'_1, x'_2, \dots, x'_n)^T$ chỉ chứa các số hạng bình phương (không chứa các tích chéo $x'_i x'_j$ với $i \neq j$):
+$$q(x) = a_1 (x'_1)^2 + a_2 (x'_2)^2 + \cdots + a_n (x'_n)^2 \quad (a_i \in \mathbb{K},\text{ có thể có các } a_i = 0),$$
+thì biểu thức trên được gọi là một **dạng chính tắc** của $q$, và cơ sở $B'$ được gọi là một **cơ sở chính tắc đối với $q$** (hay **cơ sở $q$-chính tắc**).
+
+Khi đó, ma trận $A'$ của $q$ trong cơ sở $B'$ là ma trận chéo:
+$$A' = \begin{bmatrix} a_1 & 0 & \cdots & 0 \\ 0 & a_2 & \cdots & 0 \\ \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & \cdots & a_n \end{bmatrix},$$
+và hạng $\operatorname{rank}(q) = \operatorname{rank}(A')$ chính bằng số các hệ số $a_i \neq 0$ trong dạng chính tắc. Nếu $A$ là ma trận của $q$ trong cơ sở ban đầu $B$ và $P = P_{B \to B'}$ là ma trận chuyển cơ sở từ $B$ sang $B'$ (với $\det(P) \neq 0$, thỏa mãn $[x]_B = P_{B \to B'} [x]_{B'}$), thì theo công thức đổi cơ sở ta có:
+$$A' = P^T A P.$$
+</Definition>
+
+<Theorem>
+**Định lý 1 (Định lý Lagrange về sự tồn tại cơ sở $q$-chính tắc).** Cho $V$ là một $\mathbb{K}$-không gian vectơ $n$ chiều ($\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$) và $q: V \to \mathbb{K}$ là một dạng toàn phương trên $V$. Luôn tồn tại ít nhất một cơ sở $q$-chính tắc của $V$ (tương đương: luôn tồn tại phép biến đổi tọa độ tuyến tính không suy biến $[x]_B = P_{B \to B'} [x]_{B'}$ đưa $q$ về dạng chính tắc).
+</Theorem>
+
+<Proof>
+Ta chứng minh bằng quy nạp toán học theo số chiều $n = \dim V$.
+
+- **Bước cơ sở ($n = 1$):** Với mọi cơ sở $B = \{e_1\}$ của $V$, mọi $x = x_1 e_1 \in V$ đều có $q(x) = a_{11} x_1^2$, vốn đã ở dạng chính tắc. Do đó mệnh đề đúng với $n = 1$.
+
+- **Bước quy nạp:** Giả sử định lý đúng cho mọi dạng toàn phương trên không gian vectơ có số chiều $n - 1$ ($n \ge 2$). Xét dạng toàn phương $q: V \to \mathbb{K}$ với $\dim V = n$. Gọi $B = \{e_1, e_2, \dots, e_n\}$ là một cơ sở bất kỳ của $V$ và $A = [a_{ij}]_{n \times n}$ ($a_{ij} = a_{ji}$) là ma trận của $q$ trong cơ sở $B$. Biểu thức tọa độ của $q$ theo $[x]_B = (x_1, x_2, \dots, x_n)^T$ là:
+$$q(x) = \sum_{i=1}^{n} a_{ii} x_i^2 + 2 \sum_{1 \le i \lt j \le n} a_{ij} x_i x_j.$$
+Nếu $a_{ij} = 0$ với mọi $1 \le i, j \le n$ thì $q(x) = 0$ với mọi $x \in V$, khi đó chính $B$ đã là cơ sở $q$-chính tắc. Giả sử $q$ không đồng nhất bằng $0$, ta xét hai trường hợp:
+
+**Trường hợp 1: Tồn tại ít nhất một hệ số bình phương $a_{ii} \neq 0$.**
+Bằng cách đổi thứ tự các vectơ trong cơ sở $B$ (phép đổi biến chỉ hoán vị hai biến $x_1 \leftrightarrow x_i$, có định thức bằng $-1 \neq 0$), không mất tính tổng quát ta giả sử $a_{11} \neq 0$. Gom toàn bộ các hạng tử có chứa $x_1$ rồi tách thành một bình phương đủ:
+$$
+\begin{aligned}
+q(x) &= a_{11} x_1^2 + 2 \sum_{j=2}^{n} a_{1j} x_1 x_j + \tilde{q}(x_2, \dots, x_n) \\
+&= a_{11}\!\left(x_1^2 + 2 x_1 \sum_{j=2}^{n} \frac{a_{1j}}{a_{11}} x_j + \left(\sum_{j=2}^{n} \frac{a_{1j}}{a_{11}} x_j\right)^2\right) - a_{11}\!\left(\sum_{j=2}^{n} \frac{a_{1j}}{a_{11}} x_j\right)^2 + \tilde{q}(x_2, \dots, x_n) \\
+&= a_{11}\!\left(x_1 + \sum_{j=2}^{n} \frac{a_{1j}}{a_{11}} x_j\right)^2 + q_1(x_2, \dots, x_n),
+\end{aligned}
+$$
+trong đó $q_1(x_2, \dots, x_n) = \tilde{q}(x_2, \dots, x_n) - a_{11}\!\left(\sum_{j=2}^{n} \frac{a_{1j}}{a_{11}} x_j\right)^2$ là một đa thức đẳng cấp bậc hai chỉ phụ thuộc vào $n - 1$ biến $x_2, \dots, x_n$.
+
+Thực hiện phép đổi tọa độ từ $(x_1, \dots, x_n)^T$ sang $(y_1, \dots, y_n)^T$ xác định bởi:
+$$
+\begin{cases}
+y_1 = x_1 + \dfrac{a_{12}}{a_{11}} x_2 + \cdots + \dfrac{a_{1n}}{a_{11}} x_n, \\
+y_2 = x_2, \\
+\;\vdots \\
+y_n = x_n.
+\end{cases}
+$$
+Ma trận hệ số $Q$ của phép biến đổi $[y] = Q [x]_B$ là ma trận tam giác trên có toàn bộ phần tử trên đường chéo chính bằng $1$:
+$$Q = \begin{bmatrix} 1 & \frac{a_{12}}{a_{11}} & \cdots & \frac{a_{1n}}{a_{11}} \\ 0 & 1 & \cdots & 0 \\ \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & \cdots & 1 \end{bmatrix}, \qquad \det(Q) = 1 \neq 0.$$
+Vì $Q$ khả nghịch nên $P_1 = Q^{-1}$ là ma trận không suy biến, do đó tồn tại cơ sở mới $U = \{u_1, u_2, \dots, u_n\}$ của $V$ (với $P_{B \to U} = P_1$) sao cho $[x]_U = (y_1, y_2, \dots, y_n)^T$. Trong cơ sở $U$, biểu thức tọa độ của $q$ là:
+$$q(x) = a_{11} y_1^2 + q_1(y_2, \dots, y_n).$$
+Xét không gian vectơ con $V_1 = \operatorname{Span}\{u_2, \dots, u_n\} \subset V$, ta có $\dim V_1 = n - 1$. Thu hẹp của $q$ lên $V_1$ có biểu thức tọa độ trong cơ sở $\{u_2, \dots, u_n\}$ chính là $q_1(y_2, \dots, y_n)$. Theo giả thiết quy nạp, tồn tại cơ sở $\{v_2, \dots, v_n\}$ của $V_1$ sao cho với mọi $v = \sum_{k=2}^{n} z_k v_k \in V_1$:
+$$q_1(v) = b_2 z_2^2 + \cdots + b_n z_n^2 \quad (b_k \in \mathbb{K}).$$
+Vì $V = \operatorname{Span}\{u_1\} \oplus V_1$, họ $B' = \{u_1, v_2, \dots, v_n\}$ là một cơ sở của $V$. Mọi $x \in V$ viết duy nhất thành $x = z_1 u_1 + \sum_{k=2}^{n} z_k v_k$ (với $z_1 = y_1$), và khi đó:
+$$q(x) = a_{11} z_1^2 + b_2 z_2^2 + \cdots + b_n z_n^2.$$
+Vậy $B' = \{u_1, v_2, \dots, v_n\}$ là một cơ sở $q$-chính tắc của $V$.
+
+**Trường hợp 2: Mọi hệ số bình phương đều bằng $0$ ($a_{11} = a_{22} = \cdots = a_{nn} = 0$), nhưng tồn tại $a_{ij} \neq 0$ với $1 \le i \lt j \le n$.**
+Thực hiện phép biến đổi tọa độ từ $(x_1, \dots, x_n)^T$ sang $(y_1, \dots, y_n)^T$ xác định bởi:
+$$
+\begin{cases}
+x_i = y_i - y_j, \\
+x_j = y_i + y_j, \\
+x_k = y_k \quad (\forall k \notin \{i, j\}).
+\end{cases}
+$$
+Ma trận $R$ của phép biến đổi $[x]_B = R [y]$ chỉ khác ma trận đơn vị $I_n$ ở khối $2 \times 2$ trên giao của hai dòng $i, j$ và hai cột $i, j$, bằng $\begin{bmatrix} 1 & -1 \\ 1 & 1 \end{bmatrix}$. Do đó:
+$$\det(R) = \begin{vmatrix} 1 & -1 \\ 1 & 1 \end{vmatrix} = 2 \neq 0.$$
+Vì $R$ khả nghịch nên phép đổi tọa độ trên ứng với một cơ sở mới của $V$. Thay vào $q(x)$:
+- Số hạng $2 a_{ij} x_i x_j$ trở thành $2 a_{ij}(y_i - y_j)(y_i + y_j) = 2 a_{ij} y_i^2 - 2 a_{ij} y_j^2$.
+- Mọi số hạng chéo $2 a_{rs} x_r x_s$ còn lại (với $\{r, s\} \neq \{i, j\}$) hoặc không chứa $x_i, x_j$ (trở thành $2 a_{rs} y_r y_s$), hoặc chỉ chứa một trong hai biến $x_i, x_j$ nhân với một biến $y_k$ ($k \notin \{i, j\}$), nên khi khai triển chỉ tạo ra các tích chéo dạng $y_i y_k, y_j y_k$ mà hoàn toàn không tạo ra $y_i^2$ hay $y_j^2$.
+
+Do đó, trong biểu thức mới theo các biến $y_1, \dots, y_n$, hệ số của $y_i^2$ bằng $2 a_{ij} \neq 0$ (và hệ số của $y_j^2$ bằng $-2 a_{ij} \neq 0$). Bài toán được đưa về Trường hợp 1, từ đó theo kết quả đã chứng minh ở Trường hợp 1, tồn tại cơ sở $q$-chính tắc của $V$. Theo nguyên lý quy nạp, định lý được chứng minh.
+</Proof>
+
+<Remark>
+**Quy trình thực hành thuật toán Lagrange và xác định cơ sở $q$-chính tắc.** Để đưa dạng toàn phương $q(x)$ (cho trong cơ sở ban đầu $B = \{e_1, \dots, e_n\}$) về dạng chính tắc và tìm cơ sở $q$-chính tắc $B' = \{u_1, \dots, u_n\}$:
+1. Nếu có bình phương $a_{ii} x_i^2$ ($a_{ii} \neq 0$), gom tất cả số hạng chứa $x_i$ vào một bình phương đủ $a_{ii} y_i^2$ để khử hoàn toàn $x_i$ khỏi phần dư bậc hai còn lại. Lặp lại cho đến khi hết các tích chéo.
+2. Nếu tại một bước nào đó phần dư bậc hai không còn bình phương nào nhưng có tích chéo $b_{ij} x_i x_j \neq 0$, thực hiện phép đổi biến trung gian $x_i = y_i - y_j$, $x_j = y_i + y_j$ (giữ nguyên các biến khác) để làm xuất hiện bình phương $y_i^2, y_j^2$ rồi quay về bước 1.
+3. Giải ngược toàn bộ hệ liên hệ tọa độ để biểu diễn tọa độ cũ $x_1, \dots, x_n$ theo tọa độ mới cuối cùng $y_1, \dots, y_n$ (hoặc $z_1, \dots, z_n$):
+$$[x]_B = P_{B \to B'} [x]_{B'}.$$
+4. Kiểm tra $\det(P_{B \to B'}) \neq 0$. Khi $B$ là cơ sở chính tắc của $\mathbb{R}^n$, các vectơ của cơ sở $q$-chính tắc $B' = \{u_1, \dots, u_n\}$ chính là các **cột** tương ứng của ma trận $P_{B \to B'}$.
+5. Kiểm chứng ngược: khai triển biểu thức dạng chính tắc vừa lập theo $x_1, \dots, x_n$ (hoặc tính $P_{B \to B'}^T A P_{B \to B'}$) để đảm bảo khớp tuyệt đối với $q(x)$ ban đầu.
+</Remark>
+
+<Example>
+**Ví dụ 1.**
+
+**Đề bài.** Đưa dạng toàn phương $q: \mathbb{R}^3 \to \mathbb{R}$ xác định trong cơ sở chính tắc $B = \{e_1, e_2, e_3\}$ bởi
+$$q(x) = q(x_1, x_2, x_3) = 2x_1^2 - 4x_1 x_2 + 2x_2 x_3$$
+về dạng chính tắc bằng phương pháp Lagrange, xác định cơ sở $q$-chính tắc tương ứng và kiểm chứng kết quả.
+
+**Lời giải.**
+
+**Bước 1 (Tách bình phương đủ — Trường hợp 1).** Vì hệ số $a_{11} = 2 \neq 0$, ta gom các số hạng chứa $x_1$ trước, sau đó gom các số hạng chứa $x_2$:
+$$
+\begin{aligned}
+q(x) &= 2(x_1^2 - 2x_1 x_2 + x_2^2) - 2x_2^2 + 2x_2 x_3 \\
+&= 2(x_1 - x_2)^2 - 2\!\left(x_2^2 - 2 x_2 \cdot \frac{1}{2} x_3 + \frac{1}{4} x_3^2\right) + \frac{1}{2} x_3^2 \\
+&= 2(x_1 - x_2)^2 - 2\!\left(x_2 - \frac{1}{2} x_3\right)^2 + \frac{1}{2} x_3^2.
+\end{aligned}
+$$
+
+**Bước 2 (Phép biến đổi tọa độ và dạng chính tắc).** Đặt phép biến đổi tọa độ sang $[x]_{B'} = (y_1, y_2, y_3)^T$:
+$$
+\begin{cases}
+y_1 = x_1 - x_2, \\
+y_2 = x_2 - \dfrac{1}{2} x_3, \\
+y_3 = x_3
+\end{cases}
+\iff
+\begin{cases}
+x_1 = y_1 + y_2 + \dfrac{1}{2} y_3, \\
+x_2 = y_2 + \dfrac{1}{2} y_3, \\
+x_3 = y_3.
+\end{cases}
+$$
+Khi đó dạng chính tắc của $q$ là:
+$$q(x) = 2y_1^2 - 2y_2^2 + \frac{1}{2} y_3^2,$$
+suy ra $\operatorname{rank}(q) = 3$.
+
+**Bước 3 (Xác định cơ sở $q$-chính tắc).** Từ hệ $[x]_B = P_{B \to B'} [x]_{B'}$, ma trận chuyển từ cơ sở chính tắc $B = \{e_1, e_2, e_3\}$ sang cơ sở $q$-chính tắc $B' = \{u_1, u_2, u_3\}$ là:
+$$P_{B \to B'} = \begin{bmatrix} 1 & 1 & \frac{1}{2} \\ 0 & 1 & \frac{1}{2} \\ 0 & 0 & 1 \end{bmatrix}.$$
+Đây là ma trận tam giác trên với $\det(P_{B \to B'}) = 1 \cdot 1 \cdot 1 = 1 \neq 0$, nên phép đổi tọa độ không suy biến. Đọc theo các cột của $P_{B \to B'}$, ta thu được cơ sở $q$-chính tắc của $\mathbb{R}^3$:
+$$B' = \left\{ u_1 = (1, 0, 0),\; u_2 = (1, 1, 0),\; u_3 = \left(\frac{1}{2}, \frac{1}{2}, 1\right) \right\}.$$
+
+**Bước 4 (Kiểm chứng ngược).**
+- *Khai triển lại đa thức:*
+$$
+\begin{aligned}
+2y_1^2 - 2y_2^2 + \frac{1}{2} y_3^2 &= 2(x_1 - x_2)^2 - 2\!\left(x_2 - \frac{1}{2} x_3\right)^2 + \frac{1}{2} x_3^2 \\
+&= 2(x_1^2 - 2x_1 x_2 + x_2^2) - 2\!\left(x_2^2 - x_2 x_3 + \frac{1}{4} x_3^2\right) + \frac{1}{2} x_3^2 \\
+&= 2x_1^2 - 4x_1 x_2 + 2x_2 x_3 = q(x).
+\end{aligned}
+$$
+- *Kiểm chứng ma trận:* Với $A = \begin{bmatrix} 2 & -2 & 0 \\ -2 & 0 & 1 \\ 0 & 1 & 0 \end{bmatrix}$ và $P = P_{B \to B'}$, ta có:
+$$A P = \begin{bmatrix} 2 & 0 & 0 \\ -2 & -2 & 0 \\ 0 & 1 & \frac{1}{2} \end{bmatrix}, \qquad P^T A P = \begin{bmatrix} 1 & 0 & 0 \\ 1 & 1 & 0 \\ \frac{1}{2} & \frac{1}{2} & 1 \end{bmatrix} \begin{bmatrix} 2 & 0 & 0 \\ -2 & -2 & 0 \\ 0 & 1 & \frac{1}{2} \end{bmatrix} = \begin{bmatrix} 2 & 0 & 0 \\ 0 & -2 & 0 \\ 0 & 0 & \frac{1}{2} \end{bmatrix}.$$
+Kết quả khớp hoàn toàn.
+</Example>
+
+<Example>
+**Ví dụ 2.**
+
+**Đề bài.** Đưa dạng toàn phương $q: \mathbb{R}^3 \to \mathbb{R}$ xác định trong cơ sở chính tắc $B = \{e_1, e_2, e_3\}$ bởi
+$$q(x) = q(x_1, x_2, x_3) = 2x_1 x_2 + 4x_2 x_3$$
+về dạng chính tắc bằng phương pháp Lagrange, xác định cơ sở $q$-chính tắc tương ứng và kiểm chứng kết quả.
+
+**Lời giải.**
+
+**Bước 1 (Tạo số hạng bình phương — Trường hợp 2).** Vì $a_{11} = a_{22} = a_{33} = 0$ nhưng hệ số của $x_1 x_2$ khác $0$, ta dùng phép biến đổi tọa độ trung gian không suy biến:
+$$
+\begin{cases}
+x_1 = y_1 - y_2, \\
+x_2 = y_1 + y_2, \\
+x_3 = y_3.
+\end{cases}
+$$
+Thay vào $q(x)$, ta được:
+$$
+\begin{aligned}
+q(x) &= 2(y_1 - y_2)(y_1 + y_2) + 4(y_1 + y_2) y_3 \\
+&= 2y_1^2 - 2y_2^2 + 4y_1 y_3 + 4y_2 y_3.
+\end{aligned}
+$$
+
+**Bước 2 (Tách bình phương đủ — Trường hợp 1).** Gom lần lượt các số hạng chứa $y_1$ và $y_2$:
+$$
+\begin{aligned}
+q(x) &= 2(y_1^2 + 2y_1 y_3 + y_3^2) - 2y_3^2 - 2y_2^2 + 4y_2 y_3 \\
+&= 2(y_1 + y_3)^2 - 2(y_2^2 - 2y_2 y_3 + y_3^2) \\
+&= 2(y_1 + y_3)^2 - 2(y_2 - y_3)^2.
+\end{aligned}
+$$
+Đặt phép biến đổi tọa độ thứ hai sang $[x]_{B'} = (z_1, z_2, z_3)^T$:
+$$
+\begin{cases}
+z_1 = y_1 + y_3, \\
+z_2 = y_2 - y_3, \\
+z_3 = y_3
+\end{cases}
+\iff
+\begin{cases}
+y_1 = z_1 - z_3, \\
+y_2 = z_2 + z_3, \\
+y_3 = z_3.
+\end{cases}
+$$
+Khi đó dạng chính tắc của $q$ là:
+$$q(x) = 2z_1^2 - 2z_2^2 + 0 \cdot z_3^2 = 2z_1^2 - 2z_2^2,$$
+suy ra $\operatorname{rank}(q) = 2$ ($q$ là dạng toàn phương suy biến).
+
+**Bước 3 (Ghép phép đổi tọa độ và xác định cơ sở $q$-chính tắc).** Thay $y_1, y_2, y_3$ theo $z_1, z_2, z_3$ vào hệ ở Bước 1:
+$$
+\begin{cases}
+x_1 = (z_1 - z_3) - (z_2 + z_3) = z_1 - z_2 - 2z_3, \\
+x_2 = (z_1 - z_3) + (z_2 + z_3) = z_1 + z_2, \\
+x_3 = z_3.
+\end{cases}
+$$
+Ma trận chuyển cơ sở $P_{B \to B'}$ từ $B$ sang cơ sở $q$-chính tắc $B' = \{u_1, u_2, u_3\}$ là:
+$$P_{B \to B'} = \begin{bmatrix} 1 & -1 & -2 \\ 1 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}.$$
+Kiểm tra tính không suy biến:
+$$\det(P_{B \to B'}) = 1 \cdot \begin{vmatrix} 1 & -1 \\ 1 & 1 \end{vmatrix} = 2 \neq 0.$$
+Đọc theo các cột của $P_{B \to B'}$, ta nhận được cơ sở $q$-chính tắc của $\mathbb{R}^3$:
+$$B' = \{u_1 = (1, 1, 0),\; u_2 = (-1, 1, 0),\; u_3 = (-2, 0, 1)\}.$$
+
+**Bước 4 (Kiểm chứng ngược).**
+- *Khai triển lại đa thức:* Từ $y_1 = \frac{1}{2}(x_1 + x_2)$, $y_2 = \frac{1}{2}(-x_1 + x_2)$, $y_3 = x_3$ suy ra $z_1 = \frac{1}{2}x_1 + \frac{1}{2}x_2 + x_3$ và $z_2 = -\frac{1}{2}x_1 + \frac{1}{2}x_2 - x_3$. Khi đó:
+$$
+\begin{aligned}
+2z_1^2 - 2z_2^2 &= 2(z_1 - z_2)(z_1 + z_2) \\
+&= 2(x_1 + 2x_3) x_2 = 2x_1 x_2 + 4x_2 x_3 = q(x).
+\end{aligned}
+$$
+- *Kiểm chứng ma trận:* Với $A = \begin{bmatrix} 0 & 1 & 0 \\ 1 & 0 & 2 \\ 0 & 2 & 0 \end{bmatrix}$ và $P = P_{B \to B'}$:
+$$A P = \begin{bmatrix} 1 & 1 & 0 \\ 1 & -1 & 0 \\ 2 & 2 & 0 \end{bmatrix}, \qquad P^T A P = \begin{bmatrix} 1 & 1 & 0 \\ -1 & 1 & 0 \\ -2 & 0 & 1 \end{bmatrix} \begin{bmatrix} 1 & 1 & 0 \\ 1 & -1 & 0 \\ 2 & 2 & 0 \end{bmatrix} = \begin{bmatrix} 2 & 0 & 0 \\ 0 & -2 & 0 \\ 0 & 0 & 0 \end{bmatrix}.$$
+Kết quả khớp hoàn toàn.
+</Example>
+
+## 2. Dạng chuẩn tắc trên trường thực và trường phức
+
+<Definition>
+**Định nghĩa 2 (Dạng chuẩn tắc và cơ sở $q$-chuẩn tắc).** Cho $V$ là một $\mathbb{K}$-không gian vectơ $n$ chiều và $q: V \to \mathbb{K}$ là một dạng toàn phương có hạng $\operatorname{rank}(q) = r$ ($0 \le r \le n$).
+1. **Trên trường số thực ($\mathbb{K} = \mathbb{R}$):** Nếu biểu thức tọa độ của $q$ trong cơ sở $B''$ theo $[x]_{B''} = (z_1, z_2, \dots, z_n)^T$ có dạng
+$$q(x) = z_1^2 + z_2^2 + \cdots + z_s^2 - z_{s+1}^2 - \cdots - z_r^2 \quad (0 \le s \le r \le n),$$
+thì ta nói $q$ có **dạng chuẩn tắc (trên $\mathbb{R}$)** và $B''$ được gọi là một **cơ sở chuẩn tắc đối với $q$** (hay **cơ sở $q$-chuẩn tắc trên $\mathbb{R}$**). Ma trận của $q$ trong cơ sở $B''$ là ma trận chéo gồm $s$ số $1$, tiếp theo là $r - s$ số $-1$, và cuối cùng là $n - r$ số $0$.
+2. **Trên trường số phức ($\mathbb{K} = \mathbb{C}$):** Nếu biểu thức tọa độ của $q$ trong cơ sở $B'''$ theo $[x]_{B'''} = (w_1, w_2, \dots, w_n)^T$ có dạng
+$$q(x) = w_1^2 + w_2^2 + \cdots + w_r^2 \quad (0 \le r \le n),$$
+thì ta nói $q$ có **dạng chuẩn tắc (trên $\mathbb{C}$)** và $B'''$ được gọi là một **cơ sở $q$-chuẩn tắc trên $\mathbb{C}$**. Ma trận của $q$ trong cơ sở $B'''$ là ma trận chéo gồm $r$ số $1$ và $n - r$ số $0$.
+</Definition>
+
+<Theorem>
+**Định lý 2 (Sự tồn tại cơ sở $q$-chuẩn tắc trên $\mathbb{R}$ và $\mathbb{C}$).** Cho $V$ là không gian vectơ $n$ chiều trên trường $\mathbb{K}$ và $q: V \to \mathbb{K}$ là một dạng toàn phương có $\operatorname{rank}(q) = r$.
+1. Nếu $\mathbb{K} = \mathbb{R}$, luôn tồn tại cơ sở $q$-chuẩn tắc trên $\mathbb{R}$ sao cho $q(x) = z_1^2 + \cdots + z_s^2 - z_{s+1}^2 - \cdots - z_r^2$ ($0 \le s \le r \le n$).
+2. Nếu $\mathbb{K} = \mathbb{C}$, luôn tồn tại cơ sở $q$-chuẩn tắc trên $\mathbb{C}$ sao cho $q(x) = w_1^2 + \cdots + w_r^2$.
+</Theorem>
+
+<Proof>
+Theo Định lý 1, tồn tại một cơ sở $q$-chính tắc $B' = \{u_1, u_2, \dots, u_n\}$ của $V$ sao cho với $[x]_{B'} = (y_1, y_2, \dots, y_n)^T$:
+$$q(x) = a_1 y_1^2 + a_2 y_2^2 + \cdots + a_n y_n^2,$$
+trong đó có đúng $r = \operatorname{rank}(q)$ hệ số $a_k$ khác $0$.
+
+1. **Trường hợp $\mathbb{K} = \mathbb{R}$:** Giả sử trong $r$ hệ số khác $0$ có $s$ hệ số dương và $r - s$ hệ số âm. Trước hết, sắp xếp lại thứ tự các vectơ trong cơ sở $B'$ thành cơ sở $\{v_1, v_2, \dots, v_n\}$ (phép hoán vị chỉ số có ma trận hoán vị khả nghịch với định thức bằng $\pm 1$) sao cho:
+$$a_1, \dots, a_s \gt 0, \qquad a_{s+1}, \dots, a_r \lt 0, \qquad a_{r+1} = \cdots = a_n = 0.$$
+Đặt các vectơ mới:
+$$
+v'_k = \begin{cases}
+\dfrac{1}{\sqrt{|a_k|}} v_k & \text{nếu } 1 \le k \le r, \\
+v_k & \text{nếu } r + 1 \le k \le n.
+\end{cases}
+$$
+Phép biến đổi tọa độ tương ứng là $z_k = \sqrt{|a_k|}\, \tilde{y}_k$ ($1 \le k \le r$) và $z_k = \tilde{y}_k$ ($r + 1 \le k \le n$), có ma trận chuyển cơ sở là ma trận đường chéo với định thức
+$$\det(S_{\mathbb{R}}) = \prod_{k=1}^{r} \frac{1}{\sqrt{|a_k|}} \neq 0.$$
+Do đó $B'' = \{v'_1, v'_2, \dots, v'_n\}$ là một cơ sở của $V$. Trong cơ sở $B''$:
+- Với $1 \le k \le s$: $a_k \tilde{y}_k^2 = |a_k| \cdot \frac{z_k^2}{|a_k|} = z_k^2$.
+- Với $s + 1 \le k \le r$: $a_k \tilde{y}_k^2 = -|a_k| \cdot \frac{z_k^2}{|a_k|} = -z_k^2$.
+- Với $r + 1 \le k \le n$: $a_k \tilde{y}_k^2 = 0$.
+
+Suy ra $q(x) = z_1^2 + \cdots + z_s^2 - z_{s+1}^2 - \cdots - z_r^2$. Vậy $B''$ là cơ sở $q$-chuẩn tắc trên $\mathbb{R}$.
+
+2. **Trường hợp $\mathbb{K} = \mathbb{C}$:** Sắp xếp lại thứ tự cơ sở $B'$ thành $\{v_1, \dots, v_n\}$ sao cho $a_1, \dots, a_r \neq 0$ và $a_{r+1} = \cdots = a_n = 0$. Vì mọi số phức $a_k \neq 0$ đều có hai căn bậc hai phức đối nhau, ta chọn một giá trị cố định $c_k \in \mathbb{C} \setminus \{0\}$ sao cho $c_k^2 = a_k$ (với $1 \le k \le r$). Đặt:
+$$
+v''_k = \begin{cases}
+\dfrac{1}{c_k} v_k & \text{nếu } 1 \le k \le r, \\
+v_k & \text{nếu } r + 1 \le k \le n.
+\end{cases}
+$$
+Phép biến đổi tọa độ tương ứng là $w_k = c_k \tilde{y}_k$ ($1 \le k \le r$) và $w_k = \tilde{y}_k$ ($r + 1 \le k \le n$), có ma trận chuyển cơ sở là ma trận đường chéo với định thức
+$$\det(S_{\mathbb{C}}) = \prod_{k=1}^{r} \frac{1}{c_k} \neq 0.$$
+Do đó $B''' = \{v''_1, \dots, v''_n\}$ là một cơ sở của $V$ (trên $\mathbb{C}$), và trong cơ sở này $a_k \tilde{y}_k^2 = c_k^2 \cdot \frac{w_k^2}{c_k^2} = w_k^2$ với mọi $1 \le k \le r$, tức là:
+$$q(x) = w_1^2 + w_2^2 + \cdots + w_r^2.$$
+Vậy $B'''$ là cơ sở $q$-chuẩn tắc trên $\mathbb{C}$.
+</Proof>
+
+<Example>
+**Ví dụ 3.**
+
+**Đề bài.** Xét dạng toàn phương
+$$q(x_1, x_2, x_3) = x_1^2 - 3x_2^2 + 6x_3^2 + 2x_1 x_2 + 2x_1 x_3 + 10x_2 x_3$$
+trong cơ sở chính tắc $B = \{e_1, e_2, e_3\}$.
+1. Đưa $q$ về dạng chính tắc bằng phương pháp Lagrange và tìm cơ sở $q$-chính tắc $B'$.
+2. Đưa $q$ về dạng chuẩn tắc trên $\mathbb{R}$ và xác định cơ sở $q$-chuẩn tắc $B''$ tương ứng.
+3. Xem $q$ là dạng toàn phương trên $\mathbb{C}^3$, đưa $q$ về dạng chuẩn tắc trên $\mathbb{C}$ và xác định cơ sở $q$-chuẩn tắc $B'''$ tương ứng.
+
+**Lời giải.**
+
+**Bước 1 (Đưa về dạng chính tắc).** Ma trận của $q$ trong cơ sở chính tắc $B$ là:
+$$A = \begin{bmatrix} 1 & 1 & 1 \\ 1 & -3 & 5 \\ 1 & 5 & 6 \end{bmatrix}.$$
+Tách bình phương đủ theo $x_1$ rồi theo $x_2$:
+$$
+\begin{aligned}
+q(x) &= (x_1 + x_2 + x_3)^2 - (x_2 + x_3)^2 - 3x_2^2 + 10x_2 x_3 + 6x_3^2 \\
+&= (x_1 + x_2 + x_3)^2 - 4x_2^2 + 8x_2 x_3 + 5x_3^2 \\
+&= (x_1 + x_2 + x_3)^2 - 4(x_2^2 - 2x_2 x_3 + x_3^2) + 9x_3^2 \\
+&= (x_1 + x_2 + x_3)^2 - 4(x_2 - x_3)^2 + 9x_3^2.
+\end{aligned}
+$$
+Đặt phép biến đổi tọa độ sang $[x]_{B'} = (y_1, y_2, y_3)^T$:
+$$
+\begin{cases}
+y_1 = x_1 + x_2 + x_3, \\
+y_2 = x_2 - x_3, \\
+y_3 = x_3
+\end{cases}
+\iff
+\begin{cases}
+x_1 = y_1 - y_2 - 2y_3, \\
+x_2 = y_2 + y_3, \\
+x_3 = y_3.
+\end{cases}
+$$
+Dạng chính tắc của $q$ là $q(x) = y_1^2 - 4y_2^2 + 9y_3^2$ (suy ra $\operatorname{rank}(q) = 3$). Ma trận chuyển cơ sở $P_{B \to B'}$ là:
+$$P_{B \to B'} = \begin{bmatrix} 1 & -1 & -2 \\ 0 & 1 & 1 \\ 0 & 0 & 1 \end{bmatrix}, \qquad \det(P_{B \to B'}) = 1 \neq 0.$$
+Cơ sở $q$-chính tắc là $B' = \{u_1 = (1, 0, 0),\; u_2 = (-1, 1, 0),\; u_3 = (-2, 1, 1)\}$.
+
+*Kiểm chứng ngược:*
+$$
+\begin{aligned}
+y_1^2 - 4y_2^2 + 9y_3^2 &= (x_1^2 + x_2^2 + x_3^2 + 2x_1 x_2 + 2x_1 x_3 + 2x_2 x_3) - 4(x_2^2 - 2x_2 x_3 + x_3^2) + 9x_3^2 \\
+&= x_1^2 - 3x_2^2 + 6x_3^2 + 2x_1 x_2 + 2x_1 x_3 + 10x_2 x_3 = q(x).
+\end{aligned}
+$$
+
+**Bước 2 (Đưa về dạng chuẩn tắc trên $\mathbb{R}$).** Trong dạng chính tắc $q(x) = y_1^2 + 9y_3^2 - 4y_2^2$, có $2$ hệ số dương ($1$ và $9$) và $1$ hệ số âm ($-4$). Để đưa các dấu dương lên đầu theo đúng Định nghĩa 2, ta đặt:
+$$
+\begin{cases}
+z_1 = y_1, \\
+z_2 = 3y_3, \\
+z_3 = 2y_2
+\end{cases}
+\iff
+\begin{cases}
+y_1 = z_1, \\
+y_2 = \dfrac{1}{2} z_3, \\
+y_3 = \dfrac{1}{3} z_2.
+\end{cases}
+$$
+Khi đó dạng chuẩn tắc trên $\mathbb{R}$ là:
+$$q(x) = z_1^2 + z_2^2 - z_3^2.$$
+Thay $y_1, y_2, y_3$ vào biểu thức của $x_1, x_2, x_3$ ở Bước 1:
+$$
+\begin{cases}
+x_1 = z_1 - \dfrac{2}{3} z_2 - \dfrac{1}{2} z_3, \\
+x_2 = \dfrac{1}{3} z_2 + \dfrac{1}{2} z_3, \\
+x_3 = \dfrac{1}{3} z_2.
+\end{cases}
+$$
+Ma trận chuyển cơ sở từ $B$ sang $B''$ là:
+$$P_{B \to B''} = P_{B \to B'} \begin{bmatrix} 1 & 0 & 0 \\ 0 & 0 & \frac{1}{2} \\ 0 & \frac{1}{3} & 0 \end{bmatrix} = \begin{bmatrix} 1 & -\frac{2}{3} & -\frac{1}{2} \\ 0 & \frac{1}{3} & \frac{1}{2} \\ 0 & \frac{1}{3} & 0 \end{bmatrix}, \qquad \det(P_{B \to B''}) = 1 \cdot \left(-\frac{1}{6}\right) = -\frac{1}{6} \neq 0.$$
+Cơ sở $q$-chuẩn tắc trên $\mathbb{R}$ là:
+$$B'' = \left\{ v_1 = (1, 0, 0),\; v_2 = \left(-\frac{2}{3}, \frac{1}{3}, \frac{1}{3}\right),\; v_3 = \left(-\frac{1}{2}, \frac{1}{2}, 0\right) \right\}.$$
+*Kiểm chứng ma trận:*
+$$A P_{B \to B''} = \begin{bmatrix} 1 & 0 & 0 \\ 1 & 0 & -2 \\ 1 & 3 & 2 \end{bmatrix}, \qquad P_{B \to B''}^T A P_{B \to B''} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & -1 \end{bmatrix}.$$
+
+**Bước 3 (Đưa về dạng chuẩn tắc trên $\mathbb{C}$).** Từ $q(x) = y_1^2 - 4y_2^2 + 9y_3^2 = y_1^2 + (2i y_2)^2 + (3y_3)^2$, ta đặt phép biến đổi tọa độ phức:
+$$
+\begin{cases}
+w_1 = y_1, \\
+w_2 = 2i y_2, \\
+w_3 = 3y_3
+\end{cases}
+\iff
+\begin{cases}
+y_1 = w_1, \\
+y_2 = -\dfrac{i}{2} w_2, \\
+y_3 = \dfrac{1}{3} w_3.
+\end{cases}
+$$
+Khi đó dạng chuẩn tắc trên $\mathbb{C}$ là:
+$$q(x) = w_1^2 + w_2^2 + w_3^2.$$
+Ma trận chuyển cơ sở phức từ $B$ sang $B'''$ là:
+$$P_{B \to B'''} = P_{B \to B'} \begin{bmatrix} 1 & 0 & 0 \\ 0 & -\frac{i}{2} & 0 \\ 0 & 0 & \frac{1}{3} \end{bmatrix} = \begin{bmatrix} 1 & \frac{i}{2} & -\frac{2}{3} \\ 0 & -\frac{i}{2} & \frac{1}{3} \\ 0 & 0 & \frac{1}{3} \end{bmatrix}, \qquad \det(P_{B \to B'''}) = -\frac{i}{6} \neq 0.$$
+Cơ sở $q$-chuẩn tắc trên $\mathbb{C}$ là:
+$$B''' = \left\{ w'_1 = (1, 0, 0),\; w'_2 = \left(\frac{i}{2}, -\frac{i}{2}, 0\right),\; w'_3 = \left(-\frac{2}{3}, \frac{1}{3}, \frac{1}{3}\right) \right\}.$$
+*Kiểm chứng ma trận:*
+$$A P_{B \to B'''} = \begin{bmatrix} 1 & 0 & 0 \\ 1 & 2i & 0 \\ 1 & -2i & 3 \end{bmatrix}, \qquad P_{B \to B'''}^T A P_{B \to B'''} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}.$$
+</Example>
+
+### Bài tập vận dụng (Dạng chính tắc và dạng chuẩn tắc)
+
+<Exercise>
+**Bài tập 1.**
+
+**Đề bài.** Đưa dạng toàn phương $q: \mathbb{R}^3 \to \mathbb{R}$ sau về dạng chính tắc bằng phương pháp Lagrange và xác định cơ sở $q$-chính tắc tương ứng (so với cơ sở chính tắc $B$ của $\mathbb{R}^3$):
+$$q(x) = q(x_1, x_2, x_3) = 2x_1^2 - 4x_1 x_3 + 4x_2 x_3.$$
+
+**Gợi ý.**
+Vì có $a_{11} = 2 \neq 0$, trước hết gom các số hạng chứa $x_1$ thành $2(x_1 - x_3)^2$, sau đó gom các số hạng chứa $x_3$ còn lại thành một bình phương đủ theo $x_3$ và $x_2$.
+
+**Lời giải.**
+
+**Bước 1 (Tách bình phương đủ).** Gom các số hạng chứa $x_1$ trước, rồi gom các số hạng chứa $x_3$:
+$$
+\begin{aligned}
+q(x) &= 2(x_1^2 - 2x_1 x_3 + x_3^2) - 2x_3^2 + 4x_2 x_3 \\
+&= 2(x_1 - x_3)^2 - 2(x_3^2 - 2x_2 x_3 + x_2^2) + 2x_2^2 \\
+&= 2(x_1 - x_3)^2 + 2x_2^2 - 2(x_3 - x_2)^2.
+\end{aligned}
+$$
+
+**Bước 2 (Phép biến đổi tọa độ và dạng chính tắc).** Đặt phép biến đổi tọa độ sang $[x]_{B'} = (y_1, y_2, y_3)^T$:
+$$
+\begin{cases}
+y_1 = x_1 - x_3, \\
+y_2 = x_2, \\
+y_3 = x_3 - x_2
+\end{cases}
+\iff
+\begin{cases}
+x_1 = y_1 + y_2 + y_3, \\
+x_2 = y_2, \\
+x_3 = y_2 + y_3.
+\end{cases}
+$$
+Dạng chính tắc của $q$ là:
+$$q(x) = 2y_1^2 + 2y_2^2 - 2y_3^2,$$
+suy ra $\operatorname{rank}(q) = 3$.
+
+**Bước 3 (Cơ sở $q$-chính tắc).** Ma trận chuyển cơ sở $P_{B \to B'}$ là:
+$$P_{B \to B'} = \begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & 0 \\ 0 & 1 & 1 \end{bmatrix}.$$
+Khai triển theo cột 1:
+$$\det(P_{B \to B'}) = 1 \cdot \begin{vmatrix} 1 & 0 \\ 1 & 1 \end{vmatrix} = 1 \neq 0.$$
+Đọc theo các cột của $P_{B \to B'}$, cơ sở $q$-chính tắc tương ứng là:
+$$B' = \{u_1 = (1, 0, 0),\; u_2 = (1, 1, 1),\; u_3 = (1, 0, 1)\}.$$
+
+**Bước 4 (Kiểm chứng ngược).**
+- *Khai triển lại đa thức:*
+$$
+\begin{aligned}
+2y_1^2 + 2y_2^2 - 2y_3^2 &= 2(x_1 - x_3)^2 + 2x_2^2 - 2(x_3 - x_2)^2 \\
+&= 2(x_1^2 - 2x_1 x_3 + x_3^2) + 2x_2^2 - 2(x_3^2 - 2x_2 x_3 + x_2^2) \\
+&= 2x_1^2 - 4x_1 x_3 + 4x_2 x_3 = q(x).
+\end{aligned}
+$$
+- *Kiểm chứng ma trận:* Với $A = \begin{bmatrix} 2 & 0 & -2 \\ 0 & 0 & 2 \\ -2 & 2 & 0 \end{bmatrix}$ và $P = P_{B \to B'}$:
+$$A P = \begin{bmatrix} 2 & 0 & 0 \\ 0 & 2 & 2 \\ -2 & 0 & -2 \end{bmatrix}, \qquad P^T A P = \begin{bmatrix} 1 & 0 & 0 \\ 1 & 1 & 1 \\ 1 & 0 & 1 \end{bmatrix} \begin{bmatrix} 2 & 0 & 0 \\ 0 & 2 & 2 \\ -2 & 0 & -2 \end{bmatrix} = \begin{bmatrix} 2 & 0 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & -2 \end{bmatrix}.$$
+</Exercise>
+
+<Exercise>
+**Bài tập 2.**
+
+**Đề bài.** Đưa dạng toàn phương $q: \mathbb{R}^3 \to \mathbb{R}$ sau về dạng chính tắc bằng phương pháp Lagrange và xác định cơ sở $q$-chính tắc tương ứng (so với cơ sở chính tắc $B$ của $\mathbb{R}^3$):
+$$q(x) = q(x_1, x_2, x_3) = 4x_1 x_2 + 2x_2 x_3.$$
+
+**Gợi ý.**
+Vì không có số hạng bình phương nào ($a_{11} = a_{22} = a_{33} = 0$), áp dụng Trường hợp 2 với phép đổi biến $x_1 = y_1 - y_2$, $x_2 = y_1 + y_2$, $x_3 = y_3$ rồi tách bình phương đủ theo $y_1$ và $y_2$.
+
+**Lời giải.**
+
+**Bước 1 (Tạo số hạng bình phương — Trường hợp 2).** Đặt phép biến đổi tọa độ trung gian:
+$$
+\begin{cases}
+x_1 = y_1 - y_2, \\
+x_2 = y_1 + y_2, \\
+x_3 = y_3.
+\end{cases}
+$$
+Thay vào $q(x)$, ta được:
+$$
+\begin{aligned}
+q(x) &= 4(y_1 - y_2)(y_1 + y_2) + 2(y_1 + y_2) y_3 \\
+&= 4y_1^2 + 2y_1 y_3 - 4y_2^2 + 2y_2 y_3.
+\end{aligned}
+$$
+
+**Bước 2 (Tách bình phương đủ — Trường hợp 1).** Gom các số hạng chứa $y_1$ và các số hạng chứa $y_2$:
+$$
+\begin{aligned}
+q(x) &= 4\!\left(y_1^2 + 2 y_1 \cdot \frac{1}{4} y_3 + \frac{1}{16} y_3^2\right) - \frac{1}{4} y_3^2 - 4\!\left(y_2^2 - 2 y_2 \cdot \frac{1}{4} y_3 + \frac{1}{16} y_3^2\right) + \frac{1}{4} y_3^2 \\
+&= 4\!\left(y_1 + \frac{1}{4} y_3\right)^2 - 4\!\left(y_2 - \frac{1}{4} y_3\right)^2.
+\end{aligned}
+$$
+Đặt phép biến đổi tọa độ thứ hai sang $[x]_{B'} = (z_1, z_2, z_3)^T$:
+$$
+\begin{cases}
+z_1 = y_1 + \dfrac{1}{4} y_3, \\
+z_2 = y_2 - \dfrac{1}{4} y_3, \\
+z_3 = y_3
+\end{cases}
+\iff
+\begin{cases}
+y_1 = z_1 - \dfrac{1}{4} z_3, \\
+y_2 = z_2 + \dfrac{1}{4} z_3, \\
+y_3 = z_3.
+\end{cases}
+$$
+Dạng chính tắc của $q$ là:
+$$q(x) = 4z_1^2 - 4z_2^2,$$
+suy ra $\operatorname{rank}(q) = 2$.
+
+**Bước 3 (Ghép phép đổi tọa độ và cơ sở $q$-chính tắc).** Thay $y_1, y_2, y_3$ vào hệ ở Bước 1:
+$$
+\begin{cases}
+x_1 = \left(z_1 - \dfrac{1}{4} z_3\right) - \left(z_2 + \dfrac{1}{4} z_3\right) = z_1 - z_2 - \dfrac{1}{2} z_3, \\
+x_2 = \left(z_1 - \dfrac{1}{4} z_3\right) + \left(z_2 + \dfrac{1}{4} z_3\right) = z_1 + z_2, \\
+x_3 = z_3.
+\end{cases}
+$$
+Ma trận chuyển cơ sở $P_{B \to B'}$ là:
+$$P_{B \to B'} = \begin{bmatrix} 1 & -1 & -\frac{1}{2} \\ 1 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}, \qquad \det(P_{B \to B'}) = \begin{vmatrix} 1 & -1 \\ 1 & 1 \end{vmatrix} = 2 \neq 0.$$
+Cơ sở $q$-chính tắc tương ứng là:
+$$B' = \left\{ u_1 = (1, 1, 0),\; u_2 = (-1, 1, 0),\; u_3 = \left(-\frac{1}{2}, 0, 1\right) \right\}.$$
+
+**Bước 4 (Kiểm chứng ngược).**
+- *Khai triển lại đa thức:* Từ $y_1 = \frac{1}{2}(x_1 + x_2)$, $y_2 = \frac{1}{2}(-x_1 + x_2)$, $y_3 = x_3$ suy ra $z_1 = \frac{1}{2}x_1 + \frac{1}{2}x_2 + \frac{1}{4}x_3$ và $z_2 = -\frac{1}{2}x_1 + \frac{1}{2}x_2 - \frac{1}{4}x_3$. Do đó:
+$$4z_1^2 - 4z_2^2 = 4(z_1 - z_2)(z_1 + z_2) = 4\!\left(x_1 + \frac{1}{2} x_3\right) x_2 = 4x_1 x_2 + 2x_2 x_3 = q(x).$$
+- *Kiểm chứng ma trận:* Với $A = \begin{bmatrix} 0 & 2 & 0 \\ 2 & 0 & 1 \\ 0 & 1 & 0 \end{bmatrix}$ và $P = P_{B \to B'}$:
+$$A P = \begin{bmatrix} 2 & 2 & 0 \\ 2 & -2 & 0 \\ 1 & 1 & 0 \end{bmatrix}, \qquad P^T A P = \begin{bmatrix} 1 & 1 & 0 \\ -1 & 1 & 0 \\ -\frac{1}{2} & 0 & 1 \end{bmatrix} \begin{bmatrix} 2 & 2 & 0 \\ 2 & -2 & 0 \\ 1 & 1 & 0 \end{bmatrix} = \begin{bmatrix} 4 & 0 & 0 \\ 0 & -4 & 0 \\ 0 & 0 & 0 \end{bmatrix}.$$
+</Exercise>
+
+<Exercise>
+**Bài tập 3.**
+
+**Đề bài.** Cho dạng toàn phương xác định trong cơ sở chính tắc $B = \{e_1, e_2, e_3\}$ bởi:
+$$q(x_1, x_2, x_3) = x_1^2 + 5x_2^2 - x_3^2 + 2x_1 x_2 - 4x_1 x_3 + 4x_2 x_3.$$
+1. Đưa $q$ về dạng chính tắc bằng phương pháp Lagrange, tìm phép đổi tọa độ tương ứng và cơ sở $q$-chính tắc $B'$.
+2. Đưa $q$ về dạng chuẩn tắc trên $\mathbb{R}$ và tìm cơ sở $q$-chuẩn tắc $B''$ trên $\mathbb{R}$.
+3. Xét $q$ trên $\mathbb{C}^3$, đưa $q$ về dạng chuẩn tắc trên $\mathbb{C}$ và tìm cơ sở $q$-chuẩn tắc $B'''$ trên $\mathbb{C}$.
+
+**Gợi ý.**
+Gom toàn bộ các số hạng chứa $x_1$ thành $(x_1 + x_2 - 2x_3)^2$, rút gọn phần dư theo $x_2, x_3$ rồi tách bình phương đủ theo $x_2$. Sau đó chuẩn hóa hệ số bằng phép co giãn biến (trên $\mathbb{R}$ chia cho căn bậc hai trị tuyệt đối; trên $\mathbb{C}$ dùng đơn vị ảo $i$ cho hệ số âm).
+
+**Lời giải.**
+
+1. **Đưa về dạng chính tắc:** Ma trận của $q$ trong cơ sở $B$ là $A = \begin{bmatrix} 1 & 1 & -2 \\ 1 & 5 & 2 \\ -2 & 2 & -1 \end{bmatrix}$. Thực hiện tách bình phương đủ:
+$$
+\begin{aligned}
+q(x) &= (x_1 + x_2 - 2x_3)^2 - (x_2 - 2x_3)^2 + 5x_2^2 + 4x_2 x_3 - x_3^2 \\
+&= (x_1 + x_2 - 2x_3)^2 + 4x_2^2 + 8x_2 x_3 - 5x_3^2 \\
+&= (x_1 + x_2 - 2x_3)^2 + 4(x_2^2 + 2x_2 x_3 + x_3^2) - 9x_3^2 \\
+&= (x_1 + x_2 - 2x_3)^2 + 4(x_2 + x_3)^2 - 9x_3^2.
+\end{aligned}
+$$
+Đặt phép biến đổi tọa độ sang $[x]_{B'} = (y_1, y_2, y_3)^T$:
+$$
+\begin{cases}
+y_1 = x_1 + x_2 - 2x_3, \\
+y_2 = x_2 + x_3, \\
+y_3 = x_3
+\end{cases}
+\iff
+\begin{cases}
+x_1 = y_1 - y_2 + 3y_3, \\
+x_2 = y_2 - y_3, \\
+x_3 = y_3.
+\end{cases}
+$$
+Dạng chính tắc là $q(x) = y_1^2 + 4y_2^2 - 9y_3^2$ ($\operatorname{rank}(q) = 3$). Ma trận chuyển cơ sở:
+$$P_{B \to B'} = \begin{bmatrix} 1 & -1 & 3 \\ 0 & 1 & -1 \\ 0 & 0 & 1 \end{bmatrix}, \qquad \det(P_{B \to B'}) = 1 \neq 0.$$
+Cơ sở $q$-chính tắc là $B' = \{u_1 = (1, 0, 0),\; u_2 = (-1, 1, 0),\; u_3 = (3, -1, 1)\}$.
+
+*Kiểm chứng ngược:*
+$$
+\begin{aligned}
+y_1^2 + 4y_2^2 - 9y_3^2 &= (x_1^2 + x_2^2 + 4x_3^2 + 2x_1 x_2 - 4x_1 x_3 - 4x_2 x_3) + 4(x_2^2 + 2x_2 x_3 + x_3^2) - 9x_3^2 \\
+&= x_1^2 + 5x_2^2 - x_3^2 + 2x_1 x_2 - 4x_1 x_3 + 4x_2 x_3 = q(x),
+\end{aligned}
+$$
+và $A P_{B \to B'} = \begin{bmatrix} 1 & 0 & 0 \\ 1 & 4 & 0 \\ -2 & 4 & -9 \end{bmatrix}$, suy ra $P_{B \to B'}^T A P_{B \to B'} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 4 & 0 \\ 0 & 0 & -9 \end{bmatrix}$.
+
+2. **Dạng chuẩn tắc trên $\mathbb{R}$:** Từ $q(x) = y_1^2 + (2y_2)^2 - (3y_3)^2$, đặt $z_1 = y_1$, $z_2 = 2y_2$, $z_3 = 3y_3$ (tức $y_1 = z_1$, $y_2 = \frac{1}{2} z_2$, $y_3 = \frac{1}{3} z_3$). Khi đó dạng chuẩn tắc trên $\mathbb{R}$ là:
+$$q(x) = z_1^2 + z_2^2 - z_3^2.$$
+Ma trận chuyển cơ sở từ $B$ sang $B''$ là:
+$$P_{B \to B''} = P_{B \to B'} \begin{bmatrix} 1 & 0 & 0 \\ 0 & \frac{1}{2} & 0 \\ 0 & 0 & \frac{1}{3} \end{bmatrix} = \begin{bmatrix} 1 & -\frac{1}{2} & 1 \\ 0 & \frac{1}{2} & -\frac{1}{3} \\ 0 & 0 & \frac{1}{3} \end{bmatrix}, \qquad \det(P_{B \to B''}) = \frac{1}{6} \neq 0.$$
+Cơ sở $q$-chuẩn tắc trên $\mathbb{R}$ là:
+$$B'' = \left\{ v_1 = (1, 0, 0),\; v_2 = \left(-\frac{1}{2}, \frac{1}{2}, 0\right),\; v_3 = \left(1, -\frac{1}{3}, \frac{1}{3}\right) \right\},$$
+và kiểm chứng $P_{B \to B''}^T A P_{B \to B''} = \operatorname{diag}(1, 1, -1)$.
+
+3. **Dạng chuẩn tắc trên $\mathbb{C}$:** Từ $q(x) = y_1^2 + (2y_2)^2 + (3i y_3)^2$, đặt $w_1 = y_1$, $w_2 = 2y_2$, $w_3 = 3i y_3$ (tức $y_1 = w_1$, $y_2 = \frac{1}{2} w_2$, $y_3 = -\frac{i}{3} w_3$). Dạng chuẩn tắc trên $\mathbb{C}$ là:
+$$q(x) = w_1^2 + w_2^2 + w_3^2.$$
+Ma trận chuyển cơ sở phức từ $B$ sang $B'''$ là:
+$$P_{B \to B'''} = P_{B \to B'} \begin{bmatrix} 1 & 0 & 0 \\ 0 & \frac{1}{2} & 0 \\ 0 & 0 & -\frac{i}{3} \end{bmatrix} = \begin{bmatrix} 1 & -\frac{1}{2} & -i \\ 0 & \frac{1}{2} & \frac{i}{3} \\ 0 & 0 & -\frac{i}{3} \end{bmatrix}, \qquad \det(P_{B \to B'''}) = -\frac{i}{6} \neq 0.$$
+Cơ sở $q$-chuẩn tắc trên $\mathbb{C}$ là:
+$$B''' = \left\{ w'_1 = (1, 0, 0),\; w'_2 = \left(-\frac{1}{2}, \frac{1}{2}, 0\right),\; w'_3 = \left(-i, \frac{i}{3}, -\frac{i}{3}\right) \right\},$$
+và kiểm chứng $P_{B \to B'''}^T A P_{B \to B'''} = I_3$.
+</Exercise>
+
+<Exercise>
+**Bài tập 4.**
+
+**Đề bài.** Cho dạng toàn phương $q: \mathbb{R}^3 \to \mathbb{R}$ xác định trong cơ sở chính tắc $B = \{e_1, e_2, e_3\}$ bởi:
+$$q(x_1, x_2, x_3) = 2x_1 x_2 - 2x_1 x_3 + 4x_2 x_3.$$
+1. Đưa $q$ về dạng chính tắc bằng phương pháp Lagrange, xác định phép biến đổi tọa độ, ma trận chuyển cơ sở $P_{B \to B'}$ và cơ sở $q$-chính tắc $B'$.
+2. Từ kết quả ý 1, đưa $q$ về dạng chuẩn tắc trên $\mathbb{R}$ và tìm một cơ sở $q$-chuẩn tắc $B''$ tương ứng.
+
+**Gợi ý.**
+Áp dụng Trường hợp 2 với $x_1 = y_1 - y_2$, $x_2 = y_1 + y_2$, $x_3 = y_3$, rồi tách bình phương đủ đồng thời theo $y_1$ và $y_2$. Khi chuyển sang dạng chuẩn tắc trên $\mathbb{R}$, chú ý đổi thứ tự biến để các hệ số $+1$ đứng trước hệ số $-1$.
+
+**Lời giải.**
+
+1. **Đưa về dạng chính tắc:** Ma trận của $q$ trong cơ sở $B$ là $A = \begin{bmatrix} 0 & 1 & -1 \\ 1 & 0 & 2 \\ -1 & 2 & 0 \end{bmatrix}$.
+   - *Bước 1 (Trường hợp 2):* Đặt $x_1 = y_1 - y_2$, $x_2 = y_1 + y_2$, $x_3 = y_3$. Thay vào $q(x)$:
+   $$
+   \begin{aligned}
+   q(x) &= 2(y_1^2 - y_2^2) - 2(y_1 - y_2)y_3 + 4(y_1 + y_2)y_3 \\
+   &= 2y_1^2 + 2y_1 y_3 - 2y_2^2 + 6y_2 y_3.
+   \end{aligned}
+   $$
+   - *Bước 2 (Trường hợp 1):* Tách bình phương đủ theo $y_1$ và $y_2$:
+   $$
+   \begin{aligned}
+   q(x) &= 2\!\left(y_1^2 + y_1 y_3 + \frac{1}{4} y_3^2\right) - \frac{1}{2} y_3^2 - 2\!\left(y_2^2 - 3y_2 y_3 + \frac{9}{4} y_3^2\right) + \frac{9}{2} y_3^2 \\
+   &= 2\!\left(y_1 + \frac{1}{2} y_3\right)^2 - 2\!\left(y_2 - \frac{3}{2} y_3\right)^2 + 4y_3^2.
+   \end{aligned}
+   $$
+   Đặt phép biến đổi tọa độ thứ hai sang $[x]_{B'} = (z_1, z_2, z_3)^T$:
+   $$
+   \begin{cases}
+   z_1 = y_1 + \dfrac{1}{2} y_3, \\
+   z_2 = y_2 - \dfrac{3}{2} y_3, \\
+   z_3 = y_3
+   \end{cases}
+   \iff
+   \begin{cases}
+   y_1 = z_1 - \dfrac{1}{2} z_3, \\
+   y_2 = z_2 + \dfrac{3}{2} z_3, \\
+   y_3 = z_3.
+   \end{cases}
+   $$
+   Dạng chính tắc của $q$ là $q(x) = 2z_1^2 - 2z_2^2 + 4z_3^2$ (suy ra $\operatorname{rank}(q) = 3$).
+   - *Bước 3 (Ghép phép đổi tọa độ và cơ sở $q$-chính tắc):* Thay $y_1, y_2, y_3$ vào hệ ở Bước 1:
+   $$
+   \begin{cases}
+   x_1 = \left(z_1 - \dfrac{1}{2} z_3\right) - \left(z_2 + \dfrac{3}{2} z_3\right) = z_1 - z_2 - 2z_3, \\
+   x_2 = \left(z_1 - \dfrac{1}{2} z_3\right) + \left(z_2 + \dfrac{3}{2} z_3\right) = z_1 + z_2 + z_3, \\
+   x_3 = z_3.
+   \end{cases}
+   $$
+   Ma trận chuyển cơ sở $P_{B \to B'}$ là:
+   $$P_{B \to B'} = \begin{bmatrix} 1 & -1 & -2 \\ 1 & 1 & 1 \\ 0 & 0 & 1 \end{bmatrix}, \qquad \det(P_{B \to B'}) = \begin{vmatrix} 1 & -1 \\ 1 & 1 \end{vmatrix} = 2 \neq 0.$$
+   Cơ sở $q$-chính tắc là $B' = \{u_1 = (1, 1, 0),\; u_2 = (-1, 1, 0),\; u_3 = (-2, 1, 1)\}$.
+   - *Bước 4 (Kiểm chứng ngược):* Từ $y_1 = \frac{1}{2}(x_1 + x_2)$, $y_2 = \frac{1}{2}(-x_1 + x_2)$, $y_3 = x_3$ ta có $z_1 = \frac{1}{2}(x_1 + x_2 + x_3)$ và $z_2 = \frac{1}{2}(-x_1 + x_2 - 3x_3)$, suy ra:
+   $$
+   \begin{aligned}
+   2z_1^2 - 2z_2^2 + 4z_3^2 &= 2(z_1 - z_2)(z_1 + z_2) + 4x_3^2 \\
+   &= 2(x_1 + 2x_3)(x_2 - x_3) + 4x_3^2 \\
+   &= 2x_1 x_2 - 2x_1 x_3 + 4x_2 x_3 - 4x_3^2 + 4x_3^2 = 2x_1 x_2 - 2x_1 x_3 + 4x_2 x_3 = q(x).
+   \end{aligned}
+   $$
+   Đồng thời $A P_{B \to B'} = \begin{bmatrix} 1 & 1 & 0 \\ 1 & -1 & 0 \\ 1 & 3 & 4 \end{bmatrix}$, suy ra $P_{B \to B'}^T A P_{B \to B'} = \begin{bmatrix} 2 & 0 & 0 \\ 0 & -2 & 0 \\ 0 & 0 & 4 \end{bmatrix}$.
+
+2. **Đưa về dạng chuẩn tắc trên $\mathbb{R}$:** Viết lại dạng chính tắc với các hệ số dương đứng trước: $q(x) = 2z_1^2 + 4z_3^2 - 2z_2^2$. Đặt phép biến đổi tọa độ sang $[x]_{B''} = (w_1, w_2, w_3)^T$:
+$$
+\begin{cases}
+w_1 = \sqrt{2}\, z_1, \\
+w_2 = 2 z_3, \\
+w_3 = \sqrt{2}\, z_2
+\end{cases}
+\iff
+\begin{cases}
+z_1 = \dfrac{\sqrt{2}}{2} w_1, \\
+z_2 = \dfrac{\sqrt{2}}{2} w_3, \\
+z_3 = \dfrac{1}{2} w_2.
+\end{cases}
+$$
+Khi đó dạng chuẩn tắc trên $\mathbb{R}$ là:
+$$q(x) = w_1^2 + w_2^2 - w_3^2.$$
+Ma trận chuyển cơ sở từ $B$ sang $B''$ là:
+$$P_{B \to B''} = P_{B \to B'} \begin{bmatrix} \frac{\sqrt{2}}{2} & 0 & 0 \\ 0 & 0 & \frac{\sqrt{2}}{2} \\ 0 & \frac{1}{2} & 0 \end{bmatrix} = \begin{bmatrix} \frac{\sqrt{2}}{2} & -1 & -\frac{\sqrt{2}}{2} \\ \frac{\sqrt{2}}{2} & \frac{1}{2} & \frac{\sqrt{2}}{2} \\ 0 & \frac{1}{2} & 0 \end{bmatrix}, \qquad \det(P_{B \to B''}) = 2 \cdot \left(-\frac{1}{4}\right) = -\frac{1}{2} \neq 0.$$
+Cơ sở $q$-chuẩn tắc trên $\mathbb{R}$ là:
+$$B'' = \left\{ v_1 = \left(\frac{\sqrt{2}}{2}, \frac{\sqrt{2}}{2}, 0\right),\; v_2 = \left(-1, \frac{1}{2}, \frac{1}{2}\right),\; v_3 = \left(-\frac{\sqrt{2}}{2}, \frac{\sqrt{2}}{2}, 0\right) \right\},$$
+và kiểm chứng $P_{B \to B''}^T A P_{B \to B''} = \operatorname{diag}(1, 1, -1)$.
+</Exercise>
+
+## 3. Luật quán tính Sylvester
+
+<Theorem>
+**Định lý 3 (Luật quán tính Sylvester).** Cho $V$ là một không gian vectơ thực $n$ chiều và $Q: V \to \mathbb{R}$ là một dạng toàn phương trên $V$ (trong định lý này ta tạm ký hiệu dạng toàn phương là $Q$ để tránh trùng ký hiệu với chỉ số quán tính âm $q$). Khi đó, số các hệ số dương $p$ và số các hệ số âm $q$ trong mọi dạng chính tắc của $Q$ là những đại lượng bất biến, không phụ thuộc vào việc chọn cơ sở $Q$-chính tắc.
+</Theorem>
+
+<Proof>
+Giả sử $B_1 = \{u_1, u_2, \dots, u_n\}$ và $B_2 = \{v_1, v_2, \dots, v_n\}$ là hai cơ sở $Q$-chính tắc bất kỳ của $V$. Bằng cách sắp xếp lại thứ tự các vectơ trong mỗi cơ sở, không mất tính tổng quát ta có thể viết biểu thức tọa độ của $Q$ trong $B_1$ (với $[x]_{B_1} = (x_1, \dots, x_n)^T$) và trong $B_2$ (với $[x]_{B_2} = (y_1, \dots, y_n)^T$) như sau:
+$$Q(x) = \sum_{i=1}^{p} \lambda_i x_i^2 + \sum_{i=p+1}^{p+q} \lambda_i x_i^2 = \sum_{j=1}^{p'} \mu_j y_j^2 + \sum_{j=p'+1}^{p'+q'} \mu_j y_j^2,$$
+trong đó:
+- $\lambda_1, \dots, \lambda_p \gt 0$, $\lambda_{p+1}, \dots, \lambda_{p+q} \lt 0$, và các hệ số còn lại $\lambda_{p+q+1} = \cdots = \lambda_n = 0$;
+- $\mu_1, \dots, \mu_{p'} \gt 0$, $\mu_{p'+1}, \dots, \mu_{p'+q'} \lt 0$, và các hệ số còn lại $\mu_{p'+q'+1} = \cdots = \mu_n = 0$.
+
+**Bước 1 (Bất biến của tổng $p + q$).** Ma trận của $Q$ trong cơ sở $B_1$ là ma trận chéo có đúng $p + q$ phần tử khác $0$ trên đường chéo chính, còn trong cơ sở $B_2$ là ma trận chéo có đúng $p' + q'$ phần tử khác $0$. Vì hạng của dạng toàn phương không phụ thuộc vào cơ sở được chọn, ta có:
+$$p + q = \operatorname{rank}(Q) = p' + q'.$$
+
+**Bước 2 (Chứng minh $p = p'$).** Giả sử phản chứng rằng $p \neq p'$. Không mất tính tổng quát, giả sử $p \gt p'$. Xét hai không gian vectơ con của $V$:
+$$U_+ = \operatorname{Span}\{u_1, u_2, \dots, u_p\}, \qquad W_{\le 0} = \operatorname{Span}\{v_{p'+1}, v_{p'+2}, \dots, v_n\}.$$
+Vì $\{u_1, \dots, u_p\}$ là tập con của cơ sở $B_1$ và $\{v_{p'+1}, \dots, v_n\}$ là tập con của cơ sở $B_2$, chúng đều độc lập tuyến tính nên:
+$$\dim U_+ = p, \qquad \dim W_{\le 0} = n - p'.$$
+Mặt khác, $U_+ + W_{\le 0}$ là không gian vectơ con của $V$ nên $\dim(U_+ + W_{\le 0}) \le \dim V = n$. Áp dụng công thức số chiều Grassmann:
+$$\dim(U_+ \cap W_{\le 0}) = \dim U_+ + \dim W_{\le 0} - \dim(U_+ + W_{\le 0}) \ge p + (n - p') - n = p - p' \gt 0.$$
+Do $\dim(U_+ \cap W_{\le 0}) \ge 1$, tồn tại ít nhất một vectơ $x_0 \in U_+ \cap W_{\le 0}$ sao cho $x_0 \neq 0$.
+- Vì $x_0 \in U_+ \setminus \{0\}$, tọa độ của $x_0$ trong cơ sở $B_1$ có dạng $(x_1, \dots, x_p, 0, \dots, 0)^T$ với các $x_1, \dots, x_p$ không đồng thời bằng $0$. Do $\lambda_1, \dots, \lambda_p \gt 0$, ta suy ra:
+$$Q(x_0) = \sum_{i=1}^{p} \lambda_i x_i^2 \gt 0.$$
+- Vì $x_0 \in W_{\le 0}$, tọa độ của $x_0$ trong cơ sở $B_2$ có dạng $(0, \dots, 0, y_{p'+1}, \dots, y_n)^T$. Do $\mu_{p'+1}, \dots, \mu_{p'+q'} \lt 0$, ta suy ra:
+$$Q(x_0) = \sum_{j=p'+1}^{p'+q'} \mu_j y_j^2 \le 0.$$
+
+Hai bất đẳng thức $Q(x_0) \gt 0$ và $Q(x_0) \le 0$ mâu thuẫn nhau. Do đó điều giả sử $p \gt p'$ là sai; tương tự $p \lt p'$ cũng vô lý, nên $p = p'$.
+
+**Bước 3 (Suy ra $q = q'$).** Từ $p + q = p' + q'$ và $p = p'$, ta thu được ngay $q = q'$. (Hoặc có thể chứng minh độc lập $q = q'$ bằng cách áp dụng Bước 2 cho dạng toàn phương $-Q$.) Vậy cặp số nguyên không âm $(p, q)$ là bất biến đối với $Q$.
+</Proof>
+
+<Definition>
+**Định nghĩa 3 (Chỉ số quán tính và chữ ký).** Cho dạng toàn phương thực $Q: V \to \mathbb{R}$ trên không gian vectơ thực $n$ chiều $V$. Theo Định lý 3:
+- Số các hệ số dương $p$ trong một dạng chính tắc bất kỳ của $Q$ được gọi là **chỉ số quán tính dương** của $Q$.
+- Số các hệ số âm $q$ trong một dạng chính tắc bất kỳ của $Q$ được gọi là **chỉ số quán tính âm** của $Q$.
+- Cặp số $(p, q)$ được gọi là **chỉ số quán tính** của $Q$ (slide gốc ký hiệu là $(s, t)$), và hiệu $\sigma = p - q$ thường được gọi là **chữ ký** của $Q$.
+
+Ta luôn có các hệ thức cơ bản:
+$$p + q = \operatorname{rank}(Q) \le n, \qquad n - (p + q) = n - \operatorname{rank}(Q) \ge 0.$$
+Hơn nữa, dạng chuẩn tắc trên $\mathbb{R}$ của $Q$ (Định nghĩa 2 ở Phần A) là duy nhất:
+$$Q(x) = z_1^2 + \cdots + z_p^2 - z_{p+1}^2 - \cdots - z_{p+q}^2.$$
+</Definition>
+
+## 4. Dạng toàn phương xác định dương, xác định âm và Tiêu chuẩn Sylvester
+
+<Definition>
+**Định nghĩa 4 (Phân loại tính xác định dấu của dạng toàn phương thực).** Cho $V$ là không gian vectơ thực $n$ chiều và $q: V \to \mathbb{R}$ là một dạng toàn phương trên $V$. Dạng toàn phương $q$ được gọi là:
+1. **Xác định dương** nếu $q(x) \gt 0$ với mọi $x \in V$, $x \neq 0$;
+2. **Nửa xác định dương** (hay **không âm**) nếu $q(x) \ge 0$ với mọi $x \in V$;
+3. **Xác định âm** nếu $q(x) \lt 0$ với mọi $x \in V$, $x \neq 0$;
+4. **Nửa xác định âm** (hay **không dương**) nếu $q(x) \le 0$ với mọi $x \in V$;
+5. **Không xác định dấu** nếu $q$ nhận cả giá trị dương lẫn giá trị âm (tức tồn tại $x_1, x_2 \in V$ sao cho $q(x_1) \gt 0$ và $q(x_2) \lt 0$).
+</Definition>
+
+<Theorem>
+**Định lý 4 (Tiêu chuẩn xét dấu qua dạng chính tắc).** Cho $V$ là không gian vectơ thực $n$ chiều và $q: V \to \mathbb{R}$ là một dạng toàn phương có biểu thức dạng chính tắc trong một cơ sở $q$-chính tắc $B' = \{u_1, u_2, \dots, u_n\}$ là:
+$$q(x) = a_1 y_1^2 + a_2 y_2^2 + \cdots + a_n y_n^2 \quad (a_i \in \mathbb{R},\; [x]_{B'} = (y_1, \dots, y_n)^T).$$
+Khi đó:
+1. $q$ xác định dương khi và chỉ khi tất cả $n$ hệ số đều dương ($a_i \gt 0$ với mọi $i = 1, \dots, n$, tức chỉ số quán tính bằng $(n, 0)$).
+2. $q$ xác định âm khi và chỉ khi tất cả $n$ hệ số đều âm ($a_i \lt 0$ với mọi $i = 1, \dots, n$, tức chỉ số quán tính bằng $(0, n)$).
+3. $q$ nửa xác định dương khi và chỉ khi $a_i \ge 0$ với mọi $i = 1, \dots, n$ (chỉ số quán tính âm bằng $0$); $q$ nửa xác định âm khi và chỉ khi $a_i \le 0$ với mọi $i = 1, \dots, n$ (chỉ số quán tính dương bằng $0$).
+4. $q$ không xác định dấu khi và chỉ khi trong các hệ số $a_1, \dots, a_n$ có ít nhất một hệ số dương và ít nhất một hệ số âm (cả hai chỉ số quán tính dương và âm đều lớn hơn hoặc bằng $1$).
+</Theorem>
+
+<Proof>
+1. **Chiều thuận ($\Rightarrow$):** Giả sử $q$ xác định dương. Với mỗi $k \in \{1, \dots, n\}$, vectơ cơ sở $u_k \neq 0$ có tọa độ trong $B'$ chỉ gồm số $1$ ở vị trí thứ $k$ và các thành phần còn lại bằng $0$, nên
+$$a_k = q(u_k) \gt 0.$$
+   **Chiều đảo ($\Leftarrow$):** Giả sử $a_i \gt 0$ với mọi $i = 1, \dots, n$. Với mọi $x \in V \setminus \{0\}$, tọa độ $(y_1, \dots, y_n)^T = [x]_{B'}$ có ít nhất một thành phần $y_{k} \neq 0$, suy ra $y_k^2 \gt 0$ và $a_i y_i^2 \ge 0$ với mọi $i \neq k$. Do đó
+$$q(x) = \sum_{i=1}^{n} a_i y_i^2 \ge a_k y_k^2 \gt 0.$$
+Vậy $q$ xác định dương.
+
+2. Áp dụng ý 1 cho dạng toàn phương $-q$, có biểu thức dạng chính tắc $-q(x) = (-a_1) y_1^2 + \cdots + (-a_n) y_n^2$: $q$ xác định âm $\iff$ $-q$ xác định dương $\iff$ $-a_i \gt 0$ với mọi $i$ $\iff$ $a_i \lt 0$ với mọi $i = 1, \dots, n$.
+
+3. Nếu $q$ nửa xác định dương thì với mọi $k \in \{1, \dots, n\}$ ta có $a_k = q(u_k) \ge 0$; ngược lại, nếu $a_i \ge 0$ với mọi $i$ thì $q(x) = \sum_{i=1}^{n} a_i y_i^2 \ge 0$ với mọi $x \in V$. Tương tự đối với dạng nửa xác định âm (áp dụng cho $-q$).
+
+4. Nếu tồn tại $a_r \gt 0$ và $a_s \lt 0$ thì $q(u_r) = a_r \gt 0$ và $q(u_s) = a_s \lt 0$, nên $q$ không xác định dấu. Ngược lại, nếu $q$ không xác định dấu thì $q$ không nửa xác định dương (suy ra tồn tại $a_s \lt 0$ theo ý 3) và cũng không nửa xác định âm (suy ra tồn tại $a_r \gt 0$ theo ý 3).
+</Proof>
+
+<Example>
+**Ví dụ 4.**
+
+**Đề bài.** Xác định dấu và chỉ số quán tính của các dạng toàn phương sau trên $\mathbb{R}^3$:
+1. $q_1(x_1, x_2, x_3) = 2x_1^2 + x_2^2 + 3x_3^2$;
+2. $q_2(x_1, x_2, x_3) = x_1^2 + 2x_2^2$;
+3. $q_3(x_1, x_2, x_3) = -2x_1^2 - 3x_2^2 - x_3^2$;
+4. $q_4(x_1, x_2, x_3) = -2x_1^2 - 3x_3^2$;
+5. $q_5(x_1, x_2, x_3) = 2x_1^2 + x_2^2 - 3x_3^2$.
+
+**Lời giải.**
+Cả năm dạng toàn phương đều đã cho sẵn ở dạng chính tắc trong cơ sở chính tắc của $\mathbb{R}^3$. Áp dụng Định lý 4:
+1. $q_1$ có ba hệ số $2, 1, 3$ đều dương nên $q_1$ **xác định dương**, chỉ số quán tính là $(3, 0)$, $\operatorname{rank}(q_1) = 3$.
+2. $q_2$ có các hệ số $1, 2, 0$ đều không âm và tồn tại vectơ $x_0 = (0, 0, 1) \neq 0$ sao cho $q_2(x_0) = 0$, nên $q_2$ **nửa xác định dương** (không xác định dương), chỉ số quán tính là $(2, 0)$, $\operatorname{rank}(q_2) = 2$.
+3. $q_3$ có ba hệ số $-2, -3, -1$ đều âm nên $q_3$ **xác định âm**, chỉ số quán tính là $(0, 3)$, $\operatorname{rank}(q_3) = 3$.
+4. $q_4$ có các hệ số $-2, 0, -3$ đều không dương và $q_4(0, 1, 0) = 0$, nên $q_4$ **nửa xác định âm** (không xác định âm), chỉ số quán tính là $(0, 2)$, $\operatorname{rank}(q_4) = 2$.
+5. $q_5$ có hệ số dương ($2, 1$) và hệ số âm ($-3$), chẳng hạn $q_5(1, 0, 0) = 2 \gt 0$ và $q_5(0, 0, 1) = -3 \lt 0$, nên $q_5$ **không xác định dấu**, chỉ số quán tính là $(2, 1)$, $\operatorname{rank}(q_5) = 3$.
+</Example>
+
+<Definition>
+**Định nghĩa 5 (Định thức con chính góc trên trái).** Cho dạng toàn phương thực $q: V \to \mathbb{R}$ có ma trận đối xứng trong một cơ sở $B = \{e_1, e_2, \dots, e_n\}$ là:
+$$A = \begin{bmatrix} a_{11} & a_{12} & \cdots & a_{1n} \\ a_{21} & a_{22} & \cdots & a_{2n} \\ \vdots & \vdots & \ddots & \vdots \\ a_{n1} & a_{n2} & \cdots & a_{nn} \end{bmatrix} \quad (A^T = A).$$
+Với mỗi $k \in \{1, 2, \dots, n\}$, ma trận con vuông cấp $k$ nằm ở góc trên bên trái của $A$ là $A_k = [a_{ij}]_{1 \le i, j \le k}$, và định thức của nó:
+$$\Delta_1 = a_{11}, \qquad \Delta_2 = \begin{vmatrix} a_{11} & a_{12} \\ a_{21} & a_{22} \end{vmatrix}, \qquad \dots, \qquad \Delta_k = \begin{vmatrix} a_{11} & \cdots & a_{1k} \\ \vdots & \ddots & \vdots \\ a_{k1} & \cdots & a_{kk} \end{vmatrix}, \qquad \dots, \qquad \Delta_n = \det(A)$$
+được gọi là **định thức con chính (góc trên trái) cấp $k$** của ma trận $A$ (slide gốc ký hiệu là $D_1, D_2, \dots, D_n$).
+</Definition>
+
+<Theorem>
+**Định lý 5 (Tiêu chuẩn Sylvester).** Cho $V$ là không gian vectơ thực $n$ chiều, $q: V \to \mathbb{R}$ là một dạng toàn phương trên $V$ và $A$ là ma trận đối xứng của $q$ trong một cơ sở $B$ nào đó của $V$, với các định thức con chính góc trên trái $\Delta_1, \Delta_2, \dots, \Delta_n$. Khi đó:
+1. $q$ **xác định dương** khi và chỉ khi tất cả các định thức con chính đều dương:
+$$\Delta_k \gt 0, \quad \forall k = 1, 2, \dots, n.$$
+2. $q$ **xác định âm** khi và chỉ khi các định thức con chính cấp lẻ đều âm và các định thức con chính cấp chẵn đều dương:
+$$(-1)^k \Delta_k \gt 0, \quad \forall k = 1, 2, \dots, n \qquad (\text{tức là } \Delta_1 \lt 0,\; \Delta_2 \gt 0,\; \Delta_3 \lt 0,\; \dots).$$
+</Theorem>
+
+<Proof>
+**1. Chứng minh tiêu chuẩn xác định dương.**
+
+- **Chiều thuận ($\Rightarrow$):** Giả sử $q$ xác định dương trên $V$. Với mỗi $k \in \{1, 2, \dots, n\}$, xét không gian vectơ con $V_k = \operatorname{Span}\{e_1, \dots, e_k\} \subset V$ và thu hẹp $q_k = q|_{V_k}: V_k \to \mathbb{R}$. Vì $q(x) \gt 0$ với mọi $x \in V \setminus \{0\}$ nên $q_k(x) \gt 0$ với mọi $x \in V_k \setminus \{0\}$, tức là $q_k$ xác định dương trên $V_k$.
+
+  Ma trận biểu diễn của $q_k$ trong cơ sở $\{e_1, \dots, e_k\}$ của $V_k$ chính là ma trận con $A_k$. Theo Định lý 1 (Phần A) và Định lý 4, tồn tại ma trận vuông thực khả nghịch $P_k$ cấp $k$ sao cho
+  $$P_k^T A_k P_k = \begin{bmatrix} c_1 & 0 & \cdots & 0 \\ 0 & c_2 & \cdots & 0 \\ \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & \cdots & c_k \end{bmatrix}, \qquad c_1, c_2, \dots, c_k \gt 0.$$
+  Lấy định thức hai vế và sử dụng $\det(P_k^T) = \det(P_k)$:
+  $$\big(\det(P_k)\big)^2 \det(A_k) = c_1 c_2 \cdots c_k \gt 0.$$
+  Vì $P_k$ là ma trận thực khả nghịch nên $\big(\det(P_k)\big)^2 \gt 0$, suy ra $\Delta_k = \det(A_k) \gt 0$ với mọi $k = 1, 2, \dots, n$.
+
+- **Chiều đảo ($\Leftarrow$):** Ta chứng minh bằng quy nạp theo số chiều $n$ rằng nếu $\Delta_k \gt 0$ với mọi $k = 1, \dots, n$ thì $q$ xác định dương.
+  - *Bước cơ sở ($n = 1$):* Khi $n = 1$, $q(x) = a_{11} x_1^2 = \Delta_1 x_1^2$. Vì $\Delta_1 \gt 0$ nên $q(x) \gt 0$ với mọi $x_1 \neq 0$, vậy $q$ xác định dương.
+  - *Bước quy nạp:* Giả sử mệnh đề đúng với số chiều $n - 1$ ($n \ge 2$). Xét ma trận đối xứng $A$ cấp $n$ thỏa mãn $\Delta_1 \gt 0, \dots, \Delta_n \gt 0$. Viết $A$ dưới dạng ma trận khối:
+    $$A = \begin{bmatrix} A_{n-1} & b \\ b^T & a_{nn} \end{bmatrix}, \qquad b \in \mathbb{R}^{(n-1) \times 1}.$$
+    Ma trận đối xứng $A_{n-1}$ cấp $n - 1$ có đúng các định thức con chính góc trên trái là $\Delta_1, \dots, \Delta_{n-1}$ đều dương. Theo giả thiết quy nạp, dạng toàn phương ứng với $A_{n-1}$ xác định dương, nên theo Định lý 1 (Phần A) và Định lý 4, tồn tại ma trận thực khả nghịch $R$ cấp $n - 1$ sao cho:
+    $$R^T A_{n-1} R = D_{n-1} = \begin{bmatrix} c_1 & 0 & \cdots & 0 \\ 0 & c_2 & \cdots & 0 \\ \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & \cdots & c_{n-1} \end{bmatrix}, \qquad c_1, \dots, c_{n-1} \gt 0.$$
+    Đặt hai ma trận khối cấp $n$:
+    $$P_1 = \begin{bmatrix} R & 0 \\ 0 & 1 \end{bmatrix}, \qquad P_2 = \begin{bmatrix} I_{n-1} & -D_{n-1}^{-1} d \\ 0 & 1 \end{bmatrix}, \qquad \text{trong đó } d = R^T b \in \mathbb{R}^{(n-1) \times 1}.$$
+    Ta có $\det(P_1) = \det(R) \neq 0$ và $\det(P_2) = 1 \neq 0$, nên $P = P_1 P_2$ khả nghịch với $\det(P) = \det(R) \neq 0$. Thực hiện phép nhân khối:
+    $$P_1^T A P_1 = \begin{bmatrix} R^T & 0 \\ 0 & 1 \end{bmatrix} \begin{bmatrix} A_{n-1} & b \\ b^T & a_{nn} \end{bmatrix} \begin{bmatrix} R & 0 \\ 0 & 1 \end{bmatrix} = \begin{bmatrix} D_{n-1} & d \\ d^T & a_{nn} \end{bmatrix},$$
+    rồi tiếp tục nhân với $P_2^T$ và $P_2$ (chú ý $(D_{n-1}^{-1})^T = D_{n-1}^{-1}$):
+    $$
+    \begin{aligned}
+    P^T A P = P_2^T (P_1^T A P_1) P_2 &= \begin{bmatrix} I_{n-1} & 0 \\ -d^T D_{n-1}^{-1} & 1 \end{bmatrix} \begin{bmatrix} D_{n-1} & d \\ d^T & a_{nn} \end{bmatrix} \begin{bmatrix} I_{n-1} & -D_{n-1}^{-1} d \\ 0 & 1 \end{bmatrix} \\
+    &= \begin{bmatrix} I_{n-1} & 0 \\ -d^T D_{n-1}^{-1} & 1 \end{bmatrix} \begin{bmatrix} D_{n-1} & 0 \\ d^T & a_{nn} - d^T D_{n-1}^{-1} d \end{bmatrix} = \begin{bmatrix} D_{n-1} & 0 \\ 0 & c_n \end{bmatrix},
+    \end{aligned}
+    $$
+    trong đó $c_n = a_{nn} - d^T D_{n-1}^{-1} d \in \mathbb{R}$. Lấy định thức hai vế đẳng thức $P^T A P = \operatorname{diag}(c_1, \dots, c_{n-1}, c_n)$:
+    $$\big(\det(P)\big)^2 \Delta_n = \big(\det(P)\big)^2 \det(A) = c_1 c_2 \cdots c_{n-1} c_n.$$
+    Vì $\big(\det(P)\big)^2 \gt 0$, $\Delta_n \gt 0$ và $c_1, \dots, c_{n-1} \gt 0$, suy ra $c_n \gt 0$. Như vậy $q$ có một dạng chính tắc với tất cả $n$ hệ số $c_1, \dots, c_n$ đều dương; theo Định lý 4, $q$ xác định dương.
+
+**2. Chứng minh tiêu chuẩn xác định âm.**
+Dạng toàn phương $q$ xác định âm khi và chỉ khi dạng toàn phương $-q$ (có ma trận đối xứng là $-A$ trong cơ sở $B$) xác định dương. Với mỗi $k = 1, 2, \dots, n$, định thức con chính cấp $k$ của ma trận $-A$ là:
+$$\det(-A_k) = (-1)^k \det(A_k) = (-1)^k \Delta_k.$$
+Áp dụng ý 1 cho dạng toàn phương $-q$, ta thu được:
+$$q \text{ xác định âm} \iff -q \text{ xác định dương} \iff (-1)^k \Delta_k \gt 0,\; \forall k = 1, 2, \dots, n.$$
+</Proof>
+
+<Remark>
+**Lưu ý quan trọng khi vận dụng Tiêu chuẩn Sylvester:**
+1. Tiêu chuẩn Sylvester trong Định lý 5 **chỉ dùng trực tiếp cho xác định dương và xác định âm** (các bất đẳng thức ngặt). Nếu các định thức con chính góc trên trái chỉ thỏa mãn $\Delta_k \ge 0$ với mọi $k = 1, \dots, n$, ta **không được** kết luận $q$ nửa xác định dương. Chẳng hạn, với $q(x_1, x_2) = -x_2^2$ có ma trận $A = \begin{bmatrix} 0 & 0 \\ 0 & -1 \end{bmatrix}$, ta có $\Delta_1 = 0 \ge 0$ và $\Delta_2 = 0 \ge 0$, nhưng $q$ lại **nửa xác định âm**! Để xét nửa xác định dương / nửa xác định âm (hoặc xác định dấu khi có $\Delta_k = 0$), cần đưa về dạng chính tắc bằng phương pháp Lagrange (hoặc kiểm tra **tất cả** mọi định thức con chính, không chỉ góc trên trái).
+2. Nếu tồn tại chỉ số $k$ sao cho $\Delta_k$ vi phạm điều kiện xác định dương và đồng thời dấu của dãy $\Delta_1, \dots, \Delta_n$ vi phạm điều kiện xác định âm, đặc biệt khi $\Delta_n = \det(A) \neq 0$, ta có thể kết luận ngay $q$ **không xác định dấu**.
+</Remark>
+
+<Example>
+**Ví dụ 5.**
+
+**Đề bài.** Xác định dấu của dạng toàn phương $q: \mathbb{R}^3 \to \mathbb{R}$ cho bởi:
+$$q(x) = 4x_1^2 + 3x_2^2 + 3x_3^2 + 6x_1 x_2 - 4x_1 x_3 - 2x_2 x_3.$$
+
+**Lời giải.**
+
+**Bước 1.** Lập ma trận đối xứng $A$ của $q$ trong cơ sở chính tắc của $\mathbb{R}^3$:
+$$A = \begin{bmatrix} 4 & 3 & -2 \\ 3 & 3 & -1 \\ -2 & -1 & 3 \end{bmatrix}.$$
+Kiểm tra nhanh: $A^T = A$ và $[x]^T A [x] = 4x_1^2 + 3x_2^2 + 3x_3^2 + 6x_1 x_2 - 4x_1 x_3 - 2x_2 x_3 = q(x)$.
+
+**Bước 2.** Tính các định thức con chính góc trên trái $\Delta_1, \Delta_2, \Delta_3$:
+$$\Delta_1 = 4 \gt 0,$$
+$$\Delta_2 = \begin{vmatrix} 4 & 3 \\ 3 & 3 \end{vmatrix} = 4 \cdot 3 - 3 \cdot 3 = 12 - 9 = 3 \gt 0,$$
+$$
+\begin{aligned}
+\Delta_3 = \det(A) &= \begin{vmatrix} 4 & 3 & -2 \\ 3 & 3 & -1 \\ -2 & -1 & 3 \end{vmatrix} \\
+&= 4 \begin{vmatrix} 3 & -1 \\ -1 & 3 \end{vmatrix} - 3 \begin{vmatrix} 3 & -1 \\ -2 & 3 \end{vmatrix} + (-2) \begin{vmatrix} 3 & 3 \\ -2 & -1 \end{vmatrix} \\
+&= 4(9 - 1) - 3(9 - 2) - 2(-3 + 6) = 32 - 21 - 6 = 5 \gt 0.
+\end{aligned}
+$$
+
+**Bước 3.** Vì $\Delta_1 = 4 \gt 0$, $\Delta_2 = 3 \gt 0$ và $\Delta_3 = 5 \gt 0$, theo Tiêu chuẩn Sylvester (Định lý 5), dạng toàn phương $q$ **xác định dương**.
+</Example>
+
+<Example>
+**Ví dụ 6.**
+
+**Đề bài.** Xác định dấu của dạng toàn phương $q: \mathbb{R}^3 \to \mathbb{R}$ cho bởi:
+$$q(x) = -x_1^2 - 5x_2^2 - 14x_3^2 + 2x_1 x_2 - 4x_1 x_3 + 16x_2 x_3.$$
+
+**Lời giải.**
+
+**Bước 1.** Lập ma trận đối xứng $A$ của $q$ trong cơ sở chính tắc của $\mathbb{R}^3$:
+$$A = \begin{bmatrix} -1 & 1 & -2 \\ 1 & -5 & 8 \\ -2 & 8 & -14 \end{bmatrix}.$$
+Kiểm tra: $A^T = A$ và $[x]^T A [x] = -x_1^2 - 5x_2^2 - 14x_3^2 + 2x_1 x_2 - 4x_1 x_3 + 16x_2 x_3 = q(x)$.
+
+**Bước 2.** Tính các định thức con chính góc trên trái $\Delta_1, \Delta_2, \Delta_3$:
+$$\Delta_1 = -1 \lt 0,$$
+$$\Delta_2 = \begin{vmatrix} -1 & 1 \\ 1 & -5 \end{vmatrix} = (-1)(-5) - 1 \cdot 1 = 5 - 1 = 4 \gt 0,$$
+$$
+\begin{aligned}
+\Delta_3 = \det(A) &= \begin{vmatrix} -1 & 1 & -2 \\ 1 & -5 & 8 \\ -2 & 8 & -14 \end{vmatrix} \\
+&= (-1) \begin{vmatrix} -5 & 8 \\ 8 & -14 \end{vmatrix} - 1 \begin{vmatrix} 1 & 8 \\ -2 & -14 \end{vmatrix} + (-2) \begin{vmatrix} 1 & -5 \\ -2 & 8 \end{vmatrix} \\
+&= (-1)(70 - 64) - 1(-14 + 16) - 2(8 - 10) = -6 - 2 + 4 = -4 \lt 0.
+\end{aligned}
+$$
+
+**Bước 3.** Ta thấy $(-1)^1 \Delta_1 = 1 \gt 0$, $(-1)^2 \Delta_2 = 4 \gt 0$ và $(-1)^3 \Delta_3 = 4 \gt 0$. Theo Tiêu chuẩn Sylvester (Định lý 5), dạng toàn phương $q$ **xác định âm**.
+</Example>
+
+## 5. Bài tập xét dấu dạng toàn phương
+
+<Exercise>
+**Bài tập 1.**
+
+**Đề bài.** Cho dạng toàn phương $q$ trên $\mathbb{R}^4$ phụ thuộc tham số thực $m$ được xác định bởi:
+$$q(x_1, x_2, x_3, x_4) = (m^2 - 2)x_1^2 + (m^2 - 1)x_2^2 + (m - 4)x_3^2 + (2 - m)x_4^2 + 2(m^2 - 2)x_1 x_2 + 2(m - 4)x_3 x_4.$$
+
+Tìm tất cả các giá trị thực của tham số $m$ để:
+1. $q$ xác định dương;
+2. $q$ xác định âm.
+
+**Gợi ý.**
+Lập ma trận đối xứng $A$ cỡ $4 \times 4$ (có cấu trúc khối chéo gồm hai khối $2 \times 2$), tính bốn định thức con chính góc trên trái $\Delta_1, \Delta_2, \Delta_3, \Delta_4$ rồi áp dụng Tiêu chuẩn Sylvester. Có thể kiểm chứng thêm bằng cách tách bình phương trực tiếp.
+
+**Lời giải.**
+Ma trận đối xứng $A$ của $q$ trong cơ sở chính tắc của $\mathbb{R}^4$ có dạng khối chéo:
+$$A = \begin{bmatrix} m^2 - 2 & m^2 - 2 & 0 & 0 \\ m^2 - 2 & m^2 - 1 & 0 & 0 \\ 0 & 0 & m - 4 & m - 4 \\ 0 & 0 & m - 4 & 2 - m \end{bmatrix}.$$
+Tính lần lượt bốn định thức con chính góc trên trái:
+$$\Delta_1 = m^2 - 2,$$
+$$
+\begin{aligned}
+\Delta_2 &= \begin{vmatrix} m^2 - 2 & m^2 - 2 \\ m^2 - 2 & m^2 - 1 \end{vmatrix} = (m^2 - 2)(m^2 - 1) - (m^2 - 2)^2 \\
+&= (m^2 - 2)\big((m^2 - 1) - (m^2 - 2)\big) = m^2 - 2,
+\end{aligned}
+$$
+$$\Delta_3 = \Delta_2 \cdot (m - 4) = (m^2 - 2)(m - 4),$$
+$$
+\begin{aligned}
+\Delta_4 = \det(A) &= \Delta_2 \cdot \begin{vmatrix} m - 4 & m - 4 \\ m - 4 & 2 - m \end{vmatrix} \\
+&= (m^2 - 2)(m - 4)\big((2 - m) - (m - 4)\big) \\
+&= (m^2 - 2)(m - 4)(6 - 2m) = -2(m^2 - 2)(m - 4)(m - 3).
+\end{aligned}
+$$
+
+1. **Điều kiện để $q$ xác định dương:** Theo Định lý 5, $q$ xác định dương khi và chỉ khi:
+$$
+\begin{cases}
+\Delta_1 = m^2 - 2 \gt 0, \\
+\Delta_2 = m^2 - 2 \gt 0, \\
+\Delta_3 = (m^2 - 2)(m - 4) \gt 0, \\
+\Delta_4 = -2(m^2 - 2)(m - 4)(m - 3) \gt 0.
+\end{cases}
+$$
+Từ hai điều kiện đầu ta có $m^2 - 2 \gt 0$; thay vào điều kiện thứ ba được $m - 4 \gt 0 \iff m \gt 4$. Khi đó $(m^2 - 2)(m - 4) \gt 0$ và $m - 3 \gt 1 \gt 0$, kéo theo $\Delta_4 = -2(m^2 - 2)(m - 4)(m - 3) \lt 0$, mâu thuẫn với điều kiện $\Delta_4 \gt 0$. (Ta cũng thấy ngay từ hệ số $a_{33} = m - 4 \gt 0$ và $a_{44} = 2 - m \gt 0$ đòi hỏi đồng thời $m \gt 4$ và $m \lt 2$, vô nghiệm.)
+
+Vậy **không tồn tại giá trị thực nào của $m$** để $q$ xác định dương.
+
+2. **Điều kiện để $q$ xác định âm:** Theo Định lý 5, $q$ xác định âm khi và chỉ khi:
+$$
+\begin{cases}
+\Delta_1 = m^2 - 2 \lt 0, \\
+\Delta_2 = m^2 - 2 \gt 0, \\
+\Delta_3 \lt 0, \\
+\Delta_4 \gt 0.
+\end{cases}
+$$
+Hai điều kiện đầu tiên $\Delta_1 = m^2 - 2 \lt 0$ và $\Delta_2 = m^2 - 2 \gt 0$ trực tiếp mâu thuẫn nhau.
+
+Vậy **không tồn tại giá trị thực nào của $m$** để $q$ xác định âm.
+
+*Kiểm chứng bằng phương pháp Lagrange:* Tách bình phương trực tiếp hai khối độc lập:
+$$q(x) = (m^2 - 2)(x_1 + x_2)^2 + x_2^2 + (m - 4)(x_3 + x_4)^2 + (6 - 2m)x_4^2.$$
+Vì hệ số của $x_2^2$ luôn bằng $+1 \gt 0$ nên $q$ không bao giờ xác định âm (cũng không nửa xác định âm); đồng thời hai hệ số $m - 4$ và $6 - 2m = -2(m - 3)$ không thể cùng không âm (do $m \ge 4$ và $m \le 3$ mâu thuẫn) nên luôn có ít nhất một hệ số âm, suy ra với dạng phục dựng này $q$ **không xác định dấu** với mọi $m \in \mathbb{R}$.
+</Exercise>
+
+<Exercise>
+**Bài tập 2.**
+
+**Đề bài.** Xác định dấu của các dạng toàn phương sau trên $\mathbb{R}^3$:
+1. $q_1(x_1, x_2, x_3) = 2x_1^2 + 3x_2^2 + 4x_3^2 - 2x_1 x_2 + 2x_1 x_3 - 4x_2 x_3$;
+2. $q_2(x_1, x_2, x_3) = -2x_1^2 - 3x_2^2 - 5x_3^2 + 2x_1 x_2 - 2x_1 x_3 + 4x_2 x_3$;
+3. $q_3(x_1, x_2, x_3) = x_1^2 + 3x_2^2 + 2x_3^2 + 2x_1 x_2 + 4x_1 x_3 + 2x_2 x_3$.
+
+**Gợi ý.**
+Lập ma trận đối xứng $A$ tương ứng của từng dạng toàn phương trong cơ sở chính tắc, tính $\Delta_1, \Delta_2, \Delta_3$ và đối chiếu với Tiêu chuẩn Sylvester. Nếu không thỏa cả điều kiện xác định dương lẫn xác định âm, tìm thêm chỉ số quán tính bằng Lagrange hoặc chỉ ra hai vectơ cho giá trị trái dấu.
+
+**Lời giải.**
+
+1. **Xét $q_1$:** Ma trận đối xứng của $q_1$ trong cơ sở chính tắc là:
+$$A_1 = \begin{bmatrix} 2 & -1 & 1 \\ -1 & 3 & -2 \\ 1 & -2 & 4 \end{bmatrix}.$$
+Các định thức con chính góc trên trái:
+$$\Delta_1 = 2 \gt 0, \qquad \Delta_2 = \begin{vmatrix} 2 & -1 \\ -1 & 3 \end{vmatrix} = 6 - 1 = 5 \gt 0,$$
+$$
+\begin{aligned}
+\Delta_3 &= 2 \begin{vmatrix} 3 & -2 \\ -2 & 4 \end{vmatrix} - (-1) \begin{vmatrix} -1 & -2 \\ 1 & 4 \end{vmatrix} + 1 \begin{vmatrix} -1 & 3 \\ 1 & -2 \end{vmatrix} \\
+&= 2(12 - 4) + 1(-4 + 2) + 1(2 - 3) = 16 - 2 - 1 = 13 \gt 0.
+\end{aligned}
+$$
+Vì $\Delta_1, \Delta_2, \Delta_3 \gt 0$, theo Tiêu chuẩn Sylvester, $q_1$ **xác định dương**.
+
+2. **Xét $q_2$:** Ma trận đối xứng của $q_2$ trong cơ sở chính tắc là:
+$$A_2 = \begin{bmatrix} -2 & 1 & -1 \\ 1 & -3 & 2 \\ -1 & 2 & -5 \end{bmatrix}.$$
+Các định thức con chính góc trên trái:
+$$\Delta_1 = -2 \lt 0, \qquad \Delta_2 = \begin{vmatrix} -2 & 1 \\ 1 & -3 \end{vmatrix} = 6 - 1 = 5 \gt 0,$$
+$$
+\begin{aligned}
+\Delta_3 &= (-2) \begin{vmatrix} -3 & 2 \\ 2 & -5 \end{vmatrix} - 1 \begin{vmatrix} 1 & 2 \\ -1 & -5 \end{vmatrix} + (-1) \begin{vmatrix} 1 & -3 \\ -1 & 2 \end{vmatrix} \\
+&= (-2)(15 - 4) - 1(-5 + 2) - 1(2 - 3) = -22 + 3 + 1 = -18 \lt 0.
+\end{aligned}
+$$
+Vì $\Delta_1 \lt 0$, $\Delta_2 \gt 0$, $\Delta_3 \lt 0$ (tức $(-1)^k \Delta_k \gt 0$ với $k = 1, 2, 3$), theo Tiêu chuẩn Sylvester, $q_2$ **xác định âm**.
+
+3. **Xét $q_3$:** Ma trận đối xứng của $q_3$ trong cơ sở chính tắc là:
+$$A_3 = \begin{bmatrix} 1 & 1 & 2 \\ 1 & 3 & 1 \\ 2 & 1 & 2 \end{bmatrix}.$$
+Các định thức con chính góc trên trái:
+$$\Delta_1 = 1 \gt 0, \qquad \Delta_2 = \begin{vmatrix} 1 & 1 \\ 1 & 3 \end{vmatrix} = 3 - 1 = 2 \gt 0,$$
+$$
+\begin{aligned}
+\Delta_3 &= 1 \begin{vmatrix} 3 & 1 \\ 1 & 2 \end{vmatrix} - 1 \begin{vmatrix} 1 & 1 \\ 2 & 2 \end{vmatrix} + 2 \begin{vmatrix} 1 & 3 \\ 2 & 1 \end{vmatrix} \\
+&= 1(6 - 1) - 1(2 - 2) + 2(1 - 6) = 5 - 0 - 10 = -5 \lt 0.
+\end{aligned}
+$$
+Vì $\Delta_1 \gt 0$, $\Delta_2 \gt 0$ nhưng $\Delta_3 = -5 \lt 0$, $q_3$ không xác định dương và không xác định âm; hơn nữa vì $\det(A_3) \neq 0$, tích ba hệ số trong dạng chính tắc mang dấu của $\Delta_3 \lt 0$ trong khi $q_3(1, 0, 0) = 1 \gt 0$, nên $q_3$ **không xác định dấu**.
+
+*Kiểm chứng bằng Lagrange:*
+$$
+\begin{aligned}
+q_3(x) &= (x_1 + x_2 + 2x_3)^2 - (x_2 + 2x_3)^2 + 3x_2^2 + 2x_2 x_3 + 2x_3^2 \\
+&= (x_1 + x_2 + 2x_3)^2 + 2x_2^2 - 2x_2 x_3 - 2x_3^2 \\
+&= (x_1 + x_2 + 2x_3)^2 + 2\!\left(x_2 - \frac{1}{2} x_3\right)^2 - \frac{5}{2} x_3^2.
+\end{aligned}
+$$
+Suy ra $q_3$ có chỉ số quán tính $(2, 1)$ và đúng là không xác định dấu (chẳng hạn $q_3(1, 0, 0) = 1 \gt 0$ và $q_3(-5, 1, 2) = 0 + 0 - 10 = -10 \lt 0$).
+</Exercise>
+
+<Exercise>
+**Bài tập 3.**
+
+**Đề bài.** Tìm tất cả các giá trị thực của tham số $m$ để dạng toàn phương sau trên $\mathbb{R}^3$ xác định dương:
+$$q(x_1, x_2, x_3) = m x_1^2 + m x_2^2 + 2 x_3^2 + 2 x_1 x_2 - 2 x_1 x_3 + 2 x_2 x_3.$$
+
+**Gợi ý.**
+Lập ma trận đối xứng $A$ cỡ $3 \times 3$, tính các định thức con chính $\Delta_1, \Delta_2, \Delta_3$ theo $m$ và giải hệ bất phương trình $\Delta_1 \gt 0$, $\Delta_2 \gt 0$, $\Delta_3 \gt 0$.
+
+**Lời giải.**
+
+**Bước 1.** Ma trận đối xứng $A$ của $q$ trong cơ sở chính tắc của $\mathbb{R}^3$ là:
+$$A = \begin{bmatrix} m & 1 & -1 \\ 1 & m & 1 \\ -1 & 1 & 2 \end{bmatrix}.$$
+
+**Bước 2.** Tính các định thức con chính góc trên trái theo $m$:
+$$\Delta_1 = m,$$
+$$\Delta_2 = \begin{vmatrix} m & 1 \\ 1 & m \end{vmatrix} = m^2 - 1 = (m - 1)(m + 1),$$
+$$
+\begin{aligned}
+\Delta_3 = \det(A) &= m \begin{vmatrix} m & 1 \\ 1 & 2 \end{vmatrix} - 1 \begin{vmatrix} 1 & 1 \\ -1 & 2 \end{vmatrix} + (-1) \begin{vmatrix} 1 & m \\ -1 & 1 \end{vmatrix} \\
+&= m(2m - 1) - 1(2 + 1) - 1(1 + m) \\
+&= 2m^2 - m - 3 - 1 - m = 2m^2 - 2m - 4 = 2(m - 2)(m + 1).
+\end{aligned}
+$$
+
+**Bước 3.** Áp dụng Tiêu chuẩn Sylvester (Định lý 5), $q$ xác định dương khi và chỉ khi:
+$$
+\begin{cases}
+\Delta_1 \gt 0, \\
+\Delta_2 \gt 0, \\
+\Delta_3 \gt 0
+\end{cases}
+\iff
+\begin{cases}
+m \gt 0, \\
+(m - 1)(m + 1) \gt 0, \\
+2(m - 2)(m + 1) \gt 0
+\end{cases}
+\iff
+\begin{cases}
+m \gt 0, \\
+m \lt -1 \text{ hoặc } m \gt 1, \\
+m \lt -1 \text{ hoặc } m \gt 2
+\end{cases}
+\iff m \gt 2.
+$$
+
+*Kiểm chứng tại điểm thử:* Với $m = 3 \gt 2$, ta có $\Delta_1 = 3 \gt 0$, $\Delta_2 = 8 \gt 0$, $\Delta_3 = 2(1)(4) = 8 \gt 0$ (thỏa mãn). Tại biên $m = 2$, $\Delta_3 = 0$ nên $q$ suy biến, không xác định dương.
+
+Vậy $q$ xác định dương khi và chỉ khi $m \gt 2$.
+</Exercise>
+
+<Exercise>
+**Bài tập 4.**
+
+**Đề bài.** Tìm tất cả các giá trị thực của tham số $m$ để dạng toàn phương sau trên $\mathbb{R}^3$ xác định âm:
+$$q(x_1, x_2, x_3) = m x_1^2 - 2 x_2^2 + m x_3^2 + 2 x_1 x_2 - 2 x_1 x_3 + 2 x_2 x_3.$$
+
+**Gợi ý.**
+Lập ma trận đối xứng $A$ của $q$, tính $\Delta_1, \Delta_2, \Delta_3$ theo $m$ và giải hệ bất phương trình theo Tiêu chuẩn Sylvester cho dạng xác định âm: $\Delta_1 \lt 0$, $\Delta_2 \gt 0$, $\Delta_3 \lt 0$.
+
+**Lời giải.**
+
+**Bước 1.** Ma trận đối xứng $A$ của $q$ trong cơ sở chính tắc của $\mathbb{R}^3$ là:
+$$A = \begin{bmatrix} m & 1 & -1 \\ 1 & -2 & 1 \\ -1 & 1 & m \end{bmatrix}.$$
+
+**Bước 2.** Tính các định thức con chính góc trên trái theo $m$:
+$$\Delta_1 = m,$$
+$$\Delta_2 = \begin{vmatrix} m & 1 \\ 1 & -2 \end{vmatrix} = -2m - 1,$$
+$$
+\begin{aligned}
+\Delta_3 = \det(A) &= m \begin{vmatrix} -2 & 1 \\ 1 & m \end{vmatrix} - 1 \begin{vmatrix} 1 & 1 \\ -1 & m \end{vmatrix} + (-1) \begin{vmatrix} 1 & -2 \\ -1 & 1 \end{vmatrix} \\
+&= m(-2m - 1) - 1(m + 1) - 1(1 - 2) \\
+&= -2m^2 - m - m - 1 + 1 = -2m^2 - 2m = -2m(m + 1).
+\end{aligned}
+$$
+
+**Bước 3.** Áp dụng Tiêu chuẩn Sylvester (Định lý 5), $q$ xác định âm khi và chỉ khi:
+$$
+\begin{cases}
+\Delta_1 \lt 0, \\
+\Delta_2 \gt 0, \\
+\Delta_3 \lt 0
+\end{cases}
+\iff
+\begin{cases}
+m \lt 0, \\
+-2m - 1 \gt 0, \\
+-2m(m + 1) \lt 0
+\end{cases}
+\iff
+\begin{cases}
+m \lt 0, \\
+m \lt -\dfrac{1}{2}, \\
+m(m + 1) \gt 0
+\end{cases}
+\iff
+\begin{cases}
+m \lt -\dfrac{1}{2}, \\
+m \lt -1 \text{ hoặc } m \gt 0
+\end{cases}
+\iff m \lt -1.
+$$
+
+*Kiểm chứng tại điểm thử:* Với $m = -2 \lt -1$, ta có $\Delta_1 = -2 \lt 0$, $\Delta_2 = 3 \gt 0$, $\Delta_3 = -2(-2)(-1) = -4 \lt 0$ (thỏa mãn). Tại biên $m = -1$, $\Delta_3 = 0$ nên $q$ suy biến, không xác định âm.
+
+Vậy $q$ xác định âm khi và chỉ khi $m \lt -1$.
+</Exercise>
+
+<Exercise>
+**Bài tập 5.**
+
+**Đề bài.**
+1. Cho dạng toàn phương thực $q: V \to \mathbb{R}$ xác định dương trên không gian vectơ thực $n$ chiều $V$ với ma trận biểu diễn $A = [a_{ij}]_{n \times n}$ trong cơ sở $B = \{e_1, e_2, \dots, e_n\}$. Chứng minh rằng:
+   - Mọi phần tử trên đường chéo chính của $A$ đều dương ($a_{ii} \gt 0$ với mọi $i = 1, \dots, n$).
+   - Mọi định thức con chính cấp $k$ bất kỳ (được tạo bởi cùng $k$ dòng $i_1 \lt \cdots \lt i_k$ và $k$ cột $i_1 \lt \cdots \lt i_k$, không nhất thiết ở góc trên trái) đều dương.
+2. Xét dạng toàn phương $q: \mathbb{R}^3 \to \mathbb{R}$ cho bởi:
+$$q(x_1, x_2, x_3) = x_1^2 + 2x_2^2 + 5x_3^2 + 2x_1 x_2 - 4x_1 x_3 - 2x_2 x_3.$$
+Tính các định thức con chính góc trên trái $\Delta_1, \Delta_2, \Delta_3$, sau đó đưa $q$ về dạng chính tắc bằng phương pháp Lagrange để xác định chính xác hạng $\operatorname{rank}(q)$, chỉ số quán tính và tính xác định dấu của $q$.
+
+**Gợi ý.**
+1. Tính $q(e_i)$ để suy ra $a_{ii} \gt 0$; với tập chỉ số $I = \{i_1, \dots, i_k\}$, xét thu hẹp của $q$ lên không gian con $W_I = \operatorname{Span}\{e_{i_1}, \dots, e_{i_k}\}$.
+2. Do $\Delta_3 = 0$, $q$ không xác định dương; dùng phương pháp Lagrange tách bình phương đủ theo $x_1$ rồi theo $x_2$ để tìm dạng chính tắc và chỉ ra một vectơ $x_0 \neq 0$ sao cho $q(x_0) = 0$.
+
+**Lời giải.**
+
+1. **Chứng minh điều kiện cần đối với ma trận xác định dương:**
+   - Với mỗi $i \in \{1, 2, \dots, n\}$, vectơ cơ sở $e_i \neq 0$ có tọa độ trong cơ sở $B$ là cột thứ $i$ của ma trận đơn vị $I_n$. Do $q$ xác định dương:
+   $$a_{ii} = [e_i]_B^T A [e_i]_B = q(e_i) \gt 0.$$
+   - Chọn bất kỳ $k$ chỉ số $1 \le i_1 \lt i_2 \lt \cdots \lt i_k \le n$ và xét không gian vectơ con $W = \operatorname{Span}\{e_{i_1}, e_{i_2}, \dots, e_{i_k}\} \subset V$ có cơ sở $B_W = \{e_{i_1}, \dots, e_{i_k}\}$. Thu hẹp $q_W = q|_W: W \to \mathbb{R}$ vẫn là một dạng toàn phương xác định dương (vì $q(x) \gt 0$ với mọi $x \in W \setminus \{0\} \subset V \setminus \{0\}$). Ma trận của $q_W$ trong cơ sở $B_W$ chính là ma trận con chính $A_W = [a_{i_r i_s}]_{1 \le r, s \le k}$ của $A$. Áp dụng chiều thuận của Tiêu chuẩn Sylvester (hoặc trực tiếp dùng $P_W^T A_W P_W = \operatorname{diag}(c_1, \dots, c_k)$ với $c_1, \dots, c_k \gt 0$), ta thu được:
+   $$\det(A_W) = \frac{c_1 c_2 \cdots c_k}{\big(\det(P_W)\big)^2} \gt 0.$$
+   Như vậy mọi định thức con chính bất kỳ của $A$ đều dương. (Hệ quả thực hành: chỉ cần phát hiện một phần tử đường chéo chính $a_{ii} \le 0$ hoặc một định thức con chính bất kỳ $\le 0$, ta kết luận ngay $q$ không xác định dương.)
+
+2. **Xét dấu $q(x_1, x_2, x_3) = x_1^2 + 2x_2^2 + 5x_3^2 + 2x_1 x_2 - 4x_1 x_3 - 2x_2 x_3$:**
+   - *Tính các định thức con chính góc trên trái:* Ma trận đối xứng của $q$ trong cơ sở chính tắc là:
+   $$A = \begin{bmatrix} 1 & 1 & -2 \\ 1 & 2 & -1 \\ -2 & -1 & 5 \end{bmatrix}.$$
+   Ta có:
+   $$\Delta_1 = 1 \gt 0, \qquad \Delta_2 = \begin{vmatrix} 1 & 1 \\ 1 & 2 \end{vmatrix} = 2 - 1 = 1 \gt 0,$$
+   $$\Delta_3 = 1 \begin{vmatrix} 2 & -1 \\ -1 & 5 \end{vmatrix} - 1 \begin{vmatrix} 1 & -1 \\ -2 & 5 \end{vmatrix} + (-2) \begin{vmatrix} 1 & 2 \\ -2 & -1 \end{vmatrix} = 1(10 - 1) - 1(5 - 2) - 2(-1 + 4) = 9 - 3 - 6 = 0.$$
+   Vì $\Delta_3 = 0$, theo Định lý 5, $q$ **không xác định dương** và **không xác định âm**. Tuy nhiên, như lưu ý ở mục 4, ta không thể dừng ở $\Delta_k \ge 0$ mà phải đưa về dạng chính tắc.
+   - *Đưa về dạng chính tắc bằng phương pháp Lagrange:*
+   $$
+   \begin{aligned}
+   q(x) &= (x_1 + x_2 - 2x_3)^2 - (x_2 - 2x_3)^2 + 2x_2^2 - 2x_2 x_3 + 5x_3^2 \\
+   &= (x_1 + x_2 - 2x_3)^2 + x_2^2 + 2x_2 x_3 + x_3^2 \\
+   &= (x_1 + x_2 - 2x_3)^2 + (x_2 + x_3)^2.
+   \end{aligned}
+   $$
+   Đặt $y_1 = x_1 + x_2 - 2x_3$, $y_2 = x_2 + x_3$, $y_3 = x_3$ (ma trận hệ số tam giác trên có định thức bằng $1 \neq 0$), ta nhận được dạng chính tắc:
+   $$q(x) = y_1^2 + y_2^2 + 0 \cdot y_3^2.$$
+   - *Kết luận:* $\operatorname{rank}(q) = 2$, chỉ số quán tính là $(2, 0)$. Theo Định lý 4, $q(x) \ge 0$ với mọi $x \in \mathbb{R}^3$ và tồn tại vectơ khác không $x_0 = (3, -1, 1)$ thỏa mãn $q(x_0) = (3 - 1 - 2)^2 + (-1 + 1)^2 = 0$. Do đó $q$ là dạng toàn phương **nửa xác định dương** (không xác định dương).
+</Exercise>
+
+<Remark>
+**Nguồn tham khảo và lưu ý ký hiệu (toàn Bài 13).** Nội dung lý thuyết, các Ví dụ 1–2 (Phần A), các Ví dụ 4–6 (Phần B), cùng Bài tập 1–2 (Phần A) và Bài tập 1 (Phần B) được khôi phục từ *Slide bài giảng Đại số tuyến tính 2* của PGS. TS. Trần Tuấn Nam (Chương 3: Dạng toàn phương, hai mục cùng đánh số *Bài 3: Dạng chính tắc của DTP* và *Bài 3: Chỉ số quán tính — Dạng toàn phương xác định dấu*) kết hợp *Giới hạn ôn tập* mục 5. Các chứng minh chặt chẽ của Định lý 2 (dạng chuẩn tắc trên $\mathbb{R}$ và $\mathbb{C}$), Định lý 3 (Luật quán tính Sylvester), Định lý 4 và Định lý 5 (Tiêu chuẩn Sylvester), cùng Ví dụ 3 (Phần A), Bài tập 3–4 (Phần A) và Bài tập 2–5 (Phần B) được biên soạn bổ sung nhằm hoàn chỉnh mạch suy luận và phục vụ ôn tập.
+
+Để thống nhất quy ước ký hiệu toàn môn học, các ký hiệu từ slide gốc được đối chiếu chuẩn hóa như sau: cơ sở $\varepsilon, U, E \to B, B', B'', B'''$; tọa độ hàng $(x)_E \to [x]_B^T$ và tọa độ cột $[x]_E \to [x]_B$; ma trận chuyển cơ sở $C \to P_{B \to B'}$ và chuyển vị $C^t \to P_{B \to B'}^T$; hạng dạng toàn phương $\operatorname{rank}(q)$; cặp chỉ số quán tính $(s, t)$ trong slide gốc tương ứng với $(p, q)$ trong Luật quán tính Sylvester (tạm dùng $Q$ cho dạng toàn phương ở Định lý 3 để tránh trùng chữ $q$); các định thức con chính góc trên trái $D_1, D_2, \dots, D_n$ trong slide gốc tương ứng với $\Delta_1, \Delta_2, \dots, \Delta_n$. Toàn bộ phép khai triển ngược đa thức, tính $\det(P)$, tích $P^T A P$, định thức con chính $\Delta_k$ và điều kiện tham số trong toàn Bài 13 đều đã được kiểm chứng bằng số học chính xác.
+</Remark>
+
+<KeyTakeaways>
+
+- Trình bày dạng chính tắc và phương pháp Lagrange tìm cơ sở q-chính tắc, dạng chuẩn tắc trên trường thực và trường phức, định lý quán tính và tiêu chuẩn Sylvester xét dấu dạng toàn phương cùng hệ thống ví dụ và bài tập có lời giải chi tiết.
+
+</KeyTakeaways>

@@ -104,6 +104,23 @@ export const COURSE_CINEMATIC_ASSETS: Readonly<Record<string, CinematicSceneAsse
     alt: 'Những đường cong uốn lượn liên tục của ruộng bậc thang Mù Cang Chải Tây Bắc trong sương sớm',
     coordinates: '21°51′00″N · 104°05′00″E',
   },
+  'dai-so-tuyen-tinh': {
+    id: 'linear-algebra',
+    slug: 'dai-so-tuyen-tinh',
+    courseCode: 'MATH1304',
+    branch: 'math',
+    categoryLabel: 'Toán học',
+    title: 'Đại số tuyến tính và Không gian tuyến tính',
+    conciseDescription:
+      'Hệ thống hóa định thức, hạng ma trận, ma trận khả nghịch, hệ phương trình tuyến tính, không gian vectơ, ánh xạ tuyến tính, trị riêng – chéo hóa, dạng toàn phương và không gian Euclide.',
+    vietnameseLandmark: 'Hoàng Thành Thăng Long & Mạng Lưới Kiến Trúc Gỗ Cổ · Hà Nội',
+    visualMetaphor: 'Hệ trục tọa độ trực chuẩn, phép biến đổi tuyến tính và phân rã phổ đối xứng',
+    localSrc: '/images/scenes/vn-khue-van-cac-opening.jpg',
+    remoteSrc:
+      'https://images.unsplash.com/photo-1583417319070-4a69db38a482?auto=format&fit=crop&w=2400&q=85',
+    alt: 'Kết cấu kiến trúc đối xứng tuyến tính truyền thống Việt Nam',
+    coordinates: '21°02′07″N · 105°50′25″E',
+  },
   'giao-duc-hoc': {
     id: 'giao-duc-hoc',
     slug: 'giao-duc-hoc',

@@ -1,0 +1,780 @@
+---
+id: ma-tran-cua-anh-xa-tuyen-tinh
+title: 'Ma trận của ánh xạ tuyến tính'
+description: 'Trình bày khái niệm ma trận của ánh xạ tuyến tính và tự đồng cấu theo các cơ sở, biểu thức tọa độ, cách tìm hạng, số chiều và cơ sở của hạt nhân và ảnh thông qua ma trận, ma trận của tổng và hợp thành ánh xạ tuyến tính, công thức đổi cơ sở, quan hệ đồng dạng giữa các ma trận vuông cùng 8 bài tập trọng tâm có lời giải chi tiết.'
+estimatedMinutes: 40
+level: intermediate
+prerequisites:
+  - anh-xa-tuyen-tinh-hat-nhan-va-anh
+tags:
+  - 'ma trận ánh xạ tuyến tính'
+  - 'tự đồng cấu'
+  - 'đổi cơ sở'
+  - 'ma trận đồng dạng'
+sources:
+  - source: bg-kgtt-ttnam-2025
+    pages: '80-88'
+    sections: 'Chương 2, Bài 3'
+status: published
+version: 1.0.0
+aliases: []
+authoring:
+  aiAssisted: true
+  tools:
+    - 'Learning Universe Authoring Standard'
+  draftedAt: '2026-12-31'
+review:
+  reviewer: null
+  reviewedAt: null
+---
+
+*Nguồn chính: Slide bài giảng Không gian tuyến tính (PGS. TS. Trần Tuấn Nam), Chương 2, Bài 3 và Giới hạn ôn tập (mục 4).*
+
+## 1. Ma trận của ánh xạ tuyến tính
+
+### 1.1. Định nghĩa ma trận của ánh xạ tuyến tính theo cặp cơ sở
+
+<Definition>
+
+**Định nghĩa 1.1 (Ma trận của ánh xạ tuyến tính).** Cho $V$ và $W$ là hai $\mathbb{K}$-không gian vectơ hữu hạn chiều ($\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$) với $\dim V = n$, $\dim W = m$. Gọi $B = \{e_1, e_2, \dots, e_n\}$ là một cơ sở có thứ tự của $V$ và $B' = \{u_1, u_2, \dots, u_m\}$ là một cơ sở có thứ tự của $W$.
+
+Xét ánh xạ tuyến tính $f: V \to W$. Theo định lý xác định ánh xạ tuyến tính trên cơ sở, $f$ hoàn toàn được xác định bởi $n$ vectơ ảnh $f(e_1), f(e_2), \dots, f(e_n) \in W$. Khai triển từng vectơ $f(e_j)$ theo cơ sở $B'$ của $W$:
+$$
+\begin{aligned}
+f(e_1) &= a_{11} u_1 + a_{21} u_2 + \dots + a_{m1} u_m, \\
+f(e_2) &= a_{12} u_1 + a_{22} u_2 + \dots + a_{m2} u_m, \\
+&\;\;\vdots \\
+f(e_n) &= a_{1n} u_1 + a_{2n} u_2 + \dots + a_{mn} u_m.
+\end{aligned}
+$$
+Ma trận cỡ $m \times n$ trên trường $\mathbb{K}$:
+$$A = [f]_{B, B'} = \begin{bmatrix} a_{11} & a_{12} & \dots & a_{1n} \\ a_{21} & a_{22} & \dots & a_{2n} \\ \vdots & \vdots & \ddots & \vdots \\ a_{m1} & a_{m2} & \dots & a_{mn} \end{bmatrix} = \begin{bmatrix} [f(e_1)]_{B'} & [f(e_2)]_{B'} & \dots & [f(e_n)]_{B'} \end{bmatrix}$$
+được gọi là **ma trận của ánh xạ tuyến tính $f$ đối với cặp cơ sở $B$ và $B'$**.
+
+</Definition>
+
+<Definition>
+
+**Định nghĩa 1.2 (Ma trận của tự đồng cấu).** Khi $V = W$, ánh xạ tuyến tính $f: V \to V$ được gọi là một **tự đồng cấu** (hay **phép biến đổi tuyến tính**) của $V$. Để biểu diễn tự đồng cấu $f$, ta thường chọn cùng một cơ sở $B = \{e_1, e_2, \dots, e_n\}$ cho cả tập nguồn và tập đích; khi đó ma trận vuông cấp $n$
+$$[f]_B = [f]_{B, B} = \begin{bmatrix} [f(e_1)]_B & [f(e_2)]_B & \dots & [f(e_n)]_B \end{bmatrix}$$
+được gọi là **ma trận của tự đồng cấu $f$ đối với cơ sở $B$**.
+
+</Definition>
+
+<Remark>
+
+Cần đặc biệt chú ý hai quy tắc thực hành khi lập ma trận $[f]_{B, B'}$:
+1. **Quy tắc xếp cột:** Cột thứ $j$ của $[f]_{B, B'}$ là vectơ tọa độ cột $[f(e_j)]_{B'}$ của ảnh vectơ cơ sở thứ $j$ thuộc tập nguồn $V$ theo cơ sở đích $B'$ của $W$ (nhiều người dễ nhầm thành xếp theo dòng).
+2. **Cỡ ma trận:** Nếu $f: V \to W$ với $\dim V = n$ và $\dim W = m$ thì $[f]_{B, B'}$ có cỡ $m \times n$ (số dòng bằng số chiều không gian đích $W$, số cột bằng số chiều không gian nguồn $V$). Đặc biệt, với ánh xạ đồng nhất $\operatorname{id}_V: V \to V$, ta có $[\operatorname{id}_V]_B = I_n$, còn đối với hai cơ sở khác nhau $B, B'$ của $V$ thì $[\operatorname{id}_V]_{B', B} = P_{B \to B'}$.
+
+</Remark>
+
+<Example>
+
+**Ví dụ 1.1 (Lập ma trận theo cặp cơ sở chính tắc — ví dụ trên slide gốc).**
+
+**Đề bài.** Cho ánh xạ tuyến tính $f: \mathbb{R}^3 \to \mathbb{R}^4$ xác định bởi
+$$f(x_1, x_2, x_3) = (x_1 + x_2,\; x_1 - x_2,\; x_3,\; x_1).$$
+Tìm ma trận của $f$ đối với các cơ sở chính tắc $E_3 = \{e_1, e_2, e_3\}$ của $\mathbb{R}^3$ và $E_4 = \{e'_1, e'_2, e'_3, e'_4\}$ của $\mathbb{R}^4$.
+
+**Lời giải.**
+Tính ảnh của từng vectơ trong cơ sở chính tắc $E_3$ của $\mathbb{R}^3$ và biểu diễn theo cơ sở chính tắc $E_4$ của $\mathbb{R}^4$:
+$$
+\begin{aligned}
+f(e_1) &= f(1, 0, 0) = (1, 1, 0, 1) = 1 \cdot e'_1 + 1 \cdot e'_2 + 0 \cdot e'_3 + 1 \cdot e'_4, \\
+f(e_2) &= f(0, 1, 0) = (1, -1, 0, 0) = 1 \cdot e'_1 - 1 \cdot e'_2 + 0 \cdot e'_3 + 0 \cdot e'_4, \\
+f(e_3) &= f(0, 0, 1) = (0, 0, 1, 0) = 0 \cdot e'_1 + 0 \cdot e'_2 + 1 \cdot e'_3 + 0 \cdot e'_4.
+\end{aligned}
+$$
+Đặt các vectơ tọa độ $[f(e_1)]_{E_4}, [f(e_2)]_{E_4}, [f(e_3)]_{E_4}$ lần lượt làm 3 cột, ta thu được ma trận cỡ $4 \times 3$ của $f$ đối với cặp cơ sở chính tắc:
+$$[f]_{E_3, E_4} = \begin{bmatrix} 1 & 1 & 0 \\ 1 & -1 & 0 \\ 0 & 0 & 1 \\ 1 & 0 & 0 \end{bmatrix}.$$
+
+</Example>
+
+<Example>
+
+**Ví dụ 1.2 (Lập ma trận theo cặp cơ sở không chính tắc).**
+
+**Đề bài.** Cho ánh xạ tuyến tính $f: \mathbb{R}^2 \to \mathbb{R}^3$ xác định bởi $f(x_1, x_2) = (x_1 + 2x_2,\; 2x_1 - x_2,\; 3x_1 + x_2)$. Tìm ma trận $[f]_{B, B'}$ của $f$ đối với hai cơ sở
+$$B = \{v_1 = (1, 1),\; v_2 = (1, -1)\} \subset \mathbb{R}^2, \qquad B' = \{u_1 = (1, 0, 0),\; u_2 = (1, 1, 0),\; u_3 = (1, 1, 1)\} \subset \mathbb{R}^3.$$
+
+**Lời giải.**
+
+**Bước 1 (Tính ảnh của các vectơ cơ sở $B$).**
+$$
+\begin{aligned}
+f(v_1) &= f(1, 1) = (3, 1, 4), \\
+f(v_2) &= f(1, -1) = (-1, 3, 2).
+\end{aligned}
+$$
+
+**Bước 2 (Tìm tọa độ của $f(v_1), f(v_2)$ đối với cơ sở $B'$).** Với một vectơ bất kỳ $w = (w_1, w_2, w_3) \in \mathbb{R}^3$, đặt $w = c_1 u_1 + c_2 u_2 + c_3 u_3$:
+$$
+\left\{
+\begin{aligned}
+c_1 + c_2 + c_3 &= w_1, \\
+c_2 + c_3 &= w_2, \\
+c_3 &= w_3
+\end{aligned}
+\right.
+\iff
+\left\{
+\begin{aligned}
+c_1 &= w_1 - w_2, \\
+c_2 &= w_2 - w_3, \\
+c_3 &= w_3.
+\end{aligned}
+\right.
+$$
+Áp dụng công thức trên cho $f(v_1) = (3, 1, 4)$ và $f(v_2) = (-1, 3, 2)$:
+$$
+\begin{aligned}
+[f(v_1)]_{B'} &= \begin{bmatrix} 3 - 1 \\ 1 - 4 \\ 4 \end{bmatrix} = \begin{bmatrix} 2 \\ -3 \\ 4 \end{bmatrix}, \qquad
+[f(v_2)]_{B'} &= \begin{bmatrix} -1 - 3 \\ 3 - 2 \\ 2 \end{bmatrix} = \begin{bmatrix} -4 \\ 1 \\ 2 \end{bmatrix}.
+\end{aligned}
+$$
+*(Kiểm tra ngược: $2(1, 0, 0) - 3(1, 1, 0) + 4(1, 1, 1) = (3, 1, 4) = f(v_1)$ và $-4(1, 0, 0) + 1(1, 1, 0) + 2(1, 1, 1) = (-1, 3, 2) = f(v_2)$.)*
+
+**Bước 3 (Lập ma trận).** Xếp hai vectơ tọa độ trên thành hai cột:
+$$[f]_{B, B'} = \begin{bmatrix} 2 & -4 \\ -3 & 1 \\ 4 & 2 \end{bmatrix}.$$
+
+</Example>
+
+## 2. Biểu thức tọa độ và Xác định Hạt nhân, Ảnh qua ma trận
+
+### 2.1. Biểu thức tọa độ của ánh xạ tuyến tính
+
+<Theorem>
+
+**Định lý 2.1 (Biểu thức tọa độ).** Cho ánh xạ tuyến tính $f: V \to W$, $B = \{e_1, \dots, e_n\}$ là cơ sở của $V$, $B' = \{u_1, \dots, u_m\}$ là cơ sở của $W$ và $A = [f]_{B, B'} = [a_{ij}]_{m \times n}$. Khi đó, với mọi vectơ $x \in V$, ta có công thức tọa độ:
+$$[f(x)]_{B'} = [f]_{B, B'} [x]_B = A [x]_B.$$
+Nói cách khác, nếu $[x]_B = (x_1, x_2, \dots, x_n)^T$ và $[f(x)]_{B'} = (y_1, y_2, \dots, y_m)^T$ thì
+$$y_i = \sum_{j=1}^{n} a_{ij} x_j \quad \forall i = 1, 2, \dots, m.$$
+
+</Theorem>
+
+<Proof>
+
+Với $x \in V$ có $[x]_B = (x_1, \dots, x_n)^T$, ta viết $x = \sum_{j=1}^{n} x_j e_j$. Theo định nghĩa ma trận $A = [a_{ij}]_{m \times n}$, ta có $f(e_j) = \sum_{i=1}^{m} a_{ij} u_i$ với mọi $j = 1, \dots, n$. Nhờ tính tuyến tính của $f$:
+$$
+\begin{aligned}
+f(x) &= f\!\left(\sum_{j=1}^{n} x_j e_j\right) = \sum_{j=1}^{n} x_j f(e_j) = \sum_{j=1}^{n} x_j \left(\sum_{i=1}^{m} a_{ij} u_i\right) \\
+&= \sum_{i=1}^{m} \left(\sum_{j=1}^{n} a_{ij} x_j\right) u_i.
+\end{aligned}
+$$
+Vì $B' = \{u_1, \dots, u_m\}$ là cơ sở của $W$, tọa độ thứ $i$ của $f(x)$ theo $B'$ chính là $y_i = \sum_{j=1}^{n} a_{ij} x_j$ ($i = 1, \dots, m$). Viết dưới dạng tích ma trận ta được $[f(x)]_{B'} = A [x]_B$.
+
+</Proof>
+
+### 2.2. Liên hệ giữa ma trận biểu diễn với $\ker f$, $\operatorname{Im} f$ và $\operatorname{rank}(f)$
+
+<Theorem>
+
+**Định lý 2.2 (Xác định $\ker f$, $\operatorname{Im} f$, hạng và tính đẳng cấu qua ma trận).** Cho ánh xạ tuyến tính $f: V \to W$ có ma trận $A = [f]_{B, B'} \in M_{m \times n}(\mathbb{K})$ đối với cặp cơ sở $B = \{e_1, \dots, e_n\}$ của $V$ và $B' = \{u_1, \dots, u_m\}$ của $W$. Khi đó:
+1. $x \in \ker f \iff A [x]_B = 0$. Do đó tọa độ theo cơ sở $B$ của các vectơ thuộc $\ker f$ chính là tập nghiệm của hệ phương trình tuyến tính thuần nhất $A X = 0$, và
+   $$\dim \ker f = n - \operatorname{rank}(A).$$
+2. Hạng của ánh xạ tuyến tính bằng hạng của ma trận biểu diễn:
+   $$\operatorname{rank}(f) = \dim \operatorname{Im} f = \operatorname{rank}(A).$$
+   Hơn nữa, nếu các cột $j_1, j_2, \dots, j_r$ của $A$ (với $r = \operatorname{rank}(A)$) là một họ cột độc lập tuyến tính tối đại của $A$ (tức các cột chốt khi đưa $A$ về bậc thang dòng) thì họ $\{f(e_{j_1}), f(e_{j_2}), \dots, f(e_{j_r})\}$ là một cơ sở của $\operatorname{Im} f$.
+3. $f$ là đơn cấu khi và chỉ khi $\operatorname{rank}(A) = n$; $f$ là toàn cấu khi và chỉ khi $\operatorname{rank}(A) = m$.
+4. Đặc biệt, khi $m = n$ (chẳng hạn $f$ là tự đồng cấu trên $V$ với ma trận vuông $A = [f]_B$ cấp $n$), $f$ là đẳng cấu khi và chỉ khi ma trận $A$ khả nghịch ($\det(A) \neq 0$).
+
+</Theorem>
+
+<Proof>
+
+1. Nhờ Định lý 2.1 và tính đẳng cấu của ánh xạ tọa độ $\Phi_{B'}: W \to \mathbb{K}^m$, $w \mapsto [w]_{B'}$, ta có:
+   $$x \in \ker f \iff f(x) = 0_W \iff [f(x)]_{B'} = 0_{\mathbb{K}^m} \iff A [x]_B = 0.$$
+   Ánh xạ tọa độ $\Phi_B: V \to \mathbb{K}^n$ hạn chế trên $\ker f$ là một đẳng cấu tuyến tính từ $\ker f$ lên không gian nghiệm $S_0 = \{X \in \mathbb{K}^n \mid A X = 0\}$. Theo định lý về không gian nghiệm hệ phương trình tuyến tính thuần nhất, $\dim \ker f = \dim S_0 = n - \operatorname{rank}(A)$.
+
+2. Theo Định lý số chiều (Bài 9), ta có
+   $$\operatorname{rank}(f) = \dim \operatorname{Im} f = \dim V - \dim \ker f = n - \big(n - \operatorname{rank}(A)\big) = \operatorname{rank}(A).$$
+   Mặt khác, $\operatorname{Im} f = \operatorname{Span}\{f(e_1), \dots, f(e_n)\}$. Qua đẳng cấu tọa độ $\Phi_{B'}: W \to \mathbb{K}^m$, mỗi vectơ $f(e_j)$ tương ứng với cột thứ $j$ của $A$ là $c_j = [f(e_j)]_{B'}$. Vì đẳng cấu bảo toàn độc lập tuyến tính, $\{c_{j_1}, \dots, c_{j_r}\}$ là họ con độc lập tuyến tính tối đại của các cột $A$ khi và chỉ khi $\{f(e_{j_1}), \dots, f(e_{j_r})\}$ là họ con độc lập tuyến tính tối đại của $\{f(e_1), \dots, f(e_n)\}$, tức là một cơ sở của $\operatorname{Im} f$.
+
+3. Suy trực tiếp từ mục (2) và tiêu chuẩn đơn cấu ($\operatorname{rank}(f) = \dim V = n$), tiêu chuẩn toàn cấu ($\operatorname{rank}(f) = \dim W = m$).
+
+4. Khi $m = n$, $f$ là đẳng cấu $\iff \operatorname{rank}(A) = n \iff \det(A) \neq 0 \iff A$ khả nghịch.
+
+</Proof>
+
+<Example>
+
+**Ví dụ 2.1 (Tính ảnh qua biểu thức tọa độ và tìm cơ sở, số chiều của $\ker f$, $\operatorname{Im} f$ từ ma trận).**
+
+**Đề bài.** Cho ánh xạ tuyến tính $f: \mathbb{R}^3 \to \mathbb{R}^4$ xác định bởi
+$$f(x_1, x_2, x_3) = (x_1 + 2x_2 - x_3,\; 2x_1 + x_2 + x_3,\; x_1 - x_2 + 2x_3,\; 3x_1 + 3x_2).$$
+1. Tìm ma trận $A = [f]_{E_3, E_4}$ của $f$ đối với các cơ sở chính tắc và dùng biểu thức tọa độ tính $f(2, -1, 3)$.
+2. Từ ma trận $A$, tìm $\operatorname{rank}(f)$, $\dim \operatorname{Im} f$, $\dim \ker f$ và một cơ sở cho mỗi không gian $\ker f$ và $\operatorname{Im} f$.
+
+**Lời giải.**
+1. Tính ảnh của cơ sở chính tắc $E_3$: $f(1, 0, 0) = (1, 2, 1, 3)$, $f(0, 1, 0) = (2, 1, -1, 3)$, $f(0, 0, 1) = (-1, 1, 2, 0)$. Xếp thành các cột ta được
+   $$A = [f]_{E_3, E_4} = \begin{bmatrix} 1 & 2 & -1 \\ 2 & 1 & 1 \\ 1 & -1 & 2 \\ 3 & 3 & 0 \end{bmatrix}.$$
+   Với $x = (2, -1, 3)$, theo Định lý 2.1:
+   $$[f(x)]_{E_4} = A [x]_{E_3} = \begin{bmatrix} 1 & 2 & -1 \\ 2 & 1 & 1 \\ 1 & -1 & 2 \\ 3 & 3 & 0 \end{bmatrix} \begin{bmatrix} 2 \\ -1 \\ 3 \end{bmatrix} = \begin{bmatrix} -3 \\ 6 \\ 9 \\ 3 \end{bmatrix} \implies f(2, -1, 3) = (-3, 6, 9, 3).$$
+
+2. Biến đổi sơ cấp trên dòng ma trận $A$ về dạng bậc thang rút gọn:
+   $$
+   \begin{aligned}
+   A = \begin{bmatrix} 1 & 2 & -1 \\ 2 & 1 & 1 \\ 1 & -1 & 2 \\ 3 & 3 & 0 \end{bmatrix}
+   &\xrightarrow{\substack{d_2 \to d_2 - 2d_1 \\ d_3 \to d_3 - d_1 \\ d_4 \to d_4 - 3d_1}}
+   \begin{bmatrix} 1 & 2 & -1 \\ 0 & -3 & 3 \\ 0 & -3 & 3 \\ 0 & -3 & 3 \end{bmatrix}
+   \xrightarrow{\substack{d_2 \to -\tfrac{1}{3} d_2 \\ d_3 \to d_3 - d_2 \\ d_4 \to d_4 - d_2}}
+   \begin{bmatrix} 1 & 2 & -1 \\ 0 & 1 & -1 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{bmatrix}
+   \xrightarrow{d_1 \to d_1 - 2d_2}
+   \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & -1 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{bmatrix}.
+   \end{aligned}
+   $$
+   Từ ma trận bậc thang rút gọn, ta suy ra:
+   - $\operatorname{rank}(f) = \dim \operatorname{Im} f = \operatorname{rank}(A) = 2$ và $\dim \ker f = 3 - 2 = 1$ (kiểm chứng: $\dim \ker f + \dim \operatorname{Im} f = 1 + 2 = 3 = \dim \mathbb{R}^3$).
+   - *Cơ sở của $\ker f$:* Hệ $A [x]_{E_3} = 0$ tương đương với $x_1 + x_3 = 0$ và $x_2 - x_3 = 0$, tức $(x_1, x_2, x_3) = t(-1, 1, 1)$ với $t \in \mathbb{R}$. Một cơ sở của $\ker f$ là $\{(-1, 1, 1)\}$ *(kiểm tra: $f(-1, 1, 1) = (0, 0, 0, 0)$)*.
+   - *Cơ sở của $\operatorname{Im} f$:* Hai cột chốt của ma trận bậc thang là cột 1 và cột 2, nên hai cột tương ứng của ma trận $A$ ban đầu lập thành một cơ sở của $\operatorname{Im} f$:
+     $$B_{\operatorname{Im}} = \{f(e_1), f(e_2)\} = \{(1, 2, 1, 3),\; (2, 1, -1, 3)\}.$$
+
+</Example>
+
+## 3. Ma trận của tổng, tích vô hướng và hợp thành ánh xạ tuyến tính
+
+<Theorem>
+
+**Định lý 3.1 (Phép toán tuyến tính và hợp thành trên ma trận biểu diễn).** Cho $U, V, W$ là các $\mathbb{K}$-không gian vectơ hữu hạn chiều có các cơ sở tương ứng là $B_1$ (gồm $p$ vectơ), $B_2$ (gồm $n$ vectơ) và $B_3$ (gồm $m$ vectơ).
+1. **Tổng và nhân vô hướng:** Với mọi ánh xạ tuyến tính $f, g: V \to W$ và mọi $k \in \mathbb{K}$, các ánh xạ $f + g$ và $k f$ (định nghĩa bởi $(f + g)(x) = f(x) + g(x)$ và $(kf)(x) = k f(x)$) là các ánh xạ tuyến tính và thỏa mãn:
+   $$[f + g]_{B_2, B_3} = [f]_{B_2, B_3} + [g]_{B_2, B_3}, \qquad [k f]_{B_2, B_3} = k [f]_{B_2, B_3}.$$
+2. **Hợp thành (tích):** Với mọi ánh xạ tuyến tính $f: U \to V$ và $g: V \to W$, ma trận của ánh xạ hợp thành $g \circ f: U \to W$ bằng tích hai ma trận theo đúng thứ tự:
+   $$[g \circ f]_{B_1, B_3} = [g]_{B_2, B_3} [f]_{B_1, B_2}.$$
+3. **Ánh xạ ngược và lũy thừa tự đồng cấu:**
+   - Nếu $f: V \to W$ là đẳng cấu thì $[f]_{B_2, B_3}$ là ma trận vuông khả nghịch và $[f^{-1}]_{B_3, B_2} = \big([f]_{B_2, B_3}\big)^{-1}$.
+   - Nếu $f: V \to V$ là tự đồng cấu thì với mọi số nguyên không âm $r \ge 0$, $[f^r]_{B_2} = \big([f]_{B_2}\big)^r$ (quy ước $f^0 = \operatorname{id}_V$ và $A^0 = I_n$).
+
+</Theorem>
+
+<Proof>
+
+1. Gọi $B_2 = \{e_1, \dots, e_n\}$. Với mọi $j = 1, \dots, n$, cột thứ $j$ của $[f + g]_{B_2, B_3}$ là
+   $$[(f + g)(e_j)]_{B_3} = [f(e_j) + g(e_j)]_{B_3} = [f(e_j)]_{B_3} + [g(e_j)]_{B_3},$$
+   chính là cột thứ $j$ của $[f]_{B_2, B_3} + [g]_{B_2, B_3}$. Tương tự, cột thứ $j$ của $[kf]_{B_2, B_3}$ là $[(kf)(e_j)]_{B_3} = [k f(e_j)]_{B_3} = k [f(e_j)]_{B_3}$, chính là cột thứ $j$ của $k [f]_{B_2, B_3}$.
+
+2. Đặt $A = [f]_{B_1, B_2} \in M_{n \times p}(\mathbb{K})$, $C = [g]_{B_2, B_3} \in M_{m \times n}(\mathbb{K})$ và $M = [g \circ f]_{B_1, B_3} \in M_{m \times p}(\mathbb{K})$. Với mọi vectơ $x \in U$, áp dụng Định lý 2.1 hai lần liên tiếp:
+   $$M [x]_{B_1} = [(g \circ f)(x)]_{B_3} = [g(f(x))]_{B_3} = C [f(x)]_{B_2} = C \big(A [x]_{B_1}\big) = (CA)[x]_{B_1}.$$
+   Lần lượt cho $x$ là từng vectơ cơ sở $v_1, \dots, v_p$ của $B_1$ (khi đó $[v_j]_{B_1}$ là cột thứ $j$ của ma trận đơn vị $I_p$), đẳng thức $M [v_j]_{B_1} = (CA)[v_j]_{B_1}$ chứng tỏ cột thứ $j$ của $M$ trùng với cột thứ $j$ của $CA$ với mọi $j = 1, \dots, p$. Vậy $M = CA$, tức là $[g \circ f]_{B_1, B_3} = [g]_{B_2, B_3} [f]_{B_1, B_2}$.
+
+3. Nếu $f: V \to W$ là đẳng cấu thì $f^{-1} \circ f = \operatorname{id}_V$ và $f \circ f^{-1} = \operatorname{id}_W$. Áp dụng mục (2):
+   $$[f^{-1}]_{B_3, B_2} [f]_{B_2, B_3} = [\operatorname{id}_V]_{B_2} = I_n, \qquad [f]_{B_2, B_3} [f^{-1}]_{B_3, B_2} = [\operatorname{id}_W]_{B_3} = I_n.$$
+   Suy ra $[f]_{B_2, B_3}$ khả nghịch và $[f^{-1}]_{B_3, B_2} = ([f]_{B_2, B_3})^{-1}$. Công thức $[f^r]_{B_2} = ([f]_{B_2})^r$ suy trực tiếp bằng quy nạp theo $r$ từ mục (2).
+
+</Proof>
+
+<Remark>
+
+Không gian tất cả các ánh xạ tuyến tính từ $V$ vào $W$, ký hiệu $\operatorname{Hom}_{\mathbb{K}}(V, W)$, là một $\mathbb{K}$-không gian vectơ đối với phép cộng và nhân vô hướng ở Định lý 3.1. Nhờ Định lý 3.1 (mục 1) và định lý xác định ánh xạ tuyến tính trên cơ sở, tương ứng $f \mapsto [f]_{B_2, B_3}$ là một **đẳng cấu không gian vectơ** từ $\operatorname{Hom}_{\mathbb{K}}(V, W)$ lên $M_{m \times n}(\mathbb{K})$, kéo theo $\dim \operatorname{Hom}_{\mathbb{K}}(V, W) = mn = (\dim V)(\dim W)$.
+
+</Remark>
+
+<Example>
+
+**Ví dụ 3.1 (Ma trận của tổng và hợp thành hai tự đồng cấu trên $\mathbb{R}^2$).**
+
+**Đề bài.** Cho hai tự đồng cấu $f, g: \mathbb{R}^2 \to \mathbb{R}^2$ xác định bởi $f(x, y) = (x + 2y,\; -x + y)$ và $g(x, y) = (2x - y,\; 3x + y)$. Tìm ma trận đối với cơ sở chính tắc $E$ của $f + g$, $g \circ f$ và $f \circ g$, rồi kiểm chứng lại công thức của $g \circ f$ bằng cách tính trực tiếp.
+
+**Lời giải.**
+Ma trận của $f$ và $g$ đối với cơ sở chính tắc $E$ là:
+$$[f]_E = \begin{bmatrix} 1 & 2 \\ -1 & 1 \end{bmatrix}, \qquad [g]_E = \begin{bmatrix} 2 & -1 \\ 3 & 1 \end{bmatrix}.$$
+Áp dụng Định lý 3.1:
+$$
+\begin{aligned}
+[f + g]_E &= [f]_E + [g]_E = \begin{bmatrix} 1 & 2 \\ -1 & 1 \end{bmatrix} + \begin{bmatrix} 2 & -1 \\ 3 & 1 \end{bmatrix} = \begin{bmatrix} 3 & 1 \\ 2 & 2 \end{bmatrix}, \\
+[g \circ f]_E &= [g]_E [f]_E = \begin{bmatrix} 2 & -1 \\ 3 & 1 \end{bmatrix} \begin{bmatrix} 1 & 2 \\ -1 & 1 \end{bmatrix} = \begin{bmatrix} 3 & 3 \\ 2 & 7 \end{bmatrix}, \\
+[f \circ g]_E &= [f]_E [g]_E = \begin{bmatrix} 1 & 2 \\ -1 & 1 \end{bmatrix} \begin{bmatrix} 2 & -1 \\ 3 & 1 \end{bmatrix} = \begin{bmatrix} 8 & 1 \\ 1 & 2 \end{bmatrix}.
+\end{aligned}
+$$
+*Kiểm chứng trực tiếp cho $g \circ f$:* Với mọi $(x, y) \in \mathbb{R}^2$,
+$$(g \circ f)(x, y) = g(x + 2y,\; -x + y) = \big(2(x + 2y) - (-x + y),\; 3(x + 2y) + (-x + y)\big) = (3x + 3y,\; 2x + 7y),$$
+có ma trận đúng bằng $\begin{bmatrix} 3 & 3 \\ 2 & 7 \end{bmatrix}$. Ngoài ra $[g \circ f]_E \neq [f \circ g]_E$ khẳng định phép hợp thành ánh xạ tuyến tính nói chung không giao hoán.
+
+</Example>
+
+## 4. Công thức đổi cơ sở và Ma trận đồng dạng
+
+### 4.1. Công thức đổi cơ sở của ánh xạ tuyến tính
+
+<Theorem>
+
+**Định lý 4.1 (Công thức đổi cơ sở của ma trận biểu diễn).** Cho ánh xạ tuyến tính $f: V \to W$ giữa hai $\mathbb{K}$-không gian vectơ hữu hạn chiều.
+1. **Trường hợp tổng quát ($f: V \to W$):** Gọi $B_1, B'_1$ là hai cơ sở của $V$ với ma trận chuyển cơ sở $P_{B_1 \to B'_1}$, và $B_2, B'_2$ là hai cơ sở của $W$ với ma trận chuyển cơ sở $P_{B_2 \to B'_2}$. Khi đó ma trận của $f$ đối với cặp cơ sở mới $(B'_1, B'_2)$ liên hệ với ma trận đối với cặp cơ sở cũ $(B_1, B_2)$ theo công thức:
+   $$[f]_{B'_1, B'_2} = P_{B_2 \to B'_2}^{-1} [f]_{B_1, B_2} P_{B_1 \to B'_1}.$$
+2. **Trường hợp tự đồng cấu ($f: V \to V$):** Gọi $B, B'$ là hai cơ sở của $V$ với ma trận chuyển cơ sở $P = P_{B \to B'}$. Đặt $A = [f]_B$ và $A' = [f]_{B'}$. Khi đó:
+   $$A' = P_{B \to B'}^{-1} A P_{B \to B'} = P^{-1} A P.$$
+
+</Theorem>
+
+<Proof>
+
+1. Đặt $A = [f]_{B_1, B_2}$, $A' = [f]_{B'_1, B'_2}$, $C = P_{B_1 \to B'_1}$ và $D = P_{B_2 \to B'_2}$. Theo công thức đổi tọa độ vectơ (Bài 7), với mọi $x \in V$ và $y = f(x) \in W$, ta có:
+   $$[x]_{B_1} = C [x]_{B'_1}, \qquad [f(x)]_{B_2} = D [f(x)]_{B'_2}.$$
+   Mặt khác, theo Định lý 2.1, ta có $[f(x)]_{B_2} = A [x]_{B_1}$. Thay hai đẳng thức đổi tọa độ vào:
+   $$D [f(x)]_{B'_2} = A C [x]_{B'_1}.$$
+   Vì ma trận chuyển cơ sở $D$ luôn khả nghịch, nhân hai vế bên trái với $D^{-1}$ ta thu được:
+   $$[f(x)]_{B'_2} = (D^{-1} A C) [x]_{B'_1} \quad \forall x \in V.$$
+   Lại có $[f(x)]_{B'_2} = A' [x]_{B'_1}$ với mọi $x \in V$. Cho $x$ chạy qua từng vectơ của cơ sở $B'_1$ (khi đó $[x]_{B'_1}$ chạy qua các cột của ma trận đơn vị $I_n$), ta suy ra từng cột của $A'$ trùng với cột tương ứng của $D^{-1} A C$. Vậy
+   $$A' = D^{-1} A C = P_{B_2 \to B'_2}^{-1} [f]_{B_1, B_2} P_{B_1 \to B'_1}.$$
+   *(Cách chứng minh ngắn gọn khác dùng Định lý 3.1: viết $f = \operatorname{id}_W \circ f \circ \operatorname{id}_V$, lấy ma trận từ $B'_1 \to B_1 \to B_2 \to B'_2$ cho ngay $[f]_{B'_1, B'_2} = [\operatorname{id}_W]_{B_2, B'_2} [f]_{B_1, B_2} [\operatorname{id}_V]_{B'_1, B_1} = P_{B_2 \to B'_2}^{-1} [f]_{B_1, B_2} P_{B_1 \to B'_1}$.)*
+
+2. Đặt $V = W$, $B_1 = B_2 = B$ và $B'_1 = B'_2 = B'$ trong mục (1), ta thu được ngay $A' = P_{B \to B'}^{-1} A P_{B \to B'}$.
+
+</Proof>
+
+### 4.2. Ma trận đồng dạng và các bất biến cơ bản
+
+<Definition>
+
+**Định nghĩa 4.1 (Ma trận đồng dạng).** Hai ma trận vuông cấp $n$ là $A, B \in M_n(\mathbb{K})$ được gọi là **đồng dạng** với nhau, ký hiệu $A \sim B$, nếu tồn tại một ma trận vuông khả nghịch $P \in M_n(\mathbb{K})$ sao cho
+$$B = P^{-1} A P \quad (\text{tương đương } A = Q^{-1} B Q \text{ với } Q = P^{-1}).$$
+
+</Definition>
+
+<Theorem>
+
+**Định lý 4.2 (Tính chất của ma trận đồng dạng).** Cho $A, B, C \in M_n(\mathbb{K})$.
+1. Quan hệ đồng dạng $\sim$ là một **quan hệ tương đương** trên $M_n(\mathbb{K})$ (phản xạ, đối xứng và bắc cầu).
+2. Nếu $A \sim B$ thì các đại lượng sau được bảo toàn (gọi là **bất biến đồng dạng**):
+   - $\det(A) = \det(B)$;
+   - $\operatorname{rank}(A) = \operatorname{rank}(B)$;
+   - $\operatorname{tr}(A) = \operatorname{tr}(B)$ (vết ma trận: tổng các phần tử trên đường chéo chính);
+   - $P_A(\lambda) = P_B(\lambda)$, trong đó $P_A(\lambda) = \det(A - \lambda I_n)$ là đa thức đặc trưng của $A$.
+3. Hai ma trận vuông $A, B \in M_n(\mathbb{K})$ đồng dạng với nhau khi và chỉ khi chúng là các ma trận biểu diễn của cùng một tự đồng cấu $f: V \to V$ ($\dim V = n$) đối với hai cơ sở nào đó của $V$.
+
+</Theorem>
+
+*(Chứng minh đầy đủ mục (1) và mục (2) được triển khai tại **Bài tập 8** ở Mục 5; dưới đây chứng minh mục (3).)*
+
+<Proof>
+
+*Chứng minh mục (3):*
+- *Chiều đảo ($\impliedby$):* Nếu $A = [f]_B$ và $B_{\text{mt}} = [f]_{B'}$ là ma trận của cùng một tự đồng cấu $f$ đối với hai cơ sở $B, B'$, thì theo Định lý 4.1 (mục 2), $B_{\text{mt}} = P^{-1} A P$ với $P = P_{B \to B'}$ khả nghịch, nên $A \sim B_{\text{mt}}$.
+- *Chiều thuận ($\implies$):* Giả sử $A, M \in M_n(\mathbb{K})$ thỏa mãn $M = P^{-1} A P$ với $P = [p_{ij}]$ khả nghịch. Chọn một cơ sở $B = \{e_1, \dots, e_n\}$ bất kỳ của $V$ (chẳng hạn cơ sở chính tắc của $\mathbb{K}^n$), và xét tự đồng cấu $f: V \to V$ xác định duy nhất bởi $[f]_B = A$. Xây dựng họ $n$ vectơ $B' = \{e'_1, \dots, e'_n\}$ sao cho $[e'_j]_B$ là cột thứ $j$ của $P$ ($j = 1, \dots, n$). Vì $\det(P) \neq 0$, họ $B'$ độc lập tuyến tính gồm $n$ vectơ nên là một cơ sở của $V$, và $P_{B \to B'} = P$. Theo Định lý 4.1, $[f]_{B'} = P^{-1} [f]_B P = P^{-1} A P = M$.
+
+</Proof>
+
+<Remark>
+
+**Lưu ý đính chính về chiều đảo của đa thức đặc trưng:** Trong Slide gốc (Chương 2, mục *Chú ý* về ma trận đồng dạng), ý 2 có ghi "$A \sim B \iff P_A(\lambda) = P_B(\lambda)$". Thực tế **chỉ có chiều thuận $A \sim B \implies P_A(\lambda) = P_B(\lambda)$ là đúng**; chiều đảo là **sai**. Chẳng hạn $A = I_2 = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}$ và $B = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$ có cùng đa thức đặc trưng $P_A(\lambda) = P_B(\lambda) = (1 - \lambda)^2$ nhưng không đồng dạng (xem chi tiết ở **Bài tập 8**). Nhờ tính bất biến đồng dạng ở Định lý 4.2, các khái niệm **định thức**, **vết**, **hạng** và **đa thức đặc trưng** của một tự đồng cấu $f: V \to V$ hoàn toàn không phụ thuộc vào việc chọn cơ sở biểu diễn $B$.
+
+</Remark>
+
+<Example>
+
+**Ví dụ 4.1 (Đổi cơ sở làm đơn giản ma trận tự đồng cấu trên $\mathbb{R}^2$).**
+
+**Đề bài.** Cho tự đồng cấu $f: \mathbb{R}^2 \to \mathbb{R}^2$ xác định bởi $f(x_1, x_2) = (4x_1 - 2x_2,\; x_1 + x_2)$.
+1. Tìm ma trận $A = [f]_E$ của $f$ đối với cơ sở chính tắc $E$.
+2. Xét cơ sở mới $B = \{u_1 = (2, 1),\; u_2 = (1, 1)\}$. Tìm ma trận chuyển cơ sở $P = P_{E \to B}$, tính $A' = [f]_B$ bằng công thức $A' = P^{-1} A P$ và kiểm tra các bất biến đồng dạng $\det$, $\operatorname{tr}$.
+
+**Lời giải.**
+1. Tính ảnh của cơ sở chính tắc $E$: $f(1, 0) = (4, 1)$ và $f(0, 1) = (-2, 1)$, suy ra
+   $$A = [f]_E = \begin{bmatrix} 4 & -2 \\ 1 & 1 \end{bmatrix}.$$
+
+2. Ma trận chuyển cơ sở từ $E$ sang $B$ có các cột là $[u_1]_E$ và $[u_2]_E$:
+   $$P = P_{E \to B} = \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}.$$
+   Vì $\det(P) = 2 \cdot 1 - 1 \cdot 1 = 1 \neq 0$, ta có $P^{-1} = \begin{bmatrix} 1 & -1 \\ -1 & 2 \end{bmatrix}$.
+   Áp dụng công thức đổi cơ sở $A' = P^{-1} A P$:
+   $$A' = \begin{bmatrix} 1 & -1 \\ -1 & 2 \end{bmatrix} \begin{bmatrix} 4 & -2 \\ 1 & 1 \end{bmatrix} \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} 3 & -3 \\ -2 & 4 \end{bmatrix} \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} 3 & 0 \\ 0 & 2 \end{bmatrix}.$$
+   *Kiểm tra trực tiếp:* $f(u_1) = f(2, 1) = (6, 3) = 3u_1$ và $f(u_2) = f(1, 1) = (2, 2) = 2u_2$, khớp hoàn toàn với ma trận chéo $A'$.
+   *Kiểm tra bất biến:* $\det(A) = 4 - (-2) = 6 = \det(A')$ và $\operatorname{tr}(A) = 4 + 1 = 5 = 3 + 2 = \operatorname{tr}(A')$.
+
+</Example>
+
+## 5. Bài tập
+
+<Exercise>
+
+**Bài tập 1.**
+
+**Đề bài.** Tìm ma trận đối với các cơ sở chính tắc của hai ánh xạ tuyến tính sau, rồi từ ma trận biểu diễn hãy suy ra biểu thức tọa độ, $\operatorname{rank}$, $\dim \operatorname{Im}$, $\dim \ker$ và một cơ sở của hạt nhân, ảnh:
+- (a) $f: \mathbb{R}^3 \to \mathbb{R}^2$, $(x_1, x_2, x_3) \mapsto (2x_1 + x_2,\; x_2 - x_3)$;
+- (b) $g: \mathbb{R}^3 \to \mathbb{R}^3$, $(x_1, x_2, x_3) \mapsto (x_1 + x_2,\; x_2 + x_3,\; x_3 + x_1)$.
+
+**Gợi ý.** Tính ảnh của các vectơ cơ sở chính tắc $e_1 = (1, 0, 0)$, $e_2 = (0, 1, 0)$, $e_3 = (0, 0, 1)$ rồi xếp thành các cột; áp dụng Định lý 2.1 và Định lý 2.2.
+
+**Lời giải.**
+- **(a) Xét $f: \mathbb{R}^3 \to \mathbb{R}^2$:**
+  Ta có $f(e_1) = (2, 0)$, $f(e_2) = (1, 1)$, $f(e_3) = (0, -1)$. Ma trận của $f$ đối với cặp cơ sở chính tắc $E_3, E_2$ là:
+  $$A = [f]_{E_3, E_2} = \begin{bmatrix} 2 & 1 & 0 \\ 0 & 1 & -1 \end{bmatrix}.$$
+  Biểu thức tọa độ: $[f(x)]_{E_2} = \begin{bmatrix} 2 & 1 & 0 \\ 0 & 1 & -1 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} = \begin{bmatrix} 2x_1 + x_2 \\ x_2 - x_3 \end{bmatrix}$.
+  Ma trận $A$ đã có dạng bậc thang với 2 dòng khác không (cột chốt là cột 1 và cột 2), nên:
+  - $\operatorname{rank}(f) = \dim \operatorname{Im} f = \operatorname{rank}(A) = 2$ và $\dim \ker f = 3 - 2 = 1$.
+  - *Cơ sở của $\operatorname{Im} f$:* Hai cột chốt của $A$ cho cơ sở $\{(2, 0),\; (1, 1)\}$ (và $\operatorname{Im} f = \mathbb{R}^2$).
+  - *Cơ sở của $\ker f$:* Giải $A X = 0 \iff \left\{ \begin{aligned} 2x_1 + x_2 &= 0 \\ x_2 - x_3 &= 0 \end{aligned} \right. \iff (x_1, x_2, x_3) = t\!\left(-\tfrac{1}{2}, 1, 1\right)$. Chọn $t = 2$, ta có một cơ sở của $\ker f$ là $\{(-1, 2, 2)\}$.
+  - *Kiểm chứng:* $\dim \ker f + \dim \operatorname{Im} f = 1 + 2 = 3 = \dim \mathbb{R}^3$.
+
+- **(b) Xét $g: \mathbb{R}^3 \to \mathbb{R}^3$:**
+  Ta có $g(e_1) = (1, 0, 1)$, $g(e_2) = (1, 1, 0)$, $g(e_3) = (0, 1, 1)$. Ma trận của $g$ đối với cơ sở chính tắc $E_3$ là:
+  $$B = [g]_{E_3} = \begin{bmatrix} 1 & 1 & 0 \\ 0 & 1 & 1 \\ 1 & 0 & 1 \end{bmatrix}.$$
+  Biểu thức tọa độ: $[g(x)]_{E_3} = \begin{bmatrix} 1 & 1 & 0 \\ 0 & 1 & 1 \\ 1 & 0 & 1 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} = \begin{bmatrix} x_1 + x_2 \\ x_2 + x_3 \\ x_3 + x_1 \end{bmatrix}$.
+  Tính định thức: $\det(B) = 1(1 - 0) - 1(0 - 1) + 0 = 2 \neq 0$. Do đó $\operatorname{rank}(B) = 3$:
+  - $\operatorname{rank}(g) = \dim \operatorname{Im} g = 3$, nên $\operatorname{Im} g = \mathbb{R}^3$ (một cơ sở là $\{(1, 0, 1), (1, 1, 0), (0, 1, 1)\}$ hoặc $E_3$).
+  - $\dim \ker g = 3 - 3 = 0$, nên $\ker g = \{(0, 0, 0)\}$ (cơ sở quy ước là $\emptyset$).
+  - *Kiểm chứng:* $\dim \ker g + \dim \operatorname{Im} g = 0 + 3 = 3 = \dim \mathbb{R}^3$, và $g$ là tự đẳng cấu với $[g^{-1}]_{E_3} = B^{-1} = \begin{bmatrix} \tfrac{1}{2} & -\tfrac{1}{2} & \tfrac{1}{2} \\ \tfrac{1}{2} & \tfrac{1}{2} & -\tfrac{1}{2} \\ -\tfrac{1}{2} & \tfrac{1}{2} & \tfrac{1}{2} \end{bmatrix}$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 2.**
+
+**Đề bài.** Xét không gian đa thức $\mathbb{R}_n[x]$ với cơ sở chính tắc $E_n = \{1, x, x^2, \dots, x^n\}$ ($\dim \mathbb{R}_n[x] = n + 1$, $n \ge 1$) và $\mathbb{R}_{n+1}[x]$ với cơ sở chính tắc $E_{n+1} = \{1, x, x^2, \dots, x^{n+1}\}$. Tìm ma trận đối với các cơ sở chính tắc, đồng thời xác định $\operatorname{rank}$, $\dim \operatorname{Im}$ và $\dim \ker$ của các ánh xạ tuyến tính sau:
+- (a) $\varphi: \mathbb{R}_n[x] \to \mathbb{R}_n[x]$, $p(x) \mapsto p'(x)$;
+- (b) $\psi_1: \mathbb{R}_n[x] \to \mathbb{R}_n[x]$, $p(x) \mapsto \int_0^1 p(t)\,dt + 2p(x)$;
+- (c) $\psi_2: \mathbb{R}_n[x] \to \mathbb{R}_{n+1}[x]$, $p(x) \mapsto x p(x)$.
+
+**Gợi ý.** Tính lần lượt ảnh của từng đơn thức $1, x, x^2, \dots, x^n$ (chú ý thứ tự tăng dần số mũ từ $0$ đến $n$); viết rõ tọa độ cột của mỗi ảnh trong cơ sở chính tắc đích rồi ghép thành ma trận.
+
+**Lời giải.**
+- **(a) Toán tử đạo hàm $\varphi: \mathbb{R}_n[x] \to \mathbb{R}_n[x]$:**
+  Tính ảnh của các vectơ cơ sở $E_n = \{1, x, x^2, \dots, x^n\}$:
+  $$\varphi(1) = 0, \qquad \varphi(x) = 1, \qquad \varphi(x^2) = 2x, \qquad \dots, \qquad \varphi(x^n) = n x^{n-1}.$$
+  Xếp các vectơ tọa độ theo $E_n$ thành các cột, ta được ma trận vuông cấp $n + 1$:
+  $$
+  [\varphi]_{E_n} = \begin{bmatrix}
+  0 & 1 & 0 & \dots & 0 \\
+  0 & 0 & 2 & \dots & 0 \\
+  \vdots & \vdots & \vdots & \ddots & \vdots \\
+  0 & 0 & 0 & \dots & n \\
+  0 & 0 & 0 & \dots & 0
+  \end{bmatrix}_{(n+1) \times (n+1)}.
+  $$
+  Ma trận này có đúng $n$ dòng khác không ở dạng bậc thang (với các phần tử chốt $1, 2, \dots, n$ trên đường chéo trên kề chính), nên:
+  $$\operatorname{rank}(\varphi) = \dim \operatorname{Im} \varphi = n, \qquad \dim \ker \varphi = (n + 1) - n = 1.$$
+  *(Cơ sở $\ker \varphi$ là $\{1\}$ ứng với ẩn tự do $a_0$; cơ sở $\operatorname{Im} \varphi$ là $\{1, x, \dots, x^{n-1}\}$.)*
+
+- **(b) Toán tử $\psi_1: \mathbb{R}_n[x] \to \mathbb{R}_n[x]$, $\psi_1(p)(x) = \int_0^1 p(t)\,dt + 2p(x)$:**
+  Với mỗi $k \in \{0, 1, \dots, n\}$, ta có $\int_0^1 t^k\,dt = \tfrac{1}{k + 1}$. Do đó:
+  $$
+  \begin{aligned}
+  \psi_1(1) &= 1 + 2 \cdot 1 = 3, \\
+  \psi_1(x) &= \tfrac{1}{2} + 2x, \\
+  \psi_1(x^2) &= \tfrac{1}{3} + 2x^2, \\
+  &\;\;\vdots \\
+  \psi_1(x^n) &= \tfrac{1}{n + 1} + 2x^n.
+  \end{aligned}
+  $$
+  Ma trận vuông cấp $n + 1$ của $\psi_1$ đối với cơ sở $E_n$ là ma trận tam giác trên:
+  $$
+  [\psi_1]_{E_n} = \begin{bmatrix}
+  3 & \tfrac{1}{2} & \tfrac{1}{3} & \dots & \tfrac{1}{n+1} \\
+  0 & 2 & 0 & \dots & 0 \\
+  0 & 0 & 2 & \dots & 0 \\
+  \vdots & \vdots & \vdots & \ddots & \vdots \\
+  0 & 0 & 0 & \dots & 2
+  \end{bmatrix}_{(n+1) \times (n+1)}.
+  $$
+  Định thức của ma trận tam giác trên này bằng tích các phần tử trên đường chéo chính:
+  $$\det\big([\psi_1]_{E_n}\big) = 3 \cdot 2^n \neq 0.$$
+  Theo Định lý 2.2, $\psi_1$ là một tự đẳng cấu trên $\mathbb{R}_n[x]$ với
+  $$\operatorname{rank}(\psi_1) = \dim \operatorname{Im} \psi_1 = n + 1, \qquad \dim \ker \psi_1 = 0.$$
+
+- **(c) Toán tử nhân $x$: $\psi_2: \mathbb{R}_n[x] \to \mathbb{R}_{n+1}[x]$:**
+  Tính ảnh của các vectơ cơ sở $E_n$ và biểu diễn theo $E_{n+1} = \{1, x, x^2, \dots, x^{n+1}\}$:
+  $$\psi_2(1) = x, \qquad \psi_2(x) = x^2, \qquad \dots, \qquad \psi_2(x^n) = x^{n+1}.$$
+  Ma trận cỡ $(n + 2) \times (n + 1)$ của $\psi_2$ đối với cặp cơ sở $E_n, E_{n+1}$ là:
+  $$
+  [\psi_2]_{E_n, E_{n+1}} = \begin{bmatrix}
+  0 & 0 & \dots & 0 \\
+  1 & 0 & \dots & 0 \\
+  0 & 1 & \dots & 0 \\
+  \vdots & \vdots & \ddots & \vdots \\
+  0 & 0 & \dots & 1
+  \end{bmatrix}_{(n+2) \times (n+1)} = \begin{bmatrix} 0_{1 \times (n+1)} \\ I_{n+1} \end{bmatrix}.
+  $$
+  Ma trận có hạng đúng bằng $n + 1$ (bằng số cột), nên $\psi_2$ là đơn cấu (không toàn cấu) với:
+  $$\operatorname{rank}(\psi_2) = \dim \operatorname{Im} \psi_2 = n + 1, \qquad \dim \ker \psi_2 = (n + 1) - (n + 1) = 0.$$
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 3.**
+
+**Đề bài.** Cho ánh xạ tuyến tính $f: \mathbb{R}^2 \to \mathbb{R}^2$ xác định bởi $f(1, 2) = (0, 1)$ và $f(1, 1) = (1, 0)$.
+- (a) Xác định công thức $f(x_1, x_2)$.
+- (b) Xác định ma trận $[f]_E$ của $f$ đối với cơ sở chính tắc $E = \{e_1, e_2\}$ của $\mathbb{R}^2$.
+- (c) Xét cơ sở $B = \{u_1 = (1, 2),\; u_2 = (1, 1)\}$. Tìm ma trận $[f]_B$ bằng hai cách: trực tiếp từ định nghĩa và bằng công thức đổi cơ sở $P_{E \to B}^{-1} [f]_E P_{E \to B}$.
+
+**Gợi ý.** Ở câu (a)–(b), biểu diễn $e_1, e_2$ theo $u_1, u_2$ để tìm $f(e_1), f(e_2)$ — đó đồng thời chính là hai cột của $[f]_E$. Ở câu (c), kiểm chứng kết quả hai cách và đối chiếu $\det([f]_E) = \det([f]_B)$, $\operatorname{tr}([f]_E) = \operatorname{tr}([f]_B)$.
+
+**Lời giải.**
+- **(a)** Đặt $u_1 = (1, 2) = e_1 + 2e_2$ và $u_2 = (1, 1) = e_1 + e_2$. Vì $\begin{vmatrix} 1 & 1 \\ 2 & 1 \end{vmatrix} = -1 \neq 0$, $B = \{u_1, u_2\}$ là cơ sở của $\mathbb{R}^2$ nên $f$ xác định duy nhất. Từ hệ biểu diễn trên ta rút ra:
+  $$e_2 = u_1 - u_2, \qquad e_1 = u_2 - e_2 = -u_1 + 2u_2.$$
+  Nhờ tính tuyến tính của $f$:
+  $$
+  \begin{aligned}
+  f(e_1) &= -f(u_1) + 2f(u_2) = -(0, 1) + 2(1, 0) = (2, -1), \\
+  f(e_2) &= f(u_1) - f(u_2) = (0, 1) - (1, 0) = (-1, 1).
+  \end{aligned}
+  $$
+  Vậy với mọi $(x_1, x_2) \in \mathbb{R}^2$:
+  $$f(x_1, x_2) = x_1 f(e_1) + x_2 f(e_2) = (2x_1 - x_2,\; -x_1 + x_2).$$
+
+- **(b)** Đặt $[f(e_1)]_E$ và $[f(e_2)]_E$ làm hai cột, ta được ma trận của $f$ đối với cơ sở chính tắc $E$:
+  $$[f]_E = \begin{bmatrix} 2 & -1 \\ -1 & 1 \end{bmatrix}.$$
+
+- **(c)** Tìm ma trận $[f]_B$:
+  - *Cách 1 (Trực tiếp từ định nghĩa):* Ta đã có $e_2 = u_1 - u_2$ và $e_1 = -u_1 + 2u_2$. Do đó:
+    $$
+    \begin{aligned}
+    f(u_1) &= (0, 1) = e_2 = 1 \cdot u_1 - 1 \cdot u_2 \implies [f(u_1)]_B = \begin{bmatrix} 1 \\ -1 \end{bmatrix}, \\
+    f(u_2) &= (1, 0) = e_1 = -1 \cdot u_1 + 2 \cdot u_2 \implies [f(u_2)]_B = \begin{bmatrix} -1 \\ 2 \end{bmatrix}.
+    \end{aligned}
+    $$
+    Vậy $[f]_B = \begin{bmatrix} 1 & -1 \\ -1 & 2 \end{bmatrix}$.
+  - *Cách 2 (Công thức đổi cơ sở):* Ma trận chuyển từ $E$ sang $B$ là $P = P_{E \to B} = \begin{bmatrix} 1 & 1 \\ 2 & 1 \end{bmatrix}$, có $\det(P) = -1$ nên
+    $$P^{-1} = \frac{1}{-1} \begin{bmatrix} 1 & -1 \\ -2 & 1 \end{bmatrix} = \begin{bmatrix} -1 & 1 \\ 2 & -1 \end{bmatrix}.$$
+    Theo Định lý 4.1:
+    $$[f]_B = P^{-1} [f]_E P = \begin{bmatrix} -1 & 1 \\ 2 & -1 \end{bmatrix} \begin{bmatrix} 2 & -1 \\ -1 & 1 \end{bmatrix} \begin{bmatrix} 1 & 1 \\ 2 & 1 \end{bmatrix} = \begin{bmatrix} -3 & 2 \\ 5 & -3 \end{bmatrix} \begin{bmatrix} 1 & 1 \\ 2 & 1 \end{bmatrix} = \begin{bmatrix} 1 & -1 \\ -1 & 2 \end{bmatrix}.$$
+  Hai cách cho kết quả hoàn toàn trùng khớp (và $\det([f]_E) = \det([f]_B) = 1$, $\operatorname{tr}([f]_E) = \operatorname{tr}([f]_B) = 3$).
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 4.**
+
+**Đề bài.** Cho ánh xạ tuyến tính $f: \mathbb{R}^3 \to \mathbb{R}^2$ xác định bởi $f(x_1, x_2, x_3) = (x_1 + 2x_2 - x_3,\; 2x_1 - x_2 + 3x_3)$. Xét hai cơ sở:
+$$B_1 = \{v_1 = (1, 0, 1),\; v_2 = (0, 1, 1),\; v_3 = (1, 1, 0)\} \subset \mathbb{R}^3, \qquad B_2 = \{u_1 = (1, 1),\; u_2 = (1, -1)\} \subset \mathbb{R}^2.$$
+- (a) Tìm ma trận $[f]_{B_1, B_2}$ bằng công thức đổi cơ sở tổng quát $[f]_{B_1, B_2} = P_{E_2 \to B_2}^{-1} [f]_{E_3, E_2} P_{E_3 \to B_1}$ và kiểm chứng lại trực tiếp trên từng vectơ $v_1, v_2, v_3$.
+- (b) Cho $v = (2, 1, 3) \in \mathbb{R}^3$. Tìm $[v]_{B_1}$, rồi dùng biểu thức tọa độ tính $[f(v)]_{B_2}$ và kiểm chứng lại bằng $f(v)$.
+- (c) Tìm số chiều và một cơ sở của $\ker f$ và $\operatorname{Im} f$.
+
+**Gợi ý.** Lập $A = [f]_{E_3, E_2}$, $C = P_{E_3 \to B_1}$ (các cột là $v_1, v_2, v_3$) và $D = P_{E_2 \to B_2}$ (các cột là $u_1, u_2$); tính $D^{-1}$ rồi nhân $D^{-1} A C$.
+
+**Lời giải.**
+- **(a)** Ma trận của $f$ đối với cặp cơ sở chính tắc $E_3, E_2$ là
+  $$A = [f]_{E_3, E_2} = \begin{bmatrix} 1 & 2 & -1 \\ 2 & -1 & 3 \end{bmatrix}.$$
+  Các ma trận chuyển cơ sở từ cơ sở chính tắc sang $B_1$ và $B_2$ là:
+  $$C = P_{E_3 \to B_1} = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ 1 & 1 & 0 \end{bmatrix}, \qquad D = P_{E_2 \to B_2} = \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}.$$
+  Ta có $\det(C) = -2 \neq 0$ và $\det(D) = -2 \neq 0$ (xác nhận $B_1, B_2$ là các cơ sở), đồng thời
+  $$D^{-1} = \frac{1}{-2} \begin{bmatrix} -1 & -1 \\ -1 & 1 \end{bmatrix} = \begin{bmatrix} \tfrac{1}{2} & \tfrac{1}{2} \\ \tfrac{1}{2} & -\tfrac{1}{2} \end{bmatrix}.$$
+  Áp dụng Định lý 4.1 (mục 1):
+  $$
+  \begin{aligned}
+  A C &= \begin{bmatrix} 1 & 2 & -1 \\ 2 & -1 & 3 \end{bmatrix} \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ 1 & 1 & 0 \end{bmatrix} = \begin{bmatrix} 0 & 1 & 3 \\ 5 & 2 & 1 \end{bmatrix}, \\
+  [f]_{B_1, B_2} &= D^{-1}(A C) = \begin{bmatrix} \tfrac{1}{2} & \tfrac{1}{2} \\ \tfrac{1}{2} & -\tfrac{1}{2} \end{bmatrix} \begin{bmatrix} 0 & 1 & 3 \\ 5 & 2 & 1 \end{bmatrix} = \begin{bmatrix} \tfrac{5}{2} & \tfrac{3}{2} & 2 \\ -\tfrac{5}{2} & -\tfrac{1}{2} & 1 \end{bmatrix}.
+  \end{aligned}
+  $$
+  *Kiểm chứng trực tiếp:*
+  - $f(v_1) = f(1, 0, 1) = (0, 5) = \tfrac{5}{2}(1, 1) - \tfrac{5}{2}(1, -1) \implies [f(v_1)]_{B_2} = (\tfrac{5}{2}, -\tfrac{5}{2})^T$;
+  - $f(v_2) = f(0, 1, 1) = (1, 2) = \tfrac{3}{2}(1, 1) - \tfrac{1}{2}(1, -1) \implies [f(v_2)]_{B_2} = (\tfrac{3}{2}, -\tfrac{1}{2})^T$;
+  - $f(v_3) = f(1, 1, 0) = (3, 1) = 2(1, 1) + 1(1, -1) \implies [f(v_3)]_{B_2} = (2, 1)^T$.
+  Cả 3 cột đều khớp hoàn toàn.
+
+- **(b)** Nhận xét $v = (2, 1, 3) = 2(1, 0, 1) + 1(0, 1, 1) + 0(1, 1, 0) = 2v_1 + v_2$, nên $[v]_{B_1} = \begin{bmatrix} 2 \\ 1 \\ 0 \end{bmatrix}$.
+  Theo Định lý 2.1:
+  $$[f(v)]_{B_2} = [f]_{B_1, B_2} [v]_{B_1} = \begin{bmatrix} \tfrac{5}{2} & \tfrac{3}{2} & 2 \\ -\tfrac{5}{2} & -\tfrac{1}{2} & 1 \end{bmatrix} \begin{bmatrix} 2 \\ 1 \\ 0 \end{bmatrix} = \begin{bmatrix} \tfrac{13}{2} \\ -\tfrac{11}{2} \end{bmatrix}.$$
+  *Kiểm chứng:* $\tfrac{13}{2}(1, 1) - \tfrac{11}{2}(1, -1) = (1, 12)$, khớp với tính trực tiếp $f(2, 1, 3) = (2 + 2 - 3,\; 4 - 1 + 9) = (1, 12)$.
+
+- **(c)** Đưa ma trận $A = \begin{bmatrix} 1 & 2 & -1 \\ 2 & -1 & 3 \end{bmatrix}$ về bậc thang rút gọn:
+  $$\begin{bmatrix} 1 & 2 & -1 \\ 2 & -1 & 3 \end{bmatrix} \xrightarrow{d_2 \to d_2 - 2d_1} \begin{bmatrix} 1 & 2 & -1 \\ 0 & -5 & 5 \end{bmatrix} \xrightarrow{\substack{d_2 \to -\tfrac{1}{5}d_2 \\ d_1 \to d_1 - 2d_2}} \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & -1 \end{bmatrix}.$$
+  Suy ra $\operatorname{rank}(f) = \operatorname{rank}(A) = 2$ và $\dim \ker f = 3 - 2 = 1$.
+  - *Cơ sở của $\ker f$:* Hệ $A X = 0 \iff x_1 = -t,\; x_2 = t,\; x_3 = t$ ($t \in \mathbb{R}$), nên một cơ sở của $\ker f$ là $\{(-1, 1, 1)\}$ *(kiểm tra: $f(-1, 1, 1) = (0, 0)$)*.
+  - *Cơ sở của $\operatorname{Im} f$:* $\dim \operatorname{Im} f = 2 = \dim \mathbb{R}^2$, nên $\operatorname{Im} f = \mathbb{R}^2$ với một cơ sở là $\{(1, 2), (2, -1)\}$ (hai cột chốt của $A$) hoặc cơ sở chính tắc $E_2$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 5.**
+
+**Đề bài.** Cho tự đồng cấu $f: \mathbb{R}^3 \to \mathbb{R}^3$ xác định bởi $f(x_1, x_2, x_3) = (2x_1 - x_2 + x_3,\; x_1 + x_2 - x_3,\; x_1 - x_2 + 2x_3)$ và cơ sở $U = \{u_1 = (1, 1, 1),\; u_2 = (-1, 0, 1),\; u_3 = (1, 1, 0)\}$ của $\mathbb{R}^3$.
+- (a) Tìm ma trận $A = [f]_E$ của $f$ đối với cơ sở chính tắc $E$ và ma trận chuyển cơ sở $P = P_{E \to U}$.
+- (b) Tính $P^{-1}$ và tìm ma trận $A' = [f]_U$ bằng công thức $A' = P^{-1} A P$.
+- (c) Kiểm chứng các bất biến đồng dạng $\det$, $\operatorname{tr}$, $\operatorname{rank}$ và đa thức đặc trưng của $A$ và $A'$; suy ra $\dim \ker f$ và $\dim \operatorname{Im} f$.
+
+**Gợi ý.** Ma trận $P$ có các cột là $u_1, u_2, u_3$ (đây chính là cơ sở quen thuộc từ Chương 1). Tìm $P^{-1}$ bằng phương pháp Gauss–Jordan trên $[P \mid I_3]$, rồi tính $A P$ trước và nhân $P^{-1}(A P)$.
+
+**Lời giải.**
+- **(a)** Ma trận của $f$ trong cơ sở chính tắc $E$ và ma trận chuyển cơ sở $P = P_{E \to U}$ lần lượt là:
+  $$A = [f]_E = \begin{bmatrix} 2 & -1 & 1 \\ 1 & 1 & -1 \\ 1 & -1 & 2 \end{bmatrix}, \qquad P = P_{E \to U} = \begin{bmatrix} 1 & -1 & 1 \\ 1 & 0 & 1 \\ 1 & 1 & 0 \end{bmatrix}.$$
+
+- **(b)** Tìm $P^{-1}$ bằng biến đổi sơ cấp dòng trên $[P \mid I_3]$:
+  $$
+  \begin{aligned}
+  \begin{bmatrix} 1 & -1 & 1 & 1 & 0 & 0 \\ 1 & 0 & 1 & 0 & 1 & 0 \\ 1 & 1 & 0 & 0 & 0 & 1 \end{bmatrix}
+  &\xrightarrow{\substack{d_2 \to d_2 - d_1 \\ d_3 \to d_3 - d_1}}
+  \begin{bmatrix} 1 & -1 & 1 & 1 & 0 & 0 \\ 0 & 1 & 0 & -1 & 1 & 0 \\ 0 & 2 & -1 & -1 & 0 & 1 \end{bmatrix}
+  \xrightarrow{\substack{d_1 \to d_1 + d_2 \\ d_3 \to d_3 - 2d_2}}
+  \begin{bmatrix} 1 & 0 & 1 & 0 & 1 & 0 \\ 0 & 1 & 0 & -1 & 1 & 0 \\ 0 & 0 & -1 & 1 & -2 & 1 \end{bmatrix} \\
+  &\xrightarrow{\substack{d_3 \to -d_3 \\ d_1 \to d_1 - d_3}}
+  \begin{bmatrix} 1 & 0 & 0 & 1 & -1 & 1 \\ 0 & 1 & 0 & -1 & 1 & 0 \\ 0 & 0 & 1 & -1 & 2 & -1 \end{bmatrix}.
+  \end{aligned}
+  $$
+  Suy ra $P^{-1} = \begin{bmatrix} 1 & -1 & 1 \\ -1 & 1 & 0 \\ -1 & 2 & -1 \end{bmatrix}$ *(kiểm tra nhanh: $P^{-1} P = I_3$)*.
+
+  Áp dụng Định lý 4.1 (mục 2):
+  $$
+  \begin{aligned}
+  A P &= \begin{bmatrix} 2 & -1 & 1 \\ 1 & 1 & -1 \\ 1 & -1 & 2 \end{bmatrix} \begin{bmatrix} 1 & -1 & 1 \\ 1 & 0 & 1 \\ 1 & 1 & 0 \end{bmatrix} = \begin{bmatrix} 2 & -1 & 1 \\ 1 & -2 & 2 \\ 2 & 1 & 0 \end{bmatrix}, \\
+  A' &= P^{-1}(A P) = \begin{bmatrix} 1 & -1 & 1 \\ -1 & 1 & 0 \\ -1 & 2 & -1 \end{bmatrix} \begin{bmatrix} 2 & -1 & 1 \\ 1 & -2 & 2 \\ 2 & 1 & 0 \end{bmatrix} = \begin{bmatrix} 3 & 2 & -1 \\ -1 & -1 & 1 \\ -2 & -4 & 3 \end{bmatrix}.
+  \end{aligned}
+  $$
+  *(Kiểm tra cột 1: $f(u_1) = (2, 1, 2) = 3(1, 1, 1) - 1(-1, 0, 1) - 2(1, 1, 0)$, khớp hoàn toàn.)*
+
+- **(c)** Kiểm chứng các bất biến đồng dạng:
+  - *Vết:* $\operatorname{tr}(A) = 2 + 1 + 2 = 5$ và $\operatorname{tr}(A') = 3 + (-1) + 3 = 5$.
+  - *Định thức:*
+    $$\det(A) = 2(2 - 1) - (-1)(2 + 1) + 1(-1 - 1) = 2 + 3 - 2 = 3,$$
+    $$\det(A') = 3(-3 + 4) - 2(-3 + 2) + (-1)(4 - 2) = 3 + 2 - 2 = 3.$$
+  - *Đa thức đặc trưng:*
+    $$P_A(\lambda) = \begin{vmatrix} 2 - \lambda & -1 & 1 \\ 1 & 1 - \lambda & -1 \\ 1 & -1 & 2 - \lambda \end{vmatrix} = -\lambda^3 + 5\lambda^2 - 7\lambda + 3 = P_{A'}(\lambda).$$
+  - *Hạng, hạt nhân và ảnh:* Vì $\det(A) = \det(A') = 3 \neq 0$, ta có $\operatorname{rank}(A) = \operatorname{rank}(A') = 3$. Do đó $f$ là tự đẳng cấu trên $\mathbb{R}^3$, $\dim \operatorname{Im} f = 3$ ($\operatorname{Im} f = \mathbb{R}^3$) và $\dim \ker f = 0$ ($\ker f = \{(0, 0, 0)\}$).
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 6.**
+
+**Đề bài.** Cho hai ánh xạ tuyến tính $f: \mathbb{R}^3 \to \mathbb{R}^2$ và $g: \mathbb{R}^2 \to \mathbb{R}^3$ xác định bởi:
+$$f(x_1, x_2, x_3) = (x_1 + x_2 - x_3,\; 2x_1 - x_2 + x_3), \qquad g(y_1, y_2) = (y_1 + y_2,\; y_1 - 2y_2,\; 3y_1 + y_2).$$
+- (a) Tìm ma trận đối với các cơ sở chính tắc của $f$, $g$, $g \circ f: \mathbb{R}^3 \to \mathbb{R}^3$ và $f \circ g: \mathbb{R}^2 \to \mathbb{R}^2$.
+- (b) Tìm hạng, số chiều và một cơ sở cho hạt nhân và ảnh của $g \circ f$ và $f \circ g$. Trong hai tự đồng cấu này, ánh xạ nào là tự đẳng cấu?
+
+**Gợi ý.** Sử dụng Định lý 3.1: $[g \circ f]_{E_3} = [g]_{E_2, E_3} [f]_{E_3, E_2}$ (cỡ $3 \times 3$) và $[f \circ g]_{E_2} = [f]_{E_3, E_2} [g]_{E_2, E_3}$ (cỡ $2 \times 2$).
+
+**Lời giải.**
+- **(a)** Ma trận của $f$ và $g$ đối với các cơ sở chính tắc lần lượt là:
+  $$A = [f]_{E_3, E_2} = \begin{bmatrix} 1 & 1 & -1 \\ 2 & -1 & 1 \end{bmatrix}, \qquad B = [g]_{E_2, E_3} = \begin{bmatrix} 1 & 1 \\ 1 & -2 \\ 3 & 1 \end{bmatrix}.$$
+  Theo Định lý 3.1 (mục 2):
+  $$
+  \begin{aligned}
+  [g \circ f]_{E_3} &= B A = \begin{bmatrix} 1 & 1 \\ 1 & -2 \\ 3 & 1 \end{bmatrix} \begin{bmatrix} 1 & 1 & -1 \\ 2 & -1 & 1 \end{bmatrix} = \begin{bmatrix} 3 & 0 & 0 \\ -3 & 3 & -3 \\ 5 & 2 & -2 \end{bmatrix}, \\
+  [f \circ g]_{E_2} &= A B = \begin{bmatrix} 1 & 1 & -1 \\ 2 & -1 & 1 \end{bmatrix} \begin{bmatrix} 1 & 1 \\ 1 & -2 \\ 3 & 1 \end{bmatrix} = \begin{bmatrix} -1 & -2 \\ 4 & 5 \end{bmatrix}.
+  \end{aligned}
+  $$
+
+- **(b)** Khảo sát từng ánh xạ hợp thành:
+  1. *Với $g \circ f: \mathbb{R}^3 \to \mathbb{R}^3$:* Đưa $[g \circ f]_{E_3}$ về dạng bậc thang rút gọn:
+     $$
+     \begin{bmatrix} 3 & 0 & 0 \\ -3 & 3 & -3 \\ 5 & 2 & -2 \end{bmatrix}
+     \xrightarrow{d_1 \to \tfrac{1}{3}d_1}
+     \begin{bmatrix} 1 & 0 & 0 \\ -3 & 3 & -3 \\ 5 & 2 & -2 \end{bmatrix}
+     \xrightarrow{\substack{d_2 \to d_2 + 3d_1 \\ d_3 \to d_3 - 5d_1}}
+     \begin{bmatrix} 1 & 0 & 0 \\ 0 & 3 & -3 \\ 0 & 2 & -2 \end{bmatrix}
+     \xrightarrow{\substack{d_2 \to \tfrac{1}{3}d_2 \\ d_3 \to d_3 - 2d_2}}
+     \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & -1 \\ 0 & 0 & 0 \end{bmatrix}.
+     $$
+     Suy ra $\operatorname{rank}(g \circ f) = \dim \operatorname{Im}(g \circ f) = 2$ và $\dim \ker(g \circ f) = 3 - 2 = 1$.
+     - *Cơ sở của $\ker(g \circ f)$:* Từ $x_1 = 0,\; x_2 = x_3$, một cơ sở là $\{(0, 1, 1)\}$.
+     - *Cơ sở của $\operatorname{Im}(g \circ f)$:* Cột 1 và cột 2 là hai cột chốt, nên một cơ sở là $\{(3, -3, 5),\; (0, 3, 2)\}$.
+     - Vì $\dim \ker(g \circ f) = 1 \neq 0$, $g \circ f$ **không phải là tự đẳng cấu** của $\mathbb{R}^3$.
+  2. *Với $f \circ g: \mathbb{R}^2 \to \mathbb{R}^2$:* Ta có
+     $$\det\big([f \circ g]_{E_2}\big) = \begin{vmatrix} -1 & -2 \\ 4 & 5 \end{vmatrix} = -5 - (-8) = 3 \neq 0.$$
+     Suy ra $\operatorname{rank}(f \circ g) = \dim \operatorname{Im}(f \circ g) = 2$ (cơ sở $\{(-1, 4), (-2, 5)\}$ hay $E_2$), $\dim \ker(f \circ g) = 0$ ($\ker(f \circ g) = \{(0, 0)\}$). Vậy $f \circ g$ **là một tự đẳng cấu** của $\mathbb{R}^2$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 7.**
+
+**Đề bài.** Trên không gian vectơ đa thức $\mathbb{R}_2[x]$, xét tự đồng cấu $f: \mathbb{R}_2[x] \to \mathbb{R}_2[x]$ xác định bởi
+$$f(p)(x) = (x + 1)p'(x) - p(x).$$
+- (a) Tìm ma trận $A = [f]_E$ của $f$ đối với cơ sở chính tắc $E = \{1, x, x^2\}$.
+- (b) Tìm ma trận chuyển cơ sở $P = P_{E \to B}$ từ $E$ sang cơ sở $B = \{1,\; x - 1,\; (x - 1)^2\}$, rồi tìm ma trận $A' = [f]_B$ bằng công thức $P^{-1} A P$ và kiểm tra lại trực tiếp.
+- (c) Từ ma trận $A$, tìm $\dim \ker f$, $\dim \operatorname{Im} f$ và chỉ rõ một cơ sở của $\ker f$ và $\operatorname{Im} f$ dưới dạng đa thức.
+
+**Gợi ý.** Khai triển $1$, $x - 1 = -1 + x$, $(x - 1)^2 = 1 - 2x + x^2$ theo $E = \{1, x, x^2\}$ để lập $P$. Khi tìm $\ker f$ và $\operatorname{Im} f$, chuyển các vectơ tọa độ cột $[a_0, a_1, a_2]^T$ ngược lại thành đa thức $a_0 + a_1 x + a_2 x^2$.
+
+**Lời giải.**
+- **(a)** Tính ảnh của các đa thức thuộc cơ sở chính tắc $E = \{1, x, x^2\}$:
+  $$
+  \begin{aligned}
+  f(1) &= (x + 1) \cdot 0 - 1 = -1, \\
+  f(x) &= (x + 1) \cdot 1 - x = 1, \\
+  f(x^2) &= (x + 1)(2x) - x^2 = 2x + x^2.
+  \end{aligned}
+  $$
+  Xếp các vectơ tọa độ theo $E$ thành các cột, ta thu được:
+  $$A = [f]_E = \begin{bmatrix} -1 & 1 & 0 \\ 0 & 0 & 2 \\ 0 & 0 & 1 \end{bmatrix}.$$
+
+- **(b)** Biểu diễn $B = \{b_1 = 1,\; b_2 = x - 1,\; b_3 = (x - 1)^2\}$ theo $E = \{1, x, x^2\}$:
+  $$b_1 = 1, \qquad b_2 = -1 + x, \qquad b_3 = 1 - 2x + x^2.$$
+  Suy ra ma trận chuyển cơ sở $P = P_{E \to B}$ là ma trận tam giác trên:
+  $$P = \begin{bmatrix} 1 & -1 & 1 \\ 0 & 1 & -2 \\ 0 & 0 & 1 \end{bmatrix}.$$
+  Ngược lại, từ $x = (x - 1) + 1 = b_1 + b_2$ và $x^2 = \big((x - 1) + 1\big)^2 = 1 + 2(x - 1) + (x - 1)^2 = b_1 + 2b_2 + b_3$, ta nhận ngay ma trận nghịch đảo $P^{-1} = P_{B \to E}$:
+  $$P^{-1} = \begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & 2 \\ 0 & 0 & 1 \end{bmatrix}.$$
+  *(Kiểm tra: $P^{-1} P = I_3$.)* Áp dụng công thức đổi cơ sở:
+  $$
+  \begin{aligned}
+  A P &= \begin{bmatrix} -1 & 1 & 0 \\ 0 & 0 & 2 \\ 0 & 0 & 1 \end{bmatrix} \begin{bmatrix} 1 & -1 & 1 \\ 0 & 1 & -2 \\ 0 & 0 & 1 \end{bmatrix} = \begin{bmatrix} -1 & 2 & -3 \\ 0 & 0 & 2 \\ 0 & 0 & 1 \end{bmatrix}, \\
+  A' &= P^{-1}(A P) = \begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & 2 \\ 0 & 0 & 1 \end{bmatrix} \begin{bmatrix} -1 & 2 & -3 \\ 0 & 0 & 2 \\ 0 & 0 & 1 \end{bmatrix} = \begin{bmatrix} -1 & 2 & 0 \\ 0 & 0 & 4 \\ 0 & 0 & 1 \end{bmatrix}.
+  \end{aligned}
+  $$
+  *Kiểm tra trực tiếp:* Đặt $t = x - 1$ (khi đó $x + 1 = t + 2$):
+  - $f(1) = -1 = -b_1$;
+  - $f(t) = (t + 2) \cdot 1 - t = 2 = 2 b_1$;
+  - $f(t^2) = (t + 2)(2t) - t^2 = 4t + t^2 = 4 b_2 + b_3$.
+  Cả ba cột đều khớp tuyệt đối với $A'$.
+
+- **(c)** Đưa $A = \begin{bmatrix} -1 & 1 & 0 \\ 0 & 0 & 2 \\ 0 & 0 & 1 \end{bmatrix}$ về dạng bậc thang rút gọn:
+  $$
+  \begin{bmatrix} -1 & 1 & 0 \\ 0 & 0 & 2 \\ 0 & 0 & 1 \end{bmatrix}
+  \xrightarrow{\substack{d_1 \to -d_1 \\ d_2 \leftrightarrow d_3 \\ d_3 \to d_3 - 2d_2}}
+  \begin{bmatrix} 1 & -1 & 0 \\ 0 & 0 & 1 \\ 0 & 0 & 0 \end{bmatrix}.
+  $$
+  Suy ra $\operatorname{rank}(f) = \dim \operatorname{Im} f = \operatorname{rank}(A) = 2$ và $\dim \ker f = 3 - 2 = 1$ (kiểm chứng: $1 + 2 = 3 = \dim \mathbb{R}_2[x]$).
+  - *Cơ sở của $\ker f$:* Hệ $A [p]_E = 0 \iff a_0 - a_1 = 0,\; a_2 = 0$, nên $[p]_E = s(1, 1, 0)^T$ ($s \in \mathbb{R}$). Vậy một cơ sở của $\ker f$ là $\{1 + x\}$ *(kiểm tra: $f(1 + x) = (x + 1) \cdot 1 - (1 + x) = 0$)*.
+  - *Cơ sở của $\operatorname{Im} f$:* Hai cột chốt của ma trận bậc thang là cột 1 và cột 3, tương ứng với $f(1) = -1$ và $f(x^2) = 2x + x^2$. Vậy một cơ sở của $\operatorname{Im} f$ là $\{-1,\; 2x + x^2\}$ (hoặc $\{1,\; 2x + x^2\}$).
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 8.**
+
+**Đề bài.** Cho $A, B, C \in M_n(\mathbb{K})$ là các ma trận vuông cấp $n$.
+- (a) Chứng minh quan hệ đồng dạng $A \sim B$ là một quan hệ tương đương trên $M_n(\mathbb{K})$.
+- (b) Chứng minh rằng nếu $A \sim B$ thì $\det(A) = \det(B)$, $\operatorname{rank}(A) = \operatorname{rank}(B)$, $\operatorname{tr}(A) = \operatorname{tr}(B)$ và $P_A(\lambda) = P_B(\lambda)$.
+- (c) Chứng tỏ bằng một phản ví dụ cụ thể ở cấp $n = 2$ rằng điều kiện $P_A(\lambda) = P_B(\lambda)$ (dù kéo theo cùng $\det$, cùng $\operatorname{tr}$, thậm chí cùng $\operatorname{rank}$) **không** đủ để suy ra $A \sim B$.
+
+**Gợi ý.** Ở câu (b), dùng tính nhân tính của định thức, tính bảo toàn hạng khi nhân với ma trận khả nghịch, tính chất $\operatorname{tr}(XY) = \operatorname{tr}(YX)$ và biểu diễn $P^{-1}(A - \lambda I_n)P = P^{-1}AP - \lambda I_n$. Ở câu (c), so sánh ma trận đơn vị $I_2$ với một ma trận tam giác trên có hai số $1$ trên đường chéo chính và một số khác $0$ ngoài đường chéo.
+
+**Lời giải.**
+- **(a) Quan hệ tương đương:**
+  - *Phản xạ:* Với mọi $A \in M_n(\mathbb{K})$, chọn $P = I_n$ (khả nghịch), ta có $A = I_n^{-1} A I_n$, nên $A \sim A$.
+  - *Đối xứng:* Nếu $A \sim B$ thì tồn tại $P$ khả nghịch sao cho $B = P^{-1} A P$. Đặt $Q = P^{-1}$ (khả nghịch với $Q^{-1} = P$), ta có $Q^{-1} B Q = P(P^{-1} A P)P^{-1} = A$, nên $B \sim A$.
+  - *Bắc cầu:* Nếu $A \sim B$ và $B \sim C$ thì tồn tại $P, Q$ khả nghịch sao cho $B = P^{-1} A P$ và $C = Q^{-1} B Q$. Đặt $R = P Q$ (khả nghịch với $R^{-1} = Q^{-1} P^{-1}$), ta có
+    $$C = Q^{-1}(P^{-1} A P)Q = (P Q)^{-1} A (P Q) = R^{-1} A R \implies A \sim C.$$
+  Vậy $\sim$ là một quan hệ tương đương trên $M_n(\mathbb{K})$.
+
+- **(b) Các bất biến đồng dạng:** Giả sử $B = P^{-1} A P$ với $P \in M_n(\mathbb{K})$ khả nghịch.
+  - *Định thức:*
+    $$\det(B) = \det(P^{-1} A P) = \det(P^{-1}) \det(A) \det(P) = \frac{1}{\det(P)} \det(A) \det(P) = \det(A).$$
+  - *Hạng:* Sử dụng bất đẳng thức $\operatorname{rank}(XY) \le \min\{\operatorname{rank}(X), \operatorname{rank}(Y)\}$, ta có:
+    $$\operatorname{rank}(B) = \operatorname{rank}(P^{-1} A P) \le \operatorname{rank}(A P) \le \operatorname{rank}(A).$$
+    Tương tự, từ $A = P B P^{-1}$ ta có $\operatorname{rank}(A) \le \operatorname{rank}(B)$. Suy ra $\operatorname{rank}(A) = \operatorname{rank}(B)$.
+  - *Vết:* Nhắc lại với mọi $X, Y \in M_n(\mathbb{K})$, $\operatorname{tr}(XY) = \sum_{i=1}^{n} \sum_{k=1}^{n} x_{ik} y_{ki} = \sum_{k=1}^{n} \sum_{i=1}^{n} y_{ki} x_{ik} = \operatorname{tr}(YX)$. Áp dụng cho $X = P^{-1} A$ và $Y = P$:
+    $$\operatorname{tr}(B) = \operatorname{tr}\big((P^{-1} A) P\big) = \operatorname{tr}\big(P (P^{-1} A)\big) = \operatorname{tr}(I_n A) = \operatorname{tr}(A).$$
+  - *Đa thức đặc trưng:* Với mọi $\lambda \in \mathbb{K}$, ta có $B - \lambda I_n = P^{-1} A P - \lambda P^{-1} I_n P = P^{-1}(A - \lambda I_n)P$, nên:
+    $$P_B(\lambda) = \det(B - \lambda I_n) = \det\!\big(P^{-1}(A - \lambda I_n)P\big) = \det(A - \lambda I_n) = P_A(\lambda).$$
+
+- **(c) Phản ví dụ chiều đảo:** Xét hai ma trận vuông cấp $2$:
+  $$A = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix} = I_2, \qquad B = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}.$$
+  Cả hai ma trận đều có cùng đa thức đặc trưng $P_A(\lambda) = P_B(\lambda) = (1 - \lambda)^2$, cùng định thức $\det(A) = \det(B) = 1$, cùng vết $\operatorname{tr}(A) = \operatorname{tr}(B) = 2$ và cùng hạng $\operatorname{rank}(A) = \operatorname{rank}(B) = 2$.
+  Tuy nhiên, với **mọi** ma trận vuông cấp $2$ khả nghịch $P$, ta luôn có
+  $$P^{-1} A P = P^{-1} I_2 P = I_2 \neq B.$$
+  Do đó $A$ và $B$ **không đồng dạng** với nhau.
+
+</Exercise>
+
+<Remark>
+
+**Nguồn tài liệu, đối chiếu và quy ước ký hiệu.**
+- **Nguồn sử dụng:** Biên soạn theo Slide bài giảng *Không gian tuyến tính* (PGS. TS. Trần Tuấn Nam, `TTNAM_DHSP_DSTT2 - TimeNewRoman_2025.pdf`), Chương 2, Bài 3 (*Ma trận của ánh xạ tuyến tính*, các ví dụ, phần *Chú ý* về ma trận đồng dạng ở đầu Bài 4, Bài tập 2 và Bài tập 3) kết hợp *Giới hạn ôn tập* mục 4 (*Ma trận của axtt, $\dim \operatorname{Im} f$, $\dim \ker f$*).
+- **Ánh xạ bài tập cục bộ sang nguồn gốc:** Bài tập 1 và Bài tập 2 phủ trọn Slide Ch.2 Bài 3 Bài tập 2 (các câu I.a, I.b, I.e, I.f, I.g) kèm mở rộng tính $\operatorname{rank}$, $\dim \operatorname{Im}$, $\dim \ker$ theo Giới hạn ôn tập mục 4; Bài tập 3 ứng với Slide Ch.2 Bài 3 Bài tập 3 (mở rộng thêm ý c đổi sang cơ sở $B$); Bài tập 4 đến Bài tập 7 triển khai đầy đủ các dạng bài đổi cơ sở tổng quát $D^{-1}AC$, đổi cơ sở tự đồng cấu $P^{-1}AP$ (dùng cơ sở $U$ từ Slide Chương 1), hợp thành $g \circ f$, và tự đồng cấu trên $\mathbb{R}_2[x]$; Bài tập 8 chứng minh trọn vẹn tính chất ma trận đồng dạng và phản ví dụ đính chính chiều đảo $P_A(\lambda) = P_B(\lambda) \not\implies A \sim B$ của Slide gốc. Toàn bộ phép lập cột, nghịch đảo, nhân ma trận và khử Gauss đều đã được kiểm chứng bằng số học phân số hữu tỉ chính xác.
+- **Chuẩn hóa ký hiệu so với slide gốc:** Chuẩn hóa ma trận của ánh xạ tuyến tính $A \to [f]_{B, B'}$ và tự đồng cấu $[f]_B$; tọa độ cột $[x]_B$; ma trận chuyển cơ sở $C, D \to P_{B_1 \to B'_1}, P_{B_2 \to B'_2}$; trường số $K \to \mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$; không gian $R^n, R_n[x] \to \mathbb{R}^n, \mathbb{R}_n[x]$; ma trận đơn vị $I \to I_n$; chuyển vị $A^t \to A^T$; hạng $r(A), \text{rank}\phi \to \operatorname{rank}(A), \operatorname{rank}(f)$; hạt nhân và ảnh $\text{Ker}, \text{Im} \to \ker f, \operatorname{Im} f$; phép biến đổi sơ cấp dòng theo chuẩn $d_i \leftrightarrow d_j$, $d_i \to k d_i$, $d_i \to d_i + k d_j$.
+
+</Remark>
+
+<KeyTakeaways>
+
+- Trình bày khái niệm ma trận của ánh xạ tuyến tính và tự đồng cấu theo các cơ sở, biểu thức tọa độ, cách tìm hạng, số chiều và cơ sở của hạt nhân và ảnh thông qua ma trận, ma trận của tổng và hợp thành ánh xạ tuyến tính, công thức đổi cơ sở, quan hệ đồng dạng giữa các ma trận vuông cùng 8 bài tập trọng tâm có lời giải chi tiết.
+
+</KeyTakeaways>

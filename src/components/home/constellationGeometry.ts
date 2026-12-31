@@ -117,10 +117,14 @@ export function resolveSubjectCode(subjectSlug: string, fallbackTitle?: string):
     case 'giai-tich-ham-mot-bien':
     case 'single-variable-calculus':
       return 'GTHMB';
+    case 'dai-so-tuyen-tinh':
+    case 'linear-algebra':
+      return 'ĐSTT';
     case 'giao-duc-hoc':
     case 'pedagogy':
       return 'GDH';
     default: {
+      if (fallbackTitle?.toLowerCase().includes('tuyến tính')) return 'ĐSTT';
       if (fallbackTitle?.toLowerCase().includes('hình học')) return 'HHAVE';
       if (fallbackTitle?.toLowerCase().includes('giải tích')) return 'GTHMB';
       if (fallbackTitle?.toLowerCase().includes('giáo dục')) return 'GDH';

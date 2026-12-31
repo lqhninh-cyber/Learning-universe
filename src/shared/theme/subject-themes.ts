@@ -5,6 +5,7 @@ export type SubjectThemeId =
   | 'algebraic-structures'
   | 'affine-geometry'
   | 'single-variable-calculus'
+  | 'linear-algebra'
   | 'giao-duc-hoc'
   | 'phap-luat-dai-cuong';
 
@@ -47,6 +48,14 @@ export const SUBJECT_THEMES: Record<SubjectThemeId, SubjectThemeMeta> = {
     description:
       'Tông Đá Ngọc Bích thể hiện sự biến thiên liên tục, giới hạn và phép tính vi tích phân.',
   },
+  'linear-algebra': {
+    id: 'linear-algebra',
+    name: 'Đại số tuyến tính và Không gian tuyến tính',
+    shortName: 'ĐSTT',
+    hue: 334,
+    description:
+      'Tông Tím Mận Thạch Anh thể hiện cấu trúc ma trận, không gian vectơ, phổ trị riêng và trực giao.',
+  },
   'giao-duc-hoc': {
     id: 'giao-duc-hoc',
     name: 'Giáo dục học',
@@ -75,6 +84,10 @@ const SLUG_TO_THEME_ID: Readonly<Record<string, SubjectThemeId>> = {
   'hinh-hoc-affine': 'affine-geometry',
   'single-variable-calculus': 'single-variable-calculus',
   'giai-tich-ham-mot-bien': 'single-variable-calculus',
+  'linear-algebra': 'linear-algebra',
+  'dai-so-tuyen-tinh': 'linear-algebra',
+  dstt: 'linear-algebra',
+  math1304: 'linear-algebra',
   'giao-duc-hoc': 'giao-duc-hoc',
   gdh: 'giao-duc-hoc',
   educ2802: 'giao-duc-hoc',

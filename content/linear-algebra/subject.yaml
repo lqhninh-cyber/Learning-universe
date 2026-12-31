@@ -1,0 +1,18 @@
+id: linear-algebra
+slug: dai-so-tuyen-tinh
+title: Đại số tuyến tính và Không gian tuyến tính
+shortTitle: ĐSTT
+description: Hệ thống hóa trọn vẹn Đại số tuyến tính và Không gian tuyến tính từ định thức, hạng ma trận, ma trận khả nghịch, hệ phương trình tuyến tính đến không gian vectơ, ánh xạ tuyến tính, trị riêng – chéo hóa, dạng toàn phương và không gian Euclide.
+order: 4
+status: published
+theme:
+  hue: 334
+  icon: grid
+sources:
+  primary: bg-kgtt-ttnam-2025
+  references:
+    - gt-dstt-mvq-2004
+    - bg-dstt-ttnam-2025
+curriculum:
+  chapterCount: 5
+  lessonCount: 16

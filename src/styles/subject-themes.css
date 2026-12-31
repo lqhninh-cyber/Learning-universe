@@ -276,3 +276,49 @@
   --subject-hero-from: #152132;
   --subject-hero-via: #111926;
 }
+
+/* Môn 6: Đại số tuyến tính & Không gian tuyến tính (ĐSTT) — Tím Mận Thạch Anh (#732D58 | hover #592043 | tint #FBF4F8 | dark #D98BB8 / solid #7E3261) */
+[data-subject='linear-algebra'],
+[data-subject='dai-so-tuyen-tinh'] {
+  --subject-hue: 334;
+  --subject-accent: #732d58;
+  --subject-accent-hover: #592043;
+  --subject-accent-ink: #592043;
+  --subject-accent-solid: #732d58;
+  --subject-accent-solid-hover: #592043;
+  --subject-tint: #fbf4f8;
+  --subject-surface: #fbf4f8;
+  --subject-border: #e5cadb;
+  --subject-hero-from: #f4e4ee;
+  --subject-hero-via: #faf1f6;
+  --subject-dark: #d98bb8;
+  --subject-50: oklch(0.972 0.012 334);
+  --subject-100: oklch(0.938 0.026 334);
+  --subject-200: oklch(0.875 0.048 334);
+  --subject-300: oklch(0.774 0.075 334);
+  --subject-400: oklch(0.658 0.095 334);
+  --subject-500: oklch(0.542 0.108 334);
+  --subject-600: oklch(0.448 0.098 334);
+  --subject-700: oklch(0.378 0.084 334);
+  --subject-800: oklch(0.318 0.068 334);
+  --subject-900: oklch(0.264 0.052 334);
+  --subject-950: oklch(0.202 0.035 334);
+}
+
+.dark [data-subject='linear-algebra'],
+.dark [data-subject='dai-so-tuyen-tinh'],
+[data-theme='dark'] [data-subject='linear-algebra'],
+[data-theme='dark'] [data-subject='dai-so-tuyen-tinh'],
+[data-reading-theme='dark'] [data-subject='linear-algebra'],
+[data-reading-theme='dark'] [data-subject='dai-so-tuyen-tinh'] {
+  --subject-accent: #d98bb8;
+  --subject-accent-hover: #e9acd0;
+  --subject-accent-ink: #e9acd0;
+  --subject-accent-solid: #7e3261;
+  --subject-accent-solid-hover: #943c72;
+  --subject-tint: #1e131a;
+  --subject-surface: #1e131a;
+  --subject-border: #3e2535;
+  --subject-hero-from: #261621;
+  --subject-hero-via: #1b1218;
+}

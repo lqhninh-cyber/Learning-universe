@@ -1,5 +1,9 @@
 export type WorkspaceSubjectSlug =
-  'cau-truc-dai-so' | 'hinh-hoc-affine' | 'giai-tich-ham-mot-bien' | 'giao-duc-hoc';
+  | 'cau-truc-dai-so'
+  | 'hinh-hoc-affine'
+  | 'giai-tich-ham-mot-bien'
+  | 'dai-so-tuyen-tinh'
+  | 'giao-duc-hoc';
 
 export type TaskPriority = 'normal' | 'high';
 
@@ -144,6 +148,13 @@ export const WORKSPACE_SUBJECT_META: Readonly<
     pillClass:
       'border-[#C5DFD4] bg-[#F2F9F6] text-[#1B5E4A] dark:border-[#1F3B31] dark:bg-[#111F1A] dark:text-[#52B394]',
   },
+  'dai-so-tuyen-tinh': {
+    code: 'ĐSTT',
+    shortLabel: 'Đại số tuyến tính',
+    color: '#732D58',
+    pillClass:
+      'border-[#E5CADB] bg-[#FBF4F8] text-[#732D58] dark:border-[#3E2535] dark:bg-[#1E131A] dark:text-[#D98BB8]',
+  },
   'giao-duc-hoc': {
     code: 'GDH',
     shortLabel: 'Giáo dục học',
@@ -158,6 +169,7 @@ export function isWorkspaceSubjectSlug(value: unknown): value is WorkspaceSubjec
     value === 'cau-truc-dai-so' ||
     value === 'hinh-hoc-affine' ||
     value === 'giai-tich-ham-mot-bien' ||
+    value === 'dai-so-tuyen-tinh' ||
     value === 'giao-duc-hoc'
   );
 }

@@ -8,7 +8,7 @@ import {
 } from './glossaryBacklinks';
 
 describe('glossaryBacklinks — Chỉ mục ngược tĩnh Thuật ngữ ↔ Bài giảng', () => {
-  it('bao phủ đầy đủ 122 bài giảng và toàn bộ mục thuật ngữ hiện hành', () => {
+  it('bao phủ đầy đủ 138 bài giảng và toàn bộ mục thuật ngữ hiện hành', () => {
     const manifestLessonCount = getSubjects().reduce(
       (sum, subject) => sum + subject.chapters.reduce((cSum, ch) => cSum + ch.lessons.length, 0),
       0,
@@ -16,7 +16,7 @@ describe('glossaryBacklinks — Chỉ mục ngược tĩnh Thuật ngữ ↔ Bà
     const allTerms = getAllGlossaryEntries();
 
     expect(GLOSSARY_BACKLINKS.stats.totalLessons).toBe(manifestLessonCount);
-    expect(GLOSSARY_BACKLINKS.stats.totalLessons).toBe(122);
+    expect(GLOSSARY_BACKLINKS.stats.totalLessons).toBe(138);
     expect(GLOSSARY_BACKLINKS.stats.totalTerms).toBe(allTerms.length);
     expect(GLOSSARY_BACKLINKS.stats.totalBacklinks).toBeGreaterThan(200);
   });

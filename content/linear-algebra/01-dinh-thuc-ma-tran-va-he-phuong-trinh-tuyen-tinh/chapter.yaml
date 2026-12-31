@@ -1,0 +1,8 @@
+id: dinh-thuc-ma-tran-va-he-phuong-trinh-tuyen-tinh
+number: 1
+title: 'Định thức, Ma trận và Hệ phương trình tuyến tính'
+description: 'Định thức cấp n và bốn phương pháp tính định thức, hạng ma trận, ma trận khả nghịch và lý thuyết hệ phương trình tuyến tính (Cramer, Kronecker–Capelli, khử Gauss).'
+objectives:
+  - 'Tính thành thạo định thức cấp 2, 3 và cấp n bằng khai triển Laplace, đưa về dạng tam giác, truy hồi, tách tổng và phân tích tích.'
+  - 'Xác định và biện luận hạng ma trận, tìm ma trận nghịch đảo bằng phần bù đại số, Gauss–Jordan và giải hệ phương trình tuyến tính.'
+  - 'Vận dụng định lý Cramer, định lý Kronecker–Capelli và phương pháp khử Gauss để giải và biện luận hệ phương trình tuyến tính.'

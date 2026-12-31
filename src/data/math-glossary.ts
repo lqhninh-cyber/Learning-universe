@@ -45,6 +45,13 @@ export function detectCourseIdFromPath(pathname?: string): string | undefined {
   if (pathname.includes('hinh-hoc-affine') || pathname.includes('hha')) {
     return 'hinh-hoc-affine';
   }
+  if (
+    pathname.includes('dai-so-tuyen-tinh') ||
+    pathname.includes('linear-algebra') ||
+    pathname.includes('dstt')
+  ) {
+    return 'dai-so-tuyen-tinh';
+  }
   const match = pathname.match(/\/mon-hoc\/([^/]+)/);
   if (match) {
     return match[1];

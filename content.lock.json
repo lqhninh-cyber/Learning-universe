@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-07T06:25:45.466Z",
+  "updatedAt": "2026-12-31T08:17:56.512Z",
   "lessons": {
     "tap-hop-anh-xa-va-cong-cu-so-hoc": {
       "path": "content/algebraic-structures/00-ngon-ngu-va-cong-cu-dai-so/01-tap-hop-anh-xa-va-cong-cu-so-hoc.mdx",
@@ -2183,6 +2183,118 @@
         "exer-gthmb-c8-b2-cau-4b-khao-sat-tham-so-p": "8.2.8",
         "exer-gthmb-c8-b2-cau-5-chuoi-ham-de-thi": "8.2.9"
       }
+    },
+    "dinh-thuc": {
+      "path": "content/linear-algebra/01-dinh-thuc-ma-tran-va-he-phuong-trinh-tuyen-tinh/01-dinh-thuc.mdx",
+      "status": "published",
+      "version": "1.0.0",
+      "sha256": "8674a6ad17fc6044e597ffdce096209144fb737a7e1bf97ad50c2c7cc1572ba3",
+      "numberedBlocks": {}
+    },
+    "cac-phuong-phap-tinh-dinh-thuc-cap-n": {
+      "path": "content/linear-algebra/01-dinh-thuc-ma-tran-va-he-phuong-trinh-tuyen-tinh/02-cac-phuong-phap-tinh-dinh-thuc-cap-n.mdx",
+      "status": "published",
+      "version": "1.0.0",
+      "sha256": "7ede9fe0c33f96863df9613905c6f4f765fd655bbf92024e04e87a0bf605534f",
+      "numberedBlocks": {}
+    },
+    "hang-cua-ma-tran": {
+      "path": "content/linear-algebra/01-dinh-thuc-ma-tran-va-he-phuong-trinh-tuyen-tinh/03-hang-cua-ma-tran.mdx",
+      "status": "published",
+      "version": "1.0.0",
+      "sha256": "d8b1d0cd33cc328f18c570a240b56a68a9288a0a725820b57823e47c6f2c5049",
+      "numberedBlocks": {}
+    },
+    "ma-tran-kha-nghich": {
+      "path": "content/linear-algebra/01-dinh-thuc-ma-tran-va-he-phuong-trinh-tuyen-tinh/04-ma-tran-kha-nghich.mdx",
+      "status": "published",
+      "version": "1.0.0",
+      "sha256": "a9a1c438cdba5252b0f13b2463289cd80cc1d5931f0ed4c5a87c6b627afa9125",
+      "numberedBlocks": {}
+    },
+    "he-phuong-trinh-tuyen-tinh": {
+      "path": "content/linear-algebra/01-dinh-thuc-ma-tran-va-he-phuong-trinh-tuyen-tinh/05-he-phuong-trinh-tuyen-tinh.mdx",
+      "status": "published",
+      "version": "1.0.0",
+      "sha256": "f73d4b1bd179b4079ffa1fe9159b49773a248b4588cee1684145cdf79c3cf1ba",
+      "numberedBlocks": {}
+    },
+    "khong-gian-vecto-doc-lap-va-phu-thuoc-tuyen-tinh": {
+      "path": "content/linear-algebra/02-khong-gian-vecto/01-khong-gian-vecto-doc-lap-va-phu-thuoc-tuyen-tinh.mdx",
+      "status": "published",
+      "version": "1.0.0",
+      "sha256": "2ea58813e54705a2a3744c19fd32e258d9257279fdaa68143163546b5bae8eff",
+      "numberedBlocks": {}
+    },
+    "khong-gian-con-co-so-so-chieu-toa-do-doi-co-so": {
+      "path": "content/linear-algebra/02-khong-gian-vecto/02-khong-gian-con-co-so-so-chieu-toa-do-doi-co-so.mdx",
+      "status": "published",
+      "version": "1.0.0",
+      "sha256": "2ba204223c400a9a6b4c6a812dce9a85aa47f0d45800df1c81e9daf4f97e0e00",
+      "numberedBlocks": {}
+    },
+    "khong-gian-nghiem-he-pttt-thuan-nhat": {
+      "path": "content/linear-algebra/02-khong-gian-vecto/03-khong-gian-nghiem-he-pttt-thuan-nhat.mdx",
+      "status": "published",
+      "version": "1.0.0",
+      "sha256": "8222d6505acb7c2acbcc9823aa7aa197e28fbc042859abac999e69bd1cc867d6",
+      "numberedBlocks": {}
+    },
+    "anh-xa-tuyen-tinh-hat-nhan-va-anh": {
+      "path": "content/linear-algebra/03-anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/01-anh-xa-tuyen-tinh-hat-nhan-va-anh.mdx",
+      "status": "published",
+      "version": "1.0.0",
+      "sha256": "eb260b8ec16b4547c76f3a729ca09928b40830c3f02b0db57832ea48bee26fce",
+      "numberedBlocks": {}
+    },
+    "ma-tran-cua-anh-xa-tuyen-tinh": {
+      "path": "content/linear-algebra/03-anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/02-ma-tran-cua-anh-xa-tuyen-tinh.mdx",
+      "status": "published",
+      "version": "1.0.0",
+      "sha256": "96412ea401b4726074c249be81e39c9e7f93b176b3488c9363ae11823eecbc70",
+      "numberedBlocks": {}
+    },
+    "tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong": {
+      "path": "content/linear-algebra/03-anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa/03-tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong.mdx",
+      "status": "published",
+      "version": "1.0.0",
+      "sha256": "0855a76abac6adb8ae65e0a7a2d9b175e6ed1269d3f045eccf6ea68f5ba0171e",
+      "numberedBlocks": {}
+    },
+    "dang-song-tuyen-tinh-dang-toan-phuong-va-ma-tran": {
+      "path": "content/linear-algebra/04-dang-song-tuyen-tinh-va-dang-toan-phuong/01-dang-song-tuyen-tinh-dang-toan-phuong-va-ma-tran.mdx",
+      "status": "published",
+      "version": "1.0.0",
+      "sha256": "764a4814e458d6f0fc082136ab98fafaaa55636c1164f1c79cf3f4a792714e8e",
+      "numberedBlocks": {}
+    },
+    "dang-chinh-tac-luat-quan-tinh-va-tieu-chuan-sylvester": {
+      "path": "content/linear-algebra/04-dang-song-tuyen-tinh-va-dang-toan-phuong/02-dang-chinh-tac-luat-quan-tinh-va-tieu-chuan-sylvester.mdx",
+      "status": "published",
+      "version": "1.0.0",
+      "sha256": "2650b03fa6089232ff0b4957cb721c9a3e68f3fa823c952ad287eb4f74fc41c5",
+      "numberedBlocks": {}
+    },
+    "khong-gian-euclide-truc-giao-va-gram-schmidt": {
+      "path": "content/linear-algebra/05-khong-gian-euclide-va-cheo-hoa-truc-giao/01-khong-gian-euclide-truc-giao-va-gram-schmidt.mdx",
+      "status": "published",
+      "version": "1.0.0",
+      "sha256": "92b6f9de0ffdffa1dadf01b36f7b18901e958d5bf08ce587496ed8c9fd73077f",
+      "numberedBlocks": {}
+    },
+    "co-so-truc-chuan-hinh-chieu-va-ma-tran-truc-giao": {
+      "path": "content/linear-algebra/05-khong-gian-euclide-va-cheo-hoa-truc-giao/02-co-so-truc-chuan-hinh-chieu-va-ma-tran-truc-giao.mdx",
+      "status": "published",
+      "version": "1.0.0",
+      "sha256": "e4ceb6946d2877fd5163af60f82a0d1177f947e435bada20645e48324a8a3373",
+      "numberedBlocks": {}
+    },
+    "cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung": {
+      "path": "content/linear-algebra/05-khong-gian-euclide-va-cheo-hoa-truc-giao/03-cheo-hoa-truc-giao-va-phep-bien-doi-truc-giao-doi-xung.mdx",
+      "status": "published",
+      "version": "1.0.0",
+      "sha256": "459b610ca1195091d2a4e5ce99890d2f3a403cb76544eeeaca790451d3e6da5b",
+      "numberedBlocks": {}
     }
   }
 }

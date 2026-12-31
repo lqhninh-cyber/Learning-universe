@@ -1,0 +1,1420 @@
+---
+id: tri-rieng-vecto-rieng-va-cheo-hoa-ma-tran-vuong
+title: 'Trị riêng – Vectơ riêng và Chéo hóa ma trận vuông'
+description: 'Trình bày khái niệm giá trị riêng và vectơ riêng của ma trận vuông và tự đồng cấu tuyến tính, đa thức đặc trưng, tính bất biến qua phép đồng dạng, không gian riêng, bội đại số và bội hình học, cùng điều kiện, quy trình chéo hóa ma trận vuông và hệ thống bài tập có lời giải chi tiết.'
+estimatedMinutes: 60
+level: advanced
+prerequisites:
+  - ma-tran-cua-anh-xa-tuyen-tinh
+tags:
+  - 'trị riêng'
+  - 'vectơ riêng'
+  - 'đa thức đặc trưng'
+  - 'không gian riêng'
+  - 'chéo hóa ma trận'
+sources:
+  - source: bg-kgtt-ttnam-2025
+    pages: '89-104'
+    sections: 'Chương 2, Bài 4'
+status: published
+version: 1.0.0
+aliases: []
+authoring:
+  aiAssisted: true
+  tools:
+    - 'Learning Universe Authoring Standard'
+  draftedAt: '2026-12-31'
+review:
+  reviewer: null
+  reviewedAt: null
+---
+
+*Nguồn chính: Slide bài giảng Không gian tuyến tính (PGS. TS. Trần Tuấn Nam), Chương 2, Bài 4.*
+
+## 1. Giá trị riêng và vectơ riêng của ma trận và tự đồng cấu
+
+### 1.1. Định nghĩa cho ma trận vuông và tự đồng cấu tuyến tính
+
+<Definition>
+
+**Định nghĩa 1.1 (Giá trị riêng và vectơ riêng của ma trận vuông).** Cho $A \in M_n(\mathbb{K})$ là một ma trận vuông cấp $n$ trên trường số $\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$. Số vô hướng $\lambda \in \mathbb{K}$ được gọi là một **giá trị riêng** (hay **trị riêng**) của ma trận $A$ nếu tồn tại vectơ **khác không** $x = (x_1, x_2, \dots, x_n) \in \mathbb{K}^n$ ($x \neq 0$) sao cho
+$$A [x] = \lambda [x], \qquad \text{trong đó } [x] = \begin{bmatrix} x_1 \\ x_2 \\ \vdots \\ x_n \end{bmatrix}.$$
+Khi đó, mỗi vectơ $x \neq 0$ thỏa mãn đẳng thức trên được gọi là một **vectơ riêng** của ma trận $A$ ứng với trị riêng $\lambda$.
+
+</Definition>
+
+<Definition>
+
+**Định nghĩa 1.2 (Giá trị riêng và vectơ riêng của tự đồng cấu).** Cho $V$ là một $\mathbb{K}$-không gian vectơ và $f: V \to V$ là một phép biến đổi tuyến tính (tự đồng cấu) trên $V$. Số vô hướng $\lambda \in \mathbb{K}$ được gọi là một **giá trị riêng** (hay **trị riêng**) của $f$ nếu tồn tại vectơ **khác không** $x \in V$ ($x \neq 0_V$) sao cho
+$$f(x) = \lambda x.$$
+Khi đó, vectơ $x \neq 0_V$ được gọi là một **vectơ riêng** của $f$ ứng với trị riêng $\lambda$.
+
+</Definition>
+
+<Remark>
+
+Cần ghi nhớ ba điểm cốt lõi từ hai định nghĩa trên:
+1. **Vectơ không không bao giờ là vectơ riêng:** Điều kiện $x \neq 0$ là bắt buộc, bởi nếu cho phép $x = 0$ thì đẳng thức $A[0] = \lambda[0]$ (hay $f(0_V) = \lambda 0_V$) sẽ tầm thường đúng với mọi $\lambda \in \mathbb{K}$.
+2. **Trị riêng có thể bằng $0$:** Số $\lambda = 0$ hoàn toàn có thể là trị riêng của $A$ (hoặc $f$), xảy ra khi và chỉ khi tồn tại $x \neq 0$ sao cho $A[x] = 0$ (tức $\ker A \neq \{0\} \iff \det(A) = 0$).
+3. **Tính duy nhất của trị riêng theo vectơ riêng và bội vô hướng:** Một vectơ riêng $x \neq 0$ chỉ có thể ứng với **duy nhất** một trị riêng $\lambda$ (vì nếu $f(x) = \lambda_1 x = \lambda_2 x$ thì $(\lambda_1 - \lambda_2)x = 0_V \implies \lambda_1 = \lambda_2$). Ngược lại, nếu $x$ là vectơ riêng ứng với trị riêng $\lambda$ thì với mọi $c \in \mathbb{K} \setminus \{0\}$, vectơ $cx$ cũng là vectơ riêng ứng với cùng trị riêng $\lambda$.
+
+</Remark>
+
+### 1.2. Mối liên hệ giữa tự đồng cấu và ma trận biểu diễn
+
+<Theorem>
+
+**Định lý 1.1 (Chuyển bài toán tự đồng cấu về ma trận).** Cho $V$ là $\mathbb{K}$-không gian vectơ $n$ chiều có cơ sở $B = \{e_1, e_2, \dots, e_n\}$, $f: V \to V$ là một tự đồng cấu và $A = [f]_B \in M_n(\mathbb{K})$ là ma trận của $f$ đối với cơ sở $B$. Khi đó:
+1. $\lambda \in \mathbb{K}$ là trị riêng của $f$ ứng với vectơ riêng $x \in V$ khi và chỉ khi $\lambda$ là trị riêng của ma trận $A$ ứng với vectơ tọa độ cột $[x]_B \in \mathbb{K}^n$.
+2. Tập hợp các trị riêng của $f$ trùng với tập hợp các trị riêng của ma trận $A$ và không phụ thuộc vào việc chọn cơ sở $B$ của $V$.
+
+</Theorem>
+
+<Proof>
+
+1. Ánh xạ tọa độ $\Phi_B: V \to \mathbb{K}^n$, $x \mapsto [x]_B$, là một đẳng cấu tuyến tính, nên $x \neq 0_V \iff [x]_B \neq 0$. Hơn nữa, theo biểu thức tọa độ của ánh xạ tuyến tính (Bài 10), ta có $[f(x)]_B = A[x]_B$ và $[\lambda x]_B = \lambda [x]_B$. Do đó:
+   $$f(x) = \lambda x \iff [f(x)]_B = [\lambda x]_B \iff A[x]_B = \lambda [x]_B.$$
+   Vậy $\lambda$ và $x$ là trị riêng và vectơ riêng của $f$ khi và chỉ khi $\lambda$ và $[x]_B$ là trị riêng và vectơ riêng của $A$.
+2. Vì định nghĩa trị riêng của $f$ không phụ thuộc vào cơ sở, từ mục (1) suy ra tập các trị riêng của mọi ma trận biểu diễn $A = [f]_B$ đều trùng với tập các trị riêng của $f$, nên bất biến khi đổi cơ sở.
+
+</Proof>
+
+### 1.3. Tính độc lập tuyến tính của các vectơ riêng ứng với trị riêng phân biệt
+
+<Theorem>
+
+**Định lý 1.2 (Độc lập tuyến tính của các vectơ riêng ứng với trị riêng phân biệt).** Cho tự đồng cấu $f: V \to V$ (hoặc ma trận vuông $A \in M_n(\mathbb{K})$). Nếu $x_1, x_2, \dots, x_k$ là các vectơ riêng ứng với các trị riêng đôi một phân biệt $\lambda_1, \lambda_2, \dots, \lambda_k \in \mathbb{K}$ ($\lambda_i \neq \lambda_j$ với mọi $i \neq j$), thì họ vectơ $\{x_1, x_2, \dots, x_k\}$ độc lập tuyến tính.
+
+</Theorem>
+
+<Proof>
+
+Ta chứng minh bằng quy nạp theo số vectơ $k \ge 1$ (trình bày cho tự đồng cấu $f: V \to V$; trường hợp ma trận vuông $A$ là trường hợp riêng với $f(x) = A[x]$ trên $\mathbb{K}^n$).
+
+- **Bước cơ sở ($k = 1$):** Vì $x_1$ là vectơ riêng nên $x_1 \neq 0_V$, do đó họ một vectơ $\{x_1\}$ độc lập tuyến tính.
+
+- **Bước quy nạp:** Giả sử mệnh đề đúng với $k - 1$ vectơ riêng ($k \ge 2$). Ta chứng minh họ $\{x_1, x_2, \dots, x_k\}$ độc lập tuyến tính. Xét hệ thức tuyến tính:
+  $$c_1 x_1 + c_2 x_2 + \dots + c_{k-1} x_{k-1} + c_k x_k = 0_V \qquad (1)$$
+  với $c_1, c_2, \dots, c_k \in \mathbb{K}$.
+  - Tác động $f$ lên hai vế của $(1)$ và sử dụng $f(x_i) = \lambda_i x_i$:
+    $$c_1 \lambda_1 x_1 + c_2 \lambda_2 x_2 + \dots + c_{k-1} \lambda_{k-1} x_{k-1} + c_k \lambda_k x_k = 0_V. \qquad (2)$$
+  - Nhân hai vế của $(1)$ với $\lambda_k$:
+    $$c_1 \lambda_k x_1 + c_2 \lambda_k x_2 + \dots + c_{k-1} \lambda_k x_{k-1} + c_k \lambda_k x_k = 0_V. \qquad (3)$$
+  - Lấy $(2)$ trừ đi $(3)$ để khử số hạng chứa $x_k$:
+    $$c_1(\lambda_1 - \lambda_k)x_1 + c_2(\lambda_2 - \lambda_k)x_2 + \dots + c_{k-1}(\lambda_{k-1} - \lambda_k)x_{k-1} = 0_V.$$
+  Vì $\{x_1, \dots, x_{k-1}\}$ là các vectơ riêng ứng với $k - 1$ trị riêng đôi một phân biệt $\lambda_1, \dots, \lambda_{k-1}$, theo giả thiết quy nạp họ này độc lập tuyến tính. Do đó:
+  $$c_i(\lambda_i - \lambda_k) = 0 \quad \forall i = 1, 2, \dots, k - 1.$$
+  Vì các trị riêng đôi một phân biệt nên $\lambda_i - \lambda_k \neq 0$ với mọi $i \in \{1, \dots, k - 1\}$, suy ra $c_1 = c_2 = \dots = c_{k-1} = 0$. Thay ngược vào $(1)$ ta được $c_k x_k = 0_V$; mà $x_k \neq 0_V$ nên $c_k = 0$.
+
+Vậy $c_1 = c_2 = \dots = c_k = 0$, chứng tỏ họ $\{x_1, x_2, \dots, x_k\}$ độc lập tuyến tính. Theo nguyên lý quy nạp, định lý đúng với mọi $k \ge 1$.
+
+</Proof>
+
+### 1.4. Một số tính chất cơ bản của trị riêng và vectơ riêng
+
+<Theorem>
+
+**Định lý 1.3 (Trị riêng của đa thức ma trận, nghịch đảo và ma trận tam giác).** Cho ma trận vuông $A \in M_n(\mathbb{K})$ có trị riêng $\lambda \in \mathbb{K}$ ứng với vectơ riêng $v \in \mathbb{K}^n$ ($v \neq 0$). Khi đó:
+1. Với mọi số nguyên không âm $k \ge 0$, $\lambda^k$ là trị riêng của $A^k$ ứng với cùng vectơ riêng $v$.
+2. Với mọi đa thức $q(t) = c_0 + c_1 t + \dots + c_m t^m \in \mathbb{K}[t]$, giá trị $q(\lambda)$ là trị riêng của ma trận $q(A) = c_0 I_n + c_1 A + \dots + c_m A^m$ ứng với cùng vectơ riêng $v$.
+3. $A$ khả nghịch khi và chỉ khi $0$ không phải là trị riêng của $A$. Khi $A$ khả nghịch, mọi trị riêng $\lambda$ của $A$ đều khác $0$ và $\lambda^{-1}$ là trị riêng của $A^{-1}$ ứng với cùng vectơ riêng $v$.
+4. Nếu $A$ là ma trận tam giác (tam giác trên, tam giác dưới hoặc ma trận chéo) thì tập các trị riêng của $A$ chính là tập các phần tử nằm trên đường chéo chính của $A$.
+
+</Theorem>
+
+<Proof>
+
+1. Chứng minh bằng quy nạp theo $k \ge 0$: với $k = 0$, $A^0 [v] = I_n [v] = 1 \cdot [v] = \lambda^0 [v]$. Giả sử $A^{k-1}[v] = \lambda^{k-1}[v]$ ($k \ge 1$), khi đó
+   $$A^k [v] = A(A^{k-1}[v]) = A(\lambda^{k-1}[v]) = \lambda^{k-1} A[v] = \lambda^{k-1}(\lambda [v]) = \lambda^k [v].$$
+2. Áp dụng mục (1) cho từng số hạng của $q(A)$:
+   $$q(A)[v] = \left(\sum_{k=0}^{m} c_k A^k\right)[v] = \sum_{k=0}^{m} c_k (A^k[v]) = \sum_{k=0}^{m} c_k \lambda^k [v] = q(\lambda)[v].$$
+   Vì $v \neq 0$, suy ra $q(\lambda)$ là trị riêng của $q(A)$ ứng với vectơ riêng $v$.
+3. Số $0$ là trị riêng của $A \iff$ tồn tại $v \neq 0$ sao cho $A[v] = 0 \iff$ hệ thuần nhất $A[x] = 0$ có nghiệm không tầm thường $\iff \det(A) = 0 \iff A$ không khả nghịch. Khi $A$ khả nghịch thì $\lambda \neq 0$; nhân hai vế của $A[v] = \lambda [v]$ bên trái với $\lambda^{-1} A^{-1}$, ta được $\lambda^{-1}[v] = A^{-1}[v]$, tức là $A^{-1}[v] = \lambda^{-1}[v]$.
+4. Nếu $A = [a_{ij}]_{n \times n}$ là ma trận tam giác thì $A - \lambda I_n$ cũng là ma trận tam giác có các phần tử trên đường chéo chính là $a_{11} - \lambda, a_{22} - \lambda, \dots, a_{nn} - \lambda$, nên
+   $$\det(A - \lambda I_n) = (a_{11} - \lambda)(a_{22} - \lambda)\cdots(a_{nn} - \lambda) = 0 \iff \lambda \in \{a_{11}, a_{22}, \dots, a_{nn}\}.$$
+
+</Proof>
+
+## 2. Đa thức đặc trưng và không gian riêng
+
+### 2.1. Đa thức đặc trưng, phương trình đặc trưng và tính bất biến qua phép đồng dạng
+
+<Theorem>
+
+**Định lý 2.1 (Tiêu chuẩn định thức cho trị riêng).** Cho ma trận vuông $A \in M_n(\mathbb{K})$ và $\lambda \in \mathbb{K}$. Khi đó $\lambda$ là trị riêng của $A$ khi và chỉ khi $\lambda$ là nghiệm của phương trình đại số bậc $n$:
+$$\det(A - \lambda I_n) = 0.$$
+
+</Theorem>
+
+<Proof>
+
+Theo Định nghĩa 1.1:
+$$
+\begin{aligned}
+\lambda \text{ là trị riêng của } A &\iff \exists x \in \mathbb{K}^n \setminus \{0\},\; A[x] = \lambda [x] \\
+&\iff \exists x \in \mathbb{K}^n \setminus \{0\},\; (A - \lambda I_n)[x] = 0.
+\end{aligned}
+$$
+Hệ phương trình tuyến tính thuần nhất vuông $(A - \lambda I_n)[x] = 0$ (gồm $n$ phương trình, $n$ ẩn) có nghiệm không tầm thường $x \neq 0$ khi và chỉ khi ma trận hệ số suy biến, tức là $\det(A - \lambda I_n) = 0$.
+
+</Proof>
+
+<Definition>
+
+**Định nghĩa 2.1 (Đa thức đặc trưng và phương trình đặc trưng).** Cho ma trận vuông $A \in M_n(\mathbb{K})$.
+1. Đa thức bậc $n$ theo ẩn $\lambda$:
+   $$
+   P_A(\lambda) = \det(A - \lambda I_n) = \begin{vmatrix}
+   a_{11} - \lambda & a_{12} & \dots & a_{1n} \\
+   a_{21} & a_{22} - \lambda & \dots & a_{2n} \\
+   \vdots & \vdots & \ddots & \vdots \\
+   a_{n1} & a_{n2} & \dots & a_{nn} - \lambda
+   \end{vmatrix}
+   $$
+   được gọi là **đa thức đặc trưng** của ma trận $A$.
+2. Phương trình $P_A(\lambda) = \det(A - \lambda I_n) = 0$ được gọi là **phương trình đặc trưng** của ma trận $A$.
+
+</Definition>
+
+<Remark>
+
+**Quy ước dấu của đa thức đặc trưng:** Trong toàn bộ Bài 11, ta giữ nhất quán theo Slide TTNAM dùng $P_A(\lambda) = \det(A - \lambda I_n)$. Một số giáo trình khác định nghĩa đa thức đặc trưng chuẩn hóa (hệ số bậc cao nhất bằng $1$) là $\chi_A(\lambda) = \det(\lambda I_n - A)$. Hai biểu thức chỉ sai khác nhau dấu $(-1)^n$:
+$$\det(\lambda I_n - A) = (-1)^n \det(A - \lambda I_n) = (-1)^n P_A(\lambda),$$
+nên hai phương trình đặc trưng $\det(A - \lambda I_n) = 0$ và $\det(\lambda I_n - A) = 0$ hoàn toàn tương đương và cho cùng tập nghiệm (kể cả số bội của mỗi nghiệm).
+
+</Remark>
+
+<Theorem>
+
+**Định lý 2.2 (Tính bất biến của đa thức đặc trưng qua phép đồng dạng và liên hệ với $\operatorname{tr}(A)$, $\det(A)$).**
+1. Nếu hai ma trận vuông $A, B \in M_n(\mathbb{K})$ đồng dạng với nhau ($A \sim B$, tức tồn tại $P \in M_n(\mathbb{K})$ khả nghịch sao cho $B = P^{-1} A P$) thì chúng có cùng đa thức đặc trưng:
+   $$P_A(\lambda) = P_B(\lambda),$$
+   và do đó có cùng tập giá trị riêng (kể cả bội đại số), cùng định thức $\det(A) = \det(B)$ và cùng vết $\operatorname{tr}(A) = \operatorname{tr}(B)$.
+2. Với mọi tự đồng cấu $f: V \to V$ trên không gian $n$ chiều $V$, đa thức $P_f(\lambda) = P_A(\lambda) = \det(A - \lambda I_n)$ (với $A = [f]_B$ theo cơ sở $B$ bất kỳ của $V$) hoàn toàn không phụ thuộc vào cơ sở $B$, gọi là **đa thức đặc trưng của tự đồng cấu $f$**.
+3. Khai triển theo lũy thừa của $\lambda$, đa thức đặc trưng có dạng:
+   $$P_A(\lambda) = (-1)^n \lambda^n + (-1)^{n-1} \operatorname{tr}(A)\lambda^{n-1} + \dots + \det(A).$$
+   Đặc biệt:
+   - Với $n = 2$: $P_A(\lambda) = \lambda^2 - \operatorname{tr}(A)\lambda + \det(A)$.
+   - Với $n = 3$: $P_A(\lambda) = -\lambda^3 + \operatorname{tr}(A)\lambda^2 - (M_{11} + M_{22} + M_{33})\lambda + \det(A)$, trong đó $M_{ii}$ là định thức con chính cấp $2$ thu được khi xóa dòng $i$ và cột $i$ của $A$.
+   - Nếu $P_A(\lambda)$ phân tích hoàn toàn thành tích các nhân tử bậc nhất trên $\mathbb{K}$ (luôn đúng khi $\mathbb{K} = \mathbb{C}$), với $n$ nghiệm kể cả bội là $\lambda_1, \lambda_2, \dots, \lambda_n \in \mathbb{K}$, thì:
+     $$\sum_{i=1}^{n} \lambda_i = \operatorname{tr}(A), \qquad \prod_{i=1}^{n} \lambda_i = \det(A).$$
+
+</Theorem>
+
+<Proof>
+
+1. Giả sử $B = P^{-1} A P$ với $P$ khả nghịch. Vì $P^{-1}(\lambda I_n)P = \lambda P^{-1} I_n P = \lambda I_n$, ta có
+   $$B - \lambda I_n = P^{-1} A P - P^{-1}(\lambda I_n)P = P^{-1}(A - \lambda I_n)P.$$
+   Lấy định thức hai vế và dùng tính nhân tính của định thức:
+   $$
+   \begin{aligned}
+   P_B(\lambda) &= \det(B - \lambda I_n) = \det\!\big(P^{-1}(A - \lambda I_n)P\big) \\
+   &= \det(P^{-1})\det(A - \lambda I_n)\det(P) = \det(A - \lambda I_n) = P_A(\lambda).
+   \end{aligned}
+   $$
+   Đồng nhất hệ số bậc $0$ và bậc $n - 1$ của $P_A(\lambda)$ và $P_B(\lambda)$ (theo mục 3 dưới đây) suy ra ngay $\det(A) = \det(B)$ và $\operatorname{tr}(A) = \operatorname{tr}(B)$.
+
+2. Theo Bài 10, hai ma trận $A = [f]_B$ và $A' = [f]_{B'}$ của cùng một tự đồng cấu $f$ đối với hai cơ sở bất kỳ $B, B'$ liên hệ bởi $A' = P_{B \to B'}^{-1} A P_{B \to B'}$, tức là $A \sim A'$. Theo mục (1), $P_A(\lambda) = P_{A'}(\lambda)$, nên $P_f(\lambda)$ xác định duy nhất không phụ thuộc vào cơ sở $B$.
+
+3. Xét định nghĩa định thức theo phép thế:
+   $$P_A(\lambda) = \det(A - \lambda I_n) = \sum_{\sigma \in S_n} \operatorname{sgn}(\sigma) \prod_{i=1}^{n} (a_{i,\sigma(i)} - \lambda \delta_{i,\sigma(i)}).$$
+   - Với phép thế khác đồng nhất ($\sigma \neq \operatorname{id}$), có ít nhất hai chỉ số $i$ sao cho $\sigma(i) \neq i$, nên số hạng ứng với $\sigma$ là đa thức bậc không quá $n - 2$ theo $\lambda$.
+   - Do đó các số hạng bậc $n$ và bậc $n - 1$ chỉ xuất hiện duy nhất từ tích các phần tử trên đường chéo chính ($\sigma = \operatorname{id}$):
+     $$\prod_{i=1}^{n} (a_{ii} - \lambda) = (-1)^n \lambda^n + (-1)^{n-1}\left(\sum_{i=1}^{n} a_{ii}\right)\lambda^{n-1} + \text{(bậc } \le n - 2\text{)}.$$
+     Vậy hệ số của $\lambda^n$ là $(-1)^n$ và hệ số của $\lambda^{n-1}$ là $(-1)^{n-1}\operatorname{tr}(A)$.
+   - Hệ số tự do chính là $P_A(0) = \det(A - 0 \cdot I_n) = \det(A)$.
+   - Khi $P_A(\lambda) = (-1)^n (\lambda - \lambda_1)(\lambda - \lambda_2)\cdots(\lambda - \lambda_n)$, theo định lý Viète:
+     - Hệ số của $\lambda^{n-1}$ là $(-1)^n \big(-(\lambda_1 + \dots + \lambda_n)\big) = (-1)^{n-1}\sum_{i=1}^n \lambda_i = (-1)^{n-1}\operatorname{tr}(A) \implies \sum_{i=1}^n \lambda_i = \operatorname{tr}(A)$.
+     - Hệ số tự do là $P_A(0) = (-1)^n (-1)^n \lambda_1 \lambda_2 \cdots \lambda_n = \prod_{i=1}^n \lambda_i = \det(A)$.
+
+</Proof>
+
+<Remark>
+
+**Lưu ý quan trọng:** Ở Định lý 2.2 mục (1), chỉ có chiều thuận $A \sim B \implies P_A(\lambda) = P_B(\lambda)$ là đúng (chiều đảo là sai, chẳng hạn $I_2$ và $\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$ có cùng đa thức đặc trưng $(1 - \lambda)^2$ nhưng không đồng dạng — đã đính chính ở Bài 10). Ngoài ra, hai công thức $\sum \lambda_i = \operatorname{tr}(A)$ và $\prod \lambda_i = \det(A)$ là công cụ **kiểm tra nhanh cực kỳ hiệu quả** sau khi giải phương trình đặc trưng.
+
+</Remark>
+
+### 2.2. Không gian riêng $E(\lambda)$, bội đại số và bội hình học
+
+<Definition>
+
+**Định nghĩa 2.2 (Không gian riêng).**
+1. Cho ma trận vuông $A \in M_n(\mathbb{K})$ và một trị riêng $\lambda \in \mathbb{K}$ của $A$. Tập hợp gồm tất cả các vectơ riêng ứng với trị riêng $\lambda$ hợp với vectơ không $0 \in \mathbb{K}^n$:
+   $$E(\lambda) = \{x \in \mathbb{K}^n \mid A[x] = \lambda [x]\} = \{x \in \mathbb{K}^n \mid (A - \lambda I_n)[x] = 0\} = \ker(A - \lambda I_n)$$
+   được gọi là **không gian riêng** của $A$ ứng với trị riêng $\lambda$.
+2. Tương tự, đối với tự đồng cấu $f: V \to V$ và trị riêng $\lambda \in \mathbb{K}$ của $f$, tập hợp
+   $$E_f(\lambda) = \{x \in V \mid f(x) = \lambda x\} = \ker(f - \lambda \operatorname{id}_V)$$
+   được gọi là **không gian riêng** của $f$ ứng với trị riêng $\lambda$.
+
+</Definition>
+
+<Theorem>
+
+**Mệnh đề 2.1 (Cấu trúc không gian con và tổng trực tiếp của các không gian riêng).**
+1. Với mỗi trị riêng $\lambda \in \mathbb{K}$ của ma trận $A \in M_n(\mathbb{K})$ (hoặc tự đồng cấu $f: V \to V$), $E(\lambda)$ là một không gian vectơ con có số chiều lớn hơn hoặc bằng $1$ của $\mathbb{K}^n$ (tương ứng $V$). Cụ thể:
+   $$\dim E(\lambda) = \dim \ker(A - \lambda I_n) = n - \operatorname{rank}(A - \lambda I_n) \ge 1.$$
+   Một cơ sở của $E(\lambda)$ chính là một hệ nghiệm cơ bản của hệ phương trình tuyến tính thuần nhất $(A - \lambda I_n)[x] = 0$.
+2. Nếu $\lambda_1, \lambda_2, \dots, \lambda_k \in \mathbb{K}$ là các trị riêng đôi một phân biệt của $f$ (hoặc $A$) thì tổng các không gian riêng tương ứng là **tổng trực tiếp**:
+   $$E(\lambda_1) + E(\lambda_2) + \dots + E(\lambda_k) = E(\lambda_1) \oplus E(\lambda_2) \oplus \dots \oplus E(\lambda_k).$$
+   Đặc biệt, nếu $B_i$ là một cơ sở của $E(\lambda_i)$ ($i = 1, \dots, k$) thì hợp $B_1 \cup B_2 \cup \dots \cup B_k$ là một họ vectơ riêng độc lập tuyến tính và $\sum_{i=1}^{k} \dim E(\lambda_i) \le n$.
+
+</Theorem>
+
+<Proof>
+
+1. Vì $E(\lambda) = \ker(A - \lambda I_n)$ là hạt nhân của ánh xạ tuyến tính $x \mapsto (A - \lambda I_n)[x]$ (cũng là không gian nghiệm của hệ thuần nhất $(A - \lambda I_n)[x] = 0$), nên $E(\lambda)$ là không gian vectơ con của $\mathbb{K}^n$ với $\dim E(\lambda) = n - \operatorname{rank}(A - \lambda I_n)$. Vì $\lambda$ là trị riêng nên tồn tại ít nhất một vectơ riêng $v \neq 0$ thuộc $E(\lambda)$, suy ra $\dim E(\lambda) \ge 1$.
+
+2. Để chứng minh tổng $E(\lambda_1) + \dots + E(\lambda_k)$ là tổng trực tiếp, ta chứng minh rằng nếu $u_i \in E(\lambda_i)$ ($i = 1, \dots, k$) thỏa mãn
+   $$u_1 + u_2 + \dots + u_k = 0 \qquad (*)$$
+   thì buộc phải có $u_1 = u_2 = \dots = u_k = 0$. Thật vậy, giả sử phản chứng rằng tồn tại ít nhất một vectơ khác không trong $\{u_1, \dots, u_k\}$. Gọi $u_{i_1}, u_{i_2}, \dots, u_{i_r}$ ($r \ge 1$) là tất cả các vectơ khác không trong tổng $(*)$. Khi đó mỗi $u_{i_j}$ là một vectơ riêng ứng với trị riêng $\lambda_{i_j}$, và các trị riêng $\lambda_{i_1}, \dots, \lambda_{i_r}$ đôi một phân biệt. Từ $(*)$ ta có
+   $$1 \cdot u_{i_1} + 1 \cdot u_{i_2} + \dots + 1 \cdot u_{i_r} = 0,$$
+   mâu thuẫn với Định lý 1.2 (vì họ $\{u_{i_1}, \dots, u_{i_r}\}$ phải độc lập tuyến tính). Do đó $u_1 = \dots = u_k = 0$.
+
+   Vì tổng $W = E(\lambda_1) \oplus \dots \oplus E(\lambda_k)$ là tổng trực tiếp và là không gian con của không gian $n$ chiều, hợp các cơ sở $B_1 \cup \dots \cup B_k$ là một cơ sở của $W$ (nên độc lập tuyến tính) và
+   $$\sum_{i=1}^{k} \dim E(\lambda_i) = \dim W \le n.$$
+
+</Proof>
+
+<Definition>
+
+**Định nghĩa 2.3 (Bội đại số và bội hình học).** Cho $\lambda_0 \in \mathbb{K}$ là một trị riêng của ma trận vuông $A \in M_n(\mathbb{K})$ (hoặc tự đồng cấu $f: V \to V$ với $\dim V = n$).
+1. **Bội đại số** của $\lambda_0$, ký hiệu $m_a(\lambda_0)$, là số bội của nghiệm $\lambda_0$ trong đa thức đặc trưng $P_A(\lambda)$, tức là số nguyên dương $k$ lớn nhất sao cho $P_A(\lambda)$ chia hết cho $(\lambda - \lambda_0)^k$:
+   $$P_A(\lambda) = (\lambda - \lambda_0)^k Q(\lambda), \qquad \text{với } Q(\lambda_0) \neq 0.$$
+2. **Bội hình học** của $\lambda_0$, ký hiệu $m_g(\lambda_0)$, là số chiều của không gian riêng tương ứng:
+   $$m_g(\lambda_0) = \dim E(\lambda_0) = \dim \ker(A - \lambda_0 I_n) = n - \operatorname{rank}(A - \lambda_0 I_n).$$
+
+</Definition>
+
+<Theorem>
+
+**Định lý 2.3 (Bất đẳng thức giữa bội hình học và bội đại số).** Với mọi trị riêng $\lambda_0 \in \mathbb{K}$ của ma trận vuông $A \in M_n(\mathbb{K})$ (hoặc tự đồng cấu $f: V \to V$ với $\dim V = n$), ta luôn có:
+$$1 \le m_g(\lambda_0) \le m_a(\lambda_0).$$
+Đặc biệt, nếu $\lambda_0$ là nghiệm đơn của phương trình đặc trưng ($m_a(\lambda_0) = 1$) thì tự động $m_g(\lambda_0) = \dim E(\lambda_0) = 1$.
+
+</Theorem>
+
+<Proof>
+
+Bất đẳng thức $1 \le m_g(\lambda_0)$ đã được khẳng định trong Mệnh đề 2.1. Ta chứng minh $m_g(\lambda_0) \le m_a(\lambda_0)$.
+
+Đặt $d = m_g(\lambda_0) = \dim E(\lambda_0)$ ($1 \le d \le n$). Gọi $\{v_1, v_2, \dots, v_d\}$ là một cơ sở của không gian riêng $E(\lambda_0) \subseteq \mathbb{K}^n$. Bổ sung họ độc lập tuyến tính này thành một cơ sở của $\mathbb{K}^n$:
+$$B = \{v_1, \dots, v_d, v_{d+1}, \dots, v_n\}.$$
+Xét tự đồng cấu $f: \mathbb{K}^n \to \mathbb{K}^n$, $x \mapsto A[x]$, có ma trận trong cơ sở chính tắc $E$ là $A$. Ta lập ma trận $A' = [f]_B$ của $f$ đối với cơ sở $B$:
+- Với mỗi $j \in \{1, \dots, d\}$, vì $v_j \in E(\lambda_0)$ nên $f(v_j) = A[v_j] = \lambda_0 v_j$. Do đó $d$ cột đầu tiên của $A'$ có phần tử bằng $\lambda_0$ trên đường chéo chính và bằng $0$ ở mọi vị trí còn lại.
+- Với mỗi $j \in \{d + 1, \dots, n\}$, $f(v_j)$ là tổ hợp tuyến tính nào đó của $B$, cho các cột còn lại.
+
+Như vậy $A'$ có dạng ma trận khối tam giác trên:
+$$A' = \begin{bmatrix} \lambda_0 I_d & C \\ O_{(n-d) \times d} & D \end{bmatrix},$$
+trong đó $C \in M_{d \times (n-d)}(\mathbb{K})$ và $D \in M_{n-d}(\mathbb{K})$ (nếu $d = n$ thì $A' = \lambda_0 I_n$). Vì $A' = P_{E \to B}^{-1} A P_{E \to B}$ đồng dạng với $A$, theo Định lý 2.2 và quy tắc tính định thức ma trận khối tam giác trên:
+$$
+\begin{aligned}
+P_A(\lambda) = P_{A'}(\lambda) &= \det\!\begin{bmatrix} (\lambda_0 - \lambda)I_d & C \\ O_{(n-d) \times d} & D - \lambda I_{n-d} \end{bmatrix} \\
+&= \det\big((\lambda_0 - \lambda)I_d\big) \cdot \det(D - \lambda I_{n-d}) = (\lambda_0 - \lambda)^d P_D(\lambda).
+\end{aligned}
+$$
+Đẳng thức trên chứng tỏ $P_A(\lambda)$ chia hết cho $(\lambda - \lambda_0)^d$. Theo định nghĩa bội đại số $m_a(\lambda_0)$, ta suy ra $d \le m_a(\lambda_0)$, tức là $m_g(\lambda_0) \le m_a(\lambda_0)$.
+
+</Proof>
+
+### 2.3. Quy trình tìm trị riêng, không gian riêng và các ví dụ mẫu
+
+<Remark>
+
+**Quy trình tìm trị riêng và không gian riêng của ma trận $A \in M_n(\mathbb{K})$ (hoặc tự đồng cấu $f: V \to V$):**
+1. *(Nếu cho tự đồng cấu $f: V \to V$)* Chọn một cơ sở $B$ thuận tiện của $V$ (thường là cơ sở chính tắc) và lập ma trận $A = [f]_B$.
+2. **Bước 1 (Tìm trị riêng và bội đại số):** Lập đa thức đặc trưng $P_A(\lambda) = \det(A - \lambda I_n)$ và giải phương trình đặc trưng $P_A(\lambda) = 0$ trên trường $\mathbb{K}$ đang xét để tìm các trị riêng phân biệt $\lambda_1, \lambda_2, \dots, \lambda_k$ cùng bội đại số $m_a(\lambda_i)$. Kiểm tra nhanh bằng tổng vết $\operatorname{tr}(A)$ và định thức $\det(A)$.
+3. **Bước 2 (Tìm không gian riêng và cơ sở của $E(\lambda_i)$):** Với mỗi trị riêng $\lambda_i$, giải hệ phương trình tuyến tính thuần nhất $(A - \lambda_i I_n)[x] = 0$ bằng phương pháp khử Gauss để tìm nghiệm tổng quát và một hệ nghiệm cơ bản (chính là một cơ sở của $E(\lambda_i)$). Suy ra bội hình học $m_g(\lambda_i) = \dim E(\lambda_i)$ và kiểm tra $1 \le m_g(\lambda_i) \le m_a(\lambda_i)$, đồng thời thử ngược $A[v] = \lambda_i [v]$ cho từng vectơ cơ sở $v$.
+4. *(Nếu cho tự đồng cấu $f$)* Chuyển mỗi vectơ tọa độ cơ sở $[v]_B$ thành vectơ $v \in V$ theo cơ sở $B$.
+
+</Remark>
+
+<Example>
+
+**Ví dụ 2.1 (Tìm trị riêng, vectơ riêng và không gian riêng — ví dụ trên slide gốc).**
+
+**Đề bài.** Tìm tất cả các trị riêng thực, bội đại số, bội hình học và một cơ sở cho mỗi không gian riêng của ma trận
+$$A = \begin{bmatrix} 2 & 1 & 0 \\ 0 & 1 & -1 \\ 0 & 2 & 4 \end{bmatrix}.$$
+
+**Lời giải.**
+
+**Bước 1 (Tìm đa thức đặc trưng và trị riêng).** Khai triển $P_A(\lambda) = \det(A - \lambda I_3)$ theo cột $1$:
+$$
+\begin{aligned}
+P_A(\lambda) &= \begin{vmatrix} 2 - \lambda & 1 & 0 \\ 0 & 1 - \lambda & -1 \\ 0 & 2 & 4 - \lambda \end{vmatrix}
+= (2 - \lambda)\begin{vmatrix} 1 - \lambda & -1 \\ 2 & 4 - \lambda \end{vmatrix} \\
+&= (2 - \lambda)\big((1 - \lambda)(4 - \lambda) + 2\big) = (2 - \lambda)(\lambda^2 - 5\lambda + 6) \\
+&= (2 - \lambda)(\lambda - 2)(\lambda - 3) = -(\lambda - 2)^2(\lambda - 3).
+\end{aligned}
+$$
+Giải phương trình đặc trưng $P_A(\lambda) = 0$, ta thu được hai trị riêng thực:
+- $\lambda_1 = 2$ với bội đại số $m_a(2) = 2$;
+- $\lambda_2 = 3$ với bội đại số $m_a(3) = 1$.
+
+*(Kiểm tra nhanh Viète: tổng nghiệm kể cả bội $2 + 2 + 3 = 7 = 2 + 1 + 4 = \operatorname{tr}(A)$; tích nghiệm $2 \cdot 2 \cdot 3 = 12 = 2(4 + 2) = \det(A)$.)*
+
+**Bước 2 (Tìm không gian riêng cho từng trị riêng).**
+
+- **Với $\lambda_1 = 2$:** Giải hệ thuần nhất $(A - 2I_3)[x] = 0$:
+  $$
+  \begin{bmatrix} 0 & 1 & 0 \\ 0 & -1 & -1 \\ 0 & 2 & 2 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix}
+  \iff \left\{
+  \begin{aligned}
+  x_2 &= 0, \\
+  -x_2 - x_3 &= 0, \\
+  2x_2 + 2x_3 &= 0
+  \end{aligned}
+  \right.
+  \iff \left\{
+  \begin{aligned}
+  x_1 &= a \in \mathbb{R}, \\
+  x_2 &= 0, \\
+  x_3 &= 0.
+  \end{aligned}
+  \right.
+  $$
+  Vậy các vectơ riêng ứng với $\lambda_1 = 2$ có dạng $a(1, 0, 0)$ với $a \neq 0$. Không gian riêng $E(2) = \operatorname{Span}\{(1, 0, 0)\}$ có một cơ sở là $\{(1, 0, 0)\}$ và bội hình học $m_g(2) = \dim E(2) = 1 \lt m_a(2) = 2$.
+  *(Thử ngược: $A \begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix} = \begin{bmatrix} 2 \\ 0 \\ 0 \end{bmatrix} = 2 \begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix}$.)*
+
+- **Với $\lambda_2 = 3$:** Giải hệ thuần nhất $(A - 3I_3)[x] = 0$:
+  $$
+  \begin{bmatrix} -1 & 1 & 0 \\ 0 & -2 & -1 \\ 0 & 2 & 1 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix}
+  \iff \left\{
+  \begin{aligned}
+  -x_1 + x_2 &= 0, \\
+  -2x_2 - x_3 &= 0
+  \end{aligned}
+  \right.
+  \iff \left\{
+  \begin{aligned}
+  x_1 &= t, \\
+  x_2 &= t, \\
+  x_3 &= -2t
+  \end{aligned}
+  \right. \quad (t \in \mathbb{R}).
+  $$
+  Vậy các vectơ riêng ứng với $\lambda_2 = 3$ có dạng $t(1, 1, -2)$ với $t \neq 0$. Không gian riêng $E(3) = \operatorname{Span}\{(1, 1, -2)\}$ có một cơ sở là $\{(1, 1, -2)\}$ và bội hình học $m_g(3) = \dim E(3) = 1 = m_a(3)$.
+  *(Thử ngược: $A \begin{bmatrix} 1 \\ 1 \\ -2 \end{bmatrix} = \begin{bmatrix} 2 + 1 \\ 1 + 2 \\ 2 - 8 \end{bmatrix} = \begin{bmatrix} 3 \\ 3 \\ -6 \end{bmatrix} = 3 \begin{bmatrix} 1 \\ 1 \\ -2 \end{bmatrix}$.)*
+
+</Example>
+
+<Example>
+
+**Ví dụ 2.2 (Sự phụ thuộc của trị riêng vào trường số $\mathbb{K} = \mathbb{R}$ hay $\mathbb{K} = \mathbb{C}$).**
+
+**Đề bài.** Xét ma trận $B = \begin{bmatrix} 2 & -1 \\ 1 & 2 \end{bmatrix}$. Tìm các trị riêng và không gian riêng của $B$:
+1. Trên trường số thực $\mathbb{K} = \mathbb{R}$;
+2. Trên trường số phức $\mathbb{K} = \mathbb{C}$.
+
+**Lời giải.**
+Đa thức đặc trưng của $B$ là:
+$$P_B(\lambda) = \begin{vmatrix} 2 - \lambda & -1 \\ 1 & 2 - \lambda \end{vmatrix} = (2 - \lambda)^2 + 1 = \lambda^2 - 4\lambda + 5.$$
+
+1. **Trên $\mathbb{K} = \mathbb{R}$:** Phương trình $\lambda^2 - 4\lambda + 5 = (\lambda - 2)^2 + 1 = 0$ vô nghiệm thực. Do đó $B$ **không có trị riêng thực** nào (và không có vectơ riêng nào trong $\mathbb{R}^2$).
+
+2. **Trên $\mathbb{K} = \mathbb{C}$:** Phương trình $(\lambda - 2)^2 = -1 = i^2$ có hai nghiệm phức đơn liên hợp:
+   $$\lambda_1 = 2 + i \quad (m_a = 1), \qquad \lambda_2 = 2 - i \quad (m_a = 1).$$
+   - *Với $\lambda_1 = 2 + i$:* Hệ $(B - (2 + i)I_2)[x] = 0$ có dạng
+     $$\begin{bmatrix} -i & -1 \\ 1 & -i \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix} \iff x_1 - i x_2 = 0 \iff x_2 = -i x_1.$$
+     (Chú ý dòng $1$ bằng $-i$ nhân dòng $2$.) Chọn $x_1 = 1 \implies x_2 = -i$, ta có $E(2 + i) = \operatorname{Span}_{\mathbb{C}}\{(1, -i)\}$ và $m_g(2 + i) = 1$.
+     *(Thử ngược: $B \begin{bmatrix} 1 \\ -i \end{bmatrix} = \begin{bmatrix} 2 + i \\ 1 - 2i \end{bmatrix} = (2 + i)\begin{bmatrix} 1 \\ -i \end{bmatrix}$.)*
+   - *Với $\lambda_2 = 2 - i$:* Hệ $(B - (2 - i)I_2)[x] = 0$ có dạng
+     $$\begin{bmatrix} i & -1 \\ 1 & i \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix} \iff x_1 + i x_2 = 0 \iff x_2 = i x_1.$$
+     Chọn $x_1 = 1 \implies x_2 = i$, ta có $E(2 - i) = \operatorname{Span}_{\mathbb{C}}\{(1, i)\}$ và $m_g(2 - i) = 1$.
+     *(Thử ngược: $B \begin{bmatrix} 1 \\ i \end{bmatrix} = \begin{bmatrix} 2 - i \\ 1 + 2i \end{bmatrix} = (2 - i)\begin{bmatrix} 1 \\ i \end{bmatrix}$.)*
+
+</Example>
+
+<Example>
+
+**Ví dụ 2.3 (Tìm trị riêng và không gian riêng của tự đồng cấu trên không gian đa thức $\mathbb{R}_2[x]$).**
+
+**Đề bài.** Trên không gian vectơ đa thức $\mathbb{R}_2[x]$, xét tự đồng cấu $f: \mathbb{R}_2[x] \to \mathbb{R}_2[x]$ xác định bởi
+$$f(p)(x) = (2x - 1)p'(x) + p(x).$$
+Tìm đa thức đặc trưng $P_f(\lambda)$, các trị riêng và một cơ sở cho mỗi không gian riêng $E_f(\lambda)$ dưới dạng đa thức.
+
+**Lời giải.**
+
+**Bước 1 (Lập ma trận của $f$ theo cơ sở chính tắc $E = \{1, x, x^2\}$).** Tính ảnh của từng đa thức cơ sở:
+$$
+\begin{aligned}
+f(1) &= (2x - 1) \cdot 0 + 1 = 1, \\
+f(x) &= (2x - 1) \cdot 1 + x = -1 + 3x, \\
+f(x^2) &= (2x - 1)(2x) + x^2 = -2x + 5x^2.
+\end{aligned}
+$$
+Xếp các vectơ tọa độ theo $E$ làm các cột, ta thu được ma trận tam giác trên:
+$$A = [f]_E = \begin{bmatrix} 1 & -1 & 0 \\ 0 & 3 & -2 \\ 0 & 0 & 5 \end{bmatrix}.$$
+
+**Bước 2 (Tìm đa thức đặc trưng và trị riêng).** Vì $A$ là ma trận tam giác trên, ta có ngay:
+$$P_f(\lambda) = \det(A - \lambda I_3) = (1 - \lambda)(3 - \lambda)(5 - \lambda) = -(\lambda - 1)(\lambda - 3)(\lambda - 5).$$
+Các trị riêng thực của $f$ là $\lambda_1 = 1$, $\lambda_2 = 3$, $\lambda_3 = 5$, đều có bội đại số bằng $1$ (suy ra mỗi không gian riêng đều có số chiều $m_g(\lambda_i) = 1$).
+
+**Bước 3 (Tìm các không gian riêng $E_f(\lambda_i)$).** Viết $p(x) = a_0 + a_1 x + a_2 x^2$ với $[p]_E = (a_0, a_1, a_2)^T$.
+
+- **Với $\lambda_1 = 1$:** Giải $(A - I_3)[p]_E = 0$:
+  $$\begin{bmatrix} 0 & -1 & 0 \\ 0 & 2 & -2 \\ 0 & 0 & 4 \end{bmatrix} \begin{bmatrix} a_0 \\ a_1 \\ a_2 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix} \iff a_1 = 0,\; a_2 = 0,\; a_0 \in \mathbb{R}.$$
+  Chọn $a_0 = 1$, cơ sở của $E_f(1)$ là $\{p_1(x) = 1\}$. *(Thử ngược: $f(1) = 1 = 1 \cdot 1$.)*
+
+- **Với $\lambda_2 = 3$:** Giải $(A - 3I_3)[p]_E = 0$:
+  $$\begin{bmatrix} -2 & -1 & 0 \\ 0 & 0 & -2 \\ 0 & 0 & 2 \end{bmatrix} \begin{bmatrix} a_0 \\ a_1 \\ a_2 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix} \iff a_2 = 0,\; a_0 = -\frac{1}{2}a_1.$$
+  Chọn $a_1 = 2 \implies a_0 = -1$, cơ sở của $E_f(3)$ là $\{p_2(x) = -1 + 2x = 2x - 1\}$.
+  *(Thử ngược: $f(2x - 1) = (2x - 1) \cdot 2 + (2x - 1) = 3(2x - 1)$.)*
+
+- **Với $\lambda_3 = 5$:** Giải $(A - 5I_3)[p]_E = 0$:
+  $$\begin{bmatrix} -4 & -1 & 0 \\ 0 & -2 & -2 \\ 0 & 0 & 0 \end{bmatrix} \begin{bmatrix} a_0 \\ a_1 \\ a_2 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix} \iff a_1 = -a_2,\; a_0 = -\frac{1}{4}a_1 = \frac{1}{4}a_2.$$
+  Chọn $a_2 = 4 \implies a_1 = -4,\; a_0 = 1$, cơ sở của $E_f(5)$ là $\{p_3(x) = 1 - 4x + 4x^2 = (2x - 1)^2\}$.
+  *(Thử ngược: $f\big((2x - 1)^2\big) = (2x - 1) \cdot 4(2x - 1) + (2x - 1)^2 = 5(2x - 1)^2$.)*
+
+</Example>
+
+### 2.4. Bài tập (Phần A: Trị riêng, đa thức đặc trưng và không gian riêng)
+
+<Exercise>
+
+**Bài tập 1.**
+
+**Đề bài.** Tìm đa thức đặc trưng $P_A(\lambda)$, các trị riêng thực, bội đại số, bội hình học và một cơ sở cho mỗi không gian riêng $E(\lambda)$ của các ma trận sau:
+- (a) $A_1 = \begin{bmatrix} 5 & -2 \\ -2 & 2 \end{bmatrix}$;
+- (b) $A_2 = \begin{bmatrix} 4 & -1 & 1 \\ 2 & 1 & 1 \\ 2 & -1 & 3 \end{bmatrix}$.
+
+**Gợi ý.** Lập $P_A(\lambda) = \det(A - \lambda I_n)$; với $A_2$, trừ dòng $2$ cho dòng $3$ trước khi khai triển định thức để xuất hiện nhân tử chung $(2 - \lambda)$. Sau khi tìm cơ sở $E(\lambda)$, luôn kiểm tra ngược $A[v] = \lambda [v]$.
+
+**Lời giải.**
+
+- **(a) Xét $A_1 = \begin{bmatrix} 5 & -2 \\ -2 & 2 \end{bmatrix}$:**
+  - *Đa thức đặc trưng và trị riêng:*
+    $$P_{A_1}(\lambda) = \begin{vmatrix} 5 - \lambda & -2 \\ -2 & 2 - \lambda \end{vmatrix} = (5 - \lambda)(2 - \lambda) - 4 = \lambda^2 - 7\lambda + 6 = (\lambda - 1)(\lambda - 6).$$
+    Ma trận $A_1$ có hai trị riêng thực phân biệt: $\lambda_1 = 1$ ($m_a(1) = 1$) và $\lambda_2 = 6$ ($m_a(6) = 1$). *(Kiểm tra: $1 + 6 = 7 = \operatorname{tr}(A_1)$ và $1 \cdot 6 = 6 = \det(A_1)$.)*
+  - *Không gian riêng $E(1)$:* Hệ $(A_1 - I_2)[x] = 0$:
+    $$\begin{bmatrix} 4 & -2 \\ -2 & 1 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix} \iff 2x_1 - x_2 = 0 \iff x_2 = 2x_1.$$
+    Một cơ sở của $E(1)$ là $\{(1, 2)\}$, bội hình học $m_g(1) = 1$. *(Thử ngược: $A_1(1, 2)^T = (5 - 4, -2 + 4)^T = (1, 2)^T$.)*
+  - *Không gian riêng $E(6)$:* Hệ $(A_1 - 6I_2)[x] = 0$:
+    $$\begin{bmatrix} -1 & -2 \\ -2 & -4 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix} \iff x_1 + 2x_2 = 0 \iff x_1 = -2x_2.$$
+    Một cơ sở của $E(6)$ là $\{(-2, 1)\}$, bội hình học $m_g(6) = 1$. *(Thử ngược: $A_1(-2, 1)^T = (-10 - 2, 4 + 2)^T = (-12, 6)^T = 6(-2, 1)^T$.)*
+
+- **(b) Xét $A_2 = \begin{bmatrix} 4 & -1 & 1 \\ 2 & 1 & 1 \\ 2 & -1 & 3 \end{bmatrix}$:**
+  - *Đa thức đặc trưng và trị riêng:* Thực hiện $d_2 \to d_2 - d_3$ trong định thức:
+    $$
+    \begin{aligned}
+    P_{A_2}(\lambda) &= \begin{vmatrix} 4 - \lambda & -1 & 1 \\ 2 & 1 - \lambda & 1 \\ 2 & -1 & 3 - \lambda \end{vmatrix}
+    = \begin{vmatrix} 4 - \lambda & -1 & 1 \\ 0 & 2 - \lambda & \lambda - 2 \\ 2 & -1 & 3 - \lambda \end{vmatrix}
+    = (2 - \lambda)\begin{vmatrix} 4 - \lambda & -1 & 1 \\ 0 & 1 & -1 \\ 2 & -1 & 3 - \lambda \end{vmatrix} \\
+    &\overset{c_3 \to c_3 + c_2}{=} (2 - \lambda)\begin{vmatrix} 4 - \lambda & -1 & 0 \\ 0 & 1 & 0 \\ 2 & -1 & 2 - \lambda \end{vmatrix}
+    = (2 - \lambda)^2 (4 - \lambda) = -(\lambda - 2)^2(\lambda - 4).
+    \end{aligned}
+    $$
+    Ma trận $A_2$ có hai trị riêng thực: $\lambda_1 = 2$ ($m_a(2) = 2$) và $\lambda_2 = 4$ ($m_a(4) = 1$). *(Kiểm tra: $2 + 2 + 4 = 8 = \operatorname{tr}(A_2)$ và $2 \cdot 2 \cdot 4 = 16 = \det(A_2)$.)*
+  - *Không gian riêng $E(2)$:* Giải $(A_2 - 2I_3)[x] = 0$:
+    $$\begin{bmatrix} 2 & -1 & 1 \\ 2 & -1 & 1 \\ 2 & -1 & 1 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix} \iff 2x_1 - x_2 + x_3 = 0 \iff x_2 = 2x_1 + x_3.$$
+    Đặt $x_1 = s$, $x_3 = t$ ($s, t \in \mathbb{R}$), ta có $x = (s, 2s + t, t) = s(1, 2, 0) + t(0, 1, 1)$.
+    Vậy một cơ sở của $E(2)$ là $\{(1, 2, 0),\; (0, 1, 1)\}$ và bội hình học $m_g(2) = 2 = m_a(2)$.
+    *(Thử ngược: $A_2(1, 2, 0)^T = (2, 4, 0)^T = 2(1, 2, 0)^T$ và $A_2(0, 1, 1)^T = (0, 2, 2)^T = 2(0, 1, 1)^T$.)*
+  - *Không gian riêng $E(4)$:* Giải $(A_2 - 4I_3)[x] = 0$:
+    $$
+    \begin{bmatrix} 0 & -1 & 1 \\ 2 & -3 & 1 \\ 2 & -1 & -1 \end{bmatrix}
+    \xrightarrow{\substack{d_1 \leftrightarrow d_2 \\ d_3 \to d_3 - d_1}}
+    \begin{bmatrix} 2 & -3 & 1 \\ 0 & -1 & 1 \\ 0 & 2 & -2 \end{bmatrix}
+    \xrightarrow{\substack{d_2 \to -d_2 \\ d_3 \to d_3 - 2d_2}}
+    \begin{bmatrix} 2 & -3 & 1 \\ 0 & 1 & -1 \\ 0 & 0 & 0 \end{bmatrix}
+    \iff \left\{ \begin{aligned} x_2 &= x_3, \\ x_1 &= x_3. \end{aligned} \right.
+    $$
+    Đặt $x_3 = t \in \mathbb{R}$, ta được $x = t(1, 1, 1)$. Một cơ sở của $E(4)$ là $\{(1, 1, 1)\}$ và bội hình học $m_g(4) = 1 = m_a(4)$.
+    *(Thử ngược: $A_2(1, 1, 1)^T = (4, 4, 4)^T = 4(1, 1, 1)^T$.)*
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 2.**
+
+**Đề bài.** Cho ma trận vuông cấp $3$:
+$$A = \begin{bmatrix} 3 & 1 & -1 \\ 2 & 2 & -1 \\ 2 & 2 & 0 \end{bmatrix}.$$
+- (a) Tính đa thức đặc trưng $P_A(\lambda)$, tìm các trị riêng thực và bội đại số của chúng.
+- (b) Tìm một cơ sở và bội hình học của từng không gian riêng $E(\lambda)$. So sánh tổng các bội hình học $\sum m_g(\lambda_i)$ với cấp $n = 3$ của ma trận $A$.
+
+**Gợi ý.** Lấy $d_2 \to d_2 - d_3$ trong định thức $\det(A - \lambda I_3)$ để tạo ngay một dòng có hai số hạng đối nhau liên quan đến $\lambda$.
+
+**Lời giải.**
+- **(a)** Tính $P_A(\lambda) = \det(A - \lambda I_3)$ bằng phép biến đổi $d_2 \to d_2 - d_3$:
+  $$
+  \begin{aligned}
+  P_A(\lambda) &= \begin{vmatrix} 3 - \lambda & 1 & -1 \\ 2 & 2 - \lambda & -1 \\ 2 & 2 & -\lambda \end{vmatrix}
+  = \begin{vmatrix} 3 - \lambda & 1 & -1 \\ 0 & -\lambda & \lambda - 1 \\ 2 & 2 & -\lambda \end{vmatrix} \\
+  &= (3 - \lambda)\big(\lambda^2 - 2(\lambda - 1)\big) - 1\big(0 - 2(\lambda - 1)\big) + (-1)\big(0 - (-2\lambda)\big) \\
+  &= (3 - \lambda)(\lambda^2 - 2\lambda + 2) + 2\lambda - 2 - 2\lambda \\
+  &= -\lambda^3 + 5\lambda^2 - 8\lambda + 6 - 2 = -\lambda^3 + 5\lambda^2 - 8\lambda + 4 \\
+  &= -(\lambda - 1)(\lambda - 2)^2.
+  \end{aligned}
+  $$
+  Vậy $A$ có hai trị riêng thực: $\lambda_1 = 1$ ($m_a(1) = 1$) và $\lambda_2 = 2$ ($m_a(2) = 2$). *(Kiểm tra: $1 + 2 + 2 = 5 = \operatorname{tr}(A)$ và $1 \cdot 2 \cdot 2 = 4 = \det(A)$.)*
+
+- **(b)** Tìm các không gian riêng:
+  - **Với $\lambda_1 = 1$:** Giải $(A - I_3)[x] = 0$:
+    $$
+    \begin{bmatrix} 2 & 1 & -1 \\ 2 & 1 & -1 \\ 2 & 2 & -1 \end{bmatrix}
+    \xrightarrow{\substack{d_2 \to d_2 - d_1 \\ d_3 \to d_3 - d_1}}
+    \begin{bmatrix} 2 & 1 & -1 \\ 0 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix}
+    \iff \left\{ \begin{aligned} x_2 &= 0, \\ 2x_1 - x_3 &= 0 \end{aligned} \right.
+    \iff (x_1, x_2, x_3) = t(1, 0, 2) \quad (t \in \mathbb{R}).
+    $$
+    Một cơ sở của $E(1)$ là $\{(1, 0, 2)\}$ và $m_g(1) = 1 = m_a(1)$.
+    *(Thử ngược: $A(1, 0, 2)^T = (3 - 2, 2 - 2, 2)^T = (1, 0, 2)^T$.)*
+
+  - **Với $\lambda_2 = 2$:** Giải $(A - 2I_3)[x] = 0$:
+    $$
+    \begin{bmatrix} 1 & 1 & -1 \\ 2 & 0 & -1 \\ 2 & 2 & -2 \end{bmatrix}
+    \xrightarrow{\substack{d_2 \to d_2 - 2d_1 \\ d_3 \to d_3 - 2d_1}}
+    \begin{bmatrix} 1 & 1 & -1 \\ 0 & -2 & 1 \\ 0 & 0 & 0 \end{bmatrix}
+    \iff \left\{ \begin{aligned} x_1 + x_2 - x_3 &= 0, \\ -2x_2 + x_3 &= 0 \end{aligned} \right.
+    \iff \left\{ \begin{aligned} x_1 &= t, \\ x_2 &= t, \\ x_3 &= 2t \end{aligned} \right. \quad (t \in \mathbb{R}).
+    $$
+    Một cơ sở của $E(2)$ là $\{(1, 1, 2)\}$ và $m_g(2) = 1 \lt m_a(2) = 2$.
+    *(Thử ngược: $A(1, 1, 2)^T = (3 + 1 - 2, 2 + 2 - 2, 2 + 2)^T = (2, 2, 4)^T = 2(1, 1, 2)^T$.)*
+
+  - **So sánh tổng bội hình học:** Ta có $m_g(1) + m_g(2) = 1 + 1 = 2 \lt 3 = n$ (do trị riêng $\lambda_2 = 2$ bị hụt số chiều: $m_g(2) \lt m_a(2)$). Vì vậy không tồn tại đủ $3$ vectơ riêng độc lập tuyến tính của $A$ trong $\mathbb{R}^3$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 3.**
+
+**Đề bài.** Cho ma trận $C = \begin{bmatrix} 2 & -1 & 0 \\ 1 & 2 & 0 \\ 1 & -1 & 3 \end{bmatrix}$.
+- (a) Tìm tất cả các trị riêng và không gian riêng của $C$ trên trường số thực $\mathbb{R}$.
+- (b) Tìm tất cả các trị riêng và không gian riêng của $C$ trên trường số phức $\mathbb{C}$.
+
+**Gợi ý.** Khai triển $\det(C - \lambda I_3)$ theo cột $3$. Khi giải hệ $(C - (2 + i)I_3)[x] = 0$, chú ý chia số phức $\dfrac{1 + i}{1 - i} = i$.
+
+**Lời giải.**
+Khai triển đa thức đặc trưng theo cột $3$:
+$$P_C(\lambda) = \begin{vmatrix} 2 - \lambda & -1 & 0 \\ 1 & 2 - \lambda & 0 \\ 1 & -1 & 3 - \lambda \end{vmatrix} = (3 - \lambda)\big((2 - \lambda)^2 + 1\big) = -(\lambda - 3)(\lambda^2 - 4\lambda + 5).$$
+
+- **(a) Trên trường $\mathbb{K} = \mathbb{R}$:** Vì $\lambda^2 - 4\lambda + 5 = (\lambda - 2)^2 + 1 \gt 0$ với mọi $\lambda \in \mathbb{R}$, ma trận $C$ chỉ có **duy nhất một trị riêng thực** là $\lambda_1 = 3$ ($m_a(3) = 1$).
+  Giải hệ $(C - 3I_3)[x] = 0$:
+  $$
+  \begin{bmatrix} -1 & -1 & 0 \\ 1 & -1 & 0 \\ 1 & -1 & 0 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix}
+  \iff \left\{ \begin{aligned} -x_1 - x_2 &= 0, \\ x_1 - x_2 &= 0 \end{aligned} \right.
+  \iff x_1 = 0,\; x_2 = 0,\; x_3 = t \in \mathbb{R}.
+  $$
+  Vậy trên $\mathbb{R}$, không gian riêng duy nhất là $E(3) = \operatorname{Span}_{\mathbb{R}}\{(0, 0, 1)\}$ với $m_g(3) = 1$.
+  *(Thử ngược: $C(0, 0, 1)^T = (0, 0, 3)^T = 3(0, 0, 1)^T$.)*
+
+- **(b) Trên trường $\mathbb{K} = \mathbb{C}$:** Phương trình đặc trưng có ba nghiệm phức đơn phân biệt:
+  $$\lambda_1 = 3, \qquad \lambda_2 = 2 + i, \qquad \lambda_3 = 2 - i.$$
+  - *Với $\lambda_1 = 3$:* Tương tự câu (a), $E(3) = \operatorname{Span}_{\mathbb{C}}\{(0, 0, 1)\}$ ($m_g(3) = 1$).
+  - *Với $\lambda_2 = 2 + i$:* Giải hệ $(C - (2 + i)I_3)[x] = 0$:
+    $$
+    \begin{bmatrix} -i & -1 & 0 \\ 1 & -i & 0 \\ 1 & -1 & 1 - i \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix}
+    \iff \left\{ \begin{aligned} x_2 &= -i x_1, \\ x_1 - x_2 + (1 - i)x_3 &= 0. \end{aligned} \right.
+    $$
+    Thay $x_2 = -i x_1$ vào phương trình thứ hai:
+    $$(1 + i)x_1 + (1 - i)x_3 = 0 \implies x_3 = -\frac{1 + i}{1 - i}x_1 = -\frac{(1 + i)^2}{2}x_1 = -i x_1.$$
+    Chọn $x_1 = 1$, ta thu được $E(2 + i) = \operatorname{Span}_{\mathbb{C}}\{(1, -i, -i)\}$ ($m_g(2 + i) = 1$).
+    *(Thử ngược: $C(1, -i, -i)^T = (2 + i,\; 1 - 2i,\; 1 + i - 3i)^T = (2 + i,\; 1 - 2i,\; 1 - 2i)^T = (2 + i)(1, -i, -i)^T$.)*
+  - *Với $\lambda_3 = 2 - i$:* Vì $C$ là ma trận thực, lấy liên hợp phức của phương trình $C[v_2] = (2 + i)[v_2]$ ta được ngay $C[\overline{v_2}] = (2 - i)[\overline{v_2}]$. Do đó một cơ sở của $E(2 - i)$ là $\{(1, i, i)\}$, tức $E(2 - i) = \operatorname{Span}_{\mathbb{C}}\{(1, i, i)\}$ ($m_g(2 - i) = 1$).
+    *(Thử ngược: $C(1, i, i)^T = (2 - i,\; 1 + 2i,\; 1 + 2i)^T = (2 - i)(1, i, i)^T$.)*
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 4.**
+
+**Đề bài.** Cho tự đồng cấu $f: \mathbb{R}^3 \to \mathbb{R}^3$ xác định bởi
+$$f(x_1, x_2, x_3) = (5x_1 - 3x_2 + 2x_3,\; 6x_1 - 4x_2 + 4x_3,\; 4x_1 - 4x_2 + 5x_3).$$
+- (a) Tìm ma trận $A = [f]_E$ của $f$ đối với cơ sở chính tắc $E$, tìm đa thức đặc trưng $P_f(\lambda)$, các trị riêng và một cơ sở của từng không gian riêng $E_f(\lambda)$.
+- (b) Xét cơ sở $U = \{u_1 = (1, 1, 1),\; u_2 = (0, 1, 1),\; u_3 = (0, 0, 1)\}$ của $\mathbb{R}^3$. Tính $A' = [f]_U = P_{E \to U}^{-1} A P_{E \to U}$ và kiểm chứng trực tiếp rằng $P_{A'}(\lambda) = P_A(\lambda)$, đồng thời kiểm tra tọa độ $[v]_U$ của mỗi vectơ riêng $v$ ở câu (a) thỏa $A'[v]_U = \lambda [v]_U$.
+
+**Gợi ý.** Ma trận chuyển cơ sở $P = P_{E \to U}$ là ma trận tam giác dưới đơn vị nên $P^{-1}$ tìm được rất nhanh. Khi tính $P_A(\lambda)$, hãy chú ý quan hệ đơn giản giữa các dòng của $A - \lambda I_3$.
+
+**Lời giải.**
+- **(a)** Ma trận của $f$ đối với cơ sở chính tắc $E$ là:
+  $$A = [f]_E = \begin{bmatrix} 5 & -3 & 2 \\ 6 & -4 & 4 \\ 4 & -4 & 5 \end{bmatrix}.$$
+  Tính đa thức đặc trưng $P_f(\lambda) = \det(A - \lambda I_3)$ (lấy $d_2 \to d_2 - d_1$ và $d_3 \to d_3 - d_1$):
+  $$
+  \begin{aligned}
+  P_f(\lambda) &= \begin{vmatrix} 5 - \lambda & -3 & 2 \\ 6 & -4 - \lambda & 4 \\ 4 & -4 & 5 - \lambda \end{vmatrix}
+  = \begin{vmatrix} 5 - \lambda & -3 & 2 \\ 1 + \lambda & -1 - \lambda & 2 \\ -1 + \lambda & -1 & 3 - \lambda \end{vmatrix} \\
+  &\overset{c_2 \to c_2 + c_1}{=} \begin{vmatrix} 5 - \lambda & 2 - \lambda & 2 \\ 1 + \lambda & 0 & 2 \\ -1 + \lambda & -2 + \lambda & 3 - \lambda \end{vmatrix}
+  = (2 - \lambda)\begin{vmatrix} 5 - \lambda & 1 & 2 \\ 1 + \lambda & 0 & 2 \\ \lambda - 1 & -1 & 3 - \lambda \end{vmatrix} \\
+  &\overset{d_3 \to d_3 + d_1}{=} (2 - \lambda)\begin{vmatrix} 5 - \lambda & 1 & 2 \\ 1 + \lambda & 0 & 2 \\ 4 & 0 & 5 - \lambda \end{vmatrix}
+  = -(2 - \lambda)\begin{vmatrix} 1 + \lambda & 2 \\ 4 & 5 - \lambda \end{vmatrix} \\
+  &= -(2 - \lambda)\big((1 + \lambda)(5 - \lambda) - 8\big) = -(2 - \lambda)(-\lambda^2 + 4\lambda - 3) \\
+  &= -(\lambda - 1)(\lambda - 2)(\lambda - 3).
+  \end{aligned}
+  $$
+  Vậy $f$ có ba trị riêng thực phân biệt: $\lambda_1 = 1$, $\lambda_2 = 2$, $\lambda_3 = 3$ (đều có $m_a = m_g = 1$; kiểm tra: $1 + 2 + 3 = 6 = \operatorname{tr}(A)$ và $1 \cdot 2 \cdot 3 = 6 = \det(A)$).
+
+  Tìm cơ sở cho từng không gian riêng:
+  - *Với $\lambda_1 = 1$:* Đưa $A - I_3$ về bậc thang:
+    $$
+    \begin{bmatrix} 4 & -3 & 2 \\ 6 & -5 & 4 \\ 4 & -4 & 4 \end{bmatrix}
+    \xrightarrow{\substack{d_3 \to \tfrac{1}{4}d_3 \\ d_1 \leftrightarrow d_3}}
+    \begin{bmatrix} 1 & -1 & 1 \\ 6 & -5 & 4 \\ 4 & -3 & 2 \end{bmatrix}
+    \xrightarrow{\substack{d_2 \to d_2 - 6d_1 \\ d_3 \to d_3 - 4d_1}}
+    \begin{bmatrix} 1 & -1 & 1 \\ 0 & 1 & -2 \\ 0 & 1 & -2 \end{bmatrix}
+    \xrightarrow{\substack{d_3 \to d_3 - d_2 \\ d_1 \to d_1 + d_2}}
+    \begin{bmatrix} 1 & 0 & -1 \\ 0 & 1 & -2 \\ 0 & 0 & 0 \end{bmatrix}.
+    $$
+    Hệ cho $x_1 = t$, $x_2 = 2t$, $x_3 = t$. Cơ sở của $E_f(1)$ là $\{v_1 = (1, 2, 1)\}$. *(Thử ngược: $f(1, 2, 1) = (1, 2, 1)$.)*
+
+  - *Với $\lambda_2 = 2$:* Đưa $A - 2I_3$ về bậc thang:
+    $$
+    \begin{bmatrix} 3 & -3 & 2 \\ 6 & -6 & 4 \\ 4 & -4 & 3 \end{bmatrix}
+    \xrightarrow{\substack{d_2 \to d_2 - 2d_1 \\ d_3 \to 3d_3 - 4d_1}}
+    \begin{bmatrix} 3 & -3 & 2 \\ 0 & 0 & 0 \\ 0 & 0 & 1 \end{bmatrix}
+    \iff x_3 = 0,\; x_1 = x_2.
+    $$
+    Cơ sở của $E_f(2)$ là $\{v_2 = (1, 1, 0)\}$. *(Thử ngược: $f(1, 1, 0) = (2, 2, 0) = 2(1, 1, 0)$.)*
+
+  - *Với $\lambda_3 = 3$:* Đưa $A - 3I_3$ về bậc thang:
+    $$
+    \begin{bmatrix} 2 & -3 & 2 \\ 6 & -7 & 4 \\ 4 & -4 & 2 \end{bmatrix}
+    \xrightarrow{\substack{d_2 \to d_2 - 3d_1 \\ d_3 \to d_3 - 2d_1}}
+    \begin{bmatrix} 2 & -3 & 2 \\ 0 & 2 & -2 \\ 0 & 2 & -2 \end{bmatrix}
+    \xrightarrow{\substack{d_2 \to \tfrac{1}{2}d_2 \\ d_3 \to d_3 - 2d_2}}
+    \begin{bmatrix} 2 & -3 & 2 \\ 0 & 1 & -1 \\ 0 & 0 & 0 \end{bmatrix}
+    \iff \left\{ \begin{aligned} x_2 &= x_3, \\ 2x_1 - x_3 &= 0. \end{aligned} \right.
+    $$
+    Chọn $x_3 = 2$, cơ sở của $E_f(3)$ là $\{v_3 = (1, 2, 2)\}$. *(Thử ngược: $f(1, 2, 2) = (3, 6, 6) = 3(1, 2, 2)$.)*
+
+- **(b)** Ma trận chuyển cơ sở từ $E$ sang $U$ và nghịch đảo của nó:
+  $$P = P_{E \to U} = \begin{bmatrix} 1 & 0 & 0 \\ 1 & 1 & 0 \\ 1 & 1 & 1 \end{bmatrix}, \qquad P^{-1} = \begin{bmatrix} 1 & 0 & 0 \\ -1 & 1 & 0 \\ 0 & -1 & 1 \end{bmatrix}.$$
+  Tính $A' = P^{-1} A P$:
+  $$
+  A P = \begin{bmatrix} 5 & -3 & 2 \\ 6 & -4 & 4 \\ 4 & -4 & 5 \end{bmatrix} \begin{bmatrix} 1 & 0 & 0 \\ 1 & 1 & 0 \\ 1 & 1 & 1 \end{bmatrix} = \begin{bmatrix} 4 & -1 & 2 \\ 6 & 0 & 4 \\ 5 & 1 & 5 \end{bmatrix}, \qquad
+  A' = P^{-1}(A P) = \begin{bmatrix} 4 & -1 & 2 \\ 2 & 1 & 2 \\ -1 & 1 & 1 \end{bmatrix}.
+  $$
+  *Kiểm chứng đa thức đặc trưng:*
+  $$
+  \begin{aligned}
+  P_{A'}(\lambda) &= \begin{vmatrix} 4 - \lambda & -1 & 2 \\ 2 & 1 - \lambda & 2 \\ -1 & 1 & 1 - \lambda \end{vmatrix} \\
+  &= (4 - \lambda)\big((1 - \lambda)^2 - 2\big) + 1\big(2(1 - \lambda) + 2\big) + 2\big(2 + (1 - \lambda)\big) \\
+  &= (4 - \lambda)(\lambda^2 - 2\lambda - 1) + (4 - 2\lambda) + (6 - 2\lambda) \\
+  &= -\lambda^3 + 6\lambda^2 - 11\lambda + 6 = -(\lambda - 1)(\lambda - 2)(\lambda - 3) = P_A(\lambda).
+  \end{aligned}
+  $$
+  *Kiểm chứng tọa độ $[v_i]_U = P^{-1}[v_i]_E$:*
+  - $[v_1]_U = P^{-1}(1, 2, 1)^T = (1, 1, -1)^T$, ta có $A'(1, 1, -1)^T = (4 - 1 - 2,\; 2 + 1 - 2,\; -1 + 1 - 1)^T = (1, 1, -1)^T = 1 \cdot [v_1]_U$;
+  - $[v_2]_U = P^{-1}(1, 1, 0)^T = (1, 0, -1)^T$, ta có $A'(1, 0, -1)^T = (2, 0, -2)^T = 2 \cdot [v_2]_U$;
+  - $[v_3]_U = P^{-1}(1, 2, 2)^T = (1, 1, 0)^T$, ta có $A'(1, 1, 0)^T = (3, 3, 0)^T = 3 \cdot [v_3]_U$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 5.**
+
+**Đề bài.** Cho ma trận vuông cấp $3$ phụ thuộc tham số thực $m$:
+$$M_m = \begin{bmatrix} 3 & 0 & 0 \\ 1 & 2 & 1 \\ m & 1 & 2 \end{bmatrix}.$$
+- (a) Chứng minh đa thức đặc trưng $P_{M_m}(\lambda)$ không phụ thuộc vào $m$; tìm các trị riêng và bội đại số của chúng.
+- (b) Biện luận theo $m$ bội hình học $m_g(\lambda)$ và một cơ sở cho mỗi không gian riêng $E(\lambda)$ của $M_m$. Tìm giá trị của $m$ sao cho mọi trị riêng của $M_m$ đều có bội hình học bằng bội đại số.
+
+**Gợi ý.** Khai triển $\det(M_m - \lambda I_3)$ theo dòng $1$. Với trị riêng bội $2$, thực hiện $d_3 \to d_3 + d_2$ trên ma trận hệ số $(M_m - \lambda I_3)$ để tách trường hợp $m + 1 = 0$ và $m + 1 \neq 0$.
+
+**Lời giải.**
+- **(a)** Khai triển $P_{M_m}(\lambda) = \det(M_m - \lambda I_3)$ theo dòng $1$:
+  $$
+  \begin{aligned}
+  P_{M_m}(\lambda) &= \begin{vmatrix} 3 - \lambda & 0 & 0 \\ 1 & 2 - \lambda & 1 \\ m & 1 & 2 - \lambda \end{vmatrix}
+  = (3 - \lambda)\big((2 - \lambda)^2 - 1\big) \\
+  &= (3 - \lambda)(1 - \lambda)(3 - \lambda) = -(\lambda - 3)^2(\lambda - 1).
+  \end{aligned}
+  $$
+  Rõ ràng $P_{M_m}(\lambda)$ không phụ thuộc vào $m$. Ma trận $M_m$ luôn có hai trị riêng thực:
+  - $\lambda_1 = 3$ với bội đại số $m_a(3) = 2$;
+  - $\lambda_2 = 1$ với bội đại số $m_a(1) = 1$.
+
+- **(b)** Khảo sát hai không gian riêng theo $m$:
+  - **Với $\lambda_2 = 1$:** Giải hệ $(M_m - I_3)[x] = 0$:
+    $$
+    \begin{bmatrix} 2 & 0 & 0 \\ 1 & 1 & 1 \\ m & 1 & 1 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix}
+    \iff \left\{ \begin{aligned} x_1 &= 0, \\ x_2 + x_3 &= 0 \end{aligned} \right.
+    \iff (x_1, x_2, x_3) = t(0, -1, 1) \quad (t \in \mathbb{R}).
+    $$
+    Với mọi $m \in \mathbb{R}$, $E(1) = \operatorname{Span}\{(0, -1, 1)\}$ có cơ sở $\{(0, -1, 1)\}$ và $m_g(1) = 1 = m_a(1)$.
+    *(Thử ngược: $M_m(0, -1, 1)^T = (0, -2 + 1, -1 + 2)^T = (0, -1, 1)^T$.)*
+
+  - **Với $\lambda_1 = 3$:** Biến đổi sơ cấp trên dòng ma trận $M_m - 3I_3$:
+    $$
+    M_m - 3I_3 = \begin{bmatrix} 0 & 0 & 0 \\ 1 & -1 & 1 \\ m & 1 & -1 \end{bmatrix}
+    \xrightarrow{d_3 \to d_3 + d_2}
+    \begin{bmatrix} 0 & 0 & 0 \\ 1 & -1 & 1 \\ m + 1 & 0 & 0 \end{bmatrix}.
+    $$
+    Xét hai trường hợp:
+    1. **Nếu $m = -1$:** $\operatorname{rank}(M_{-1} - 3I_3) = 1$, nên $m_g(3) = 3 - 1 = 2 = m_a(3)$. Hệ tương đương với phương trình duy nhất $x_1 - x_2 + x_3 = 0 \iff x_2 = x_1 + x_3$. Đặt $x_1 = s$, $x_3 = t$ ($s, t \in \mathbb{R}$), ta có $x = s(1, 1, 0) + t(0, 1, 1)$. Một cơ sở của $E(3)$ là $\{(1, 1, 0),\; (0, 1, 1)\}$.
+       *(Thử ngược: $M_{-1}(1, 1, 0)^T = (3, 3, 0)^T = 3(1, 1, 0)^T$ và $M_{-1}(0, 1, 1)^T = (0, 3, 3)^T = 3(0, 1, 1)^T$.)*
+    2. **Nếu $m \neq -1$:** $\operatorname{rank}(M_m - 3I_3) = 2$, nên $m_g(3) = 3 - 2 = 1 \lt m_a(3) = 2$. Hệ tương đương với $x_1 = 0$ và $-x_2 + x_3 = 0 \iff x = t(0, 1, 1)$ ($t \in \mathbb{R}$). Một cơ sở của $E(3)$ là $\{(0, 1, 1)\}$.
+       *(Thử ngược: $M_m(0, 1, 1)^T = (0, 3, 3)^T = 3(0, 1, 1)^T$.)*
+
+  **Kết luận:** Mọi trị riêng của $M_m$ đều có bội hình học bằng bội đại số khi và chỉ khi $m = -1$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 6.**
+
+**Đề bài.** Cho ma trận vuông $A \in M_n(\mathbb{K})$. Chứng minh các mệnh đề sau:
+- (a) Ma trận $A$ và ma trận chuyển vị $A^T$ có cùng đa thức đặc trưng và do đó có cùng tập trị riêng (kể cả bội đại số). Hãy chỉ ra bằng một ví dụ cấp $2$ rằng $A$ và $A^T$ nói chung **không** có cùng không gian riêng.
+- (b) Nếu $A$ là ma trận lũy đẳng ($A^2 = A$) thì mọi trị riêng của $A$ chỉ có thể bằng $0$ hoặc $1$.
+- (c) Nếu $A$ là ma trận lũy linh (tồn tại số nguyên dương $k$ sao cho $A^k = O$) thì trị riêng duy nhất của $A$ là $\lambda = 0$.
+
+**Gợi ý.** Câu (a) dùng tính chất $\det(M^T) = \det(M)$ và xét ma trận tam giác trên $2 \times 2$ không đối xứng. Câu (b) và (c) áp dụng Định lý 1.3 (mục 1) cho phương trình $A[v] = \lambda [v]$ với $v \neq 0$.
+
+**Lời giải.**
+- **(a)** Với mọi $\lambda \in \mathbb{K}$, vì $(A - \lambda I_n)^T = A^T - \lambda I_n^T = A^T - \lambda I_n$ và định thức bất biến qua phép chuyển vị, ta có:
+  $$P_{A^T}(\lambda) = \det(A^T - \lambda I_n) = \det\!\big((A - \lambda I_n)^T\big) = \det(A - \lambda I_n) = P_A(\lambda).$$
+  Do đó $A$ và $A^T$ có cùng đa thức đặc trưng và cùng tập trị riêng (kể cả bội đại số).
+
+  *Phản ví dụ về không gian riêng:* Xét $A = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$ và $A^T = \begin{bmatrix} 1 & 0 \\ 1 & 1 \end{bmatrix}$. Cả hai đều có trị riêng duy nhất $\lambda = 1$, nhưng:
+  - $E_A(1) = \ker\!\begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix} = \operatorname{Span}\{(1, 0)\}$;
+  - $E_{A^T}(1) = \ker\!\begin{bmatrix} 0 & 0 \\ 1 & 0 \end{bmatrix} = \operatorname{Span}\{(0, 1)\}$.
+  Rõ ràng $E_A(1) \neq E_{A^T}(1)$.
+
+- **(b)** Giả sử $\lambda \in \mathbb{K}$ là một trị riêng của $A$ ứng với vectơ riêng $v \neq 0$. Theo Định lý 1.3 (mục 1), ta có $A^2 [v] = \lambda^2 [v]$. Mặt khác, vì $A^2 = A$ nên $A^2 [v] = A[v] = \lambda [v]$. Suy ra:
+  $$\lambda^2 [v] = \lambda [v] \iff (\lambda^2 - \lambda)[v] = 0.$$
+  Vì $v \neq 0$ nên $\lambda^2 - \lambda = 0 \iff \lambda(\lambda - 1) = 0 \iff \lambda = 0$ hoặc $\lambda = 1$.
+
+- **(c)** Giả sử $\lambda \in \mathbb{K}$ là một trị riêng của $A$ ứng với vectơ riêng $v \neq 0$. Theo Định lý 1.3 (mục 1), $A^k [v] = \lambda^k [v]$. Vì $A^k = O$ nên $A^k [v] = 0$, kéo theo $\lambda^k [v] = 0$. Do $v \neq 0$ nên $\lambda^k = 0 \implies \lambda = 0$.
+  Ngoài ra, vì $A^k = O$, lấy định thức hai vế ta được $(\det A)^k = 0 \implies \det(A) = 0$, suy ra $0$ thực sự là nghiệm của phương trình đặc trưng $P_A(0) = \det(A) = 0$. Vậy $\lambda = 0$ là trị riêng duy nhất của $A$.
+
+</Exercise>
+
+## 3. Chéo hóa ma trận vuông và tự đồng cấu
+
+### 3.1. Định nghĩa chéo hóa ma trận vuông và tự đồng cấu
+
+<Definition>
+
+**Định nghĩa 3.1 (Ma trận vuông chéo hóa được).** Cho ma trận vuông $A \in M_n(\mathbb{K})$ trên trường số $\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$. Ma trận $A$ được gọi là **chéo hóa được** trên $\mathbb{K}$ nếu tồn tại một ma trận vuông $P \in M_n(\mathbb{K})$ khả nghịch ($\det(P) \neq 0$) sao cho
+$$P^{-1} A P = D$$
+là một ma trận chéo trên $\mathbb{K}$ (tức $D = \operatorname{diag}(\lambda_1, \lambda_2, \dots, \lambda_n)$). Khi đó, $P$ được gọi là **ma trận làm chéo** $A$ và $D$ được gọi là một **dạng chéo** của $A$. Nói cách khác, $A$ chéo hóa được khi và chỉ khi $A$ đồng dạng với một ma trận chéo.
+
+</Definition>
+
+<Definition>
+
+**Định nghĩa 3.2 (Tự đồng cấu chéo hóa được).** Cho $V$ là $\mathbb{K}$-không gian vectơ $n$ chiều và $f: V \to V$ là một tự đồng cấu (phép biến đổi tuyến tính) của $V$. Tự đồng cấu $f$ được gọi là **chéo hóa được** trên $\mathbb{K}$ nếu tồn tại một cơ sở $B$ của $V$ sao cho ma trận $[f]_B$ của $f$ đối với cơ sở $B$ là một ma trận chéo.
+
+</Definition>
+
+<Remark>
+
+Nếu $A = [f]_E$ là ma trận của tự đồng cấu $f: V \to V$ đối với một cơ sở $E$ nào đó của $V$, thì theo công thức đổi cơ sở (Bài 10), với mọi cơ sở $B$ của $V$ và $P = P_{E \to B}$, ta có $[f]_B = P^{-1} A P$. Do đó:
+- $f$ chéo hóa được trên $\mathbb{K}$ khi và chỉ khi ma trận $A = [f]_E$ chéo hóa được trên $\mathbb{K}$;
+- Cơ sở $B = \{v_1, v_2, \dots, v_n\}$ làm chéo $f$ (tức $[f]_B = \operatorname{diag}(\lambda_1, \dots, \lambda_n)$) khi và chỉ khi mọi vectơ $v_j \in B$ đều là vectơ riêng của $f$ ($f(v_j) = \lambda_j v_j$ với mọi $j = 1, \dots, n$).
+
+</Remark>
+
+### 3.2. Điều kiện cần và đủ để chéo hóa được
+
+<Theorem>
+
+**Định lý 3.1 (Tiêu chuẩn vectơ riêng cho sự chéo hóa).** Cho ma trận vuông $A \in M_n(\mathbb{K})$. Ma trận $A$ chéo hóa được trên $\mathbb{K}$ khi và chỉ khi $A$ có $n$ vectơ riêng độc lập tuyến tính trong $\mathbb{K}^n$.
+
+Khi đó, nếu $v_1, v_2, \dots, v_n \in \mathbb{K}^n$ là $n$ vectơ riêng độc lập tuyến tính của $A$ ứng với các trị riêng tương ứng $\lambda_1, \lambda_2, \dots, \lambda_n \in \mathbb{K}$ (không nhất thiết đôi một phân biệt), thì ma trận $P$ có cột thứ $j$ là $[v_j]$ khả nghịch và thỏa mãn
+$$P^{-1} A P = D = \begin{bmatrix} \lambda_1 & 0 & \dots & 0 \\ 0 & \lambda_2 & \dots & 0 \\ \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & \dots & \lambda_n \end{bmatrix} \quad (\text{tương đương } AP = PD).$$
+
+</Theorem>
+
+<Proof>
+
+Với ma trận vuông $P = \begin{bmatrix} [v_1] & [v_2] & \dots & [v_n] \end{bmatrix} \in M_n(\mathbb{K})$ có các cột là $[v_1], [v_2], \dots, [v_n] \in \mathbb{K}^n$ và ma trận chéo $D = \operatorname{diag}(\lambda_1, \lambda_2, \dots, \lambda_n) \in M_n(\mathbb{K})$, ta tính tích hai ma trận theo từng cột:
+$$
+A P = \begin{bmatrix} A[v_1] & A[v_2] & \dots & A[v_n] \end{bmatrix}, \qquad
+P D = \begin{bmatrix} \lambda_1 [v_1] & \lambda_2 [v_2] & \dots & \lambda_n [v_n] \end{bmatrix}.
+$$
+
+- **Chiều thuận ($\implies$):** Giả sử $A$ chéo hóa được, tức tồn tại $P \in M_n(\mathbb{K})$ khả nghịch và ma trận chéo $D = \operatorname{diag}(\lambda_1, \dots, \lambda_n)$ sao cho $P^{-1} A P = D$, hay $AP = PD$.
+  - Vì $P$ khả nghịch nên $\det(P) \neq 0$, suy ra $n$ cột $[v_1], [v_2], \dots, [v_n]$ của $P$ độc lập tuyến tính (đặc biệt $[v_j] \neq 0$ với mọi $j = 1, \dots, n$).
+  - Đồng nhất từng cột của đẳng thức $AP = PD$, ta được $A[v_j] = \lambda_j [v_j]$ với mọi $j = 1, \dots, n$.
+  - Vậy $v_1, v_2, \dots, v_n$ là $n$ vectơ riêng độc lập tuyến tính của $A$ ứng với các trị riêng tương ứng $\lambda_1, \lambda_2, \dots, \lambda_n$.
+
+- **Chiều đảo ($\impliedby$):** Giả sử $A$ có $n$ vectơ riêng độc lập tuyến tính $v_1, v_2, \dots, v_n \in \mathbb{K}^n$ ứng với các trị riêng tương ứng $\lambda_1, \lambda_2, \dots, \lambda_n \in \mathbb{K}$, tức $A[v_j] = \lambda_j [v_j]$ với mọi $j = 1, \dots, n$. Lập ma trận $P = \begin{bmatrix} [v_1] & [v_2] & \dots & [v_n] \end{bmatrix}$ và ma trận chéo $D = \operatorname{diag}(\lambda_1, \dots, \lambda_n)$.
+  - Vì $\{v_1, \dots, v_n\}$ độc lập tuyến tính trong $\mathbb{K}^n$ nên $\operatorname{rank}(P) = n$, suy ra $\det(P) \neq 0$ và $P$ khả nghịch.
+  - Theo phép nhân theo cột ở trên, $AP = PD$. Nhân hai vế bên trái với $P^{-1}$ ta thu được $P^{-1} A P = D$. Vậy $A$ chéo hóa được với ma trận làm chéo $P$ và dạng chéo $D$.
+
+</Proof>
+
+<Theorem>
+
+**Định lý 3.2 (Tiêu chuẩn chéo hóa theo bội đại số và bội hình học).** Cho ma trận vuông $A \in M_n(\mathbb{K})$ có các trị riêng đôi một phân biệt thuộc $\mathbb{K}$ là $\lambda_1, \lambda_2, \dots, \lambda_k$. Khi đó ba mệnh đề sau là tương đương:
+- (i) $A$ chéo hóa được trên $\mathbb{K}$;
+- (ii) $\sum_{i=1}^{k} \dim E(\lambda_i) = \sum_{i=1}^{k} m_g(\lambda_i) = n$ (tức $\mathbb{K}^n = E(\lambda_1) \oplus E(\lambda_2) \oplus \dots \oplus E(\lambda_k)$);
+- (iii) Đa thức đặc trưng $P_A(\lambda)$ phân tích hoàn toàn thành tích các nhân tử bậc nhất trên $\mathbb{K}$ (tức $\sum_{i=1}^{k} m_a(\lambda_i) = n$) và với mọi $i \in \{1, 2, \dots, k\}$, bội hình học bằng bội đại số:
+  $$m_g(\lambda_i) = m_a(\lambda_i) \qquad \text{(tương đương } n - \operatorname{rank}(A - \lambda_i I_n) = m_a(\lambda_i)\text{)}.$$
+
+</Theorem>
+
+<Proof>
+
+- **(i) $\implies$ (ii):** Giả sử $A$ chéo hóa được trên $\mathbb{K}$. Theo Định lý 3.1, tồn tại một cơ sở $B = \{v_1, \dots, v_n\}$ của $\mathbb{K}^n$ gồm toàn các vectơ riêng của $A$. Vì mỗi vectơ riêng đều thuộc một không gian riêng $E(\lambda_i)$ nào đó ($i \in \{1, \dots, k\}$), nên mọi vectơ của $\mathbb{K}^n$ đều biểu diễn được dưới dạng tổng các vectơ thuộc $E(\lambda_1), \dots, E(\lambda_k)$, tức là $\mathbb{K}^n = E(\lambda_1) + \dots + E(\lambda_k)$. Kết hợp với Mệnh đề 2.1 (Phần A) về tổng trực tiếp của các không gian riêng ứng với trị riêng phân biệt, ta có $\mathbb{K}^n = E(\lambda_1) \oplus \dots \oplus E(\lambda_k)$, suy ra $\sum_{i=1}^{k} \dim E(\lambda_i) = n$.
+
+- **(ii) $\implies$ (iii):** Với mỗi trị riêng $\lambda_i$ ($i = 1, \dots, k$), theo Định lý 2.3 (Phần A) ta luôn có $m_g(\lambda_i) \le m_a(\lambda_i)$. Mặt khác, tổng số bội của các nghiệm thuộc $\mathbb{K}$ của đa thức bậc $n$ là $P_A(\lambda)$ không vượt quá $n$, nên:
+  $$n = \sum_{i=1}^{k} m_g(\lambda_i) \le \sum_{i=1}^{k} m_a(\lambda_i) \le n.$$
+  Do hai vế đều bằng $n$, mọi dấu bất đẳng thức đều phải trở thành dấu bằng:
+  $$\sum_{i=1}^{k} m_a(\lambda_i) = n \qquad \text{và} \qquad m_g(\lambda_i) = m_a(\lambda_i) \quad \forall i = 1, 2, \dots, k.$$
+  Đẳng thức $\sum_{i=1}^{k} m_a(\lambda_i) = n$ chứng tỏ $P_A(\lambda) = (-1)^n \prod_{i=1}^{k} (\lambda - \lambda_i)^{m_a(\lambda_i)}$ phân tích hoàn toàn thành tích các nhân tử bậc nhất trên $\mathbb{K}$.
+
+- **(iii) $\implies$ (i):** Với mỗi $i \in \{1, \dots, k\}$, chọn một cơ sở $B_i$ của không gian riêng $E(\lambda_i)$ gồm đúng $m_g(\lambda_i) = m_a(\lambda_i)$ vectơ riêng. Theo Mệnh đề 2.1 (Phần A), vì các trị riêng $\lambda_1, \dots, \lambda_k$ đôi một phân biệt nên hợp $B = B_1 \cup B_2 \cup \dots \cup B_k$ là một họ vectơ riêng độc lập tuyến tính. Số vectơ của $B$ là
+  $$|B| = \sum_{i=1}^{k} |B_i| = \sum_{i=1}^{k} m_g(\lambda_i) = \sum_{i=1}^{k} m_a(\lambda_i) = n.$$
+  Vậy $A$ có $n$ vectơ riêng độc lập tuyến tính; theo Định lý 3.1, $A$ chéo hóa được trên $\mathbb{K}$.
+
+</Proof>
+
+<Theorem>
+
+**Hệ quả 3.1 (Điều kiện đủ: $n$ trị riêng phân biệt).** Nếu ma trận vuông $A \in M_n(\mathbb{K})$ có đủ $n$ trị riêng đôi một phân biệt thuộc $\mathbb{K}$ thì $A$ chéo hóa được trên $\mathbb{K}$.
+
+</Theorem>
+
+<Proof>
+
+Gọi $\lambda_1, \lambda_2, \dots, \lambda_n \in \mathbb{K}$ là $n$ trị riêng đôi một phân biệt của $A$. Với mỗi $i \in \{1, \dots, n\}$, chọn một vectơ riêng $v_i \in E(\lambda_i) \setminus \{0\}$. Theo Định lý 1.2 (Phần A), họ $\{v_1, v_2, \dots, v_n\}$ độc lập tuyến tính. Do đó $A$ có $n$ vectơ riêng độc lập tuyến tính, và theo Định lý 3.1 thì $A$ chéo hóa được trên $\mathbb{K}$.
+
+</Proof>
+
+<Remark>
+
+**Chú ý quan trọng về Hệ quả 3.1 và tính không duy nhất của $(P, D)$:**
+1. **Chiều đảo của Hệ quả 3.1 là sai:** Một ma trận vẫn có thể chéo hóa được khi có trị riêng bội, miễn là với mọi trị riêng bội ta đều có $m_g(\lambda_i) = m_a(\lambda_i)$ (chẳng hạn ma trận đơn vị $I_n$ có một trị riêng duy nhất $\lambda = 1$ bội $n$ với $m_g(1) = n = m_a(1)$, hay Ví dụ 3.1 dưới đây).
+2. **Thuật toán 4 bước chéo hóa ma trận vuông $A \in M_n(\mathbb{K})$:**
+   - **Bước 1 (Giải phương trình đặc trưng):** Tính $P_A(\lambda) = \det(A - \lambda I_n)$ và giải $P_A(\lambda) = 0$ trên $\mathbb{K}$ để tìm các trị riêng phân biệt $\lambda_1, \dots, \lambda_k$ cùng bội đại số $m_a(\lambda_i)$. Nếu $\sum_{i=1}^{k} m_a(\lambda_i) \lt n$ (tức còn nhân tử bất khả quy bậc $\ge 2$ trên $\mathbb{K}$), kết luận ngay $A$ **không chéo hóa được** trên $\mathbb{K}$ và dừng lại.
+   - **Bước 2 (Tìm cơ sở các không gian riêng):** Với từng trị riêng $\lambda_i$, giải hệ thuần nhất $(A - \lambda_i I_n)[x] = 0$ để tìm một hệ nghiệm cơ bản $B_i$ của $E(\lambda_i)$ và bội hình học $m_g(\lambda_i) = |B_i|$. Nếu tồn tại ít nhất một $\lambda_i$ có $m_g(\lambda_i) \lt m_a(\lambda_i)$, kết luận ngay $A$ **không chéo hóa được** và dừng lại.
+   - **Bước 3 (Lập ma trận làm chéo $P$ và dạng chéo $D$):** Khi $m_g(\lambda_i) = m_a(\lambda_i)$ với mọi $i$, ghép tất cả $n$ vectơ riêng từ $B_1, \dots, B_k$ thành $n$ cột của ma trận $P$ và đặt các trị riêng tương ứng (đúng theo thứ tự cột của $P$) lên đường chéo chính của ma trận chéo $D$.
+   - **Bước 4 (Kiểm chứng ngược):** Kiểm tra $\det(P) \neq 0$ và đẳng thức $AP = PD$ (nhanh hơn nhiều so với việc phải tính $P^{-1}$ chỉ để kiểm tra).
+3. **Tính không duy nhất của cặp $(P, D)$:** Ma trận $P$ và ma trận $D$ không duy nhất — ta có thể hoán đổi thứ tự các cột của $P$ (miễn hoán đổi đồng thời thứ tự các trị riêng tương ứng trên đường chéo chính của $D$), hoặc thay cơ sở $B_i$ bằng bất kỳ cơ sở khác nào của $E(\lambda_i)$ (chẳng hạn nhân một cột của $P$ với hằng số khác $0$).
+
+</Remark>
+
+### 3.3. Các ví dụ chéo hóa và trường hợp không chéo hóa được
+
+<Example>
+
+**Ví dụ 3.1 (Chéo hóa ma trận có trị riêng bội — ví dụ trên slide gốc).**
+
+**Đề bài.** Chéo hóa ma trận vuông cấp $3$ sau trên $\mathbb{R}$ (nếu được):
+$$A = \begin{bmatrix} 1 & 3 & 3 \\ -3 & -5 & -3 \\ 3 & 3 & 1 \end{bmatrix}.$$
+
+**Lời giải.**
+
+**Bước 1 (Giải phương trình đặc trưng).** Tính $P_A(\lambda) = \det(A - \lambda I_3)$ bằng cách lấy $d_1 \to d_1 + d_2$ (hoặc $c_3 \to c_3 - c_2$):
+$$
+\begin{aligned}
+P_A(\lambda) &= \begin{vmatrix} 1 - \lambda & 3 & 3 \\ -3 & -5 - \lambda & -3 \\ 3 & 3 & 1 - \lambda \end{vmatrix}
+\overset{d_1 \to d_1 + d_2}{=} \begin{vmatrix} -2 - \lambda & -2 - \lambda & 0 \\ -3 & -5 - \lambda & -3 \\ 3 & 3 & 1 - \lambda \end{vmatrix} \\
+&= (-2 - \lambda)\begin{vmatrix} 1 & 1 & 0 \\ -3 & -5 - \lambda & -3 \\ 3 & 3 & 1 - \lambda \end{vmatrix}
+\overset{c_2 \to c_2 - c_1}{=} -(\lambda + 2)\begin{vmatrix} 1 & 0 & 0 \\ -3 & -2 - \lambda & -3 \\ 3 & 0 & 1 - \lambda \end{vmatrix} \\
+&= -(\lambda + 2)(-2 - \lambda)(1 - \lambda) = -(\lambda - 1)(\lambda + 2)^2.
+\end{aligned}
+$$
+Giải $P_A(\lambda) = 0$ ta thu được hai trị riêng thực:
+- $\lambda_1 = 1$ với bội đại số $m_a(1) = 1$;
+- $\lambda_2 = -2$ với bội đại số $m_a(-2) = 2$.
+
+*(Kiểm tra Viète: $1 + (-2) + (-2) = -3 = \operatorname{tr}(A)$ và $1 \cdot (-2)^2 = 4 = \det(A)$; tổng bội đại số $1 + 2 = 3 = n$.)*
+
+**Bước 2 (Tìm cơ sở các không gian riêng).**
+- **Với $\lambda_1 = 1$:** Giải hệ $(A - I_3)[x] = 0$:
+  $$
+  \begin{bmatrix} 0 & 3 & 3 \\ -3 & -6 & -3 \\ 3 & 3 & 0 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix}
+  \iff \left\{
+  \begin{aligned}
+  x_2 + x_3 &= 0, \\
+  x_1 + 2x_2 + x_3 &= 0, \\
+  x_1 + x_2 &= 0
+  \end{aligned}
+  \right.
+  \iff \left\{
+  \begin{aligned}
+  x_1 &= a, \\
+  x_2 &= -a, \\
+  x_3 &= a
+  \end{aligned}
+  \right. \quad (a \in \mathbb{R}).
+  $$
+  Không gian riêng $E(1)$ có một cơ sở là $\{v_1 = (1, -1, 1)\}$ và $m_g(1) = 1 = m_a(1)$.
+
+- **Với $\lambda_2 = -2$:** Giải hệ $(A + 2I_3)[x] = 0$:
+  $$
+  \begin{bmatrix} 3 & 3 & 3 \\ -3 & -3 & -3 \\ 3 & 3 & 3 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix}
+  \iff x_1 + x_2 + x_3 = 0
+  \iff \left\{
+  \begin{aligned}
+  x_1 &= a, \\
+  x_2 &= b, \\
+  x_3 &= -a - b
+  \end{aligned}
+  \right. \quad (a, b \in \mathbb{R}).
+  $$
+  Không gian riêng $E(-2)$ có một cơ sở là $\{v_2 = (1, 0, -1),\; v_3 = (0, 1, -1)\}$ và $m_g(-2) = 2 = m_a(-2)$.
+
+**Bước 3 (Lập $P$ và $D$).** Vì $m_g(1) = m_a(1) = 1$ và $m_g(-2) = m_a(-2) = 2$, ma trận $A$ **chéo hóa được** trên $\mathbb{R}$. Ghép $\{v_1, v_2, v_3\}$ thành ba cột của $P$, ta nhận được:
+$$
+D = \begin{bmatrix} 1 & 0 & 0 \\ 0 & -2 & 0 \\ 0 & 0 & -2 \end{bmatrix}, \qquad
+P = \begin{bmatrix} 1 & 1 & 0 \\ -1 & 0 & 1 \\ 1 & -1 & -1 \end{bmatrix}.
+$$
+*(Chú ý: như slide gốc minh họa, nếu hoán đổi thứ tự ba vectơ cơ sở $v_1, v_2, v_3$, ta còn có các cặp $(D, P)$ hợp lệ khác như $D_2 = \operatorname{diag}(-2, -2, 1)$ với $P_2 = \begin{bmatrix} 0 & 1 & 1 \\ 1 & 0 & -1 \\ -1 & -1 & 1 \end{bmatrix}$, hoặc $D_3 = \operatorname{diag}(-2, 1, -2)$ với $P_3 = \begin{bmatrix} 1 & 1 & 0 \\ 0 & -1 & 1 \\ -1 & 1 & -1 \end{bmatrix}$.)*
+
+**Bước 4 (Kiểm chứng ngược).** Tính định thức của $P$:
+$$\det(P) = 1(0 + 1) - 1(1 - 1) + 0 = 1 \neq 0.$$
+Kiểm tra $AP = PD$:
+$$AP = \begin{bmatrix} 1 & 3 & 3 \\ -3 & -5 & -3 \\ 3 & 3 & 1 \end{bmatrix} \begin{bmatrix} 1 & 1 & 0 \\ -1 & 0 & 1 \\ 1 & -1 & -1 \end{bmatrix} = \begin{bmatrix} 1 & -2 & 0 \\ -1 & 0 & -2 \\ 1 & 2 & 2 \end{bmatrix} = \begin{bmatrix} 1 & 1 & 0 \\ -1 & 0 & 1 \\ 1 & -1 & -1 \end{bmatrix} \begin{bmatrix} 1 & 0 & 0 \\ 0 & -2 & 0 \\ 0 & 0 & -2 \end{bmatrix} = PD.$$
+Vậy $P^{-1} A P = D$.
+
+</Example>
+
+<Example>
+
+**Ví dụ 3.2 (Hai lý do khiến một ma trận không chéo hóa được).**
+
+**Đề bài.** Xét tính chéo hóa được của hai ma trận đã khảo sát ở Phần A:
+1. $A = \begin{bmatrix} 2 & 1 & 0 \\ 0 & 1 & -1 \\ 0 & 2 & 4 \end{bmatrix}$ trên $\mathbb{R}$ (và trên $\mathbb{C}$);
+2. $B = \begin{bmatrix} 2 & -1 \\ 1 & 2 \end{bmatrix}$ trên $\mathbb{R}$ và trên $\mathbb{C}$.
+
+**Lời giải.**
+1. Từ Ví dụ 2.1 (Phần A), $P_A(\lambda) = -(\lambda - 2)^2(\lambda - 3)$ phân tích hoàn toàn thành nhân tử bậc nhất trên $\mathbb{R}$ (và trên $\mathbb{C}$) với $\lambda_1 = 2$ ($m_a(2) = 2$) và $\lambda_2 = 3$ ($m_a(3) = 1$). Tuy nhiên, khi giải hệ $(A - 2I_3)[x] = 0$, ta thu được $E(2) = \operatorname{Span}\{(1, 0, 0)\}$, nên
+   $$m_g(2) = 1 \lt m_a(2) = 2.$$
+   Tổng bội hình học là $m_g(2) + m_g(3) = 1 + 1 = 2 \lt 3$. Theo Định lý 3.2, $A$ **không chéo hóa được** cả trên $\mathbb{R}$ lẫn trên $\mathbb{C}$.
+
+2. Từ Ví dụ 2.2 (Phần A), $P_B(\lambda) = \lambda^2 - 4\lambda + 5$:
+   - **Trên $\mathbb{R}$:** Phương trình đặc trưng vô nghiệm thực (tổng bội đại số các trị riêng thực bằng $0 \lt 2$), nên theo Định lý 3.2, $B$ **không chéo hóa được trên $\mathbb{R}$**.
+   - **Trên $\mathbb{C}$:** $B$ có hai trị riêng phức phân biệt là $\lambda_1 = 2 + i$ và $\lambda_2 = 2 - i$ ứng với hai vectơ riêng độc lập tuyến tính $v_1 = (1, -i)$ và $v_2 = (1, i)$. Theo Hệ quả 3.1, $B$ **chéo hóa được trên $\mathbb{C}$** với:
+     $$P = \begin{bmatrix} 1 & 1 \\ -i & i \end{bmatrix}, \qquad D = \begin{bmatrix} 2 + i & 0 \\ 0 & 2 - i \end{bmatrix}, \qquad \det(P) = 2i \neq 0, \qquad P^{-1} B P = D.$$
+
+</Example>
+
+### 3.4. Ứng dụng chéo hóa để tính lũy thừa $A^k$ và đa thức ma trận
+
+<Theorem>
+
+**Định lý 3.3 (Tính lũy thừa, đa thức và nghịch đảo của ma trận chéo hóa được).** Giả sử ma trận vuông $A \in M_n(\mathbb{K})$ chéo hóa được với $P^{-1} A P = D = \operatorname{diag}(\lambda_1, \lambda_2, \dots, \lambda_n)$ (tức $A = P D P^{-1}$). Khi đó:
+1. Với mọi số nguyên không âm $k \ge 0$:
+   $$A^k = P D^k P^{-1} = P \begin{bmatrix} \lambda_1^k & 0 & \dots & 0 \\ 0 & \lambda_2^k & \dots & 0 \\ \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & \dots & \lambda_n^k \end{bmatrix} P^{-1}.$$
+2. Với mọi đa thức $q(t) = c_0 + c_1 t + \dots + c_m t^m \in \mathbb{K}[t]$:
+   $$q(A) = P\, q(D)\, P^{-1} = P \operatorname{diag}\big(q(\lambda_1), q(\lambda_2), \dots, q(\lambda_n)\big) P^{-1}.$$
+3. Nếu mọi trị riêng $\lambda_1, \dots, \lambda_n$ đều khác $0$ thì $A$ khả nghịch và với mọi số nguyên âm $-k$ ($k \ge 1$), ta cũng có $A^{-k} = P D^{-k} P^{-1} = P \operatorname{diag}(\lambda_1^{-k}, \dots, \lambda_n^{-k}) P^{-1}$.
+
+</Theorem>
+
+<Proof>
+
+1. Chứng minh bằng quy nạp theo $k \ge 0$:
+   - Với $k = 0$: $A^0 = I_n = P I_n P^{-1} = P D^0 P^{-1}$.
+   - Giả sử $A^{k-1} = P D^{k-1} P^{-1}$ ($k \ge 1$). Khi đó:
+     $$A^k = A^{k-1} A = (P D^{k-1} P^{-1})(P D P^{-1}) = P D^{k-1} (P^{-1} P) D P^{-1} = P D^k P^{-1}.$$
+   Mặt khác, tích của hai ma trận chéo chính là ma trận chéo có các phần tử đường chéo bằng tích từng cặp phần tử tương ứng, nên bằng quy nạp suy ra $D^k = \operatorname{diag}(\lambda_1^k, \dots, \lambda_n^k)$.
+2. Nhờ mục (1) và tính phân phối của phép nhân ma trận:
+   $$q(A) = \sum_{r=0}^{m} c_r A^r = \sum_{r=0}^{m} c_r P D^r P^{-1} = P \left(\sum_{r=0}^{m} c_r D^r\right) P^{-1} = P\, q(D)\, P^{-1}.$$
+3. Nếu $\lambda_i \neq 0$ với mọi $i$ thì $\det(A) = \det(D) = \prod_{i=1}^{n} \lambda_i \neq 0$, nên $A$ và $D$ cùng khả nghịch với $D^{-1} = \operatorname{diag}(\lambda_1^{-1}, \dots, \lambda_n^{-1})$. Từ $A = P D P^{-1}$ suy ra $A^{-1} = (P D P^{-1})^{-1} = P D^{-1} P^{-1}$; lặp lại $k$ lần cho ngay $A^{-k} = P D^{-k} P^{-1}$.
+
+</Proof>
+
+<Example>
+
+**Ví dụ 3.3 (Tính $A^k$ bằng chéo hóa cho ma trận trên slide gốc).**
+
+**Đề bài.** Sử dụng kết quả chéo hóa ở Ví dụ 3.1, hãy tính $A^k$ ($k \in \mathbb{N}$) của ma trận
+$$A = \begin{bmatrix} 1 & 3 & 3 \\ -3 & -5 & -3 \\ 3 & 3 & 1 \end{bmatrix}$$
+và kiểm chứng kết quả tại $k = 1$ và $k = 2$.
+
+**Lời giải.**
+
+**Bước 1 (Tìm $P^{-1}$).** Từ Ví dụ 3.1 ta có $A = P D P^{-1}$ với $P = \begin{bmatrix} 1 & 1 & 0 \\ -1 & 0 & 1 \\ 1 & -1 & -1 \end{bmatrix}$ và $D = \begin{bmatrix} 1 & 0 & 0 \\ 0 & -2 & 0 \\ 0 & 0 & -2 \end{bmatrix}$. Tìm $P^{-1}$ bằng Gauss–Jordan trên $[P \mid I_3]$:
+$$
+\begin{aligned}
+\left[\begin{array}{ccc|ccc}
+1 & 1 & 0 & 1 & 0 & 0 \\
+-1 & 0 & 1 & 0 & 1 & 0 \\
+1 & -1 & -1 & 0 & 0 & 1
+\end{array}\right]
+&\xrightarrow{\substack{d_2 \to d_2 + d_1 \\ d_3 \to d_3 - d_1}}
+\left[\begin{array}{ccc|ccc}
+1 & 1 & 0 & 1 & 0 & 0 \\
+0 & 1 & 1 & 1 & 1 & 0 \\
+0 & -2 & -1 & -1 & 0 & 1
+\end{array}\right]
+\xrightarrow{\substack{d_1 \to d_1 - d_2 \\ d_3 \to d_3 + 2d_2}}
+\left[\begin{array}{ccc|ccc}
+1 & 0 & -1 & 0 & -1 & 0 \\
+0 & 1 & 1 & 1 & 1 & 0 \\
+0 & 0 & 1 & 1 & 2 & 1
+\end{array}\right] \\
+&\xrightarrow{\substack{d_1 \to d_1 + d_3 \\ d_2 \to d_2 - d_3}}
+\left[\begin{array}{ccc|ccc}
+1 & 0 & 0 & 1 & 1 & 1 \\
+0 & 1 & 0 & 0 & -1 & -1 \\
+0 & 0 & 1 & 1 & 2 & 1
+\end{array}\right].
+\end{aligned}
+$$
+Suy ra $P^{-1} = \begin{bmatrix} 1 & 1 & 1 \\ 0 & -1 & -1 \\ 1 & 2 & 1 \end{bmatrix}$ *(kiểm tra nhanh: $P P^{-1} = I_3$)*.
+
+**Bước 2 (Tính $A^k = P D^k P^{-1}$).** Với mọi $k \in \mathbb{N}$:
+$$
+\begin{aligned}
+A^k = P D^k P^{-1} &= \begin{bmatrix} 1 & 1 & 0 \\ -1 & 0 & 1 \\ 1 & -1 & -1 \end{bmatrix} \begin{bmatrix} 1 & 0 & 0 \\ 0 & (-2)^k & 0 \\ 0 & 0 & (-2)^k \end{bmatrix} \begin{bmatrix} 1 & 1 & 1 \\ 0 & -1 & -1 \\ 1 & 2 & 1 \end{bmatrix} \\
+&= \begin{bmatrix} 1 & (-2)^k & 0 \\ -1 & 0 & (-2)^k \\ 1 & -(-2)^k & -(-2)^k \end{bmatrix} \begin{bmatrix} 1 & 1 & 1 \\ 0 & -1 & -1 \\ 1 & 2 & 1 \end{bmatrix} \\
+&= \begin{bmatrix} 1 & 1 - (-2)^k & 1 - (-2)^k \\ (-2)^k - 1 & 2(-2)^k - 1 & (-2)^k - 1 \\ 1 - (-2)^k & 1 - (-2)^k & 1 \end{bmatrix}.
+\end{aligned}
+$$
+
+**Bước 3 (Kiểm chứng).**
+- Tại $k = 1$: công thức cho $\begin{bmatrix} 1 & 3 & 3 \\ -3 & -5 & -3 \\ 3 & 3 & 1 \end{bmatrix} = A$.
+- Tại $k = 2$: công thức cho $\begin{bmatrix} 1 & -3 & -3 \\ 3 & 7 & 3 \\ -3 & -3 & 1 \end{bmatrix}$, khớp chính xác với phép nhân trực tiếp $A^2 = \begin{bmatrix} 1 & 3 & 3 \\ -3 & -5 & -3 \\ 3 & 3 & 1 \end{bmatrix}^2 = \begin{bmatrix} 1 & -3 & -3 \\ 3 & 7 & 3 \\ -3 & -3 & 1 \end{bmatrix}$.
+
+</Example>
+
+## 4. Bài tập chéo hóa
+
+<Exercise>
+
+**Bài tập 1.**
+
+**Đề bài.** Cho ma trận vuông cấp $2$:
+$$A = \begin{bmatrix} 5 & -6 \\ 2 & -2 \end{bmatrix}.$$
+- (a) Chéo hóa ma trận $A$ trên $\mathbb{R}$ (tìm ma trận làm chéo $P$ và dạng chéo $D$), đồng thời kiểm chứng $\det(P) \neq 0$ và $AP = PD$.
+- (b) Sử dụng kết quả câu (a), tính $A^k$ với mọi $k \in \mathbb{N}$ và tính cụ thể $A^{10}$.
+
+**Gợi ý.** Tìm đa thức đặc trưng $P_A(\lambda) = \lambda^2 - \operatorname{tr}(A)\lambda + \det(A)$, tìm hai vectơ riêng có tọa độ nguyên để lập $P$, rồi tính $P^{-1}$ theo công thức ma trận $2 \times 2$ và áp dụng $A^k = P D^k P^{-1}$.
+
+**Lời giải.**
+- **(a)** Đa thức đặc trưng của $A$:
+  $$P_A(\lambda) = \begin{vmatrix} 5 - \lambda & -6 \\ 2 & -2 - \lambda \end{vmatrix} = (5 - \lambda)(-2 - \lambda) + 12 = \lambda^2 - 3\lambda + 2 = (\lambda - 1)(\lambda - 2).$$
+  Ma trận $A$ có hai trị riêng thực phân biệt là $\lambda_1 = 1$ và $\lambda_2 = 2$, nên theo Hệ quả 3.1, $A$ chéo hóa được trên $\mathbb{R}$.
+  - *Với $\lambda_1 = 1$:* Giải $(A - I_2)[x] = 0$:
+    $$\begin{bmatrix} 4 & -6 \\ 2 & -3 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix} \iff 2x_1 - 3x_2 = 0.$$
+    Chọn $v_1 = (3, 2)$ là một vectơ riêng ứng với $\lambda_1 = 1$.
+  - *Với $\lambda_2 = 2$:* Giải $(A - 2I_2)[x] = 0$:
+    $$\begin{bmatrix} 3 & -6 \\ 2 & -4 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix} \iff x_1 - 2x_2 = 0.$$
+    Chọn $v_2 = (2, 1)$ là một vectơ riêng ứng với $\lambda_2 = 2$.
+
+  Lập ma trận làm chéo $P$ và dạng chéo $D$:
+  $$P = \begin{bmatrix} 3 & 2 \\ 2 & 1 \end{bmatrix}, \qquad D = \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}.$$
+  *Kiểm chứng:* $\det(P) = 3 \cdot 1 - 2 \cdot 2 = -1 \neq 0$, và
+  $$AP = \begin{bmatrix} 5 & -6 \\ 2 & -2 \end{bmatrix} \begin{bmatrix} 3 & 2 \\ 2 & 1 \end{bmatrix} = \begin{bmatrix} 3 & 4 \\ 2 & 2 \end{bmatrix} = \begin{bmatrix} 3 & 2 \\ 2 & 1 \end{bmatrix} \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix} = PD.$$
+
+- **(b)** Vì $\det(P) = -1$, ma trận nghịch đảo của $P$ là:
+  $$P^{-1} = \frac{1}{-1} \begin{bmatrix} 1 & -2 \\ -2 & 3 \end{bmatrix} = \begin{bmatrix} -1 & 2 \\ 2 & -3 \end{bmatrix}.$$
+  Theo Định lý 3.3, với mọi $k \in \mathbb{N}$:
+  $$
+  \begin{aligned}
+  A^k = P D^k P^{-1} &= \begin{bmatrix} 3 & 2 \\ 2 & 1 \end{bmatrix} \begin{bmatrix} 1 & 0 \\ 0 & 2^k \end{bmatrix} \begin{bmatrix} -1 & 2 \\ 2 & -3 \end{bmatrix}
+  = \begin{bmatrix} 3 & 2^{k+1} \\ 2 & 2^k \end{bmatrix} \begin{bmatrix} -1 & 2 \\ 2 & -3 \end{bmatrix} \\
+  &= \begin{bmatrix} 2^{k+2} - 3 & 6 - 6 \cdot 2^k \\ 2^{k+1} - 2 & 4 - 3 \cdot 2^k \end{bmatrix}.
+  \end{aligned}
+  $$
+  *(Kiểm tra tại $k = 0$: $A^0 = I_2$; tại $k = 1$: $A^1 = \begin{bmatrix} 5 & -6 \\ 2 & -2 \end{bmatrix} = A$; tại $k = 2$: $A^2 = \begin{bmatrix} 13 & -18 \\ 6 & -8 \end{bmatrix}$, khớp hoàn toàn.)*
+
+  Thay $k = 10$ (với $2^{10} = 1024$):
+  $$A^{10} = \begin{bmatrix} 4 \cdot 1024 - 3 & 6 - 6 \cdot 1024 \\ 2 \cdot 1024 - 2 & 4 - 3 \cdot 1024 \end{bmatrix} = \begin{bmatrix} 4093 & -6138 \\ 2046 & -3068 \end{bmatrix}.$$
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 2.**
+
+**Đề bài.** Chéo hóa ma trận vuông cấp $3$ sau trên $\mathbb{R}$:
+$$A = \begin{bmatrix} -2 & 2 & 1 \\ -1 & 1 & 1 \\ -4 & 2 & 3 \end{bmatrix}.$$
+Tìm $P$, $D$ thỏa mãn $P^{-1} A P = D$ và kiểm chứng $\det(P) \neq 0$, $AP = PD$.
+
+**Gợi ý.** Khai triển $P_A(\lambda) = \det(A - \lambda I_3)$ (lấy $d_3 \to d_3 - 2d_1$ trước để tạo số $0$ ở cột $1$), giải ra $3$ trị riêng phân biệt rồi tìm vectơ riêng cho từng trị riêng.
+
+**Lời giải.**
+
+**Bước 1 (Tìm đa thức đặc trưng và trị riêng).** Thực hiện $d_3 \to d_3 - 2d_1$ trong $\det(A - \lambda I_3)$:
+$$
+\begin{aligned}
+P_A(\lambda) &= \begin{vmatrix} -2 - \lambda & 2 & 1 \\ -1 & 1 - \lambda & 1 \\ -4 & 2 & 3 - \lambda \end{vmatrix}
+= \begin{vmatrix} -2 - \lambda & 2 & 1 \\ -1 & 1 - \lambda & 1 \\ 2\lambda & -2 & 1 - \lambda \end{vmatrix} \\
+&= (-2 - \lambda)\big((1 - \lambda)^2 + 2\big) - 2\big(-(1 - \lambda) - 2\lambda\big) + 1\big(2 - 2\lambda(1 - \lambda)\big) \\
+&= (-2 - \lambda)(\lambda^2 - 2\lambda + 3) + 2(\lambda + 1) + (2\lambda^2 - 2\lambda + 2) \\
+&= (-\lambda^3 + 2\lambda^2 - 3\lambda - 2\lambda^2 + 4\lambda - 6) + (2\lambda^2 + 4) \\
+&= -\lambda^3 + 2\lambda^2 + \lambda - 2 = -(\lambda - 2)(\lambda^2 - 1) = -(\lambda + 1)(\lambda - 1)(\lambda - 2).
+\end{aligned}
+$$
+Ma trận $A$ có ba trị riêng thực đôi một phân biệt: $\lambda_1 = -1$, $\lambda_2 = 1$, $\lambda_3 = 2$. *(Kiểm tra Viète: $-1 + 1 + 2 = 2 = \operatorname{tr}(A)$ và $(-1)(1)(2) = -2 = \det(A)$.)* Theo Hệ quả 3.1, $A$ chéo hóa được trên $\mathbb{R}$.
+
+**Bước 2 (Tìm cơ sở các không gian riêng).**
+- **Với $\lambda_1 = -1$:** Đưa $A + I_3$ về bậc thang:
+  $$
+  \begin{bmatrix} -1 & 2 & 1 \\ -1 & 2 & 1 \\ -4 & 2 & 4 \end{bmatrix}
+  \xrightarrow{\substack{d_2 \to d_2 - d_1 \\ d_3 \to d_3 - 4d_1}}
+  \begin{bmatrix} -1 & 2 & 1 \\ 0 & 0 & 0 \\ 0 & -6 & 0 \end{bmatrix}
+  \iff x_2 = 0,\; x_1 = x_3.
+  $$
+  Chọn $v_1 = (1, 0, 1) \in E(-1)$.
+
+- **Với $\lambda_2 = 1$:** Đưa $A - I_3$ về bậc thang:
+  $$
+  \begin{bmatrix} -3 & 2 & 1 \\ -1 & 0 & 1 \\ -4 & 2 & 2 \end{bmatrix}
+  \xrightarrow{\substack{d_1 \leftrightarrow d_2 \\ d_2 \to d_2 - 3d_1 \\ d_3 \to d_3 - 4d_1}}
+  \begin{bmatrix} -1 & 0 & 1 \\ 0 & 2 & -2 \\ 0 & 2 & -2 \end{bmatrix}
+  \iff x_1 = x_3,\; x_2 = x_3.
+  $$
+  Chọn $v_2 = (1, 1, 1) \in E(1)$.
+
+- **Với $\lambda_3 = 2$:** Đưa $A - 2I_3$ về bậc thang:
+  $$
+  \begin{bmatrix} -4 & 2 & 1 \\ -1 & -1 & 1 \\ -4 & 2 & 1 \end{bmatrix}
+  \xrightarrow{\substack{d_3 \to d_3 - d_1 \\ d_1 \leftrightarrow d_2 \\ d_2 \to d_2 - 4d_1}}
+  \begin{bmatrix} -1 & -1 & 1 \\ 0 & 6 & -3 \\ 0 & 0 & 0 \end{bmatrix}
+  \iff x_3 = 2x_2,\; x_1 = -x_2 + x_3 = x_2.
+  $$
+  Chọn $v_3 = (1, 1, 2) \in E(2)$.
+
+**Bước 3 (Lập $P$, $D$ và kiểm chứng ngược).**
+$$
+P = \begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & 1 \\ 1 & 1 & 2 \end{bmatrix}, \qquad
+D = \begin{bmatrix} -1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 2 \end{bmatrix}.
+$$
+*Kiểm chứng:*
+- $\det(P) = 1(2 - 1) - 1(0 - 1) + 1(0 - 1) = 1 \neq 0$ (nên $P$ khả nghịch);
+- $AP = \begin{bmatrix} -2 & 2 & 1 \\ -1 & 1 & 1 \\ -4 & 2 & 3 \end{bmatrix} \begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & 1 \\ 1 & 1 & 2 \end{bmatrix} = \begin{bmatrix} -1 & 1 & 2 \\ 0 & 1 & 2 \\ -1 & 1 & 4 \end{bmatrix} = \begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & 1 \\ 1 & 1 & 2 \end{bmatrix} \begin{bmatrix} -1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 2 \end{bmatrix} = PD$.
+
+Vậy $P^{-1} A P = D$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 3.**
+
+**Đề bài.** Xét tính chéo hóa được trên $\mathbb{R}$ và tìm ma trận làm chéo $P$ cùng dạng chéo $D$ (nếu chéo hóa được) đối với hai ma trận sau:
+- (a) $A_1 = \begin{bmatrix} -5 & 8 & 4 \\ -4 & 7 & 4 \\ 0 & 0 & -1 \end{bmatrix}$;
+- (b) $A_2 = \begin{bmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 2 & -5 & 4 \end{bmatrix}$.
+
+**Gợi ý.** Với mỗi ma trận, tìm các trị riêng cùng bội đại số, rồi so sánh bội hình học $m_g(\lambda) = 3 - \operatorname{rank}(A - \lambda I_3)$ với bội đại số $m_a(\lambda)$ tại trị riêng bội $2$ theo Định lý 3.2.
+
+**Lời giải.**
+
+- **(a) Xét $A_1 = \begin{bmatrix} -5 & 8 & 4 \\ -4 & 7 & 4 \\ 0 & 0 & -1 \end{bmatrix}$:**
+  - *Đa thức đặc trưng và trị riêng:* Khai triển theo dòng $3$:
+    $$
+    \begin{aligned}
+    P_{A_1}(\lambda) &= (-1 - \lambda)\begin{vmatrix} -5 - \lambda & 8 \\ -4 & 7 - \lambda \end{vmatrix}
+    = -(\lambda + 1)\big((-5 - \lambda)(7 - \lambda) + 32\big) \\
+    &= -(\lambda + 1)(\lambda^2 - 2\lambda - 3) = -(\lambda + 1)^2(\lambda - 3).
+    \end{aligned}
+    $$
+    Ma trận $A_1$ có hai trị riêng thực: $\lambda_1 = 3$ ($m_a(3) = 1$) và $\lambda_2 = -1$ ($m_a(-1) = 2$).
+  - *Với $\lambda_1 = 3$:* Giải $(A_1 - 3I_3)[x] = 0$:
+    $$
+    \begin{bmatrix} -8 & 8 & 4 \\ -4 & 4 & 4 \\ 0 & 0 & -4 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix}
+    \iff x_3 = 0,\; x_1 = x_2.
+    $$
+    Cơ sở của $E(3)$ là $\{v_1 = (1, 1, 0)\}$ và $m_g(3) = 1 = m_a(3)$.
+  - *Với $\lambda_2 = -1$:* Giải $(A_1 + I_3)[x] = 0$:
+    $$
+    \begin{bmatrix} -4 & 8 & 4 \\ -4 & 8 & 4 \\ 0 & 0 & 0 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix}
+    \iff x_1 - 2x_2 - x_3 = 0 \iff x_1 = 2s + t,\; x_2 = s,\; x_3 = t \quad (s, t \in \mathbb{R}).
+    $$
+    Cơ sở của $E(-1)$ là $\{v_2 = (2, 1, 0),\; v_3 = (1, 0, 1)\}$ và $m_g(-1) = 2 = m_a(-1)$.
+  - *Kết luận và kiểm chứng:* Vì $m_g(\lambda_i) = m_a(\lambda_i)$ với mọi trị riêng, $A_1$ **chéo hóa được** trên $\mathbb{R}$ với:
+    $$
+    P = \begin{bmatrix} 1 & 2 & 1 \\ 1 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}, \qquad
+    D = \begin{bmatrix} 3 & 0 & 0 \\ 0 & -1 & 0 \\ 0 & 0 & -1 \end{bmatrix}.
+    $$
+    Kiểm tra: $\det(P) = 1(1 - 2) = -1 \neq 0$, và
+    $$A_1 P = \begin{bmatrix} -5 & 8 & 4 \\ -4 & 7 & 4 \\ 0 & 0 & -1 \end{bmatrix} \begin{bmatrix} 1 & 2 & 1 \\ 1 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix} = \begin{bmatrix} 3 & -2 & -1 \\ 3 & -1 & 0 \\ 0 & 0 & -1 \end{bmatrix} = \begin{bmatrix} 1 & 2 & 1 \\ 1 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix} \begin{bmatrix} 3 & 0 & 0 \\ 0 & -1 & 0 \\ 0 & 0 & -1 \end{bmatrix} = P D.$$
+
+- **(b) Xét $A_2 = \begin{bmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 2 & -5 & 4 \end{bmatrix}$:**
+  - *Đa thức đặc trưng và trị riêng:* Khai triển theo dòng $1$:
+    $$
+    \begin{aligned}
+    P_{A_2}(\lambda) &= \begin{vmatrix} -\lambda & 1 & 0 \\ 0 & -\lambda & 1 \\ 2 & -5 & 4 - \lambda \end{vmatrix}
+    = (-\lambda)\big(-\lambda(4 - \lambda) + 5\big) - 1\big(0 - 2\big) \\
+    &= -\lambda^3 + 4\lambda^2 - 5\lambda + 2 = -(\lambda - 1)^2(\lambda - 2).
+    \end{aligned}
+    $$
+    Ma trận $A_2$ có hai trị riêng thực: $\lambda_1 = 1$ ($m_a(1) = 2$) và $\lambda_2 = 2$ ($m_a(2) = 1$).
+  - *Kiểm tra không gian riêng ứng với trị riêng bội $\lambda_1 = 1$:* Giải $(A_2 - I_3)[x] = 0$:
+    $$
+    \begin{bmatrix} -1 & 1 & 0 \\ 0 & -1 & 1 \\ 2 & -5 & 3 \end{bmatrix}
+    \xrightarrow{\substack{d_3 \to d_3 + 2d_1 \\ d_3 \to d_3 - 3d_2}}
+    \begin{bmatrix} -1 & 1 & 0 \\ 0 & -1 & 1 \\ 0 & 0 & 0 \end{bmatrix}.
+    $$
+    Ta có $\operatorname{rank}(A_2 - I_3) = 2$, suy ra
+    $$m_g(1) = \dim E(1) = 3 - 2 = 1 \lt m_a(1) = 2.$$
+    *(Cụ thể, $E(1) = \operatorname{Span}\{(1, 1, 1)\}$ và $E(2) = \operatorname{Span}\{(1, 2, 4)\}$, nên tổng số chiều các không gian riêng chỉ là $1 + 1 = 2 \lt 3$.)*
+  - *Kết luận:* Theo Định lý 3.2, ma trận $A_2$ **không chéo hóa được** trên $\mathbb{R}$ (và cũng không chéo hóa được trên $\mathbb{C}$).
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 4.**
+
+**Đề bài.** Trên không gian vectơ đa thức $\mathbb{R}_2[x]$ với cơ sở chính tắc $E = \{1, x, x^2\}$, xét tự đồng cấu $f: \mathbb{R}_2[x] \to \mathbb{R}_2[x]$ xác định bởi:
+$$f(p)(x) = (x + 1)p'(x) + p(x) - 2p(0).$$
+- (a) Tìm ma trận $A = [f]_E$ của $f$ đối với cơ sở chính tắc $E$.
+- (b) Chứng tỏ $f$ chéo hóa được trên $\mathbb{R}$; tìm một cơ sở $B = \{q_1(x), q_2(x), q_3(x)\}$ của $\mathbb{R}_2[x]$ sao cho ma trận $[f]_B$ là ma trận chéo $D$.
+- (c) Lập ma trận chuyển cơ sở $P = P_{E \to B}$ và kiểm chứng trực tiếp $\det(P) \neq 0$, $AP = PD$ và $f(q_j) = \lambda_j q_j$ ($j = 1, 2, 3$).
+
+**Gợi ý.** Tính ảnh $f(1), f(x), f(x^2)$ để lập ma trận tam giác trên $A = [f]_E$, tìm các trị riêng từ đường chéo chính, giải ba hệ thuần nhất tìm tọa độ cột của các đa thức riêng rồi chuyển ngược về dạng đa thức bậc không quá $2$.
+
+**Lời giải.**
+- **(a)** Tính ảnh của các vectơ thuộc cơ sở chính tắc $E = \{1, x, x^2\}$:
+  $$
+  \begin{aligned}
+  f(1) &= (x + 1)\cdot 0 + 1 - 2(1) = -1, \\
+  f(x) &= (x + 1)\cdot 1 + x - 2(0) = 1 + 2x, \\
+  f(x^2) &= (x + 1)(2x) + x^2 - 2(0) = 2x + 3x^2.
+  \end{aligned}
+  $$
+  Xếp các vectơ tọa độ theo $E$ thành ba cột, ta thu được:
+  $$A = [f]_E = \begin{bmatrix} -1 & 1 & 0 \\ 0 & 2 & 2 \\ 0 & 0 & 3 \end{bmatrix}.$$
+
+- **(b)** Vì $A$ là ma trận tam giác trên, đa thức đặc trưng là:
+  $$P_f(\lambda) = \det(A - \lambda I_3) = (-1 - \lambda)(2 - \lambda)(3 - \lambda).$$
+  Ba trị riêng thực đôi một phân biệt là $\lambda_1 = -1$, $\lambda_2 = 2$, $\lambda_3 = 3$. Theo Hệ quả 3.1, $A$ (và do đó tự đồng cấu $f$) **chéo hóa được** trên $\mathbb{R}$.
+
+  Tìm một vectơ riêng cho từng trị riêng (viết $[q]_E = (a_0, a_1, a_2)^T$):
+  - *Với $\lambda_1 = -1$:* Hệ $(A + I_3)[q]_E = 0$:
+    $$\begin{bmatrix} 0 & 1 & 0 \\ 0 & 3 & 2 \\ 0 & 0 & 4 \end{bmatrix} \begin{bmatrix} a_0 \\ a_1 \\ a_2 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix} \iff a_1 = 0,\; a_2 = 0,\; a_0 \in \mathbb{R}.$$
+    Chọn $[q_1]_E = (1, 0, 0)^T \implies q_1(x) = 1$.
+  - *Với $\lambda_2 = 2$:* Hệ $(A - 2I_3)[q]_E = 0$:
+    $$\begin{bmatrix} -3 & 1 & 0 \\ 0 & 0 & 2 \\ 0 & 0 & 1 \end{bmatrix} \begin{bmatrix} a_0 \\ a_1 \\ a_2 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix} \iff a_2 = 0,\; a_1 = 3a_0.$$
+    Chọn $a_0 = 1 \implies [q_2]_E = (1, 3, 0)^T \implies q_2(x) = 1 + 3x$.
+  - *Với $\lambda_3 = 3$:* Hệ $(A - 3I_3)[q]_E = 0$:
+    $$\begin{bmatrix} -4 & 1 & 0 \\ 0 & -1 & 2 \\ 0 & 0 & 0 \end{bmatrix} \begin{bmatrix} a_0 \\ a_1 \\ a_2 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix} \iff a_1 = 2a_2,\; a_1 = 4a_0 \iff a_2 = 2a_0,\; a_1 = 4a_0.$$
+    Chọn $a_0 = 1 \implies [q_3]_E = (1, 4, 2)^T \implies q_3(x) = 1 + 4x + 2x^2$.
+
+  Vậy cơ sở làm chéo $f$ của $\mathbb{R}_2[x]$ và ma trận chéo tương ứng là:
+  $$
+  B = \{q_1(x) = 1,\; q_2(x) = 1 + 3x,\; q_3(x) = 1 + 4x + 2x^2\}, \qquad
+  D = [f]_B = \begin{bmatrix} -1 & 0 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 3 \end{bmatrix}.
+  $$
+
+- **(c)** Ma trận chuyển cơ sở $P = P_{E \to B}$ có ba cột là $[q_1]_E, [q_2]_E, [q_3]_E$:
+  $$P = \begin{bmatrix} 1 & 1 & 1 \\ 0 & 3 & 4 \\ 0 & 0 & 2 \end{bmatrix}.$$
+  *Kiểm chứng:*
+  - $\det(P) = 1 \cdot 3 \cdot 2 = 6 \neq 0$ (chứng tỏ $B$ là cơ sở của $\mathbb{R}_2[x]$ và $P$ khả nghịch);
+  - $AP = \begin{bmatrix} -1 & 1 & 0 \\ 0 & 2 & 2 \\ 0 & 0 & 3 \end{bmatrix} \begin{bmatrix} 1 & 1 & 1 \\ 0 & 3 & 4 \\ 0 & 0 & 2 \end{bmatrix} = \begin{bmatrix} -1 & 2 & 3 \\ 0 & 6 & 12 \\ 0 & 0 & 6 \end{bmatrix} = \begin{bmatrix} 1 & 1 & 1 \\ 0 & 3 & 4 \\ 0 & 0 & 2 \end{bmatrix} \begin{bmatrix} -1 & 0 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 3 \end{bmatrix} = PD$;
+  - Kiểm tra trực tiếp trên đa thức:
+    $$
+    \begin{aligned}
+    f(q_1)(x) &= -1 = (-1)q_1(x), \\
+    f(q_2)(x) &= (x + 1)(3) + (1 + 3x) - 2(1) = 2 + 6x = 2q_2(x), \\
+    f(q_3)(x) &= (x + 1)(4 + 4x) + (1 + 4x + 2x^2) - 2(1) = 3 + 12x + 6x^2 = 3q_3(x).
+    \end{aligned}
+    $$
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 5.**
+
+**Đề bài.** Cho ma trận vuông cấp $3$ phụ thuộc tham số thực $m$:
+$$M_m = \begin{bmatrix} 2 & 1 & -1 \\ 0 & 3 & m \\ 0 & 0 & 2 \end{bmatrix}.$$
+- (a) Tìm tất cả các giá trị thực của $m$ để ma trận $M_m$ chéo hóa được trên $\mathbb{R}$.
+- (b) Với giá trị của $m$ tìm được ở câu (a), hãy chéo hóa $M_m$ (tìm $P$, $D$ thỏa $P^{-1} M_m P = D$) và kiểm chứng $\det(P) \neq 0$, $M_m P = PD$.
+
+**Gợi ý.** Vì $M_m$ là ma trận tam giác trên, ta đọc ngay trị riêng bội $2$ là $\lambda_1 = 2$ và trị riêng đơn là $\lambda_2 = 3$. Theo Định lý 3.2, $M_m$ chéo hóa được khi và chỉ khi $\operatorname{rank}(M_m - 2I_3) = 3 - 2 = 1$.
+
+**Lời giải.**
+- **(a)** Ma trận $M_m$ là ma trận tam giác trên nên đa thức đặc trưng là:
+  $$P_{M_m}(\lambda) = (2 - \lambda)^2 (3 - \lambda).$$
+  Các trị riêng thực là $\lambda_1 = 2$ ($m_a(2) = 2$) và $\lambda_2 = 3$ ($m_a(3) = 1$).
+  - Với trị riêng đơn $\lambda_2 = 3$, ta luôn có $m_g(3) = 1 = m_a(3)$ với mọi $m \in \mathbb{R}$.
+  - Theo Định lý 3.2, $M_m$ chéo hóa được trên $\mathbb{R}$ khi và chỉ khi $m_g(2) = m_a(2) = 2$, tức là $\operatorname{rank}(M_m - 2I_3) = 3 - 2 = 1$.
+
+  Biến đổi sơ cấp trên dòng ma trận $M_m - 2I_3$:
+  $$
+  M_m - 2I_3 = \begin{bmatrix} 0 & 1 & -1 \\ 0 & 1 & m \\ 0 & 0 & 0 \end{bmatrix}
+  \xrightarrow{d_2 \to d_2 - d_1}
+  \begin{bmatrix} 0 & 1 & -1 \\ 0 & 0 & m + 1 \\ 0 & 0 & 0 \end{bmatrix}.
+  $$
+  Từ ma trận bậc thang trên, ta thấy $\operatorname{rank}(M_m - 2I_3) = 1 \iff m + 1 = 0 \iff m = -1$.
+  Vậy $M_m$ chéo hóa được trên $\mathbb{R}$ khi và chỉ khi $m = -1$.
+
+- **(b)** Với $m = -1$, ta có $M_{-1} = \begin{bmatrix} 2 & 1 & -1 \\ 0 & 3 & -1 \\ 0 & 0 & 2 \end{bmatrix}$.
+  - *Cơ sở của $E(2)$:* Hệ $(M_{-1} - 2I_3)[x] = 0 \iff x_2 - x_3 = 0 \iff x_1 = s,\; x_2 = t,\; x_3 = t$ ($s, t \in \mathbb{R}$).
+    Chọn cơ sở của $E(2)$ là $\{v_1 = (1, 0, 0),\; v_2 = (0, 1, 1)\}$.
+  - *Cơ sở của $E(3)$:* Giải $(M_{-1} - 3I_3)[x] = 0$:
+    $$
+    \begin{bmatrix} -1 & 1 & -1 \\ 0 & 0 & -1 \\ 0 & 0 & -1 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix}
+    \iff x_3 = 0,\; x_1 = x_2.
+    $$
+    Chọn cơ sở của $E(3)$ là $\{v_3 = (1, 1, 0)\}$.
+
+  Ghép ba vectơ riêng thành ba cột của $P$, ta được:
+  $$
+  P = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ 0 & 1 & 0 \end{bmatrix}, \qquad
+  D = \begin{bmatrix} 2 & 0 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 3 \end{bmatrix}.
+  $$
+  *Kiểm chứng:*
+  - $\det(P) = 1(0 - 1) = -1 \neq 0$;
+  - $M_{-1} P = \begin{bmatrix} 2 & 1 & -1 \\ 0 & 3 & -1 \\ 0 & 0 & 2 \end{bmatrix} \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ 0 & 1 & 0 \end{bmatrix} = \begin{bmatrix} 2 & 0 & 3 \\ 0 & 2 & 3 \\ 0 & 2 & 0 \end{bmatrix} = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ 0 & 1 & 0 \end{bmatrix} \begin{bmatrix} 2 & 0 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 3 \end{bmatrix} = PD$.
+
+  Vậy $P^{-1} M_{-1} P = D$.
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 6.**
+
+**Đề bài.**
+1. Cho ma trận $B = \begin{bmatrix} 1 & -2 \\ 2 & 1 \end{bmatrix}$. Chứng tỏ $B$ không chéo hóa được trên $\mathbb{R}$ nhưng chéo hóa được trên $\mathbb{C}$; hãy tìm $P, D \in M_2(\mathbb{C})$ thỏa $P^{-1} B P = D$ và kiểm chứng $BP = PD$.
+2. Cho ma trận vuông $A \in M_n(\mathbb{K})$. Chứng minh các tính chất lý thuyết sau:
+   - (a) Nếu $A$ chéo hóa được trên $\mathbb{K}$ thì ma trận chuyển vị $A^T$ và mọi lũy thừa $A^k$ ($k \ge 1$) cũng chéo hóa được trên $\mathbb{K}$.
+   - (b) Nếu $A$ là ma trận lũy đẳng ($A^2 = A$) thì $A$ luôn chéo hóa được trên $\mathbb{K}$.
+   - (c) Nếu $A$ là ma trận lũy linh ($A^k = O$ với số nguyên dương $k$ nào đó) và $A \neq O$ thì $A$ **không** chéo hóa được trên $\mathbb{K}$.
+
+**Gợi ý.**
+1. Giải phương trình đặc trưng của $B$ trên $\mathbb{R}$ và $\mathbb{C}$.
+2. Câu (a) lấy chuyển vị $P^{-1} A P = D$ và dùng $(P^{-1})^T = (P^T)^{-1}$. Câu (b) phân tích mọi vectơ $x \in \mathbb{K}^n$ thành $x = A[x] + (I_n - A)[x]$ để suy ra $\mathbb{K}^n = E(1) \oplus E(0)$. Câu (c) dùng kết quả Bài tập 6(c) Phần A (mọi trị riêng của ma trận lũy linh đều bằng $0$) và chứng minh phản chứng.
+
+**Lời giải.**
+
+1. **Xét $B = \begin{bmatrix} 1 & -2 \\ 2 & 1 \end{bmatrix}$:**
+   Đa thức đặc trưng của $B$ là:
+   $$P_B(\lambda) = \begin{vmatrix} 1 - \lambda & -2 \\ 2 & 1 - \lambda \end{vmatrix} = (1 - \lambda)^2 + 4 = \lambda^2 - 2\lambda + 5.$$
+   - *Trên $\mathbb{R}$:* Phương trình $(\lambda - 1)^2 + 4 = 0$ vô nghiệm thực, nên $B$ không có trị riêng thực và **không chéo hóa được trên $\mathbb{R}$**.
+   - *Trên $\mathbb{C}$:* $B$ có hai trị riêng phức phân biệt là $\lambda_1 = 1 + 2i$ và $\lambda_2 = 1 - 2i$, nên **chéo hóa được trên $\mathbb{C}$**.
+     - Với $\lambda_1 = 1 + 2i$: $(B - (1 + 2i)I_2)[x] = \begin{bmatrix} -2i & -2 \\ 2 & -2i \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = 0 \iff x_1 - i x_2 = 0 \iff x_2 = -i x_1$. Chọn $v_1 = (1, -i)$.
+     - Với $\lambda_2 = 1 - 2i$: lấy liên hợp phức ta được ngay $v_2 = (1, i)$.
+     Lập $P$ và $D$:
+     $$P = \begin{bmatrix} 1 & 1 \\ -i & i \end{bmatrix}, \qquad D = \begin{bmatrix} 1 + 2i & 0 \\ 0 & 1 - 2i \end{bmatrix}.$$
+     *Kiểm chứng:* $\det(P) = i - (-i) = 2i \neq 0$, và
+     $$BP = \begin{bmatrix} 1 & -2 \\ 2 & 1 \end{bmatrix} \begin{bmatrix} 1 & 1 \\ -i & i \end{bmatrix} = \begin{bmatrix} 1 + 2i & 1 - 2i \\ 2 - i & 2 + i \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ -i & i \end{bmatrix} \begin{bmatrix} 1 + 2i & 0 \\ 0 & 1 - 2i \end{bmatrix} = PD.$$
+
+2. **Chứng minh các tính chất lý thuyết:**
+   - **(a)** Giả sử $A$ chéo hóa được trên $\mathbb{K}$, tức tồn tại $P \in M_n(\mathbb{K})$ khả nghịch và ma trận chéo $D$ sao cho $P^{-1} A P = D$.
+     - *Chứng minh $A^T$ chéo hóa được:* Lấy chuyển vị hai vế của $P^{-1} A P = D$ và dùng tính chất $D^T = D$, $(XYZ)^T = Z^T Y^T X^T$:
+       $$D = D^T = (P^{-1} A P)^T = P^T A^T (P^{-1})^T = P^T A^T (P^T)^{-1}.$$
+       Đặt $Q = (P^T)^{-1}$ (khả nghịch với $Q^{-1} = P^T$), ta có $Q^{-1} A^T Q = D$, chứng tỏ $A^T$ chéo hóa được trên $\mathbb{K}$.
+     - *Chứng minh $A^k$ chéo hóa được:* Theo Định lý 3.3 (mục 1), $P^{-1} A^k P = D^k$, trong đó $D^k$ là ma trận chéo. Vậy $A^k$ chéo hóa được trên $\mathbb{K}$.
+
+   - **(b)** Giả sử $A^2 = A$. Theo Bài tập 6(b) Phần A, các trị riêng có thể có của $A$ chỉ thuộc tập $\{0, 1\}$. Với mọi vectơ $x \in \mathbb{K}^n$, ta viết đồng nhất thức:
+     $$[x] = A[x] + (I_n - A)[x].$$
+     Đặt $[u] = A[x]$ và $[w] = (I_n - A)[x]$. Khi đó:
+     - $A[u] = A^2[x] = A[x] = 1 \cdot [u]$, nên $u \in \ker(A - I_n)$;
+     - $A[w] = A(I_n - A)[x] = (A - A^2)[x] = 0 = 0 \cdot [w]$, nên $w \in \ker(A)$.
+     Như vậy $\mathbb{K}^n = \ker(A - I_n) + \ker(A)$. Mặt khác, nếu $v \in \ker(A - I_n) \cap \ker(A)$ thì $v = A[v] = 0$, nên tổng trên là tổng trực tiếp:
+     $$\mathbb{K}^n = \ker(A - I_n) \oplus \ker(A) \implies \dim \ker(A - I_n) + \dim \ker(A) = n.$$
+     *(Lưu ý: nếu $A = O$ thì chỉ có trị riêng $0$ với $\dim E(0) = n$; nếu $A = I_n$ thì chỉ có trị riêng $1$ với $\dim E(1) = n$; nếu $A \notin \{O, I_n\}$ thì cả $0$ và $1$ đều là trị riêng với $\dim E(1) + \dim E(0) = n$.)* Trong mọi trường hợp, tổng số chiều các không gian riêng của $A$ bằng $n$. Theo Định lý 3.2, $A$ luôn chéo hóa được trên $\mathbb{K}$.
+
+   - **(c)** Chứng minh bằng phản chứng: giả sử $A \neq O$, $A^k = O$ nhưng $A$ chéo hóa được trên $\mathbb{K}$, tức tồn tại $P \in M_n(\mathbb{K})$ khả nghịch và ma trận chéo $D = \operatorname{diag}(\lambda_1, \dots, \lambda_n)$ sao cho $A = P D P^{-1}$. Vì $\lambda_1, \dots, \lambda_n$ là các trị riêng của ma trận lũy linh $A$, theo Bài tập 6(c) Phần A ta có $\lambda_1 = \lambda_2 = \dots = \lambda_n = 0$, tức là $D = O$. Suy ra $A = P O P^{-1} = O$, mâu thuẫn với giả thiết $A \neq O$. Vậy $A$ không chéo hóa được trên $\mathbb{K}$.
+
+</Exercise>
+
+<Remark>
+
+**Nguồn tài liệu, đối chiếu và quy ước ký hiệu (toàn Bài 11).**
+- **Nguồn sử dụng:** Biên soạn theo Slide bài giảng *Không gian tuyến tính* (PGS. TS. Trần Tuấn Nam, `TTNAM_DHSP_DSTT2 - TimeNewRoman_2025.pdf`), Chương 2, hai mục cùng đánh số *Bài 4* (*Bài 4: Trị riêng – Vectơ riêng* và *Bài 4: Chéo hóa ma trận vuông*), giữ nguyên hai ví dụ trọng tâm trên slide là Ví dụ 2.1 (Phần A: ma trận cấp $3$ không chéo hóa được) và Ví dụ 3.1 (Phần B: ma trận cấp $3$ chéo hóa được có trị riêng bội $2$ kèm cả 3 cách ghép cặp $(D, P)$ của slide).
+- **Phần bổ sung học thuật và ánh xạ bài tập:** Các chứng minh đầy đủ cho Định lý 1.1–1.3, Định lý 2.1–2.3 (đặc biệt bất đẳng thức bội hình học – bội đại số $1 \le m_g(\lambda_0) \le m_a(\lambda_0)$), Định lý 3.1–3.3 (tiêu chuẩn chéo hóa và ứng dụng tính $A^k$), cùng Ví dụ 2.2–2.3, Ví dụ 3.2–3.3, bộ **Bài tập 1–6 (Phần A)** và bộ **Bài tập 1–6 (Phần B)** được biên soạn bổ sung khép kín nhằm bao phủ trọn vẹn các dạng bài tìm trị riêng, không gian riêng, chéo hóa ma trận/tự đồng cấu, biện luận tham số và tính $A^k$. Toàn bộ khai triển đa thức đặc trưng $P_A(\lambda)$, nghiệm $\lambda$, phép thử ngược $A[v] = \lambda[v]$, $\det(P) \neq 0$, $AP = PD$ và $A^k = P D^k P^{-1}$ đều đã được kiểm chứng 100% bằng số học phân số hữu tỉ chính xác.
+- **Chuẩn hóa ký hiệu so với slide gốc:** Giữ nhất quán định nghĩa đa thức đặc trưng của slide là $P_A(\lambda) = \det(A - \lambda I_n)$ (nhấn mạnh liên hệ dấu $\det(\lambda I_n - A) = (-1)^n P_A(\lambda)$); không gian riêng $E(\lambda) = \ker(A - \lambda I_n)$ và $E_f(\lambda) = \ker(f - \lambda \operatorname{id}_V)$; bội đại số $m_a(\lambda)$ và bội hình học $m_g(\lambda)$; trường số $K \to \mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$; ma trận đơn vị $I \to I_n$; chuyển vị $A^t \to A^T$; hạng $r(A) \to \operatorname{rank}(A)$; vết ma trận $\operatorname{tr}(A)$; không gian sinh $\langle \dots \rangle \to \operatorname{Span}\{\dots\}$; ma trận chuyển cơ sở $P_{E \to B}$; và ký hiệu biến đổi sơ cấp dòng theo chuẩn $d_i \leftrightarrow d_j$, $d_i \to k d_i$, $d_i \to d_i + k d_j$.
+
+</Remark>
+
+<KeyTakeaways>
+
+- Trình bày khái niệm giá trị riêng và vectơ riêng của ma trận vuông và tự đồng cấu tuyến tính, đa thức đặc trưng, tính bất biến qua phép đồng dạng, không gian riêng, bội đại số và bội hình học, cùng điều kiện, quy trình chéo hóa ma trận vuông và hệ thống bài tập có lời giải chi tiết.
+
+</KeyTakeaways>

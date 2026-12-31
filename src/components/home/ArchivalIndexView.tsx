@@ -57,6 +57,13 @@ const ARCHIVAL_SUBJECT_STYLES: Record<string, ArchivalSubjectStyle> = {
       'border-[#C5DFD4] bg-[#F2F9F6] text-[#1B5E4A] dark:border-[#1F3B31] dark:bg-[#111F1A] dark:text-[#52B394]',
     accentTextClass: 'text-[#1B5E4A] dark:text-[#52B394]',
   },
+  'dai-so-tuyen-tinh': {
+    code: 'ĐSTT',
+    dotHex: '#732D58',
+    pillClass:
+      'border-[#E5CADB] bg-[#FBF4F8] text-[#732D58] dark:border-[#3E2535] dark:bg-[#1E131A] dark:text-[#D98BB8]',
+    accentTextClass: 'text-[#732D58] dark:text-[#D98BB8]',
+  },
   'giao-duc-hoc': {
     code: 'GDH',
     dotHex: '#8F3D35',

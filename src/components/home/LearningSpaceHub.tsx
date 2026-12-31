@@ -58,6 +58,7 @@ const SUBJECT_SHORT_CODES: Record<string, string> = {
   'cau-truc-dai-so': 'CTĐS',
   'hinh-hoc-affine': 'HHAVE',
   'giai-tich-ham-mot-bien': 'GTHMB',
+  'dai-so-tuyen-tinh': 'ĐSTT',
   'giao-duc-hoc': 'GDH',
   'phap-luat-dai-cuong': 'PLĐC',
 };
@@ -129,6 +130,28 @@ const ATLAS_CARD_PALETTES: Record<string, AtlasCardPalette> = {
     progressBgClass: 'bg-[#1B5E4A] dark:bg-[#52B394]',
     progressBadgeClass:
       'border-[#C5DFD4] bg-[#F2F9F6] text-[#1B5E4A] dark:border-[#1F3B31] dark:bg-[#111F1A] dark:text-[#52B394]',
+  },
+  'dai-so-tuyen-tinh': {
+    subjectRgb: '115, 45, 88',
+    darkSubjectRgb: '217, 139, 184',
+    topBarGradient: 'linear-gradient(90deg, transparent 0%, #732D58 50%, transparent 100%)',
+    cardBorder:
+      'border-[var(--border-hairline)] hover:border-[#732D58] dark:hover:border-[#D98BB8]',
+    indexText: 'text-[#732D58] dark:text-[#D98BB8]',
+    badgeClass:
+      'border-[#E5CADB] bg-[#FBF4F8] text-[#732D58] dark:border-[#3E2535] dark:bg-[#1E131A] dark:text-[#D98BB8]',
+    titleHover: 'hover:text-[#732D58] dark:hover:text-[#D98BB8]',
+    ctaClass:
+      'bg-[#732D58] text-white hover:bg-[#592043] dark:bg-[#D98BB8] dark:text-[#121716] dark:hover:bg-[#E9ACD0]',
+    secondaryBtnClass:
+      'border-[#E5CADB] bg-[#FBF4F8] text-[#732D58] hover:border-[#732D58] dark:border-[#3E2535] dark:bg-[#1E131A] dark:text-[#D98BB8]',
+    chapterPillClass:
+      'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:border-[#732D58] hover:text-[#732D58] dark:hover:border-[#D98BB8] dark:hover:text-[#D98BB8]',
+    progressBarColor: '#732D58',
+    darkProgressBarColor: '#D98BB8',
+    progressBgClass: 'bg-[#732D58] dark:bg-[#D98BB8]',
+    progressBadgeClass:
+      'border-[#E5CADB] bg-[#FBF4F8] text-[#732D58] dark:border-[#3E2535] dark:bg-[#1E131A] dark:text-[#D98BB8]',
   },
   'giao-duc-hoc': {
     subjectRgb: '143, 61, 53',
@@ -245,6 +268,29 @@ export function SubjectWatermarkSignature({ slug }: { readonly slug: string }) {
           strokeWidth="2.5"
           fill="none"
         />
+      </svg>
+    );
+  }
+
+  if (slug === 'dai-so-tuyen-tinh') {
+    return (
+      <svg
+        data-testid={`subject-watermark-${slug}`}
+        viewBox="0 0 160 160"
+        aria-hidden="true"
+        className="pointer-events-none absolute right-4 bottom-4 h-36 w-36 text-[var(--text-main)] opacity-[0.045] select-none dark:opacity-[0.075]"
+      >
+        <g stroke="currentColor" strokeWidth="2.6" fill="none" strokeLinecap="round">
+          <path d="M 32 24 H 22 V 110 H 32" />
+          <path d="M 122 24 H 132 V 110 H 122" />
+          <circle cx="48" cy="44" r="4" fill="currentColor" />
+          <circle cx="77" cy="67" r="4" fill="currentColor" />
+          <circle cx="106" cy="90" r="4" fill="currentColor" />
+          <line x1="40" y1="90" x2="114" y2="44" strokeDasharray="4 4" strokeWidth="1.8" />
+        </g>
+        <text x="26" y="146" fill="currentColor" fontSize="22" fontFamily="serif" fontWeight="bold">
+          Av = λv · PᵀAP = D
+        </text>
       </svg>
     );
   }

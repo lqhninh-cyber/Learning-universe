@@ -1,0 +1,8 @@
+id: anh-xa-tuyen-tinh-tri-rieng-va-cheo-hoa
+number: 3
+title: 'Ánh xạ tuyến tính, Trị riêng và Chéo hóa'
+description: 'Ánh xạ tuyến tính, hạt nhân, ảnh, định lý số chiều, ma trận biểu diễn theo cơ sở, công thức đổi cơ sở, trị riêng, vectơ riêng và chéo hóa ma trận vuông.'
+objectives:
+  - 'Kiểm tra tính tuyến tính, tìm hạt nhân, ảnh, hạng và phân loại đơn cấu, toàn cấu, đẳng cấu của ánh xạ tuyến tính.'
+  - 'Lập ma trận của ánh xạ tuyến tính theo cặp cơ sở, áp dụng công thức đổi cơ sở và khảo sát ma trận đồng dạng.'
+  - 'Tính đa thức đặc trưng, trị riêng, không gian riêng và thực hiện quy trình chéo hóa ma trận vuông cũng như ứng dụng tính lũy thừa ma trận.'

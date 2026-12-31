@@ -1,0 +1,872 @@
+---
+id: khong-gian-nghiem-he-pttt-thuan-nhat
+title: 'Không gian nghiệm của hệ phương trình tuyến tính thuần nhất'
+description: 'Cấu trúc không gian nghiệm, hệ nghiệm cơ bản và công thức số chiều dim S = n - rank(A); mối liên hệ với tập nghiệm hệ phương trình tuyến tính không thuần nhất; phương pháp và trọn bộ năm bài tập tìm số chiều, cơ sở của X, Y, X giao Y và X + Y có kiểm chứng chi tiết.'
+estimatedMinutes: 25
+level: intermediate
+prerequisites:
+  - he-phuong-trinh-tuyen-tinh
+  - khong-gian-con-co-so-so-chieu-toa-do-doi-co-so
+tags:
+  - 'không gian nghiệm'
+  - 'hệ nghiệm cơ bản'
+  - 'hệ thuần nhất'
+  - 'giao và tổng không gian con'
+sources:
+  - source: bg-kgtt-ttnam-2025
+    pages: '50-56'
+    sections: 'Chương 1, Bài 5'
+status: published
+version: 1.0.0
+aliases: []
+authoring:
+  aiAssisted: true
+  tools:
+    - 'Learning Universe Authoring Standard'
+  draftedAt: '2026-12-31'
+review:
+  reviewer: null
+  reviewedAt: null
+---
+
+## 1. Cấu trúc không gian nghiệm và Hệ nghiệm cơ bản
+
+### 1.1. Không gian nghiệm của hệ phương trình tuyến tính thuần nhất
+
+<Definition>
+
+**Hệ phương trình tuyến tính thuần nhất và tập nghiệm.** Xét hệ phương trình tuyến tính thuần nhất gồm $m$ phương trình và $n$ ẩn trên trường $\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$:
+
+$$
+\begin{cases}
+a_{11}x_1 + a_{12}x_2 + \cdots + a_{1n}x_n = 0, \\
+a_{21}x_1 + a_{22}x_2 + \cdots + a_{2n}x_n = 0, \\
+\cdots \\
+a_{m1}x_1 + a_{m2}x_2 + \cdots + a_{mn}x_n = 0,
+\end{cases}
+$$
+
+viết gọn dưới dạng ma trận là $AX = 0$, trong đó $A = (a_{ij})_{m \times n}$ là ma trận hệ số và $X = (x_1, x_2, \dots, x_n)^T$ là cột ẩn. Đồng nhất mỗi nghiệm $c = (c_1, c_2, \dots, c_n) \in \mathbb{K}^n$ với vectơ cột $c^T$, ký hiệu
+
+$$
+S = \{x \in \mathbb{K}^n \mid A x^T = 0\}
+$$
+
+là tập hợp tất cả các nghiệm của hệ phương trình tuyến tính thuần nhất đã cho.
+
+</Definition>
+
+<Theorem>
+
+**Định lý 1.1 (Cấu trúc không gian nghiệm).** Tập hợp nghiệm $S$ của hệ phương trình tuyến tính thuần nhất $AX = 0$ ($A$ cỡ $m \times n$ trên $\mathbb{K}$) là một **không gian vectơ con** của $\mathbb{K}^n$, gọi là **không gian nghiệm** của hệ phương trình tuyến tính thuần nhất đó.
+
+</Theorem>
+
+<Proof>
+
+Ta kiểm tra theo tiêu chuẩn không gian vectơ con (Định lý 1.1, Bài 7):
+
+1. Vectơ không $0 = (0, 0, \dots, 0) \in \mathbb{K}^n$ thỏa mãn $A \cdot 0^T = 0$, nên $0 \in S$ (do đó $S \neq \emptyset$).
+2. Lấy tùy ý hai nghiệm $c, c' \in S$ và hai vô hướng $k, l \in \mathbb{K}$. Khi đó $Ac^T = 0$ và $A(c')^T = 0$. Áp dụng tính chất tuyến tính của phép nhân ma trận và phép chuyển vị:
+
+$$
+A(kc + lc')^T = A\big(kc^T + l(c')^T\big) = k(Ac^T) + l\big(A(c')^T\big) = k \cdot 0 + l \cdot 0 = 0.
+$$
+
+Suy ra $kc + lc' \in S$.
+
+Vậy $S$ là một không gian vectơ con của $\mathbb{K}^n$. $\blacksquare$
+
+</Proof>
+
+### 1.2. Công thức số chiều và Hệ nghiệm cơ bản
+
+<Definition>
+
+**Hệ nghiệm cơ bản.** Cho hệ phương trình tuyến tính thuần nhất $AX = 0$ có không gian nghiệm $S \le \mathbb{K}^n$ với $\dim S \gt 0$. Mọi cơ sở của không gian nghiệm $S$ được gọi là một **hệ nghiệm cơ bản** của hệ phương trình tuyến tính thuần nhất đó.
+
+</Definition>
+
+<Theorem>
+
+**Định lý 1.2 (Số chiều và cách tìm hệ nghiệm cơ bản).** Cho hệ phương trình tuyến tính thuần nhất $AX = 0$ gồm $m$ phương trình, $n$ ẩn trên trường $\mathbb{K}$, với $S \le \mathbb{K}^n$ là không gian nghiệm và $r = \operatorname{rank}(A)$. Khi đó:
+
+$$
+\dim S = n - \operatorname{rank}(A) = n - r.
+$$
+
+Cụ thể:
+
+1. Nếu $r = n$ thì $S = \{0\}$ và $\dim S = 0$.
+2. Nếu $r \lt n$ thì nghiệm tổng quát của hệ phụ thuộc vào $p = n - r$ ẩn tự do. Khi lần lượt gán cho bộ $p$ ẩn tự do các bộ giá trị đơn vị chính tắc:
+$$
+(1, 0, \dots, 0),\quad (0, 1, 0, \dots, 0),\quad \dots,\quad (0, 0, \dots, 0, 1),
+$$
+ta thu được $p = n - r$ nghiệm $u_1, u_2, \dots, u_p \in S$ lập thành một **hệ nghiệm cơ bản** (một cơ sở) của $S$, và mọi nghiệm $x \in S$ viết duy nhất dưới dạng $x = t_1 u_1 + t_2 u_2 + \cdots + t_p u_p$ ($t_s \in \mathbb{K}$).
+
+</Theorem>
+
+<Proof>
+
+Nếu $r = 0$ thì $A = O$, suy ra $S = \mathbb{K}^n$, có cơ sở chính tắc gồm $n = n - 0$ vectơ và $\dim S = n$. Xét $r \geq 1$.
+
+Bằng các phép biến đổi sơ cấp trên dòng, đưa ma trận hệ số $A$ về ma trận bậc thang $C$ có đúng $r = \operatorname{rank}(A)$ dòng khác không, với các cột chốt nằm ở vị trí $1 \leq i_1 \lt i_2 \lt \cdots \lt i_r \leq n$. Hệ thuần nhất $CX = 0$ tương đương với $AX = 0$ (có cùng không gian nghiệm $S$).
+
+- **Trường hợp $r = n$:** Mọi cột của $C$ đều là cột chốt (không có ẩn tự do). Theo Định lý Kronecker–Capelli (Bài 5A), hệ chỉ có nghiệm tầm thường duy nhất $X = 0$, nên $S = \{0\}$ và $\dim S = 0 = n - n$.
+- **Trường hợp $r \lt n$:** Đặt $p = n - r \geq 1$ và gọi $j_1 \lt j_2 \lt \cdots \lt j_p$ là chỉ số của $p$ cột không chốt, tương ứng với $p$ ẩn tự do $x_{j_1}, x_{j_2}, \dots, x_{j_p}$. Trong hệ bậc thang $CX = 0$, bằng phép thế ngược từ phương trình thứ $r$ lên phương trình thứ $1$, mỗi ẩn chính $x_{i_k}$ ($1 \leq k \leq r$) được biểu diễn duy nhất thành tổ hợp tuyến tính thuần nhất của $p$ ẩn tự do:
+$$
+x_{i_k} = \sum_{s=1}^{p} \alpha_{ks}\,x_{j_s} \qquad (k = 1, 2, \dots, r).
+$$
+
+  Với mỗi $s \in \{1, \dots, p\}$, gọi $u_s \in S$ là nghiệm nhận được khi gán $x_{j_s} = 1$ và $x_{j_q} = 0$ với mọi $q \neq s$. Khi đó:
+  - Thành phần tại vị trí $j_q$ của $u_s$ bằng $1$ nếu $q = s$ và bằng $0$ nếu $q \neq s$.
+  - Thành phần tại vị trí $i_k$ của $u_s$ bằng $\alpha_{ks}$.
+
+  Ta chứng minh họ $B = \{u_1, u_2, \dots, u_p\}$ là một cơ sở của $S$:
+
+  1. **$B$ sinh ra $S$:** Lấy một nghiệm bất kỳ $x = (x_1, \dots, x_n) \in S$ và đặt $y = \sum_{s=1}^{p} x_{j_s} u_s$. Với mọi $q \in \{1, \dots, p\}$, thành phần thứ $j_q$ của $y$ là $\sum_{s=1}^{p} x_{j_s} (u_s)_{j_q} = x_{j_q}$. Với mọi $k \in \{1, \dots, r\}$, thành phần thứ $i_k$ của $y$ là $\sum_{s=1}^{p} x_{j_s} (u_s)_{i_k} = \sum_{s=1}^{p} \alpha_{ks} x_{j_s} = x_{i_k}$. Do mọi thành phần trùng nhau nên $x = y = \sum_{s=1}^{p} x_{j_s} u_s$. Vậy $S = \operatorname{Span}\{u_1, \dots, u_p\}$.
+  2. **$B$ độc lập tuyến tính:** Giả sử $k_1 u_1 + k_2 u_2 + \cdots + k_p u_p = 0$ với $k_1, \dots, k_p \in \mathbb{K}$. Với mỗi $q \in \{1, \dots, p\}$, so sánh thành phần thứ $j_q$ của hai vế ta thu được:
+$$
+\sum_{s=1}^{p} k_s (u_s)_{j_q} = k_q \cdot 1 = 0 \implies k_q = 0.
+$$
+  Do đó $k_1 = k_2 = \cdots = k_p = 0$, chứng tỏ $B$ độc lập tuyến tính.
+
+  Vậy $B = \{u_1, \dots, u_p\}$ là một cơ sở của $S$, suy ra $\dim S = p = n - r = n - \operatorname{rank}(A)$. $\blacksquare$
+
+</Proof>
+
+<Example>
+
+**Ví dụ 1.1.**
+
+**Đề bài.** Tìm số chiều và một cơ sở (hệ nghiệm cơ bản) của không gian nghiệm $S \le \mathbb{R}^5$ của hệ phương trình tuyến tính thuần nhất:
+
+$$
+\begin{cases}
+x_1 + 2x_2 - x_3 + 3x_4 - 4x_5 = 0, \\
+2x_1 + 4x_2 - 2x_3 + 7x_4 + 5x_5 = 0, \\
+2x_1 + 4x_2 - 2x_3 + 4x_4 - 2x_5 = 0.
+\end{cases}
+$$
+
+**Lời giải.**
+
+**Bước 1.** Lập ma trận hệ số $A$ và đưa về dạng bậc thang bằng các phép biến đổi sơ cấp trên dòng:
+
+$$
+\begin{aligned}
+A = \begin{bmatrix}
+1 & 2 & -1 & 3 & -4 \\
+2 & 4 & -2 & 7 & 5 \\
+2 & 4 & -2 & 4 & -2
+\end{bmatrix}
+&\xrightarrow{\substack{d_2 \to d_2 - 2d_1 \\ d_3 \to d_3 - 2d_1}}
+\begin{bmatrix}
+1 & 2 & -1 & 3 & -4 \\
+0 & 0 & 0 & 1 & 13 \\
+0 & 0 & 0 & -2 & 6
+\end{bmatrix} \\
+&\xrightarrow{d_3 \to d_3 + 2d_2}
+\begin{bmatrix}
+1 & 2 & -1 & 3 & -4 \\
+0 & 0 & 0 & 1 & 13 \\
+0 & 0 & 0 & 0 & 32
+\end{bmatrix}
+\xrightarrow{d_3 \to \frac{1}{32}d_3}
+\begin{bmatrix}
+1 & 2 & -1 & 3 & -4 \\
+0 & 0 & 0 & 1 & 13 \\
+0 & 0 & 0 & 0 & 1
+\end{bmatrix}.
+\end{aligned}
+$$
+
+**Bước 2.** Từ ma trận bậc thang cuối cùng ta có $\operatorname{rank}(A) = 3$, nên theo Định lý 1.2:
+
+$$
+\dim S = 5 - \operatorname{rank}(A) = 5 - 3 = 2.
+$$
+
+Các cột chốt là cột $1, 4, 5$ (ba ẩn chính $x_1, x_4, x_5$) và hai ẩn tự do là $x_2, x_3$. Hệ phương trình tương đương với
+
+$$
+\begin{cases}
+x_1 + 2x_2 - x_3 + 3x_4 - 4x_5 = 0, \\
+x_4 + 13x_5 = 0, \\
+x_5 = 0
+\end{cases}
+\iff
+\begin{cases}
+x_1 = -2t + l, \\
+x_2 = t, \\
+x_3 = l, \\
+x_4 = 0, \\
+x_5 = 0
+\end{cases}
+\qquad (t, l \in \mathbb{R}).
+$$
+
+**Bước 3.** Cho lần lượt $(t, l) = (1, 0)$ và $(t, l) = (0, 1)$, ta thu được một cơ sở (hệ nghiệm cơ bản) của $S$:
+
+$$
+B_S = \{u_1 = (-2, 1, 0, 0, 0),\; u_2 = (1, 0, 1, 0, 0)\}.
+$$
+
+**Kiểm chứng:** Thay trực tiếp $u_1$ và $u_2$ vào cả ba phương trình gốc:
+
+- Với $u_1 = (-2, 1, 0, 0, 0)$: $-2 + 2 = 0$; $-4 + 4 = 0$; $-4 + 4 = 0$.
+- Với $u_2 = (1, 0, 1, 0, 0)$: $1 - 1 = 0$; $2 - 2 = 0$; $2 - 2 = 0$.
+
+Hai vectơ $u_1, u_2$ không tỉ lệ nên độc lập tuyến tính; vậy $B_S$ là một cơ sở của $S$.
+
+</Example>
+
+## 2. Mối liên hệ với hệ phương trình tuyến tính không thuần nhất
+
+<Theorem>
+
+**Định lý 2.1 (Cấu trúc tập nghiệm của hệ không thuần nhất).** Cho hệ phương trình tuyến tính tổng quát $AX = b$ ($A$ cỡ $m \times n$, $b \in \mathbb{K}^m$), gọi $T = \{x \in \mathbb{K}^n \mid Ax^T = b\}$ là tập nghiệm của $AX = b$ và $S = \{u \in \mathbb{K}^n \mid Au^T = 0\}$ là không gian nghiệm của hệ thuần nhất liên kết $AX = 0$. Khi đó:
+
+1. Nếu $T \neq \emptyset$ và $x_0 \in T$ là một nghiệm riêng bất kỳ của $AX = b$, thì
+$$
+T = x_0 + S = \{x_0 + u \mid u \in S\}.
+$$
+Nói cách khác, nghiệm tổng quát của hệ không thuần nhất $AX = b$ bằng tổng của **một nghiệm riêng** của nó với **nghiệm tổng quát của hệ thuần nhất liên kết** $AX = 0$: nếu $\{u_1, \dots, u_p\}$ ($p = n - \operatorname{rank}(A)$) là một hệ nghiệm cơ bản của $AX = 0$ thì
+$$
+T = \{x_0 + t_1 u_1 + t_2 u_2 + \cdots + t_p u_p \mid t_1, \dots, t_p \in \mathbb{K}\}.
+$$
+2. Tập nghiệm $T$ là một không gian vectơ con của $\mathbb{K}^n$ khi và chỉ khi $b = 0$ (tức hệ là hệ thuần nhất).
+3. Giả sử hệ $AX = b$ có nghiệm ($T \neq \emptyset$). Khi đó $AX = b$ có nghiệm duy nhất khi và chỉ khi $\dim S = 0$ (tương đương $\operatorname{rank}(A) = n$).
+
+</Theorem>
+
+<Proof>
+
+1. Do $x_0 \in T$, ta có $Ax_0^T = b$. Với mọi $x \in \mathbb{K}^n$, đặt $u = x - x_0$ (tức $x = x_0 + u$). Khi đó:
+$$
+x \in T \iff Ax^T = b \iff Ax^T = Ax_0^T \iff A(x - x_0)^T = 0 \iff Au^T = 0 \iff u \in S.
+$$
+Suy ra $T = \{x_0 + u \mid u \in S\} = x_0 + S$. Khai triển $u \in S$ theo hệ nghiệm cơ bản $\{u_1, \dots, u_p\}$ cho ngay công thức nghiệm tổng quát của $T$.
+
+2. Nếu $b = 0$ thì $T = S \le \mathbb{K}^n$ theo Định lý 1.1. Ngược lại, nếu $T \le \mathbb{K}^n$ thì $0 \in T$, suy ra $b = A \cdot 0^T = 0$.
+
+3. Vì $T \neq \emptyset$, chọn $x_0 \in T$; theo Ý 1 ta có $T = x_0 + S$. Do đó $|T| = 1 \iff |S| = 1 \iff S = \{0\} \iff \dim S = 0 \iff n - \operatorname{rank}(A) = 0 \iff \operatorname{rank}(A) = n$. $\blacksquare$
+
+</Proof>
+
+<Example>
+
+**Ví dụ 2.1.**
+
+**Đề bài.** Giải hệ phương trình tuyến tính không thuần nhất trong $\mathbb{R}^4$:
+
+$$
+\begin{cases}
+x_1 + 2x_2 - x_3 + x_4 = 3, \\
+2x_1 + 4x_2 - x_3 + 3x_4 = 7, \\
+3x_1 + 6x_2 - 2x_3 + 4x_4 = 10,
+\end{cases}
+$$
+
+và biểu diễn tập nghiệm $T$ dưới dạng $x_0 + S$, trong đó $S$ là không gian nghiệm của hệ thuần nhất liên kết.
+
+**Lời giải.** Lập ma trận mở rộng $\overline{A} = [A \mid b]$ và biến đổi sơ cấp trên dòng:
+
+$$
+\overline{A} = \left[\begin{array}{cccc|c}
+1 & 2 & -1 & 1 & 3 \\
+2 & 4 & -1 & 3 & 7 \\
+3 & 6 & -2 & 4 & 10
+\end{array}\right]
+\xrightarrow{\substack{d_2 \to d_2 - 2d_1 \\ d_3 \to d_3 - 3d_1}}
+\left[\begin{array}{cccc|c}
+1 & 2 & -1 & 1 & 3 \\
+0 & 0 & 1 & 1 & 1 \\
+0 & 0 & 1 & 1 & 1
+\end{array}\right]
+\xrightarrow{d_3 \to d_3 - d_2}
+\left[\begin{array}{cccc|c}
+1 & 2 & -1 & 1 & 3 \\
+0 & 0 & 1 & 1 & 1 \\
+0 & 0 & 0 & 0 & 0
+\end{array}\right].
+$$
+
+Ta có $\operatorname{rank}(A) = \operatorname{rank}(\overline{A}) = 2$, nên hệ có nghiệm và $\dim S = 4 - 2 = 2$. Hai ẩn tự do là $x_2 = t$, $x_4 = s$ ($t, s \in \mathbb{R}$). Thế ngược từ dưới lên:
+
+$$
+\begin{cases}
+x_3 = 1 - x_4 = 1 - s, \\
+x_1 = 3 - 2x_2 + x_3 - x_4 = 3 - 2t + (1 - s) - s = 4 - 2t - 2s.
+\end{cases}
+$$
+
+Viết nghiệm tổng quát dưới dạng tổ hợp vectơ:
+
+$$
+x = (4 - 2t - 2s,\; t,\; 1 - s,\; s) = (4, 0, 1, 0) + t(-2, 1, 0, 0) + s(-2, 0, -1, 1).
+$$
+
+Vậy tập nghiệm là $T = x_0 + S$, với nghiệm riêng $x_0 = (4, 0, 1, 0)$ và không gian nghiệm thuần nhất liên kết $S = \operatorname{Span}\{u_1 = (-2, 1, 0, 0),\; u_2 = (-2, 0, -1, 1)\}$.
+
+**Kiểm chứng:**
+
+- Thay $x_0 = (4, 0, 1, 0)$ vào $AX = b$: $4 + 0 - 1 + 0 = 3$; $8 + 0 - 1 + 0 = 7$; $12 + 0 - 2 + 0 = 10$.
+- Thay $u_1 = (-2, 1, 0, 0)$ vào $AX = 0$: $-2 + 2 = 0$; $-4 + 4 = 0$; $-6 + 6 = 0$.
+- Thay $u_2 = (-2, 0, -1, 1)$ vào $AX = 0$: $-2 + 1 + 1 = 0$; $-4 + 1 + 3 = 0$; $-6 + 2 + 4 = 0$.
+
+</Example>
+
+## 3. Phương pháp tìm số chiều và cơ sở của $X, Y, X \cap Y$ và $X + Y$ trong $\mathbb{R}^n$
+
+<Remark>
+
+**Sơ đồ chuẩn cho bài toán Tổng và Giao hai không gian con $X, Y \le \mathbb{R}^n$.** Hai dạng biểu diễn thường gặp nhất của một không gian con trong $\mathbb{R}^n$ là **dạng hệ sinh** ($U = \operatorname{Span}\{a_1, \dots, a_k\}$) và **dạng không gian nghiệm** ($V = \{x \in \mathbb{R}^n \mid A_V x^T = 0\}$). Luôn nhớ công thức Grassmann:
+
+$$
+\dim(X + Y) = \dim X + \dim Y - \dim(X \cap Y).
+$$
+
+1. **Cả $X$ và $Y$ đều cho dưới dạng không gian nghiệm ($A_X x^T = 0$ và $A_Y x^T = 0$):**
+   - Tìm $\dim X = n - \operatorname{rank}(A_X)$ và cơ sở $B_X$; tìm $\dim Y = n - \operatorname{rank}(A_Y)$ và cơ sở $B_Y$.
+   - Ghép tất cả các phương trình của $X$ và $Y$ thành một hệ thuần nhất duy nhất $\begin{bmatrix} A_X \\ A_Y \end{bmatrix} x^T = 0$ để tìm trực tiếp $\dim(X \cap Y)$ và cơ sở của $X \cap Y$.
+   - Suy ra $\dim(X + Y) = \dim X + \dim Y - \dim(X \cap Y)$. Để tìm cơ sở của $X + Y$, lọc một họ con độc lập tuyến tính tối đại từ hệ sinh $B_X \cup B_Y$.
+2. **$U$ cho dưới dạng hệ sinh ($U = \operatorname{Span}\{a_1, \dots, a_k\}$) và $V$ cho dưới dạng không gian nghiệm ($A_V x^T = 0$):**
+   - Khử Gauss ma trận có các dòng là $a_1, \dots, a_k$ để tìm $\dim U$ và cơ sở $B_U = \{u_1, \dots, u_p\}$.
+   - Giải $A_V x^T = 0$ để tìm $\dim V$ và cơ sở $B_V = \{v_1, \dots, v_q\}$.
+   - **Cách tìm $U \cap V$ trực tiếp:** Mọi vectơ $x \in U$ có dạng $x = c_1 u_1 + \cdots + c_p u_p$; thay vào hệ $A_V x^T = 0$ được hệ thuần nhất theo các ẩn $c_1, \dots, c_p$, giải ra sẽ thu được ngay $\dim(U \cap V)$ và một cơ sở của $U \cap V$.
+   - **Cách tìm $U + V$ trực tiếp:** Khử Gauss ma trận gồm các dòng $B_U \cup B_V$ để tìm $\dim(U + V)$ và cơ sở của $U + V$, rồi kiểm tra chéo với $\dim(U \cap V)$ bằng công thức Grassmann.
+3. **Cả $X$ và $Y$ đều cho dưới dạng hệ sinh:**
+   - Tìm cơ sở $B_X$ và $B_Y$, ghép $B_X \cup B_Y$ để tìm $\dim(X + Y)$ và cơ sở của $X + Y$, rồi dùng công thức Grassmann suy ra $\dim(X \cap Y)$.
+   - Để tìm cơ sở của $X \cap Y$, giải phương trình vectơ $\sum c_i u_i = \sum d_j v_j$ (tức hệ thuần nhất $\sum c_i u_i - \sum d_j v_j = 0$).
+
+</Remark>
+
+## 4. Bài tập
+
+<Exercise>
+
+**Bài tập 1.**
+
+**Đề bài.** Cho $X, Y$ là các không gian vectơ con của $\mathbb{R}^4$:
+
+$$
+X = \{(x_1, x_2, x_3, x_4) \in \mathbb{R}^4 \mid x_1 + x_2 - 2x_3 + 3x_4 = 0\},
+$$
+
+$$
+Y = \left\{(x_1, x_2, x_3, x_4) \in \mathbb{R}^4 \;\middle|\; \begin{cases} -x_1 - x_2 + x_3 + x_4 = 0, \\ x_1 + 3x_2 - 4x_3 + x_4 = 0. \end{cases}\right\}
+$$
+
+Tìm số chiều và một cơ sở của các không gian con $X$, $Y$, $X \cap Y$ và $X + Y$.
+
+**Gợi ý.** Tìm cơ sở và số chiều của $X$, $Y$ bằng cách giải từng hệ thuần nhất; sau đó ghép cả ba phương trình để tìm $\dim(X \cap Y)$ và cơ sở của $X \cap Y$, cuối cùng áp dụng công thức Grassmann cho $\dim(X + Y)$.
+
+**Lời giải.**
+
+**1. Tìm $\dim X$ và cơ sở của $X$:**
+
+Ma trận hệ số $A_X = \begin{bmatrix} 1 & 1 & -2 & 3 \end{bmatrix}$ có $\operatorname{rank}(A_X) = 1$, nên $\dim X = 4 - 1 = 3$. Từ phương trình $x_1 = -x_2 + 2x_3 - 3x_4$, gán lần lượt cho bộ ba ẩn tự do $(x_2, x_3, x_4)$ các bộ $(1, 0, 0)$, $(0, 1, 0)$, $(0, 0, 1)$, ta được một cơ sở của $X$:
+
+$$
+B_X = \{u_1 = (-1, 1, 0, 0),\; u_2 = (2, 0, 1, 0),\; u_3 = (-3, 0, 0, 1)\}.
+$$
+
+*(Kiểm chứng: $u_1$: $-1 + 1 = 0$; $u_2$: $2 - 2 = 0$; $u_3$: $-3 + 3 = 0$.)*
+
+**2. Tìm $\dim Y$ và cơ sở của $Y$:**
+
+Biến đổi sơ cấp trên dòng ma trận hệ số $A_Y$:
+
+$$
+A_Y = \begin{bmatrix} -1 & -1 & 1 & 1 \\ 1 & 3 & -4 & 1 \end{bmatrix}
+\xrightarrow{d_2 \to d_2 + d_1}
+\begin{bmatrix} -1 & -1 & 1 & 1 \\ 0 & 2 & -3 & 2 \end{bmatrix}
+\xrightarrow{d_1 \to -d_1}
+\begin{bmatrix} 1 & 1 & -1 & -1 \\ 0 & 2 & -3 & 2 \end{bmatrix}.
+$$
+
+Ta có $\operatorname{rank}(A_Y) = 2 \implies \dim Y = 4 - 2 = 2$. Hai ẩn tự do là $x_3, x_4$:
+
+$$
+\begin{cases}
+x_2 = \dfrac{3}{2}x_3 - x_4, \\
+x_1 = -x_2 + x_3 + x_4 = -\dfrac{1}{2}x_3 + 2x_4.
+\end{cases}
+$$
+
+Chọn $(x_3, x_4) = (2, 0)$ và $(x_3, x_4) = (0, 1)$ (nhân hệ số $2$ ở vectơ đầu để khử mẫu), ta được một cơ sở của $Y$:
+
+$$
+B_Y = \{v_1 = (-1, 3, 2, 0),\; v_2 = (2, -1, 0, 1)\}.
+$$
+
+*(Kiểm chứng với hai phương trình của $Y$: với $v_1$, $-(-1) - 3 + 2 + 0 = 0$ và $-1 + 9 - 8 + 0 = 0$; với $v_2$, $-2 + 1 + 0 + 1 = 0$ và $2 - 3 - 0 + 1 = 0$.)*
+
+**3. Tìm $\dim(X \cap Y)$ và cơ sở của $X \cap Y$:**
+
+Vectơ $x \in X \cap Y$ khi và chỉ khi $x$ thỏa mãn đồng thời cả ba phương trình xác định $X$ và $Y$. Biến đổi sơ cấp trên dòng ma trận hệ số $A_{X \cap Y}$:
+
+$$
+A_{X \cap Y} = \begin{bmatrix} 1 & 1 & -2 & 3 \\ -1 & -1 & 1 & 1 \\ 1 & 3 & -4 & 1 \end{bmatrix}
+\xrightarrow{\substack{d_2 \to d_2 + d_1 \\ d_3 \to d_3 - d_1}}
+\begin{bmatrix} 1 & 1 & -2 & 3 \\ 0 & 0 & -1 & 4 \\ 0 & 2 & -2 & -2 \end{bmatrix}
+\xrightarrow{d_2 \leftrightarrow d_3}
+\begin{bmatrix} 1 & 1 & -2 & 3 \\ 0 & 2 & -2 & -2 \\ 0 & 0 & -1 & 4 \end{bmatrix}.
+$$
+
+Ta có $\operatorname{rank}(A_{X \cap Y}) = 3$, nên $\dim(X \cap Y) = 4 - 3 = 1$. Thế ngược theo ẩn tự do $x_4 = t$ ($t \in \mathbb{R}$):
+
+$$
+\begin{cases}
+x_3 = 4t, \\
+x_2 = x_3 + x_4 = 5t, \\
+x_1 = -x_2 + 2x_3 - 3x_4 = -5t + 8t - 3t = 0.
+\end{cases}
+$$
+
+Cho $t = 1$, ta thu được một cơ sở của $X \cap Y$:
+
+$$
+B_{X \cap Y} = \{w = (0, 5, 4, 1)\}.
+$$
+
+*(Kiểm chứng $w = (0, 5, 4, 1)$ trong cả ba phương trình: $0 + 5 - 8 + 3 = 0$; $0 - 5 + 4 + 1 = 0$; $0 + 15 - 16 + 1 = 0$.)*
+
+**4. Tìm $\dim(X + Y)$ và cơ sở của $X + Y$:**
+
+Áp dụng công thức Grassmann:
+
+$$
+\dim(X + Y) = \dim X + \dim Y - \dim(X \cap Y) = 3 + 2 - 1 = 4.
+$$
+
+Vì $X + Y \le \mathbb{R}^4$ và $\dim(X + Y) = 4 = \dim \mathbb{R}^4$, ta có $X + Y = \mathbb{R}^4$. Do đó ta có thể chọn cơ sở chính tắc $\{(1, 0, 0, 0),\; (0, 1, 0, 0),\; (0, 0, 1, 0),\; (0, 0, 0, 1)\}$ làm cơ sở của $X + Y$ (hoặc chọn từ $B_X \cup B_Y$: vì $v_1 = (-1, 3, 2, 0) \notin X$ do $-1 + 3 - 4 + 0 = -2 \neq 0$, họ $\{u_1, u_2, u_3, v_1\}$ cũng là một cơ sở của $X + Y$).
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 2.**
+
+**Đề bài.** Cho $X, Y$ là các không gian vectơ con của $\mathbb{R}^4$:
+
+$$
+X = \left\{(x_1, x_2, x_3, x_4) \in \mathbb{R}^4 \;\middle|\; \begin{cases} 2x_1 + x_2 + 2x_3 + x_4 = 0, \\ 3x_1 + x_2 - x_3 + x_4 = 0, \end{cases}\right\}
+$$
+
+$$
+Y = \left\{(x_1, x_2, x_3, x_4) \in \mathbb{R}^4 \;\middle|\; \begin{cases} 3x_1 + x_2 + 2x_3 + x_4 = 0, \\ 4x_1 + x_2 - x_3 + 2x_4 = 0, \\ 2x_1 + 3x_2 + x_3 + x_4 = 0. \end{cases}\right\}
+$$
+
+1. Tìm $\dim X$, $\dim Y$ và một cơ sở của mỗi không gian $X$, $Y$.
+2. Tìm $\dim(X \cap Y)$, $\dim(X + Y)$ và một cơ sở của $X \cap Y$, $X + Y$.
+
+**Gợi ý.** Khử Gauss riêng cho $A_X$ và $A_Y$ bằng phân số chính xác (chú ý $d_2 \to d_2 - d_1$ tạo hệ số chốt bằng $1$ ở cột $1$ để tránh phân số ở các bước đầu); sau đó kiểm tra xem vectơ cơ sở của $Y$ có thuộc $X$ hay không để kết luận nhanh về $X \cap Y$.
+
+**Lời giải.**
+
+**1. Tìm $\dim X$, $\dim Y$ và một cơ sở của $X$, $Y$:**
+
+- **Với $X$:** Biến đổi sơ cấp trên dòng ma trận hệ số $A_X$:
+$$
+A_X = \begin{bmatrix} 2 & 1 & 2 & 1 \\ 3 & 1 & -1 & 1 \end{bmatrix}
+\xrightarrow{d_2 \to d_2 - d_1}
+\begin{bmatrix} 2 & 1 & 2 & 1 \\ 1 & 0 & -3 & 0 \end{bmatrix}
+\xrightarrow{d_1 \leftrightarrow d_2}
+\begin{bmatrix} 1 & 0 & -3 & 0 \\ 2 & 1 & 2 & 1 \end{bmatrix}
+\xrightarrow{d_2 \to d_2 - 2d_1}
+\begin{bmatrix} 1 & 0 & -3 & 0 \\ 0 & 1 & 8 & 1 \end{bmatrix}.
+$$
+  Ta có $\operatorname{rank}(A_X) = 2 \implies \dim X = 4 - 2 = 2$. Hai ẩn tự do là $x_3 = t$, $x_4 = s$ ($t, s \in \mathbb{R}$):
+$$
+\begin{cases}
+x_1 = 3t, \\
+x_2 = -8t - s, \\
+x_3 = t, \\
+x_4 = s.
+\end{cases}
+$$
+  Cho lần lượt $(t, s) = (1, 0)$ và $(0, 1)$, ta được một cơ sở của $X$:
+$$
+B_X = \{u_1 = (3, -8, 1, 0),\; u_2 = (0, -1, 0, 1)\}.
+$$
+  *(Kiểm chứng với hai phương trình của $X$: với $u_1$, $6 - 8 + 2 + 0 = 0$ và $9 - 8 - 1 + 0 = 0$; với $u_2$, $0 - 1 + 0 + 1 = 0$ và $0 - 1 - 0 + 1 = 0$.)*
+
+- **Với $Y$:** Biến đổi sơ cấp trên dòng ma trận hệ số $A_Y$:
+$$
+\begin{aligned}
+A_Y = \begin{bmatrix} 3 & 1 & 2 & 1 \\ 4 & 1 & -1 & 2 \\ 2 & 3 & 1 & 1 \end{bmatrix}
+&\xrightarrow{d_2 \to d_2 - d_1}
+\begin{bmatrix} 3 & 1 & 2 & 1 \\ 1 & 0 & -3 & 1 \\ 2 & 3 & 1 & 1 \end{bmatrix}
+\xrightarrow{d_1 \leftrightarrow d_2}
+\begin{bmatrix} 1 & 0 & -3 & 1 \\ 3 & 1 & 2 & 1 \\ 2 & 3 & 1 & 1 \end{bmatrix} \\
+&\xrightarrow{\substack{d_2 \to d_2 - 3d_1 \\ d_3 \to d_3 - 2d_1}}
+\begin{bmatrix} 1 & 0 & -3 & 1 \\ 0 & 1 & 11 & -2 \\ 0 & 3 & 7 & -1 \end{bmatrix}
+\xrightarrow{d_3 \to d_3 - 3d_2}
+\begin{bmatrix} 1 & 0 & -3 & 1 \\ 0 & 1 & 11 & -2 \\ 0 & 0 & -26 & 5 \end{bmatrix}.
+\end{aligned}
+$$
+  Ta có $\operatorname{rank}(A_Y) = 3 \implies \dim Y = 4 - 3 = 1$. Ẩn tự do là $x_4$:
+$$
+\begin{cases}
+x_3 = \dfrac{5}{26}x_4, \\
+x_2 = -11x_3 + 2x_4 = \left(-\dfrac{55}{26} + 2\right)x_4 = -\dfrac{3}{26}x_4, \\
+x_1 = 3x_3 - x_4 = \left(\dfrac{15}{26} - 1\right)x_4 = -\dfrac{11}{26}x_4.
+\end{cases}
+$$
+  Cho $x_4 = 26$, ta được một cơ sở gồm tọa độ nguyên của $Y$:
+$$
+B_Y = \{v_1 = (-11, -3, 5, 26)\}.
+$$
+  *(Kiểm chứng $v_1$ trong cả ba phương trình của $Y$:
+  - Phương trình $1$: $3(-11) + (-3) + 2(5) + 26 = -33 - 3 + 10 + 26 = 0$.
+  - Phương trình $2$: $4(-11) + (-3) - 5 + 2(26) = -44 - 3 - 5 + 52 = 0$.
+  - Phương trình $3$: $2(-11) + 3(-3) + 5 + 26 = -22 - 9 + 5 + 26 = 0$.)*
+
+**2. Tìm $\dim(X \cap Y)$, $\dim(X + Y)$ và cơ sở tương ứng:**
+
+- **Với $X \cap Y$:** Mọi vectơ $x \in Y$ đều có dạng $x = t\,v_1 = t(-11, -3, 5, 26)$ ($t \in \mathbb{R}$). Thay vào phương trình thứ nhất của $X$:
+$$
+2(-11t) + (-3t) + 2(5t) + 26t = (-22 - 3 + 10 + 26)t = 11t = 0 \iff t = 0.
+$$
+  Suy ra $x = (0, 0, 0, 0)$, tức $X \cap Y = \{0\}$. Vậy $\dim(X \cap Y) = 0$ (cơ sở của $X \cap Y$ là tập rỗng $\emptyset$).
+  *(Kiểm tra độc lập bằng hạng ma trận ghép $A_{X \cap Y}$: ghép hai phương trình bậc thang của $A_X$ với ba phương trình bậc thang của $A_Y$ cho hệ số chốt ở cả bốn cột $1, 2, 3, 4$, tức $\operatorname{rank}(A_{X \cap Y}) = 4$ và $\dim(X \cap Y) = 4 - 4 = 0$.)*
+
+- **Với $X + Y$:** Áp dụng công thức Grassmann:
+$$
+\dim(X + Y) = \dim X + \dim Y - \dim(X \cap Y) = 2 + 1 - 0 = 3.
+$$
+  Vì $X \cap Y = \{0\}$, ta có $X + Y = X \oplus Y$, và hợp hai cơ sở $B_X \cup B_Y$ là một cơ sở của $X + Y$:
+$$
+B_{X + Y} = \{(3, -8, 1, 0),\; (0, -1, 0, 1),\; (-11, -3, 5, 26)\}.
+$$
+  *(Kiểm chứng tính độc lập tuyến tính của $B_{X + Y}$: định thức con cấp $3$ trên các cột $2, 3, 4$ là $\begin{vmatrix} -8 & 1 & 0 \\ -1 & 0 & 1 \\ -3 & 5 & 26 \end{vmatrix} = (-8)(-5) - 1(-26 + 3) = 63 \neq 0$.)*
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 3.**
+
+**Đề bài.** Cho $U$ và $V$ là các không gian vectơ con của $\mathbb{R}^4$ xác định bởi:
+
+$$
+U = \operatorname{Span}\{(3, 1, 2, 1),\; (2, -1, 1, 1),\; (5, 0, 3, 2)\},
+$$
+
+$$
+V = \left\{(x_1, x_2, x_3, x_4) \in \mathbb{R}^4 \;\middle|\; \begin{cases} 3x_1 - 3x_2 + x_3 + x_4 = 0, \\ 2x_1 + x_2 - 3x_3 + x_4 = 0, \\ 5x_1 - 4x_2 + 2x_3 - 6x_4 = 0. \end{cases}\right\}
+$$
+
+1. Tìm số chiều và một cơ sở của mỗi không gian vectơ $U$ và $V$.
+2. Tìm số chiều và một cơ sở của các không gian vectơ $U + V$ và $U \cap V$.
+
+**Gợi ý.** Khử Gauss ma trận dòng của hệ sinh $U$ và ma trận hệ số $A_V$ của hệ thuần nhất định nghĩa $V$; sau đó ghép cơ sở của $U$ và $V$ tìm $\dim(U + V)$ rồi dùng công thức Grassmann (và kiểm tra chéo bằng cách thay $a u_1 + b u_2$ vào hệ phương trình của $V$).
+
+**Lời giải.**
+
+**1. Tìm số chiều và một cơ sở của $U$ và $V$:**
+
+- **Với $U$:** Lập ma trận $M_U$ có các dòng là ba vectơ sinh của $U$ và biến đổi sơ cấp trên dòng:
+$$
+M_U = \begin{bmatrix} 3 & 1 & 2 & 1 \\ 2 & -1 & 1 & 1 \\ 5 & 0 & 3 & 2 \end{bmatrix}
+\xrightarrow{d_3 \to d_3 - d_1 - d_2}
+\begin{bmatrix} 3 & 1 & 2 & 1 \\ 2 & -1 & 1 & 1 \\ 0 & 0 & 0 & 0 \end{bmatrix}
+\xrightarrow{d_1 \to d_1 - d_2}
+\begin{bmatrix} 1 & 2 & 1 & 0 \\ 2 & -1 & 1 & 1 \\ 0 & 0 & 0 & 0 \end{bmatrix}
+\xrightarrow{d_2 \to d_2 - 2d_1}
+\begin{bmatrix} 1 & 2 & 1 & 0 \\ 0 & -5 & -1 & 1 \\ 0 & 0 & 0 & 0 \end{bmatrix}.
+$$
+  Ta có $\dim U = \operatorname{rank}(M_U) = 2$. Vì hai vectơ đầu $\{u_1 = (3, 1, 2, 1),\; u_2 = (2, -1, 1, 1)\}$ độc lập tuyến tính (định thức con cấp $2$ đầu là $\begin{vmatrix} 3 & 1 \\ 2 & -1 \end{vmatrix} = -5 \neq 0$) và vectơ thứ ba bằng $u_1 + u_2$, nên một cơ sở của $U$ là:
+$$
+B_U = \{u_1 = (3, 1, 2, 1),\; u_2 = (2, -1, 1, 1)\}.
+$$
+
+- **Với $V$:** Biến đổi sơ cấp trên dòng ma trận hệ số $A_V$:
+$$
+\begin{aligned}
+A_V = \begin{bmatrix} 3 & -3 & 1 & 1 \\ 2 & 1 & -3 & 1 \\ 5 & -4 & 2 & -6 \end{bmatrix}
+&\xrightarrow{d_1 \to d_1 - d_2}
+\begin{bmatrix} 1 & -4 & 4 & 0 \\ 2 & 1 & -3 & 1 \\ 5 & -4 & 2 & -6 \end{bmatrix}
+\xrightarrow{\substack{d_2 \to d_2 - 2d_1 \\ d_3 \to d_3 - 5d_1}}
+\begin{bmatrix} 1 & -4 & 4 & 0 \\ 0 & 9 & -11 & 1 \\ 0 & 16 & -18 & -6 \end{bmatrix} \\
+&\xrightarrow{d_3 \to \frac{1}{2}d_3}
+\begin{bmatrix} 1 & -4 & 4 & 0 \\ 0 & 9 & -11 & 1 \\ 0 & 8 & -9 & -3 \end{bmatrix}
+\xrightarrow{d_2 \to d_2 - d_3}
+\begin{bmatrix} 1 & -4 & 4 & 0 \\ 0 & 1 & -2 & 4 \\ 0 & 8 & -9 & -3 \end{bmatrix} \\
+&\xrightarrow{d_3 \to d_3 - 8d_2}
+\begin{bmatrix} 1 & -4 & 4 & 0 \\ 0 & 1 & -2 & 4 \\ 0 & 0 & 7 & -35 \end{bmatrix}
+\xrightarrow{d_3 \to \frac{1}{7}d_3}
+\begin{bmatrix} 1 & -4 & 4 & 0 \\ 0 & 1 & -2 & 4 \\ 0 & 0 & 1 & -5 \end{bmatrix}.
+\end{aligned}
+$$
+  Ta có $\operatorname{rank}(A_V) = 3 \implies \dim V = 4 - 3 = 1$. Thế ngược theo ẩn tự do $x_4 = t$ ($t \in \mathbb{R}$):
+$$
+\begin{cases}
+x_3 = 5t, \\
+x_2 = 2x_3 - 4x_4 = 10t - 4t = 6t, \\
+x_1 = 4x_2 - 4x_3 = 24t - 20t = 4t.
+\end{cases}
+$$
+  Cho $t = 1$, ta thu được một cơ sở của $V$:
+$$
+B_V = \{v_1 = (4, 6, 5, 1)\}.
+$$
+  *(Kiểm chứng $v_1 = (4, 6, 5, 1)$ trong cả ba phương trình gốc của $V$:
+  - Phương trình $1$: $3(4) - 3(6) + 5 + 1 = 12 - 18 + 6 = 0$.
+  - Phương trình $2$: $2(4) + 6 - 3(5) + 1 = 8 + 6 - 15 + 1 = 0$.
+  - Phương trình $3$: $5(4) - 4(6) + 2(5) - 6(1) = 20 - 24 + 10 - 6 = 0$.)*
+
+**2. Tìm số chiều và cơ sở của $U + V$ và $U \cap V$:**
+
+- **Với $U + V$:** Không gian $U + V$ sinh bởi $B_U \cup B_V = \{u_1, u_2, v_1\}$. Lập ma trận $M_{U + V}$ gồm ba dòng $u_1, u_2, v_1$ và biến đổi sơ cấp trên dòng:
+$$
+\begin{aligned}
+M_{U + V} = \begin{bmatrix} 3 & 1 & 2 & 1 \\ 2 & -1 & 1 & 1 \\ 4 & 6 & 5 & 1 \end{bmatrix}
+&\xrightarrow{d_1 \to d_1 - d_2}
+\begin{bmatrix} 1 & 2 & 1 & 0 \\ 2 & -1 & 1 & 1 \\ 4 & 6 & 5 & 1 \end{bmatrix}
+\xrightarrow{\substack{d_2 \to d_2 - 2d_1 \\ d_3 \to d_3 - 4d_1}}
+\begin{bmatrix} 1 & 2 & 1 & 0 \\ 0 & -5 & -1 & 1 \\ 0 & -2 & 1 & 1 \end{bmatrix} \\
+&\xrightarrow{d_2 \to d_2 - 2d_3}
+\begin{bmatrix} 1 & 2 & 1 & 0 \\ 0 & -1 & -3 & -1 \\ 0 & -2 & 1 & 1 \end{bmatrix}
+\xrightarrow{d_3 \to d_3 - 2d_2}
+\begin{bmatrix} 1 & 2 & 1 & 0 \\ 0 & -1 & -3 & -1 \\ 0 & 0 & 7 & 3 \end{bmatrix}.
+\end{aligned}
+$$
+  Ta có $\dim(U + V) = \operatorname{rank}(M_{U + V}) = 3$, nên cả ba vectơ trong $B_U \cup B_V$ độc lập tuyến tính và lập thành một cơ sở của $U + V$:
+$$
+B_{U + V} = \{(3, 1, 2, 1),\; (2, -1, 1, 1),\; (4, 6, 5, 1)\}.
+$$
+
+- **Với $U \cap V$:** Áp dụng công thức Grassmann:
+$$
+\dim(U \cap V) = \dim U + \dim V - \dim(U + V) = 2 + 1 - 3 = 0.
+$$
+  Vậy $U \cap V = \{0\}$ (cơ sở là $\emptyset$) và $U + V = U \oplus V$.
+  *(Kiểm tra chéo trực tiếp: lấy $x = a u_1 + b u_2 = (3a + 2b,\; a - b,\; 2a + b,\; a + b) \in U$ thay vào hai phương trình đầu của $V$ ta được $9a + 11b = 0$ và $2a + b = 0$; định thức hệ bằng $9 - 22 = -13 \neq 0$ nên $a = b = 0 \implies x = 0$.)*
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 4.**
+
+**Đề bài.** Trong $\mathbb{R}^4$, xét hai không gian vectơ con:
+
+$$
+U = \operatorname{Span}\{u_1 = (1, 1, 0, -1),\; u_2 = (1, 0, 1, 1),\; u_3 = (0, 1, -1, -2)\},
+$$
+
+$$
+V = \left\{(x_1, x_2, x_3, x_4) \in \mathbb{R}^4 \;\middle|\; \begin{cases} x_1 - x_2 - x_3 + 2x_4 = 0, \\ x_1 - 2x_2 + x_4 = 0. \end{cases}\right\}
+$$
+
+1. Tìm số chiều và một cơ sở của $U$ và $V$.
+2. Tìm số chiều và một cơ sở của $U \cap V$ và $U + V$.
+
+**Gợi ý.** Sau khi tìm cơ sở $B_U = \{u_1, u_2\}$ và $B_V = \{v_1, v_2\}$, thay $x = a u_1 + b u_2$ vào hệ phương trình của $V$ để tìm trực tiếp cơ sở của $U \cap V$, sau đó đối chiếu với việc khử Gauss ma trận dòng của $B_U \cup B_V$ cho $U + V$.
+
+**Lời giải.**
+
+**1. Tìm số chiều và một cơ sở của $U$ và $V$:**
+
+- **Với $U$:** Lập ma trận $M_U$ gồm ba dòng $u_1, u_2, u_3$ và biến đổi sơ cấp trên dòng:
+$$
+M_U = \begin{bmatrix} 1 & 1 & 0 & -1 \\ 1 & 0 & 1 & 1 \\ 0 & 1 & -1 & -2 \end{bmatrix}
+\xrightarrow{d_2 \to d_2 - d_1}
+\begin{bmatrix} 1 & 1 & 0 & -1 \\ 0 & -1 & 1 & 2 \\ 0 & 1 & -1 & -2 \end{bmatrix}
+\xrightarrow{d_3 \to d_3 + d_2}
+\begin{bmatrix} 1 & 1 & 0 & -1 \\ 0 & -1 & 1 & 2 \\ 0 & 0 & 0 & 0 \end{bmatrix}.
+$$
+  Ta có $\dim U = \operatorname{rank}(M_U) = 2$. Vì $u_3 = u_1 - u_2$ còn $\{u_1, u_2\}$ độc lập tuyến tính, một cơ sở của $U$ là:
+$$
+B_U = \{u_1 = (1, 1, 0, -1),\; u_2 = (1, 0, 1, 1)\}.
+$$
+
+- **Với $V$:** Biến đổi sơ cấp trên dòng ma trận hệ số $A_V$:
+$$
+A_V = \begin{bmatrix} 1 & -1 & -1 & 2 \\ 1 & -2 & 0 & 1 \end{bmatrix}
+\xrightarrow{d_2 \to d_2 - d_1}
+\begin{bmatrix} 1 & -1 & -1 & 2 \\ 0 & -1 & 1 & -1 \end{bmatrix}
+\xrightarrow{d_2 \to -d_2}
+\begin{bmatrix} 1 & -1 & -1 & 2 \\ 0 & 1 & -1 & 1 \end{bmatrix}.
+$$
+  Ta có $\operatorname{rank}(A_V) = 2 \implies \dim V = 4 - 2 = 2$. Hai ẩn tự do là $x_3 = t$, $x_4 = s$ ($t, s \in \mathbb{R}$):
+$$
+\begin{cases}
+x_2 = t - s, \\
+x_1 = x_2 + x_3 - 2x_4 = 2t - 3s.
+\end{cases}
+$$
+  Cho lần lượt $(t, s) = (1, 0)$ và $(0, 1)$, ta thu được một cơ sở của $V$:
+$$
+B_V = \{v_1 = (2, 1, 1, 0),\; v_2 = (-3, -1, 0, 1)\}.
+$$
+  *(Kiểm chứng với hai phương trình của $V$: với $v_1$, $2 - 1 - 1 + 0 = 0$ và $2 - 2 + 0 = 0$; với $v_2$, $-3 + 1 - 0 + 2 = 0$ và $-3 + 2 + 1 = 0$.)*
+
+**2. Tìm số chiều và một cơ sở của $U \cap V$ và $U + V$:**
+
+- **Với $U \cap V$:** Mọi vectơ $x \in U$ có dạng $x = a u_1 + b u_2 = (a + b,\; a,\; b,\; -a + b)$ ($a, b \in \mathbb{R}$). Điều kiện $x \in V$ tương đương với:
+$$
+\begin{cases}
+(a + b) - a - b + 2(-a + b) = 0, \\
+(a + b) - 2a + (-a + b) = 0
+\end{cases}
+\iff
+\begin{cases}
+-2a + 2b = 0, \\
+-2a + 2b = 0
+\end{cases}
+\iff a = b.
+$$
+  Do đó $x \in U \cap V \iff x = a(u_1 + u_2) = a(2, 1, 1, 0)$ ($a \in \mathbb{R}$). Vậy $\dim(U \cap V) = 1$ và một cơ sở của $U \cap V$ là:
+$$
+B_{U \cap V} = \{w = (2, 1, 1, 0)\}.
+$$
+  *(Kiểm chứng: $w = u_1 + u_2 \in U$ và $w = v_1 \in V$.)*
+
+- **Với $U + V$:** Áp dụng công thức Grassmann:
+$$
+\dim(U + V) = \dim U + \dim V - \dim(U \cap V) = 2 + 2 - 1 = 3.
+$$
+  Khử Gauss ma trận dòng của hệ sinh $B_U \cup B_V = \{u_1, u_2, v_1, v_2\}$ để kiểm chứng và trích xuất một cơ sở của $U + V$:
+$$
+\begin{aligned}
+\begin{bmatrix} 1 & 1 & 0 & -1 \\ 1 & 0 & 1 & 1 \\ 2 & 1 & 1 & 0 \\ -3 & -1 & 0 & 1 \end{bmatrix}
+&\xrightarrow{\substack{d_2 \to d_2 - d_1 \\ d_3 \to d_3 - 2d_1 \\ d_4 \to d_4 + 3d_1}}
+\begin{bmatrix} 1 & 1 & 0 & -1 \\ 0 & -1 & 1 & 2 \\ 0 & -1 & 1 & 2 \\ 0 & 2 & 0 & -2 \end{bmatrix}
+\xrightarrow{\substack{d_3 \to d_3 - d_2 \\ d_4 \to d_4 + 2d_2}}
+\begin{bmatrix} 1 & 1 & 0 & -1 \\ 0 & -1 & 1 & 2 \\ 0 & 0 & 0 & 0 \\ 0 & 0 & 2 & 2 \end{bmatrix} \\
+&\xrightarrow{d_3 \leftrightarrow d_4}
+\begin{bmatrix} 1 & 1 & 0 & -1 \\ 0 & -1 & 1 & 2 \\ 0 & 0 & 2 & 2 \\ 0 & 0 & 0 & 0 \end{bmatrix}.
+\end{aligned}
+$$
+  Hạng bằng $3$ (khớp hoàn toàn với công thức Grassmann). Vì dòng $3$ ($v_1 = u_1 + u_2$) bị khử về $0$, ba vectơ còn lại $u_1, u_2, v_2$ độc lập tuyến tính (định thức con cấp $3$ trên ba cột đầu bằng $-2 \neq 0$) và lập thành một cơ sở của $U + V$:
+$$
+B_{U + V} = \{(1, 1, 0, -1),\; (1, 0, 1, 1),\; (-3, -1, 0, 1)\}.
+$$
+
+</Exercise>
+
+<Exercise>
+
+**Bài tập 5.**
+
+**Đề bài.** Trong $\mathbb{R}^4$, xét hệ phương trình tuyến tính thuần nhất $AX = 0$ phụ thuộc tham số $m \in \mathbb{R}$:
+
+$$
+\begin{cases}
+x_1 + x_2 + x_3 + x_4 = 0, \\
+x_1 + 2x_2 + mx_3 + 2x_4 = 0, \\
+2x_1 + 3x_2 + (m + 1)x_3 + (m + 1)x_4 = 0.
+\end{cases}
+$$
+
+1. Biện luận theo $m$ số chiều và tìm một hệ nghiệm cơ bản của không gian nghiệm $S$ của hệ trên.
+2. Khi $m = 2$, giải hệ không thuần nhất $AX = b$ với $b = (1, 2, 3)^T$ và biểu diễn tập nghiệm $T$ dưới dạng $x_0 + S$.
+
+**Gợi ý.** Đưa ma trận hệ số $A$ về dạng bậc thang trước khi chia trường hợp $m = 2$ và $m \neq 2$; ở ý 2, ghép thêm cột $b = (1, 2, 3)^T$ và áp dụng Định lý 2.1.
+
+**Lời giải.**
+
+**1. Biện luận $\dim S$ và tìm hệ nghiệm cơ bản theo $m$:**
+
+Biến đổi sơ cấp trên dòng ma trận hệ số $A$:
+
+$$
+A = \begin{bmatrix} 1 & 1 & 1 & 1 \\ 1 & 2 & m & 2 \\ 2 & 3 & m + 1 & m + 1 \end{bmatrix}
+\xrightarrow{\substack{d_2 \to d_2 - d_1 \\ d_3 \to d_3 - 2d_1}}
+\begin{bmatrix} 1 & 1 & 1 & 1 \\ 0 & 1 & m - 1 & 1 \\ 0 & 1 & m - 1 & m - 1 \end{bmatrix}
+\xrightarrow{d_3 \to d_3 - d_2}
+\begin{bmatrix} 1 & 1 & 1 & 1 \\ 0 & 1 & m - 1 & 1 \\ 0 & 0 & 0 & m - 2 \end{bmatrix}.
+$$
+
+Xét hai trường hợp theo tham số $m$:
+
+- **Trường hợp $m \neq 2$:** Ma trận bậc thang có $3$ dòng khác không, nên $\operatorname{rank}(A) = 3$ và $\dim S = 4 - 3 = 1$. Ẩn tự do duy nhất là $x_3 = t$ ($t \in \mathbb{R}$):
+$$
+\begin{cases}
+(m - 2)x_4 = 0 \implies x_4 = 0, \\
+x_2 = (1 - m)x_3 - x_4 = (1 - m)t, \\
+x_1 = -x_2 - x_3 - x_4 = (m - 1)t - t = (m - 2)t.
+\end{cases}
+$$
+  Cho $t = 1$, ta thu được một hệ nghiệm cơ bản của $S$ khi $m \neq 2$:
+$$
+B_S = \{u_1 = (m - 2,\; 1 - m,\; 1,\; 0)\}.
+$$
+  *(Kiểm chứng $u_1$ trong cả ba phương trình gốc:
+  - Phương trình $1$: $(m - 2) + (1 - m) + 1 + 0 = 0$.
+  - Phương trình $2$: $(m - 2) + 2(1 - m) + m + 0 = 0$.
+  - Phương trình $3$: $2(m - 2) + 3(1 - m) + (m + 1) + 0 = 0$.)*
+
+- **Trường hợp $m = 2$:** Dòng $3$ trở thành $(0, 0, 0, 0)$, nên $\operatorname{rank}(A) = 2$ và $\dim S = 4 - 2 = 2$. Ma trận bậc thang là $\begin{bmatrix} 1 & 1 & 1 & 1 \\ 0 & 1 & 1 & 1 \\ 0 & 0 & 0 & 0 \end{bmatrix}$. Hai ẩn tự do là $x_3 = t$, $x_4 = s$ ($t, s \in \mathbb{R}$):
+$$
+\begin{cases}
+x_2 = -t - s, \\
+x_1 = -x_2 - x_3 - x_4 = (t + s) - t - s = 0.
+\end{cases}
+$$
+  Cho lần lượt $(t, s) = (1, 0)$ và $(0, 1)$, ta thu được một hệ nghiệm cơ bản của $S$ khi $m = 2$:
+$$
+B_S = \{v_1 = (0, -1, 1, 0),\; v_2 = (0, -1, 0, 1)\}.
+$$
+  *(Kiểm chứng khi $m = 2$: với $v_1$, $-1 + 1 = 0$, $-2 + 2 = 0$, $-3 + 3 = 0$; với $v_2$, $-1 + 1 = 0$, $-2 + 2 = 0$, $-3 + 3 = 0$.)*
+
+**2. Giải hệ không thuần nhất $AX = b$ khi $m = 2$ với $b = (1, 2, 3)^T$:**
+
+Biến đổi sơ cấp trên dòng ma trận mở rộng $\overline{A} = [A \mid b]$ (khi $m = 2$):
+
+$$
+\overline{A} = \left[\begin{array}{cccc|c}
+1 & 1 & 1 & 1 & 1 \\
+1 & 2 & 2 & 2 & 2 \\
+2 & 3 & 3 & 3 & 3
+\end{array}\right]
+\xrightarrow{\substack{d_2 \to d_2 - d_1 \\ d_3 \to d_3 - 2d_1}}
+\left[\begin{array}{cccc|c}
+1 & 1 & 1 & 1 & 1 \\
+0 & 1 & 1 & 1 & 1 \\
+0 & 1 & 1 & 1 & 1
+\end{array}\right]
+\xrightarrow{d_3 \to d_3 - d_2}
+\left[\begin{array}{cccc|c}
+1 & 1 & 1 & 1 & 1 \\
+0 & 1 & 1 & 1 & 1 \\
+0 & 0 & 0 & 0 & 0
+\end{array}\right].
+$$
+
+Ta có $\operatorname{rank}(A) = \operatorname{rank}(\overline{A}) = 2$. Đặt $x_3 = t$, $x_4 = s$ ($t, s \in \mathbb{R}$):
+
+$$
+\begin{cases}
+x_2 = 1 - t - s, \\
+x_1 = 1 - x_2 - x_3 - x_4 = 1 - (1 - t - s) - t - s = 0.
+\end{cases}
+$$
+
+Chọn $t = s = 0$ cho nghiệm riêng $x_0 = (0, 1, 0, 0)$. Theo Định lý 2.1, tập nghiệm của $AX = b$ là:
+
+$$
+T = x_0 + S = \{(0, 1, 0, 0) + t(0, -1, 1, 0) + s(0, -1, 0, 1) \mid t, s \in \mathbb{R}\}.
+$$
+
+*(Kiểm chứng $x_0 = (0, 1, 0, 0)$ trong $AX = b$ khi $m = 2$: $0 + 1 + 0 + 0 = 1$; $0 + 2(1) + 0 + 0 = 2$; $0 + 3(1) + 0 + 0 = 3$.)*
+
+</Exercise>
+
+<Remark>
+
+**Nguồn tài liệu và quy ước ký hiệu.** Nội dung biên soạn chính từ Slide bài giảng *Không gian tuyến tính* (PGS. TS. Trần Tuấn Nam, Chương 1, Bài 5 và *Giới hạn ôn tập* mục 1–2), đối chiếu với giáo trình *Đại số tuyến tính* (PGS. TS. Mỵ Vinh Quang, chuyên đề *Hệ phương trình tuyến tính* về hệ thuần nhất và Định lý Kronecker–Capelli; bản PDF MVQ trong kho tài liệu không tách riêng chuyên đề Không gian nghiệm). Các bài tập cục bộ **Bài tập 1–3** tương ứng trực tiếp với **BT 1, BT 2, BT 3** cuối Bài 5 trên slide TTNAM (đã bổ sung đầy đủ yêu cầu tìm cơ sở cho cả $X \cap Y$ và $X + Y$); **Bài tập 4–5** củng cố hai dạng trọng tâm của *Giới hạn ôn tập* mục 1–2 (giao khác $\{0\}$ và biện luận hệ thuần nhất/không thuần nhất theo tham số). Toàn bài áp dụng thống nhất: $S$ cho không gian nghiệm (trên slide ký hiệu $W$), $\operatorname{rank}(A)$ thay cho $r(A)$, $\operatorname{Span}\{\dots\}$ thay cho $\langle \dots \rangle$, $A^T$ thay cho $A^t$, $I_n$ cho ma trận đơn vị, và phép biến đổi sơ cấp dòng $d_i \leftrightarrow d_j$, $d_i \to k\,d_i$, $d_i \to d_i + k\,d_j$.
+
+</Remark>
+
+<KeyTakeaways>
+
+- Cấu trúc không gian nghiệm, hệ nghiệm cơ bản và công thức số chiều dim S = n - rank(A).
+- Mối liên hệ với tập nghiệm hệ phương trình tuyến tính không thuần nhất.
+- Phương pháp và trọn bộ năm bài tập tìm số chiều, cơ sở của X, Y, X giao Y và X + Y có kiểm chứng chi tiết.
+
+</KeyTakeaways>
