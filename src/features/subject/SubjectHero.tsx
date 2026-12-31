@@ -1,5 +1,5 @@
 import type { ManifestSubject } from '@schemas/index';
-import { BookOpen, ExternalLink, FileText, Layers, PlayCircle } from 'lucide-react';
+import { BookOpen, ExternalLink, FileText, GraduationCap, Layers, PlayCircle } from 'lucide-react';
 import { Link } from 'react-router';
 import { SubjectHeroCanvas } from '@/components/course/SubjectHeroCanvas';
 import { SubjectPathwayDock, SubjectProgressPill } from '@/components/course/SubjectUniverseWidget';
@@ -9,6 +9,7 @@ import {
 } from '@/components/course/subjectUniverseThemes';
 import { getLessonById, getSubjectStats } from '@/content-runtime';
 import { getCourseCinematicAsset } from '@/data/cinematicAssets';
+import { hasCourseReviewGuide } from '@/features/ctds-review/reviewCourses';
 import { useLearningStore } from '@/features/learning';
 import { COURSE_DIRECT_PDF_LINKS, ROUTES } from '@/shared/config/routes';
 
@@ -52,6 +53,7 @@ export function SubjectHero({
     subject.slug === 'cau-truc-dai-so' ||
     subject.slug === 'hinh-hoc-affine' ||
     subject.slug === 'giai-tich-ham-mot-bien';
+  const hasReviewGuide = hasCourseReviewGuide(subject.slug);
 
   const scaleLabel =
     subject.slug === 'giao-duc-hoc'
@@ -166,10 +168,22 @@ export function SubjectHero({
               )}
 
               {hasDedicatedExamPage ? (
-                <Link to={ROUTES.subjectExams(subject.slug)} className={SECONDARY_CTA_CLASS}>
-                  <BookOpen className="h-4 w-4 text-[var(--subject-accent)]" aria-hidden="true" />
-                  <span>Ôn tập</span>
-                </Link>
+                <>
+                  <Link to={ROUTES.subjectExams(subject.slug)} className={SECONDARY_CTA_CLASS}>
+                    <BookOpen className="h-4 w-4 text-[var(--subject-accent)]" aria-hidden="true" />
+                    <span>{hasReviewGuide ? 'Đề thi' : 'Ôn tập'}</span>
+                  </Link>
+                  {hasReviewGuide && (
+                    <Link
+                      to={ROUTES.subjectReview(subject.slug)}
+                      data-testid="hero-subject-review-cta"
+                      className="inline-flex items-center gap-2 rounded-full border border-[var(--subject-accent-border)] bg-[var(--subject-accent-solid)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-[1px] hover:bg-[var(--subject-accent-solid-hover)] active:scale-[0.98]"
+                    >
+                      <GraduationCap className="h-4 w-4" aria-hidden="true" />
+                      <span>Ôn tập cuối kỳ</span>
+                    </Link>
+                  )}
+                </>
               ) : subject.slug === 'giao-duc-hoc' ? (
                 <Link
                   to={ROUTES.gdhQuiz}

@@ -38,6 +38,7 @@ import {
   type PedagogicalCaseStudy,
 } from '@/data/courses/giao-duc-hoc/course';
 import { CourseExamBankWorkspace } from '@/features/exams/CourseExamBankWorkspace';
+import { hasCourseReviewGuide } from '@/features/ctds-review/reviewCourses';
 import { useLearningStore } from '@/features/learning';
 import { CaseStudyBox, LegalQuoteCard, PrincipleMatrix } from '@/features/pedagogy';
 import {
@@ -1164,6 +1165,54 @@ export function SubjectOverviewPage() {
                             Tuyển tập 20+ bài toán giải tích kinh điển có lời giải mẫu chặt chẽ
                           </p>
                         </div>
+                      </div>
+                    </div>
+                  </Card>
+                )}
+
+                {/* Không gian Ôn tập cuối kỳ chuyên biệt (nếu học phần đã đăng ký) */}
+                {hasCourseReviewGuide(subject.slug) && (
+                  <Card className="border-[var(--subject-border)] bg-gradient-to-br from-[var(--subject-hero-from)]/75 via-[var(--bg-surface)] to-[var(--subject-tint)] p-5 shadow-2xs sm:p-6">
+                    <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+                      <div className="space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge variant="subject">Ôn tập cuối kỳ · Active Recall</Badge>
+                          <Badge variant="neutral">Khung chứng minh &amp; Xưởng kiểm tra</Badge>
+                        </div>
+                        <h3 className="font-serif text-base font-bold text-[var(--text-main)] sm:text-lg">
+                          Không gian Ôn tập cuối kỳ môn {subject.title}
+                        </h3>
+                        <p className="max-w-2xl text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+                          Hệ thống hóa khái niệm che từ khóa, khung chứng minh từng bước, bài tập
+                          kiểm tra &amp; bác bỏ có checklist tiên đề, cùng bảng đối chiếu và bẫy
+                          thi.
+                        </p>
+                      </div>
+
+                      <div className="flex shrink-0 flex-wrap items-center gap-2">
+                        <Button
+                          asChild
+                          variant="outline"
+                          size="sm"
+                          className="min-h-[40px] text-xs"
+                        >
+                          <Link to={ROUTES.subjectExams(subject.slug)}>
+                            <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Đề thi</span>
+                          </Link>
+                        </Button>
+                        <Button
+                          asChild
+                          variant="subject"
+                          size="sm"
+                          className="min-h-[40px] text-xs font-semibold"
+                        >
+                          <Link to={ROUTES.subjectReview(subject.slug)}>
+                            <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Ôn tập cuối kỳ</span>
+                            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          </Link>
+                        </Button>
                       </div>
                     </div>
                   </Card>

@@ -10,6 +10,8 @@ export const ROUTES = {
   courseOverview: (courseSlug: string) => `/courses/${courseSlug}`,
   subjectExams: (subjectSlug: string) => `/mon-hoc/${subjectSlug}/de-thi`,
   coursesExams: (subjectSlug: string) => `/courses/${subjectSlug}/de-thi`,
+  subjectReview: (subjectSlug: string) => `/mon-hoc/${subjectSlug}/on-tap`,
+  coursesReview: (subjectSlug: string) => `/courses/${subjectSlug}/on-tap`,
   gdhQuiz: '/mon-hoc/giao-duc-hoc/trac-nghiem',
   gdhQuizDirect: '/giao-duc-hoc/trac-nghiem',
   pldcQuiz: '/mon-hoc/phap-luat-dai-cuong/trac-nghiem',

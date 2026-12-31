@@ -178,6 +178,13 @@ export const routes: RouteObject[] = [
             },
           },
           {
+            path: 'on-tap',
+            lazy: async () => {
+              const { SubjectReviewPage } = await import('@/pages/review/SubjectReviewPage');
+              return { Component: SubjectReviewPage };
+            },
+          },
+          {
             path: 'trac-nghiem',
             lazy: async () => {
               const { DynamicSubjectQuizPage } = await import('@/pages/gdh-quiz/GdhQuizPage');
@@ -217,6 +224,13 @@ export const routes: RouteObject[] = [
             lazy: async () => {
               const { SubjectExamsPage } = await import('@/pages/exams/SubjectExamsPage');
               return { Component: SubjectExamsPage };
+            },
+          },
+          {
+            path: 'on-tap',
+            lazy: async () => {
+              const { SubjectReviewPage } = await import('@/pages/review/SubjectReviewPage');
+              return { Component: SubjectReviewPage };
             },
           },
           {

@@ -1,0 +1,1422 @@
+{
+  "meta": {
+    "courseId": "algebraic-structures",
+    "subjectSlug": "cau-truc-dai-so",
+    "courseCode": "MATH1301",
+    "title": "Ôn tập cuối kỳ Cấu trúc đại số",
+    "subtitle": "Bám sát giới hạn thi của giảng viên Huỳnh Việt Khánh & Giáo trình Cấu trúc Đại số: Nhóm, Vành và Trường",
+    "version": "1.0.0",
+    "scopeNote": "Phạm vi trọng tâm: Chương 1, 2, 4 (nền nhóm thương), 5, 6, 7 (đến hết vành thương & phép toán trên iđêan) và Chương 8. Các nội dung ngoài giới hạn thi (Chương 3 về Lagrange/Euler/Fermat nhỏ, iđêan nguyên tố/cực đại ở Mục 7.7–7.8 và Chương 9 về Trường các thương) đã được tách khỏi mạch ôn chính.",
+    "conventions": [
+      {
+        "id": "conv-1",
+        "label": "Ký hiệu họ nhóm đặc biệt",
+        "detail": "Dùng $\\mathbb{Z}/n\\mathbb{Z}$ (lớp $[a]_n$) và $U(n) = (\\mathbb{Z}/n\\mathbb{Z})^\\times$. Nhóm nhị diện ký hiệu theo cấp là $D_{2n}$ ($|D_{2n}| = 2n$, không ghi $D_n$); tích phép biến hình/hoán vị đọc từ phải sang trái."
+      },
+      {
+        "id": "conv-2",
+        "label": "Vành & Vành không",
+        "detail": "Một vành không mặc định giao hoán và không mặc định có đơn vị $1_R$. Vành không $\\{0\\}$ được phép xuất hiện (có đơn vị với $1 = 0$), nhưng miền nguyên, vành chia và trường luôn bắt buộc $R \\ne \\{0\\}$ (tức $1_R \\ne 0_R$)."
+      },
+      {
+        "id": "conv-3",
+        "label": "Vành con",
+        "detail": "Một vành con $S \\le R$ chỉ cần tự là vành với hai phép toán kế thừa; không bắt buộc chứa $1_R$ và nếu có đơn vị riêng thì không bắt buộc trùng $1_R$ (ví dụ $2\\mathbb{Z} \\le \\mathbb{Z}$ hay $eRe \\le R$)."
+      },
+      {
+        "id": "conv-4",
+        "label": "Đồng cấu vành",
+        "detail": "Đồng cấu vành bảo toàn $+$ và $\\cdot$, không mặc định bảo toàn đơn vị ($f(1_R)$ là đơn vị của $\\operatorname{im} f$, có thể khác $1_S$ như $\\delta(k) = kE_{11}$). Khi có thêm $f(1_R) = 1_S$ mới gọi là đồng cấu bảo toàn đơn vị."
+      },
+      {
+        "id": "conv-5",
+        "label": "Iđêan & ĐL đẳng cấu 2 cho vành",
+        "detail": "Từ \"iđêan\" không kèm tính từ luôn hiểu là iđêan hai phía ($RI \\subseteq I$ và $IR \\subseteq I$). Định lý đẳng cấu thứ hai cho vành (Định lý 8.14) phát biểu chuẩn cho hai iđêan $I, J$ của $R$: $I/(I \\cap J) \\cong (I + J)/J$."
+      }
+    ],
+    "modules": [
+      {
+        "id": "G1",
+        "cluster": "group",
+        "code": "G1",
+        "title": "Nửa nhóm, Vị nhóm, Nhóm & Các họ nhóm đặc biệt",
+        "shortTitle": "Cấu trúc & Họ nhóm",
+        "chapterRefs": [
+          "01-nhom-va-cac-vi-du-co-ban",
+          "02-nhom-con-va-nhom-cyclic"
+        ],
+        "examScope": "Các định nghĩa và ví dụ: nửa nhóm, vị nhóm, nhóm, nhóm cyclic, nhóm giao hoán và các họ nhóm đặc biệt đã học."
+      },
+      {
+        "id": "G2",
+        "cluster": "group",
+        "code": "G2",
+        "title": "Kiểm tra nhóm, Tiêu chuẩn nhóm con & Nền nhóm thương",
+        "shortTitle": "Nhóm & Nhóm con",
+        "chapterRefs": [
+          "01-nhom-va-cac-vi-du-co-ban",
+          "02-nhom-con-va-nhom-cyclic",
+          "04-nhom-con-chuan-tac-nhom-thuong"
+        ],
+        "examScope": "Kiểm tra một tập cùng phép toán là nhóm; dùng tiêu chuẩn nhóm con chứng minh là hoặc không là nhóm con; nền tảng nhóm con chuẩn tắc."
+      },
+      {
+        "id": "G3",
+        "cluster": "group",
+        "code": "G3",
+        "title": "Đồng cấu nhóm, Hạt nhân/Ảnh & 3 Định lý đẳng cấu nhóm",
+        "shortTitle": "Đồng cấu & Đẳng cấu nhóm",
+        "chapterRefs": [
+          "05-dong-cau-nhom-va-dang-cau"
+        ],
+        "examScope": "Đồng cấu nhóm, các loại đồng cấu, $\\ker$, $\\operatorname{im}$ và tính chất; phát biểu và chứng minh ba định lý đẳng cấu nhóm."
+      },
+      {
+        "id": "R1",
+        "cluster": "ring",
+        "code": "R1",
+        "title": "Vành, Miền nguyên, Trường & Kiểm tra vành / vành con",
+        "shortTitle": "Vành & Vành con",
+        "chapterRefs": [
+          "06-vanh-va-cac-cau-truc"
+        ],
+        "examScope": "Định nghĩa và ví dụ: vành, vành giao hoán, miền nguyên, vành chia, trường; kiểm tra vành và áp dụng tiêu chuẩn vành con."
+      },
+      {
+        "id": "R2",
+        "cluster": "ring",
+        "code": "R2",
+        "title": "Iđêan & Các phép toán trên tập các iđêan",
+        "shortTitle": "Iđêan & Phép toán iđêan",
+        "chapterRefs": [
+          "07-idean-va-vanh-thuong"
+        ],
+        "examScope": "Kiểm tra một tập là hoặc không là iđêan (trái, phải, hai phía); các phép toán giao, tổng, tích và iđêan sinh."
+      },
+      {
+        "id": "R3",
+        "cluster": "ring",
+        "code": "R3",
+        "title": "Vành thương $R/I$ & Các định lý đẳng cấu vành",
+        "shortTitle": "Vành thương & Đẳng cấu vành",
+        "chapterRefs": [
+          "07-idean-va-vanh-thuong",
+          "08-dong-cau-vanh-va-dang-cau"
+        ],
+        "examScope": "Định nghĩa và cách xây dựng vành thương (phần tử, phép toán, xác định tốt); đồng cấu vành và ba định lý đẳng cấu vành."
+      }
+    ]
+  },
+  "concepts": [
+    {
+      "id": "c-g1-01",
+      "moduleId": "G1",
+      "title": "Phân tầng: Nửa nhóm, Vị nhóm, Nhóm & Nhóm giao hoán",
+      "badge": "Mục 1.2",
+      "definition": "Cho tập $G \\ne \\emptyset$ cùng một {{phép toán hai ngôi}} $G \\times G \\to G$ (bảo đảm {{tính đóng}}): $G$ là {{nửa nhóm}} nếu phép toán có tính kết hợp {{$(ab)c = a(bc)$}}; là {{vị nhóm}} nếu là nửa nhóm có {{phần tử đơn vị}} $e$ thỏa $ea = a = ae$; là {{nhóm}} nếu mọi $a \\in G$ đều có {{nghịch đảo}} $b \\in G$ thỏa $ab = e = ba$; và là {{nhóm giao hoán}} nếu thỏa thêm $ab = ba$ với mọi $a, b \\in G$.",
+      "keyPoints": [
+        "Tính đóng là điều kiện đầu tiên của phép toán hai ngôi: luôn phải kiểm tra $\\forall a, b \\in G \\implies ab \\in G$ trước khi xét các tiên đề.",
+        "Trong một nhóm, đơn vị $e$ và nghịch đảo $a^{-1}$ là {{duy nhất}}; thỏa {{luật giản ước}} trái/phải và công thức đảo thứ tự {{$(ab)^{-1} = b^{-1}a^{-1}$}}."
+      ],
+      "examples": [
+        "Nửa nhóm nhưng không là vị nhóm: $(\\mathbb{Z}_{>0}, +)$ kết hợp nhưng không có phần tử $0$.",
+        "Vị nhóm nhưng không là nhóm: $(\\mathbb{N}, +)$ (với $0 \\in \\mathbb{N}$) và tập ánh xạ $X^X$ dưới phép hợp thành (đơn vị $\\operatorname{id}_X$).",
+        "Nhóm giao hoán: $(\\mathbb{Z}, +)$, $(\\mathbb{Q} \\setminus \\{0\\}, \\cdot)$; Nhóm không giao hoán: $S_3$, $\\operatorname{GL}_2(\\mathbb{R})$."
+      ],
+      "counterExamples": [
+        "Phép trừ $(\\mathbb{Z}, -)$ đóng nhưng không kết hợp vì $(5 - 3) - 1 = 1 \\ne 3 = 5 - (3 - 1)$, nên không phải nửa nhóm.",
+        "Trong $X^X$ với $|X| \\ge 2$, ánh xạ hằng không khả nghịch và không giao hoán với song ánh đổi chỗ hai điểm: tính kết hợp không kéo theo giao hoán hay khả nghịch."
+      ],
+      "sourceRef": "Chương 1, Mục 1.2–1.3",
+      "chapterSlug": "01-nhom-va-cac-vi-du-co-ban"
+    },
+    {
+      "id": "c-g1-02",
+      "moduleId": "G1",
+      "title": "Nhóm cyclic, Cấp của phần tử & Phân loại nhóm con",
+      "badge": "Định lý 2.12",
+      "definition": "Nhóm $G$ gọi là {{nhóm cyclic}} nếu tồn tại phần tử sinh $a \\in G$ sao cho {{$G = \\langle a \\rangle = \\{a^m \\mid m \\in \\mathbb{Z}\\}$}}. {{Cấp của phần tử}} $a$ là $\\operatorname{ord}(a) = |\\langle a \\rangle|$: nếu hữu hạn, đó là số nguyên dương nhỏ nhất $n$ sao cho {{$a^n = e$}}.",
+      "keyPoints": [
+        "Mọi nhóm cyclic đều {{giao hoán}}, và mọi nhóm con của một nhóm cyclic đều {{cyclic}}.",
+        "Mô hình vô hạn ($\\operatorname{ord}(a) = \\infty$, chuẩn $\\mathbb{Z}$): nhóm con là $\\langle a^d \\rangle$ ($d \\ge 0$); đúng $2$ phần tử sinh là {{$a, a^{-1}$}}.",
+        "Mô hình hữu hạn ($\\operatorname{ord}(a) = n$, chuẩn $\\mathbb{Z}/n\\mathbb{Z}$): ứng với mỗi ước dương $q \\mid n$ có {{duy nhất một nhóm con cấp $q$}} là $\\langle a^{n/q} \\rangle$; công thức cấp {{$\\operatorname{ord}(a^k) = n / \\gcd(n, k)$}}; số phần tử sinh bằng {{$\\varphi(n)$}} ($a^k$ với $\\gcd(n, k) = 1$)."
+      ],
+      "examples": [
+        "$(\\mathbb{Z}, +) = \\langle 1 \\rangle = \\langle -1 \\rangle$; $(\\mathbb{Z}/n\\mathbb{Z}, +) = \\langle [1]_n \\rangle$.",
+        "$U(7) = \\langle [3]_7 \\rangle = \\langle [5]_7 \\rangle$ là nhóm cyclic cấp $6$; nhóm căn bậc $n$ của đơn vị $\\mu_n = \\langle e^{2\\pi i/n} \\rangle$ cyclic cấp $n$."
+      ],
+      "counterExamples": [
+        "$U(8) = \\{[1]_8, [3]_8, [5]_8, [7]_8\\}$ và nhóm bốn Klein $V_4$ đều giao hoán cấp $4$ nhưng {{không cyclic}} vì mọi phần tử khác đơn vị đều có cấp $2$ (chiều đảo \"giao hoán suy ra cyclic\" là SAI).",
+        "Trong $D_{2n}$ ($n \\ge 3$), phép quay $r$ có cấp $n$, mỗi đối xứng trục $r^k s$ có cấp $2$, còn cả nhóm có cấp $2n$: cấp của phần tử khác cấp của nhóm."
+      ],
+      "sourceRef": "Chương 2, Mục 2.3–2.5",
+      "chapterSlug": "02-nhom-con-va-nhom-cyclic"
+    },
+    {
+      "id": "c-g1-03",
+      "moduleId": "G1",
+      "title": "Các họ nhóm đặc biệt trọng tâm của giáo trình",
+      "badge": "Mục 1.6 & VD 2.11",
+      "definition": "8 họ nhóm chuẩn cần nhớ chính xác ký hiệu, phép toán, cấp và tính giao hoán: {{$(\\mathbb{Z}, +)$}}, {{$(\\mathbb{Z}/n\\mathbb{Z}, +)$}}, {{$U(n) = (\\mathbb{Z}/n\\mathbb{Z})^\\times$}}, {{$S_n$}} (cùng $A_n$), {{$D_{2n}$}}, {{$\\operatorname{GL}_n(\\mathbb{R})$}} (cùng $\\operatorname{SL}_n(\\mathbb{R})$), {{$\\operatorname{Aff}(\\mathbb{R})$}} và {{$\\mu_n$}}.",
+      "keyPoints": [
+        "Nhóm đối xứng $S_n$: cấp {{$n!$}}, hợp thành đọc từ phải sang trái, không giao hoán khi $n \\ge 3$ vì $(12)(23) = (123) \\ne (132) = (23)(12)$. Nhóm thay phiên $A_n = \\ker(\\operatorname{sgn})$ cấp $n!/2$.",
+        "Nhóm nhị diện $D_{2n}$ ($n \\ge 3$): cấp {{$2n$}}, gồm $n$ phép quay $r^k$ và $n$ phép đối xứng trục $r^k s$ thỏa {{$r^n = s^2 = e,\\; srs = r^{-1}$}}, không giao hoán.",
+        "Nhóm tuyến tính tổng quát $\\operatorname{GL}_n(\\mathbb{R}) = \\{A \\in M_n(\\mathbb{R}) \\mid \\det A \\ne 0\\}$ (giao hoán chỉ khi $n = 1$); nhóm affine $\\operatorname{Aff}(\\mathbb{R}) = \\{T_{a,b}(x) = ax + b \\mid a \\in \\mathbb{R}^\\times, b \\in \\mathbb{R}\\}$ có $T_{a,b} \\circ T_{c,d} = T_{ac, ad+b}$, không giao hoán."
+      ],
+      "examples": [
+        "$U(15) = \\{[1], [2], [4], [7], [8], [11], [13], [14]\\}$ có cấp $\\varphi(15) = 8$.",
+        "Nghịch đảo trong $\\operatorname{Aff}(\\mathbb{R})$: $T_{a,b}^{-1} = T_{a^{-1}, -a^{-1}b}$."
+      ],
+      "counterExamples": [
+        "Viết nhầm $|D_{2n}| = n$ là lỗi ký hiệu nghiêm trọng theo quy ước giáo trình ($D_8$ là nhóm đối xứng hình vuông cấp $8$, không phải đa giác $8$ cạnh).",
+        "Tập ma trận $M_n(\\mathbb{R})$ dưới phép nhân KHÔNG phải nhóm vì ma trận có $\\det A = 0$ không khả nghịch."
+      ],
+      "sourceRef": "Chương 1, Mục 1.6–1.7",
+      "chapterSlug": "01-nhom-va-cac-vi-du-co-ban"
+    },
+    {
+      "id": "c-g2-01",
+      "moduleId": "G2",
+      "title": "Quy trình 4 bước kiểm tra $(G, *)$ là một nhóm",
+      "badge": "Mục 1.2 & 1.3",
+      "definition": "Để chứng minh $(G, *)$ là nhóm, phải kiểm tra lần lượt đủ 4 điều kiện: (1) {{Tính đóng}} ($G \\ne \\emptyset$ và $\\forall a, b \\in G \\implies a * b \\in G$; xác định tốt nếu $G$ là tập thương); (2) {{Tính kết hợp}}; (3) {{Đơn vị hai phía}} $e * a = a = a * e$; (4) {{Nghịch đảo hai phía}} $a * b = e = b * a$ với $b \\in G$.",
+      "keyPoints": [
+        "Nếu phép toán không giao hoán, bắt buộc kiểm tra đồng thời cả hai phía cho đơn vị và nghịch đảo.",
+        "Để bác bỏ $(G, *)$ là nhóm, chỉ cần chỉ ra đúng {{một phản ví dụ cụ thể}} làm vi phạm một trong 4 điều kiện (không cần chứng minh tổng quát)."
+      ],
+      "examples": [
+        "$G = \\mathbb{R} \\setminus \\{-1\\}$ với $a * b = a + b + ab$: đóng vì $(a*b)+1 = (a+1)(b+1) \\ne 0$, đơn vị $e = 0$, nghịch đảo $a^{-1} = -a/(1+a) \\ne -1$.",
+        "Tập ma trận $\\{A_t = \\begin{pmatrix} 1 & t \\\\ 0 & 1 \\end{pmatrix} \\mid t \\in \\mathbb{R}\\}$ dưới phép nhân ma trận thỏa $A_s A_t = A_{s+t}$, đơn vị $A_0 = I_2$, nghịch đảo $A_t^{-1} = A_{-t}$."
+      ],
+      "counterExamples": [
+        "Nếu giữ $G = \\mathbb{R}$ (không loại $-1$) với $a * b = a + b + ab$, thì $(\\mathbb{R}, *)$ chỉ là vị nhóm giao hoán vì $-1 * b = -1 \\ne 0$ với mọi $b \\in \\mathbb{R}$.",
+        "Trên $\\mathbb{Z}/3\\mathbb{Z}$, phép toán $[a]_3 * [b]_3 = [a - b]_3$ không kết hợp: $([0]_3 * [0]_3) * [1]_3 = [2]_3 \\ne [1]_3 = [0]_3 * ([0]_3 * [1]_3)$."
+      ],
+      "sourceRef": "Chương 1, Mục 1.2–1.3",
+      "chapterSlug": "01-nhom-va-cac-vi-du-co-ban"
+    },
+    {
+      "id": "c-g2-02",
+      "moduleId": "G2",
+      "title": "Tiêu chuẩn nhóm con 1 bước & Biến thể hữu hạn",
+      "badge": "Mục 2.1.1",
+      "definition": "Tập con $H \\subseteq G$ là nhóm con ($H \\le G$) khi và chỉ khi: (1) {{$H \\ne \\emptyset$}} (thường kiểm tra $e \\in H$) và (2) với mọi $x, y \\in H$, ta có {{$xy^{-1} \\in H$}} (trong ký hiệu cộng: {{$x - y \\in H$}}).",
+      "keyPoints": [
+        "Mạch suy luận của tiêu chuẩn 1 bước: chọn $h \\in H \\implies e = hh^{-1} \\in H$; suy ra $y^{-1} = ey^{-1} \\in H$; cuối cùng $xy = x(y^{-1})^{-1} \\in H$.",
+        "{{Biến thể hữu hạn}}: nếu $H \\subseteq G$ khác rỗng, {{hữu hạn}} và đóng đối với phép nhân ($xy \\in H$), thì $H \\le G$ (chứng minh qua đơn ánh $L_a(x) = ax$ trên tập hữu hạn nên toàn ánh).",
+        "Giao $\\bigcap_\\lambda H_\\lambda$ của họ nhóm con bất kỳ luôn là nhóm con; nhưng {{hợp $H \\cup K$}} chỉ là nhóm con khi và chỉ khi $H \\subseteq K$ hoặc $K \\subseteq H$."
+      ],
+      "examples": [
+        "$d\\mathbb{Z} \\le (\\mathbb{Z}, +)$; ma trận đường chéo khả nghịch $\\Delta \\le \\operatorname{GL}_2(\\mathbb{R})$; $\\mu_n \\le (\\mathbb{C} \\setminus \\{0\\}, \\cdot)$.",
+        "Trong $U(15)$, tập $K = \\{[1], [2], [4], [8]\\}$ khác rỗng, hữu hạn và đóng phép nhân nên $K \\le U(15)$."
+      ],
+      "counterExamples": [
+        "Trong $S_3$, $A = \\{e, (12), (13)\\}$ chứa $e$ và mọi phần tử tự nghịch đảo nhưng $(12)(13) = (132) \\notin A$, nên không là nhóm con.",
+        "$\\mathbb{Z}_{\\ge 0} \\subseteq (\\mathbb{Z}, +)$ khác rỗng và đóng phép cộng nhưng không phải nhóm con (thiếu tính hữu hạn để dùng biến thể hữu hạn; $0 - 1 = -1 \\notin \\mathbb{Z}_{\\ge 0}$).",
+        "$2\\mathbb{Z} \\cup 3\\mathbb{Z}$ không là nhóm con của $(\\mathbb{Z}, +)$ vì $2, 3$ thuộc tập nhưng $2 + 3 = 5 \\notin 2\\mathbb{Z} \\cup 3\\mathbb{Z}$."
+      ],
+      "sourceRef": "Chương 2, Mục 2.1–2.2",
+      "chapterSlug": "02-nhom-con-va-nhom-cyclic"
+    },
+    {
+      "id": "c-g2-03",
+      "moduleId": "G2",
+      "title": "Nhóm con chuẩn tắc & Nền tảng nhóm thương $G/N$",
+      "badge": "Định lý 4.1 & Mục 4.3",
+      "definition": "Nhóm con $N \\le G$ là {{nhóm con chuẩn tắc}} ($N \\trianglelefteq G$) nếu thỏa một trong 3 điều kiện tương đương: (1) {{$gN = Ng$}} $\\forall g \\in G$; (2) {{$gNg^{-1} = N$}} $\\forall g \\in G$; (3) {{$gNg^{-1} \\subseteq N$}} $\\forall g \\in G$.",
+      "keyPoints": [
+        "Trên tập lớp kề trái $G/N$, phép toán {{$(aN)(bN) = abN$}} xác định tốt khi và chỉ khi {{$N \\trianglelefteq G$}}. Khi đó $G/N$ là nhóm thương với đơn vị $N$ và $(aN)^{-1} = a^{-1}N$.",
+        "Các trường hợp tự động chuẩn tắc: $\\{e\\}$ và $G$, mọi nhóm con của nhóm abel, tâm $Z(G)$, mọi nhóm con chỉ số $2$, và hạt nhân $\\ker\\varphi$ của mọi đồng cấu nhóm.",
+        "Phép chiếu chính tắc $\\pi_N: G \\to G/N,\\; \\pi_N(g) = gN$ là toàn cấu nhóm có $\\ker\\pi_N = N$."
+      ],
+      "examples": [
+        "$n\\mathbb{Z} \\trianglelefteq \\mathbb{Z}$ (vì $\\mathbb{Z}$ abel); $A_n \\trianglelefteq S_n$ (chỉ số $2$ hoặc $\\ker(\\operatorname{sgn})$); $\\operatorname{SL}_n(\\mathbb{R}) \\trianglelefteq \\operatorname{GL}_n(\\mathbb{R})$ ($\\ker(\\det)$).",
+        "$\\langle r \\rangle \\trianglelefteq D_{2n}$ (chỉ số $2$)."
+      ],
+      "counterExamples": [
+        "$\\langle (12) \\rangle$ không chuẩn tắc trong $S_3$ vì $(13)(12)(13)^{-1} = (23) \\notin \\langle (12) \\rangle$.",
+        "Tính chuẩn tắc {{không có tính bắc cầu}}: trong $D_8$, $\\langle s \\rangle \\trianglelefteq \\langle s, r^2 \\rangle \\trianglelefteq D_8$, nhưng $rsr^{-1} = r^2 s \\notin \\langle s \\rangle$ nên $\\langle s \\rangle \\ntrianglelefteq D_8$."
+      ],
+      "sourceRef": "Chương 4, Mục 4.1–4.6",
+      "chapterSlug": "04-nhom-con-chuan-tac-nhom-thuong"
+    },
+    {
+      "id": "c-g3-01",
+      "moduleId": "G3",
+      "title": "Đồng cấu nhóm & Phân loại các loại đồng cấu",
+      "badge": "Định nghĩa 5.1",
+      "definition": "Cho hai nhóm $G, K$. Ánh xạ $\\varphi: G \\to K$ là {{đồng cấu nhóm}} nếu {{$\\varphi(xy) = \\varphi(x)\\varphi(y)$}} với mọi $x, y \\in G$. Đồng cấu đơn ánh gọi là {{đơn cấu}}, toàn ánh gọi là {{toàn cấu}}, song ánh gọi là {{đẳng cấu}} (viết $G \\cong K$), và đẳng cấu $G \\to G$ gọi là {{tự đẳng cấu}}.",
+      "keyPoints": [
+        "Nếu $\\varphi: G \\to K$ là đẳng cấu thì ánh xạ ngược $\\varphi^{-1}: K \\to G$ cũng là đẳng cấu; quan hệ $\\cong$ là quan hệ tương đương.",
+        "Hợp thành của hai đồng cấu là đồng cấu; phép liên hợp $c_g(x) = gxg^{-1}$ là một tự đẳng cấu của $G$ (nghịch đảo $c_{g^{-1} }$)."
+      ],
+      "examples": [
+        "Đơn cấu (không toàn cấu): phép nhúng $2\\mathbb{Z} \\hookrightarrow \\mathbb{Z}$.",
+        "Toàn cấu (không đơn cấu): $q_n: \\mathbb{Z} \\to \\mathbb{Z}/n\\mathbb{Z}$, $\\operatorname{sgn}: S_n \\to \\{1, -1\\}$, $\\det: \\operatorname{GL}_n(\\mathbb{R}) \\to \\mathbb{R}^\\times$.",
+        "Đẳng cấu: hàm mũ $E: (\\mathbb{R}, +) \\to (\\mathbb{R}_{>0}, \\cdot),\\; E(x) = e^x$."
+      ],
+      "counterExamples": [
+        "$s: (\\mathbb{Z}, +) \\to (\\mathbb{Z}, +),\\; s(x) = x^2$ thỏa $s(0) = 0$ nhưng không phải đồng cấu vì $s(1+1) = 4 \\ne 2 = s(1) + s(1)$.",
+        "Công thức $\\mathbb{Z}/2\\mathbb{Z} \\to \\mathbb{Z},\\; k + 2\\mathbb{Z} \\mapsto k$ thậm chí không phải ánh xạ xác định tốt vì $0 + 2\\mathbb{Z} = 2 + 2\\mathbb{Z}$ nhưng $0 \\ne 2$."
+      ],
+      "sourceRef": "Chương 5, Mục 5.1–5.2",
+      "chapterSlug": "05-dong-cau-nhom-va-dang-cau"
+    },
+    {
+      "id": "c-g3-02",
+      "moduleId": "G3",
+      "title": "Hạt nhân $\\ker\\varphi$, Ảnh $\\operatorname{im}\\varphi$ & Các tính chất",
+      "badge": "MĐ 5.2, ĐL 5.5, MĐ 5.6",
+      "definition": "Với đồng cấu nhóm $\\varphi: G \\to K$: {{$\\ker\\varphi = \\{g \\in G \\mid \\varphi(g) = e_K\\}$}} và {{$\\operatorname{im}\\varphi = \\{\\varphi(g) \\mid g \\in G\\}$}}. Luôn có {{$\\ker\\varphi \\trianglelefteq G$}} và {{$\\operatorname{im}\\varphi \\le K$}}.",
+      "keyPoints": [
+        "Tính chất cơ bản (Mệnh đề 5.2): {{$\\varphi(e_G) = e_K$}}, {{$\\varphi(x^{-1}) = \\varphi(x)^{-1}$}}, và {{$\\varphi(x^m) = \\varphi(x)^m$}} với mọi $m \\in \\mathbb{Z}$.",
+        "Thớ & Tiêu chuẩn đơn/toàn ánh (Định lý 5.5): $\\varphi(g) = \\varphi(h) \\iff$ {{$h^{-1}g \\in \\ker\\varphi$}} (thớ chứa $g$ là lớp kề $g\\ker\\varphi$); $\\varphi$ đơn ánh $\\iff$ {{$\\ker\\varphi = \\{e_G\\}$}}; $\\varphi$ toàn ánh $\\iff \\operatorname{im}\\varphi = K$.",
+        "Ảnh và nghịch ảnh (Mệnh đề 5.6): $A \\le G \\implies \\varphi(A) \\le K$; $A \\trianglelefteq G \\implies \\varphi(A) \\trianglelefteq \\operatorname{im}\\varphi$; $B \\le K \\implies \\varphi^{-1}(B) \\le G$; $B \\trianglelefteq K \\implies \\varphi^{-1}(B) \\trianglelefteq G$."
+      ],
+      "examples": [
+        "Phép chiếu $p_G: G \\times H \\to G$ có $\\ker p_G = \\{e_G\\} \\times H$ và $\\operatorname{im} p_G = G$.",
+        "Đồng cấu $\\rho: \\mathbb{Z}/8\\mathbb{Z} \\to \\mathbb{Z}/4\\mathbb{Z},\\; \\rho(k + 8\\mathbb{Z}) = k + 4\\mathbb{Z}$ có $\\ker\\rho = \\{0 + 8\\mathbb{Z}, 4 + 8\\mathbb{Z}\\}$ và $\\operatorname{im}\\rho = \\mathbb{Z}/4\\mathbb{Z}$."
+      ],
+      "counterExamples": [
+        "Nếu $A \\trianglelefteq G$ nhưng $\\varphi$ không toàn ánh, $\\varphi(A)$ chỉ chuẩn tắc trong $\\operatorname{im}\\varphi$, {{chưa chắc chuẩn tắc trong $K$}} (ví dụ phép nhúng $\\langle (12) \\rangle \\hookrightarrow S_3$)."
+      ],
+      "sourceRef": "Chương 5, Mục 5.2–5.3",
+      "chapterSlug": "05-dong-cau-nhom-va-dang-cau"
+    },
+    {
+      "id": "c-g3-03",
+      "moduleId": "G3",
+      "title": "Bất biến đẳng cấu & Định lý tương ứng nhóm",
+      "badge": "MĐ 5.18 & ĐL 5.19",
+      "definition": "Nếu $\\varphi: G \\to K$ là đẳng cấu nhóm thì $\\varphi$ bảo toàn: {{cấp của mọi phần tử}} ($\\operatorname{ord}(\\varphi(g)) = \\operatorname{ord}(g)$), {{tính cyclic}}, {{tính abel}} và {{cấp của nhóm hữu hạn}} $|G| = |K|$.",
+      "keyPoints": [
+        "Chiến lược chứng minh $G \\not\\cong K$: tìm một bất biến đẳng cấu mà một nhóm có còn nhóm kia không (số phần tử cùng cấp, tính abel, tính cyclic).",
+        "Định lý tương ứng (Định lý 5.19): với $N \\trianglelefteq G$, ánh xạ $H \\mapsto H/N$ là song ánh bảo toàn bao hàm giữa họ nhóm con của $G$ chứa $N$ và họ nhóm con của $G/N$, thỏa $H \\trianglelefteq G \\iff H/N \\trianglelefteq G/N$ và $[G:H] = [G/N : H/N]$."
+      ],
+      "examples": [
+        "Mọi nhóm cyclic vô hạn đẳng cấu với $\\mathbb{Z}$; mọi nhóm cyclic cấp $n$ đẳng cấu với $\\mathbb{Z}/n\\mathbb{Z}$ (qua $\\varepsilon_a(k) = a^k$).",
+        "Các nhóm con của $\\mathbb{Z}/12\\mathbb{Z}$ tương ứng 1–1 với $d\\mathbb{Z}/12\\mathbb{Z}$ ($d \\mid 12$)."
+      ],
+      "counterExamples": [
+        "$\\mathbb{Z}/4\\mathbb{Z} \\not\\cong V_4$ dù cùng có cấp $4$ và đều abel: $\\mathbb{Z}/4\\mathbb{Z}$ có phần tử cấp $4$ (cyclic) còn $V_4$ chỉ có phần tử cấp $1$ và $2$.",
+        "$S_3 \\not\\cong \\mathbb{Z}/6\\mathbb{Z}$ dù cùng có cấp $6$ vì $S_3$ không giao hoán còn $\\mathbb{Z}/6\\mathbb{Z}$ giao hoán."
+      ],
+      "sourceRef": "Chương 5, Mục 5.6–5.7",
+      "chapterSlug": "05-dong-cau-nhom-va-dang-cau"
+    },
+    {
+      "id": "c-r1-01",
+      "moduleId": "R1",
+      "title": "Định nghĩa Vành, Vành giao hoán, Vành có đơn vị & Vành không",
+      "badge": "Định nghĩa 6.1 & ĐL 6.4",
+      "definition": "Tập $R$ cùng phép cộng và phép nhân là một {{vành}} nếu: (R1) {{$(R, +)$ là nhóm giao hoán}}; (R2) phép nhân {{kết hợp}} $(ab)c = a(bc)$; (R3) thỏa {{hai luật phân phối}} $a(b+c) = ab+ac$ và $(a+b)c = ac+bc$. Vành không mặc định giao hoán hay có đơn vị.",
+      "keyPoints": [
+        "Vành giao hoán: thỏa thêm $ab = ba$. Vành có đơn vị: tồn tại $1_R \\in R$ sao cho $1_R a = a = a 1_R$ với mọi $a \\in R$.",
+        "Các đồng nhất thức suy trực tiếp từ tiên đề (Định lý 6.4): {{$a0 = 0a = 0$}}, $a(-b) = (-a)b = -(ab)$, $(-a)(-b) = ab$, $a(b-c) = ab - ac$.",
+        "Quy ước về {{vành không $\\{0\\}$}}: là một vành có đơn vị với $1 = 0$; ngược lại trong mọi vành có đơn vị, nếu $1_R = 0_R$ thì $R = \\{0\\}$."
+      ],
+      "examples": [
+        "$(\\mathbb{Z}, +, \\cdot)$: vành giao hoán có đơn vị $1$.",
+        "$2\\mathbb{Z}$: vành giao hoán {{không có đơn vị}}.",
+        "$M_2(\\mathbb{R})$: vành có đơn vị $I_2$ nhưng {{không giao hoán}} ($E_{12}E_{21} = E_{11} \\ne E_{22} = E_{21}E_{12}$)."
+      ],
+      "counterExamples": [
+        "$(\\mathbb{N}, +, \\cdot)$ không phải vành vì $(\\mathbb{N}, +)$ không phải nhóm cộng (thiếu phần tử đối).",
+        "Khi kiểm tra một vành không giao hoán, chỉ kiểm tra $a(b+c) = ab+ac$ mà quên $(a+b)c = ac+bc$ là thiếu tiên đề (R3)."
+      ],
+      "sourceRef": "Chương 6, Mục 6.1–6.2",
+      "chapterSlug": "06-vanh-va-cac-cau-truc"
+    },
+    {
+      "id": "c-r1-02",
+      "moduleId": "R1",
+      "title": "Phần tử khả nghịch, Ước của không, Miền nguyên, Vành chia & Trường",
+      "badge": "Mục 6.3–6.5",
+      "definition": "Xét vành $R \\ne \\{0\\}$ có đơn vị $1_R \\ne 0_R$: $a \\ne 0$ là {{ước của không}} nếu tồn tại $b \\ne 0$ sao cho $ab = 0$ hoặc $ba = 0$. {{Miền nguyên}} là vành khác không, {{giao hoán, có đơn vị và không có ước của không}}. {{Vành chia}} là vành khác không có đơn vị mà mọi phần tử khác $0$ đều khả nghịch ($R^\\times = R \\setminus \\{0\\}$). {{Trường}} là vành chia {{giao hoán}}.",
+      "keyPoints": [
+        "Chuỗi bao hàm chuẩn: {{Trường $\\subset$ Miền nguyên $\\subset$ Vành giao hoán có đơn vị $\\subset$ Vành}}, và {{Trường $\\subset$ Vành chia $\\subset$ Vành có đơn vị}}.",
+        "Mọi trường là miền nguyên, và mọi {{miền nguyên hữu hạn}} đều là trường. Đặc biệt, $\\mathbb{Z}/n\\mathbb{Z}$ là trường $\\iff$ miền nguyên $\\iff$ {{$n$ là số nguyên tố}}.",
+        "Nhóm các phần tử khả nghịch: $(\\mathbb{Z}/n\\mathbb{Z})^\\times = U(n)$, $M_n(F)^\\times = \\operatorname{GL}_n(F)$, $(R \\times S)^\\times = R^\\times \\times S^\\times$."
+      ],
+      "examples": [
+        "Trường: $\\mathbb{Q}, \\mathbb{R}, \\mathbb{C}, \\mathbb{Z}/p\\mathbb{Z}$ ($p$ nguyên tố).",
+        "Miền nguyên nhưng không là trường: $\\mathbb{Z}$ ($2$ không khả nghịch), $F[x]$ ($x$ không khả nghịch).",
+        "Vành chia không giao hoán: vành quaternion $\\mathbb{H}$."
+      ],
+      "counterExamples": [
+        "$\\mathbb{Z}/6\\mathbb{Z}$ giao hoán có đơn vị nhưng không là miền nguyên vì $[2]_6[3]_6 = [0]_6$.",
+        "$2\\mathbb{Z}$ không có ước của không và giao hoán nhưng {{không phải miền nguyên}} vì không có đơn vị.",
+        "Vành không $\\mathbb{Z}/1\\mathbb{Z} = \\{[0]_1\\}$ không có ước của không nhưng {{không phải miền nguyên hay trường}} vì vi phạm $R \\ne \\{0\\}$.",
+        "Tích trực tiếp $\\mathbb{R} \\times \\mathbb{R}$ của hai trường không là miền nguyên vì $(1, 0)(0, 1) = (0, 0)$."
+      ],
+      "sourceRef": "Chương 6, Mục 6.3–6.6",
+      "chapterSlug": "06-vanh-va-cac-cau-truc"
+    },
+    {
+      "id": "c-r1-03",
+      "moduleId": "R1",
+      "title": "Vành con, Tiêu chuẩn vành con & Các phép dựng vành",
+      "badge": "Định lý 6.18",
+      "definition": "Tập con $S \\subseteq R$ là {{vành con}} của vành $R$ khi và chỉ khi: (1) {{$S \\ne \\emptyset$}} (thường chỉ ra $0_R \\in S$), và (2) với mọi $a, b \\in S$, ta có {{$a - b \\in S$}} và {{$ab \\in S$}}.",
+      "keyPoints": [
+        "Theo quy ước giáo trình, tiêu chuẩn vành con {{không yêu cầu $1_R \\in S$}}: vành con có thể không có đơn vị ($n\\mathbb{Z} \\le \\mathbb{Z}$ với $n \\ge 2$) hoặc có đơn vị riêng khác $1_R$ (như $R \\times \\{0\\} \\le R \\times S$ có đơn vị $(1_R, 0)$).",
+        "Các phép dựng vành chuẩn: tích trực tiếp $R \\times S$, vành hàm $R^X$, vành ma trận $M_n(R)$ và vành đa thức $R[x]$."
+      ],
+      "examples": [
+        "$d\\mathbb{Z}/n\\mathbb{Z}$ ($d \\mid n$) là tất cả các vành con của $\\mathbb{Z}/n\\mathbb{Z}$.",
+        "Với phần tử lũy đẳng $e^2 = e$, tập $eRe = \\{ere \\mid r \\in R\\}$ là vành con của $R$ có đơn vị $e$ (như $\\mathbb{R}E_{11} \\le M_2(\\mathbb{R})$)."
+      ],
+      "counterExamples": [
+        "$S = \\{a + b\\sqrt[3]{2} \\mid a, b \\in \\mathbb{Q}\\} \\subseteq \\mathbb{R}$ là nhóm con cộng nhưng {{không đóng phép nhân}} vì $(\\sqrt[3]{2})^2 = \\sqrt[3]{4} \\notin S$, nên không phải vành con.",
+        "Tập các ma trận khả nghịch $\\operatorname{GL}_2(\\mathbb{R})$ không là vành con của $M_2(\\mathbb{R})$ vì không chứa ma trận $0$ (và $I_2 - I_2 = 0 \\notin \\operatorname{GL}_2(\\mathbb{R})$)."
+      ],
+      "sourceRef": "Chương 6, Mục 6.6–6.7",
+      "chapterSlug": "06-vanh-va-cac-cau-truc"
+    },
+    {
+      "id": "c-r2-01",
+      "moduleId": "R2",
+      "title": "Iđêan trái, Iđêan phải, Iđêan hai phía & Tiêu chuẩn iđêan",
+      "badge": "ĐN 7.1 & ĐL 7.5",
+      "definition": "Cho vành $R$ và tập $I \\subseteq R$ khác rỗng. $I$ là {{iđêan trái}} nếu $\\forall x, y \\in I, r \\in R$: {{$x - y \\in I$}} và {{$rx \\in I$}}; là {{iđêan phải}} nếu $x - y \\in I$ và {{$xr \\in I$}}; là {{iđêan}} (hai phía, viết $I \\trianglelefteq R$) nếu vừa là iđêan trái vừa là iđêan phải.",
+      "keyPoints": [
+        "Trong vành giao hoán, iđêan trái, phải và hai phía trùng nhau; trong vành không giao hoán (như $M_2(F)$), bắt buộc kiểm tra {{cả hai phía}} $rx \\in I$ và $xr \\in I$.",
+        "Mọi iđêan đều là vành con, nhưng {{vành con nói chung không phải iđêan}} vì hấp thụ đòi hỏi nhân với mọi $r$ của toàn bộ vành mẹ $R$.",
+        "Một trường $F$ chỉ có đúng hai iđêan tầm thường là $\\{0\\}$ và $F$ (vì chứa phần tử khác $0$ tức chứa phần tử khả nghịch, kéo theo chứa $1_F$)."
+      ],
+      "examples": [
+        "Mọi iđêan của $\\mathbb{Z}$ đều có dạng $n\\mathbb{Z}$ ($n \\ge 0$); mọi iđêan của $\\mathbb{Z}/12\\mathbb{Z}$ có dạng $d\\mathbb{Z}/12\\mathbb{Z}$ với $d \\in \\{1, 2, 3, 4, 6, 12\\}$.",
+        "Trong $M_2(F)$, $M_2(F)E_{11}$ (ma trận cột 2 bằng $0$) là iđêan trái nhưng không là iđêan phải; $E_{11}M_2(F)$ (hàng 2 bằng $0$) là iđêan phải nhưng không là iđêan trái."
+      ],
+      "counterExamples": [
+        "$\\mathbb{Z}$ là vành con của $\\mathbb{Q}$ nhưng không phải iđêan của $\\mathbb{Q}$ vì $\\frac{1}{2} \\in \\mathbb{Q},\\; 1 \\in \\mathbb{Z}$ nhưng $\\frac{1}{2} \\cdot 1 = \\frac{1}{2} \\notin \\mathbb{Z}$.",
+        "Tập ma trận đường chéo $D$ và tập ma trận tam giác trên $T$ đều là vành con có đơn vị $I_2$ của $M_2(F)$ nhưng không là iđêan vì $E_{21} I_2 = E_{21} \\notin T$ và $E_{12} I_2 = E_{12} \\notin D$."
+      ],
+      "sourceRef": "Chương 7, Mục 7.1–7.2",
+      "chapterSlug": "07-idean-va-vanh-thuong"
+    },
+    {
+      "id": "c-r2-02",
+      "moduleId": "R2",
+      "title": "Các phép toán trên tập các iđêan: Giao, Tổng & Tích",
+      "badge": "Mục 7.3",
+      "definition": "Cho $I, J \\trianglelefteq R$. (1) {{Giao}} $\\bigcap_{\\lambda} I_\\lambda$ là iđêan lớn nhất nằm trong mọi $I_\\lambda$. (2) {{Tổng}} {{$I + J = \\{i + j \\mid i \\in I, j \\in J\\}$}} là iđêan nhỏ nhất chứa cả $I$ và $J$. (3) {{Tích}} {{$IJ = \\{\\sum_{t=1}^m i_t j_t \\mid m \\ge 0,\\; i_t \\in I,\\; j_t \\in J\\}$}} (tổng rỗng bằng $0$) là một iđêan.",
+      "keyPoints": [
+        "Quan hệ bao hàm bắt buộc nhớ: {{$IJ \\subseteq I \\cap J \\subseteq I, J \\subseteq I + J$}}.",
+        "Bẫy định nghĩa tích $IJ$: bắt buộc lấy {{tổng hữu hạn}} các tích $i_t j_t$ (nếu chỉ lấy tập tích đơn $\\{ab \\mid a \\in I, b \\in J\\}$ thì nói chung không đóng phép cộng).",
+        "Trong $\\mathbb{Z}$ với $I = m\\mathbb{Z}, J = n\\mathbb{Z}$ ($m, n > 0$): $I + J = \\gcd(m, n)\\mathbb{Z}$, $I \\cap J = \\operatorname{lcm}(m, n)\\mathbb{Z}$, và $IJ = (mn)\\mathbb{Z}$."
+      ],
+      "examples": [
+        "Trong $\\mathbb{Z}$: $4\\mathbb{Z} + 6\\mathbb{Z} = 2\\mathbb{Z}$, $4\\mathbb{Z} \\cap 6\\mathbb{Z} = 12\\mathbb{Z}$, $(4\\mathbb{Z})(6\\mathbb{Z}) = 24\\mathbb{Z}$.",
+        "Trong $\\mathbb{Z}/12\\mathbb{Z}$ với $I = \\{[0], [4], [8]\\},\\; J = \\{[0], [6]\\}$: $I + J = \\{[0], [2], [4], [6], [8], [10]\\}$, $I \\cap J = \\{[0]\\}$ và $IJ = \\{[0]\\}$."
+      ],
+      "counterExamples": [
+        "Hợp hai iđêan {{không nhất thiết là iđêan}}: $2\\mathbb{Z} \\cup 3\\mathbb{Z}$ không chứa $2 + 3 = 5$.",
+        "Bao hàm $IJ \\subseteq I \\cap J$ có thể {{thực sự}}: với $I = 2\\mathbb{Z}, J = 4\\mathbb{Z}$ thì $IJ = 8\\mathbb{Z} \\subsetneq 4\\mathbb{Z} = I \\cap J$."
+      ],
+      "sourceRef": "Chương 7, Mục 7.3",
+      "chapterSlug": "07-idean-va-vanh-thuong"
+    },
+    {
+      "id": "c-r2-03",
+      "moduleId": "R2",
+      "title": "Iđêan sinh bởi một tập $\\langle X \\rangle$ & Iđêan chính $(a)$",
+      "badge": "ĐN 7.7 & VD 7.9–7.10",
+      "definition": "{{Iđêan sinh bởi tập $X \\subseteq R$}}, ký hiệu $\\langle X \\rangle$, là giao của mọi iđêan của $R$ chứa $X$. Khi $X = \\{a\\}$, ta gọi là {{iđêan chính}}. Trong vành {{giao hoán có đơn vị}}, viết $(a) = Ra = \\{ra \\mid r \\in R\\}$ và $(a_1, \\dots, a_k) = \\{\\sum_{i=1}^k r_i a_i \\mid r_i \\in R\\}$.",
+      "keyPoints": [
+        "Công thức tổng quát khi $R$ có thể không có đơn vị hoặc không giao hoán: $\\langle X \\rangle = \\mathbb{Z}X + RX + XR + RXR$ (cần giữ bội nguyên $\\mathbb{Z}X$ để bảo đảm chứa chính $X$ khi thiếu $1_R$).",
+        "Nếu $X = \\emptyset$ thì $\\langle \\emptyset \\rangle = \\{0\\}$."
+      ],
+      "examples": [
+        "Trong $\\mathbb{Z}$: $(6, 10) = \\{6a + 10b \\mid a, b \\in \\mathbb{Z}\\} = 2\\mathbb{Z}$ (do $2 = 2 \\cdot 6 - 10$).",
+        "Trong $F[x]$: $(f(x)) = \\{f(x)q(x) \\mid q(x) \\in F[x]\\}$."
+      ],
+      "counterExamples": [
+        "Khi bỏ giả thiết có đơn vị: trong $R = 2\\mathbb{Z}$, $\\langle 2 \\rangle = 2\\mathbb{Z}$ nhưng $R \\cdot 2 = 4\\mathbb{Z}$ không chứa $2$, nên công thức $(a) = Ra$ SAI.",
+        "Khi bỏ giả thiết giao hoán: trong $M_2(F)$, iđêan hai phía $\\langle E_{11} \\rangle = M_2(F)$ (vì $E_{i1}E_{11}E_{1j} = E_{ij}$), khác hẳn iđêan trái $M_2(F)E_{11}$."
+      ],
+      "sourceRef": "Chương 7, Mục 7.3",
+      "chapterSlug": "07-idean-va-vanh-thuong"
+    },
+    {
+      "id": "c-r3-01",
+      "moduleId": "R3",
+      "title": "Xây dựng vành thương $R/I$: Phần tử, Phép toán & Phép chiếu chính tắc",
+      "badge": "Định lý 7.11",
+      "definition": "Cho $I \\trianglelefteq R$. Tập các lớp ghép cộng {{$R/I = \\{a + I \\mid a \\in R\\}$}} (với $a + I = b + I \\iff$ {{$a - b \\in I$}}) lập thành {{vành thương}} dưới hai phép toán: {{$(a + I) + (b + I) = (a + b) + I$}} và {{$(a + I)(b + I) = ab + I$}}.",
+      "keyPoints": [
+        "Phép cộng xác định tốt với mọi nhóm con cộng $H \\le (R, +)$, còn phép nhân lớp xác định tốt {{khi và chỉ khi $H$ là iđêan hai phía}} của $R$.",
+        "Phần tử không là $0_{R/I} = I$. Nếu $R$ giao hoán thì $R/I$ giao hoán; nếu $R$ có đơn vị $1_R$ thì $R/I$ có đơn vị {{$1_R + I$}} (kể cả khi $I = R$, cho vành không).",
+        "Phép chiếu chính tắc $\\pi_I: R \\to R/I,\\; \\pi_I(a) = a + I$ là toàn cấu vành với $\\ker\\pi_I = I$."
+      ],
+      "examples": [
+        "$\\mathbb{Z}/n\\mathbb{Z}$ chính là vành thương của $\\mathbb{Z}$ theo iđêan $n\\mathbb{Z}$.",
+        "Trong $F[x]/(f)$, các phần tử được đại diện bởi số dư khi chia cho $f$ (vd. $\\mathbb{R}[x]/(x^2 + 1) = \\{a + bx + (x^2+1) \\mid a, b \\in \\mathbb{R}\\} \\cong \\mathbb{C}$)."
+      ],
+      "counterExamples": [
+        "Vành không có đơn vị vẫn có thể có vành thương có đơn vị: trong $R = 2\\mathbb{Z}$ (không có đơn vị), vành thương $2\\mathbb{Z}/6\\mathbb{Z} = \\{6\\mathbb{Z}, 2 + 6\\mathbb{Z}, 4 + 6\\mathbb{Z}\\}$ có đơn vị là {{$4 + 6\\mathbb{Z}$}} (vì $4 \\cdot 2k = 8k \\equiv 2k \\pmod 6$).",
+        "Trên $\\mathbb{Q}/\\mathbb{Z}$, vì $\\mathbb{Z}$ không là iđêan của $\\mathbb{Q}$, nhân $0 + \\mathbb{Z} = 1 + \\mathbb{Z}$ với $\\frac{1}{2} + \\mathbb{Z}$ cho hai kết quả khác nhau ($\\mathbb{Z} \\ne \\frac{1}{2} + \\mathbb{Z}$)."
+      ],
+      "sourceRef": "Chương 7, Mục 7.4–7.6",
+      "chapterSlug": "07-idean-va-vanh-thuong"
+    },
+    {
+      "id": "c-r3-02",
+      "moduleId": "R3",
+      "title": "Đồng cấu vành, Điều kiện đơn vị, $\\ker f$ & $\\operatorname{im} f$",
+      "badge": "ĐN 8.1 & MĐ 8.2",
+      "definition": "Ánh xạ $f: R \\to S$ giữa hai vành là {{đồng cấu vành}} nếu $\\forall a, b \\in R$: {{$f(a + b) = f(a) + f(b)$}} và {{$f(ab) = f(a)f(b)$}}. Nếu $R, S$ có đơn vị và {{$f(1_R) = 1_S$}}, gọi là {{đồng cấu vành bảo toàn đơn vị}}.",
+      "keyPoints": [
+        "Hạt nhân {{$\\ker f = \\{a \\in R \\mid f(a) = 0_S\\}$}} luôn là một {{iđêan hai phía}} của $R$; ảnh {{$\\operatorname{im} f$}} là một {{vành con}} của $S$.",
+        "Tiêu chuẩn đơn ánh: $f$ đơn ánh $\\iff$ {{$\\ker f = \\{0_R\\}$}}.",
+        "Mệnh đề 8.2: $f(0_R) = 0_S$, $f(-a) = -f(a)$. Nếu $R$ có đơn vị thì $e = f(1_R)$ thỏa $e^2 = e$ và là {{đơn vị của vành ảnh $\\operatorname{im} f$}} (nhưng có thể khác $1_S$)."
+      ],
+      "examples": [
+        "Phép giảm hệ số $c_n: \\mathbb{Z}[x] \\to (\\mathbb{Z}/n\\mathbb{Z})[x]$ là toàn cấu bảo toàn đơn vị với $\\ker c_n = n\\mathbb{Z}[x]$.",
+        "Phép thế $\\operatorname{ev}_a: F[x] \\to F,\\; g(x) \\mapsto g(a)$ là toàn cấu bảo toàn đơn vị với $\\ker(\\operatorname{ev}_a) = (x - a)$."
+      ],
+      "counterExamples": [
+        "$\\delta: \\mathbb{Z} \\to M_2(\\mathbb{Z}),\\; \\delta(k) = kE_{11}$ là đơn cấu vành nhưng {{không bảo toàn đơn vị}} vì $\\delta(1) = E_{11} \\ne I_2$ ($E_{11}$ chỉ là đơn vị của $\\operatorname{im}\\delta$, không khả nghịch trong $M_2(\\mathbb{Z})$).",
+        "Nếu $f(1_R) = 0_S$ thì $f(r) = f(r \\cdot 1_R) = f(r)0_S = 0_S$, nên $f$ bắt buộc là đồng cấu không."
+      ],
+      "sourceRef": "Chương 8, Mục 8.1–8.3",
+      "chapterSlug": "08-dong-cau-vanh-va-dang-cau"
+    },
+    {
+      "id": "c-r3-03",
+      "moduleId": "R3",
+      "title": "Tổng quan 3 Định lý đẳng cấu vành & Định lý tương ứng",
+      "badge": "Mục 8.5–8.6",
+      "definition": "Ba trụ cột nhận diện vành thương: (ĐL 1) {{$R/\\ker f \\cong \\operatorname{im} f$}}; (ĐL 2 — ĐL 8.14) với hai iđêan $I, J \\trianglelefteq R$: {{$I/(I \\cap J) \\cong (I + J)/J$}}; (ĐL 3 — ĐL 8.16) với hai iđêan $I \\subseteq J \\trianglelefteq R$: {{$(R/I)/(J/I) \\cong R/J$}}.",
+      "keyPoints": [
+        "Chiến lược thực chiến nhận diện $R/I \\cong S$ (ĐL 1): (1) Dựng đồng cấu $f: R \\to S$ bảo toàn cả $+$ và $\\cdot$; (2) Chứng minh $f$ toàn ánh; (3) Chỉ ra $\\ker f = I$.",
+        "ĐL 2 và ĐL 3 đều chứng minh gọn bằng cách chọn phép chiếu tự nhiên, chứng minh xác định tốt (khi miền là vành thương), tính $\\ker$ và $\\operatorname{im}$, rồi áp dụng ĐL 1.",
+        "Định lý tương ứng (Định lý 8.18): $J \\mapsto J/I$ là song ánh bảo toàn bao hàm giữa họ iđêan của $R$ chứa $I$ và họ iđêan của $R/I$."
+      ],
+      "examples": [
+        "ĐL 2: lấy $I = 4\\mathbb{Z}, J = 6\\mathbb{Z}$ trong $\\mathbb{Z}$ suy ra $4\\mathbb{Z}/12\\mathbb{Z} \\cong 2\\mathbb{Z}/6\\mathbb{Z}$.",
+        "ĐL 3: lấy $12\\mathbb{Z} \\subseteq 4\\mathbb{Z} \\subseteq \\mathbb{Z}$ suy ra $(\\mathbb{Z}/12\\mathbb{Z})/(4\\mathbb{Z}/12\\mathbb{Z}) \\cong \\mathbb{Z}/4\\mathbb{Z}$."
+      ],
+      "counterExamples": [
+        "Phép nhúng $\\iota: \\mathbb{Z} \\hookrightarrow \\mathbb{Q}$ là đơn cấu bảo toàn đơn vị, nhưng ảnh của iđêan $2\\mathbb{Z}$ không phải iđêan của $\\mathbb{Q}$ (ảnh iđêan chỉ là iđêan của $\\operatorname{im} f$, không phải của cả $S$ nếu thiếu toàn ánh)."
+      ],
+      "sourceRef": "Chương 8, Mục 8.5–8.6",
+      "chapterSlug": "08-dong-cau-vanh-va-dang-cau"
+    }
+  ],
+  "proofs": [
+    {
+      "id": "p-01",
+      "moduleId": "G3",
+      "title": "Định lý đẳng cấu thứ nhất cho nhóm",
+      "theoremRef": "Định lý 5.8",
+      "statement": "Cho $\\varphi: G \\to K$ là một đồng cấu nhóm. Khi đó ánh xạ $\\tilde{\\varphi}: G/\\ker\\varphi \\to \\operatorname{im}\\varphi$ định bởi $\\tilde{\\varphi}(g\\ker\\varphi) = \\varphi(g)$ là một đẳng cấu nhóm. Do đó $G/\\ker\\varphi \\cong \\operatorname{im}\\varphi$.",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "label": "Sự tồn tại của nhóm thương",
+          "prompt": "Vì sao nhóm thương $G/\\ker\\varphi$ tồn tại?",
+          "detail": "Theo Định lý 5.5, $\\ker\\varphi \\trianglelefteq G$ là nhóm con chuẩn tắc của $G$, nên tập các lớp kề trái $G/\\ker\\varphi$ cùng phép nhân lớp lập thành một nhóm thương."
+        },
+        {
+          "stepNumber": 2,
+          "label": "Tính xác định tốt (Well-defined)",
+          "prompt": "Làm sao chứng minh $\\tilde{\\varphi}(g\\ker\\varphi) = \\varphi(g)$ không phụ thuộc vào đại diện $g$?",
+          "detail": "Với mọi $g, h \\in G$: $g\\ker\\varphi = h\\ker\\varphi \\iff h^{-1}g \\in \\ker\\varphi \\iff \\varphi(h^{-1}g) = e_K \\iff \\varphi(h)^{-1}\\varphi(g) = e_K \\iff \\varphi(g) = \\varphi(h)$. Chiều ($\\Rightarrow$) chứng tỏ $\\tilde{\\varphi}$ xác định tốt."
+        },
+        {
+          "stepNumber": 3,
+          "label": "Tính đồng cấu",
+          "prompt": "Kiểm tra bảo toàn phép toán trên hai lớp $g\\ker\\varphi$ và $h\\ker\\varphi$.",
+          "detail": "$\\tilde{\\varphi}((g\\ker\\varphi)(h\\ker\\varphi)) = \\tilde{\\varphi}(gh\\ker\\varphi) = \\varphi(gh) = \\varphi(g)\\varphi(h) = \\tilde{\\varphi}(g\\ker\\varphi)\\tilde{\\varphi}(h\\ker\\varphi)$."
+        },
+        {
+          "stepNumber": 4,
+          "label": "Tính đơn ánh",
+          "prompt": "Từ chuỗi tương đương ở Bước 2, suy ra tính đơn ánh như thế nào?",
+          "detail": "Nếu $\\tilde{\\varphi}(g\\ker\\varphi) = \\tilde{\\varphi}(h\\ker\\varphi)$ thì $\\varphi(g) = \\varphi(h)$, theo chiều ($\\Leftarrow$) ở Bước 2 suy ra $g\\ker\\varphi = h\\ker\\varphi$. Vậy $\\tilde{\\varphi}$ đơn ánh."
+        },
+        {
+          "stepNumber": 5,
+          "label": "Tính toàn ánh & Kết luận",
+          "prompt": "Chỉ ra mọi phần tử của $\\operatorname{im}\\varphi$ đều có tạo ảnh trong $G/\\ker\\varphi$.",
+          "detail": "Mọi phần tử $y \\in \\operatorname{im}\\varphi$ đều có dạng $y = \\varphi(g)$ với $g \\in G$, nên $y = \\tilde{\\varphi}(g\\ker\\varphi)$. Vậy $\\tilde{\\varphi}$ song ánh và bảo toàn phép toán, tức là đẳng cấu nhóm."
+        }
+      ],
+      "fullProof": "Theo Định lý 5.5, $\\ker\\varphi \\trianglelefteq G$ nên nhóm thương $G/\\ker\\varphi$ tồn tại và $\\operatorname{im}\\varphi \\le K$. Xét quy tắc $\\tilde{\\varphi}: G/\\ker\\varphi \\to \\operatorname{im}\\varphi$ cho bởi $\\tilde{\\varphi}(g\\ker\\varphi) = \\varphi(g)$.\n\n1. Xác định tốt và đơn ánh: Với mọi $g, h \\in G$, ta có chuỗi tương đương:\n$$g\\ker\\varphi = h\\ker\\varphi \\iff h^{-1}g \\in \\ker\\varphi \\iff \\varphi(h^{-1}g) = e_K \\iff \\varphi(h)^{-1}\\varphi(g) = e_K \\iff \\varphi(g) = \\varphi(h).$$\nChiều ($\\Rightarrow$) chứng tỏ $\\tilde{\\varphi}$ xác định tốt (không phụ thuộc cách chọn đại diện); chiều ($\\Leftarrow$) chứng tỏ $\\tilde{\\varphi}$ đơn ánh.\n\n2. Đồng cấu: Với mọi $g, h \\in G$,\n$$\\tilde{\\varphi}((g\\ker\\varphi)(h\\ker\\varphi)) = \\tilde{\\varphi}(gh\\ker\\varphi) = \\varphi(gh) = \\varphi(g)\\varphi(h) = \\tilde{\\varphi}(g\\ker\\varphi)\\tilde{\\varphi}(h\\ker\\varphi).$$\n\n3. Toàn ánh: Với mọi $y \\in \\operatorname{im}\\varphi$, tồn tại $g \\in G$ sao cho $y = \\varphi(g) = \\tilde{\\varphi}(g\\ker\\varphi)$, nên $\\tilde{\\varphi}$ toàn ánh lên $\\operatorname{im}\\varphi$.\n\nVậy $\\tilde{\\varphi}$ là một đẳng cấu nhóm, suy ra $G/\\ker\\varphi \\cong \\operatorname{im}\\varphi$.",
+      "keyWarning": "Lỗi mất điểm phổ biến nhất là nhảy thẳng vào chứng minh đồng cấu mà quên bước kiểm tra tính xác định tốt của ánh xạ $\\tilde{\\varphi}$ trên các lớp kề.",
+      "chapterSlug": "05-dong-cau-nhom-va-dang-cau"
+    },
+    {
+      "id": "p-02",
+      "moduleId": "G3",
+      "title": "Định lý đẳng cấu thứ hai cho nhóm",
+      "theoremRef": "Định lý 5.14",
+      "statement": "Nếu $H \\le G$ và $N \\trianglelefteq G$, thì $HN \\le G$, $N \\trianglelefteq HN$, $H \\cap N \\trianglelefteq H$, và $H/(H \\cap N) \\cong HN/N$.",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "label": "Chứng minh $HN = NH$ và $HN \\le G$",
+          "prompt": "Dùng $N \\trianglelefteq G$ và tiêu chuẩn nhóm con cho $HN = \\{hn \\mid h \\in H, n \\in N\\}$.",
+          "detail": "Ta có $e = ee \\in HN$. Do $N \\trianglelefteq G$, với $h_1 n_1, h_2 n_2 \\in HN$: $(h_1 n_1)(h_2 n_2)^{-1} = h_1(n_1 n_2^{-1})h_2^{-1} = (h_1 h_2^{-1})\\big(h_2(n_1 n_2^{-1})h_2^{-1}\\big) \\in HN$. Suy ra $HN \\le G$."
+        },
+        {
+          "stepNumber": 2,
+          "label": "Xác nhận $N \\trianglelefteq HN$",
+          "prompt": "Vì sao nhóm thương $HN/N$ được xác định?",
+          "detail": "Vì $N = \\{e\\}N \\subseteq HN \\subseteq G$ và $gNg^{-1} = N$ với mọi $g \\in G$ nên càng đúng với mọi $g \\in HN$. Do đó $N \\trianglelefteq HN$, tồn tại nhóm thương $HN/N$."
+        },
+        {
+          "stepNumber": 3,
+          "label": "Dựng đồng cấu tự nhiên $\\theta$",
+          "prompt": "Hạn chế phép chiếu chính tắc $\\pi_N$ lên $H$ cho ánh xạ nào?",
+          "detail": "Xét $\\theta: H \\to HN/N$ định bởi $\\theta(h) = hN$. Với mọi $h_1, h_2 \\in H$: $\\theta(h_1 h_2) = (h_1 h_2)N = (h_1 N)(h_2 N) = \\theta(h_1)\\theta(h_2)$, nên $\\theta$ là đồng cấu (không cần kiểm xác định tốt vì miền là $H$, không phải tập thương)."
+        },
+        {
+          "stepNumber": 4,
+          "label": "Tính $\\operatorname{im}\\theta$ (toàn ánh) và $\\ker\\theta$",
+          "prompt": "Vì sao mọi lớp $(hn)N$ nằm trong $\\operatorname{im}\\theta$, và $\\ker\\theta$ bằng gì?",
+          "detail": "Mỗi lớp của $HN/N$ có dạng $(hn)N = h(nN) = hN = \\theta(h)$, nên $\\theta$ toàn ánh ($\\operatorname{im}\\theta = HN/N$). Hạt nhân $\\ker\\theta = \\{h \\in H \\mid hN = N\\} = \\{h \\in H \\mid h \\in N\\} = H \\cap N$."
+        },
+        {
+          "stepNumber": 5,
+          "label": "Áp dụng Định lý đẳng cấu 1",
+          "prompt": "Rút ra đồng thời tính chuẩn tắc $H \\cap N \\trianglelefteq H$ và đẳng cấu cần chứng minh.",
+          "detail": "Vì $H \\cap N = \\ker\\theta$, suy ra ngay $H \\cap N \\trianglelefteq H$, và theo Định lý 5.8: $H/(H \\cap N) = H/\\ker\\theta \\cong \\operatorname{im}\\theta = HN/N$."
+        }
+      ],
+      "fullProof": "Đặt $HN = \\{hn \\mid h \\in H,\\; n \\in N\\}$.\n\n1. Chứng minh $HN \\le G$ và $N \\trianglelefteq HN$: Ta có $e = e \\cdot e \\in HN$, nên $HN \\ne \\emptyset$. Với $h \\in H, n \\in N$, tính chuẩn tắc $N \\trianglelefteq G$ cho $hn = (hnh^{-1})h \\in NH$ và $nh = h(h^{-1}nh) \\in HN$, tức $HN = NH$. Lấy hai phần tử $h_1 n_1, h_2 n_2 \\in HN$, ta viết:\n$$(h_1 n_1)(h_2 n_2)^{-1} = h_1 n_1 n_2^{-1} h_2^{-1} = (h_1 h_2^{-1})\\cdot\\big(h_2 (n_1 n_2^{-1}) h_2^{-1}\\big).$$\nVì $h_1 h_2^{-1} \\in H$ và $n' = h_2(n_1 n_2^{-1})h_2^{-1} \\in N$ (do $n_1 n_2^{-1} \\in N \\trianglelefteq G$), suy ra $(h_1 n_1)(h_2 n_2)^{-1} \\in HN$. Theo tiêu chuẩn nhóm con, $HN \\le G$. Do $N \\subseteq HN \\subseteq G$ và $N \\trianglelefteq G$, suy ra $N \\trianglelefteq HN$, nên nhóm thương $HN/N$ tồn tại.\n\n2. Dựng đồng cấu tự nhiên: Xét $\\theta: H \\to HN/N$ định bởi $\\theta(h) = hN$. Với mọi $h_1, h_2 \\in H$,\n$$\\theta(h_1 h_2) = (h_1 h_2)N = (h_1 N)(h_2 N) = \\theta(h_1)\\theta(h_2),$$\nnên $\\theta$ là đồng cấu nhóm.\n\n3. Toàn ánh và hạt nhân: Mọi lớp trong $HN/N$ có dạng $(hn)N$ với $h \\in H, n \\in N$. Vì $n \\in N$ nên $(hn)N = h(nN) = hN = \\theta(h)$; do đó $\\theta$ toàn ánh ($\\operatorname{im}\\theta = HN/N$). Mặt khác:\n$$\\ker\\theta = \\{h \\in H \\mid hN = N\\} = \\{h \\in H \\mid h \\in N\\} = H \\cap N.$$\n\n4. Kết luận: Vì $H \\cap N = \\ker\\theta$, suy ra $H \\cap N \\trianglelefteq H$. Áp dụng Định lý đẳng cấu thứ nhất cho $\\theta$, ta thu được $H/(H \\cap N) \\cong HN/N$.",
+      "keyWarning": "Chú ý $H$ KHÔNG cần chuẩn tắc trong $G$! Lỗi thường gặp là quên chứng minh $HN \\le G$ hoặc đổi thứ tự $(h_2 n_2)^{-1}$ sai thành $h_2^{-1} n_2^{-1}$ thay vì $n_2^{-1} h_2^{-1}$.",
+      "chapterSlug": "05-dong-cau-nhom-va-dang-cau"
+    },
+    {
+      "id": "p-03",
+      "moduleId": "G3",
+      "title": "Định lý đẳng cấu thứ ba cho nhóm",
+      "theoremRef": "Định lý 5.16",
+      "statement": "Giả sử $N \\le H \\le G$ với $N \\trianglelefteq G$ và $H \\trianglelefteq G$. Khi đó $H/N \\trianglelefteq G/N$ và $(G/N)/(H/N) \\cong G/H$.",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "label": "Thiết lập ánh xạ tự nhiên giữa hai nhóm thương",
+          "prompt": "Chọn ánh xạ tự nhiên $\\psi: G/N \\to G/H$ như thế nào?",
+          "detail": "Vì $N \\trianglelefteq G$ và $H \\trianglelefteq G$, hai nhóm thương $G/N$ và $G/H$ đều tồn tại. Đặt $\\psi: G/N \\to G/H,\\; \\psi(gN) = gH$."
+        },
+        {
+          "stepNumber": 2,
+          "label": "Chứng minh $\\psi$ xác định tốt",
+          "prompt": "Giả thiết $N \\subseteq H$ được dùng ở bước nào?",
+          "detail": "Nếu $gN = g'N$ thì $g'^{-1}g \\in N$. Vì $N \\subseteq H$ nên $g'^{-1}g \\in H$, suy ra $gH = g'H$, tức $\\psi(gN) = \\psi(g'N)$. Vậy $\\psi$ xác định tốt."
+        },
+        {
+          "stepNumber": 3,
+          "label": "Chứng minh $\\psi$ là toàn cấu",
+          "prompt": "Kiểm tra tính đồng cấu và tính toàn ánh của $\\psi$.",
+          "detail": "$\\psi((gN)(g'N)) = \\psi(gg'N) = gg'H = (gH)(g'H) = \\psi(gN)\\psi(g'N)$. Mọi lớp $gH \\in G/H$ đều là ảnh của $gN \\in G/N$, nên $\\operatorname{im}\\psi = G/H$."
+        },
+        {
+          "stepNumber": 4,
+          "label": "Tính hạt nhân $\\ker\\psi$",
+          "prompt": "Xác định điều kiện để $\\psi(gN) = H$.",
+          "detail": "$\\ker\\psi = \\{gN \\in G/N \\mid gH = H\\} = \\{gN \\in G/N \\mid g \\in H\\} = H/N$."
+        },
+        {
+          "stepNumber": 5,
+          "label": "Áp dụng Định lý đẳng cấu 1",
+          "prompt": "Suy ra $H/N \\trianglelefteq G/N$ và kết luận đẳng cấu.",
+          "detail": "Vì $H/N = \\ker\\psi$ nên tự động có $H/N \\trianglelefteq G/N$. Theo Định lý 5.8, $(G/N)/(H/N) = (G/N)/\\ker\\psi \\cong \\operatorname{im}\\psi = G/H$."
+        }
+      ],
+      "fullProof": "Vì $N \\trianglelefteq G$ và $H \\trianglelefteq G$, hai nhóm thương $G/N$ và $G/H$ đều tồn tại. Xét quy tắc $\\psi: G/N \\to G/H$ định bởi $\\psi(gN) = gH$.\n\n1. Xác định tốt: Giả sử $gN = g'N$ với $g, g' \\in G$. Khi đó $g'^{-1}g \\in N$. Vì $N \\subseteq H$, ta có $g'^{-1}g \\in H$, suy ra $gH = g'H$. Do đó $\\psi$ xác định tốt.\n\n2. Đồng cấu và toàn ánh: Với mọi $gN, g'N \\in G/N$,\n$$\\psi((gN)(g'N)) = \\psi(gg'N) = gg'H = (gH)(g'H) = \\psi(gN)\\psi(g'N),$$\nnên $\\psi$ là đồng cấu. Với mọi $gH \\in G/H$, ta có $\\psi(gN) = gH$, nên $\\operatorname{im}\\psi = G/H$.\n\n3. Hạt nhân:\n$$\\ker\\psi = \\{gN \\in G/N \\mid gH = H\\} = \\{gN \\in G/N \\mid g \\in H\\} = H/N.$$\n\n4. Kết luận: Vì $H/N = \\ker\\psi$, ta suy ra ngay $H/N \\trianglelefteq G/N$. Áp dụng Định lý đẳng cấu thứ nhất cho $\\psi$, ta nhận được $(G/N)/(H/N) \\cong G/H$.",
+      "keyWarning": "Phải chứng minh $\\psi$ xác định tốt dựa trên $N \\subseteq H$ TRƯỚC khi chứng minh đồng cấu; đồng thời không cần tốn bước kiểm tra trực tiếp $H/N \\trianglelefteq G/N$ vì nó là hạt nhân của $\\psi$.",
+      "chapterSlug": "05-dong-cau-nhom-va-dang-cau"
+    },
+    {
+      "id": "p-04",
+      "moduleId": "R3",
+      "title": "Xây dựng vành thương $R/I$ & Tính xác định tốt hai phép toán",
+      "theoremRef": "Định lý 7.11",
+      "statement": "Cho $R$ là một vành và $H \\le (R, +)$. Công thức $(a + H)(b + H) = ab + H$ xác định tốt trên $R/H$ khi và chỉ khi $H$ là một iđêan (hai phía) của $R$. Khi đó, cùng với $(a + H) + (b + H) = (a + b) + H$, tập $R/H$ lập thành một vành (gọi là vành thương). Nếu $R$ giao hoán thì $R/H$ giao hoán; nếu $R$ có đơn vị $1_R$ thì $1_R + H$ là đơn vị của $R/H$.",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "label": "Phép cộng lớp luôn xác định tốt",
+          "prompt": "Vì sao $(a + H) + (b + H) = (a + b) + H$ xác định tốt với mọi $H \\le (R, +)$?",
+          "detail": "Nhóm $(R, +)$ giao hoán nên mọi nhóm con cộng $H$ đều chuẩn tắc. Nếu $a' = a + h$ và $b' = b + k$ ($h, k \\in H$), thì $(a' + b') - (a + b) = h + k \\in H$, nên $(a' + b') + H = (a + b) + H$, và $(R/H, +)$ là nhóm giao hoán."
+        },
+        {
+          "stepNumber": 2,
+          "label": "Điều kiện đủ: $H \\trianglelefteq R \\implies$ phép nhân xác định tốt",
+          "prompt": "Tính hiệu $a'b' - ab$ khi $a' = a + h$ và $b' = b + k$ ($h, k \\in H$).",
+          "detail": "Ta có $a'b' - ab = (a + h)(b + k) - ab = ak + hb + hk$. Vì $H$ là iđêan hai phía nên $ak \\in H$ (hấp thụ trái), $hb \\in H$ (hấp thụ phải) và $hk \\in H$; tổng ba phần tử thuộc $H$ nên $a'b' + H = ab + H$."
+        },
+        {
+          "stepNumber": 3,
+          "label": "Điều kiện cần: phép nhân xác định tốt $\\implies H \\trianglelefteq R$",
+          "prompt": "Dùng đẳng thức $0 + H = h + H$ nhân với $r + H$ ở hai phía.",
+          "detail": "Với mọi $h \\in H, r \\in R$, vì $0 + H = h + H$ nên $rh + H = (r + H)(h + H) = (r + H)(0 + H) = H \\implies rh \\in H$. Tương tự nhân bên phải với $r + H$ cho $hr \\in H$. Vậy $H$ là iđêan hai phía."
+        },
+        {
+          "stepNumber": 4,
+          "label": "Kiểm tra tiên đề vành (R2), (R3) & Tính kế thừa",
+          "prompt": "Kiểm tra kết hợp, hai luật phân phối, tính giao hoán và đơn vị $1_R + H$.",
+          "detail": "Tính kết hợp và hai luật phân phối trên $R/H$ suy trực tiếp từ các tính chất tương ứng của đại diện trong $R$ (vd. $(a+H)((b+H)+(c+H)) = a(b+c)+H = (ab+ac)+H = (a+H)(b+H)+(a+H)(c+H)$). Nếu $R$ giao hoán thì $(a+H)(b+H) = ab+H = ba+H = (b+H)(a+H)$. Nếu có $1_R$ thì $(1_R+H)(a+H) = a+H = (a+H)(1_R+H)$."
+        }
+      ],
+      "fullProof": "Vì $(R, +)$ là nhóm giao hoán, nhóm con $H$ luôn chuẩn tắc trong $(R, +)$. Nếu $a' + H = a + H$ và $b' + H = b + H$, viết $a' = a + h,\\; b' = b + k$ với $h, k \\in H$, thì $(a' + b') - (a + b) = h + k \\in H$. Do đó phép cộng lớp $(a + H) + (b + H) = (a + b) + H$ xác định tốt và $(R/H, +)$ là nhóm giao hoán với phần tử không $0 + H = H$.\n\n1. Chiều đủ ($H \\trianglelefteq R \\implies$ phép nhân xác định tốt): Giả sử $H$ là iđêan hai phía của $R$. Với $a' = a + h$ và $b' = b + k$ ($h, k \\in H$), ta tính:\n$$a'b' - ab = (a + h)(b + k) - ab = ak + hb + hk.$$\nDo $H$ hấp thụ nhân bên trái nên $ak \\in H$, hấp thụ nhân bên phải nên $hb \\in H$ và $hk \\in H$. Do $H$ đóng cộng nên $a'b' - ab \\in H$, suy ra $a'b' + H = ab + H$. Vậy phép nhân lớp xác định tốt.\n\n2. Chiều cần (phép nhân xác định tốt $\\implies H \\trianglelefteq R$): Giả sử phép nhân lớp xác định tốt. Với mọi $r \\in R$ và $h \\in H$, ta có $h + H = 0 + H$, nên:\n$$rh + H = (r + H)(h + H) = (r + H)(0 + H) = 0 + H = H \\implies rh \\in H.$$\nTương tự, $hr + H = (h + H)(r + H) = (0 + H)(r + H) = H \\implies hr \\in H$. Vậy $H$ là iđêan hai phía của $R$.\n\n3. Tiên đề vành và tính kế thừa: Khi $H \\trianglelefteq R$, phép nhân lớp kết hợp vì $((a+H)(b+H))(c+H) = (ab)c + H = a(bc) + H = (a+H)((b+H)(c+H))$. Hai luật phân phối suy ra trực tiếp:\n$$(a+H)((b+H)+(c+H)) = a(b+c)+H = (ab+ac)+H = (a+H)(b+H)+(a+H)(c+H),$$\nvà tương tự cho phân phối phải $((a+H)+(b+H))(c+H) = (a+H)(c+H) + (b+H)(c+H)$. Vậy $R/H$ là một vành. Nếu $R$ giao hoán thì $ab + H = ba + H$ nên $R/H$ giao hoán; nếu $R$ có đơn vị $1_R$ thì $(1_R + H)(a + H) = a + H = (a + H)(1_R + H)$, nên $1_R + H$ là đơn vị của $R/H$.",
+      "keyWarning": "Đừng chỉ khai triển $a'b' - ab = ak + hb + hk$ rồi ghi chung \"thuộc $H$\" — phải chỉ rõ $ak \\in H$ dùng hấp thụ trái, $hb \\in H$ dùng hấp thụ phải; và nhớ kiểm tra cả HAI luật phân phối.",
+      "chapterSlug": "07-idean-va-vanh-thuong"
+    },
+    {
+      "id": "p-05",
+      "moduleId": "R3",
+      "title": "Định lý đẳng cấu thứ nhất cho vành",
+      "theoremRef": "Định lý 8.8",
+      "statement": "Cho $f: R \\to S$ là một đồng cấu vành. Ánh xạ $\\tilde{f}: R/\\ker f \\to \\operatorname{im} f$ định bởi $\\tilde{f}(a + \\ker f) = f(a)$ là một đẳng cấu vành. Do đó $R/\\ker f \\cong \\operatorname{im} f$. Nếu $R$ có đơn vị thì $\\operatorname{im} f$ có đơn vị $f(1_R)$ và $\\tilde{f}$ bảo toàn đơn vị đó.",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "label": "Sự tồn tại của vành thương $R/\\ker f$",
+          "prompt": "Vì sao $R/\\ker f$ và $\\operatorname{im} f$ đều là các vành?",
+          "detail": "$\\ker f$ là iđêan hai phía của $R$ (vì $f(a-b) = 0$ và $f(ra) = f(r)0 = 0 = 0f(r) = f(ar)$), nên vành thương $R/\\ker f$ tồn tại; còn $\\operatorname{im} f$ là vành con của $S$."
+        },
+        {
+          "stepNumber": 2,
+          "label": "Xác định tốt & Đơn ánh",
+          "prompt": "Thiết lập chuỗi tương đương cho hai lớp $a + \\ker f$ và $b + \\ker f$.",
+          "detail": "$a + \\ker f = b + \\ker f \\iff a - b \\in \\ker f \\iff f(a - b) = 0_S \\iff f(a) = f(b)$. Chiều ($\\Rightarrow$) chứng tỏ $\\tilde{f}$ xác định tốt; chiều ($\\Leftarrow$) chứng tỏ $\\tilde{f}$ đơn ánh."
+        },
+        {
+          "stepNumber": 3,
+          "label": "Bảo toàn cả hai phép toán (đồng cấu vành)",
+          "prompt": "Kiểm tra cả phép cộng và phép nhân cho $\\tilde{f}$.",
+          "detail": "$\\tilde{f}((a+\\ker f)+(b+\\ker f)) = \\tilde{f}((a+b)+\\ker f) = f(a+b) = f(a)+f(b)$ và $\\tilde{f}((a+\\ker f)(b+\\ker f)) = \\tilde{f}(ab+\\ker f) = f(ab) = f(a)f(b)$."
+        },
+        {
+          "stepNumber": 4,
+          "label": "Toàn ánh & Điều khoản về đơn vị",
+          "prompt": "Chứng minh $\\tilde{f}$ toàn ánh lên $\\operatorname{im} f$ và xét trường hợp $R$ có đơn vị $1_R$.",
+          "detail": "Mỗi phần tử $y \\in \\operatorname{im} f$ có dạng $y = f(a) = \\tilde{f}(a + \\ker f)$, nên $\\tilde{f}$ toàn ánh. Nếu $R$ có đơn vị $1_R$, theo Mệnh đề 8.2 thì $f(1_R)$ là đơn vị của $\\operatorname{im} f$ và $\\tilde{f}(1_R + \\ker f) = f(1_R)$."
+        }
+      ],
+      "fullProof": "Vì $f: R \\to S$ là đồng cấu vành, ta có $\\ker f \\trianglelefteq R$ (iđêan hai phía) và $\\operatorname{im} f \\le S$ (vành con), nên vành thương $R/\\ker f$ tồn tại. Xét quy tắc $\\tilde{f}: R/\\ker f \\to \\operatorname{im} f$ cho bởi $\\tilde{f}(a + \\ker f) = f(a)$.\n\n1. Xác định tốt và đơn ánh: Với mọi $a, b \\in R$,\n$$a + \\ker f = b + \\ker f \\iff a - b \\in \\ker f \\iff f(a - b) = 0_S \\iff f(a) - f(b) = 0_S \\iff f(a) = f(b).$$\nChiều ($\\Rightarrow$) chứng tỏ $\\tilde{f}$ xác định tốt; chiều ($\\Leftarrow$) chứng tỏ $\\tilde{f}$ đơn ánh.\n\n2. Đồng cấu vành: Với mọi $a, b \\in R$,\n$$\\tilde{f}((a + \\ker f) + (b + \\ker f)) = \\tilde{f}((a + b) + \\ker f) = f(a + b) = f(a) + f(b) = \\tilde{f}(a + \\ker f) + \\tilde{f}(b + \\ker f),$$\n$$\\tilde{f}((a + \\ker f)(b + \\ker f)) = \\tilde{f}(ab + \\ker f) = f(ab) = f(a)f(b) = \\tilde{f}(a + \\ker f)\\tilde{f}(b + \\ker f).$$\n\n3. Toàn ánh: Với mọi $y \\in \\operatorname{im} f$, tồn tại $a \\in R$ sao cho $y = f(a) = \\tilde{f}(a + \\ker f)$, nên $\\tilde{f}$ toàn ánh. Vậy $\\tilde{f}$ là đẳng cấu vành và $R/\\ker f \\cong \\operatorname{im} f$.\n\n4. Đơn vị: Nếu $R$ có đơn vị $1_R$, với mọi $f(a) \\in \\operatorname{im} f$ ta có $f(1_R)f(a) = f(a) = f(a)f(1_R)$, nên $f(1_R)$ là đơn vị của $\\operatorname{im} f$, và $\\tilde{f}(1_R + \\ker f) = f(1_R)$. (Nếu thêm $S$ có đơn vị và $f$ bảo toàn đơn vị thì đơn vị của $\\operatorname{im} f$ chính là $1_S$.)",
+      "keyWarning": "Cẩn thận: KHÔNG được viết $f(1_R) = 1_S$ một cách mặc định! Theo quy ước giáo trình, $f(1_R)$ là đơn vị của $\\operatorname{im} f$, chỉ trùng $1_S$ khi giả thiết cho thêm $f$ bảo toàn đơn vị.",
+      "chapterSlug": "08-dong-cau-vanh-va-dang-cau"
+    },
+    {
+      "id": "p-06",
+      "moduleId": "R3",
+      "title": "Định lý đẳng cấu thứ hai cho vành",
+      "theoremRef": "Định lý 8.14",
+      "statement": "Nếu $I, J$ là hai iđêan của một vành $R$, thì ánh xạ $\\theta: I \\to (I + J)/J$ định bởi $\\theta(i) = i + J$ là một toàn cấu vành có hạt nhân $I \\cap J$. Do đó $I/(I \\cap J) \\cong (I + J)/J$. (Ghi chú: cùng chứng minh vẫn đúng khi thay $I$ bằng một vành con $S \\le R$, cho $S/(S \\cap J) \\cong (S + J)/J$.)",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "label": "Xác nhận các vành thương tồn tại",
+          "prompt": "Kiểm tra $I + J$ là vành (iđêan), $J \\trianglelefteq I + J$ và $I \\cap J \\trianglelefteq I$.",
+          "detail": "Vì $I, J \\trianglelefteq R$ nên $I + J \\trianglelefteq R$ (nói riêng là vành con chứa $J$) và $J \\trianglelefteq I + J$, do đó $(I + J)/J$ tồn tại. Hơn nữa $I \\cap J \\trianglelefteq I$ nên $I/(I \\cap J)$ tồn tại."
+        },
+        {
+          "stepNumber": 2,
+          "label": "Dựng đồng cấu $\\theta: I \\to (I + J)/J$",
+          "prompt": "Chứng minh $\\theta(i) = i + J$ bảo toàn cả phép cộng và phép nhân.",
+          "detail": "Với mọi $i, i' \\in I$: $\\theta(i + i') = (i + i') + J = (i + J) + (i' + J) = \\theta(i) + \\theta(i')$ và $\\theta(ii') = ii' + J = (i + J)(i' + J) = \\theta(i)\\theta(i')$. Vậy $\\theta$ là đồng cấu vành."
+        },
+        {
+          "stepNumber": 3,
+          "label": "Chứng minh $\\theta$ toàn ánh",
+          "prompt": "Rút gọn lớp đại diện bất kỳ $(i + j) + J$ trong $(I + J)/J$.",
+          "detail": "Mỗi phần tử của $(I + J)/J$ có dạng $(i + j) + J$ với $i \\in I, j \\in J$. Vì $j \\in J$ nên $(i + j) + J = i + J = \\theta(i)$, suy ra $\\operatorname{im}\\theta = (I + J)/J$."
+        },
+        {
+          "stepNumber": 4,
+          "label": "Tính hạt nhân $\\ker\\theta$ & Áp dụng Định lý 1",
+          "prompt": "Tìm $\\ker\\theta$ rồi kết luận qua Định lý 8.8.",
+          "detail": "$\\ker\\theta = \\{i \\in I \\mid i + J = J\\} = \\{i \\in I \\mid i \\in J\\} = I \\cap J$. Áp dụng Định lý đẳng cấu thứ nhất cho vành, suy ra $I/(I \\cap J) \\cong (I + J)/J$."
+        }
+      ],
+      "fullProof": "Vì $I, J$ là hai iđêan của $R$, tập $I + J = \\{i + j \\mid i \\in I, j \\in J\\}$ là một iđêan (do đó là một vành con) của $R$ chứa $J$. Vì $J \\trianglelefteq R$ nên $J \\trianglelefteq I + J$, suy ra vành thương $(I + J)/J$ tồn tại.\n\n1. Xây dựng đồng cấu vành: Xét ánh xạ $\\theta: I \\to (I + J)/J$ (chính là hạn chế của phép chiếu chính tắc $\\pi_J: R \\to R/J$ lên $I$) định bởi $\\theta(i) = i + J$. Với mọi $i, i' \\in I$, ta có:\n$$\\theta(i + i') = (i + i') + J = (i + J) + (i' + J) = \\theta(i) + \\theta(i'),$$\n$$\\theta(ii') = ii' + J = (i + J)(i' + J) = \\theta(i)\\theta(i').$$\nVậy $\\theta$ là một đồng cấu vành.\n\n2. Toàn ánh: Mọi lớp trong $(I + J)/J$ đều có dạng $(i + j) + J$ với $i \\in I, j \\in J$. Do $j \\in J$ nên $(i + j) + J = i + J = \\theta(i)$. Suy ra $\\operatorname{im}\\theta = (I + J)/J$.\n\n3. Hạt nhân:\n$$\\ker\\theta = \\{i \\in I \\mid \\theta(i) = J\\} = \\{i \\in I \\mid i + J = J\\} = \\{i \\in I \\mid i \\in J\\} = I \\cap J.$$\n\n4. Kết luận: Do $I \\cap J = \\ker\\theta$, ta có $I \\cap J \\trianglelefteq I$. Áp dụng Định lý đẳng cấu thứ nhất cho vành (Định lý 8.8) đối với $\\theta$, ta thu được:\n$$I/(I \\cap J) \\cong (I + J)/J.$$\n(Nhận xét: Toàn bộ lập luận trên chỉ dùng việc $I$ là một vành con của $R$ và $J \\trianglelefteq R$, nên kết quả tổng quát $S/(S \\cap J) \\cong (S + J)/J$ cũng đúng với mọi vành con $S \\le R$ và iđêan $J \\trianglelefteq R$.)",
+      "keyWarning": "Ghi đúng dạng chuẩn Định lý 8.14 của giáo trình ($I, J \\trianglelefteq R$) và nhớ kiểm tra đủ CẢ phép cộng lẫn phép nhân cho $\\theta$ (nhiều bài chỉ kiểm tra phép cộng theo thói quen từ phần nhóm).",
+      "chapterSlug": "08-dong-cau-vanh-va-dang-cau"
+    },
+    {
+      "id": "p-07",
+      "moduleId": "R3",
+      "title": "Định lý đẳng cấu thứ ba cho vành",
+      "theoremRef": "Định lý 8.16",
+      "statement": "Cho $I \\subseteq J$ là hai iđêan của một vành $R$. Khi đó $J/I$ là một iđêan của $R/I$ và $(R/I)/(J/I) \\cong R/J$, với đẳng cấu cảm sinh bởi $\\psi: R/I \\to R/J,\\; \\psi(a + I) = a + J$.",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "label": "Thiết lập ánh xạ tự nhiên $\\psi$",
+          "prompt": "Xét công thức $\\psi: R/I \\to R/J$ gửi lớp $a + I$ sang lớp nào?",
+          "detail": "Vì $I, J \\trianglelefteq R$, hai vành thương $R/I$ và $R/J$ tồn tại. Đặt $\\psi: R/I \\to R/J,\\; \\psi(a + I) = a + J$."
+        },
+        {
+          "stepNumber": 2,
+          "label": "Chứng minh $\\psi$ xác định tốt",
+          "prompt": "Dùng giả thiết $I \\subseteq J$ để chứng minh $\\psi$ độc lập đại diện.",
+          "detail": "Giả sử $a + I = b + I$. Khi đó $a - b \\in I$. Vì $I \\subseteq J$ nên $a - b \\in J$, suy ra $a + J = b + J$, tức $\\psi(a + I) = \\psi(b + I)$."
+        },
+        {
+          "stepNumber": 3,
+          "label": "Chứng minh $\\psi$ là toàn cấu vành",
+          "prompt": "Kiểm tra bảo toàn phép cộng, phép nhân và tính toàn ánh.",
+          "detail": "$\\psi((a+I)+(b+I)) = (a+b)+J = (a+J)+(b+J)$ và $\\psi((a+I)(b+I)) = ab+J = (a+J)(b+J)$. Mọi lớp $a + J \\in R/J$ đều là ảnh của $a + I \\in R/I$, nên $\\operatorname{im}\\psi = R/J$."
+        },
+        {
+          "stepNumber": 4,
+          "label": "Tính hạt nhân $\\ker\\psi$ & Áp dụng Định lý 1",
+          "prompt": "Xác định $\\ker\\psi$ và suy ra đồng thời $J/I \\trianglelefteq R/I$ cùng đẳng cấu.",
+          "detail": "$\\ker\\psi = \\{a + I \\in R/I \\mid a + J = J\\} = \\{a + I \\mid a \\in J\\} = J/I$. Vì là hạt nhân nên $J/I \\trianglelefteq R/I$, và Định lý 8.8 cho $(R/I)/(J/I) \\cong R/J$."
+        }
+      ],
+      "fullProof": "Vì $I, J$ là các iđêan của $R$, hai vành thương $R/I$ và $R/J$ đều tồn tại. Xét quy tắc $\\psi: R/I \\to R/J$ cho bởi $\\psi(a + I) = a + J$.\n\n1. Xác định tốt: Nếu $a + I = b + I$ ($a, b \\in R$), thì $a - b \\in I$. Do $I \\subseteq J$, suy ra $a - b \\in J$, tức là $a + J = b + J$. Vậy $\\psi$ xác định tốt.\n\n2. Đồng cấu vành: Với mọi $a + I, b + I \\in R/I$,\n$$\\psi((a + I) + (b + I)) = \\psi((a + b) + I) = (a + b) + J = (a + J) + (b + J) = \\psi(a + I) + \\psi(b + I),$$\n$$\\psi((a + I)(b + I)) = \\psi(ab + I) = ab + J = (a + J)(b + J) = \\psi(a + I)\\psi(b + I).$$\n\n3. Toàn ánh: Với mọi lớp $a + J \\in R/J$, chọn $a + I \\in R/I$ ta có $\\psi(a + I) = a + J$, nên $\\operatorname{im}\\psi = R/J$.\n\n4. Hạt nhân và kết luận:\n$$\\ker\\psi = \\{a + I \\in R/I \\mid a + J = J\\} = \\{a + I \\in R/I \\mid a \\in J\\} = J/I.$$\nVì $J/I = \\ker\\psi$, suy ra $J/I$ là một iđêan của $R/I$. Áp dụng Định lý đẳng cấu thứ nhất cho vành (Định lý 8.8) đối với $\\psi$, ta thu được:\n$$(R/I)/(J/I) \\cong R/J.$$",
+      "keyWarning": "Giống bên nhóm, tuyệt đối không bỏ qua bước chứng minh $\\psi$ xác định tốt dựa vào $I \\subseteq J$, và phải kiểm tra đủ hai phép toán $+$ và $\\cdot$.",
+      "chapterSlug": "08-dong-cau-vanh-va-dang-cau"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ex-01",
+      "moduleId": "G1",
+      "verdict": "disprove-false",
+      "verdictLabel": "Bác bỏ (Phản ví dụ)",
+      "title": "Phân tầng cấu trúc trên $(\\mathbb{R}, *)$ với $a * b = a + b + ab$",
+      "sourceRef": "Chương 1, Mục 1.2 & BT 1.1",
+      "prompt": "Trên tập số thực $\\mathbb{R}$, xét phép toán $a * b = a + b + ab$. Cấu trúc $(\\mathbb{R}, *)$ là nửa nhóm, vị nhóm hay nhóm? Giải thích chi tiết.",
+      "checklist": [
+        "Kiểm tra tính đóng trên $\\mathbb{R}$",
+        "Kiểm tra tính kết hợp $(a * b) * c = a * (b * c)$",
+        "Tìm phần tử đơn vị $e \\in \\mathbb{R}$",
+        "Kiểm tra điều kiện tồn tại nghịch đảo cho mọi $a \\in \\mathbb{R}$ (chú ý trường hợp biên $a = -1$)"
+      ],
+      "hint": "Viết lại $a * b + 1 = (a + 1)(b + 1)$ để thấy nhanh đơn vị $e = 0$ và phần tử \"chết\" không có nghịch đảo.",
+      "solution": "1. Tính đóng: Với mọi $a, b \\in \\mathbb{R}$, $a + b + ab \\in \\mathbb{R}$, nên $*$ là phép toán hai ngôi trên $\\mathbb{R}$.\n2. Tính kết hợp và giao hoán: Rõ ràng $a * b = b * a$, và\n$$(a * b) * c = (a + b + ab) + c + (a + b + ab)c = a + b + c + ab + bc + ca + abc = a * (b * c).$$\nVậy $(\\mathbb{R}, *)$ là một nửa nhóm giao hoán.\n3. Phần tử đơn vị: Giải $a * e = a \\iff a + e + ae = a \\iff e(1 + a) = 0$ với mọi $a \\in \\mathbb{R}$, suy ra $e = 0$ (thử lại $0 * a = a * 0 = a$). Vậy $(\\mathbb{R}, *)$ là một vị nhóm giao hoán.\n4. Nghịch đảo: Với $a = -1$, mọi $b \\in \\mathbb{R}$ đều cho $(-1) * b = -1 + b - b = -1 \\ne 0$. Do đó $-1$ không có nghịch đảo trong $\\mathbb{R}$.\nKết luận: $(\\mathbb{R}, *)$ là vị nhóm giao hoán nhưng KHÔNG phải là nhóm.",
+      "trapNote": "Đừng dừng ở công thức $b = -a/(1+a)$ rồi kết luận vội là nhóm — luôn phải kiểm tra mẫu số $1 + a$ có thể bằng $0$ trong tập $G$ đang xét hay không."
+    },
+    {
+      "id": "ex-02",
+      "moduleId": "G1",
+      "verdict": "verify-true",
+      "verdictLabel": "Chứng minh ĐÚNG",
+      "title": "Kiểm tra nhóm affine $\\operatorname{Aff}(\\mathbb{R})$ và tính không giao hoán",
+      "sourceRef": "Chương 1, Mục 1.6.6 & BT 1.16",
+      "prompt": "Cho $\\operatorname{Aff}(\\mathbb{R}) = \\{T_{a,b}: \\mathbb{R} \\to \\mathbb{R} \\mid T_{a,b}(x) = ax + b,\\; a, b \\in \\mathbb{R},\\; a \\ne 0\\}$ cùng phép hợp thành ánh xạ $\\circ$. Chứng minh $(\\operatorname{Aff}(\\mathbb{R}), \\circ)$ là một nhóm không giao hoán.",
+      "checklist": [
+        "Tính công thức hợp thành $T_{a,b} \\circ T_{c,d}$ và kiểm tra hệ số góc $ac \\ne 0$",
+        "Nêu tính kết hợp của phép hợp thành ánh xạ",
+        "Chỉ ra đơn vị $T_{1,0} = \\operatorname{id}_{\\mathbb{R} }$",
+        "Tìm công thức nghịch đảo $T_{a,b}^{-1}$ và kiểm tra cả hai phía",
+        "Chỉ ra một cặp phần tử không giao hoán cụ thể"
+      ],
+      "hint": "Tính $(T_{a,b} \\circ T_{c,d})(x) = T_{a,b}(cx + d)$ và thử tính giao hoán với $T_{2,0}$ và $T_{1,1}$.",
+      "solution": "1. Tính đóng: Với $T_{a,b}, T_{c,d} \\in \\operatorname{Aff}(\\mathbb{R})$ ($a \\ne 0, c \\ne 0$),\n$$(T_{a,b} \\circ T_{c,d})(x) = a(cx + d) + b = (ac)x + (ad + b) = T_{ac, ad+b}(x).$$\nVì $a \\ne 0$ và $c \\ne 0$ nên $ac \\ne 0$, suy ra $T_{ac, ad+b} \\in \\operatorname{Aff}(\\mathbb{R})$.\n2. Kết hợp: Phép hợp thành ánh xạ luôn có tính kết hợp.\n3. Đơn vị: $T_{1,0}(x) = x$ thuộc $\\operatorname{Aff}(\\mathbb{R})$ thỏa $T_{1,0} \\circ T_{a,b} = T_{a,b} = T_{a,b} \\circ T_{1,0}$.\n4. Nghịch đảo: Với $T_{a,b}$ ($a \\ne 0$), xét $T_{a^{-1}, -a^{-1}b} \\in \\operatorname{Aff}(\\mathbb{R})$ (vì $a^{-1} \\ne 0$). Kiểm tra hai phía:\n$$T_{a,b} \\circ T_{a^{-1}, -a^{-1}b} = T_{a \\cdot a^{-1},\\; a(-a^{-1}b)+b} = T_{1,0}, \\qquad T_{a^{-1}, -a^{-1}b} \\circ T_{a,b} = T_{a^{-1}a,\\; a^{-1}b - a^{-1}b} = T_{1,0}.$$\n5. Không giao hoán: Lấy $T_{2,0}$ và $T_{1,1}$, ta có $T_{2,0} \\circ T_{1,1} = T_{2,2}$ còn $T_{1,1} \\circ T_{2,0} = T_{2,1} \\ne T_{2,2}$.\nVậy $\\operatorname{Aff}(\\mathbb{R})$ là một nhóm không giao hoán.",
+      "trapNote": "Vì phép toán không giao hoán, bắt buộc kiểm tra công thức nghịch đảo theo cả hai thứ tự $T \\circ T^{-1}$ và $T^{-1} \\circ T$."
+    },
+    {
+      "id": "ex-03",
+      "moduleId": "G1",
+      "verdict": "disprove-false",
+      "verdictLabel": "Bác bỏ (Phản ví dụ)",
+      "title": "Bác bỏ tính cyclic của nhóm giao hoán $U(8)$",
+      "sourceRef": "Chương 2, BT 2.23",
+      "prompt": "Xét nhóm nhân $U(8) = \\{[1]_8, [3]_8, [5]_8, [7]_8\\}$. Chứng minh $U(8)$ là nhóm giao hoán nhưng KHÔNG phải nhóm cyclic, và liệt kê toàn bộ các nhóm con cấp $2$ của $U(8)$.",
+      "checklist": [
+        "Giải thích vì sao $U(8)$ giao hoán và có cấp $4$",
+        "Tính bình phương của từng phần tử trong $U(8)$",
+        "Suy ra không có phần tử nào có cấp $4$ nên $U(8)$ không cyclic",
+        "Liệt kê đủ 3 nhóm con cấp $2$ và đối chiếu với tính duy nhất trong nhóm cyclic"
+      ],
+      "hint": "Một nhóm hữu hạn cấp $4$ là cyclic khi và chỉ khi nó chứa một phần tử cấp $4$.",
+      "solution": "1. Tính giao hoán: Phép nhân lớp đồng dư môđulô $8$ kế thừa tính giao hoán từ phép nhân số nguyên, nên $U(8)$ giao hoán với $|U(8)| = 4$.\n2. Tính cấp từng phần tử:\n$$[1]_8^1 = [1]_8, \\quad [3]_8^2 = [9]_8 = [1]_8, \\quad [5]_8^2 = [25]_8 = [1]_8, \\quad [7]_8^2 = [49]_8 = [1]_8.$$\nNhư vậy $\\operatorname{ord}([1]_8) = 1$, còn $\\operatorname{ord}([3]_8) = \\operatorname{ord}([5]_8) = \\operatorname{ord}([7]_8) = 2$.\n3. Không cyclic: Mọi nhóm con sinh bởi một phần tử có cấp tối đa là $2 < 4 = |U(8)|$. Do đó không có phần tử nào sinh toàn bộ $U(8)$, suy ra $U(8)$ không cyclic.\n4. Ba nhóm con cấp $2$ đôi một khác nhau là:\n$$\\langle [3]_8 \\rangle = \\{[1]_8, [3]_8\\}, \\quad \\langle [5]_8 \\rangle = \\{[1]_8, [5]_8\\}, \\quad \\langle [7]_8 \\rangle = \\{[1]_8, [7]_8\\}.$$\n(Trong một nhóm cyclic cấp $4$ như $\\mathbb{Z}/4\\mathbb{Z}$ chỉ có đúng một nhóm con cấp $2$.)",
+      "trapNote": "Đây là phản ví dụ chuẩn mực nhất trong giáo trình để bác bỏ nhận định sai \"mọi nhóm giao hoán đều cyclic\"."
+    },
+    {
+      "id": "ex-04",
+      "moduleId": "G1",
+      "verdict": "construct",
+      "verdictLabel": "Xây dựng & Tính toán",
+      "title": "Liệt kê toàn bộ nhóm con và phần tử sinh của $\\mathbb{Z}/15\\mathbb{Z}$",
+      "sourceRef": "Chương 2, BT 2.12",
+      "prompt": "Liệt kê tất cả các nhóm con của nhóm cyclic $(\\mathbb{Z}/15\\mathbb{Z}, +)$. Với mỗi nhóm con, nêu cấp, các phần tử và tất cả các phần tử sinh của nó.",
+      "checklist": [
+        "Tìm mọi ước dương $q$ của $15$",
+        "Với mỗi ước $q$, xác định nhóm con duy nhất cấp $q$ là $\\langle [15/q]_{15} \\rangle$",
+        "Tìm đủ $\\varphi(q)$ phần tử sinh của mỗi nhóm con",
+        "Không bỏ sót nhóm con tầm thường $\\{[0]_{15}\\}$"
+      ],
+      "hint": "Theo Định lý 2.12, với mỗi ước dương $q \\mid 15$, có duy nhất một nhóm con cấp $q$ sinh bởi $[15/q]_{15}$, và số phần tử sinh của nhóm con cấp $q$ bằng $\\varphi(q)$.",
+      "solution": "Các ước dương của $15$ là $q \\in \\{1, 3, 5, 15\\}$, nên $\\mathbb{Z}/15\\mathbb{Z}$ có đúng $4$ nhóm con (bỏ chỉ số $15$ cho gọn):\n- Cấp $q = 1$: $H_1 = \\langle [0] \\rangle = \\{[0]\\}$. Phần tử sinh duy nhất: $[0]$ ($\\varphi(1) = 1$).\n- Cấp $q = 3$: $H_3 = \\langle [5] \\rangle = \\{[0], [5], [10]\\}$. Các phần tử sinh: $[5], [10]$ ($\\varphi(3) = 2$).\n- Cấp $q = 5$: $H_5 = \\langle [3] \\rangle = \\{[0], [3], [6], [9], [12]\\}$. Các phần tử sinh: $[3], [6], [9], [12]$ ($\\varphi(5) = 4$).\n- Cấp $q = 15$: $H_{15} = \\mathbb{Z}/15\\mathbb{Z}$. Các phần tử sinh là $[k]$ với $\\gcd(k, 15) = 1$, gồm $8$ phần tử ($\\varphi(15) = 8$): $[1], [2], [4], [7], [8], [11], [13], [14]$.",
+      "trapNote": "Hay quên nhóm con tầm thường $\\{[0]_{15}\\}$ (cấp $1$, sinh bởi $[0]_{15}$) hoặc chỉ ghi 1 phần tử sinh thay vì đủ $\\varphi(q)$ phần tử sinh."
+    },
+    {
+      "id": "ex-05",
+      "moduleId": "G2",
+      "verdict": "verify-true",
+      "verdictLabel": "Chứng minh ĐÚNG",
+      "title": "Kiểm tra $(\\mathbb{R} \\setminus \\{-1\\}, *)$ là một nhóm giao hoán",
+      "sourceRef": "Chương 1, Dạng bài kiểm tra nhóm",
+      "prompt": "Đặt $G = \\mathbb{R} \\setminus \\{-1\\}$ với phép toán $a * b = a + b + ab$. Chứng minh $(G, *)$ là một nhóm giao hoán.",
+      "checklist": [
+        "Chứng minh tính đóng: $a \\ne -1$ và $b \\ne -1 \\implies a * b \\ne -1$",
+        "Chứng minh tính kết hợp và giao hoán",
+        "Chứng minh $e = 0 \\in G$ là phần tử đơn vị",
+        "Chứng minh nghịch đảo $a^{-1} = -a/(1+a)$ tồn tại và thuộc $G$ (tức $\\ne -1$)"
+      ],
+      "hint": "Dùng hằng đẳng thức $(a * b) + 1 = (a + 1)(b + 1)$ để chứng minh tính đóng chỉ trong 1 dòng.",
+      "solution": "1. Tính đóng: Với mọi $a, b \\in G$, ta có $a + 1 \\ne 0$ và $b + 1 \\ne 0$. Khi đó:\n$$(a * b) + 1 = a + b + ab + 1 = (a + 1)(b + 1) \\ne 0 \\implies a * b \\ne -1.$$\nDo đó $a * b \\in G$ (và $G \\ne \\emptyset$ vì $0 \\in G$).\n2. Tính kết hợp và giao hoán: $a * b = a + b + ab = b * a$, và\n$$(a * b) * c = a + b + c + ab + bc + ca + abc = a * (b * c).$$\n3. Phần tử đơn vị: $e = 0 \\in G$ thỏa $a * 0 = 0 * a = a$ với mọi $a \\in G$.\n4. Nghịch đảo: Với mỗi $a \\in G$, vì $1 + a \\ne 0$, đặt $b = -\\frac{a}{1+a} \\in \\mathbb{R}$. Kiểm tra $b \\in G$: nếu $-\\frac{a}{1+a} = -1$ thì $a = 1 + a \\implies 0 = 1$ (vô lý), nên $b \\ne -1$, tức $b \\in G$. Hơn nữa:\n$$a * b = b * a = a - \\frac{a}{1+a} - \\frac{a^2}{1+a} = \\frac{a(1+a) - a - a^2}{1+a} = 0.$$\nVậy $(G, *)$ là một nhóm giao hoán.",
+      "trapNote": "Bắt buộc phải chứng minh cả $a * b \\ne -1$ (tính đóng) lẫn $a^{-1} \\ne -1$ (nghịch đảo nằm trong $G$)."
+    },
+    {
+      "id": "ex-06",
+      "moduleId": "G2",
+      "verdict": "verify-true",
+      "verdictLabel": "Chứng minh ĐÚNG",
+      "title": "Dùng tiêu chuẩn nhóm con cho họ ma trận $A_t$ trong $\\operatorname{GL}_2(\\mathbb{R})$",
+      "sourceRef": "Chương 2, BT 2.3",
+      "prompt": "Với $t \\in \\mathbb{R}$, đặt $A_t = \\begin{pmatrix} 1 & t \\\\ 0 & 1 \\end{pmatrix} \\in \\operatorname{GL}_2(\\mathbb{R})$. Dùng tiêu chuẩn nhóm con để chứng minh $H = \\{A_t \\mid t \\in \\mathbb{Q}\\}$ là một nhóm con của $\\operatorname{GL}_2(\\mathbb{R})$.",
+      "checklist": [
+        "Kiểm tra $H \\subseteq \\operatorname{GL}_2(\\mathbb{R})$ ($\\det A_t = 1 \\ne 0$)",
+        "Kiểm tra $H \\ne \\emptyset$ (chỉ ra $I_2 = A_0 \\in H$)",
+        "Tính $A_s A_t^{-1}$ với $s, t \\in \\mathbb{Q}$",
+        "Kết luận $s - t \\in \\mathbb{Q} \\implies A_s A_t^{-1} = A_{s-t} \\in H$"
+      ],
+      "hint": "Tính trực tiếp $A_t^{-1} = A_{-t}$ rồi nhân $A_s A_t^{-1}$.",
+      "solution": "1. Mọi $A_t$ có $\\det(A_t) = 1 \\ne 0$ nên $H \\subseteq \\operatorname{GL}_2(\\mathbb{R})$. Do $0 \\in \\mathbb{Q}$, ta có $I_2 = A_0 \\in H$, suy ra $H \\ne \\emptyset$.\n2. Với mọi $A_s, A_t \\in H$ ($s, t \\in \\mathbb{Q}$), ta có $A_t^{-1} = \\begin{pmatrix} 1 & -t \\\\ 0 & 1 \\end{pmatrix} = A_{-t}$ (vì $A_t A_{-t} = I_2$). Do đó:\n$$A_s A_t^{-1} = \\begin{pmatrix} 1 & s \\\\ 0 & 1 \\end{pmatrix}\\begin{pmatrix} 1 & -t \\\\ 0 & 1 \\end{pmatrix} = \\begin{pmatrix} 1 & s - t \\\\ 0 & 1 \\end{pmatrix} = A_{s-t}.$$\nVì $s, t \\in \\mathbb{Q}$ nên $s - t \\in \\mathbb{Q}$, suy ra $A_s A_t^{-1} \\in H$.\nTheo tiêu chuẩn nhóm con, $H \\le \\operatorname{GL}_2(\\mathbb{R})$.",
+      "trapNote": "Đừng quên câu kiểm tra $H \\ne \\emptyset$ (chỉ ra $A_0 = I_2 \\in H$)."
+    },
+    {
+      "id": "ex-07",
+      "moduleId": "G2",
+      "verdict": "disprove-false",
+      "verdictLabel": "Bác bỏ (Phản ví dụ)",
+      "title": "Bác bỏ nhóm con trên 3 tập con bẫy kinh điển",
+      "sourceRef": "Chương 2, BT 2.1, 2.2, 2.3",
+      "prompt": "Dùng tiêu chuẩn nhóm con để chứng minh cả ba tập hợp sau ĐỀU KHÔNG phải là nhóm con của nhóm mẹ tương ứng (nêu rõ cặp phần tử phản ví dụ $x, y$ cho mỗi tập):\n(a) $A = \\{e, (12), (13)\\}$ trong $S_3$ (hợp thành phải sang trái);\n(b) $K = \\{[0]_{12}, [4]_{12}\\}$ trong $(\\mathbb{Z}/12\\mathbb{Z}, +)$;\n(c) $M = \\{A_t = \\begin{pmatrix} 1 & t \\\\ 0 & 1 \\end{pmatrix} \\mid t > 0\\}$ trong $\\operatorname{GL}_2(\\mathbb{R})$.",
+      "checklist": [
+        "Ở (a), chọn $x = (12), y = (13) \\in A$ và tính $xy^{-1}$ đúng chiều phải sang trái",
+        "Ở (b), chọn $x = [0]_{12}, y = [4]_{12} \\in K$ (hoặc $x = y = [4]_{12}$ kiểm tra đóng cộng)",
+        "Ở (c), chỉ ra $I_2 = A_0 \\notin M$ (hoặc $A_1 A_2^{-1} = A_{-1} \\notin M$)"
+      ],
+      "hint": "Mỗi câu bác bỏ chỉ cần nêu đúng 1 cặp $x, y$ thuộc tập mà $xy^{-1}$ (hay $x - y$) rơi ra ngoài tập.",
+      "solution": "(a) Chọn $x = (12) \\in A$ và $y = (13) \\in A$. Vì $(13)^{-1} = (13)$, đọc từ phải sang trái ta có:\n$$xy^{-1} = (12)(13) = (132) \\notin A.$$\nVậy $A$ không là nhóm con của $S_3$ (dù $A$ chứa $e$ và mọi phần tử tự nghịch đảo).\n\n(b) Chọn $x = [0]_{12} \\in K$ và $y = [4]_{12} \\in K$. Ta có:\n$$x - y = [0]_{12} - [4]_{12} = [8]_{12} \\notin K.$$\nVậy $K$ không là nhóm con của $\\mathbb{Z}/12\\mathbb{Z}$.\n\n(c) Chọn $x = A_1 \\in M$ và $y = A_1 \\in M$. Ta có $xy^{-1} = A_1 A_1^{-1} = A_0 = I_2 \\notin M$ (vì $0$ không lớn hơn $0$). Vậy $M$ không là nhóm con của $\\operatorname{GL}_2(\\mathbb{R})$ (dù $M$ đóng phép nhân).",
+      "trapNote": "Ở (c), tập $M$ đóng phép nhân nhưng vô hạn nên không thể dùng biến thể hữu hạn; chỉ ra $e = A_0 \\notin M$ là cách bác bỏ gọn nhất."
+    },
+    {
+      "id": "ex-08",
+      "moduleId": "G2",
+      "verdict": "disprove-false",
+      "verdictLabel": "Bác bỏ (Phản ví dụ)",
+      "title": "Hợp hai nhóm con & Phản ví dụ tính không bắc cầu của nhóm con chuẩn tắc",
+      "sourceRef": "Chương 2 & Chương 4, Mục 4.2",
+      "prompt": "(a) Chứng minh $2\\mathbb{Z} \\cup 3\\mathbb{Z}$ không phải là nhóm con của $(\\mathbb{Z}, +)$.\n(b) Trong $D_8 = \\langle r, s \\mid r^4 = s^2 = e,\\; srs = r^{-1} \\rangle$, đặt $H = \\langle s \\rangle$ và $K = \\langle s, r^2 \\rangle$. Chứng minh $H \\trianglelefteq K$ và $K \\trianglelefteq D_8$, nhưng $H \\ntrianglelefteq D_8$.",
+      "checklist": [
+        "Ở (a), chọn $2 \\in 2\\mathbb{Z}$ và $3 \\in 3\\mathbb{Z}$, kiểm tra $2 - 3$ hoặc $2 + 3$",
+        "Ở (b), chỉ ra $K$ giao hoán nên $H \\trianglelefteq K$",
+        "Ở (b), dùng chỉ số $[D_8 : K] = 2$ (hoặc tính liên hợp) suy ra $K \\trianglelefteq D_8$",
+        "Ở (b), tính $rsr^{-1}$ trong $D_8$ để bác bỏ $H \\trianglelefteq D_8$"
+      ],
+      "hint": "Trong $D_8$, dùng quan hệ $sr = r^{-1}s = r^3 s$ để tính $rsr^{-1} = r(sr^{-1}) = r^2 s$.",
+      "solution": "(a) Chọn $x = 2 \\in 2\\mathbb{Z} \\cup 3\\mathbb{Z}$ và $y = 3 \\in 2\\mathbb{Z} \\cup 3\\mathbb{Z}$. Ta có $x - y = -1 \\notin 2\\mathbb{Z} \\cup 3\\mathbb{Z}$ (vì $-1$ không chia hết cho $2$ cũng không chia hết cho $3$). Do đó $2\\mathbb{Z} \\cup 3\\mathbb{Z}$ không là nhóm con của $(\\mathbb{Z}, +)$.\n\n(b) Ta có $K = \\{e, s, r^2, r^2 s\\}$ có cấp $4$. Vì $s r^2 = r^{-2} s = r^2 s$, nhóm $K$ giao hoán, nên mọi nhóm con của $K$ đều chuẩn tắc trong $K$; nói riêng $H = \\langle s \\rangle \\trianglelefteq K$.\nMặt khác, $[D_8 : K] = 8/4 = 2$, nên $K \\trianglelefteq D_8$ (mọi nhóm con chỉ số $2$ đều chuẩn tắc).\nTuy nhiên, với $g = r \\in D_8$ và $s \\in H$, dùng $sr^{-1} = rs$ ta tính:\n$$rsr^{-1} = r(rs) = r^2 s \\notin \\{e, s\\} = H.$$\nDo đó $H \\ntrianglelefteq D_8$. Điều này chứng tỏ quan hệ chuẩn tắc $\\trianglelefteq$ không có tính bắc cầu.",
+      "trapNote": "Đừng viết $rsr^{-1} = s$! Phải dùng quan hệ $sr = r^{-1}s$ của $D_8$ (chú ý $r^{-1} = r^3$)."
+    },
+    {
+      "id": "ex-09",
+      "moduleId": "G3",
+      "verdict": "construct",
+      "verdictLabel": "Xây dựng & Tính toán",
+      "title": "Kiểm tra xác định tốt, đồng cấu và tìm $\\ker f, \\operatorname{im} f$ giữa nhóm thương",
+      "sourceRef": "Chương 5, BT 5.9",
+      "prompt": "Xét công thức $f: \\mathbb{Z}/12\\mathbb{Z} \\to \\mathbb{Z}/8\\mathbb{Z}$ cho bởi $f(k + 12\\mathbb{Z}) = 2k + 8\\mathbb{Z}$. Chứng minh $f$ xác định tốt và là một đồng cấu nhóm. Tìm $\\ker f$, $\\operatorname{im} f$ và kết luận $f$ có phải đơn cấu hay toàn cấu không.",
+      "checklist": [
+        "Chứng minh xác định tốt: $k + 12\\mathbb{Z} = \\ell + 12\\mathbb{Z} \\implies 2k + 8\\mathbb{Z} = 2\\ell + 8\\mathbb{Z}$",
+        "Chứng minh bảo toàn phép cộng lớp",
+        "Giải $2k \\equiv 0 \\pmod 8$ để liệt kê đúng $\\ker f$",
+        "Liệt kê các giá trị của $2k \\pmod 8$ để tìm $\\operatorname{im} f$ và kết luận đơn/toàn cấu"
+      ],
+      "hint": "Lưu ý $12 \\mid (k - \\ell) \\implies 24 \\mid 2(k - \\ell) \\implies 8 \\mid 2(k - \\ell)$.",
+      "solution": "1. Xác định tốt: Giả sử $k + 12\\mathbb{Z} = \\ell + 12\\mathbb{Z}$. Khi đó $k - \\ell = 12q$ ($q \\in \\mathbb{Z}$), suy ra $2k - 2\\ell = 24q = 8(3q) \\in 8\\mathbb{Z}$. Do đó $2k + 8\\mathbb{Z} = 2\\ell + 8\\mathbb{Z}$, vậy $f$ xác định tốt.\n2. Đồng cấu: Với mọi $k, \\ell \\in \\mathbb{Z}$,\n$$f((k + 12\\mathbb{Z}) + (\\ell + 12\\mathbb{Z})) = f((k + \\ell) + 12\\mathbb{Z}) = 2(k + \\ell) + 8\\mathbb{Z} = (2k + 8\\mathbb{Z}) + (2\\ell + 8\\mathbb{Z}) = f(k + 12\\mathbb{Z}) + f(\\ell + 12\\mathbb{Z}).$$\n3. Hạt nhân: $k + 12\\mathbb{Z} \\in \\ker f \\iff 8 \\mid 2k \\iff 4 \\mid k$. Do đó:\n$$\\ker f = \\{0 + 12\\mathbb{Z},\\; 4 + 12\\mathbb{Z},\\; 8 + 12\\mathbb{Z}\\}.$$\n4. Ảnh: Khi $k$ chạy qua $\\mathbb{Z}$, các lớp $2k + 8\\mathbb{Z}$ nhận $4$ giá trị chẵn:\n$$\\operatorname{im} f = \\{0 + 8\\mathbb{Z},\\; 2 + 8\\mathbb{Z},\\; 4 + 8\\mathbb{Z},\\; 6 + 8\\mathbb{Z}\\}.$$\n5. Kết luận: Vì $\\ker f \\ne \\{0 + 12\\mathbb{Z}\\}$ nên $f$ không đơn cấu; vì $\\operatorname{im} f \\ne \\mathbb{Z}/8\\mathbb{Z}$ nên $f$ không toàn cấu. (Kiểm tra nhanh bằng ĐL 1: $|(\\mathbb{Z}/12\\mathbb{Z})/\\ker f| = 12/3 = 4 = |\\operatorname{im} f|$.)",
+      "trapNote": "Mọi ánh xạ cho công thức theo đại diện của tập thương bắt buộc phải kiểm tra tính xác định tốt ở Bước 1."
+    },
+    {
+      "id": "ex-10",
+      "moduleId": "G3",
+      "verdict": "verify-true",
+      "verdictLabel": "Chứng minh ĐÚNG",
+      "title": "Dùng ĐL Đẳng cấu 1 nhóm nhận diện $(\\mathbb{Z} \\times \\mathbb{Z})/\\Delta \\cong \\mathbb{Z}$",
+      "sourceRef": "Chương 5, Ứng dụng Định lý 5.8",
+      "prompt": "Trên nhóm cộng $\\mathbb{Z} \\times \\mathbb{Z}$, xét nhóm con đường chéo $\\Delta = \\{(k, k) \\mid k \\in \\mathbb{Z}\\}$. Dùng Định lý đẳng cấu thứ nhất chứng minh $(\\mathbb{Z} \\times \\mathbb{Z})/\\Delta \\cong \\mathbb{Z}$.",
+      "checklist": [
+        "Đề xuất đồng cấu tự nhiên $\\varphi: \\mathbb{Z} \\times \\mathbb{Z} \\to \\mathbb{Z}$ sao cho $\\Delta$ bị triệt tiêu",
+        "Kiểm tra $\\varphi$ là đồng cấu nhóm",
+        "Chứng minh $\\varphi$ toàn ánh ($\\operatorname{im}\\varphi = \\mathbb{Z}$)",
+        "Tính chính xác $\\ker\\varphi = \\Delta$ rồi áp dụng Định lý 5.8"
+      ],
+      "hint": "Hai tọa độ bằng nhau $x = y$ khi và chỉ khi hiệu $x - y = 0$ — hãy đặt $\\varphi(x, y) = x - y$.",
+      "solution": "Xét ánh xạ $\\varphi: \\mathbb{Z} \\times \\mathbb{Z} \\to \\mathbb{Z}$ định bởi $\\varphi(x, y) = x - y$.\n1. Đồng cấu: Với mọi $(x_1, y_1), (x_2, y_2) \\in \\mathbb{Z} \\times \\mathbb{Z}$,\n$$\\varphi((x_1, y_1) + (x_2, y_2)) = \\varphi(x_1 + x_2, y_1 + y_2) = (x_1 + x_2) - (y_1 + y_2) = (x_1 - y_1) + (x_2 - y_2) = \\varphi(x_1, y_1) + \\varphi(x_2, y_2).$$\n2. Toàn ánh: Với mọi $n \\in \\mathbb{Z}$, chọn $(n, 0) \\in \\mathbb{Z} \\times \\mathbb{Z}$ ta có $\\varphi(n, 0) = n$, nên $\\operatorname{im}\\varphi = \\mathbb{Z}$.\n3. Hạt nhân:\n$$\\ker\\varphi = \\{(x, y) \\in \\mathbb{Z} \\times \\mathbb{Z} \\mid x - y = 0\\} = \\{(k, k) \\mid k \\in \\mathbb{Z}\\} = \\Delta.$$\n4. Kết luận: Theo Định lý đẳng cấu thứ nhất cho nhóm (Định lý 5.8), ta suy ra:\n$$(\\mathbb{Z} \\times \\mathbb{Z})/\\Delta \\cong \\mathbb{Z}.$$",
+      "trapNote": "Đừng đi dựng trực tiếp đẳng cấu từ nhóm thương bằng tay; quy trình 3 bước qua ĐL 1 (dựng đồng cấu trên nhóm mẹ, chứng minh toàn ánh, rồi tìm hạt nhân) ngắn và không lo lỗi xác định tốt."
+    },
+    {
+      "id": "ex-11",
+      "moduleId": "G3",
+      "verdict": "construct",
+      "verdictLabel": "Xây dựng & Tính toán",
+      "title": "Áp dụng ĐL Đẳng cấu 2 nhóm trong $D_{12}$",
+      "sourceRef": "Chương 5, BT 5.36",
+      "prompt": "Trong nhóm nhị diện $D_{12} = \\langle r, s \\mid r^6 = s^2 = e,\\; srs = r^{-1} \\rangle$, đặt $N = \\langle r^2 \\rangle$ và $H = \\langle s \\rangle$. Chứng minh $N \\trianglelefteq D_{12}$, xác định $HN$ và $H \\cap N$, rồi dùng Định lý đẳng cấu thứ hai để nhận diện $HN/N$.",
+      "checklist": [
+        "Kiểm tra $N = \\{e, r^2, r^4\\}$ bất biến qua liên hợp bởi hai phần tử sinh $r$ và $s$",
+        "Tìm $H \\cap N$ và liệt kê đủ $6$ phần tử của $HN$",
+        "Áp dụng Định lý 5.14: $HN/N \\cong H/(H \\cap N)$",
+        "Viết công thức đẳng cấu cụ thể"
+      ],
+      "hint": "Dùng $s r^2 s^{-1} = r^{-2} = r^4 \\in N$ và chú ý mọi phần tử của $N$ đều là phép quay, còn $s$ là phép đối xứng trục.",
+      "solution": "1. Chứng minh $N \\trianglelefteq D_{12}$: Ta có $N = \\{e, r^2, r^4\\}$. Mọi phần tử của $D_{12}$ có dạng $r^k$ hoặc $r^k s$.\n- Với $g = r^k$: $r^k (r^{2m}) r^{-k} = r^{2m} \\in N$.\n- Với $g = r^k s$: vì $s r^{2m} s^{-1} = r^{-2m}$, nên $(r^k s) r^{2m} (r^k s)^{-1} = r^k r^{-2m} r^{-k} = r^{-2m} \\in N$.\nVậy $N \\trianglelefteq D_{12}$.\n2. Xác định $H \\cap N$ và $HN$: $H = \\{e, s\\}$ chỉ chứa $e$ và một đối xứng trục, trong khi $N$ chỉ gồm các phép quay, nên $H \\cap N = \\{e\\}$. Do đó:\n$$HN = \\{e, r^2, r^4, s, sr^2, sr^4\\} = \\{e, r^2, r^4, s, r^4 s, r^2 s\\}$$\n(có cấp $6$).\n3. Áp dụng Định lý đẳng cấu thứ hai (Định lý 5.14):\n$$HN/N \\cong H/(H \\cap N) = \\langle s \\rangle / \\{e\\} \\cong \\langle s \\rangle \\cong \\mathbb{Z}/2\\mathbb{Z}.$$\nĐẳng cấu cụ thể gửi $e \\mapsto N$ và $s \\mapsto sN$.",
+      "trapNote": "Nhớ rằng trong $D_{12}$, chỉ số $12$ là cấp nhóm nên $\\operatorname{ord}(r) = 6$ (không phải $12$!)."
+    },
+    {
+      "id": "ex-12",
+      "moduleId": "G3",
+      "verdict": "construct",
+      "verdictLabel": "Xây dựng & Tính toán",
+      "title": "Áp dụng ĐL Đẳng cấu 3 nhóm trong $D_{24}$",
+      "sourceRef": "Chương 5, BT 5.37",
+      "prompt": "Trong $D_{24} = \\langle r, s \\mid r^{12} = s^2 = e,\\; srs = r^{-1} \\rangle$, đặt $N = \\langle r^3 \\rangle$ và $H = \\langle r \\rangle$. Kiểm tra $N \\le H$, cả hai chuẩn tắc trong $D_{24}$, rồi dùng Định lý đẳng cấu thứ ba để nhận diện $(D_{24}/N)/(H/N)$.",
+      "checklist": [
+        "Kiểm tra $N = \\langle r^3 \\rangle \\subseteq \\langle r \\rangle = H$",
+        "Chứng minh $H \\trianglelefteq D_{24}$ (chỉ số $2$) và $N \\trianglelefteq D_{24}$ (bất biến qua liên hợp)",
+        "Áp dụng Định lý 5.16: $(D_{24}/N)/(H/N) \\cong D_{24}/H$",
+        "Nhận diện $D_{24}/H \\cong \\mathbb{Z}/2\\mathbb{Z}$ và viết đồng cấu tự nhiên $\\psi$"
+      ],
+      "hint": "Chỉ số $[D_{24} : H] = 24 / 12 = 2$, nên nhóm thương $D_{24}/H$ có cấp $2$.",
+      "solution": "1. Bao hàm & Tính chuẩn tắc: Vì $r^3 \\in \\langle r \\rangle = H$ nên $N = \\langle r^3 \\rangle \\le H$.\n- $|H| = \\operatorname{ord}(r) = 12$ và $|D_{24}| = 24$, nên $[D_{24} : H] = 2 \\implies H \\trianglelefteq D_{24}$.\n- Với $N = \\langle r^3 \\rangle$: mọi $r^k$ giao hoán với $r^{3m}$, còn $(r^k s) r^{3m} (r^k s)^{-1} = r^{-3m} \\in N$, nên $N \\trianglelefteq D_{24}$.\n2. Áp dụng Định lý đẳng cấu thứ ba (Định lý 5.16): đồng cấu tự nhiên $\\psi: D_{24}/N \\to D_{24}/H$ cho bởi $\\psi(gN) = gH$ là toàn cấu có hạt nhân $H/N$, suy ra:\n$$(D_{24}/N)/(H/N) \\cong D_{24}/H.$$\n3. Nhận diện: Vì $|D_{24}/H| = [D_{24} : H] = 2$ (gồm hai lớp $H$ và $sH$), nhóm thương này đẳng cấu với $\\mathbb{Z}/2\\mathbb{Z}$ (hay $\\{1, -1\\}$). Do đó $(D_{24}/N)/(H/N) \\cong \\mathbb{Z}/2\\mathbb{Z}$.",
+      "trapNote": "Đừng nhầm $H/N$ (cấp $12/4 = 3$) với thương cuối cùng $(D_{24}/N)/(H/N) \\cong D_{24}/H$ (cấp $2$)."
+    },
+    {
+      "id": "ex-13",
+      "moduleId": "R1",
+      "verdict": "construct",
+      "verdictLabel": "Xây dựng & Tính toán",
+      "title": "Phân loại 4 vành kinh điển: $\\mathbb{Z},\\; 2\\mathbb{Z},\\; \\mathbb{Z}/6\\mathbb{Z},\\; M_2(\\mathbb{R})$",
+      "sourceRef": "Chương 6, BT 6.1",
+      "prompt": "Với mỗi vành $\\mathbb{Z}$, $2\\mathbb{Z}$, $\\mathbb{Z}/6\\mathbb{Z}$, $M_2(\\mathbb{R})$, xác định xem nó có: (1) giao hoán, (2) có đơn vị, (3) có ước của không hay không; từ đó phân loại theo miền nguyên, vành chia và trường. Mỗi khẳng định phủ định phải kèm phản ví dụ hoặc lý do cụ thể.",
+      "checklist": [
+        "Phân tích đủ 4 vành theo cả 3 tiêu chí cơ bản",
+        "Chỉ ra lý do $2\\mathbb{Z}$ không là miền nguyên (thiếu đơn vị)",
+        "Chỉ ra cặp ước của không cụ thể trong $\\mathbb{Z}/6\\mathbb{Z}$ và $M_2(\\mathbb{R})$",
+        "Chỉ ra phần tử khác $0$ không khả nghịch trong $\\mathbb{Z}$"
+      ],
+      "hint": "Luôn đối chiếu đúng quy ước giáo trình: miền nguyên bắt buộc có đơn vị; vành không giao hoán chắc chắn không phải trường.",
+      "solution": "1. Vành $\\mathbb{Z}$: Giao hoán, có đơn vị $1$, không có ước của không. Do $\\mathbb{Z} \\ne \\{0\\}$, nó là MIỀN NGUYÊN. Không phải vành chia hay trường vì $2 \\ne 0$ không có nghịch đảo nhân trong $\\mathbb{Z}$.\n\n2. Vành $2\\mathbb{Z}$: Giao hoán, KHÔNG có đơn vị (nếu $2e = 2$ thì $e = 1 \\notin 2\\mathbb{Z}$), không có ước của không. Không phải miền nguyên, vành chia hay trường (vì thiếu đơn vị).\n\n3. Vành $\\mathbb{Z}/6\\mathbb{Z}$: Giao hoán, có đơn vị $[1]_6$, CÓ ước của không vì $[2]_6 \\ne [0]_6,\\; [3]_6 \\ne [0]_6$ nhưng $[2]_6[3]_6 = [0]_6$. Không phải miền nguyên, vành chia hay trường.\n\n4. Vành $M_2(\\mathbb{R})$: KHÔNG giao hoán ($E_{12}E_{21} = E_{11} \\ne E_{22} = E_{21}E_{12}$), có đơn vị $I_2$, CÓ ước của không ($E_{11} \\ne 0,\\; E_{22} \\ne 0$ nhưng $E_{11}E_{22} = 0$). Không phải miền nguyên, vành chia hay trường.",
+      "trapNote": "Rất nhiều sinh viên gọi $2\\mathbb{Z}$ là \"miền nguyên\" vì không có ước của không — sai theo quy ước giáo trình (miền nguyên bắt buộc có đơn vị $1_R \\ne 0_R$)."
+    },
+    {
+      "id": "ex-14",
+      "moduleId": "R1",
+      "verdict": "disprove-false",
+      "verdictLabel": "Bác bỏ (Phản ví dụ)",
+      "title": "Hai bẫy miền nguyên: Vành không $\\mathbb{Z}/1\\mathbb{Z}$ và vành tích $\\mathbb{R} \\times \\mathbb{R}$",
+      "sourceRef": "Chương 6, BT 6.4 & Mục 6.6.1",
+      "prompt": "(a) Xét vành $\\mathbb{Z}/1\\mathbb{Z}$. Chứng minh $[0]_1 = [1]_1$, xác định tập ước của không và giải thích vì sao $\\mathbb{Z}/1\\mathbb{Z}$ có đơn vị nhưng không là miền nguyên hay trường.\n(b) Cho biết tích trực tiếp $\\mathbb{R} \\times \\mathbb{R}$ của hai trường có phải là miền nguyên không?",
+      "checklist": [
+        "Chứng minh $\\mathbb{Z}/1\\mathbb{Z} = \\{[0]_1\\}$ có $[0]_1 = [1]_1$",
+        "Chỉ ra tập ước của không là $\\emptyset$, nhưng vi phạm điều kiện $R \\ne \\{0\\}$ ($1 \\ne 0$)",
+        "Với $\\mathbb{R} \\times \\mathbb{R}$, nêu rõ cặp ước của không $(1, 0)$ và $(0, 1)$"
+      ],
+      "hint": "Theo định nghĩa, ước của không phải là phần tử khác $0$; còn miền nguyên và trường đòi hỏi vành có ít nhất $2$ phần tử.",
+      "solution": "(a) Vì $1 \\mid (1 - 0)$, ta có $[1]_1 = [0]_1$. Mọi số nguyên đều đồng dư $0$ môđulô $1$, nên $\\mathbb{Z}/1\\mathbb{Z} = \\{[0]_1\\}$ là vành không: $[0]_1$ vừa là phần tử không vừa là đơn vị (và $(\\mathbb{Z}/1\\mathbb{Z})^\\times = \\{[0]_1\\}$).\nVì không có phần tử nào khác $0$, tập các ước của không là rỗng ($\\emptyset$). Tuy nhiên, định nghĩa miền nguyên, vành chia và trường đều yêu cầu vành khác không ($R \\ne \\{0\\}$, hay $1_R \\ne 0_R$). Do đó $\\mathbb{Z}/1\\mathbb{Z}$ KHÔNG là miền nguyên, vành chia hay trường.\n\n(b) Vành tích $\\mathbb{R} \\times \\mathbb{R}$ là vành giao hoán có đơn vị $(1, 1) \\ne (0, 0)$, nhưng KHÔNG là miền nguyên vì có ước của không:\n$$(1, 0) \\ne (0, 0), \\quad (0, 1) \\ne (0, 0), \\quad (1, 0)(0, 1) = (0, 0).$$",
+      "trapNote": "Đây là câu hỏi kiểm tra xem bạn có thuộc đúng điều kiện $R \\ne \\{0\\}$ trong định nghĩa miền nguyên/trường hay không."
+    },
+    {
+      "id": "ex-15",
+      "moduleId": "R1",
+      "verdict": "verify-true",
+      "verdictLabel": "Chứng minh ĐÚNG",
+      "title": "Kiểm tra vành giao hoán có đơn vị với hai phép toán mới trên $\\mathbb{Z}$",
+      "sourceRef": "Chương 6, Dạng bài kiểm tra vành",
+      "prompt": "Trên $\\mathbb{Z}$, định nghĩa hai phép toán $a \\oplus b = a + b - 1$ và $a \\odot b = a + b - ab$. Chứng minh $(\\mathbb{Z}, \\oplus, \\odot)$ là một miền nguyên (tìm rõ phần tử không và phần tử đơn vị).",
+      "checklist": [
+        "Kiểm tra $(\\mathbb{Z}, \\oplus)$ là nhóm giao hoán (tìm phần tử không $0_R = 1$ và phần tử đối $\\ominus a = 2 - a$)",
+        "Kiểm tra phép $\\odot$ kết hợp và giao hoán",
+        "Kiểm tra luật phân phối $a \\odot (b \\oplus c) = (a \\odot b) \\oplus (a \\odot c)$ (phía còn lại suy từ giao hoán)",
+        "Tìm đơn vị $1_R = 0 \\ne 0_R$ và kiểm tra không có ước của không"
+      ],
+      "hint": "Cẩn thận: phần tử không của phép cộng $\\oplus$ là $1$ (không phải $0$), còn phần tử đơn vị của phép nhân $\\odot$ lại là $0$!",
+      "solution": "1. Nhóm cộng $(\\mathbb{Z}, \\oplus)$: Rõ ràng đóng và giao hoán.\n- Kết hợp: $(a \\oplus b) \\oplus c = a + b + c - 2 = a \\oplus (b \\oplus c)$.\n- Phần tử không: $0_R = 1$ vì $a \\oplus 1 = a + 1 - 1 = a$.\n- Phần tử đối của $a$: $\\ominus a = 2 - a \\in \\mathbb{Z}$ vì $a \\oplus (2 - a) = 1 = 0_R$.\nVậy $(\\mathbb{Z}, \\oplus)$ là nhóm giao hoán.\n\n2. Phép nhân $\\odot$: Rõ ràng đóng và giao hoán ($a \\odot b = b \\odot a$).\n- Kết hợp: $(a \\odot b) \\odot c = (a + b - ab) + c - (a + b - ab)c = a + b + c - ab - bc - ca + abc = a \\odot (b \\odot c)$.\n- Đơn vị nhân: $1_R = 0$ vì $a \\odot 0 = a + 0 - 0 = a$ (và $1_R = 0 \\ne 1 = 0_R$).\n\n3. Luật phân phối: Do $\\odot$ giao hoán, chỉ cần kiểm tra phân phối trái:\n$$a \\odot (b \\oplus c) = a + (b + c - 1) - a(b + c - 1) = 2a + b + c - ab - ac - 1,$$\n$$(a \\odot b) \\oplus (a \\odot c) = (a + b - ab) + (a + c - ac) - 1 = 2a + b + c - ab - ac - 1.$$\nHai vế bằng nhau. Vậy $(\\mathbb{Z}, \\oplus, \\odot)$ là vành giao hoán có đơn vị khác không.\n\n4. Không có ước của không: Giả sử $a \\odot b = 0_R = 1$. Khi đó:\n$$a + b - ab = 1 \\iff -(a - 1)(b - 1) = 0 \\iff a = 1 = 0_R \\text{ hoặc } b = 1 = 0_R.$$\nVậy $(\\mathbb{Z}, \\oplus, \\odot)$ là một miền nguyên.",
+      "trapNote": "Bẫy kinh điển: khi kiểm tra không có ước của không, phải giải $a \\odot b = 0_R = 1$, TUYỆT ĐỐI không giải $a \\odot b = 0$!"
+    },
+    {
+      "id": "ex-16",
+      "moduleId": "R1",
+      "verdict": "verify-true",
+      "verdictLabel": "Chứng minh ĐÚNG",
+      "title": "Tiêu chuẩn vành con cho $eRe$ (vành con có đơn vị riêng khác $1_R$)",
+      "sourceRef": "Chương 6, BT 6.29",
+      "prompt": "Cho $R$ là một vành có đơn vị và $e \\in R$ là phần tử lũy đẳng ($e^2 = e$). Đặt $eRe = \\{ere \\mid r \\in R\\}$. Chứng minh $eRe$ là một vành con của $R$ có phần tử đơn vị $e$. Áp dụng với $e = E_{11}$ trong $M_2(\\mathbb{R})$ để thấy đơn vị vành con có thể khác $I_2$.",
+      "checklist": [
+        "Kiểm tra $eRe \\ne \\emptyset$ (chỉ ra $0 = e0e \\in eRe$)",
+        "Kiểm tra đóng với hiệu $er_1 e - er_2 e \\in eRe$",
+        "Kiểm tra đóng với tích $(er_1 e)(er_2 e) \\in eRe$ dùng $e^2 = e$",
+        "Chứng minh $e = e1_R e \\in eRe$ là đơn vị hai phía của $eRe$ và áp dụng cho $E_{11}$"
+      ],
+      "hint": "Dùng $e^2 = e$ để viết $(er_1 e)(er_2 e) = e(r_1 e r_2)e$.",
+      "solution": "1. Vành con: Vì $0 = e \\cdot 0 \\cdot e \\in eRe$, tập $eRe$ khác rỗng. Với mọi $x = er_1 e,\\; y = er_2 e \\in eRe$ ($r_1, r_2 \\in R$):\n- $x - y = er_1 e - er_2 e = e(r_1 - r_2)e \\in eRe$.\n- $xy = (er_1 e)(er_2 e) = e(r_1 e^2 r_2)e = e(r_1 e r_2)e \\in eRe$.\nTheo tiêu chuẩn vành con (Định lý 6.18), $eRe$ là một vành con của $R$.\n\n2. Phần tử đơn vị $e$: Ta có $e = e \\cdot 1_R \\cdot e \\in eRe$. Với mọi $ere \\in eRe$, dùng $e^2 = e$:\n$$e(ere) = e^2 r e = ere, \\qquad (ere)e = er e^2 = ere.$$\nVậy $e$ là phần tử đơn vị của vành con $eRe$.\n\n3. Áp dụng trong $M_2(\\mathbb{R})$ với $e = E_{11}$ ($E_{11}^2 = E_{11}$): ta thu được vành con\n$$E_{11} M_2(\\mathbb{R}) E_{11} = \\left\\{\\begin{pmatrix} a & 0 \\\\ 0 & 0 \\end{pmatrix} \\,\\middle|\\, a \\in \\mathbb{R}\\right\\}$$\ncó phần tử đơn vị là $E_{11} \\ne I_2$.",
+      "trapNote": "Ví dụ này minh họa trực tiếp quy ước giáo trình: một vành con có đơn vị không nhất thiết chia sẻ đơn vị với vành mẹ."
+    },
+    {
+      "id": "ex-17",
+      "moduleId": "R1",
+      "verdict": "disprove-false",
+      "verdictLabel": "Bác bỏ (Phản ví dụ)",
+      "title": "Bác bỏ vành con: $S = \\{a + b\\sqrt[3]{2} \\mid a, b \\in \\mathbb{Q}\\}$ trong $\\mathbb{R}$",
+      "sourceRef": "Chương 6, Dạng bài tiêu chuẩn vành con",
+      "prompt": "Trong vành số thực $(\\mathbb{R}, +, \\cdot)$, xét tập $S = \\{a + b\\sqrt[3]{2} \\mid a, b \\in \\mathbb{Q}\\}$. Hỏi $S$ có phải là một vành con của $\\mathbb{R}$ không? Giải thích.",
+      "checklist": [
+        "Nhận xét $S$ đóng với phép trừ (nhóm con cộng)",
+        "Kiểm tra tính đóng phép nhân bằng cách lấy $x = y = \\sqrt[3]{2} \\in S$",
+        "Chứng minh $\\sqrt[3]{4} \\notin S$ (dùng tính bất khả quy của $t^3 - 2$ trên $\\mathbb{Q}$)"
+      ],
+      "hint": "Thử tính $(\\sqrt[3]{2})^2 = \\sqrt[3]{4}$ và kiểm tra xem $\\sqrt[3]{4}$ có biểu diễn được dưới dạng $a + b\\sqrt[3]{2}$ với $a, b \\in \\mathbb{Q}$ không.",
+      "solution": "Tập $S$ KHÔNG phải là vành con của $\\mathbb{R}$ vì không đóng đối với phép nhân.\nThật vậy, chọn $x = \\sqrt[3]{2} \\in S$ (ứng với $a = 0, b = 1$). Khi đó $x^2 = \\sqrt[3]{4}$.\nGiả sử phản chứng $\\sqrt[3]{4} \\in S$, tức tồn tại $a, b \\in \\mathbb{Q}$ sao cho $\\sqrt[3]{4} = a + b\\sqrt[3]{2}$. Khi đó $\\sqrt[3]{2}$ là nghiệm của đa thức bậc $2$ trên $\\mathbb{Q}$ là $p(t) = t^2 - bt - a$.\nThực hiện phép chia $t^3 - 2$ cho $t^2 - bt - a$ có dư $(b^2 + a)t + (ab - 2)$, thay $t = \\sqrt[3]{2}$ được $(b^2 + a)\\sqrt[3]{2} + (ab - 2) = 0$. Vì $\\sqrt[3]{2} \\notin \\mathbb{Q}$, buộc $b^2 + a = 0$ và $ab = 2 \\implies -b^3 = 2 \\implies b = -\\sqrt[3]{2} \\notin \\mathbb{Q}$, vô lý.\nVậy $\\sqrt[3]{4} \\notin S$, suy ra $S$ không là vành con của $\\mathbb{R}$.",
+      "trapNote": "Nhớ phân biệt với $\\mathbb{Q}[\\sqrt{2}] = \\{a + b\\sqrt{2}\\}$ (là vành con vì $(\\sqrt{2})^2 = 2 \\in \\mathbb{Q}$); còn với căn bậc $3$, phải thêm hạng tử $c\\sqrt[3]{4}$ mới đóng phép nhân."
+    },
+    {
+      "id": "ex-18",
+      "moduleId": "R2",
+      "verdict": "verify-true",
+      "verdictLabel": "Chứng minh ĐÚNG",
+      "title": "Dùng tiêu chuẩn iđêan kiểm tra $6\\mathbb{Z}$ và bác bỏ số lẻ / số không âm",
+      "sourceRef": "Chương 7, BT 7.1",
+      "prompt": "Trong vành $\\mathbb{Z}$, dùng tiêu chuẩn iđêan chứng minh $6\\mathbb{Z}$ là một iđêan. Sau đó chỉ ra chính xác điều kiện bị vi phạm khiến tập các số nguyên lẻ $O$ và tập các số nguyên không âm $\\mathbb{Z}_{\\ge 0}$ đều không phải là iđêan.",
+      "checklist": [
+        "Kiểm tra $6\\mathbb{Z} \\ne \\emptyset$, đóng với hiệu và hấp thụ nhân với mọi $r \\in \\mathbb{Z}$",
+        "Chỉ rõ $O$ vi phạm điều kiện hiệu ($1 - 1 = 0 \\notin O$) và hấp thụ ($2 \\cdot 1 = 2 \\notin O$)",
+        "Chỉ rõ $\\mathbb{Z}_{\\ge 0}$ vi phạm cả điều kiện hiệu ($0 - 1 = -1$) và hấp thụ ($(-1) \\cdot 1 = -1$)"
+      ],
+      "hint": "Vì $\\mathbb{Z}$ giao hoán, chỉ cần kiểm tra hấp thụ một phía $rx \\in I$ với mọi $r \\in \\mathbb{Z}, x \\in I$.",
+      "solution": "1. Chứng minh $6\\mathbb{Z} \\trianglelefteq \\mathbb{Z}$:\n- Khác rỗng: $0 = 6 \\cdot 0 \\in 6\\mathbb{Z}$.\n- Đóng hiệu: Với $x = 6m, y = 6n \\in 6\\mathbb{Z}$ ($m, n \\in \\mathbb{Z}$), $x - y = 6(m - n) \\in 6\\mathbb{Z}$.\n- Hấp thụ: Với mọi $r \\in \\mathbb{Z}$ và $x = 6m \\in 6\\mathbb{Z}$, ta có $rx = xr = 6(rm) \\in 6\\mathbb{Z}$.\nTheo Định lý 7.5, $6\\mathbb{Z}$ là iđêan của $\\mathbb{Z}$.\n\n2. Tập số nguyên lẻ $O$: KHÔNG phải iđêan vì vi phạm điều kiện hiệu: $1, 1 \\in O$ nhưng $1 - 1 = 0 \\notin O$ (cũng vi phạm hấp thụ vì $2 \\in \\mathbb{Z}, 1 \\in O$ nhưng $2 \\cdot 1 = 2 \\notin O$).\n\n3. Tập số nguyên không âm $\\mathbb{Z}_{\\ge 0}$: KHÔNG phải iđêan vì vi phạm điều kiện hiệu: $0, 1 \\in \\mathbb{Z}_{\\ge 0}$ nhưng $0 - 1 = -1 \\notin \\mathbb{Z}_{\\ge 0}$ (và vi phạm hấp thụ khi nhân với $-1 \\in \\mathbb{Z}$).",
+      "trapNote": "Khi bác bỏ một tập là iđêan, luôn nêu đúng 1 cặp phần tử cụ thể làm vi phạm điều kiện trong Định lý 7.5."
+    },
+    {
+      "id": "ex-19",
+      "moduleId": "R2",
+      "verdict": "disprove-false",
+      "verdictLabel": "Bác bỏ (Phản ví dụ)",
+      "title": "Vành con nhưng KHÔNG là iđêan: Ma trận tam giác trên $T \\subseteq M_2(F)$",
+      "sourceRef": "Chương 7, BT 7.3",
+      "prompt": "Cho $F$ là một trường và $T = \\left\\{\\begin{pmatrix} a & b \\\\ 0 & c \\end{pmatrix} \\,\\middle|\\, a, b, c \\in F\\right\\}$ là tập các ma trận tam giác trên trong $M_2(F)$. Chứng minh $T$ là vành con có cùng đơn vị $I_2$ với $M_2(F)$, nhưng KHÔNG là iđêan trái cũng không là iđêan phải của $M_2(F)$.",
+      "checklist": [
+        "Kiểm tra $I_2 \\in T$ ($T \\ne \\emptyset$), đóng trừ và đóng nhân trong $T$",
+        "Chỉ ra phép nhân cụ thể $R \\cdot T \\not\\subseteq T$ (bác bỏ iđêan trái)",
+        "Chỉ ra phép nhân cụ thể $T \\cdot R \\not\\subseteq T$ (bác bỏ iđêan phải)"
+      ],
+      "hint": "Dùng ma trận $E_{21} \\in M_2(F)$ nhân với $I_2 \\in T$ từ bên trái và từ bên phải!",
+      "solution": "1. Vành con: $I_2 = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix} \\in T$ nên $T \\ne \\emptyset$ và chứa đơn vị của $M_2(F)$. Với $A = \\begin{pmatrix} a_1 & b_1 \\\\ 0 & c_1 \\end{pmatrix}$ và $B = \\begin{pmatrix} a_2 & b_2 \\\\ 0 & c_2 \\end{pmatrix} \\in T$:\n$$A - B = \\begin{pmatrix} a_1 - a_2 & b_1 - b_2 \\\\ 0 & c_1 - c_2 \\end{pmatrix} \\in T, \\qquad AB = \\begin{pmatrix} a_1 a_2 & a_1 b_2 + b_1 c_2 \\\\ 0 & c_1 c_2 \\end{pmatrix} \\in T.$$\nTheo tiêu chuẩn vành con, $T$ là vành con của $M_2(F)$.\n\n2. Không là iđêan trái hay phải: Lấy $E_{21} = \\begin{pmatrix} 0 & 0 \\\\ 1 & 0 \\end{pmatrix} \\in M_2(F)$ và $I_2 \\in T$. Ta có:\n$$E_{21} I_2 = E_{21} \\notin T \\quad \\text{và} \\quad I_2 E_{21} = E_{21} \\notin T.$$\nDo đó $T$ không hấp thụ nhân từ bên trái lẫn bên phải, nên không là iđêan của $M_2(F)$.",
+      "trapNote": "Cách chọn $I_2 \\in T$ nhân với một phần tử $r \\notin T$ (ở đây $E_{21}$) là mẹo bác bỏ cực nhanh cho mọi vành con thực sự chứa $1_R$: nếu $1_R \\in I$ và $I$ là iđêan một phía thì bắt buộc $I = R$!"
+    },
+    {
+      "id": "ex-20",
+      "moduleId": "R2",
+      "verdict": "disprove-false",
+      "verdictLabel": "Bác bỏ (Phản ví dụ)",
+      "title": "Phân biệt iđêan trái và iđêan phải trong $M_2(F)$",
+      "sourceRef": "Chương 7, Mục 7.2",
+      "prompt": "Trong vành $R = M_2(F)$ ($F$ là một trường), xét tập $I = \\left\\{\\begin{pmatrix} a & 0 \\\\ b & 0 \\end{pmatrix} \\,\\middle|\\, a, b \\in F\\right\\} = M_2(F)E_{11}$. Chứng minh $I$ là một iđêan trái nhưng KHÔNG phải là iđêan phải của $M_2(F)$.",
+      "checklist": [
+        "Chứng minh $I \\ne \\emptyset$ và đóng với hiệu",
+        "Chứng minh hấp thụ bên trái: $M X \\in I$ với mọi $M \\in M_2(F), X \\in I$",
+        "Bác bỏ hấp thụ bên phải bằng một cặp cụ thể $X \\in I, M \\in M_2(F)$ sao cho $XM \\notin I$"
+      ],
+      "hint": "Thử nhân $X = E_{11} \\in I$ ở bên phải với $M = E_{12} \\in M_2(F)$.",
+      "solution": "1. Chứng minh $I$ là iđêan trái:\n- Khác rỗng và đóng hiệu: $0 \\in I$; hiệu hai ma trận có cột $2$ bằng $0$ vẫn có cột $2$ bằng $0$, nên $X - Y \\in I$.\n- Hấp thụ trái: Lấy tùy ý $M = \\begin{pmatrix} p & q \\\\ r & s \\end{pmatrix} \\in M_2(F)$ và $X = \\begin{pmatrix} a & 0 \\\\ b & 0 \\end{pmatrix} \\in I$. Khi đó:\n$$MX = \\begin{pmatrix} pa + qb & 0 \\\\ ra + sb & 0 \\end{pmatrix} \\in I.$$\nTheo Định lý 7.5, $I$ là iđêan trái của $M_2(F)$.\n\n2. Bác bỏ iđêan phải: Chọn $X = E_{11} = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix} \\in I$ và $M = E_{12} = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix} \\in M_2(F)$. Ta có:\n$$XM = E_{11}E_{12} = E_{12} = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix} \\notin I$$\n(vì cột thứ hai khác $0$). Do đó $I$ không là iđêan phải (và không là iđêan hai phía) của $M_2(F)$.",
+      "trapNote": "Đây là ví dụ kinh điển chứng tỏ trong vành không giao hoán, kiểm tra $rx \\in I$ KHÔNG thay thế được cho $xr \\in I$."
+    },
+    {
+      "id": "ex-21",
+      "moduleId": "R2",
+      "verdict": "construct",
+      "verdictLabel": "Xây dựng & Tính toán",
+      "title": "Tính $I + J$, $I \\cap J$ và $IJ$ trực tiếp trong $\\mathbb{Z}/12\\mathbb{Z}$",
+      "sourceRef": "Chương 7, BT 7.2",
+      "prompt": "Trong vành $R = \\mathbb{Z}/12\\mathbb{Z}$, xét hai iđêan $I = \\{[0], [4], [8]\\}$ và $J = \\{[0], [6]\\}$ (các lớp lấy môđulô $12$). Hãy liệt kê tường minh các phần tử của $I + J$, $I \\cap J$ và $IJ$ trực tiếp từ định nghĩa.",
+      "checklist": [
+        "Tính đủ $3 \\times 2 = 6$ tổng $[a] + [b]$ với $[a] \\in I, [b] \\in J$",
+        "Lấy phần tử chung của $I$ và $J$ để tìm $I \\cap J$",
+        "Tính mọi tích $[a][b] \\pmod{12}$ rồi lấy tổng hữu hạn để xác định $IJ$",
+        "Kiểm tra quan hệ $IJ \\subseteq I \\cap J \\subseteq I + J$"
+      ],
+      "hint": "Mọi tích của phần tử thuộc $I$ (bội của $4$) với phần tử thuộc $J$ (bội của $6$) đều chia hết cho $24$, nên đồng dư $0 \\pmod{12}$.",
+      "solution": "1. Tổng $I + J = \\{i + j \\mid i \\in I, j \\in J\\}$: Cộng từng phần tử của $I$ với $[0]$ và $[6]$ môđulô $12$:\n- Với $[0] \\in J$: $[0], [4], [8]$.\n- Với $[6] \\in J$: $[6], [10], [2]$.\nVậy $I + J = \\{[0], [2], [4], [6], [8], [10]\\} = 2\\mathbb{Z}/12\\mathbb{Z}$.\n\n2. Giao $I \\cap J$: Chỉ có duy nhất $[0]$ nằm trong cả hai tập, nên $I \\cap J = \\{[0]\\}$.\n\n3. Tích $IJ = \\{\\sum_{t=1}^m i_t j_t \\mid i_t \\in I, j_t \\in J\\}$: Tính mọi tích đơn $[a][b]$:\n$$[0][6] = [0], \\quad [4][6] = [24] = [0], \\quad [8][6] = [48] = [0],$$\nvà mọi tích với $[0]$ đều bằng $[0]$. Vì mọi tích đơn đều bằng $[0]$, mọi tổng hữu hạn của chúng cũng bằng $[0]$. Vậy $IJ = \\{[0]\\}$.",
+      "trapNote": "Nhớ kiểm tra kết quả trực tiếp từ định nghĩa tổng và tích iđêan chứ không chỉ đoán bằng cách đếm số phần tử."
+    },
+    {
+      "id": "ex-22",
+      "moduleId": "R2",
+      "verdict": "verify-true",
+      "verdictLabel": "Chứng minh ĐÚNG",
+      "title": "Chứng minh $I + J$, $I \\cap J$, $IJ$ là iđêan và $IJ \\subseteq I \\cap J$",
+      "sourceRef": "Chương 7, Mục 7.3 & BT 7.19",
+      "prompt": "Cho $I, J$ là hai iđêan của vành $R$. Chứng minh $I \\cap J$, $I + J$ và $IJ = \\{\\sum_{t=1}^m a_t b_t \\mid m \\ge 0,\\; a_t \\in I,\\; b_t \\in J\\}$ đều là các iđêan của $R$. Chứng minh $IJ \\subseteq I \\cap J$ và chỉ ra một ví dụ chứng tỏ bao hàm này có thể thực sự.",
+      "checklist": [
+        "Kiểm tra tiêu chuẩn iđêan cho $I \\cap J$ và $I + J$",
+        "Chứng minh $IJ$ khác rỗng, đóng với hiệu (viết $-\\sum c_s d_s = \\sum (-c_s) d_s$) và hấp thụ cả hai phía",
+        "Chứng minh mỗi số hạng $a_t b_t$ thuộc cả $I$ lẫn $J$ suy ra $IJ \\subseteq I \\cap J$",
+        "Nêu ví dụ $I = 2\\mathbb{Z},\\; J = 4\\mathbb{Z}$ để thấy $IJ = 8\\mathbb{Z} \\subsetneq 4\\mathbb{Z} = I \\cap J$"
+      ],
+      "hint": "Để chứng minh hấp thụ cho $IJ$, nhân $r$ vào từng số hạng: $r(\\sum a_t b_t) = \\sum (ra_t)b_t$ và $(\\sum a_t b_t)r = \\sum a_t(b_t r)$.",
+      "solution": "1. Giao $I \\cap J$: $0 \\in I \\cap J$. Nếu $x, y \\in I \\cap J$ và $r \\in R$, vì $I, J$ là iđêan nên $x - y, rx, xr$ đều thuộc cả $I$ lẫn $J$, tức thuộc $I \\cap J$. Vậy $I \\cap J \\trianglelefteq R$.\n\n2. Tổng $I + J$: $0 = 0 + 0 \\in I + J$. Với $i_1 + j_1, i_2 + j_2 \\in I + J$ và $r \\in R$:\n$$(i_1 + j_1) - (i_2 + j_2) = (i_1 - i_2) + (j_1 - j_2) \\in I + J,$$\n$$r(i_1 + j_1) = ri_1 + rj_1 \\in I + J, \\qquad (i_1 + j_1)r = i_1 r + j_1 r \\in I + J.$$\nVậy $I + J \\trianglelefteq R$.\n\n3. Tích $IJ$: $0 \\in IJ$ (tổng rỗng). Với $x = \\sum_{t=1}^m a_t b_t,\\; y = \\sum_{s=1}^n c_s d_s \\in IJ$ ($a_t, c_s \\in I;\\; b_t, d_s \\in J$) và $r \\in R$:\n- Đóng hiệu: $x - y = \\sum_{t=1}^m a_t b_t + \\sum_{s=1}^n (-c_s) d_s \\in IJ$ (do $-c_s \\in I$).\n- Hấp thụ trái & phải:\n$$rx = \\sum_{t=1}^m (ra_t) b_t \\in IJ \\;(\\text{vì } ra_t \\in I), \\qquad xr = \\sum_{t=1}^m a_t (b_t r) \\in IJ \\;(\\text{vì } b_t r \\in J).$$\nVậy $IJ \\trianglelefteq R$.\n\n4. Quan hệ $IJ \\subseteq I \\cap J$: Với mọi $a_t \\in I, b_t \\in J$: vì $I$ hấp thụ phải nên $a_t b_t \\in I$; vì $J$ hấp thụ trái nên $a_t b_t \\in J$. Do đó $a_t b_t \\in I \\cap J$, kéo theo mọi tổng hữu hạn $\\sum a_t b_t \\in I \\cap J$. Vậy $IJ \\subseteq I \\cap J$.\nVí dụ bao hàm thực sự: Trong $\\mathbb{Z}$, lấy $I = 2\\mathbb{Z}$ và $J = 4\\mathbb{Z}$. Ta có $I \\cap J = 4\\mathbb{Z}$, còn $IJ = 8\\mathbb{Z} \\subsetneq 4\\mathbb{Z}$ (vì $4 \\in I \\cap J$ nhưng $4 \\notin IJ$).",
+      "trapNote": "Đừng viết sai $IJ = \\{ab \\mid a \\in I, b \\in J\\}$! Trong đa số vành (như $\\mathbb{Z}[x, y]$ với $I = J = (x, y)$), tập các tích đơn không đóng phép cộng."
+    },
+    {
+      "id": "ex-23",
+      "moduleId": "R3",
+      "verdict": "disprove-false",
+      "verdictLabel": "Bác bỏ (Phản ví dụ)",
+      "title": "Thất bại của phép nhân lớp trên $\\mathbb{Q}/\\mathbb{Z}$ & Đơn vị của vành thương $2\\mathbb{Z}/6\\mathbb{Z}$",
+      "sourceRef": "Chương 7, Mục 7.4 & BT 7.4",
+      "prompt": "(a) Trên tập các lớp cộng $\\mathbb{Q}/\\mathbb{Z}$, ta có $0 + \\mathbb{Z} = 1 + \\mathbb{Z}$. Hãy nhân lớp này với $\\frac{1}{2} + \\mathbb{Z}$ bằng hai đại diện $0$ và $1$ để chứng minh công thức $(a + \\mathbb{Z})(b + \\mathbb{Z}) = ab + \\mathbb{Z}$ không xác định tốt.\n(b) Mô tả các phần tử, bảng phép toán và tìm phần tử đơn vị của vành thương $2\\mathbb{Z}/6\\mathbb{Z}$.",
+      "checklist": [
+        "Ở (a), tính kết quả với đại diện $0$ và với đại diện $1$, chỉ ra $\\mathbb{Z} \\ne \\frac{1}{2} + \\mathbb{Z}$",
+        "Giải thích nguyên nhân gốc: $\\mathbb{Z}$ chỉ là vành con, không phải iđêan của $\\mathbb{Q}$",
+        "Ở (b), liệt kê đủ $3$ lớp của $2\\mathbb{Z}/6\\mathbb{Z}$",
+        "Ở (b), kiểm chứng $4 + 6\\mathbb{Z}$ là phần tử đơn vị (dù $2\\mathbb{Z}$ không có đơn vị)"
+      ],
+      "hint": "Ở (b), tính $(4 + 6\\mathbb{Z})(2 + 6\\mathbb{Z}) = 8 + 6\\mathbb{Z} = 2 + 6\\mathbb{Z}$ và $(4 + 6\\mathbb{Z})(4 + 6\\mathbb{Z}) = 16 + 6\\mathbb{Z} = 4 + 6\\mathbb{Z}$.",
+      "solution": "(a) Vì $1 - 0 = 1 \\in \\mathbb{Z}$, hai đại diện $0$ và $1$ xác định cùng một lớp $0 + \\mathbb{Z} = 1 + \\mathbb{Z}$. Nếu áp dụng công thức nhân đại diện với $\\frac{1}{2} + \\mathbb{Z}$:\n- Dùng đại diện $0$: $(0 + \\mathbb{Z})\\left(\\frac{1}{2} + \\mathbb{Z}\\right) = 0 + \\mathbb{Z} = \\mathbb{Z}$.\n- Dùng đại diện $1$: $(1 + \\mathbb{Z})\\left(\\frac{1}{2} + \\mathbb{Z}\\right) = \\frac{1}{2} + \\mathbb{Z}$.\nHai lớp này khác nhau vì $\\frac{1}{2} - 0 = \\frac{1}{2} \\notin \\mathbb{Z}$. Vậy công thức nhân lớp không xác định tốt (nguyên nhân: $\\mathbb{Z}$ không hấp thụ phép nhân trong $\\mathbb{Q}$).\n\n(b) Trong $R = 2\\mathbb{Z}$, $I = 6\\mathbb{Z}$ là một iđêan. Mọi số chẵn chia $6$ chỉ dư $0, 2, 4$, nên vành thương $2\\mathbb{Z}/6\\mathbb{Z}$ gồm đúng $3$ lớp:\n$$2\\mathbb{Z}/6\\mathbb{Z} = \\{6\\mathbb{Z},\\; 2 + 6\\mathbb{Z},\\; 4 + 6\\mathbb{Z}\\}.$$\nVới phép cộng và nhân lớp: $(a + 6\\mathbb{Z}) + (b + 6\\mathbb{Z}) = (a + b) + 6\\mathbb{Z}$ và $(a + 6\\mathbb{Z})(b + 6\\mathbb{Z}) = ab + 6\\mathbb{Z}$. Kiểm tra với lớp $4 + 6\\mathbb{Z}$:\n$$(4 + 6\\mathbb{Z})(6\\mathbb{Z}) = 6\\mathbb{Z}, \\quad (4 + 6\\mathbb{Z})(2 + 6\\mathbb{Z}) = 8 + 6\\mathbb{Z} = 2 + 6\\mathbb{Z}, \\quad (4 + 6\\mathbb{Z})(4 + 6\\mathbb{Z}) = 16 + 6\\mathbb{Z} = 4 + 6\\mathbb{Z}.$$\nVậy $4 + 6\\mathbb{Z}$ là phần tử đơn vị của $2\\mathbb{Z}/6\\mathbb{Z}$ (thậm chí $2\\mathbb{Z}/6\\mathbb{Z} \\cong \\mathbb{Z}/3\\mathbb{Z}$ là một trường, dù $2\\mathbb{Z}$ không có đơn vị).",
+      "trapNote": "Nhớ hiện tượng đẹp ở (b): chiều đảo của Định lý 7.11 không đúng — vành không có đơn vị vẫn có thể sinh ra vành thương có đơn vị."
+    },
+    {
+      "id": "ex-24",
+      "moduleId": "R3",
+      "verdict": "construct",
+      "verdictLabel": "Xây dựng & Tính toán",
+      "title": "Đồng cấu vành không bảo toàn đơn vị $\\delta: \\mathbb{Z} \\to M_2(\\mathbb{Z})$",
+      "sourceRef": "Chương 8, BT 8.4",
+      "prompt": "Xét ánh xạ $\\delta: \\mathbb{Z} \\to M_2(\\mathbb{Z})$ định bởi $\\delta(k) = kE_{11} = \\begin{pmatrix} k & 0 \\\\ 0 & 0 \\end{pmatrix}$. Chứng minh $\\delta$ là một đơn cấu vành nhưng không toàn ánh và không bảo toàn đơn vị. Mô tả $\\operatorname{im}\\delta$ và chỉ ra phần tử đơn vị của $\\operatorname{im}\\delta$.",
+      "checklist": [
+        "Kiểm tra bảo toàn cộng $\\delta(k + \\ell) = \\delta(k) + \\delta(\\ell)$",
+        "Kiểm tra bảo toàn nhân $\\delta(k\\ell) = \\delta(k)\\delta(\\ell)$ dùng $E_{11}^2 = E_{11}$",
+        "Tính $\\ker\\delta = \\{0\\}$ suy ra đơn cấu; chỉ ra $E_{22} \\notin \\operatorname{im}\\delta$ bác bỏ toàn cấu",
+        "Chỉ ra $\\delta(1) = E_{11} \\ne I_2$ nhưng $E_{11}$ là đơn vị của $\\operatorname{im}\\delta$"
+      ],
+      "hint": "Dùng đẳng thức ma trận lũy đẳng $E_{11}^2 = E_{11}$.",
+      "solution": "1. Đồng cấu vành: Với mọi $k, \\ell \\in \\mathbb{Z}$,\n$$\\delta(k + \\ell) = (k + \\ell)E_{11} = kE_{11} + \\ell E_{11} = \\delta(k) + \\delta(\\ell),$$\n$$\\delta(k)\\delta(\\ell) = (kE_{11})(\\ell E_{11}) = k\\ell E_{11}^2 = k\\ell E_{11} = \\delta(k\\ell).$$\n2. Đơn cấu, không toàn cấu: $\\ker\\delta = \\{k \\in \\mathbb{Z} \\mid kE_{11} = 0\\} = \\{0\\}$, nên $\\delta$ đơn ánh (đơn cấu). Không toàn ánh vì $E_{22} \\in M_2(\\mathbb{Z})$ không có dạng $kE_{11}$.\n3. Ảnh và đơn vị: $\\operatorname{im}\\delta = \\mathbb{Z}E_{11} = \\{kE_{11} \\mid k \\in \\mathbb{Z}\\}$. Với mọi $kE_{11} \\in \\operatorname{im}\\delta$, ta có $E_{11}(kE_{11}) = kE_{11} = (kE_{11})E_{11}$, nên $E_{11}$ là đơn vị của vành ảnh $\\operatorname{im}\\delta$. Tuy nhiên $\\delta(1) = E_{11} \\ne I_2$, nên $\\delta$ không bảo toàn đơn vị (và $E_{11}$ không khả nghịch trong $M_2(\\mathbb{Z})$).",
+      "trapNote": "Đây là phản ví dụ trung tâm của Chương 8: đừng bao giờ kết luận một ánh xạ không phải đồng cấu vành chỉ vì $f(1_R) \\ne 1_S$."
+    },
+    {
+      "id": "ex-25",
+      "moduleId": "R3",
+      "verdict": "verify-true",
+      "verdictLabel": "Chứng minh ĐÚNG",
+      "title": "Dùng ĐL Đẳng cấu 1 vành chứng minh $F[x]/(x-a) \\cong F$ và $\\mathbb{Z}[x]/n\\mathbb{Z}[x] \\cong (\\mathbb{Z}/n\\mathbb{Z})[x]$",
+      "sourceRef": "Chương 8, BT 8.10 & 8.11",
+      "prompt": "Dùng Định lý đẳng cấu thứ nhất cho vành để chứng minh:\n(a) $F[x]/(x - a) \\cong F$ với mọi trường $F$ và $a \\in F$;\n(b) $\\mathbb{Z}[x]/n\\mathbb{Z}[x] \\cong (\\mathbb{Z}/n\\mathbb{Z})[x]$ với mọi số nguyên $n \\ge 1$.",
+      "checklist": [
+        "Ở (a), dựng đồng cấu thế $\\operatorname{ev}_a(g) = g(a)$, kiểm tra toàn ánh và chứng minh $\\ker(\\operatorname{ev}_a) = (x - a)$ bằng phép chia đa thức",
+        "Ở (b), dựng ánh xạ giảm hệ số $c_n(\\sum a_i x^i) = \\sum [a_i]_n x^i$",
+        "Kiểm tra $c_n$ bảo toàn cộng, nhân, toàn ánh và có $\\ker c_n = n\\mathbb{Z}[x]$",
+        "Áp dụng Định lý 8.8 kết luận cả hai câu"
+      ],
+      "hint": "Ở (a), dùng định lý chia Euclid $g(x) = (x - a)q(x) + g(a)$ để chứng minh $g(a) = 0 \\iff g(x) \\in (x - a)$.",
+      "solution": "(a) Xét ánh xạ thế $\\operatorname{ev}_a: F[x] \\to F,\\; \\operatorname{ev}_a(g) = g(a)$.\n- Đồng cấu vành: $(g + h)(a) = g(a) + h(a)$ và $(gh)(a) = g(a)h(a)$.\n- Toàn ánh: Với mọi $c \\in F$, chọn đa thức hằng $c \\in F[x]$ ta có $\\operatorname{ev}_a(c) = c$, nên $\\operatorname{im}(\\operatorname{ev}_a) = F$.\n- Hạt nhân: Thực hiện phép chia đa thức $g(x) = (x - a)q(x) + r$ ($r \\in F$), thay $x = a$ được $r = g(a)$. Do đó $g(a) = 0 \\iff (x - a) \\mid g(x) \\iff g \\in (x - a)$. Vậy $\\ker(\\operatorname{ev}_a) = (x - a)$.\nTheo Định lý 8.8, $F[x]/(x - a) \\cong F$.\n\n(b) Xét ánh xạ giảm hệ số $c_n: \\mathbb{Z}[x] \\to (\\mathbb{Z}/n\\mathbb{Z})[x]$ định bởi $c_n(\\sum_i a_i x^i) = \\sum_i [a_i]_n x^i$.\n- Đồng cấu vành: Vì $a \\mapsto [a]_n$ là đồng cấu vành $\\mathbb{Z} \\to \\mathbb{Z}/n\\mathbb{Z}$, nên với tổng và tích Cauchy của hệ số, $c_n(f + g) = c_n(f) + c_n(g)$ và $c_n(fg) = c_n(f)c_n(g)$.\n- Toàn ánh: Mọi đa thức $\\sum [a_i]_n x^i \\in (\\mathbb{Z}/n\\mathbb{Z})[x]$ đều có tạo ảnh $\\sum a_i x^i \\in \\mathbb{Z}[x]$.\n- Hạt nhân: $c_n(\\sum a_i x^i) = 0 \\iff [a_i]_n = [0]_n$ với mọi $i \\iff n \\mid a_i$ với mọi $i \\iff f \\in n\\mathbb{Z}[x]$.\nTheo Định lý 8.8, $\\mathbb{Z}[x]/n\\mathbb{Z}[x] \\cong (\\mathbb{Z}/n\\mathbb{Z})[x]$.",
+      "trapNote": "Ở câu (a), chú ý $F$ là trường (hoặc vành giao hoán có đơn vị), vì trong vành không giao hoán $R[x]$, phép thế $\\operatorname{ev}_a$ chỉ là đồng cấu khi $a$ thuộc tâm $Z(R)$."
+    },
+    {
+      "id": "ex-26",
+      "moduleId": "R3",
+      "verdict": "construct",
+      "verdictLabel": "Xây dựng & Tính toán",
+      "title": "Áp dụng ĐL Đẳng cấu 2 & 3 vành cho các iđêan của $\\mathbb{Z}$",
+      "sourceRef": "Chương 8, BT 8.13 & 8.14",
+      "prompt": "(a) Trong $\\mathbb{Z}$, đặt $I = 4\\mathbb{Z}$ và $J = 6\\mathbb{Z}$. Tính $I \\cap J$ và $I + J$, dùng Định lý đẳng cấu thứ hai chứng minh $4\\mathbb{Z}/12\\mathbb{Z} \\cong 2\\mathbb{Z}/6\\mathbb{Z}$ và tìm đơn vị của hai vành thương.\n(b) Dùng Định lý đẳng cấu thứ ba cho $12\\mathbb{Z} \\subseteq 4\\mathbb{Z} \\subseteq \\mathbb{Z}$ chứng minh $(\\mathbb{Z}/12\\mathbb{Z})/(4\\mathbb{Z}/12\\mathbb{Z}) \\cong \\mathbb{Z}/4\\mathbb{Z}$.",
+      "checklist": [
+        "Ở (a), tính $I \\cap J = \\operatorname{lcm}(4, 6)\\mathbb{Z} = 12\\mathbb{Z}$ và $I + J = \\gcd(4, 6)\\mathbb{Z} = 2\\mathbb{Z}$ (dùng $2 = (-1)4 + 6$)",
+        "Ở (a), viết đẳng cấu tường minh $\\Phi(4k + 12\\mathbb{Z}) = 4k + 6\\mathbb{Z}$ và chỉ ra đơn vị $4 + 12\\mathbb{Z} \\mapsto 4 + 6\\mathbb{Z}$",
+        "Ở (b), viết toàn cấu $\\psi: \\mathbb{Z}/12\\mathbb{Z} \\to \\mathbb{Z}/4\\mathbb{Z},\\; k + 12\\mathbb{Z} \\mapsto k + 4\\mathbb{Z}$",
+        "Ở (b), kiểm tra xác định tốt và chỉ ra $\\ker\\psi = 4\\mathbb{Z}/12\\mathbb{Z}$"
+      ],
+      "hint": "Cả $4\\mathbb{Z}/12\\mathbb{Z}$ và $2\\mathbb{Z}/6\\mathbb{Z}$ đều có $3$ phần tử và đơn vị đều là lớp của $4$!",
+      "solution": "(a) Một số nguyên chia hết cho cả $4$ và $6$ khi và chỉ khi chia hết cho $\\operatorname{lcm}(4, 6) = 12$, nên $I \\cap J = 12\\mathbb{Z}$.\nMọi phần tử của $4\\mathbb{Z} + 6\\mathbb{Z}$ đều chẵn ($\\subseteq 2\\mathbb{Z}$); ngược lại $2 = (-1) \\cdot 4 + 6 \\in 4\\mathbb{Z} + 6\\mathbb{Z}$, nên $I + J = 2\\mathbb{Z}$.\nTheo Định lý đẳng cấu thứ hai cho vành (Định lý 8.14), ta có đẳng cấu:\n$$\\Phi: 4\\mathbb{Z}/12\\mathbb{Z} \\xrightarrow{\\cong} 2\\mathbb{Z}/6\\mathbb{Z}, \\qquad \\Phi(4k + 12\\mathbb{Z}) = 4k + 6\\mathbb{Z}.$$\nKiểm tra phần tử đơn vị: trong $4\\mathbb{Z}/12\\mathbb{Z}$, $(4 + 12\\mathbb{Z})(4k + 12\\mathbb{Z}) = 16k + 12\\mathbb{Z} = 4k + 12\\mathbb{Z}$ (do $16k - 4k = 12k \\in 12\\mathbb{Z}$), nên đơn vị là $4 + 12\\mathbb{Z}$. Tương tự trong $2\\mathbb{Z}/6\\mathbb{Z}$, đơn vị là $4 + 6\\mathbb{Z} = \\Phi(4 + 12\\mathbb{Z})$.\n\n(b) Vì $12\\mathbb{Z} \\subseteq 4\\mathbb{Z}$ là hai iđêan của $\\mathbb{Z}$, xét $\\psi: \\mathbb{Z}/12\\mathbb{Z} \\to \\mathbb{Z}/4\\mathbb{Z}$ định bởi $\\psi(k + 12\\mathbb{Z}) = k + 4\\mathbb{Z}$.\n- Xác định tốt vì $k - \\ell \\in 12\\mathbb{Z} \\implies k - \\ell \\in 4\\mathbb{Z}$.\n- Bảo toàn cộng và nhân lớp, toàn ánh, và $\\ker\\psi = \\{k + 12\\mathbb{Z} \\mid 4 \\mid k\\} = 4\\mathbb{Z}/12\\mathbb{Z}$.\nTheo Định lý đẳng cấu thứ ba (Định lý 8.16), $(\\mathbb{Z}/12\\mathbb{Z})/(4\\mathbb{Z}/12\\mathbb{Z}) \\cong \\mathbb{Z}/4\\mathbb{Z}$.",
+      "trapNote": "Đẳng cấu ở (a) không chỉ là song ánh giữa hai tập $3$ phần tử mà bảo toàn cả phép nhân — kiểm tra trực tiếp $\\Phi((4k+12\\mathbb{Z})(4\\ell+12\\mathbb{Z})) = 16k\\ell + 6\\mathbb{Z} = (4k+6\\mathbb{Z})(4\\ell+6\\mathbb{Z})$."
+    }
+  ],
+  "comparisonRows": [
+    {
+      "id": "cmp-01",
+      "aspect": "Cấu trúc con",
+      "groupSide": "Nhóm con $H \\le G$ ($H \\ne \\emptyset,\\; xy^{-1} \\in H$)",
+      "ringSide": "Vành con $S \\le R$ ($S \\ne \\emptyset,\\; a - b \\in S,\\; ab \\in S$)",
+      "examDiff": "Vành con cần thêm đóng phép nhân; theo giáo trình KHÔNG bắt buộc chứa $1_R$."
+    },
+    {
+      "id": "cmp-02",
+      "aspect": "Cấu trúc con tạo thương",
+      "groupSide": "Nhóm con chuẩn tắc $N \\trianglelefteq G$ ($gNg^{-1} \\subseteq N$)",
+      "ringSide": "Iđêan hai phía $I \\trianglelefteq R$ ($RI \\subseteq I$ và $IR \\subseteq I$)",
+      "examDiff": "Nhóm cộng của vành đã giao hoán nên điều kiện mới là hấp thụ nhân từ CẢ HAI PHÍA."
+    },
+    {
+      "id": "cmp-03",
+      "aspect": "Cấu trúc thương",
+      "groupSide": "Nhóm thương $G/N$, lớp $gN$, $(aN)(bN) = abN$",
+      "ringSide": "Vành thương $R/I$, lớp $a + I$, hai phép toán $+$ và $\\cdot$",
+      "examDiff": "Vành thương phải chứng minh tính xác định tốt cho cả cộng lẫn nhân (và 2 luật phân phối)."
+    },
+    {
+      "id": "cmp-04",
+      "aspect": "Đồng cấu",
+      "groupSide": "$\\varphi(xy) = \\varphi(x)\\varphi(y)$ (tự suy ra $\\varphi(e_G) = e_K$)",
+      "ringSide": "$f(a+b) = f(a)+f(b)$ và $f(ab) = f(a)f(b)$",
+      "examDiff": "Đồng cấu vành KHÔNG mặc định $f(1_R) = 1_S$; $f(1_R)$ chỉ là đơn vị của $\\operatorname{im} f$."
+    },
+    {
+      "id": "cmp-05",
+      "aspect": "Hạt nhân & Ảnh",
+      "groupSide": "$\\ker\\varphi \\trianglelefteq G$, $\\operatorname{im}\\varphi \\le K$",
+      "ringSide": "$\\ker f \\trianglelefteq R$ (iđêan hai phía), $\\operatorname{im} f \\le S$ (vành con)",
+      "examDiff": "Đơn ánh $\\iff \\ker = \\{e_G\\}$ hoặc $\\{0_R\\}$. Ảnh cấu trúc chuẩn tắc/iđêan chỉ bảo toàn trong $\\operatorname{im}$."
+    },
+    {
+      "id": "cmp-06",
+      "aspect": "Định lý đẳng cấu 1",
+      "groupSide": "$G/\\ker\\varphi \\cong \\operatorname{im}\\varphi$ (Định lý 5.8)",
+      "ringSide": "$R/\\ker f \\cong \\operatorname{im} f$ (Định lý 8.8)",
+      "examDiff": "Luôn chứng minh ánh xạ cảm sinh xác định tốt TRƯỚC khi chứng minh đồng cấu."
+    },
+    {
+      "id": "cmp-07",
+      "aspect": "Định lý đẳng cấu 2",
+      "groupSide": "$H/(H \\cap N) \\cong HN/N$ ($H \\le G,\\; N \\trianglelefteq G$)",
+      "ringSide": "$I/(I \\cap J) \\cong (I + J)/J$ ($I, J \\trianglelefteq R$, ĐL 8.14)",
+      "examDiff": "Giáo trình phát biểu ĐL 8.14 cho hai iđêan $I, J$ (cùng chứng minh đúng cho vành con $S$ + iđêan $J$)."
+    },
+    {
+      "id": "cmp-08",
+      "aspect": "Định lý đẳng cấu 3",
+      "groupSide": "$(G/N)/(H/N) \\cong G/H$ ($N \\le H$, cùng $\\trianglelefteq G$)",
+      "ringSide": "$(R/I)/(J/I) \\cong R/J$ ($I \\subseteq J$, cùng $\\trianglelefteq R$)",
+      "examDiff": "Ánh xạ tự nhiên $gN \\mapsto gH$ hay $a+I \\mapsto a+J$ dùng bao hàm $N \\subseteq H$ (hay $I \\subseteq J$) để xác định tốt."
+    },
+    {
+      "id": "cmp-09",
+      "aspect": "Định lý tương ứng",
+      "groupSide": "Nhóm con $H$ chứa $N \\longleftrightarrow$ nhóm con $H/N$ của $G/N$",
+      "ringSide": "Iđêan $J$ chứa $I \\longleftrightarrow$ iđêan $J/I$ của $R/I$",
+      "examDiff": "Song ánh bảo toàn bao hàm; bên nhóm bảo toàn thêm tính chuẩn tắc và chỉ số."
+    }
+  ],
+  "traps": [
+    {
+      "id": "trap-01",
+      "moduleId": "G1",
+      "title": "Quên kiểm tra mẫu số/điểm biên khi kiểm tra nhóm hoặc nhầm cấp $D_{2n}$",
+      "misconception": "Thấy công thức nghịch đảo $b = -a/(1+a)$ liền kết luận $(\\mathbb{R}, *)$ là nhóm; hoặc đọc $D_{12}$ tưởng là đa giác $12$ cạnh cấp $24$.",
+      "correction": "Phải kiểm tra mọi phần tử đều có nghịch đảo nằm trong $G$ (loại $-1$ khỏi $\\mathbb{R}$); theo giáo trình, chỉ số $2n$ trong $D_{2n}$ chính là cấp nhóm ($|D_{12}| = 12$, đa giác $6$ cạnh).",
+      "relatedExerciseIds": [
+        "ex-01",
+        "ex-05",
+        "ex-11"
+      ]
+    },
+    {
+      "id": "trap-02",
+      "moduleId": "G1",
+      "title": "Suy ngược sai \"giao hoán suy ra cyclic\"",
+      "misconception": "Thấy nhóm giao hoán nhỏ liền kết luận nó là nhóm cyclic, hoặc bỏ sót nhóm con tầm thường khi liệt kê nhóm con.",
+      "correction": "Chỉ có chiều cyclic $\\implies$ giao hoán. Phản ví dụ chuẩn: $U(8)$ và $V_4$ giao hoán cấp $4$ nhưng không có phần tử cấp $4$ nên không cyclic.",
+      "relatedExerciseIds": [
+        "ex-03",
+        "ex-04"
+      ]
+    },
+    {
+      "id": "trap-03",
+      "moduleId": "G2",
+      "title": "Quên $H \\ne \\emptyset$ hoặc lạm dụng tiêu chuẩn nhóm con hữu hạn cho tập vô hạn",
+      "misconception": "Thấy tập $\\{A_t \\mid t > 0\\}$ hay $\\mathbb{Z}_{\\ge 0}$ đóng với phép toán liền kết luận là nhóm con.",
+      "correction": "Biến thể chỉ cần tính đóng BẮT BUỘC đòi hỏi $H$ hữu hạn và khác rỗng. Tập vô hạn phải kiểm tra $H \\ne \\emptyset$ và $xy^{-1} \\in H$ (hay $x - y \\in H$).",
+      "relatedExerciseIds": [
+        "ex-06",
+        "ex-07"
+      ]
+    },
+    {
+      "id": "trap-04",
+      "moduleId": "G2",
+      "title": "Tưởng hợp hai nhóm con là nhóm con & tính chuẩn tắc có tính bắc cầu",
+      "misconception": "Nhầm $H \\cup K \\le G$, hoặc từ $H \\trianglelefteq K$ và $K \\trianglelefteq G$ suy ra $H \\trianglelefteq G$.",
+      "correction": "Chỉ giao $\\bigcap H_\\lambda$ luôn là nhóm con; phản ví dụ $2\\mathbb{Z} \\cup 3\\mathbb{Z}$ ($2 - 3 = -1$). Tính chuẩn tắc phụ thuộc nhóm mẹ: $\\langle s \\rangle \\trianglelefteq \\langle s, r^2 \\rangle \\trianglelefteq D_8$ nhưng $\\langle s \\rangle \\ntrianglelefteq D_8$.",
+      "relatedExerciseIds": [
+        "ex-08"
+      ]
+    },
+    {
+      "id": "trap-05",
+      "moduleId": "G3",
+      "title": "Quên kiểm tra tính xác định tốt khi ánh xạ đi từ nhóm/vành thương",
+      "misconception": "Chứng minh ngay $\\tilde{\\varphi}((gN)(hN)) = \\tilde{\\varphi}(gN)\\tilde{\\varphi}(hN)$ mà bỏ bước chứng minh công thức không phụ thuộc đại diện.",
+      "correction": "Mọi ánh xạ có miền là tập thương ($G/N$, $R/I$, $\\mathbb{Z}/12\\mathbb{Z}$) đều BẮT BUỘC chứng minh tính xác định tốt ở Bước 1 trước khi nói tới đồng cấu.",
+      "relatedExerciseIds": [
+        "ex-09",
+        "ex-12",
+        "ex-26"
+      ]
+    },
+    {
+      "id": "trap-06",
+      "moduleId": "R1",
+      "title": "Nhầm $2\\mathbb{Z}$, $\\mathbb{Z}/1\\mathbb{Z}$ hay $\\mathbb{R} \\times \\mathbb{R}$ là miền nguyên",
+      "misconception": "Chỉ kiểm tra \"không có ước của không\" mà quên kiểm tra $1_R$ và $R \\ne \\{0\\}$, hoặc tưởng tích hai trường là miền nguyên.",
+      "correction": "$2\\mathbb{Z}$ thiếu đơn vị; $\\mathbb{Z}/1\\mathbb{Z}$ vi phạm $R \\ne \\{0\\}$; $\\mathbb{R} \\times \\mathbb{R}$ có ước của không $(1,0)(0,1) = (0,0)$.",
+      "relatedExerciseIds": [
+        "ex-13",
+        "ex-14"
+      ]
+    },
+    {
+      "id": "trap-07",
+      "moduleId": "R1",
+      "title": "Nhầm phần tử không $0_R$ với số $0$ khi kiểm tra vành có phép toán mới",
+      "misconception": "Với $a \\oplus b = a + b - 1,\\; a \\odot b = a + b - ab$, đi giải $a \\odot b = 0$ để tìm ước của không.",
+      "correction": "Ước của không phải giải phương trình $a \\odot b = 0_R$ (ở đây $0_R = 1$, không phải $0$!). Đồng thời khi kiểm tra vành con, không được quên tính đóng phép nhân.",
+      "relatedExerciseIds": [
+        "ex-15",
+        "ex-17"
+      ]
+    },
+    {
+      "id": "trap-08",
+      "moduleId": "R2",
+      "title": "Đánh đồng Vành con với Iđêan, hoặc chỉ kiểm tra hấp thụ một phía",
+      "misconception": "Nghĩ $T \\le M_2(F)$ hay $\\mathbb{Z} \\le \\mathbb{Q}$ là iđêan; hoặc trong $M_2(F)$ kiểm tra $MX \\in I$ xong kết luận ngay $I$ là iđêan hai phía.",
+      "correction": "Iđêan đòi hỏi hấp thụ với MỌI $r \\in R$ từ CẢ HAI PHÍA nếu $R$ không giao hoán (như $M_2(F)E_{11}$ chỉ là iđêan trái, không phải iđêan phải).",
+      "relatedExerciseIds": [
+        "ex-19",
+        "ex-20"
+      ]
+    },
+    {
+      "id": "trap-09",
+      "moduleId": "R2",
+      "title": "Viết sai tích hai iđêan $IJ$ thiếu tổng hữu hạn & nhầm $IJ = I \\cap J$",
+      "misconception": "Định nghĩa $IJ = \\{ab \\mid a \\in I, b \\in J\\}$, hoặc cho rằng $IJ$ luôn bằng $I \\cap J$.",
+      "correction": "$IJ$ phải là tập các TỔNG HỮU HẠN $\\sum a_t b_t$. Chỉ luôn có $IJ \\subseteq I \\cap J$, có thể bao hàm thực sự (vd. $I = 2\\mathbb{Z}, J = 4\\mathbb{Z} \\implies IJ = 8\\mathbb{Z} \\subsetneq 4\\mathbb{Z} = I \\cap J$).",
+      "relatedExerciseIds": [
+        "ex-21",
+        "ex-22"
+      ]
+    },
+    {
+      "id": "trap-10",
+      "moduleId": "R3",
+      "title": "Mặc định đồng cấu vành phải thỏa $f(1_R) = 1_S$ & tưởng vành không có đơn vị không có thương có đơn vị",
+      "misconception": "Loại $\\delta(k) = kE_{11}$ khỏi tập đồng cấu vành vì $\\delta(1) \\ne I_2$; hoặc suy ngược rằng $R/I$ có đơn vị thì $R$ phải có đơn vị.",
+      "correction": "Theo giáo trình, đồng cấu vành không mặc định bảo toàn đơn vị ($f(1_R)$ chỉ là đơn vị của $\\operatorname{im} f$). Vành không có đơn vị $2\\mathbb{Z}$ vẫn có thương $2\\mathbb{Z}/6\\mathbb{Z}$ mang đơn vị $4 + 6\\mathbb{Z}$.",
+      "relatedExerciseIds": [
+        "ex-23",
+        "ex-24"
+      ]
+    }
+  ]
+}
