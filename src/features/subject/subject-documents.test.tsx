@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { routes } from '@/app/router';
 import { getSubjectBySlug } from '@/content-runtime';
 import { ALGEBRAIC_STRUCTURES_DOCUMENTS } from '@/data/courses/cau-truc-dai-so/course';
+import { LINEAR_ALGEBRA_DOCUMENTS } from '@/data/courses/dai-so-tuyen-tinh/course';
 import { CALCULUS_DOCUMENTS } from '@/data/courses/giai-tich-ham-mot-bien/course';
 import { PEDAGOGY_DOCUMENTS } from '@/data/courses/giao-duc-hoc/course';
 import { AFFINE_GEOMETRY_DOCUMENTS } from '@/data/courses/hinh-hoc-affine/course';
@@ -53,6 +54,22 @@ describe('Kiểm tra liên kết tài liệu trực tiếp Google Drive & Tối 
     expect(gdhPrimary?.url).toBe(
       'https://drive.google.com/file/d/1Jc3J6XZd7HKHOCsJu9w6C84FIsCNS3iM/view?usp=drive_link',
     );
+
+    // Đại số tuyến tính & Không gian tuyến tính (4 tài liệu PDF trên Drive)
+    expect(LINEAR_ALGEBRA_DOCUMENTS).toHaveLength(4);
+    expect(LINEAR_ALGEBRA_DOCUMENTS[0]?.url).toBe(
+      'https://drive.google.com/file/d/1mw7_nZCsX77PQUmCri5Lm0CIPyiz378h/view?usp=drive_link',
+    );
+    expect(LINEAR_ALGEBRA_DOCUMENTS[1]?.url).toBe(
+      'https://drive.google.com/file/d/1rnszc4ovz4VaXyGlbcTGUEjZscRbu8Y_/view?usp=drive_link',
+    );
+    expect(LINEAR_ALGEBRA_DOCUMENTS[2]?.url).toBe(
+      'https://drive.google.com/file/d/1SL7ONM1pwpveE9v79c_Nj1KaWouQhEGB/view?usp=drive_link',
+    );
+    expect(LINEAR_ALGEBRA_DOCUMENTS[3]?.url).toBe(
+      'https://drive.google.com/file/d/1ZRsCh9HDXoJVmEP1jssauO0ZLiS4fjM3/view?usp=drive_link',
+    );
+    expect(COURSE_DIRECT_PDF_LINKS['dai-so-tuyen-tinh']).toBe(LINEAR_ALGEBRA_DOCUMENTS[0]?.url);
   });
 
   it('2. DocumentCard mở liên kết trên tab mới với target="_blank" rel="noopener noreferrer"', () => {

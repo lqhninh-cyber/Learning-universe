@@ -55,6 +55,16 @@ export const COURSE_DIRECT_PDF_LINKS: Record<string, string> = {
     'https://drive.google.com/file/d/1_8iCwa-pkqmD8wNyMwKiqMKJwq4m9hxw/view?usp=drive_link',
   'giai-tich-ham-mot-bien':
     'https://drive.google.com/file/d/1VWzmofOUrvvHF_Jz7vViVy3zLNZPhL7Z/view?usp=drive_link',
+  'dai-so-tuyen-tinh':
+    'https://drive.google.com/file/d/1mw7_nZCsX77PQUmCri5Lm0CIPyiz378h/view?usp=drive_link',
+  'bg-kgtt-ttnam-2025':
+    'https://drive.google.com/file/d/1mw7_nZCsX77PQUmCri5Lm0CIPyiz378h/view?usp=drive_link',
+  'gt-dstt-mvq-2004':
+    'https://drive.google.com/file/d/1rnszc4ovz4VaXyGlbcTGUEjZscRbu8Y_/view?usp=drive_link',
+  'sach-dstt-mvq-2004':
+    'https://drive.google.com/file/d/1SL7ONM1pwpveE9v79c_Nj1KaWouQhEGB/view?usp=drive_link',
+  'bg-dstt-ttnam-2025':
+    'https://drive.google.com/file/d/1ZRsCh9HDXoJVmEP1jssauO0ZLiS4fjM3/view?usp=drive_link',
   'giao-duc-hoc':
     'https://drive.google.com/file/d/1Jc3J6XZd7HKHOCsJu9w6C84FIsCNS3iM/view?usp=drive_link',
 };
@@ -66,5 +76,9 @@ export const EXTERNAL_LINKS = {
   giaiTichHamMotBienPdf: COURSE_DIRECT_PDF_LINKS['giai-tich-ham-mot-bien'],
   giaiTichDeCuongPdf:
     'https://drive.google.com/file/d/1DPL759PtZj44I7VcCCTjfN2kkRYNZoVK/view?usp=drive_link',
+  daiSoTuyenTinhSlidePdf: COURSE_DIRECT_PDF_LINKS['bg-kgtt-ttnam-2025'],
+  daiSoTuyenTinhGiaoTrinhMvqPdf: COURSE_DIRECT_PDF_LINKS['gt-dstt-mvq-2004'],
+  daiSoTuyenTinhSachMvqPdf: COURSE_DIRECT_PDF_LINKS['sach-dstt-mvq-2004'],
+  daiSoTuyenTinhBaiGiangTtnamPdf: COURSE_DIRECT_PDF_LINKS['bg-dstt-ttnam-2025'],
   giaoDucHocPdf: COURSE_DIRECT_PDF_LINKS['giao-duc-hoc'],
 } as const;

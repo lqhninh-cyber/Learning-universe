@@ -93,17 +93,27 @@ sources:
     year: 2025
     publisher: 'Trường Đại học Sư phạm TP. Hồ Chí Minh'
     language: 'vi'
-    note: '182 trang slide PDF (TTNAM_DHSP_DSTT2 - TimeNewRoman_2025.pdf), gồm Chương 1–4 và Giới hạn ôn tập.'
+    note: '182 trang slide PDF (TTNAM_DHSP_DSTT2 - TimeNewRoman_2025.pdf, 813 KB), gồm Chương 1–4 và Giới hạn ôn tập.'
 
   - id: gt-dstt-mvq-2004
     type: textbook
-    title: 'Đại số tuyến tính'
+    title: 'Giáo trình Đại số tuyến tính (Phần I: Định thức – Ma trận – Hệ PTTT)'
     authors:
       - 'Mỵ Vinh Quang'
     year: 2004
     publisher: 'Tài liệu giảng dạy và bồi dưỡng Đại số tuyến tính (bản ngày 11/10/2004)'
     language: 'vi'
-    note: 'Định thức, các phương pháp tính định thức, hạng ma trận, ma trận khả nghịch và hệ phương trình tuyến tính.'
+    note: '63 trang PDF (Giáo trình Đại số tuyến tính.pdf, 0,98 MB): Định thức, các phương pháp tính định thức, hạng ma trận, ma trận khả nghịch và hệ phương trình tuyến tính.'
+
+  - id: sach-dstt-mvq-2004
+    type: textbook
+    title: 'Sách Đại số tuyến tính (bản đầy đủ)'
+    authors:
+      - 'Mỵ Vinh Quang'
+    year: 2004
+    publisher: 'Tài liệu Đại số tuyến tính (bản đầy đủ 138 trang)'
+    language: 'vi'
+    note: '138 trang PDF (SACH DAI SO TUYEN TINH - MVQ (1).pdf, 2,14 MB): trọn bộ định thức, ma trận, hệ phương trình tuyến tính và không gian vectơ.'
 
   - id: bg-dstt-ttnam-2025
     type: lecture-notes
@@ -113,4 +123,5 @@ sources:
     year: 2025
     publisher: 'Trường Đại học Sư phạm TP. Hồ Chí Minh (bản ngày 17/09/2025)'
     language: 'vi'
+    note: '248 trang slide PDF (bai-giang-dai-so-tuyen-tinh.pdf, 2,58 MB): Logic – Tập hợp – Ánh xạ, Ma trận, Định thức và Hệ phương trình tuyến tính.'
 

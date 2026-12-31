@@ -30,6 +30,7 @@ import {
 } from '@/components/course/subjectUniverseThemes';
 import { getSubjectBySlug, getSubjectStats } from '@/content-runtime';
 import { getCourseExamBank } from '@/data/courses/exam-banks';
+import { LINEAR_ALGEBRA_DOCUMENTS } from '@/data/courses/dai-so-tuyen-tinh/course';
 import {
   EDUC2802_CLOS,
   EDUC2802_SYLLABUS_META,
@@ -272,6 +273,13 @@ export function SubjectOverviewPage() {
         id: 'documents',
         label: 'Tài liệu & Đề thi mẫu',
         badge: 3,
+        icon: FileText,
+      });
+    } else if (subject.slug === 'dai-so-tuyen-tinh') {
+      tabs.push({
+        id: 'documents',
+        label: 'Tài liệu & Giáo trình',
+        badge: LINEAR_ALGEBRA_DOCUMENTS.length,
         icon: FileText,
       });
     } else {
@@ -754,10 +762,53 @@ export function SubjectOverviewPage() {
                   </Card>
                 )}
 
-                {/* C. Dành cho các môn còn lại: Danh mục Giáo trình chính thức */}
-                {subject.slug !== 'giao-duc-hoc' && subject.slug !== 'giai-tich-ham-mot-bien' && (
-                  <SubjectBibliography subject={subject} />
+                {/* B2. Dành cho môn Đại số tuyến tính & Không gian tuyến tính: 4 PDF chính thức trên Drive */}
+                {subject.slug === 'dai-so-tuyen-tinh' && (
+                  <Card className="border-subject-200/90 from-subject-50/40 bg-gradient-to-br via-white to-stone-50/70 p-6 shadow-xs sm:p-8 dark:border-[var(--border-hairline)] dark:from-[var(--subject-tint)] dark:via-[var(--bg-surface)] dark:to-[var(--bg-workspace)]">
+                    <div className="space-y-6">
+                      <div className="space-y-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge variant="subject">
+                            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Giáo trình &amp; Slide bài giảng chính thức</span>
+                          </Badge>
+                          <Badge variant="neutral">
+                            ĐSTT 1 &amp; ĐSTT 2 · {LINEAR_ALGEBRA_DOCUMENTS.length} Tài liệu PDF
+                          </Badge>
+                        </div>
+                        <h2 className="text-xl font-bold tracking-tight text-[var(--text-main)] sm:text-2xl">
+                          Hệ thống Giáo trình &amp; Slide Đại số tuyến tính – Không gian tuyến tính
+                        </h2>
+                        <p className="max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)]">
+                          Trọn bộ 4 tài liệu gốc sử dụng xuyên suốt 5 chương học (Slide PGS.TS. Trần
+                          Tuấn Nam — ĐH Sư phạm TP.HCM &amp; Giáo trình/Sách PGS.TS. Mỵ Vinh Quang).
+                          Mở xem trực tiếp hoặc tải về từ Google Drive.
+                        </p>
+                      </div>
+
+                      <div className="grid gap-4 md:grid-cols-2">
+                        {LINEAR_ALGEBRA_DOCUMENTS.map((doc) => (
+                          <DocumentCard
+                            key={doc.id}
+                            id={doc.id}
+                            title={doc.title}
+                            categoryLabel={doc.categoryLabel}
+                            size={doc.size}
+                            badge={doc.badge}
+                            description={doc.description}
+                            url={doc.url}
+                            filename={doc.filename}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </Card>
                 )}
+
+                {/* C. Dành cho các môn còn lại: Danh mục Giáo trình chính thức */}
+                {subject.slug !== 'giao-duc-hoc' &&
+                  subject.slug !== 'giai-tich-ham-mot-bien' &&
+                  subject.slug !== 'dai-so-tuyen-tinh' && <SubjectBibliography subject={subject} />}
               </div>
             )}
 

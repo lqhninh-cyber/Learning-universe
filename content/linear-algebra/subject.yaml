@@ -12,6 +12,7 @@ sources:
   primary: bg-kgtt-ttnam-2025
   references:
     - gt-dstt-mvq-2004
+    - sach-dstt-mvq-2004
     - bg-dstt-ttnam-2025
 curriculum:
   chapterCount: 5

@@ -1,5 +1,5 @@
 import type { BibliographyEntry, ManifestSubject } from '@schemas/index';
-import { BookOpenCheck, FileText, Library } from 'lucide-react';
+import { BookOpenCheck, ExternalLink, FileText, Library } from 'lucide-react';
 import { getBibliographyEntry } from '@/content-runtime';
 import { COURSE_DIRECT_PDF_LINKS, GOOGLE_DRIVE_DOCS_URL } from '@/shared/config/routes';
 import { Badge, Button, Card } from '@/shared/ui';
@@ -24,7 +24,9 @@ export function SubjectBibliography({ subject, bibliographyOverride }: SubjectBi
   }));
 
   const hasSources = Boolean(subject.sources.primary) || subject.sources.references.length > 0;
-  const directPdfUrl = COURSE_DIRECT_PDF_LINKS[subject.slug];
+  const directPdfUrl =
+    (subject.sources.primary ? COURSE_DIRECT_PDF_LINKS[subject.sources.primary] : undefined) ??
+    COURSE_DIRECT_PDF_LINKS[subject.slug];
   const pdfHref = directPdfUrl || (hasSources ? GOOGLE_DRIVE_DOCS_URL : null);
 
   return (
@@ -102,23 +104,39 @@ export function SubjectBibliography({ subject, bibliographyOverride }: SubjectBi
                   Tài liệu tham khảo mở rộng ({referenceEntries.length})
                 </p>
                 <ul className="mt-2 space-y-2 text-xs text-[var(--text-secondary)]">
-                  {referenceEntries.map(({ id, entry }) => (
-                    <li
-                      key={id}
-                      className="border-b border-[var(--border-hairline)] pb-2 last:border-b-0"
-                    >
-                      {entry ? (
-                        <>
-                          <span className="font-semibold text-[var(--text-main)]">
-                            {entry.title}
-                          </span>{' '}
-                          — {entry.authors.join(', ')} ({entry.year}), {entry.publisher}
-                        </>
-                      ) : (
-                        <span className="font-mono">{id}</span>
-                      )}
-                    </li>
-                  ))}
+                  {referenceEntries.map(({ id, entry }) => {
+                    const refPdfUrl = COURSE_DIRECT_PDF_LINKS[id];
+                    return (
+                      <li
+                        key={id}
+                        className="flex flex-wrap items-start justify-between gap-2 border-b border-[var(--border-hairline)] pb-2 last:border-b-0"
+                      >
+                        <div className="min-w-0 flex-1">
+                          {entry ? (
+                            <>
+                              <span className="font-semibold text-[var(--text-main)]">
+                                {entry.title}
+                              </span>{' '}
+                              — {entry.authors.join(', ')} ({entry.year}), {entry.publisher}
+                            </>
+                          ) : (
+                            <span className="font-mono">{id}</span>
+                          )}
+                        </div>
+                        {refPdfUrl && (
+                          <a
+                            href={refPdfUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-2 py-0.5 text-[11px] font-medium text-[var(--accent-os)] transition-colors hover:border-[var(--accent-os)]/50 hover:bg-[var(--bg-surface)]"
+                          >
+                            <span>Mở PDF</span>
+                            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                          </a>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             )}
