@@ -1,9 +1,12 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { getLessonBySlug } from '@/content-runtime';
+import ctdsReviewGuideJson from '@/data/ctds-review-guide.json';
 import type { SyncSafeStorage } from '@/utils/safeStorage';
 import { CtdsReviewWorkspace } from './CtdsReviewWorkspace';
 import { CTDS_REVIEW_COURSE_CONFIG } from './reviewCourses';
+import { buildReviewLessonHref } from './reviewLinks';
 import {
   createEmptyReviewProgress,
   loadReviewProgress,
@@ -75,7 +78,9 @@ const MOCK_REVIEW_DATA: CourseReviewGuideData = {
       examples: ['Mọi nhóm con của nhóm abel đều chuẩn tắc.'],
       counterExamples: ['$\\langle (12) \\rangle$ không chuẩn tắc trong $S_3$.'],
       sourceRef: 'Chương 4, mục 4.1',
-      chapterSlug: '04-nhom-con-chuan-tac-nhom-thuong',
+      chapterSlug: 'nhom-con-chuan-tac-nhom-thuong',
+      lessonSlug: 'phep-lien-hop-va-tieu-chuan-chuan-tac',
+      anchorId: 'thm-c4-b1-tieu-chuan-tuong-duong',
     },
   ],
   proofs: [
@@ -101,7 +106,9 @@ const MOCK_REVIEW_DATA: CourseReviewGuideData = {
       ],
       fullProof: 'Phân hoạch $G$ thành $[G:H]$ lớp kề trái rời nhau, mỗi lớp có $|H|$ phần tử.',
       keyWarning: 'Đảo của định lý Lagrange không đúng (ví dụ $A_4$ không có nhóm con cấp $6$).',
-      chapterSlug: '03-lop-ke-va-dinh-ly-lagrange',
+      chapterSlug: 'lop-ke-va-dinh-ly-lagrange',
+      lessonSlug: 'dinh-ly-lagrange-va-ung-dung-so-hoc',
+      anchorId: 'thm-c3-b2-lagrange',
     },
   ],
   exercises: [
@@ -309,5 +316,69 @@ describe('CtdsReviewWorkspace', () => {
     // Xác minh đã lưu xuống localStorage
     const persisted = loadReviewProgress(CTDS_REVIEW_COURSE_CONFIG.storageKey);
     expect(persisted.masteredProofIds).toContain('proof-lagrange');
+  });
+
+  it('gắn đúng đường dẫn sâu tới bài giảng và anchorId ở Tab Khái niệm và Tab Chứng minh', () => {
+    render(
+      <MemoryRouter>
+        <CtdsReviewWorkspace course={CTDS_REVIEW_COURSE_CONFIG} initialData={MOCK_REVIEW_DATA} />
+      </MemoryRouter>,
+    );
+
+    const conceptLink = screen.getByTestId('concept-lesson-link-c-normal');
+    expect(conceptLink).toHaveAttribute(
+      'href',
+      '/mon-hoc/cau-truc-dai-so/nhom-con-chuan-tac-nhom-thuong/phep-lien-hop-va-tieu-chuan-chuan-tac#thm-c4-b1-tieu-chuan-tuong-duong',
+    );
+    expect(conceptLink).toHaveTextContent('Mở bài giảng');
+
+    fireEvent.click(screen.getByRole('tab', { name: /Khung Chứng minh/i }));
+    const proofLink = screen.getByTestId('proof-lesson-link-proof-lagrange');
+    expect(proofLink).toHaveAttribute(
+      'href',
+      '/mon-hoc/cau-truc-dai-so/lop-ke-va-dinh-ly-lagrange/dinh-ly-lagrange-va-ung-dung-so-hoc#thm-c3-b2-lagrange',
+    );
+  });
+});
+
+describe('reviewLinks & ctds-review-guide deep links', () => {
+  it('tạo đúng URL bài giảng kèm anchorId, chuẩn hóa tiền tố số và fallback về chương khi thiếu lessonSlug', () => {
+    expect(
+      buildReviewLessonHref('cau-truc-dai-so', {
+        chapterSlug: '01-nhom-va-cac-vi-du-co-ban',
+        lessonSlug: '01-nua-nhom-vi-nhom-va-tien-de-nhom',
+        anchorId: 'def-c1-b1-nua-nhom-vi-nhom-nhom',
+      }),
+    ).toBe(
+      '/mon-hoc/cau-truc-dai-so/nhom-va-cac-vi-du-co-ban/nua-nhom-vi-nhom-va-tien-de-nhom#def-c1-b1-nua-nhom-vi-nhom-nhom',
+    );
+
+    expect(
+      buildReviewLessonHref('cau-truc-dai-so', {
+        chapterSlug: '04-nhom-con-chuan-tac-nhom-thuong',
+      }),
+    ).toBe('/mon-hoc/cau-truc-dai-so?chapter=nhom-con-chuan-tac-nhom-thuong');
+  });
+
+  it('mọi khái niệm và chứng minh trong ctds-review-guide.json đều trỏ tới bài học có thật trong manifest', () => {
+    const guide = ctdsReviewGuideJson as CourseReviewGuideData;
+    const targets = [...guide.concepts, ...guide.proofs];
+    expect(targets.length).toBeGreaterThan(0);
+
+    for (const item of targets) {
+      expect(item.chapterSlug).toBeTruthy();
+      expect(item.lessonSlug).toBeTruthy();
+      expect(item.anchorId).toBeTruthy();
+
+      const resolved = getLessonBySlug(
+        guide.meta.subjectSlug,
+        item.chapterSlug,
+        item.lessonSlug ?? '',
+      );
+      expect(
+        resolved,
+        `Không tìm thấy bài học cho ${item.id}: ${item.chapterSlug}/${item.lessonSlug}`,
+      ).toBeDefined();
+    }
   });
 });

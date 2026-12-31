@@ -12,11 +12,11 @@ import {
 import { type FC, useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { stripStudyGuideMarkup } from '@/features/gdh-quiz/studyGuideParser';
-import { ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { matchesVietnameseQuery } from '@/shared/lib/vietnamese';
 import { Badge, Card } from '@/shared/ui';
 import { collectReviewClozeKeys } from './reviewCloze';
+import { buildReviewLessonHref } from './reviewLinks';
 import { ReviewMathText } from './ReviewMathText';
 import type { ReviewCluster, ReviewConcept, ReviewModuleId, ReviewModuleMeta } from './types';
 
@@ -285,9 +285,8 @@ export const ConceptsTab: FC<ConceptsTabProps> = ({ subjectSlug, modules, concep
         <div className="space-y-4">
           {filteredConcepts.map((concept) => {
             const mod = moduleMap.get(concept.moduleId);
-            const chapterHref = concept.chapterSlug
-              ? `${ROUTES.subjectOverview(subjectSlug)}?chapter=${encodeURIComponent(concept.chapterSlug)}`
-              : ROUTES.subjectOverview(subjectSlug);
+            const lessonHref = buildReviewLessonHref(subjectSlug, concept);
+            const hasDirectLesson = Boolean(concept.lessonSlug?.trim());
 
             return (
               <article
@@ -313,11 +312,17 @@ export const ConceptsTab: FC<ConceptsTabProps> = ({ subjectSlug, modules, concep
                   </div>
 
                   <Link
-                    to={chapterHref}
+                    to={lessonHref}
+                    data-testid={`concept-lesson-link-${concept.id}`}
+                    title={
+                      hasDirectLesson
+                        ? `Mở trực tiếp vị trí trong bài giảng (${concept.sourceRef})`
+                        : `Mở chương bài giảng (${concept.sourceRef})`
+                    }
                     className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 py-1.5 text-xs font-semibold text-[var(--subject-accent-ink)] transition-all duration-150 hover:-translate-y-[1px] hover:border-[var(--subject-accent)] hover:bg-[var(--subject-tint)]"
                   >
                     <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Mở chương bài giảng</span>
+                    <span>{hasDirectLesson ? 'Mở bài giảng' : 'Mở chương bài giảng'}</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                 </div>

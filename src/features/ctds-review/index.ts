@@ -19,6 +19,7 @@ export {
   type ReviewCourseConfig,
 } from './reviewCourses';
 export { collectReviewClozeKeys } from './reviewCloze';
+export { buildReviewLessonHref, normalizeContentSlug } from './reviewLinks';
 export { ReviewMathText, type ReviewMathTextProps } from './ReviewMathText';
 export {
   createEmptyReviewProgress,
@@ -40,6 +41,7 @@ export {
   type ReviewExercise,
   type ReviewExerciseVerdict,
   type ReviewGuideMeta,
+  type ReviewLessonTarget,
   type ReviewModuleId,
   type ReviewModuleMeta,
   type ReviewProgressState,

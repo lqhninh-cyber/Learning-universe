@@ -250,7 +250,17 @@ export function useInPageSearch({
 
       const focusTarget = (): void => {
         if (targetEl) {
-          targetEl.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+          const targetHeight =
+            typeof targetEl.getBoundingClientRect === 'function'
+              ? targetEl.getBoundingClientRect().height
+              : 0;
+          const scrollBlock: ScrollLogicalPosition =
+            typeof window !== 'undefined' &&
+            window.innerHeight > 0 &&
+            targetHeight > window.innerHeight * 0.55
+              ? 'start'
+              : 'center';
+          targetEl.scrollIntoView?.({ behavior: 'smooth', block: scrollBlock });
           triggerFlashHighlight(targetEl, activeTimers);
           return;
         }

@@ -175,15 +175,22 @@ describe('App routing smoke test', () => {
     // Khung xem trước chương Ch.01 → Ch.03 & bung/thu gọn đầy đủ 8 chương
     expect(pldcCard).toHaveTextContent('Ch.01');
     expect(pldcCard).toHaveTextContent('Ch.03');
-    expect(within(pldcCard).queryByTestId('roadmap-drawer-phap-luat-dai-cuong')).not.toBeInTheDocument();
+    expect(
+      within(pldcCard).queryByTestId('roadmap-drawer-phap-luat-dai-cuong'),
+    ).not.toBeInTheDocument();
     fireEvent.click(within(pldcCard).getByRole('button', { name: /\+ Mở đầy đủ 8 chương/i }));
     const pldcDrawer = within(pldcCard).getByTestId('roadmap-drawer-phap-luat-dai-cuong');
     expect(pldcDrawer).toHaveTextContent('Ch.08');
     expect(pldcDrawer).toHaveTextContent('Luật Hành chính và Tố tụng hành chính');
     const ch8Link = within(pldcDrawer).getByRole('link', { name: /Ch\.08/i });
-    expect(ch8Link).toHaveAttribute('href', '/mon-hoc/phap-luat-dai-cuong/trac-nghiem?scope=part-8');
+    expect(ch8Link).toHaveAttribute(
+      'href',
+      '/mon-hoc/phap-luat-dai-cuong/trac-nghiem?scope=part-8',
+    );
     fireEvent.click(within(pldcCard).getByTestId('roadmap-toggle-phap-luat-dai-cuong'));
-    expect(within(pldcCard).queryByTestId('roadmap-drawer-phap-luat-dai-cuong')).not.toBeInTheDocument();
+    expect(
+      within(pldcCard).queryByTestId('roadmap-drawer-phap-luat-dai-cuong'),
+    ).not.toBeInTheDocument();
 
     // Quỹ đạo học tập cá nhân + Biểu đồ Radar + Mạng lưới Liên kết Tri thức
     expect(screen.getByRole('heading', { name: /Tiếp tục học tập/i })).toBeInTheDocument();
@@ -221,7 +228,11 @@ describe('App routing smoke test', () => {
     expect(screen.getByRole('link', { name: /Tiếp tục học: Bài/i })).toBeInTheDocument();
     expect(screen.getByTestId('pathway-bezier-connectors')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Đọc giáo trình PDF/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /^Ôn tập$/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Đề thi$/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Ôn tập cuối kỳ$/i })).toHaveAttribute(
+      'href',
+      '/mon-hoc/cau-truc-dai-so/on-tap',
+    );
     expect(screen.queryByText(/Ngân hàng Đề thi & Lời giải/i)).not.toBeInTheDocument();
   });
 

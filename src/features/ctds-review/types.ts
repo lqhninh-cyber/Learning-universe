@@ -32,7 +32,13 @@ export interface ReviewGuideMeta {
   readonly modules: readonly ReviewModuleMeta[];
 }
 
-export interface ReviewConcept {
+export interface ReviewLessonTarget {
+  readonly chapterSlug: string;
+  readonly lessonSlug?: string;
+  readonly anchorId?: string;
+}
+
+export interface ReviewConcept extends ReviewLessonTarget {
   readonly id: string;
   readonly moduleId: ReviewModuleId;
   readonly title: string;
@@ -42,7 +48,6 @@ export interface ReviewConcept {
   readonly examples: readonly string[];
   readonly counterExamples: readonly string[];
   readonly sourceRef: string;
-  readonly chapterSlug: string;
 }
 
 export interface ReviewProofStep {
@@ -52,7 +57,7 @@ export interface ReviewProofStep {
   readonly detail: string;
 }
 
-export interface ReviewProof {
+export interface ReviewProof extends ReviewLessonTarget {
   readonly id: string;
   readonly moduleId: ReviewModuleId;
   readonly title: string;
@@ -61,7 +66,6 @@ export interface ReviewProof {
   readonly steps: readonly ReviewProofStep[];
   readonly fullProof: string;
   readonly keyWarning: string;
-  readonly chapterSlug: string;
 }
 
 export interface ReviewExercise {

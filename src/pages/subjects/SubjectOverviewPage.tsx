@@ -133,20 +133,29 @@ export function SubjectOverviewPage() {
       cancelled = true;
     };
   }, [activePedagogyTab, pedagogyCaseStudies, subject?.id]);
+  const matchChapterByQuery = (raw: string) => {
+    if (!subject) return undefined;
+    const normalized = raw.trim().replace(/^\d+-/, '');
+    return subject.chapters.find(
+      (ch) =>
+        ch.slug === raw ||
+        ch.slug === normalized ||
+        ch.id === raw ||
+        ch.id === normalized ||
+        String(ch.number) === raw,
+    );
+  };
+
   const [chapterFocus, setChapterFocus] = useState<ChapterFocusRequest | null>(() => {
     if (!urlChapter || !subject) return null;
-    const matched = subject.chapters.find(
-      (ch) => ch.slug === urlChapter || ch.id === urlChapter || String(ch.number) === urlChapter,
-    );
+    const matched = matchChapterByQuery(urlChapter);
     return matched ? { chapterIds: [matched.id], nonce: 1 } : null;
   });
   const [prevUrlChapter, setPrevUrlChapter] = useState<string | null>(urlChapter);
   if (urlChapter !== prevUrlChapter) {
     setPrevUrlChapter(urlChapter);
     if (urlChapter && subject) {
-      const matched = subject.chapters.find(
-        (ch) => ch.slug === urlChapter || ch.id === urlChapter || String(ch.number) === urlChapter,
-      );
+      const matched = matchChapterByQuery(urlChapter);
       if (matched) {
         setActiveTab('roadmap');
         setChapterFocus((prev) => ({ chapterIds: [matched.id], nonce: (prev?.nonce ?? 0) + 1 }));

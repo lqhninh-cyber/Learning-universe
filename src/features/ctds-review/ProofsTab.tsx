@@ -13,9 +13,9 @@ import {
 } from 'lucide-react';
 import { type FC, useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { Badge, Card } from '@/shared/ui';
+import { buildReviewLessonHref } from './reviewLinks';
 import { ReviewMathText } from './ReviewMathText';
 import type { ReviewCluster, ReviewModuleId, ReviewModuleMeta, ReviewProof } from './types';
 
@@ -166,9 +166,8 @@ export const ProofsTab: FC<ProofsTabProps> = ({
             const allRevealed =
               proof.steps.length > 0 && revealedSteps.length >= proof.steps.length;
             const isFullOpen = openFullProofIds.has(proof.id);
-            const chapterHref = proof.chapterSlug
-              ? `${ROUTES.subjectOverview(subjectSlug)}?chapter=${encodeURIComponent(proof.chapterSlug)}`
-              : ROUTES.subjectOverview(subjectSlug);
+            const lessonHref = buildReviewLessonHref(subjectSlug, proof);
+            const hasDirectLesson = Boolean(proof.lessonSlug?.trim());
 
             return (
               <article
@@ -219,11 +218,17 @@ export const ProofsTab: FC<ProofsTabProps> = ({
                     </button>
 
                     <Link
-                      to={chapterHref}
+                      to={lessonHref}
+                      data-testid={`proof-lesson-link-${proof.id}`}
+                      title={
+                        hasDirectLesson
+                          ? `Mở trực tiếp vị trí ${proof.theoremRef} trong bài giảng`
+                          : `Mở chương bài giảng (${proof.theoremRef})`
+                      }
                       className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 py-2 text-xs font-semibold text-[var(--subject-accent-ink)] transition-colors hover:border-[var(--subject-accent)] hover:bg-[var(--subject-tint)]"
                     >
                       <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Bài giảng</span>
+                      <span>{hasDirectLesson ? 'Mở bài giảng' : 'Bài giảng'}</span>
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
                   </div>
