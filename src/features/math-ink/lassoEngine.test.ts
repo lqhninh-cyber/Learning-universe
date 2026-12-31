@@ -17,7 +17,11 @@ const SQUARE_LASSO = [
   { x: 100, y: 200 },
 ] as const;
 
-function makeStroke(id: string, pts: readonly { x: number; y: number }[], color = '#111827'): InkStroke {
+function makeStroke(
+  id: string,
+  pts: readonly { x: number; y: number }[],
+  color = '#111827',
+): InkStroke {
   return {
     id,
     penKind: 'ballpoint',

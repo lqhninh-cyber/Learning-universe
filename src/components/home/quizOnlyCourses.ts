@@ -1,7 +1,4 @@
-import {
-  PLDC_CHAPTER_SUMMARIES,
-  type QuizCourseChapterSummary,
-} from '@/data/curriculumMetadata';
+import { PLDC_CHAPTER_SUMMARIES, type QuizCourseChapterSummary } from '@/data/curriculumMetadata';
 import { PLDC_COURSE_CONFIG } from '@/features/gdh-quiz/quizCourses';
 import { ROUTES } from '@/shared/config/routes';
 import { matchesVietnameseQuery } from '@/shared/lib/vietnamese';

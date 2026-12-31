@@ -1,10 +1,6 @@
 import { putAsset } from './inkAssetDb';
 import { createInitialPdfBackground } from './pdfSliceEngine';
-import {
-  PAGE_DIMENSIONS,
-  type InkPdfBackground,
-  type PdfLayoutMode,
-} from './types';
+import { PAGE_DIMENSIONS, type InkPdfBackground, type PdfLayoutMode } from './types';
 
 export const PDF_MAX_RENDER_EDGE_PX = 2400;
 export const PDF_WEBP_QUALITY = 0.88;

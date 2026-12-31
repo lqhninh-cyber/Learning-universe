@@ -41,8 +41,24 @@ describe('geoDynamicMarks — Vá lỗi H đè A, Tiếp tuyến, Khóa R & Ký 
     expect(shouldCreatePerpendicularFootPoint(outsidePt, o, a)).toBe(true);
 
     const objs: GeoObject[] = [
-      { id: 'O', kind: 'geo-point', pointMode: 'free', x: 200, y: 200, label: 'O', color: '#1D4ED8' },
-      { id: 'A', kind: 'geo-point', pointMode: 'free', x: 300, y: 200, label: 'A', color: '#1D4ED8' },
+      {
+        id: 'O',
+        kind: 'geo-point',
+        pointMode: 'free',
+        x: 200,
+        y: 200,
+        label: 'O',
+        color: '#1D4ED8',
+      },
+      {
+        id: 'A',
+        kind: 'geo-point',
+        pointMode: 'free',
+        x: 300,
+        y: 200,
+        label: 'A',
+        color: '#1D4ED8',
+      },
       {
         id: 'OA',
         kind: 'geo-line',
@@ -80,8 +96,24 @@ describe('geoDynamicMarks — Vá lỗi H đè A, Tiếp tuyến, Khóa R & Ký 
 
   it('điểm trượt on-circle và khóa bán kính Khóa R / Shift luôn giữ nguyên tuyệt đối bán kính R', () => {
     const baseCircle: GeoObject[] = [
-      { id: 'O', kind: 'geo-point', pointMode: 'free', x: 150, y: 150, label: 'O', color: '#1D4ED8' },
-      { id: 'A', kind: 'geo-point', pointMode: 'free', x: 250, y: 150, label: 'A', color: '#1D4ED8' },
+      {
+        id: 'O',
+        kind: 'geo-point',
+        pointMode: 'free',
+        x: 150,
+        y: 150,
+        label: 'O',
+        color: '#1D4ED8',
+      },
+      {
+        id: 'A',
+        kind: 'geo-point',
+        pointMode: 'free',
+        x: 250,
+        y: 150,
+        label: 'A',
+        color: '#1D4ED8',
+      },
       {
         id: 'C1',
         kind: 'geo-conic',
@@ -145,7 +177,8 @@ describe('geoDynamicMarks — Vá lỗi H đè A, Tiếp tuyến, Khóa R & Ký 
     expect(onSol.mode).toBe('on-circle');
     if (onSol.mode === 'on-circle') {
       // Tiếp tuyến vuông góc với bán kính OP (OP nằm ngang -> tiếp tuyến thẳng đứng)
-      const dot = onSol.branch.dir.x * onSol.branch.radDir.x + onSol.branch.dir.y * onSol.branch.radDir.y;
+      const dot =
+        onSol.branch.dir.x * onSol.branch.radDir.x + onSol.branch.dir.y * onSol.branch.radDir.y;
       expect(Math.abs(dot)).toBeLessThan(1e-6);
     }
 
@@ -167,9 +200,33 @@ describe('geoDynamicMarks — Vá lỗi H đè A, Tiếp tuyến, Khóa R & Ký 
 
     // Kiểm tra evaluateGeoScene cập nhật động cả 2 tiếp điểm tangent-touch T1, T2
     const objs: GeoObject[] = [
-      { id: 'O', kind: 'geo-point', pointMode: 'free', x: 100, y: 100, label: 'O', color: '#111827' },
-      { id: 'R', kind: 'geo-point', pointMode: 'free', x: 150, y: 100, label: 'R', color: '#111827' },
-      { id: 'P', kind: 'geo-point', pointMode: 'free', x: 200, y: 100, label: 'P', color: '#111827' },
+      {
+        id: 'O',
+        kind: 'geo-point',
+        pointMode: 'free',
+        x: 100,
+        y: 100,
+        label: 'O',
+        color: '#111827',
+      },
+      {
+        id: 'R',
+        kind: 'geo-point',
+        pointMode: 'free',
+        x: 150,
+        y: 100,
+        label: 'R',
+        color: '#111827',
+      },
+      {
+        id: 'P',
+        kind: 'geo-point',
+        pointMode: 'free',
+        x: 200,
+        y: 100,
+        label: 'P',
+        color: '#111827',
+      },
       {
         id: 'C',
         kind: 'geo-conic',
@@ -211,7 +268,11 @@ describe('geoDynamicMarks — Vá lỗi H đè A, Tiếp tuyến, Khóa R & Ký 
   });
 
   it('góc động tự động chuyển sang ô vuông góc vuông tại 90° ± 0.5° và tính chính xác góc nhọn/tù', () => {
-    const rightExact = computeDynamicAngleGeometry({ x: 100, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 100 });
+    const rightExact = computeDynamicAngleGeometry(
+      { x: 100, y: 0 },
+      { x: 0, y: 0 },
+      { x: 0, y: 100 },
+    );
     expect(rightExact).not.toBeNull();
     expect(rightExact?.angleDeg).toBeCloseTo(90, 4);
     expect(rightExact?.isRightAngle).toBe(true);

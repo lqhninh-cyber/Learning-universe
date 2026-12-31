@@ -52,11 +52,7 @@ function boxesOverlap(a: SelectionBoundingBox, b: SelectionBoundingBox): boolean
 /**
  * Thuật toán Ray-Casting kiểm tra điểm `(x, y)` có nằm trong đa giác khép kín `polygon` không.
  */
-export function isPointInsidePolygon(
-  x: number,
-  y: number,
-  polygon: readonly Point2D[],
-): boolean {
+export function isPointInsidePolygon(x: number, y: number, polygon: readonly Point2D[]): boolean {
   if (polygon.length < 3) return false;
   let inside = false;
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i, i += 1) {
@@ -65,7 +61,7 @@ export function isPointInsidePolygon(
     const xj = polygon[j]!.x;
     const yj = polygon[j]!.y;
 
-    const crossesY = (yi > y) !== (yj > y);
+    const crossesY = yi > y !== yj > y;
     if (!crossesY) continue;
 
     const intersectX = ((xj - xi) * (y - yi)) / (yj - yi) + xi;
@@ -173,13 +169,11 @@ export function translateStrokes(
 ): InkStroke[] {
   return strokes.map((st) => ({
     ...st,
-    points: st.points.map(
-      (p): InkPoint => ({
-        ...p,
-        x: p.x + dx,
-        y: p.y + dy,
-      }),
-    ),
+    points: st.points.map((p): InkPoint => ({
+      ...p,
+      x: p.x + dx,
+      y: p.y + dy,
+    })),
   }));
 }
 
@@ -222,13 +216,11 @@ export function duplicateStrokes(
   return strokes.map((st, idx) => ({
     ...st,
     id: createId ? createId(st.id, idx) : `${st.id}-dup-${stamp}-${idx}`,
-    points: st.points.map(
-      (p): InkPoint => ({
-        ...p,
-        x: p.x + offset.x,
-        y: p.y + offset.y,
-      }),
-    ),
+    points: st.points.map((p): InkPoint => ({
+      ...p,
+      x: p.x + offset.x,
+      y: p.y + offset.y,
+    })),
   }));
 }
 

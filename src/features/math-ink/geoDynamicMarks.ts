@@ -510,7 +510,8 @@ export function renderDynamicAngleOnCanvas(
   }
 
   const textToShow =
-    opts.label?.trim() || (opts.showDegrees !== false ? formatAngleDegreesLabel(geom.angleDeg) : '');
+    opts.label?.trim() ||
+    (opts.showDegrees !== false ? formatAngleDegreesLabel(geom.angleDeg) : '');
   if (textToShow) {
     const labelDist = geom.isRightAngle ? 30 : 28 + (arcCount - 1) * 5 + 8;
     const lx = geom.vertex.x + geom.bisectorDir.x * labelDist;
@@ -754,10 +755,7 @@ function rectsOverlap(a: LabelRect, b: LabelRect, pad: number = 3): boolean {
 
 function rectIntersectionArea(a: LabelRect, b: LabelRect, pad: number = 3): number {
   const ox = Math.max(0, Math.min(a.x + a.width + pad, b.x + b.width + pad) - Math.max(a.x, b.x));
-  const oy = Math.max(
-    0,
-    Math.min(a.y + a.height + pad, b.y + b.height + pad) - Math.max(a.y, b.y),
-  );
+  const oy = Math.max(0, Math.min(a.y + a.height + pad, b.y + b.height + pad) - Math.max(a.y, b.y));
   return ox * oy;
 }
 

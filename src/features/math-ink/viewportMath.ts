@@ -45,11 +45,7 @@ export function clampZoomValue(
 /**
  * Chuẩn hóa `WheelEvent.deltaY` theo `deltaMode` (0 = pixel, 1 = line, 2 = page).
  */
-export function normalizeWheelDeltaY(
-  deltaY: number,
-  deltaMode = 0,
-  pageHeight = 800,
-): number {
+export function normalizeWheelDeltaY(deltaY: number, deltaMode = 0, pageHeight = 800): number {
   if (!Number.isFinite(deltaY)) return 0;
   if (deltaMode === 1) return deltaY * 16;
   if (deltaMode === 2) return deltaY * Math.max(100, pageHeight);

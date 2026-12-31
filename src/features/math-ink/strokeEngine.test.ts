@@ -181,7 +181,12 @@ describe('strokeEngine', () => {
     it('tuân thủ chính xác ngưỡng khoảng cách <= eraserRadius + strokeWidth / 2 và lọc nhanh AABB', () => {
       // strokeWidth/2 = 2, eraserRadius = 10 => threshold = 12
       expect(
-        doesEraserSegmentHitStroke(strokeHorizontal, { x: 120, y: 111.5 }, { x: 180, y: 111.5 }, 10),
+        doesEraserSegmentHitStroke(
+          strokeHorizontal,
+          { x: 120, y: 111.5 },
+          { x: 180, y: 111.5 },
+          10,
+        ),
       ).toBe(true);
       expect(
         doesEraserSegmentHitStroke(strokeHorizontal, { x: 120, y: 113 }, { x: 180, y: 113 }, 10),
