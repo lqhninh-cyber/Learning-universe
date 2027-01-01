@@ -1,27 +1,21 @@
 import { parseStudyGuideText } from '@/features/gdh-quiz/studyGuideParser';
 
-export function splitReviewParagraphs(text: string): readonly string[] {
-  if (!text) return [];
-  return text.split(/\r?\n\r?\n/);
-}
-
 /**
- * Thu thập danh sách khóa từ khóa `{{...}}` khớp 100% với khóa sinh bởi `ReviewMathText`.
+ * Thu thập danh sách khóa từ khóa `{{...}}` theo đúng thứ tự xuất hiện trong chuỗi `text`,
+ * khớp 100% với bộ đếm tuần tự `${keyPrefix}:k${idx}` của `ReviewMathText`.
  */
 export function collectReviewClozeKeys(text: string, keyPrefix: string): readonly string[] {
-  const paragraphs = splitReviewParagraphs(text);
+  if (!text || !text.includes('{{')) return [];
+  const tokens = parseStudyGuideText(text);
   const keys: string[] = [];
+  let keywordIdx = 0;
 
-  paragraphs.forEach((paragraph, pIdx) => {
-    const tokens = parseStudyGuideText(paragraph);
-    let keywordIdx = 0;
-    for (const token of tokens) {
-      if (token.type === 'keyword') {
-        keys.push(`${keyPrefix}:p${pIdx}:k${keywordIdx}`);
-        keywordIdx += 1;
-      }
+  for (const token of tokens) {
+    if (token.type === 'keyword') {
+      keys.push(`${keyPrefix}:k${keywordIdx}`);
+      keywordIdx += 1;
     }
-  });
+  }
 
   return keys;
 }

@@ -369,6 +369,231 @@ export const MATH1301_MOCK_EXAM_2: ExamPaper = {
   ],
 };
 
+export const MATH1301_MOCK_EXAM_3: ExamPaper = {
+  id: 'ctds-mock-03',
+  year: 'Đề ôn tập tự biên soạn',
+  semester: 'Đề ôn tập số 3 (Nhóm & Vành)',
+  allowedMaterials: 'Không dùng tài liệu',
+  durationMinutes: 90,
+  questionPrefix: 'Câu',
+  title: 'Đề ôn tập số 3 (Tổng hợp Nhóm & Vành) — Cấu trúc Đại số',
+  description:
+    'Đề tổng hợp toàn bộ giới hạn thi theo quy ước giáo trình thầy Huỳnh Việt Khánh (90 phút · 3.0đ – 3.5đ – 3.5đ): kiểm tra nhóm, nhóm cyclic $\\mathbb{Z}/12\\mathbb{Z}$ và $U(8)$, Định lý đẳng cấu 1 nhóm, vành con vs iđêan hai phía trên $M_2(\\mathbb{R})$ và nhận diện vành thương $\\mathbb{R}[x]/(x^2 + 1) \\cong \\mathbb{C}$.',
+  isMockExam: true,
+  mockBannerLabel: 'ĐỀ BIÊN SOẠN ÔN TẬP (TỔNG HỢP NHÓM & VÀNH)',
+  sheetHeader: {
+    leftLines: [
+      'TÀI LIỆU ÔN TẬP NỘI BỘ',
+      'HỌC PHẦN: CẤU TRÚC ĐẠI SỐ',
+      'Đề biên soạn số 3 (Nhóm & Vành)',
+      '(Gồm có 1 trang)',
+    ],
+    rightTitle: 'ĐỀ ÔN TẬP MÔ PHỎNG THI KẾT THÚC HỌC PHẦN',
+    rightSubtitle: 'Tên HP: ĐẠI SỐ',
+    metaRows: [
+      'Cấu trúc mô phỏng: 3 câu (3.0đ – 3.5đ – 3.5đ)',
+      'Phạm vi: Nhóm, Đồng cấu nhóm, Vành, Iđêan & Vành thương',
+      'Thời gian làm bài gợi ý: 90 phút (Không dùng tài liệu)',
+    ],
+  },
+  endMarker: '— HẾT —',
+  sheetNotesHeading: 'Ghi chú:',
+  sheetNotes: MATH1301_SHEET_NOTES,
+  problems: [
+    {
+      id: 'ctds-mock-03-c1',
+      number: 1,
+      points: 3.0,
+      labelPrefix: 'Câu',
+      sheetHeading: 'Câu 1. (3,0 điểm)',
+      partDelimiter: ')',
+      solutionRubric: 'Ý a: 1.0 điểm · Ý b: 1.0 điểm · Ý c: 1.0 điểm.',
+      parts: [
+        {
+          label: 'a',
+          statement:
+            'Đặt $G = \\mathbb{R} \\setminus \\{-1\\}$ cùng phép toán $a * b = a + b + ab$. Chứng minh $(G, *)$ là một nhóm giao hoán.',
+          solution:
+            '- **Tính đóng:** Với mọi $a, b \\in G$, ta có $a + 1 \\neq 0$ và $b + 1 \\neq 0$, suy ra $(a * b) + 1 = (a + 1)(b + 1) \\neq 0 \\implies a * b \\neq -1$, tức $a * b \\in G$ (và $0 \\in G \\implies G \\neq \\emptyset$).\n- **Kết hợp & giao hoán:** $a * b = b * a$, và $(a * b) * c = a + b + c + ab + bc + ca + abc = a * (b * c)$.\n- **Đơn vị & nghịch đảo:** Đơn vị $e = 0 \\in G$ vì $a * 0 = 0 * a = a$. Với mỗi $a \\in G$, đặt $b = -\\frac{a}{1 + a} \\in \\mathbb{R}$; vì $b = -1 \\implies a = 1 + a$ (vô lý) nên $b \\in G$, thỏa $a * b = b * a = 0$. Vậy $(G, *)$ là nhóm giao hoán.',
+        },
+        {
+          label: 'b',
+          statement:
+            'Liệt kê tất cả các nhóm con của nhóm cyclic $(\\mathbb{Z}/12\\mathbb{Z}, +)$ và chỉ rõ toàn bộ các phần tử sinh của $(\\mathbb{Z}/12\\mathbb{Z}, +)$.',
+          solution:
+            'Các ước dương của $12$ là $1, 2, 3, 4, 6, 12$, ứng với $6$ nhóm con duy nhất: $\\langle [0]_{12} \\rangle$ (cấp $1$), $\\langle [6]_{12} \\rangle$ (cấp $2$), $\\langle [4]_{12} \\rangle$ (cấp $3$), $\\langle [3]_{12} \\rangle$ (cấp $4$), $\\langle [2]_{12} \\rangle$ (cấp $6$) và $\\mathbb{Z}/12\\mathbb{Z}$ (cấp $12$).\n\nCác phần tử sinh của $\\mathbb{Z}/12\\mathbb{Z}$ là các lớp $[k]_{12}$ thỏa $\\gcd(k, 12) = 1$, gồm $4$ phần tử: $[1]_{12}, [5]_{12}, [7]_{12}, [11]_{12}$.',
+        },
+        {
+          label: 'c',
+          statement:
+            'Chứng minh nhóm nhân $U(8) = \\{[1]_8, [3]_8, [5]_8, [7]_8\\}$ giao hoán nhưng không phải là nhóm cyclic.',
+          solution:
+            'Phép nhân môđulô $8$ giao hoán nên $U(8)$ là nhóm giao hoán cấp $4$. Tính bình phương từng phần tử:\n$$\n[3]_8^2 = [9]_8 = [1]_8, \\quad [5]_8^2 = [25]_8 = [1]_8, \\quad [7]_8^2 = [49]_8 = [1]_8.\n$$\nMọi phần tử của $U(8)$ đều có cấp $1$ hoặc $2$ (không có phần tử cấp $4$), nên $U(8)$ **không phải** nhóm cyclic.',
+        },
+      ],
+    },
+    {
+      id: 'ctds-mock-03-c2',
+      number: 2,
+      points: 3.5,
+      labelPrefix: 'Câu',
+      sheetHeading: 'Câu 2. (3,5 điểm)',
+      partDelimiter: ')',
+      solutionRubric: 'Ý a: 1.75 điểm · Ý b: 1.75 điểm.',
+      parts: [
+        {
+          label: 'a',
+          statement:
+            'Trên nhóm cộng $\\mathbb{Z} \\times \\mathbb{Z}$, xét nhóm con đường chéo $\\Delta = \\{(k, k) \\mid k \\in \\mathbb{Z}\\}$. Dùng Định lý đẳng cấu thứ nhất chứng minh $(\\mathbb{Z} \\times \\mathbb{Z}) / \\Delta \\cong \\mathbb{Z}$.',
+          solution:
+            'Xét ánh xạ $\\varphi: \\mathbb{Z} \\times \\mathbb{Z} \\to \\mathbb{Z}$ định bởi $\\varphi(x, y) = x - y$.\n- **Đồng cấu:** $\\varphi((x_1, y_1) + (x_2, y_2)) = (x_1 + x_2) - (y_1 + y_2) = (x_1 - y_1) + (x_2 - y_2) = \\varphi(x_1, y_1) + \\varphi(x_2, y_2)$.\n- **Toàn ánh:** Với mọi $n \\in \\mathbb{Z}$, $\\varphi(n, 0) = n$, nên $\\operatorname{im}\\varphi = \\mathbb{Z}$.\n- **Hạt nhân:** $\\ker\\varphi = \\{(x, y) \\in \\mathbb{Z} \\times \\mathbb{Z} \\mid x - y = 0\\} = \\Delta$.\n\nTheo Định lý đẳng cấu thứ nhất cho nhóm, $(\\mathbb{Z} \\times \\mathbb{Z}) / \\Delta \\cong \\mathbb{Z}$.',
+        },
+        {
+          label: 'b',
+          statement:
+            'Trong vành ma trận $M_2(\\mathbb{R})$, xét tập $T = \\left\\{\\begin{pmatrix} a & b \\\\ 0 & c \\end{pmatrix} \\,\\middle|\\, a, b, c \\in \\mathbb{R}\\right\\}$. Chứng minh $T$ là vành con có đơn vị $I_2$ của $M_2(\\mathbb{R})$, nhưng không là iđêan trái cũng không là iđêan phải của $M_2(\\mathbb{R})$.',
+          solution:
+            '- **Vành con:** $I_2 \\in T$ nên $T \\neq \\emptyset$. Với mọi $A = \\begin{pmatrix} a_1 & b_1 \\\\ 0 & c_1 \\end{pmatrix}, B = \\begin{pmatrix} a_2 & b_2 \\\\ 0 & c_2 \\end{pmatrix} \\in T$, cả $A - B$ lẫn tích $AB = \\begin{pmatrix} a_1 a_2 & a_1 b_2 + b_1 c_2 \\\\ 0 & c_1 c_2 \\end{pmatrix}$ đều có phần tử vị trí $(2, 1)$ bằng $0$, nên thuộc $T$. Vậy $T$ là vành con của $M_2(\\mathbb{R})$.\n- **Không là iđêan trái hay phải:** Chọn $E_{21} = \\begin{pmatrix} 0 & 0 \\\\ 1 & 0 \\end{pmatrix} \\in M_2(\\mathbb{R})$ và $I_2 \\in T$. Ta có $E_{21} I_2 = E_{21} \\notin T$ và $I_2 E_{21} = E_{21} \\notin T$. Do đó $T$ không hấp thụ nhân từ bên trái lẫn bên phải.',
+        },
+      ],
+    },
+    {
+      id: 'ctds-mock-03-c3',
+      number: 3,
+      points: 3.5,
+      labelPrefix: 'Câu',
+      sheetHeading: 'Câu 3. (3,5 điểm)',
+      partDelimiter: ')',
+      solutionRubric: 'Ý a: 2.0 điểm · Ý b: 1.5 điểm.',
+      parts: [
+        {
+          label: 'a',
+          statement:
+            'Cho $f: R \\to S$ là một đồng cấu vành. Chứng minh rằng ánh xạ $\\tilde{f}: R / \\ker f \\to \\operatorname{im} f$ định bởi $\\tilde{f}(a + \\ker f) = f(a)$ xác định tốt và là một đẳng cấu vành.',
+          solution:
+            'Vì $\\ker f$ là iđêan hai phía của $R$ và $\\operatorname{im} f$ là vành con của $S$, vành thương $R / \\ker f$ tồn tại.\n- **Xác định tốt & đơn ánh:** Với mọi $a, b \\in R$: $a + \\ker f = b + \\ker f \\iff a - b \\in \\ker f \\iff f(a - b) = 0_S \\iff f(a) = f(b)$. Chiều $(\\Rightarrow)$ cho tính xác định tốt; chiều $(\\Leftarrow)$ cho tính đơn ánh.\n- **Đồng cấu vành:** $\\tilde{f}((a + \\ker f) + (b + \\ker f)) = f(a + b) = f(a) + f(b) = \\tilde{f}(a + \\ker f) + \\tilde{f}(b + \\ker f)$ và $\\tilde{f}((a + \\ker f)(b + \\ker f)) = f(ab) = f(a)f(b) = \\tilde{f}(a + \\ker f)\\tilde{f}(b + \\ker f)$.\n- **Toàn ánh:** Mọi $y \\in \\operatorname{im} f$ đều có dạng $y = f(a) = \\tilde{f}(a + \\ker f)$. Vậy $\\tilde{f}$ là đẳng cấu vành.',
+        },
+        {
+          label: 'b',
+          statement:
+            'Áp dụng ý a, chứng minh vành thương $\\mathbb{R}[x] / (x^2 + 1)$ đẳng cấu với trường số phức $\\mathbb{C}$.',
+          solution:
+            'Xét ánh xạ thế $f: \\mathbb{R}[x] \\to \\mathbb{C}$ cho bởi $f(p(x)) = p(i)$.\n- $f$ bảo toàn phép cộng, phép nhân đa thức tại điểm $i$, nên là đồng cấu vành.\n- Với mọi $u + vi \\in \\mathbb{C}$ ($u, v \\in \\mathbb{R}$), chọn $p(x) = u + vx \\in \\mathbb{R}[x]$ có $f(p) = u + vi$, nên $\\operatorname{im} f = \\mathbb{C}$.\n- Chia Euclid $p(x) = (x^2 + 1)q(x) + (u + vx)$ ($u, v \\in \\mathbb{R}$); thay $x = i$ được $p(i) = u + vi = 0 \\iff u = v = 0 \\iff p(x) \\in (x^2 + 1)$, nên $\\ker f = (x^2 + 1)$.\n\nTheo ý a, $\\mathbb{R}[x] / (x^2 + 1) \\cong \\mathbb{C}$.',
+        },
+      ],
+    },
+  ],
+};
+
+export const MATH1301_MOCK_EXAM_4: ExamPaper = {
+  id: 'ctds-mock-04',
+  year: 'Đề ôn tập tự biên soạn',
+  semester: 'Đề ôn tập số 4 (Nhóm & Vành)',
+  allowedMaterials: 'Không dùng tài liệu',
+  durationMinutes: 90,
+  questionPrefix: 'Câu',
+  title: 'Đề ôn tập số 4 (Tổng hợp Nhóm & Vành) — Cấu trúc Đại số',
+  description:
+    'Đề nâng cao phản xạ nhận diện bẫy thi (90 phút · 3.0đ – 3.5đ – 3.5đ): tính không bắc cầu của $\\trianglelefteq$ trong $D_8$, Định lý đẳng cấu 2 nhóm trong $D_{12}$, miền nguyên với phép toán mới trên $\\mathbb{Z}$, phép toán iđêan $I + J, I \\cap J, IJ$, đồng cấu vành không bảo toàn đơn vị và đơn vị của vành thương $4\\mathbb{Z}/12\\mathbb{Z} \\cong 2\\mathbb{Z}/6\\mathbb{Z}$.',
+  isMockExam: true,
+  mockBannerLabel: 'ĐỀ BIÊN SOẠN ÔN TẬP (TỔNG HỢP NHÓM & VÀNH)',
+  sheetHeader: {
+    leftLines: [
+      'TÀI LIỆU ÔN TẬP NỘI BỘ',
+      'HỌC PHẦN: CẤU TRÚC ĐẠI SỐ',
+      'Đề biên soạn số 4 (Nhóm & Vành)',
+      '(Gồm có 1 trang)',
+    ],
+    rightTitle: 'ĐỀ ÔN TẬP MÔ PHỎNG THI KẾT THÚC HỌC PHẦN',
+    rightSubtitle: 'Tên HP: ĐẠI SỐ',
+    metaRows: [
+      'Cấu trúc mô phỏng: 3 câu (3.0đ – 3.5đ – 3.5đ)',
+      'Phạm vi: Nhóm nhị diện, Miền nguyên, Iđêan & Đẳng cấu vành',
+      'Thời gian làm bài gợi ý: 90 phút (Không dùng tài liệu)',
+    ],
+  },
+  endMarker: '— HẾT —',
+  sheetNotesHeading: 'Ghi chú:',
+  sheetNotes: MATH1301_SHEET_NOTES,
+  problems: [
+    {
+      id: 'ctds-mock-04-c1',
+      number: 1,
+      points: 3.0,
+      labelPrefix: 'Câu',
+      sheetHeading: 'Câu 1. (3,0 điểm)',
+      partDelimiter: ')',
+      solutionRubric: 'Ý a: 1.5 điểm · Ý b: 1.5 điểm.',
+      parts: [
+        {
+          label: 'a',
+          statement:
+            'Trong nhóm nhị diện $D_8 = \\langle r, s \\mid r^4 = s^2 = e,\\; srs = r^{-1} \\rangle$, đặt $H = \\langle s \\rangle$ và $K = \\langle s, r^2 \\rangle$. Chứng minh $H \\trianglelefteq K$ và $K \\trianglelefteq D_8$, nhưng $H$ không chuẩn tắc trong $D_8$.',
+          solution:
+            '- Ta có $K = \\{e, s, r^2, r^2 s\\}$ cấp $4$. Vì $s r^2 = r^{-2} s = r^2 s$ nên $K$ giao hoán, suy ra $H = \\langle s \\rangle \\trianglelefteq K$.\n- Chỉ số $[D_8 : K] = 8 / 4 = 2$, nên $K \\trianglelefteq D_8$.\n- Tuy nhiên, liên hợp $s \\in H$ bởi $r \\in D_8$ (dùng $sr^{-1} = rs$) cho $rsr^{-1} = r(rs) = r^2 s \\notin \\{e, s\\} = H$. Vậy $H$ **không** chuẩn tắc trong $D_8$.',
+        },
+        {
+          label: 'b',
+          statement:
+            'Trong $D_{12} = \\langle r, s \\mid r^6 = s^2 = e,\\; srs = r^{-1} \\rangle$, đặt $N = \\langle r^2 \\rangle$ và $H = \\langle s \\rangle$. Chứng minh $N \\trianglelefteq D_{12}$ và dùng Định lý đẳng cấu thứ hai để nhận diện nhóm thương $HN / N$.',
+          solution:
+            '- Ta có $N = \\{e, r^2, r^4\\}$. Với mọi $k$, $r^k r^{2m} r^{-k} = r^{2m} \\in N$ và $(r^k s) r^{2m} (r^k s)^{-1} = r^{-2m} \\in N$, nên $N \\trianglelefteq D_{12}$.\n- Vì $H = \\{e, s\\}$ chỉ chứa phép đối xứng trục ngoài $e$, còn $N$ chỉ gồm phép quay, nên $H \\cap N = \\{e\\}$.\n- Theo Định lý đẳng cấu thứ hai cho nhóm: $HN / N \\cong H / (H \\cap N) = H / \\{e\\} \\cong \\mathbb{Z}/2\\mathbb{Z}$.',
+        },
+      ],
+    },
+    {
+      id: 'ctds-mock-04-c2',
+      number: 2,
+      points: 3.5,
+      labelPrefix: 'Câu',
+      sheetHeading: 'Câu 2. (3,5 điểm)',
+      partDelimiter: ')',
+      solutionRubric: 'Ý a: 2.0 điểm · Ý b: 1.5 điểm.',
+      parts: [
+        {
+          label: 'a',
+          statement:
+            'Trên $\\mathbb{Z}$, định nghĩa hai phép toán $a \\oplus b = a + b - 1$ và $a \\odot b = a + b - ab$. Chứng minh $(\\mathbb{Z}, \\oplus, \\odot)$ là một miền nguyên (chỉ rõ phần tử không và phần tử đơn vị).',
+          solution:
+            '- **Nhóm cộng $(\\mathbb{Z}, \\oplus)$:** Đóng, giao hoán, kết hợp ($(a \\oplus b) \\oplus c = a + b + c - 2$), phần tử không $0_R = 1$ (vì $a \\oplus 1 = a$), phần tử đối của $a$ là $2 - a$.\n- **Phép nhân $\\odot$ & Phân phối:** Đóng, giao hoán, kết hợp ($(a \\odot b) \\odot c = a + b + c - ab - bc - ca + abc$), đơn vị nhân $1_R = 0 \\neq 1 = 0_R$ (vì $a \\odot 0 = a$). Phân phối: $a \\odot (b \\oplus c) = 2a + b + c - ab - ac - 1 = (a \\odot b) \\oplus (a \\odot c)$.\n- **Không có ước của không:** Giải $a \\odot b = 0_R = 1 \\iff a + b - ab = 1 \\iff -(a - 1)(b - 1) = 0 \\iff a = 1 = 0_R$ hoặc $b = 1 = 0_R$. Vậy $(\\mathbb{Z}, \\oplus, \\odot)$ là một miền nguyên.',
+        },
+        {
+          label: 'b',
+          statement:
+            'Trong vành $\\mathbb{Z}/12\\mathbb{Z}$, cho hai iđêan $I = \\{[0]_{12}, [4]_{12}, [8]_{12}\\}$ và $J = \\{[0]_{12}, [6]_{12}\\}$. Hãy liệt kê tường minh các phần tử của $I + J$, $I \\cap J$ và $IJ$.',
+          solution:
+            '- **Tổng $I + J$:** Cộng mọi cặp $[a]_{12} + [b]_{12}$ thu được $I + J = \\{[0]_{12}, [2]_{12}, [4]_{12}, [6]_{12}, [8]_{12}, [10]_{12}\\}$.\n- **Giao $I \\cap J$:** Chỉ có phần tử chung $[0]_{12}$, nên $I \\cap J = \\{[0]_{12}\\}$.\n- **Tích $IJ$:** Mọi tích đơn $[4u]_{12}[6v]_{12} = [24uv]_{12} = [0]_{12}$, nên mọi tổng hữu hạn của chúng đều bằng $[0]_{12}$, suy ra $IJ = \\{[0]_{12}\\}$.',
+        },
+      ],
+    },
+    {
+      id: 'ctds-mock-04-c3',
+      number: 3,
+      points: 3.5,
+      labelPrefix: 'Câu',
+      sheetHeading: 'Câu 3. (3,5 điểm)',
+      partDelimiter: ')',
+      solutionRubric: 'Ý a: 1.5 điểm · Ý b: 2.0 điểm.',
+      parts: [
+        {
+          label: 'a',
+          statement:
+            'Xét ánh xạ $\\delta: \\mathbb{Z} \\to M_2(\\mathbb{Z})$ cho bởi $\\delta(k) = \\begin{pmatrix} k & 0 \\\\ 0 & 0 \\end{pmatrix}$. Chứng minh $\\delta$ là đơn cấu vành nhưng không bảo toàn đơn vị, đồng thời chỉ ra phần tử đơn vị của vành ảnh $\\operatorname{im}\\delta$.',
+          solution:
+            'Đặt $E_{11} = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix}$ ($E_{11}^2 = E_{11}$), ta có $\\delta(k) = kE_{11}$.\n- $\\delta(k + \\ell) = (k + \\ell)E_{11} = \\delta(k) + \\delta(\\ell)$ và $\\delta(k)\\delta(\\ell) = k\\ell E_{11}^2 = k\\ell E_{11} = \\delta(k\\ell)$, nên $\\delta$ là đồng cấu vành.\n- $\\ker\\delta = \\{k \\in \\mathbb{Z} \\mid kE_{11} = 0\\} = \\{0\\}$, nên $\\delta$ là đơn cấu.\n- $\\delta(1) = E_{11} \\neq I_2$, nên $\\delta$ không bảo toàn đơn vị; tuy nhiên $E_{11}(kE_{11}) = kE_{11} = (kE_{11})E_{11}$ nên $E_{11}$ là phần tử đơn vị của $\\operatorname{im}\\delta$.',
+        },
+        {
+          label: 'b',
+          statement:
+            'Trong vành $\\mathbb{Z}$, đặt $I = 4\\mathbb{Z}$ và $J = 6\\mathbb{Z}$. Dùng Định lý đẳng cấu thứ hai cho vành chứng minh $4\\mathbb{Z} / 12\\mathbb{Z} \\cong 2\\mathbb{Z} / 6\\mathbb{Z}$ và tìm phần tử đơn vị của mỗi vành thương này.',
+          solution:
+            '- Ta có $I \\cap J = \\operatorname{lcm}(4, 6)\\mathbb{Z} = 12\\mathbb{Z}$ và $I + J = \\gcd(4, 6)\\mathbb{Z} = 2\\mathbb{Z}$ (do $2 = (-1) \\cdot 4 + 6$).\n- Theo Định lý đẳng cấu thứ hai cho vành, ánh xạ $\\Phi: 4\\mathbb{Z} / 12\\mathbb{Z} \\to 2\\mathbb{Z} / 6\\mathbb{Z}$ định bởi $\\Phi(4k + 12\\mathbb{Z}) = 4k + 6\\mathbb{Z}$ là một đẳng cấu vành.\n- Trong $4\\mathbb{Z} / 12\\mathbb{Z}$, $(4 + 12\\mathbb{Z})(4k + 12\\mathbb{Z}) = 16k + 12\\mathbb{Z} = 4k + 12\\mathbb{Z}$, nên đơn vị là $4 + 12\\mathbb{Z}$; tương ứng đơn vị của $2\\mathbb{Z} / 6\\mathbb{Z}$ là $\\Phi(4 + 12\\mathbb{Z}) = 4 + 6\\mathbb{Z}$.',
+        },
+      ],
+    },
+  ],
+};
+
 export const MATH1301_EXAM_BANK: CourseExamBank = {
   subjectSlug: 'cau-truc-dai-so',
   courseCode: 'MATH1301',
@@ -550,7 +775,60 @@ export const MATH1301_EXAM_BANK: CourseExamBank = {
           },
         ],
       },
+      {
+        id: 'ctds-check-rings',
+        title: '4. Vành, Iđêan, Vành thương & Ba định lý đẳng cấu vành',
+        badge: '4 trụ cột vành',
+        description:
+          'Bám sát quy ước giáo trình: vành không mặc định có đơn vị, đồng cấu vành không mặc định bảo toàn đơn vị.',
+        items: [
+          {
+            id: 'ctds-ring-domain',
+            title: 'Phân loại Vành, Miền nguyên, Vành chia & Trường',
+            summary:
+              'Miền nguyên bắt buộc khác $\\{0\\}$, giao hoán, có đơn vị $1_R \\neq 0_R$ và không có ước của không ($2\\mathbb{Z}$ thiếu đơn vị, $\\mathbb{R} \\times \\mathbb{R}$ có ước của không).',
+            keyFormulas: [
+              '(\\mathbb{Z}/n\\mathbb{Z})^\\times = U(n)',
+              '\\mathbb{Z}/n\\mathbb{Z} \\text{ là trường} \\iff n \\text{ nguyên tố}',
+            ],
+          },
+          {
+            id: 'ctds-ring-ideal',
+            title: 'Vành con vs Iđêan hai phía & Phép toán $I + J,\\; I \\cap J,\\; IJ$',
+            summary:
+              'Vành con chỉ cần đóng trừ và đóng nhân trong tập con; iđêan hai phía phải hấp thụ nhân từ cả hai phía ($rx, xr \\in I,\\; \\forall r \\in R$).',
+            keyFormulas: [
+              'IJ = \\left\\{\\sum_{t=1}^m i_t j_t\\right\\} \\subseteq I \\cap J \\subseteq I + J',
+            ],
+          },
+          {
+            id: 'ctds-ring-quotient',
+            title: 'Vành thương $R / I$ & Thương đa thức $F[x] / (f)$',
+            summary:
+              'Phép nhân lớp $(a + I)(b + I) = ab + I$ xác định tốt khi và chỉ khi $I \\trianglelefteq R$; trong $F[x]/(f)$, hạ bậc theo $f(\\bar{x}) = \\bar{0}$.',
+            keyFormulas: [
+              '\\mathbb{R}[x] / (x^2 + 1) \\cong \\mathbb{C}',
+              '\\mathbb{R}[x] / (x^2 - 1) \\cong \\mathbb{R} \\times \\mathbb{R}',
+            ],
+          },
+          {
+            id: 'ctds-ring-iso',
+            title: 'Đồng cấu vành & Ba định lý đẳng cấu vành',
+            summary:
+              '$f(1_R)$ là đơn vị của $\\operatorname{im} f$ (có thể khác $1_S$ như $\\delta(k) = kE_{11}$); nhận diện vành thương nhanh bằng Định lý đẳng cấu 1, 2, 3.',
+            keyFormulas: [
+              'R / \\ker f \\cong \\operatorname{im} f',
+              'I / (I \\cap J) \\cong (I + J) / J, \\quad (R / I) / (J / I) \\cong R / J',
+            ],
+          },
+        ],
+      },
     ],
   },
-  mockExams: [MATH1301_MOCK_EXAM_1, MATH1301_MOCK_EXAM_2],
+  mockExams: [
+    MATH1301_MOCK_EXAM_1,
+    MATH1301_MOCK_EXAM_2,
+    MATH1301_MOCK_EXAM_3,
+    MATH1301_MOCK_EXAM_4,
+  ],
 };

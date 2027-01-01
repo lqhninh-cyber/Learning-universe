@@ -9,6 +9,7 @@ export {
   type ExerciseVerdictFilter,
 } from './ExercisesTab';
 export { ProofsTab, type ProofsTabProps } from './ProofsTab';
+export { collectReviewClozeKeys } from './reviewCloze';
 export {
   CTDS_REVIEW_COURSE_CONFIG,
   getCachedCtdsReviewGuide,
@@ -18,7 +19,6 @@ export {
   REVIEW_COURSE_CONFIGS,
   type ReviewCourseConfig,
 } from './reviewCourses';
-export { collectReviewClozeKeys } from './reviewCloze';
 export { buildReviewLessonHref, normalizeContentSlug } from './reviewLinks';
 export { ReviewMathText, type ReviewMathTextProps } from './ReviewMathText';
 export {
@@ -48,5 +48,6 @@ export {
   type ReviewProof,
   type ReviewProofStep,
   type ReviewTrap,
+  type ReviewWorkedExample,
   type ReviewWorkspaceTab,
 } from './types';

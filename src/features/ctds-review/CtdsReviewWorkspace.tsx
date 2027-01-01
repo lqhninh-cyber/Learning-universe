@@ -3,6 +3,7 @@ import {
   BookMarked,
   CheckSquare,
   ChevronDown,
+  Compass,
   FileCheck2,
   GitCompareArrows,
   GraduationCap,
@@ -34,7 +35,12 @@ import {
   toggleProofMastered,
 } from './reviewStorage';
 import { ReviewMathText } from './ReviewMathText';
-import type { CourseReviewGuideData, ReviewProgressState, ReviewWorkspaceTab } from './types';
+import type {
+  CourseReviewGuideData,
+  ReviewModuleId,
+  ReviewProgressState,
+  ReviewWorkspaceTab,
+} from './types';
 
 export interface CtdsReviewWorkspaceProps {
   readonly course: ReviewCourseConfig;
@@ -52,6 +58,7 @@ export const CtdsReviewWorkspace: FC<CtdsReviewWorkspaceProps> = ({ course, init
   const [loadError, setLoadError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<ReviewWorkspaceTab>('concepts');
   const [conventionsOpen, setConventionsOpen] = useState(false);
+  const [moduleMapOpen, setModuleMapOpen] = useState(false);
 
   // Tiến độ học tập cục bộ (safeStorage)
   const [progress, setProgress] = useState<ReviewProgressState>(() =>
@@ -68,7 +75,9 @@ export const CtdsReviewWorkspace: FC<CtdsReviewWorkspaceProps> = ({ course, init
 
   const data = initialData ?? loadedData;
 
-  // Bộ lọc Tab 3 nâng lên cấp workspace để hỗ trợ nhảy trực tiếp từ Tab 4
+  // Bộ lọc nâng lên cấp workspace để nhảy xuyên Tab mượt mà
+  const [conceptModuleFilter, setConceptModuleFilter] = useState<'all' | ReviewModuleId>('all');
+  const [proofModuleFilter, setProofModuleFilter] = useState<'all' | ReviewModuleId>('all');
   const [exerciseModuleFilter, setExerciseModuleFilter] = useState<ExerciseModuleFilter>('all');
   const [exerciseVerdictFilter, setExerciseVerdictFilter] = useState<ExerciseVerdictFilter>('all');
   const [exerciseStatusFilter, setExerciseStatusFilter] = useState<ExerciseStatusFilter>('all');
@@ -77,6 +86,7 @@ export const CtdsReviewWorkspace: FC<CtdsReviewWorkspaceProps> = ({ course, init
   const pendingScrollRef = useRef<string | null>(null);
   const [highlightedExerciseId, setHighlightedExerciseId] = useState<string | null>(null);
   const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const tabPanelRef = useRef<HTMLDivElement | null>(null);
 
   // Nạp lazy JSON khi chưa có dữ liệu sẵn
   useEffect(() => {
@@ -173,6 +183,35 @@ export const CtdsReviewWorkspace: FC<CtdsReviewWorkspaceProps> = ({ course, init
       updateProgress((prev) => toggleExerciseChecklistItem(prev, exerciseId, itemIndex));
     },
     [updateProgress],
+  );
+
+  const handlePracticeModule = useCallback((moduleId: ReviewModuleId) => {
+    setExerciseModuleFilter(moduleId);
+    setExerciseVerdictFilter('all');
+    setExerciseStatusFilter('all');
+    setActiveTab('exercises');
+    if (tabPanelRef.current && typeof tabPanelRef.current.scrollIntoView === 'function') {
+      tabPanelRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
+
+  const handleOpenModuleTab = useCallback(
+    (targetTab: 'concepts' | 'proofs' | 'exercises', moduleId: ReviewModuleId) => {
+      if (targetTab === 'concepts') {
+        setConceptModuleFilter(moduleId);
+      } else if (targetTab === 'proofs') {
+        setProofModuleFilter(moduleId);
+      } else {
+        setExerciseModuleFilter(moduleId);
+        setExerciseVerdictFilter('all');
+        setExerciseStatusFilter('all');
+      }
+      setActiveTab(targetTab);
+      if (tabPanelRef.current && typeof tabPanelRef.current.scrollIntoView === 'function') {
+        tabPanelRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    },
+    [],
   );
 
   const handleJumpToExercise = useCallback(
@@ -296,7 +335,7 @@ export const CtdsReviewWorkspace: FC<CtdsReviewWorkspaceProps> = ({ course, init
         >
           <Link to={ROUTES.subjectExams(course.subjectSlug)}>
             <FileCheck2 className="h-4 w-4" aria-hidden="true" />
-            <span>Sang Ngân hàng Đề thi</span>
+            <span>Sang Đề thi &amp; Đề mẫu</span>
           </Link>
         </Button>
       </div>
@@ -347,7 +386,8 @@ export const CtdsReviewWorkspace: FC<CtdsReviewWorkspaceProps> = ({ course, init
                   {data.meta.courseCode}
                 </Badge>
                 <Badge variant="neutral" className="text-xs">
-                  {data.meta.modules.length} chuyên đề
+                  {data.meta.modules.length} chuyên đề · {data.concepts.length} mục lý thuyết ·{' '}
+                  {data.proofs.length} chứng minh · {data.exercises.length} bài tập
                 </Badge>
               </div>
 
@@ -408,63 +448,148 @@ export const CtdsReviewWorkspace: FC<CtdsReviewWorkspaceProps> = ({ course, init
             </div>
           </header>
 
-          {/* Accordion mặc định thu gọn: 5 quy ước bắt buộc */}
-          {data.meta.conventions.length > 0 && (
-            <section
-              aria-label="Quy ước giáo trình"
-              className="rounded-2xl border border-[var(--subject-border)] bg-[var(--bg-surface)] shadow-2xs"
-            >
-              <button
-                type="button"
-                aria-expanded={conventionsOpen}
-                onClick={() => setConventionsOpen((prev) => !prev)}
-                className="flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 rounded-2xl px-4 py-3.5 text-left transition-colors hover:bg-[var(--subject-tint)]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--subject-accent)] sm:px-5"
+          {/* Hàng 2 Accordion định hướng nhanh: 5 Quy ước giáo trình & Bản đồ 6 chuyên đề thi */}
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+            {data.meta.conventions.length > 0 && (
+              <section
+                aria-label="Quy ước giáo trình"
+                className="self-start rounded-2xl border border-[var(--subject-border)] bg-[var(--bg-surface)] shadow-2xs"
               >
-                <span className="flex items-center gap-2.5 text-sm font-bold text-[var(--subject-accent-ink)] sm:text-[15px]">
-                  <Scale className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>5 quy ước bắt buộc của Giáo trình thầy Huỳnh Việt Khánh</span>
-                </span>
-                <ChevronDown
-                  className={cn(
-                    'h-4 w-4 shrink-0 text-[var(--subject-accent-ink)] transition-transform duration-200',
-                    conventionsOpen && 'rotate-180',
-                  )}
-                  aria-hidden="true"
-                />
-              </button>
+                <button
+                  type="button"
+                  aria-expanded={conventionsOpen}
+                  onClick={() => setConventionsOpen((prev) => !prev)}
+                  className="flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 rounded-2xl px-4 py-3.5 text-left transition-colors hover:bg-[var(--subject-tint)]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--subject-accent)] sm:px-5"
+                >
+                  <span className="flex items-center gap-2.5 text-sm font-bold text-[var(--subject-accent-ink)] sm:text-[15px]">
+                    <Scale className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>5 quy ước bắt buộc của Giáo trình thầy Huỳnh Việt Khánh</span>
+                  </span>
+                  <ChevronDown
+                    className={cn(
+                      'h-4 w-4 shrink-0 text-[var(--subject-accent-ink)] transition-transform duration-200',
+                      conventionsOpen && 'rotate-180',
+                    )}
+                    aria-hidden="true"
+                  />
+                </button>
 
-              {conventionsOpen && (
-                <div className="border-t border-[var(--subject-border)] px-4 py-4 sm:px-5">
-                  <ol className="space-y-3">
-                    {data.meta.conventions.map((conv, idx) => (
-                      <li
-                        key={conv.id}
-                        className="flex items-start gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-3.5 text-sm"
-                      >
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[var(--subject-accent-solid)] font-mono text-xs font-bold text-white">
-                          {idx + 1}
-                        </span>
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <p className="font-bold text-[var(--text-main)]">
-                            <ReviewMathText inline text={conv.label} />
+                {conventionsOpen && (
+                  <div className="border-t border-[var(--subject-border)] px-4 py-4 sm:px-5">
+                    <ol className="space-y-3">
+                      {data.meta.conventions.map((conv, idx) => (
+                        <li
+                          key={conv.id}
+                          className="flex items-start gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-3.5 text-sm"
+                        >
+                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[var(--subject-accent-solid)] font-mono text-xs font-bold text-white">
+                            {idx + 1}
+                          </span>
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <p className="font-bold text-[var(--text-main)]">
+                              <ReviewMathText inline text={conv.label} />
+                            </p>
+                            <div className="leading-relaxed text-[var(--text-secondary)]">
+                              <ReviewMathText text={conv.detail} />
+                            </div>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {data.meta.modules.length > 0 && (
+              <section
+                aria-label="Bản đồ 6 chuyên đề giới hạn thi"
+                className="self-start rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-2xs"
+              >
+                <button
+                  type="button"
+                  aria-expanded={moduleMapOpen}
+                  onClick={() => setModuleMapOpen((prev) => !prev)}
+                  className="flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 rounded-2xl px-4 py-3.5 text-left transition-colors hover:bg-[var(--subject-tint)]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--subject-accent)] sm:px-5"
+                >
+                  <span className="flex items-center gap-2.5 text-sm font-bold text-[var(--text-main)] sm:text-[15px]">
+                    <Compass
+                      className="h-4 w-4 shrink-0 text-[var(--subject-accent)]"
+                      aria-hidden="true"
+                    />
+                    <span>Bản đồ 6 chuyên đề trọng tâm (G1–G3 · R1–R3)</span>
+                  </span>
+                  <ChevronDown
+                    className={cn(
+                      'h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform duration-200',
+                      moduleMapOpen && 'rotate-180',
+                    )}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {moduleMapOpen && (
+                  <div className="space-y-2.5 border-t border-[var(--border-hairline)] px-4 py-4 sm:px-5">
+                    {data.meta.modules.map((mod) => {
+                      const cCount = data.concepts.filter((c) => c.moduleId === mod.id).length;
+                      const pCount = data.proofs.filter((p) => p.moduleId === mod.id).length;
+                      const eCount = data.exercises.filter((e) => e.moduleId === mod.id).length;
+                      return (
+                        <div
+                          key={mod.id}
+                          className="space-y-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-3.5"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <span className="inline-flex items-center rounded-md bg-[var(--subject-accent-solid)] px-2 py-0.5 font-mono text-xs font-bold text-white">
+                                {mod.code}
+                              </span>
+                              <span className="text-sm font-bold text-[var(--text-main)]">
+                                <ReviewMathText inline text={mod.title} />
+                              </span>
+                            </div>
+                          </div>
+                          <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                            <ReviewMathText inline text={mod.examScope} />
                           </p>
-                          <div className="leading-relaxed text-[var(--text-secondary)]">
-                            <ReviewMathText text={conv.detail} />
+                          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenModuleTab('concepts', mod.id)}
+                              className="cursor-pointer rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--subject-accent)] hover:text-[var(--subject-accent-ink)]"
+                            >
+                              {cCount} khái niệm
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleOpenModuleTab('proofs', mod.id)}
+                              className="cursor-pointer rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--subject-accent)] hover:text-[var(--subject-accent-ink)]"
+                            >
+                              {pCount} chứng minh
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleOpenModuleTab('exercises', mod.id)}
+                              className="cursor-pointer rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--subject-accent)] hover:text-[var(--subject-accent-ink)]"
+                            >
+                              {eCount} bài tập
+                            </button>
                           </div>
                         </div>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              )}
-            </section>
-          )}
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            )}
+          </div>
 
           {/* Thanh 4 Tab chính */}
           <div
+            ref={tabPanelRef}
             role="tablist"
             aria-label="Các phân khu ôn tập cuối kỳ"
-            className="grid grid-cols-1 gap-2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1.5 sm:grid-cols-2 lg:grid-cols-4"
+            className="grid scroll-mt-20 grid-cols-1 gap-2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1.5 sm:grid-cols-2 lg:grid-cols-4"
           >
             {tabItems.map((tab) => {
               const isSelected = activeTab === tab.id;
@@ -509,6 +634,9 @@ export const CtdsReviewWorkspace: FC<CtdsReviewWorkspaceProps> = ({ course, init
                 subjectSlug={course.subjectSlug}
                 modules={data.meta.modules}
                 concepts={data.concepts}
+                externalModuleFilter={conceptModuleFilter}
+                onExternalModuleFilterChange={setConceptModuleFilter}
+                onPracticeModule={handlePracticeModule}
               />
             )}
 
@@ -519,6 +647,9 @@ export const CtdsReviewWorkspace: FC<CtdsReviewWorkspaceProps> = ({ course, init
                 proofs={data.proofs}
                 masteredProofIds={progress.masteredProofIds}
                 onToggleMastered={handleToggleMastered}
+                externalModuleFilter={proofModuleFilter}
+                onExternalModuleFilterChange={setProofModuleFilter}
+                onPracticeModule={handlePracticeModule}
               />
             )}
 

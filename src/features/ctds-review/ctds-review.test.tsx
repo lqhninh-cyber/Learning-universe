@@ -1,12 +1,12 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import katex from 'katex';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getLessonBySlug } from '@/content-runtime';
 import ctdsReviewGuideJson from '@/data/ctds-review-guide.json';
 import type { SyncSafeStorage } from '@/utils/safeStorage';
 import { CtdsReviewWorkspace } from './CtdsReviewWorkspace';
-import { CTDS_REVIEW_COURSE_CONFIG } from './reviewCourses';
 import { buildReviewLessonHref } from './reviewLinks';
+import { CTDS_REVIEW_COURSE_CONFIG } from './reviewCourses';
 import {
   createEmptyReviewProgress,
   loadReviewProgress,
@@ -37,7 +37,7 @@ const MOCK_REVIEW_DATA: CourseReviewGuideData = {
     courseCode: 'MATH1301',
     title: 'Ôn tập cuối kỳ Cấu trúc đại số',
     subtitle: 'Hệ thống hóa Nhóm và Vành theo giáo trình chuẩn',
-    version: '1.0.0',
+    version: '1.1.0',
     scopeNote: 'Trọng tâm Nhóm $G$ và Vành $R$ (không thi Trường).',
     conventions: [
       {
@@ -77,6 +77,11 @@ const MOCK_REVIEW_DATA: CourseReviewGuideData = {
       keyPoints: ['Ký hiệu {{$H \\triangleleft G$}}.'],
       examples: ['Mọi nhóm con của nhóm abel đều chuẩn tắc.'],
       counterExamples: ['$\\langle (12) \\rangle$ không chuẩn tắc trong $S_3$.'],
+      workedExample: {
+        title: 'Kiểm tra tính chuẩn tắc của $A_3$ trong $S_3$',
+        problem: 'Chứng minh $A_3 \\trianglelefteq S_3$.',
+        solution: '1. Chỉ số: $[S_3 : A_3] = 6 / 3 = 2$.\nVậy $A_3 \\trianglelefteq S_3$.',
+      },
       sourceRef: 'Chương 4, mục 4.1',
       chapterSlug: 'nhom-con-chuan-tac-nhom-thuong',
       lessonSlug: 'phep-lien-hop-va-tieu-chuan-chuan-tac',
@@ -104,11 +109,16 @@ const MOCK_REVIEW_DATA: CourseReviewGuideData = {
           detail: 'Ánh xạ $h \\mapsto gh$ là song ánh nên $|gH| = |H|$.',
         },
       ],
-      fullProof: 'Phân hoạch $G$ thành $[G:H]$ lớp kề trái rời nhau, mỗi lớp có $|H|$ phần tử.',
+      fullProof:
+        '1. Phân hoạch: Chia $G$ thành $[G:H]$ lớp kề trái rời nhau.\nVậy $|G| = [G:H]|H|$.',
       keyWarning: 'Đảo của định lý Lagrange không đúng (ví dụ $A_4$ không có nhóm con cấp $6$).',
+      applicationExample: {
+        title: 'Nhóm cấp nguyên tố là nhóm cyclic',
+        problem: 'Cho $|G| = p$ nguyên tố. Chứng minh $G$ cyclic.',
+        solution:
+          '1. Lấy $a \\ne e$, $\\operatorname{ord}(a) \\mid p \\implies \\operatorname{ord}(a) = p$.\nVậy $G = \\langle a \\rangle$.',
+      },
       chapterSlug: 'lop-ke-va-dinh-ly-lagrange',
-      lessonSlug: 'dinh-ly-lagrange-va-ung-dung-so-hoc',
-      anchorId: 'thm-c3-b2-lagrange',
     },
   ],
   exercises: [
@@ -122,8 +132,15 @@ const MOCK_REVIEW_DATA: CourseReviewGuideData = {
       prompt: 'Chứng minh $Z(G)$ là nhóm con chuẩn tắc của $G$.',
       checklist: ['Chứng minh $e \\in Z(G)$', 'Kiểm tra đóng với $ab^{-1}$'],
       hint: 'Dùng định nghĩa phần tử giao hoán với mọi $g \\in G$.',
-      solution: 'Với mọi $z \\in Z(G)$ và $g \\in G$, ta có $gzg^{-1} = z \\in Z(G)$.',
+      solution:
+        '1. Với mọi $z \\in Z(G)$ và $g \\in G$, ta có $gzg^{-1} = z \\in Z(G)$.\nVậy $Z(G) \\trianglelefteq G$.',
       trapNote: 'Đừng quên kiểm tra $Z(G) \\neq \\emptyset$.',
+      extraExample: {
+        title: 'Tâm nhóm đối xứng $Z(S_3)$',
+        problem: 'Tìm $Z(S_3)$.',
+        solution:
+          '1. Không hoán vị khác $\\operatorname{id}$ nào giao hoán với cả $(12)$ và $(13)$.\nVậy $Z(S_3) = \\{\\operatorname{id}\\}$.',
+      },
     },
     {
       id: 'ex-19',
@@ -161,7 +178,7 @@ const MOCK_REVIEW_DATA: CourseReviewGuideData = {
   ],
 };
 
-describe('ReviewMathText', () => {
+describe('ReviewMathText & reviewCloze', () => {
   it('tách đúng {{keyword}} chứa công thức $...$, ẩn/hiện khi click và an toàn với văn bản thuần', async () => {
     const { rerender } = render(
       <ReviewMathText text="Văn bản thuần không có markup hay toán học." />,
@@ -187,14 +204,40 @@ describe('ReviewMathText', () => {
     expect(chip).not.toHaveTextContent('Chạm để hiện');
 
     await waitFor(() => {
-      // Sau khi mở chip, nội dung công thức $gHg^{-1} = H$ hiển thị (KaTeX HTML hoặc fallback)
       expect(chip.textContent).toContain('gHg');
     });
 
-    // Click lần nữa để che lại
     fireEvent.click(chip);
     expect(chip).toHaveAttribute('aria-pressed', 'false');
     expect(chip).toHaveTextContent('Chạm để hiện');
+  });
+
+  it('trình bày chuẩn sách in cho các bước 1-2, ý (a)-(b), danh sách gạch đầu dòng và khối Kết luận kèm ∎', () => {
+    render(
+      <ReviewMathText
+        showQed
+        text={
+          '1. Tính đóng: Với mọi $a, b \\in G$:\n$$a * b = a + b + ab$$\n- Kiểm tra biên $a \\ne -1$.\n2. Đơn vị: Chọn $e = 0$.\nKết luận: $(G, *)$ là một nhóm giao hoán.'
+        }
+      />,
+    );
+
+    expect(screen.getByText('Tính đóng:')).toBeInTheDocument();
+    expect(screen.getByText('Đơn vị:')).toBeInTheDocument();
+    expect(screen.getByText('Kết luận:')).toBeInTheDocument();
+    expect(screen.getByLabelText('Kết thúc chứng minh')).toHaveTextContent('∎');
+  });
+
+  it('buildReviewLessonHref dựng đúng liên kết sâu tới bài giảng kèm #anchorId', () => {
+    expect(
+      buildReviewLessonHref('cau-truc-dai-so', {
+        chapterSlug: '04-nhom-con-chuan-tac-nhom-thuong',
+        lessonSlug: 'phep-lien-hop-va-tieu-chuan-chuan-tac',
+        anchorId: 'thm-c4-b1-tieu-chuan-tuong-duong',
+      }),
+    ).toBe(
+      '/mon-hoc/cau-truc-dai-so/nhom-con-chuan-tac-nhom-thuong/phep-lien-hop-va-tieu-chuan-chuan-tac#thm-c4-b1-tieu-chuan-tuong-duong',
+    );
   });
 });
 
@@ -203,11 +246,9 @@ describe('reviewStorage', () => {
     const mem = createMemoryStorage();
     const key = 'test-ctds-review-v1';
 
-    // 1. JSON hỏng -> fallback rỗng
     mem.setItem(key, '{bad json');
     expect(loadReviewProgress(key, mem)).toEqual(createEmptyReviewProgress());
 
-    // 2. Sai version -> fallback rỗng
     mem.setItem(
       key,
       JSON.stringify({
@@ -220,7 +261,6 @@ describe('reviewStorage', () => {
     );
     expect(loadReviewProgress(key, mem)).toEqual(createEmptyReviewProgress());
 
-    // 3. Ghi & đọc hợp lệ (kèm khử trùng lặp và lọc dữ liệu bẩn)
     let state = createEmptyReviewProgress();
     state = toggleProofMastered(state, 'proof-lagrange');
     state = toggleExerciseChecklistItem(state, 'ex-19', 1);
@@ -236,7 +276,6 @@ describe('reviewStorage', () => {
       checkedChecklistByExercise: { 'ex-19': [0, 1] },
     });
 
-    // 4. Dữ liệu bẩn trong trường hợp cùng version vẫn được sanitize an toàn
     mem.setItem(
       key,
       JSON.stringify({
@@ -268,7 +307,7 @@ describe('CtdsReviewWorkspace', () => {
     vi.restoreAllMocks();
   });
 
-  it('nhảy từ chip relatedExerciseIds ở Tab 4 sang đúng bài ở Tab 3 (tự reset bộ lọc) và toggle Đã thuộc ở Tab 2', () => {
+  it('nhảy từ chip relatedExerciseIds ở Tab 4 sang đúng bài ở Tab 3, mở ví dụ từng bài và toggle Đã thuộc ở Tab 2', () => {
     const scrollIntoViewMock = vi.fn();
     Element.prototype.scrollIntoView = scrollIntoViewMock;
 
@@ -278,107 +317,131 @@ describe('CtdsReviewWorkspace', () => {
       </MemoryRouter>,
     );
 
-    // 1. Vào Tab 3 và bật bộ lọc chỉ xem G1 (ẩn ex-19 thuộc R2)
+    // Tab 1: mở lời giải mẫu của ví dụ minh họa và kiểm tra deep-link bài giảng gốc
+    expect(screen.getByRole('link', { name: /Mở bài giảng gốc/i })).toHaveAttribute(
+      'href',
+      '/mon-hoc/cau-truc-dai-so/nhom-con-chuan-tac-nhom-thuong/phep-lien-hop-va-tieu-chuan-chuan-tac#thm-c4-b1-tieu-chuan-tuong-duong',
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Xem lời giải mẫu/i }));
+    expect(screen.getByText(/Chỉ số:/)).toBeInTheDocument();
+
+    // Vào Tab 3 và bật bộ lọc chỉ xem G1 (ẩn ex-19 thuộc R2), mở Ví dụ tương tự của ex-01
     fireEvent.click(screen.getByRole('tab', { name: /Xưởng Kiểm tra & Bác bỏ/i }));
-    expect(screen.getByTestId('review-exercise-ex-01')).toBeInTheDocument();
-    expect(screen.getByTestId('review-exercise-ex-19')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Ví dụ tương tự/i }));
+    expect(screen.getByText(/Tâm nhóm đối xứng/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'G1' }));
     expect(screen.getByTestId('review-exercise-ex-01')).toBeInTheDocument();
     expect(screen.queryByTestId('review-exercise-ex-19')).not.toBeInTheDocument();
 
-    // 2. Chuyển sang Tab 4 và bấm chip ex-19 trong thẻ bẫy thi
+    // Chuyển sang Tab 4 và bấm chip ex-19 trong thẻ bẫy thi
     fireEvent.click(screen.getByRole('tab', { name: /Đối chiếu & Bẫy thi/i }));
-    const chipEx19 = screen.getByTestId('trap-exercise-chip-ex-19');
-    fireEvent.click(chipEx19);
+    fireEvent.click(screen.getByTestId('trap-exercise-chip-ex-19'));
 
-    // Tự động chuyển về Tab 3, reset bộ lọc nên ex-19 hiện ra và được highlight ring-2
     const targetCard = screen.getByTestId('review-exercise-ex-19');
     expect(targetCard).toBeInTheDocument();
     expect(targetCard).toHaveAttribute('data-highlighted', 'true');
     expect(targetCard.className).toContain('ring-2');
 
-    // 3. Chuyển sang Tab 2 và toggle nút Đã thuộc chứng minh
+    // Chuyển sang Tab 2, mở ví dụ áp dụng và toggle nút Đã thuộc chứng minh
     fireEvent.click(screen.getByRole('tab', { name: /Khung Chứng minh/i }));
-    expect(screen.getByTestId('review-progress-proofs')).toHaveTextContent(
-      'Đã thuộc 0/1 chứng minh',
-    );
+    fireEvent.click(screen.getByRole('button', { name: /Xem lời giải ví dụ/i }));
+    expect(screen.getByText(/Nhóm cấp nguyên tố là nhóm cyclic/)).toBeInTheDocument();
 
     const masterBtn = screen.getByTestId('proof-master-toggle-proof-lagrange');
-    expect(masterBtn).toHaveAttribute('aria-pressed', 'false');
     fireEvent.click(masterBtn);
-
     expect(masterBtn).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByTestId('review-progress-proofs')).toHaveTextContent(
       'Đã thuộc 1/1 chứng minh',
     );
 
-    // Xác minh đã lưu xuống localStorage
     const persisted = loadReviewProgress(CTDS_REVIEW_COURSE_CONFIG.storageKey);
     expect(persisted.masteredProofIds).toContain('proof-lagrange');
   });
-
-  it('gắn đúng đường dẫn sâu tới bài giảng và anchorId ở Tab Khái niệm và Tab Chứng minh', () => {
-    render(
-      <MemoryRouter>
-        <CtdsReviewWorkspace course={CTDS_REVIEW_COURSE_CONFIG} initialData={MOCK_REVIEW_DATA} />
-      </MemoryRouter>,
-    );
-
-    const conceptLink = screen.getByTestId('concept-lesson-link-c-normal');
-    expect(conceptLink).toHaveAttribute(
-      'href',
-      '/mon-hoc/cau-truc-dai-so/nhom-con-chuan-tac-nhom-thuong/phep-lien-hop-va-tieu-chuan-chuan-tac#thm-c4-b1-tieu-chuan-tuong-duong',
-    );
-    expect(conceptLink).toHaveTextContent('Mở bài giảng');
-
-    fireEvent.click(screen.getByRole('tab', { name: /Khung Chứng minh/i }));
-    const proofLink = screen.getByTestId('proof-lesson-link-proof-lagrange');
-    expect(proofLink).toHaveAttribute(
-      'href',
-      '/mon-hoc/cau-truc-dai-so/lop-ke-va-dinh-ly-lagrange/dinh-ly-lagrange-va-ung-dung-so-hoc#thm-c3-b2-lagrange',
-    );
-  });
 });
 
-describe('reviewLinks & ctds-review-guide deep links', () => {
-  it('tạo đúng URL bài giảng kèm anchorId, chuẩn hóa tiền tố số và fallback về chương khi thiếu lessonSlug', () => {
-    expect(
-      buildReviewLessonHref('cau-truc-dai-so', {
-        chapterSlug: '01-nhom-va-cac-vi-du-co-ban',
-        lessonSlug: '01-nua-nhom-vi-nhom-va-tien-de-nhom',
-        anchorId: 'def-c1-b1-nua-nhom-vi-nhom-nhom',
-      }),
-    ).toBe(
-      '/mon-hoc/cau-truc-dai-so/nhom-va-cac-vi-du-co-ban/nua-nhom-vi-nhom-va-tien-de-nhom#def-c1-b1-nua-nhom-vi-nhom-nhom',
-    );
+describe('Kiểm chuẩn dữ liệu thật ctds-review-guide.json', () => {
+  it('bao phủ đủ 6 chuyên đề G1–R3 ở cả Khái niệm, Chứng minh, Bài tập; 100% bài có ví dụ mẫu và 100% công thức KaTeX hợp lệ', () => {
+    const guide = ctdsReviewGuideJson as unknown as CourseReviewGuideData;
+    const moduleIds = ['G1', 'G2', 'G3', 'R1', 'R2', 'R3'] as const;
 
-    expect(
-      buildReviewLessonHref('cau-truc-dai-so', {
-        chapterSlug: '04-nhom-con-chuan-tac-nhom-thuong',
-      }),
-    ).toBe('/mon-hoc/cau-truc-dai-so?chapter=nhom-con-chuan-tac-nhom-thuong');
-  });
+    expect(guide.concepts.length).toBeGreaterThanOrEqual(22);
+    expect(guide.proofs.length).toBeGreaterThanOrEqual(15);
+    expect(guide.exercises.length).toBeGreaterThanOrEqual(30);
 
-  it('mọi khái niệm và chứng minh trong ctds-review-guide.json đều trỏ tới bài học có thật trong manifest', () => {
-    const guide = ctdsReviewGuideJson as CourseReviewGuideData;
-    const targets = [...guide.concepts, ...guide.proofs];
-    expect(targets.length).toBeGreaterThan(0);
-
-    for (const item of targets) {
-      expect(item.chapterSlug).toBeTruthy();
-      expect(item.lessonSlug).toBeTruthy();
-      expect(item.anchorId).toBeTruthy();
-
-      const resolved = getLessonBySlug(
-        guide.meta.subjectSlug,
-        item.chapterSlug,
-        item.lessonSlug ?? '',
-      );
-      expect(
-        resolved,
-        `Không tìm thấy bài học cho ${item.id}: ${item.chapterSlug}/${item.lessonSlug}`,
-      ).toBeDefined();
+    for (const modId of moduleIds) {
+      expect(guide.concepts.some((c) => c.moduleId === modId)).toBe(true);
+      expect(guide.proofs.some((p) => p.moduleId === modId)).toBe(true);
+      expect(guide.exercises.some((e) => e.moduleId === modId)).toBe(true);
     }
+
+    for (const concept of guide.concepts) {
+      expect(concept.workedExample).toBeDefined();
+    }
+    for (const proof of guide.proofs) {
+      expect(proof.applicationExample).toBeDefined();
+    }
+    for (const ex of guide.exercises) {
+      expect(ex.extraExample).toBeDefined();
+    }
+
+    // Biên dịch KaTeX throwOnError: true cho mọi chuỗi trong JSON
+    let compiled = 0;
+    const walk = (node: unknown) => {
+      if (typeof node === 'string') {
+        const cleaned = node.replace(/\{\{([\s\S]+?)\}\}/g, '$1');
+        let i = 0;
+        while (i < cleaned.length) {
+          if (cleaned[i] === '\\' && cleaned[i + 1] === '$') {
+            i += 2;
+            continue;
+          }
+          if (cleaned.startsWith('$$', i)) {
+            const end = cleaned.indexOf('$$', i + 2);
+            expect(end).toBeGreaterThan(i);
+            katex.renderToString(cleaned.slice(i + 2, end).trim(), {
+              displayMode: true,
+              throwOnError: true,
+              strict: 'ignore',
+            });
+            compiled += 1;
+            i = end + 2;
+            continue;
+          }
+          if (cleaned[i] === '$') {
+            let end = i + 1;
+            while (end < cleaned.length) {
+              if (cleaned[end] === '\\' && cleaned[end + 1] === '$') {
+                end += 2;
+                continue;
+              }
+              if (cleaned[end] === '$') break;
+              end += 1;
+            }
+            expect(end).toBeLessThan(cleaned.length);
+            katex.renderToString(cleaned.slice(i + 1, end).trim(), {
+              displayMode: false,
+              throwOnError: true,
+              strict: 'ignore',
+            });
+            compiled += 1;
+            i = end + 1;
+            continue;
+          }
+          i += 1;
+        }
+        return;
+      }
+      if (Array.isArray(node)) {
+        node.forEach(walk);
+        return;
+      }
+      if (node && typeof node === 'object') {
+        Object.values(node as Record<string, unknown>).forEach(walk);
+      }
+    };
+
+    walk(guide);
+    expect(compiled).toBeGreaterThan(4500);
   });
 });

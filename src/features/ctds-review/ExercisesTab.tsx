@@ -5,6 +5,7 @@ import {
   Circle,
   Eye,
   EyeOff,
+  FlaskConical,
   Lightbulb,
   ListChecks,
   Shuffle,
@@ -94,6 +95,9 @@ export const ExercisesTab: FC<ExercisesTabProps> = ({
   const [shuffledOrder, setShuffledOrder] = useState<readonly string[] | null>(null);
   const [openHintIds, setOpenHintIds] = useState<ReadonlySet<string>>(() => new Set());
   const [openSolutionIds, setOpenSolutionIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [openExtraExampleIds, setOpenExtraExampleIds] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
 
   const completedSet = useMemo(() => new Set(completedExerciseIds), [completedExerciseIds]);
   const flaggedSet = useMemo(() => new Set(flaggedExerciseIds), [flaggedExerciseIds]);
@@ -125,6 +129,27 @@ export const ExercisesTab: FC<ExercisesTabProps> = ({
       return true;
     });
   }, [orderedExercises, moduleFilter, verdictFilter, statusFilter, completedSet, flaggedSet]);
+
+  const allHintsOpen =
+    filteredExercises.length > 0 && filteredExercises.every((ex) => openHintIds.has(ex.id));
+  const allSolutionsOpen =
+    filteredExercises.length > 0 && filteredExercises.every((ex) => openSolutionIds.has(ex.id));
+
+  const handleToggleAllHints = () => {
+    if (allHintsOpen) {
+      setOpenHintIds(new Set());
+    } else {
+      setOpenHintIds(new Set(filteredExercises.map((ex) => ex.id)));
+    }
+  };
+
+  const handleToggleAllSolutions = () => {
+    if (allSolutionsOpen) {
+      setOpenSolutionIds(new Set());
+    } else {
+      setOpenSolutionIds(new Set(filteredExercises.map((ex) => ex.id)));
+    }
+  };
 
   const handleToggleBlindMode = () => {
     setBlindMode((prev) => {
@@ -194,21 +219,44 @@ export const ExercisesTab: FC<ExercisesTabProps> = ({
             })}
           </div>
 
-          {/* Nút Trộn ẩn nhãn kết luận (Thi thử) */}
-          <button
-            type="button"
-            aria-pressed={blindMode}
-            onClick={handleToggleBlindMode}
-            className={cn(
-              'inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--subject-accent)] active:scale-[0.98]',
-              blindMode
-                ? 'border-[var(--subject-accent-solid)] bg-[var(--subject-accent-solid)] text-white shadow-xs'
-                : 'border-[var(--subject-border)] bg-[var(--subject-tint)] text-[var(--subject-accent-ink)] hover:-translate-y-[1px] hover:border-[var(--subject-accent)]',
+          {/* Công cụ hàng loạt + Trộn ẩn nhãn kết luận (Thi thử) */}
+          <div className="flex flex-wrap items-center gap-2">
+            {filteredExercises.length > 0 && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleToggleAllHints}
+                  className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-amber-500/50 hover:text-[var(--text-main)] active:scale-[0.98]"
+                >
+                  <Lightbulb className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+                  <span>{allHintsOpen ? 'Ẩn mọi gợi ý' : 'Mở mọi gợi ý'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleToggleAllSolutions}
+                  className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--subject-accent)]/50 hover:text-[var(--text-main)] active:scale-[0.98]"
+                >
+                  <Eye className="h-3.5 w-3.5 text-[var(--subject-accent)]" aria-hidden="true" />
+                  <span>{allSolutionsOpen ? 'Thu gọn lời giải' : 'Mở mọi lời giải'}</span>
+                </button>
+              </>
             )}
-          >
-            <Shuffle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Trộn ẩn nhãn kết luận (Thi thử)</span>
-          </button>
+
+            <button
+              type="button"
+              aria-pressed={blindMode}
+              onClick={handleToggleBlindMode}
+              className={cn(
+                'inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--subject-accent)] active:scale-[0.98]',
+                blindMode
+                  ? 'border-[var(--subject-accent-solid)] bg-[var(--subject-accent-solid)] text-white shadow-xs'
+                  : 'border-[var(--subject-border)] bg-[var(--subject-tint)] text-[var(--subject-accent-ink)] hover:-translate-y-[1px] hover:border-[var(--subject-accent)]',
+              )}
+            >
+              <Shuffle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Trộn ẩn nhãn kết luận (Thi thử)</span>
+            </button>
+          </div>
         </div>
 
         {/* Lọc theo Module & Trạng thái */}
@@ -311,6 +359,7 @@ export const ExercisesTab: FC<ExercisesTabProps> = ({
             const isFlagged = flaggedSet.has(ex.id);
             const isHintOpen = openHintIds.has(ex.id);
             const isSolutionOpen = openSolutionIds.has(ex.id);
+            const isExtraOpen = openExtraExampleIds.has(ex.id);
             const isHighlighted = highlightedExerciseId === ex.id;
             const checkedIndices = checkedChecklistByExercise[ex.id] ?? [];
             const verdictMeta = VERDICT_META[ex.verdict];
@@ -405,7 +454,7 @@ export const ExercisesTab: FC<ExercisesTabProps> = ({
                 </div>
 
                 {/* Đề bài */}
-                <div className="mt-4 text-sm leading-relaxed text-[var(--text-main)] sm:text-[15.5px]">
+                <div className="mt-4 rounded-xl border border-[var(--subject-border)]/70 bg-[var(--subject-tint)]/45 p-4 text-sm leading-relaxed text-[var(--text-main)] sm:text-[15.5px]">
                   <ReviewMathText text={ex.prompt} />
                 </div>
 
@@ -418,7 +467,7 @@ export const ExercisesTab: FC<ExercisesTabProps> = ({
                           className="h-3.5 w-3.5 text-[var(--subject-accent)]"
                           aria-hidden="true"
                         />
-                        <span>Checklist tiên đề tự kiểm tra</span>
+                        <span>Checklist các bước trình bày ăn trọn điểm</span>
                       </span>
                       <span className="font-mono text-xs font-semibold text-[var(--subject-accent-ink)]">
                         {checkedIndices.length}/{ex.checklist.length}
@@ -459,7 +508,7 @@ export const ExercisesTab: FC<ExercisesTabProps> = ({
                   </div>
                 )}
 
-                {/* Thanh mở Gợi ý & Lời giải độc lập */}
+                {/* Thanh mở Gợi ý, Lời giải & Ví dụ tương tự độc lập */}
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   <button
                     type="button"
@@ -494,6 +543,23 @@ export const ExercisesTab: FC<ExercisesTabProps> = ({
                     )}
                     <span>{isSolutionOpen ? 'Thu gọn lời giải' : 'Xem lời giải chi tiết'}</span>
                   </button>
+
+                  {ex.extraExample && (
+                    <button
+                      type="button"
+                      aria-expanded={isExtraOpen}
+                      onClick={() => toggleSetEntry(setOpenExtraExampleIds, ex.id)}
+                      className={cn(
+                        'inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--subject-accent)] active:scale-[0.98]',
+                        isExtraOpen
+                          ? 'border-emerald-600 bg-emerald-600 text-white shadow-xs'
+                          : 'border-emerald-600/35 bg-emerald-500/[0.06] text-emerald-800 hover:border-emerald-600 dark:border-emerald-400/35 dark:text-emerald-300',
+                      )}
+                    >
+                      <FlaskConical className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{isExtraOpen ? 'Ẩn ví dụ tương tự' : 'Ví dụ tương tự'}</span>
+                    </button>
+                  )}
                 </div>
 
                 {/* Khối Gợi ý */}
@@ -508,10 +574,10 @@ export const ExercisesTab: FC<ExercisesTabProps> = ({
 
                 {/* Khối Lời giải chi tiết + Lưu ý bẫy */}
                 {isSolutionOpen && (
-                  <div className="mt-3 space-y-3 rounded-xl border border-[var(--subject-border)] bg-[var(--bg-workspace)] p-4 sm:p-5">
+                  <div className="mt-3 space-y-3.5 rounded-xl border border-[var(--subject-border)] bg-[var(--bg-workspace)] p-4 sm:p-5">
                     <div>
-                      <p className="mb-2 text-xs font-bold tracking-wider text-[var(--subject-accent-ink)] uppercase">
-                        Lời giải chi tiết
+                      <p className="mb-2.5 text-xs font-bold tracking-wider text-[var(--subject-accent-ink)] uppercase">
+                        Lời giải chuẩn trình bày tự luận
                       </p>
                       <div className="text-sm leading-relaxed text-[var(--text-main)] sm:text-[15px]">
                         <ReviewMathText text={ex.solution} />
@@ -532,6 +598,30 @@ export const ExercisesTab: FC<ExercisesTabProps> = ({
                         </div>
                       </div>
                     )}
+                  </div>
+                )}
+
+                {/* Khối Ví dụ tương tự có lời giải */}
+                {ex.extraExample && isExtraOpen && (
+                  <div className="mt-3 space-y-3 rounded-xl border border-emerald-600/35 bg-emerald-500/[0.06] p-4 sm:p-5 dark:border-emerald-400/30 dark:bg-emerald-400/[0.06]">
+                    <div className="space-y-1.5">
+                      <p className="text-xs font-bold tracking-wider text-emerald-800 uppercase dark:text-emerald-300">
+                        Ví dụ tương tự:{' '}
+                        <span className="normal-case">
+                          <ReviewMathText inline text={ex.extraExample.title} />
+                        </span>
+                      </p>
+                      <div className="rounded-lg border border-emerald-600/20 bg-[var(--bg-surface)]/85 p-3 text-sm leading-relaxed text-[var(--text-main)]">
+                        <ReviewMathText text={ex.extraExample.problem} />
+                      </div>
+                    </div>
+
+                    <div className="text-sm leading-relaxed text-[var(--text-main)]">
+                      <p className="mb-2 text-xs font-bold tracking-wider text-emerald-800 uppercase dark:text-emerald-300">
+                        Lời giải mẫu đối chiếu
+                      </p>
+                      <ReviewMathText text={ex.extraExample.solution} />
+                    </div>
                   </div>
                 )}
               </article>

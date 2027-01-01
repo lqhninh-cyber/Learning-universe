@@ -3,8 +3,11 @@ import {
   ArrowUpRight,
   BookOpen,
   CheckCircle2,
+  ChevronDown,
   Eye,
   EyeOff,
+  FlaskConical,
+  ListTodo,
   Search,
   Sparkles,
   X,
@@ -24,16 +27,39 @@ export interface ConceptsTabProps {
   readonly subjectSlug: string;
   readonly modules: readonly ReviewModuleMeta[];
   readonly concepts: readonly ReviewConcept[];
+  readonly externalModuleFilter?: 'all' | ReviewModuleId;
+  readonly onExternalModuleFilterChange?: (value: 'all' | ReviewModuleId) => void;
+  readonly onPracticeModule?: (moduleId: ReviewModuleId) => void;
 }
 
 type ClusterFilter = 'all' | ReviewCluster;
 
-export const ConceptsTab: FC<ConceptsTabProps> = ({ subjectSlug, modules, concepts }) => {
+export const ConceptsTab: FC<ConceptsTabProps> = ({
+  subjectSlug,
+  modules,
+  concepts,
+  externalModuleFilter,
+  onExternalModuleFilterChange,
+  onPracticeModule,
+}) => {
   const [clusterFilter, setClusterFilter] = useState<ClusterFilter>('all');
-  const [moduleFilter, setModuleFilter] = useState<'all' | ReviewModuleId>('all');
+  const [internalModuleFilter, setInternalModuleFilter] = useState<'all' | ReviewModuleId>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeRecall, setActiveRecall] = useState(false);
   const [revealedKeys, setRevealedKeys] = useState<ReadonlySet<string>>(() => new Set());
+  const [openWorkedIds, setOpenWorkedIds] = useState<ReadonlySet<string>>(() => new Set());
+
+  const moduleFilter = externalModuleFilter ?? internalModuleFilter;
+  const setModuleFilter = useCallback(
+    (next: 'all' | ReviewModuleId) => {
+      if (onExternalModuleFilterChange) {
+        onExternalModuleFilterChange(next);
+      } else {
+        setInternalModuleFilter(next);
+      }
+    },
+    [onExternalModuleFilterChange],
+  );
 
   const moduleMap = useMemo(() => {
     const map = new Map<ReviewModuleId, ReviewModuleMeta>();
@@ -65,6 +91,10 @@ export const ConceptsTab: FC<ConceptsTabProps> = ({ subjectSlug, modules, concep
           concept.sourceRef,
           stripStudyGuideMarkup(concept.definition),
           ...concept.keyPoints.map(stripStudyGuideMarkup),
+          ...concept.examples.map(stripStudyGuideMarkup),
+          ...concept.counterExamples.map(stripStudyGuideMarkup),
+          concept.workedExample?.title ?? '',
+          concept.workedExample?.problem ?? '',
         ].join(' ');
         if (!matchesVietnameseQuery(searchable, trimmed)) {
           return false;
@@ -81,9 +111,42 @@ export const ConceptsTab: FC<ConceptsTabProps> = ({ subjectSlug, modules, concep
       concept.keyPoints.forEach((kp, idx) => {
         keys.push(...collectReviewClozeKeys(kp, `${concept.id}:kp${idx}`));
       });
+      concept.examples.forEach((ex, idx) => {
+        keys.push(...collectReviewClozeKeys(ex, `${concept.id}:ex${idx}`));
+      });
+      concept.counterExamples.forEach((cex, idx) => {
+        keys.push(...collectReviewClozeKeys(cex, `${concept.id}:cex${idx}`));
+      });
     }
     return keys;
   }, [concepts]);
+
+  const conceptsWithWorked = useMemo(
+    () => filteredConcepts.filter((c) => Boolean(c.workedExample)),
+    [filteredConcepts],
+  );
+  const allWorkedOpen =
+    conceptsWithWorked.length > 0 && conceptsWithWorked.every((c) => openWorkedIds.has(c.id));
+
+  const handleToggleWorked = (conceptId: string) => {
+    setOpenWorkedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(conceptId)) {
+        next.delete(conceptId);
+      } else {
+        next.add(conceptId);
+      }
+      return next;
+    });
+  };
+
+  const handleToggleAllWorked = () => {
+    if (allWorkedOpen) {
+      setOpenWorkedIds(new Set());
+    } else {
+      setOpenWorkedIds(new Set(conceptsWithWorked.map((c) => c.id)));
+    }
+  };
 
   const handleToggleKey = useCallback((key: string) => {
     setRevealedKeys((prev) => {
@@ -163,8 +226,22 @@ export const ConceptsTab: FC<ConceptsTabProps> = ({ subjectSlug, modules, concep
             })}
           </div>
 
-          {/* Công tắc Active Recall */}
+          {/* Công tắc Active Recall & Mở tất cả ví dụ mẫu */}
           <div className="flex flex-wrap items-center gap-2">
+            {conceptsWithWorked.length > 0 && (
+              <button
+                type="button"
+                onClick={handleToggleAllWorked}
+                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--subject-accent)]/50 hover:text-[var(--text-main)] active:scale-[0.98]"
+              >
+                <FlaskConical
+                  className="h-3.5 w-3.5 text-[var(--subject-accent)]"
+                  aria-hidden="true"
+                />
+                <span>{allWorkedOpen ? 'Thu gọn lời giải mẫu' : 'Mở tất cả lời giải mẫu'}</span>
+              </button>
+            )}
+
             <button
               type="button"
               aria-pressed={activeRecall}
@@ -254,7 +331,7 @@ export const ConceptsTab: FC<ConceptsTabProps> = ({ subjectSlug, modules, concep
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Tìm nhanh theo tên khái niệm, định nghĩa, định lý hoặc giáo trình..."
+            placeholder="Tìm nhanh theo tên khái niệm, định nghĩa, ví dụ, định lý hoặc giáo trình..."
             aria-label="Tìm kiếm khái niệm ôn tập"
             className="min-h-[44px] w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] py-2.5 pr-10 pl-10 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] focus-visible:border-[var(--subject-accent)] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[var(--subject-accent)]"
           />
@@ -286,7 +363,7 @@ export const ConceptsTab: FC<ConceptsTabProps> = ({ subjectSlug, modules, concep
           {filteredConcepts.map((concept) => {
             const mod = moduleMap.get(concept.moduleId);
             const lessonHref = buildReviewLessonHref(subjectSlug, concept);
-            const hasDirectLesson = Boolean(concept.lessonSlug?.trim());
+            const isWorkedOpen = openWorkedIds.has(concept.id);
 
             return (
               <article
@@ -311,20 +388,27 @@ export const ConceptsTab: FC<ConceptsTabProps> = ({ subjectSlug, modules, concep
                     </h3>
                   </div>
 
-                  <Link
-                    to={lessonHref}
-                    data-testid={`concept-lesson-link-${concept.id}`}
-                    title={
-                      hasDirectLesson
-                        ? `Mở trực tiếp vị trí trong bài giảng (${concept.sourceRef})`
-                        : `Mở chương bài giảng (${concept.sourceRef})`
-                    }
-                    className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 py-1.5 text-xs font-semibold text-[var(--subject-accent-ink)] transition-all duration-150 hover:-translate-y-[1px] hover:border-[var(--subject-accent)] hover:bg-[var(--subject-tint)]"
-                  >
-                    <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{hasDirectLesson ? 'Mở bài giảng' : 'Mở chương bài giảng'}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    {onPracticeModule && (
+                      <button
+                        type="button"
+                        onClick={() => onPracticeModule(concept.moduleId)}
+                        className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] transition-all duration-150 hover:-translate-y-[1px] hover:border-[var(--subject-accent)] hover:text-[var(--text-main)]"
+                      >
+                        <ListTodo className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Bài tập {mod?.code ?? concept.moduleId}</span>
+                      </button>
+                    )}
+
+                    <Link
+                      to={lessonHref}
+                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--subject-border)] bg-[var(--subject-tint)]/75 px-3 py-1.5 text-xs font-semibold text-[var(--subject-accent-ink)] transition-all duration-150 hover:-translate-y-[1px] hover:border-[var(--subject-accent)] hover:bg-[var(--subject-tint)]"
+                    >
+                      <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{concept.lessonSlug ? 'Mở bài giảng gốc' : 'Mở chương bài giảng'}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
                 </div>
 
                 {/* Định nghĩa & Ý cốt lõi (Hỗ trợ Active Recall) */}
@@ -374,18 +458,27 @@ export const ConceptsTab: FC<ConceptsTabProps> = ({ subjectSlug, modules, concep
                 {/* Lưới 2 cột: Ví dụ chuẩn vs Phản ví dụ / Trường hợp biên */}
                 <div className="mt-4 grid grid-cols-1 gap-3.5 md:grid-cols-2">
                   <div className="rounded-xl border border-emerald-600/25 bg-emerald-500/[0.06] p-4 dark:border-emerald-400/25 dark:bg-emerald-400/[0.06]">
-                    <div className="mb-2 flex items-center gap-1.5 text-xs font-bold tracking-wider text-emerald-800 uppercase dark:text-emerald-300">
-                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>Ví dụ chuẩn</span>
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <span className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-emerald-800 uppercase dark:text-emerald-300">
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>Ví dụ chuẩn ({concept.examples.length})</span>
+                      </span>
                     </div>
-                    <ul className="space-y-2 text-sm leading-relaxed text-[var(--text-main)]">
+                    <ul className="space-y-2.5 text-sm leading-relaxed text-[var(--text-main)]">
                       {concept.examples.map((ex, idx) => (
                         <li key={`${concept.id}-ex-${idx}`} className="flex items-start gap-2">
-                          <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                          <span className="mt-0.5 font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">
                             {idx + 1}.
                           </span>
                           <div className="min-w-0 flex-1">
-                            <ReviewMathText text={ex} />
+                            <ReviewMathText
+                              text={ex}
+                              enableCloze={activeRecall}
+                              hideKeywords={activeRecall}
+                              revealedKeys={revealedKeys}
+                              onToggleKey={handleToggleKey}
+                              keyPrefix={`${concept.id}:ex${idx}`}
+                            />
                           </div>
                         </li>
                       ))}
@@ -393,24 +486,75 @@ export const ConceptsTab: FC<ConceptsTabProps> = ({ subjectSlug, modules, concep
                   </div>
 
                   <div className="rounded-xl border border-rose-600/25 bg-rose-500/[0.06] p-4 dark:border-rose-400/25 dark:bg-rose-400/[0.06]">
-                    <div className="mb-2 flex items-center gap-1.5 text-xs font-bold tracking-wider text-rose-800 uppercase dark:text-rose-300">
-                      <AlertOctagon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>Phản ví dụ / Trường hợp biên</span>
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <span className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-rose-800 uppercase dark:text-rose-300">
+                        <AlertOctagon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>Phản ví dụ / Trường hợp biên ({concept.counterExamples.length})</span>
+                      </span>
                     </div>
-                    <ul className="space-y-2 text-sm leading-relaxed text-[var(--text-main)]">
+                    <ul className="space-y-2.5 text-sm leading-relaxed text-[var(--text-main)]">
                       {concept.counterExamples.map((cex, idx) => (
                         <li key={`${concept.id}-cex-${idx}`} className="flex items-start gap-2">
-                          <span className="font-mono text-xs font-bold text-rose-700 dark:text-rose-400">
+                          <span className="mt-0.5 font-mono text-xs font-bold text-rose-700 dark:text-rose-400">
                             ×
                           </span>
                           <div className="min-w-0 flex-1">
-                            <ReviewMathText text={cex} />
+                            <ReviewMathText
+                              text={cex}
+                              enableCloze={activeRecall}
+                              hideKeywords={activeRecall}
+                              revealedKeys={revealedKeys}
+                              onToggleKey={handleToggleKey}
+                              keyPrefix={`${concept.id}:cex${idx}`}
+                            />
                           </div>
                         </li>
                       ))}
                     </ul>
                   </div>
                 </div>
+
+                {/* Ví dụ minh họa có lời giải mẫu cho từng bài */}
+                {concept.workedExample && (
+                  <div className="mt-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] p-4">
+                    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between">
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-[var(--subject-accent-ink)] uppercase">
+                          <FlaskConical className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>Ví dụ minh họa: </span>
+                          <span className="normal-case">
+                            <ReviewMathText inline text={concept.workedExample.title} />
+                          </span>
+                        </div>
+                        <div className="text-sm leading-relaxed text-[var(--text-main)]">
+                          <ReviewMathText text={concept.workedExample.problem} />
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        aria-expanded={isWorkedOpen}
+                        onClick={() => handleToggleWorked(concept.id)}
+                        className="inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 self-start rounded-lg border border-[var(--subject-border)] bg-[var(--subject-tint)] px-3 py-1.5 text-xs font-semibold text-[var(--subject-accent-ink)] transition-all hover:border-[var(--subject-accent)] active:scale-[0.98]"
+                      >
+                        <span>{isWorkedOpen ? 'Thu gọn lời giải' : 'Xem lời giải mẫu'}</span>
+                        <ChevronDown
+                          className={cn(
+                            'h-3.5 w-3.5 transition-transform duration-200',
+                            isWorkedOpen && 'rotate-180',
+                          )}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    </div>
+
+                    {isWorkedOpen && (
+                      <div className="mt-3.5 border-t border-[var(--border-hairline)] pt-3.5 text-sm leading-relaxed text-[var(--text-main)]">
+                        <ReviewMathText text={concept.workedExample.solution} />
+                      </div>
+                    )}
+                  </div>
+                )}
               </article>
             );
           })}

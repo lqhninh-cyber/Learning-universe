@@ -176,7 +176,7 @@ describe('Ngân hàng Đề thi & Lời giải MATH1301 & MATH1302', () => {
     const banks: readonly CourseExamBank[] = [MATH1301_EXAM_BANK, MATH1302_EXAM_BANK];
 
     expect(MATH1301_EXAM_BANK.officialExams).toHaveLength(1);
-    expect(MATH1301_EXAM_BANK.mockExams).toHaveLength(2);
+    expect(MATH1301_EXAM_BANK.mockExams).toHaveLength(4);
     expect(MATH1302_EXAM_BANK.officialExams).toHaveLength(2);
     expect(MATH1302_EXAM_BANK.mockExams).toHaveLength(3);
 

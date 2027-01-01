@@ -38,6 +38,12 @@ export interface ReviewLessonTarget {
   readonly anchorId?: string;
 }
 
+export interface ReviewWorkedExample {
+  readonly title: string;
+  readonly problem: string;
+  readonly solution: string;
+}
+
 export interface ReviewConcept extends ReviewLessonTarget {
   readonly id: string;
   readonly moduleId: ReviewModuleId;
@@ -47,6 +53,7 @@ export interface ReviewConcept extends ReviewLessonTarget {
   readonly keyPoints: readonly string[];
   readonly examples: readonly string[];
   readonly counterExamples: readonly string[];
+  readonly workedExample?: ReviewWorkedExample;
   readonly sourceRef: string;
 }
 
@@ -66,6 +73,7 @@ export interface ReviewProof extends ReviewLessonTarget {
   readonly steps: readonly ReviewProofStep[];
   readonly fullProof: string;
   readonly keyWarning: string;
+  readonly applicationExample?: ReviewWorkedExample;
 }
 
 export interface ReviewExercise {
@@ -80,6 +88,7 @@ export interface ReviewExercise {
   readonly hint: string;
   readonly solution: string;
   readonly trapNote: string;
+  readonly extraExample?: ReviewWorkedExample;
 }
 
 export interface ReviewComparisonRow {

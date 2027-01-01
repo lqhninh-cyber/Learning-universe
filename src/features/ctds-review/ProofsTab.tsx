@@ -8,10 +8,12 @@ import {
   Circle,
   Eye,
   EyeOff,
+  FlaskConical,
   ListChecks,
+  ListTodo,
   ScrollText,
 } from 'lucide-react';
-import { type FC, useMemo, useState } from 'react';
+import { type FC, useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { cn } from '@/shared/lib/cn';
 import { Badge, Card } from '@/shared/ui';
@@ -25,6 +27,9 @@ export interface ProofsTabProps {
   readonly proofs: readonly ReviewProof[];
   readonly masteredProofIds: readonly string[];
   readonly onToggleMastered: (proofId: string) => void;
+  readonly externalModuleFilter?: 'all' | ReviewModuleId;
+  readonly onExternalModuleFilterChange?: (value: 'all' | ReviewModuleId) => void;
+  readonly onPracticeModule?: (moduleId: ReviewModuleId) => void;
 }
 
 type ProofFilter = 'all' | ReviewCluster | 'unmastered';
@@ -35,12 +40,29 @@ export const ProofsTab: FC<ProofsTabProps> = ({
   proofs,
   masteredProofIds,
   onToggleMastered,
+  externalModuleFilter,
+  onExternalModuleFilterChange,
+  onPracticeModule,
 }) => {
   const [filter, setFilter] = useState<ProofFilter>('all');
+  const [internalModuleFilter, setInternalModuleFilter] = useState<'all' | ReviewModuleId>('all');
   const [revealedStepsByProof, setRevealedStepsByProof] = useState<
     Readonly<Record<string, readonly number[]>>
   >({});
   const [openFullProofIds, setOpenFullProofIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [openExampleIds, setOpenExampleIds] = useState<ReadonlySet<string>>(() => new Set());
+
+  const moduleFilter = externalModuleFilter ?? internalModuleFilter;
+  const setModuleFilter = useCallback(
+    (next: 'all' | ReviewModuleId) => {
+      if (onExternalModuleFilterChange) {
+        onExternalModuleFilterChange(next);
+      } else {
+        setInternalModuleFilter(next);
+      }
+    },
+    [onExternalModuleFilterChange],
+  );
 
   const moduleMap = useMemo(() => {
     const map = new Map<ReviewModuleId, ReviewModuleMeta>();
@@ -54,11 +76,19 @@ export const ProofsTab: FC<ProofsTabProps> = ({
 
   const filteredProofs = useMemo(() => {
     return proofs.filter((proof) => {
+      if (moduleFilter !== 'all' && proof.moduleId !== moduleFilter) return false;
       if (filter === 'all') return true;
       if (filter === 'unmastered') return !masteredSet.has(proof.id);
       return moduleMap.get(proof.moduleId)?.cluster === filter;
     });
-  }, [proofs, filter, masteredSet, moduleMap]);
+  }, [proofs, filter, moduleFilter, masteredSet, moduleMap]);
+
+  const proofsWithExample = useMemo(
+    () => filteredProofs.filter((p) => Boolean(p.applicationExample)),
+    [filteredProofs],
+  );
+  const allExamplesOpen =
+    proofsWithExample.length > 0 && proofsWithExample.every((p) => openExampleIds.has(p.id));
 
   const toggleStep = (proofId: string, stepNumber: number) => {
     setRevealedStepsByProof((prev) => {
@@ -105,55 +135,127 @@ export const ProofsTab: FC<ProofsTabProps> = ({
     });
   };
 
+  const toggleExample = (proofId: string) => {
+    setOpenExampleIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(proofId)) {
+        next.delete(proofId);
+      } else {
+        next.add(proofId);
+      }
+      return next;
+    });
+  };
+
+  const handleToggleAllExamples = () => {
+    if (allExamplesOpen) {
+      setOpenExampleIds(new Set());
+    } else {
+      setOpenExampleIds(new Set(proofsWithExample.map((p) => p.id)));
+    }
+  };
+
   const unmasteredCount =
     proofs.length - masteredProofIds.filter((id) => proofs.some((p) => p.id === id)).length;
 
   return (
     <div className="space-y-5">
       {/* Thanh lọc định lý */}
-      <Card className="flex flex-wrap items-center justify-between gap-3 border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 shadow-2xs">
+      <Card className="space-y-3.5 border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 shadow-2xs sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div
+            className="flex flex-wrap items-center gap-2"
+            role="group"
+            aria-label="Lọc chứng minh trọng tâm"
+          >
+            {(
+              [
+                { id: 'all', label: `Tất cả (${proofs.length})` },
+                { id: 'group', label: 'Nhóm (G1–G3)' },
+                { id: 'ring', label: 'Vành (R1–R3)' },
+                { id: 'unmastered', label: `Chưa thuộc (${Math.max(0, unmasteredCount)})` },
+              ] as const
+            ).map((item) => {
+              const isSelected = filter === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setFilter(item.id)}
+                  className={cn(
+                    'min-h-[40px] cursor-pointer rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--subject-accent)] active:scale-[0.98] sm:text-sm',
+                    isSelected
+                      ? 'border-[var(--subject-accent-solid)] bg-[var(--subject-accent-solid)] text-white shadow-xs'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:-translate-y-[1px] hover:border-[var(--subject-accent)]/50 hover:text-[var(--text-main)]',
+                  )}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {proofsWithExample.length > 0 && (
+            <button
+              type="button"
+              onClick={handleToggleAllExamples}
+              className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--subject-accent)]/50 hover:text-[var(--text-main)] active:scale-[0.98]"
+            >
+              <FlaskConical
+                className="h-3.5 w-3.5 text-[var(--subject-accent)]"
+                aria-hidden="true"
+              />
+              <span>{allExamplesOpen ? 'Thu gọn ví dụ áp dụng' : 'Mở tất cả ví dụ áp dụng'}</span>
+            </button>
+          )}
+        </div>
+
+        {/* Lọc theo chuyên đề G1..R3 */}
         <div
-          className="flex flex-wrap items-center gap-2"
+          className="flex flex-wrap items-center gap-1.5 border-t border-[var(--border-hairline)] pt-3"
           role="group"
-          aria-label="Lọc chứng minh trọng tâm"
+          aria-label="Lọc chứng minh theo chuyên đề"
         >
-          {(
-            [
-              { id: 'all', label: `Tất cả (${proofs.length})` },
-              { id: 'group', label: 'Nhóm' },
-              { id: 'ring', label: 'Vành' },
-              { id: 'unmastered', label: `Chưa thuộc (${Math.max(0, unmasteredCount)})` },
-            ] as const
-          ).map((item) => {
-            const isSelected = filter === item.id;
+          <button
+            type="button"
+            onClick={() => setModuleFilter('all')}
+            className={cn(
+              'min-h-[36px] cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors',
+              moduleFilter === 'all'
+                ? 'border-[var(--subject-accent)] bg-[var(--subject-tint)] text-[var(--subject-accent-ink)]'
+                : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-muted)] hover:text-[var(--text-main)]',
+            )}
+          >
+            Mọi chuyên đề
+          </button>
+          {modules.map((mod) => {
+            const count = proofs.filter((p) => p.moduleId === mod.id).length;
+            const isSelected = moduleFilter === mod.id;
             return (
               <button
-                key={item.id}
+                key={mod.id}
                 type="button"
-                onClick={() => setFilter(item.id)}
+                onClick={() => setModuleFilter(mod.id)}
                 className={cn(
-                  'min-h-[40px] cursor-pointer rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--subject-accent)] active:scale-[0.98] sm:text-sm',
+                  'min-h-[36px] cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors',
                   isSelected
-                    ? 'border-[var(--subject-accent-solid)] bg-[var(--subject-accent-solid)] text-white shadow-xs'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:-translate-y-[1px] hover:border-[var(--subject-accent)]/50 hover:text-[var(--text-main)]',
+                    ? 'border-[var(--subject-accent)] bg-[var(--subject-tint)] text-[var(--subject-accent-ink)]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-workspace)] text-[var(--text-secondary)] hover:border-[var(--subject-accent)]/40 hover:text-[var(--text-main)]',
                 )}
               >
-                {item.label}
+                <span className="font-mono">{mod.code}</span>
+                <span className="ml-1 text-[11px] opacity-75">({count})</span>
               </button>
             );
           })}
         </div>
-
-        <p className="text-xs text-[var(--text-muted)]">
-          Tự nháp theo gợi ý từng bước rồi chạm để kiểm chứng lập luận.
-        </p>
       </Card>
 
       {filteredProofs.length === 0 ? (
         <Card className="border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8 text-center">
           <p className="text-base font-semibold text-[var(--text-main)]">
             {filter === 'unmastered'
-              ? 'Tuyệt vời! Bạn đã đánh dấu thuộc toàn bộ chứng minh trọng tâm.'
+              ? 'Tuyệt vời! Bạn đã đánh dấu thuộc toàn bộ chứng minh trọng tâm trong phạm vi đang chọn.'
               : 'Không có định lý nào khớp bộ lọc hiện tại.'}
           </p>
         </Card>
@@ -166,8 +268,8 @@ export const ProofsTab: FC<ProofsTabProps> = ({
             const allRevealed =
               proof.steps.length > 0 && revealedSteps.length >= proof.steps.length;
             const isFullOpen = openFullProofIds.has(proof.id);
+            const isExampleOpen = openExampleIds.has(proof.id);
             const lessonHref = buildReviewLessonHref(subjectSlug, proof);
-            const hasDirectLesson = Boolean(proof.lessonSlug?.trim());
 
             return (
               <article
@@ -217,18 +319,23 @@ export const ProofsTab: FC<ProofsTabProps> = ({
                       <span>Đã thuộc chứng minh</span>
                     </button>
 
+                    {onPracticeModule && (
+                      <button
+                        type="button"
+                        onClick={() => onPracticeModule(proof.moduleId)}
+                        className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--subject-accent)] hover:text-[var(--text-main)]"
+                      >
+                        <ListTodo className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Bài tập {mod?.code ?? proof.moduleId}</span>
+                      </button>
+                    )}
+
                     <Link
                       to={lessonHref}
-                      data-testid={`proof-lesson-link-${proof.id}`}
-                      title={
-                        hasDirectLesson
-                          ? `Mở trực tiếp vị trí ${proof.theoremRef} trong bài giảng`
-                          : `Mở chương bài giảng (${proof.theoremRef})`
-                      }
-                      className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-workspace)] px-3 py-2 text-xs font-semibold text-[var(--subject-accent-ink)] transition-colors hover:border-[var(--subject-accent)] hover:bg-[var(--subject-tint)]"
+                      className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[var(--subject-border)] bg-[var(--subject-tint)]/75 px-3 py-2 text-xs font-semibold text-[var(--subject-accent-ink)] transition-colors hover:border-[var(--subject-accent)] hover:bg-[var(--subject-tint)]"
                     >
                       <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{hasDirectLesson ? 'Mở bài giảng' : 'Bài giảng'}</span>
+                      <span>Bài giảng</span>
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
                   </div>
@@ -364,10 +471,54 @@ export const ProofsTab: FC<ProofsTabProps> = ({
                   </button>
                   {isFullOpen && (
                     <div className="border-t border-[var(--border-hairline)] px-4 py-4 text-sm leading-relaxed text-[var(--text-main)] sm:text-[15px]">
-                      <ReviewMathText text={proof.fullProof} />
+                      <ReviewMathText text={proof.fullProof} showQed />
                     </div>
                   )}
                 </div>
+
+                {/* Ví dụ áp dụng trực tiếp định lý */}
+                {proof.applicationExample && (
+                  <div className="mt-3.5 rounded-xl border border-emerald-600/30 bg-emerald-500/[0.05] p-4 dark:border-emerald-400/30 dark:bg-emerald-400/[0.05]">
+                    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between">
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-emerald-800 uppercase dark:text-emerald-300">
+                          <FlaskConical className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>Ví dụ áp dụng: </span>
+                          <span className="normal-case">
+                            <ReviewMathText inline text={proof.applicationExample.title} />
+                          </span>
+                        </div>
+                        <div className="text-sm leading-relaxed text-[var(--text-main)]">
+                          <ReviewMathText text={proof.applicationExample.problem} />
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        aria-expanded={isExampleOpen}
+                        onClick={() => toggleExample(proof.id)}
+                        className="inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 self-start rounded-lg border border-emerald-600/35 bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-emerald-800 transition-colors hover:border-emerald-600 active:scale-[0.98] dark:border-emerald-400/35 dark:text-emerald-300"
+                      >
+                        <span>
+                          {isExampleOpen ? 'Thu gọn lời giải ví dụ' : 'Xem lời giải ví dụ'}
+                        </span>
+                        <ChevronDown
+                          className={cn(
+                            'h-3.5 w-3.5 transition-transform duration-200',
+                            isExampleOpen && 'rotate-180',
+                          )}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    </div>
+
+                    {isExampleOpen && (
+                      <div className="mt-3.5 border-t border-emerald-600/20 pt-3.5 text-sm leading-relaxed text-[var(--text-main)] dark:border-emerald-400/20">
+                        <ReviewMathText text={proof.applicationExample.solution} />
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Cảnh báo cốt lõi */}
                 {proof.keyWarning && (
