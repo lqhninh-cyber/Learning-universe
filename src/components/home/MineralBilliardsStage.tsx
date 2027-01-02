@@ -1,10 +1,13 @@
 import {
   BookOpen,
   Bot,
+  Crosshair,
+  Lightbulb,
   Lock,
   RotateCcw,
   Shield,
   Sparkles,
+  Target,
   Trophy,
   Unlock,
   User,
@@ -21,9 +24,13 @@ import {
   applyIllegalBreakDecision,
   areAllLegalTargetsInKitchen,
   buildOfficial15BallRack,
+  buildPracticeDrillRack,
   clampBreakCueBallPlacement,
   clampValidCueBallPlacement,
+  CLOTH_THEME_SPECS,
   computeAiShotPlan,
+  computeGhostBallRaycast,
+  computePlayerHintPlan,
   computeStereoPan,
   computeTableMetrics,
   createBilliardsWorld,
@@ -31,11 +38,14 @@ import {
   evaluateAiIllegalBreakChoice,
   FINE_AIM_STEP_RAD,
   hitTestCueStickBody,
+  isBallKitchenExempted,
+  isBallLegalTarget,
   isCallPocketRequired,
   isCueBallPlacementValid,
   isInBreakKitchen,
   isShootingForEightBall,
   normalizeAngleDiff,
+  PRACTICE_DRILL_SPECS,
   PRECISION_AIM_FACTOR,
   renderBilliardsCueOverlayFrame,
   renderBilliardsStageFrame,
@@ -54,10 +64,12 @@ import {
   type BilliardBall,
   type BilliardGameMode,
   type BilliardsWorld,
+  type ClothTheme,
   type EightOnBreakChoice,
   type GuidelineMode,
   type IllegalBreakChoice,
   type PendingRefereeDecision,
+  type PracticeDrillId,
   type RefereeLogEntry,
   type ReturnRailBall,
   type StrikeAnimationState,
@@ -132,6 +144,8 @@ function PlayerRackSlots({ group, pocketedIds, testIdPrefix }: PlayerRackSlotsPr
   }
 
   const specs = group === 'solids' ? SOLID_BALL_SPECS : STRIPE_BALL_SPECS;
+  const allGroupCleared = specs.every((spec) => pocketedIds.includes(spec.number));
+  const eightPocketed = pocketedIds.includes(8);
   return (
     <div
       className="inline-flex items-center gap-1.5 rounded-full border border-[#CFD9D5]/90 bg-[#EAEFED]/75 px-2 py-1 shadow-inner dark:border-[#244335] dark:bg-[#0B1712]/85"
@@ -182,6 +196,17 @@ function PlayerRackSlots({ group, pocketedIds, testIdPrefix }: PlayerRackSlotsPr
           </span>
         );
       })}
+      {allGroupCleared && !eightPocketed && (
+        <span
+          data-testid={`${testIdPrefix}-finale-eight`}
+          title="Đã dọn sạch nhóm bi — Sẵn sàng đánh Bi số 8 quyết định!"
+          className="relative ml-0.5 inline-flex h-[18px] w-[18px] animate-pulse items-center justify-center rounded-full border border-[#D5B47A] bg-[radial-gradient(circle_at_32%_30%,#48524F_0%,#141817_60%,#050706_100%)] font-mono text-[8.5px] font-bold shadow-[0_0_8px_rgba(213,180,122,0.55)] sm:h-5 sm:w-5"
+        >
+          <span className="flex h-3 w-3 items-center justify-center rounded-full bg-[#FAFBF9] leading-none text-[#141817]">
+            8
+          </span>
+        </span>
+      )}
     </div>
   );
 }
@@ -222,6 +247,25 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
   const [guidelineMode, setGuidelineMode] = useState<GuidelineMode>('full');
   const [aiDifficulty, setAiDifficulty] = useState<AiDifficulty>('club');
   const [ruleSet, setRuleSet] = useState<WpaRuleSet>('club');
+  const [clothTheme, setClothTheme] = useState<ClothTheme>('emerald');
+  const [practiceDrill, setPracticeDrill] = useState<PracticeDrillId>('standard-15');
+  const [seriesScore, setSeriesScore] = useState<{ readonly p1: number; readonly p2: number }>({
+    p1: 0,
+    p2: 0,
+  });
+  const [rackSummaryStats, setRackSummaryStats] = useState<{
+    readonly maxCombo: number;
+    readonly foulsWinner: number;
+    readonly turnsWinner: number;
+    readonly breakSpeedKmh: number | null;
+    readonly isNewRecord: boolean;
+  }>({
+    maxCombo: 0,
+    foulsWinner: 0,
+    turnsWinner: 0,
+    breakSpeedKmh: null,
+    isNewRecord: false,
+  });
   const [isSafetyActive, setIsSafetyActive] = useState(false);
   const [pendingDecision, setPendingDecision] = useState<PendingRefereeDecision | null>(null);
   const [mustShootOutOfKitchen, setMustShootOutOfKitchen] = useState(false);
@@ -241,6 +285,7 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
     readonly tone: 'info' | 'foul' | 'reward';
   } | null>(null);
   const [hasFreeRetry, setHasFreeRetry] = useState(false);
+  const [freeUndoDepth, setFreeUndoDepth] = useState(0);
   const [tableDim, setTableDim] = useState<{ readonly w: number; readonly h: number }>({
     w: 1180,
     h: 615,
@@ -260,6 +305,8 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
   const powerCueTipRef = useRef<HTMLDivElement>(null);
   const powerReadoutRef = useRef<HTMLSpanElement>(null);
   const powerTierRef = useRef<HTMLSpanElement>(null);
+  const shotTelemetryRef = useRef<HTMLSpanElement>(null);
+  const lastTelemetryTextRef = useRef('');
   const spinPadRef = useRef<HTMLDivElement>(null);
   const spinPopupWrapperRef = useRef<HTMLDivElement>(null);
 
@@ -346,16 +393,32 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
   const aimDragDistanceRef = useRef(0);
   const lastToastSeqRef = useRef(0);
   const toastTimerRef = useRef<number | null>(null);
+  const countedWinFlagRef = useRef(false);
+  const hintAnimRef = useRef<{
+    active: boolean;
+    elapsedSec: number;
+    durationSec: number;
+    startAngle: number;
+    targetAngle: number;
+  }>({
+    active: false,
+    elapsedSec: 0,
+    durationSec: 0.24,
+    startAngle: 0,
+    targetAngle: 0,
+  });
 
-  const lastFreeShotRef = useRef<{
-    readonly balls: BilliardBall[];
-    readonly returnRailQueue: ReturnRailBall[];
-    readonly combo: number;
-    readonly shots: number;
-    readonly aimAngle: number;
-    readonly ballInHand: boolean;
-    readonly rackCleared: boolean;
-  } | null>(null);
+  const freeUndoStackRef = useRef<
+    {
+      readonly balls: BilliardBall[];
+      readonly returnRailQueue: ReturnRailBall[];
+      readonly combo: number;
+      readonly shots: number;
+      readonly aimAngle: number;
+      readonly ballInHand: boolean;
+      readonly rackCleared: boolean;
+    }[]
+  >([]);
 
   const worldRef = useRef<BilliardsWorld | null>(null);
   const getWorld = useCallback((): BilliardsWorld => {
@@ -415,17 +478,39 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
       }
     }
 
-    if (w.rackCleared) {
+    if (w.rackCleared && !countedWinFlagRef.current) {
+      countedWinFlagRef.current = true;
       playRackClear();
-      if (w.winner === 1 && w.shots > 0) {
+      const winPlayer = w.winner ?? 1;
+      let isNewBest = false;
+      if (
+        winPlayer === 1 &&
+        w.shots > 0 &&
+        (w.gameMode !== 'free' || w.practiceDrill === 'standard-15')
+      ) {
         setBestRecord((prev) => {
           if (prev === null || w.shots < prev) {
+            isNewBest = true;
             writeBestRecordToStorage(w.shots);
             return w.shots;
           }
           return prev;
         });
       }
+      if (w.gameMode !== 'free' && (w.winner === 1 || w.winner === 2)) {
+        const victor = w.winner;
+        setSeriesScore((prev) => ({
+          p1: prev.p1 + (victor === 1 ? 1 : 0),
+          p2: prev.p2 + (victor === 2 ? 1 : 0),
+        }));
+      }
+      setRackSummaryStats({
+        maxCombo: Math.max(w.combo, w.maxComboThisRack),
+        foulsWinner: winPlayer === 1 ? w.foulsP1ThisRack : w.foulsP2ThisRack,
+        turnsWinner: Math.max(1, winPlayer === 1 ? w.turnsP1ThisRack : w.turnsP2ThisRack),
+        breakSpeedKmh: w.lastBreakSpeedKmh,
+        isNewRecord: isNewBest,
+      });
     }
   }, [getWorld]);
 
@@ -464,6 +549,10 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
       w.pocketedIdsThisTurn = [];
       w.scratchedThisTurn = false;
       w.foulMessage = null;
+
+      if (w.isBreakShot) {
+        w.lastBreakSpeedKmh = Math.round((14.5 + Math.pow(strike.power, 1.18) * 20.5) * 10) / 10;
+      }
 
       const tipContactX = cueBall.x - strike.dirX * w.metrics.ballRadius;
       const tipContactY = cueBall.y - strike.dirY * w.metrics.ballRadius;
@@ -525,18 +614,23 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
       const clampedPower = Math.max(0.08, Math.min(1, powerNorm));
       const shotAngle = angleRad ?? w.aimAngle;
 
-      // Lưu snapshot trước cú đánh gần nhất khi ở chế độ Tập tự do để cho phép Thử lại cú vừa rồi
+      // Lưu ngăn xếp lịch sử tối đa 10 cơ trước ở chế độ Tập tự do để lùi nhiều bước liên tiếp
       if (w.gameMode === 'free') {
-        lastFreeShotRef.current = {
-          balls: w.balls.map((b) => ({ ...b })),
-          returnRailQueue: w.returnRailQueue.map((rb) => ({ ...rb })),
-          combo: w.combo,
-          shots: w.shots,
-          aimAngle: shotAngle,
-          ballInHand: w.ballInHand,
-          rackCleared: w.rackCleared,
-        };
+        const nextStack = [
+          ...freeUndoStackRef.current.slice(-9),
+          {
+            balls: w.balls.map((b) => ({ ...b })),
+            returnRailQueue: w.returnRailQueue.map((rb) => ({ ...rb })),
+            combo: w.combo,
+            shots: w.shots,
+            aimAngle: shotAngle,
+            ballInHand: w.ballInHand,
+            rackCleared: w.rackCleared,
+          },
+        ];
+        freeUndoStackRef.current = nextStack;
         setHasFreeRetry(true);
+        setFreeUndoDepth(nextStack.length);
       }
 
       const dirX = Math.cos(shotAngle);
@@ -559,7 +653,7 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
         dirY,
         power: clampedPower,
         launchSpeed,
-        pullBackOffsetPx: w.metrics.ballRadius + 7 + clampedPower * 58,
+        pullBackOffsetPx: w.metrics.ballRadius + 6.5 + clampedPower * 46,
         spinX: shotSpinX,
         spinY: shotSpinY,
       };
@@ -585,19 +679,31 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
   );
 
   const resetRackForMode = useCallback(
-    (nextMode: BilliardGameMode) => {
+    (nextMode: BilliardGameMode, overrideDrill?: PracticeDrillId) => {
       const w = getWorld();
+      const activeDrill = nextMode === 'free' ? (overrideDrill ?? w.practiceDrill) : 'standard-15';
       w.gameMode = nextMode;
-      w.balls = buildOfficial15BallRack(w.metrics);
+      w.practiceDrill = activeDrill;
+      w.balls =
+        nextMode === 'free'
+          ? buildPracticeDrillRack(w.metrics, activeDrill)
+          : buildOfficial15BallRack(w.metrics);
       w.returnRailQueue = [];
       w.aimAngle = 0;
+      if (nextMode === 'free' && activeDrill !== 'standard-15') {
+        const cue = w.balls[0];
+        const firstActive = w.balls.find((b) => b.id >= 1 && !b.pocketed);
+        if (cue && firstActive) {
+          w.aimAngle = Math.atan2(firstActive.y - cue.y, firstActive.x - cue.x);
+        }
+      }
       w.dragPullPower = 0;
       w.isDraggingAim = false;
       w.strikeAnim.active = false;
       w.aiPlan.phase = 'idle';
       w.shotInProgress = false;
       w.ballInHand = false;
-      w.isBreakShot = true;
+      w.isBreakShot = nextMode !== 'free' || activeDrill === 'standard-15';
       w.p1Group = null;
       w.p2Group = null;
       w.foulMessage = null;
@@ -629,18 +735,94 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
       w.cueBallHovered = false;
       w.isHoveringCueStick = false;
       w.isPullingCueStick = false;
+      w.hintHighlightSec = 0;
+      w.hintBallId = null;
+      w.hintPocketId = null;
+      w.maxComboThisRack = 0;
+      w.foulsP1ThisRack = 0;
+      w.foulsP2ThisRack = 0;
+      w.turnsP1ThisRack = 0;
+      w.turnsP2ThisRack = 0;
+      w.lastBreakSpeedKmh = null;
+      hintAnimRef.current.active = false;
+      countedWinFlagRef.current = false;
       setIsHoverCueBallInKitchen(false);
       setIsHoveringCue(false);
       setIsPullingCueOnTable(false);
       updateBilliardRollingSound(0);
-      lastFreeShotRef.current = null;
+      freeUndoStackRef.current = [];
       setHasFreeRetry(false);
+      setFreeUndoDepth(0);
       setActiveToast(null);
       syncPowerSliderDom(0, false);
       syncReactHudFromWorld();
     },
     [getWorld, syncPowerSliderDom, syncReactHudFromWorld],
   );
+
+  const handleCycleClothTheme = useCallback(() => {
+    const order: readonly ClothTheme[] = ['emerald', 'tournament-blue', 'burgundy', 'slate'];
+    setClothTheme((prev) => {
+      const next = order[(order.indexOf(prev) + 1) % order.length] ?? 'emerald';
+      getWorld().clothTheme = next;
+      return next;
+    });
+  }, [getWorld]);
+
+  const handleCyclePracticeDrill = useCallback(() => {
+    const ids = PRACTICE_DRILL_SPECS.map((d) => d.id);
+    setPracticeDrill((prev) => {
+      const next = ids[(ids.indexOf(prev) + 1) % ids.length] ?? 'standard-15';
+      resetRackForMode('free', next);
+      return next;
+    });
+  }, [resetRackForMode]);
+
+  const handleTriggerShotHint = useCallback(() => {
+    const w = getWorld();
+    if (
+      w.shotInProgress ||
+      w.rackCleared ||
+      w.ballInHand ||
+      w.strikeAnim.active ||
+      w.pendingDecision !== null ||
+      w.guidelineMode === 'pro' ||
+      (w.gameMode === 'vs-ai' && w.currentPlayer === 2)
+    ) {
+      return;
+    }
+    const plan = computePlayerHintPlan(w);
+    if (!plan) return;
+
+    hintAnimRef.current = {
+      active: true,
+      elapsedSec: 0,
+      durationSec: prefersReducedMotion ? 0.001 : 0.24,
+      startAngle: w.aimAngle,
+      targetAngle: plan.targetAngle,
+    };
+    if (prefersReducedMotion) {
+      w.aimAngle = plan.targetAngle;
+      hintAnimRef.current.active = false;
+    }
+    w.spinX = plan.recommendedSpinX;
+    w.spinY = plan.recommendedSpinY;
+    setSpin({ x: plan.recommendedSpinX, y: plan.recommendedSpinY });
+    w.hintBallId = plan.targetBallId;
+    w.hintPocketId = plan.targetPocketId;
+    w.hintHighlightSec = 2.4;
+
+    if (plan.targetPocketId !== null && isCallPocketRequired(w, w.currentPlayer)) {
+      if (isShootingForEightBall(w, w.currentPlayer)) {
+        w.calledEightPocketId = plan.targetPocketId;
+      } else {
+        w.calledRegularPocketId = plan.targetPocketId;
+      }
+    }
+    playChalkBrush(0.45);
+    triggerFeltToast(w, plan.summaryText, 'info');
+    syncReactHudFromWorld();
+  }, [getWorld, prefersReducedMotion, syncReactHudFromWorld]);
 
   const handleCycleGuideline = useCallback(() => {
     const order: readonly GuidelineMode[] = ['full', 'club', 'pro'];
@@ -715,9 +897,15 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
   }, [getWorld, syncReactHudFromWorld]);
 
   const handleRetryLastShot = useCallback(() => {
-    const snap = lastFreeShotRef.current;
+    const stack = freeUndoStackRef.current;
     const w = getWorld();
-    if (!snap || w.gameMode !== 'free') return;
+    if (stack.length === 0 || w.gameMode !== 'free') return;
+    const snap = stack[stack.length - 1]!;
+    const nextStack = stack.slice(0, -1);
+    freeUndoStackRef.current = nextStack;
+    setHasFreeRetry(nextStack.length > 0);
+    setFreeUndoDepth(nextStack.length);
+    countedWinFlagRef.current = false;
 
     w.balls = snap.balls.map((b) => ({ ...b }));
     w.returnRailQueue = snap.returnRailQueue.map((rb) => ({ ...rb }));
@@ -764,7 +952,13 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
   const handleSelectMode = useCallback(
     (nextMode: BilliardGameMode) => {
       setGameMode(nextMode);
-      resetRackForMode(nextMode);
+      setSeriesScore({ p1: 0, p2: 0 });
+      if (nextMode === 'free') {
+        setPracticeDrill('standard-15');
+        resetRackForMode('free', 'standard-15');
+      } else {
+        resetRackForMode(nextMode);
+      }
     },
     [resetRackForMode],
   );
@@ -1170,6 +1364,16 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
           playChalkBrush(0.35);
           return;
         }
+        if (lower === 'h' && w.guidelineMode !== 'pro') {
+          event.preventDefault();
+          handleTriggerShotHint();
+          return;
+        }
+        if (lower === 'z' && w.gameMode === 'free' && freeUndoStackRef.current.length > 0) {
+          event.preventDefault();
+          handleRetryLastShot();
+          return;
+        }
       }
 
       if (canControl && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
@@ -1267,6 +1471,20 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
         syncPowerSliderDom(w.dragPullPower, false);
       }
 
+      // Nội suy mượt cây cơ xoay tới góc gợi ý chiến thuật (240ms cubic-out)
+      if (hintAnimRef.current.active && !w.shotInProgress && !w.isDraggingAim) {
+        hintAnimRef.current.elapsedSec += dtSeconds;
+        const t = Math.min(1, hintAnimRef.current.elapsedSec / hintAnimRef.current.durationSec);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const delta = normalizeAngleDiff(
+          hintAnimRef.current.targetAngle - hintAnimRef.current.startAngle,
+        );
+        w.aimAngle = hintAnimRef.current.startAngle + delta * eased;
+        if (t >= 1) {
+          hintAnimRef.current.active = false;
+        }
+      }
+
       // Chạy AI Bot tự động với nhịp cơ tự nhiên như người thật (quan sát bàn -> lia cơ mượt -> kéo cơ dừng nhịp ngắn -> ra đòn)
       if (
         w.gameMode === 'vs-ai' &&
@@ -1336,6 +1554,59 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
         syncReactHudFromWorld();
       }
 
+      // Cập nhật Telemetry hình học góc cắt trực tiếp qua DOM ref (0 React re-render ở 120fps)
+      const telemEl = shotTelemetryRef.current;
+      if (telemEl) {
+        let nextTelem = '';
+        const cue = w.balls[0];
+        if (w.rackCleared) {
+          nextTelem = 'Ván đấu kết thúc';
+        } else if (w.shotInProgress || w.strikeAnim.active) {
+          nextTelem = 'Đang diễn biến vật lý 120fps...';
+        } else if (w.ballInHand) {
+          nextTelem =
+            w.ballInHandScope === 'kitchen'
+              ? 'Đặt bi cái trong vùng Bếp (25%)'
+              : 'Đặt bi cái tự do trên mặt nỉ';
+        } else if (w.guidelineMode === 'pro') {
+          nextTelem = 'Chế độ Pro · Ẩn thông số hỗ trợ';
+        } else if (w.isBreakShot && (w.gameMode !== 'free' || w.practiceDrill === 'standard-15')) {
+          nextTelem = 'Khai cuộc · Nhắm đỉnh tam giác 15 bi';
+        } else if (cue && !cue.pocketed) {
+          const ray = computeGhostBallRaycast(
+            cue,
+            Math.cos(w.aimAngle),
+            Math.sin(w.aimAngle),
+            w.spinX,
+            w.spinY,
+            w.balls,
+            w.metrics,
+            Math.max(0.4, w.dragPullPower),
+          );
+          if (ray.hitBall) {
+            const legal =
+              isBallLegalTarget(w, ray.hitBall, w.currentPlayer) &&
+              (!w.mustShootOutOfKitchen || isBallKitchenExempted(w, ray.hitBall, w.currentPlayer));
+            if (!legal) {
+              nextTelem = `Cảnh báo lỗi · Chạm Bi #${ray.hitBall.id}`;
+            } else {
+              const cutLabel = ray.cutAngleDeg !== null ? ` · Cắt ${ray.cutAngleDeg}°` : '';
+              const pocketLabel =
+                ray.targetedPocketId !== null ? ` → Lỗ #${ray.targetedPocketId + 1}` : '';
+              nextTelem = `Ngắm Bi #${ray.hitBall.id}${cutLabel}${pocketLabel}`;
+            }
+          } else if (ray.reboundHitBall) {
+            nextTelem = `A-Băng 1 băng → Chạm Bi #${ray.reboundHitBall.id}`;
+          } else {
+            nextTelem = 'Phản xạ băng · Chỉnh Ép phê A/D';
+          }
+        }
+        if (nextTelem && nextTelem !== lastTelemetryTextRef.current) {
+          lastTelemetryTextRef.current = nextTelem;
+          telemEl.textContent = nextTelem;
+        }
+      }
+
       renderFullStage();
       rafId = window.requestAnimationFrame(tick);
     };
@@ -1393,6 +1664,8 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
   }, [
     executeCueBallContact,
     getWorld,
+    handleRetryLastShot,
+    handleTriggerShotHint,
     launchShotWithPower,
     prefersReducedMotion,
     syncPowerSliderDom,
@@ -1596,8 +1869,12 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
     const prevAngle = Math.atan2(w.dragPrevY - cueBall.y, w.dragPrevX - cueBall.x);
     const currAngle = Math.atan2(pt.y - cueBall.y, pt.x - cueBall.x);
     const deltaAngle = normalizeAngleDiff(currAngle - prevAngle);
-    const sens = w.isPrecisionAim ? PRECISION_AIM_FACTOR : 1;
+    const distFromCue = Math.hypot(pt.x - cueBall.x, pt.y - cueBall.y);
+    // Giảm độ nhạy tự nhiên khi kéo gần tâm bi cái để tia ngắm xa không bị văng gắt
+    const radialDamping = Math.max(0.22, Math.min(1, distFromCue / (w.metrics.ballRadius * 7.2)));
+    const sens = (w.isPrecisionAim ? PRECISION_AIM_FACTOR : 1) * radialDamping;
 
+    hintAnimRef.current.active = false;
     w.aimAngle += deltaAngle * sens;
     w.dragPrevX = pt.x;
     w.dragPrevY = pt.y;
@@ -1774,6 +2051,27 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
     guidelineMode === 'full' ? 'Tia: Đầy đủ' : guidelineMode === 'club' ? 'Tia: CLB' : 'Tia: Pro';
   const aiDifficultyLabel =
     aiDifficulty === 'rookie' ? 'AI: Tập sự' : aiDifficulty === 'pro' ? 'AI: Cơ thủ' : 'AI: CLB';
+  const currentClothSpec = CLOTH_THEME_SPECS[clothTheme] ?? CLOTH_THEME_SPECS.emerald;
+  const currentDrillSpec =
+    PRACTICE_DRILL_SPECS.find((d) => d.id === practiceDrill) ?? PRACTICE_DRILL_SPECS[0]!;
+  const drillTotalBalls = currentDrillSpec.targetBallCount;
+  const drillClearedBalls = Math.max(0, pocketedBallIds.length - (15 - drillTotalBalls));
+  const compactSpinTag =
+    Math.hypot(spin.x, spin.y) < 0.08
+      ? null
+      : Math.abs(spin.y) >= Math.abs(spin.x)
+        ? spin.y > 0
+          ? 'CÙ LÊ'
+          : 'TRÔ'
+        : spin.x > 0
+          ? 'ÉP P'
+          : 'ÉP T';
+  const canUseHint =
+    guidelineMode !== 'pro' &&
+    !rackCleared &&
+    !ballInHand &&
+    pendingDecision === null &&
+    !(gameMode === 'vs-ai' && currentPlayer === 2);
 
   return (
     <section
@@ -2007,13 +2305,13 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
             className="pointer-events-none absolute right-1.5 bottom-1.5 z-30 h-3 w-3 border-r-[1.5px] border-b-[1.5px] border-[#9C7A4C]/70"
           />
 
-          {/* 4.A. TOP MATCH HUD 3 PHẦN THOÁNG RỘNG (cách >= 16px khỏi góc thước ┌ ┐) */}
+          {/* 4.A. TOP MATCH HUD ĐỐI XỨNG 3 KHỐI CHUẨN TRUYỀN HÌNH (không bao giờ đè chéo trên mọi bề ngang màn hình) */}
           <div
             data-testid="billiards-match-hud"
-            className="relative z-30 grid grid-cols-1 items-center gap-3 rounded-t-2xl border-b border-[#E2E8E5] bg-[#F7F9F8] px-7 py-3.5 md:py-4 lg:grid-cols-12 dark:border-[#243B32] dark:bg-[#0E1A15]"
+            className="relative z-30 grid grid-cols-1 items-center gap-3 rounded-t-2xl border-b border-[#E2E8E5] bg-[#F7F9F8] px-5 py-3 md:grid-cols-[1fr_auto_1fr] md:px-7 md:py-3.5 dark:border-[#243B32] dark:bg-[#0E1A15]"
           >
-            {/* Bên trái: Bạn / P1 (+ 7 ô bi 18-20px ở chế độ Đấu Máy/2 Người; ẩn ở Tập tự do) */}
-            <div className="flex items-center justify-between gap-2.5 lg:col-span-4 lg:justify-start">
+            {/* Bên trái: Bạn / P1 xếp 2 tầng gọn (Thẻ cơ thủ ở trên + Khay 7 bi ở dưới) */}
+            <div className="flex flex-wrap items-center justify-between gap-2 md:flex-col md:items-start md:justify-center md:gap-1.5">
               {gameMode === 'free' ? (
                 <div
                   data-testid="billiards-free-stats"
@@ -2044,14 +2342,20 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                     data-testid="billiards-p1-card"
                     data-active={isPlayerOneActive ? 'true' : 'false'}
                     className={cn(
-                      'inline-flex shrink-0 items-center gap-2.5 rounded-xl border px-3 py-1.5 whitespace-nowrap transition-all',
+                      'inline-flex shrink-0 items-center gap-2.5 rounded-xl border px-3 py-1 whitespace-nowrap transition-all',
                       isPlayerOneActive
                         ? 'border-[#3B7A65] bg-[#EDF6F2] shadow-[0_0_0_1px_rgba(59,122,101,0.35)] dark:border-[#6EB59B] dark:bg-[#163127]'
                         : 'border-[#DCE4E0] bg-[#FAFBF9] opacity-85 dark:border-[#244335] dark:bg-[#12241C]',
                     )}
                   >
-                    <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#3B7A65] text-[#FAFBF9]">
+                    <span className="relative inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#3B7A65] text-[#FAFBF9]">
                       <User className="h-3.5 w-3.5" aria-hidden="true" />
+                      {isPlayerOneActive && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#52C49B] ring-2 ring-[#EDF6F2] dark:ring-[#163127]"
+                        />
+                      )}
                     </span>
                     <div className="flex flex-col leading-tight">
                       <span className="font-mono text-[11px] font-bold text-[#142622] dark:text-[#E6ECE7]">
@@ -2075,8 +2379,8 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
               )}
             </div>
 
-            {/* Chính giữa: 3 chế độ gọn + Trạng thái lượt + Nút Loa */}
-            <div className="flex flex-wrap items-center justify-center gap-2 lg:col-span-4">
+            {/* Chính giữa: Tầng 1 = 3 Chế độ chơi · Tầng 2 = Tỷ số ván + Trạng thái lượt + Âm thanh + Đèn Đấu Trường */}
+            <div className="flex flex-col items-center justify-center gap-1.5">
               <div
                 role="group"
                 data-testid="billiards-mode-selector"
@@ -2127,92 +2431,106 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                 </button>
               </div>
 
-              <span
-                data-testid="billiards-status-pill"
-                className="inline-flex items-center rounded-full border border-[#D4DFDA] bg-[#FAFBF9] px-2.5 py-1 font-mono text-[11px] font-bold whitespace-nowrap text-[#8C6228] dark:border-[#244335] dark:bg-[#12241C] dark:text-[#D5B47A]"
-              >
-                {centerStatusLabel}
-              </span>
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                {gameMode !== 'free' && (
+                  <span
+                    data-testid="billiards-series-score"
+                    title="Tỷ số ván thắng trong phiên đấu hiện tại"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#CFD9D5] bg-[#1E332E] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#FAFBF9] tabular-nums shadow-2xs dark:border-[#2C5847] dark:bg-[#142820]"
+                  >
+                    <span className="text-[#8CE0BF]">{seriesScore.p1}</span>
+                    <span className="text-[#9C7A4C]">:</span>
+                    <span className="text-[#F3D27A]">{seriesScore.p2}</span>
+                  </span>
+                )}
 
-              <button
-                type="button"
-                data-testid="billiards-sound-toggle"
-                aria-pressed={isSoundEnabled}
-                aria-label={isSoundEnabled ? 'Tắt âm thanh bida' : 'Bật âm thanh bida'}
-                title={
-                  isSoundEnabled ? 'Tắt âm thanh bida' : 'Bật âm thanh va chạm & lăn bi thực tế'
-                }
-                onClick={handleToggleSound}
-                className={cn(
-                  'inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border transition-colors',
-                  isSoundEnabled
-                    ? 'border-[#9C7A4C] bg-[#9C7A4C] text-[#FAFBF9] dark:border-[#D5B47A] dark:bg-[#D5B47A] dark:text-[#142622]'
-                    : 'border-[#CFD9D5] bg-[#FAFBF9] text-[#2D423D] hover:border-[#9C7A4C] dark:border-[#244335] dark:bg-[#12241C] dark:text-[#C9D6D0]',
-                )}
-              >
-                {isSoundEnabled ? (
-                  <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                ) : (
-                  <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-              </button>
+                <span
+                  data-testid="billiards-status-pill"
+                  className="inline-flex items-center rounded-full border border-[#D4DFDA] bg-[#FAFBF9] px-2.5 py-0.5 font-mono text-[11px] font-bold whitespace-nowrap text-[#8C6228] dark:border-[#244335] dark:bg-[#12241C] dark:text-[#D5B47A]"
+                >
+                  {centerStatusLabel}
+                </span>
 
-              <button
-                type="button"
-                data-testid="billiards-arena-light-toggle"
-                aria-pressed={isArenaLighting}
-                aria-label={
-                  isArenaLighting ? 'Tắt chế độ Đèn Đấu Trường' : 'Bật chế độ Đèn Đấu Trường'
-                }
-                title={
-                  isArenaLighting
-                    ? 'Chuyển về ánh sáng Sảnh Học Thuật'
-                    : 'Bật Đèn Đấu Trường (tối nền xung quanh giúp nổi bật mặt nỉ & đường ngắm)'
-                }
-                onClick={() => setIsArenaLighting((prev) => !prev)}
-                className={cn(
-                  'inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border transition-colors',
-                  isArenaLighting
-                    ? 'border-[#D5B47A] bg-[#1E332E] text-[#F3D27A] shadow-xs'
-                    : 'border-[#CFD9D5] bg-[#FAFBF9] text-[#2D423D] hover:border-[#9C7A4C] dark:border-[#244335] dark:bg-[#12241C] dark:text-[#C9D6D0]',
-                )}
-              >
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
+                <button
+                  type="button"
+                  data-testid="billiards-sound-toggle"
+                  aria-pressed={isSoundEnabled}
+                  aria-label={isSoundEnabled ? 'Tắt âm thanh bida' : 'Bật âm thanh bida'}
+                  title={
+                    isSoundEnabled ? 'Tắt âm thanh bida' : 'Bật âm thanh va chạm & lăn bi thực tế'
+                  }
+                  onClick={handleToggleSound}
+                  className={cn(
+                    'inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border transition-colors',
+                    isSoundEnabled
+                      ? 'border-[#9C7A4C] bg-[#9C7A4C] text-[#FAFBF9] dark:border-[#D5B47A] dark:bg-[#D5B47A] dark:text-[#142622]'
+                      : 'border-[#CFD9D5] bg-[#FAFBF9] text-[#2D423D] hover:border-[#9C7A4C] dark:border-[#244335] dark:bg-[#12241C] dark:text-[#C9D6D0]',
+                  )}
+                >
+                  {isSoundEnabled ? (
+                    <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="billiards-arena-light-toggle"
+                  aria-pressed={isArenaLighting}
+                  aria-label={
+                    isArenaLighting ? 'Tắt chế độ Đèn Đấu Trường' : 'Bật chế độ Đèn Đấu Trường'
+                  }
+                  title={
+                    isArenaLighting
+                      ? 'Chuyển về ánh sáng Sảnh Học Thuật'
+                      : 'Bật Đèn Đấu Trường (tối nền xung quanh giúp nổi bật mặt nỉ & đường ngắm)'
+                  }
+                  onClick={() => setIsArenaLighting((prev) => !prev)}
+                  className={cn(
+                    'inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border transition-colors',
+                    isArenaLighting
+                      ? 'border-[#D5B47A] bg-[#1E332E] text-[#F3D27A] shadow-xs'
+                      : 'border-[#CFD9D5] bg-[#FAFBF9] text-[#2D423D] hover:border-[#9C7A4C] dark:border-[#244335] dark:bg-[#12241C] dark:text-[#C9D6D0]',
+                  )}
+                >
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
             </div>
 
-            {/* Bên phải: Đối thủ (Máy AI / P2) + 7 ô bi; ở Tập tự do hiển thị Đã ăn + mini progress */}
-            <div className="flex items-center justify-between gap-2.5 lg:col-span-4 lg:justify-end">
+            {/* Bên phải: Đối thủ (Máy AI / P2) xếp 2 tầng đối xứng tuyệt đối (Thẻ cơ thủ ở trên + Khay 7 bi ở dưới) */}
+            <div className="flex flex-wrap items-center justify-between gap-2 md:flex-col md:items-end md:justify-center md:gap-1.5">
               {gameMode === 'free' ? (
                 <div
                   data-testid="billiards-free-progress"
                   className="flex items-center gap-3 font-mono text-xs text-[#354E48] dark:text-[#B9C8C1]"
                 >
                   <span className="whitespace-nowrap">
-                    Đã ăn: <strong>{pocketedBallIds.length} / 15</strong>
+                    Đã ăn:{' '}
+                    <strong>
+                      {drillClearedBalls} / {drillTotalBalls}
+                    </strong>
                   </span>
                   <div
                     aria-hidden="true"
                     className="h-1.5 w-24 overflow-hidden rounded-full bg-[#DCE4E0] dark:bg-[#1F3A2F]"
                   >
                     <div
-                      style={{ width: `${Math.round((pocketedBallIds.length / 15) * 100)}%` }}
+                      style={{
+                        width: `${Math.round((drillClearedBalls / Math.max(1, drillTotalBalls)) * 100)}%`,
+                      }}
                       className="h-full rounded-full bg-[#3B7A65] transition-all duration-300 dark:bg-[#6EB59B]"
                     />
                   </div>
                 </div>
               ) : (
                 <>
-                  <PlayerRackSlots
-                    group={p2Group}
-                    pocketedIds={pocketedBallIds}
-                    testIdPrefix="p2"
-                  />
                   <div
                     data-testid="billiards-p2-card"
                     data-active={isPlayerTwoActive ? 'true' : 'false'}
                     className={cn(
-                      'inline-flex shrink-0 items-center gap-2.5 rounded-xl border px-3 py-1.5 whitespace-nowrap transition-all',
+                      'inline-flex shrink-0 items-center gap-2.5 rounded-xl border px-3 py-1 whitespace-nowrap transition-all',
                       isPlayerTwoActive
                         ? 'border-[#9C7A4C] bg-[#FAF5EA] shadow-[0_0_0_1px_rgba(156,122,76,0.4)] dark:border-[#D5B47A] dark:bg-[#2A2215]'
                         : 'border-[#DCE4E0] bg-[#FAFBF9] opacity-85 dark:border-[#244335] dark:bg-[#12241C]',
@@ -2230,14 +2548,25 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                             : 'Chưa chia nhóm'}
                       </span>
                     </div>
-                    <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#9C7A4C] text-[#FAFBF9]">
+                    <span className="relative inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#9C7A4C] text-[#FAFBF9]">
                       {gameMode === 'vs-ai' ? (
                         <Bot className="h-3.5 w-3.5" aria-hidden="true" />
                       ) : (
                         <Users className="h-3.5 w-3.5" aria-hidden="true" />
                       )}
+                      {isPlayerTwoActive && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -top-0.5 -left-0.5 h-2 w-2 animate-pulse rounded-full bg-[#F3D27A] ring-2 ring-[#FAF5EA] dark:ring-[#2A2215]"
+                        />
+                      )}
                     </span>
                   </div>
+                  <PlayerRackSlots
+                    group={p2Group}
+                    pocketedIds={pocketedBallIds}
+                    testIdPrefix="p2"
+                  />
                 </>
               )}
             </div>
@@ -2247,7 +2576,7 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
           <div
             ref={playfieldRowRef}
             className={cn(
-              'relative flex px-4 py-4 transition-colors duration-300 md:px-6 md:py-5',
+              'relative flex px-4 pt-4 pb-6 transition-colors duration-300 md:px-6 md:pt-5 md:pb-7',
               isArenaLighting
                 ? 'bg-[radial-gradient(ellipse_70%_76%_at_53%_50%,#1B3B30_0%,#0F221C_56%,#091310_100%)]'
                 : 'bg-[radial-gradient(ellipse_75%_80%_at_53%_50%,#EEF3F0_0%,#FAFBF9_76%)] dark:bg-[radial-gradient(ellipse_72%_78%_at_53%_50%,#18352B_0%,#102019_78%)]',
@@ -2256,13 +2585,16 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                 : 'flex-row items-center justify-center gap-2.5 md:gap-3.5',
             )}
           >
-            {/* CỤM ĐIỀU KHIỂN XOÁY + THANH KÉO LỰC (trái bàn trên Desktop, ngang dưới bàn trên Mobile) */}
+            {/* CỤM ĐIỀU KHIỂN XOÁY + THANH KÉO LỰC (Dock khí cụ cơ thủ bên trái Desktop, ngang dưới bàn trên Mobile) */}
             <div
               className={cn(
-                'relative z-30 flex shrink-0 items-center',
+                'relative z-30 flex shrink-0 items-center rounded-2xl border transition-colors duration-200',
+                isArenaLighting
+                  ? 'border-[#28483C]/80 bg-[#0D1D17]/80 shadow-[0_10px_28px_rgba(0,0,0,0.35)] backdrop-blur-xs'
+                  : 'border-[#CFD9D5]/80 bg-[#FAFBF9]/85 shadow-[0_8px_24px_rgba(20,38,34,0.06)] backdrop-blur-xs dark:border-[#244335] dark:bg-[#0D1A15]/85',
                 isMobileSlider
-                  ? 'order-2 w-full justify-center gap-3'
-                  : 'order-1 w-14 flex-col gap-2.5 pl-2',
+                  ? 'order-2 w-full justify-center gap-3 px-3 py-2'
+                  : 'order-1 w-16 flex-col gap-2.5 px-1.5 py-2.5',
               )}
             >
               {/* Nút chỉnh xoáy bi cái (căn thẳng trục dọc tuyệt đối với tâm thanh kéo lực) */}
@@ -2298,6 +2630,11 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                 >
                   XOÁY
                 </span>
+                {compactSpinTag && (
+                  <span className="rounded bg-[#9C7A4C]/20 px-1 py-0.5 font-mono text-[8px] leading-none font-bold text-[#8C6228] dark:bg-[#D5B47A]/20 dark:text-[#F3D27A]">
+                    {compactSpinTag}
+                  </span>
+                )}
 
                 {/* Nút vi chỉnh góc ngắm siêu gọn (↺ / ↻ ±0.15°) ngay dưới nhãn XOÁY */}
                 <div
@@ -2310,7 +2647,12 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                     aria-label="Vi chỉnh góc ngắm -0.15 độ"
                     title="Vi chỉnh góc ngắm -0.15° (hoặc giữ Shift + lăn chuột)"
                     onClick={() => nudgeAimAngle(-FINE_AIM_STEP_RAD)}
-                    className="inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded border border-[#CFD9D5] bg-[#FAFBF9] font-mono text-[11px] font-bold text-[#2D423D] transition-colors hover:border-[#9C7A4C] active:scale-95 dark:border-[#244335] dark:bg-[#12241C] dark:text-[#C9D6D0]"
+                    className={cn(
+                      'inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded border font-mono text-[11px] font-bold transition-colors active:scale-95',
+                      isArenaLighting
+                        ? 'border-[#2D5244] bg-[#132820] text-[#D7E4DF] hover:border-[#D5B47A]'
+                        : 'border-[#CFD9D5] bg-[#FAFBF9] text-[#2D423D] hover:border-[#9C7A4C] dark:border-[#244335] dark:bg-[#12241C] dark:text-[#C9D6D0]',
+                    )}
                   >
                     ↺
                   </button>
@@ -2320,7 +2662,12 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                     aria-label="Vi chỉnh góc ngắm +0.15 độ"
                     title="Vi chỉnh góc ngắm +0.15° (hoặc giữ Shift + lăn chuột)"
                     onClick={() => nudgeAimAngle(FINE_AIM_STEP_RAD)}
-                    className="inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded border border-[#CFD9D5] bg-[#FAFBF9] font-mono text-[11px] font-bold text-[#2D423D] transition-colors hover:border-[#9C7A4C] active:scale-95 dark:border-[#244335] dark:bg-[#12241C] dark:text-[#C9D6D0]"
+                    className={cn(
+                      'inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded border font-mono text-[11px] font-bold transition-colors active:scale-95',
+                      isArenaLighting
+                        ? 'border-[#2D5244] bg-[#132820] text-[#D7E4DF] hover:border-[#D5B47A]'
+                        : 'border-[#CFD9D5] bg-[#FAFBF9] text-[#2D423D] hover:border-[#9C7A4C] dark:border-[#244335] dark:bg-[#12241C] dark:text-[#C9D6D0]',
+                    )}
                   >
                     ↻
                   </button>
@@ -2636,6 +2983,25 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                 className="pointer-events-none absolute z-20 block bg-transparent select-none"
               />
 
+              {/* Telemetry hình học góc cắt nổi tinh gọn sát mép dưới bàn (hiển thị trên mọi màn hình >= 640px, không chiếm chỗ thanh nút) */}
+              {!rackCleared && !pendingDecision && (
+                <div
+                  data-testid="billiards-shot-telemetry"
+                  className={cn(
+                    'pointer-events-none absolute -bottom-3 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-1.5 rounded-full border px-3 py-0.5 font-mono text-[10.5px] font-semibold whitespace-nowrap shadow-sm backdrop-blur-xs sm:inline-flex',
+                    isArenaLighting
+                      ? 'border-[#335B4C] bg-[#0D1E18]/92 text-[#D5ECE3]'
+                      : 'border-[#CFD9D5] bg-[#FAFBF9]/95 text-[#27403A] dark:border-[#284B3E] dark:bg-[#0D1E18]/92 dark:text-[#D5ECE3]',
+                  )}
+                >
+                  <Crosshair
+                    className="h-3 w-3 shrink-0 text-[#3B7A65] dark:text-[#6EB59B]"
+                    aria-hidden="true"
+                  />
+                  <span ref={shotTelemetryRef}>Khai cuộc · Nhắm đỉnh tam giác 15 bi</span>
+                </div>
+              )}
+
               {/* Toast thông báo nổi 1.6s trên mép trên giữa mặt nỉ */}
               {activeToast && (
                 <div
@@ -2777,54 +3143,129 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                   </div>
                 )}
 
-              {/* Thông báo kết thúc ván */}
+              {/* Thông báo kết thúc ván — Thẻ Tổng Kết Giải Đấu & Thành Tích Cơ Thủ */}
               {rackCleared && (
                 <div
                   data-testid="billiards-rack-clear-modal"
-                  className="absolute inset-0 z-30 flex items-center justify-center bg-[#142622]/75 p-4 backdrop-blur-xs"
+                  className="absolute inset-0 z-30 flex items-center justify-center bg-[#0F1E1A]/78 p-4 backdrop-blur-xs"
                 >
-                  <div className="flex max-w-md flex-col items-center gap-3 rounded-2xl border border-[#9C7A4C] bg-[#FAFBF9] px-7 py-6 text-center shadow-2xl dark:bg-[#12241C]">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#9C7A4C]/15 text-[#8C6228] dark:text-[#D5B47A]">
-                      <Trophy className="h-5 w-5" aria-hidden="true" />
-                    </span>
-                    <h3 className="font-serif text-2xl font-bold text-[#142622] dark:text-[#E6ECE7]">
-                      {winner === 1
-                        ? gameMode === 'vs-ai'
-                          ? 'Chiến thắng Máy AI!'
-                          : gameMode === 'free'
-                            ? `Hoàn thành 15 bi · ${shots} cơ`
-                            : 'Người chơi 1 Thắng!'
-                        : gameMode === 'vs-ai'
-                          ? 'Máy AI Chiến thắng'
-                          : 'Người chơi 2 Thắng!'}
-                    </h3>
-                    {winReason && (
-                      <p className="font-mono text-xs text-[#354E48] dark:text-[#B9C8C1]">
-                        {winReason}
-                      </p>
+                  <div className="flex w-full max-w-md flex-col items-center gap-3.5 rounded-2xl border border-[#B08A56] bg-[#FAFBF9] px-7 py-6 text-center shadow-2xl dark:bg-[#10211A]">
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#9C7A4C]/18 text-[#8C6228] ring-1 ring-[#9C7A4C]/40 dark:text-[#F3D27A]">
+                        <Trophy className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                    </div>
+
+                    {gameMode !== 'free' && (
+                      <div className="inline-flex items-center gap-2.5 rounded-full border border-[#CFD9D5] bg-[#1E332E] px-3.5 py-1 font-mono text-xs font-bold text-[#FAFBF9] tabular-nums dark:border-[#2C5847]">
+                        <span>{gameMode === 'two-player' ? 'P1' : 'Bạn'}</span>
+                        <span className="text-[#8CE0BF]">{seriesScore.p1}</span>
+                        <span className="text-[#D5B47A]">—</span>
+                        <span className="text-[#F3D27A]">{seriesScore.p2}</span>
+                        <span>{gameMode === 'vs-ai' ? 'Máy AI' : 'P2'}</span>
+                      </div>
                     )}
-                    <button
-                      type="button"
-                      onClick={handleNewRack}
-                      className="mt-1 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#1E332E] px-5 py-2.5 font-mono text-xs font-semibold text-[#FAFBF9] shadow-md transition-transform hover:-translate-y-0.5 hover:bg-[#28443D] active:scale-[0.98] dark:bg-[#245746]"
-                    >
-                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Ván mới</span>
-                    </button>
+
+                    <div>
+                      <h3 className="font-serif text-2xl font-bold text-[#142622] dark:text-[#E6ECE7]">
+                        {winner === 1
+                          ? gameMode === 'vs-ai'
+                            ? 'Chiến thắng Máy AI!'
+                            : gameMode === 'free'
+                              ? `Hoàn thành ${drillTotalBalls} bi · ${shots} cơ`
+                              : 'Người chơi 1 Thắng!'
+                          : gameMode === 'vs-ai'
+                            ? 'Máy AI Chiến thắng'
+                            : 'Người chơi 2 Thắng!'}
+                      </h3>
+                      {winReason && (
+                        <p className="mt-1 font-mono text-xs text-[#354E48] dark:text-[#B9C8C1]">
+                          {winReason}
+                        </p>
+                      )}
+                    </div>
+
+                    {(rackSummaryStats.isNewRecord ||
+                      (rackSummaryStats.turnsWinner <= 1 &&
+                        rackSummaryStats.foulsWinner === 0 &&
+                        rackSummaryStats.maxCombo >= 3)) && (
+                      <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D5B47A]/70 bg-[#FAF3E3] px-3 py-1 font-mono text-[10.5px] font-bold tracking-wide text-[#8C6228] dark:border-[#D5B47A]/45 dark:bg-[#2A2112] dark:text-[#F3D27A]">
+                        <span>★</span>
+                        <span>
+                          {rackSummaryStats.turnsWinner <= 1 &&
+                          rackSummaryStats.foulsWinner === 0 &&
+                          rackSummaryStats.maxCombo >= 3
+                            ? 'BREAK & RUN · DỌN BÀN 1 LƯỢT!'
+                            : 'KỶ LỤC SỐ CƠ MỚI!'}
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="grid w-full grid-cols-3 gap-2 rounded-xl border border-[#DCE4E0] bg-[#F3F6F4] p-2.5 font-mono dark:border-[#243B32] dark:bg-[#0B1712]">
+                      <div className="flex flex-col">
+                        <span className="text-[9.5px] text-[#5B706A] uppercase dark:text-[#8CA39A]">
+                          Tổng cơ
+                        </span>
+                        <strong className="text-sm text-[#142622] tabular-nums dark:text-[#E6ECE7]">
+                          {shots}
+                        </strong>
+                      </div>
+                      <div className="flex flex-col border-x border-[#DCE4E0] dark:border-[#243B32]">
+                        <span className="text-[9.5px] text-[#5B706A] uppercase dark:text-[#8CA39A]">
+                          Combo đỉnh
+                        </span>
+                        <strong className="text-sm text-[#3B7A65] tabular-nums dark:text-[#6EB59B]">
+                          x{rackSummaryStats.maxCombo}
+                        </strong>
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-[9.5px] text-[#5B706A] uppercase dark:text-[#8CA39A]">
+                          {rackSummaryStats.breakSpeedKmh !== null ? 'Tốc độ phá' : 'Số lỗi'}
+                        </span>
+                        <strong className="text-sm text-[#8C6228] tabular-nums dark:text-[#D5B47A]">
+                          {rackSummaryStats.breakSpeedKmh !== null
+                            ? `${rackSummaryStats.breakSpeedKmh} km/h`
+                            : rackSummaryStats.foulsWinner}
+                        </strong>
+                      </div>
+                    </div>
+
+                    <div className="mt-0.5 flex flex-wrap items-center justify-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={handleNewRack}
+                        className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#1E332E] px-5 py-2.5 font-mono text-xs font-semibold text-[#FAFBF9] shadow-md transition-transform hover:-translate-y-0.5 hover:bg-[#28443D] active:scale-[0.98] dark:bg-[#245746]"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Ván mới</span>
+                      </button>
+                      {gameMode !== 'free' && seriesScore.p1 + seriesScore.p2 > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSeriesScore({ p1: 0, p2: 0 });
+                            handleNewRack();
+                          }}
+                          className="inline-flex cursor-pointer items-center rounded-xl border border-[#CFD9D5] bg-[#F2F5F3] px-3.5 py-2.5 font-mono text-xs font-semibold text-[#354E48] transition-colors hover:border-[#9C7A4C] dark:border-[#244335] dark:bg-[#152920] dark:text-[#B9C8C1]"
+                        >
+                          Đặt lại tỷ số
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               )}
             </div>
           </div>
 
-          {/* 5. THANH ĐÁY GỌN GÀNG: Ván mới · Luật nhanh · Điều hướng trang */}
-          <div className="relative z-30 flex flex-wrap items-center justify-between gap-3 rounded-b-2xl border-t border-[#E2E8E5] bg-[#F7F9F8] px-4 py-3 md:px-6 dark:border-[#243B32] dark:bg-[#0E1A15]">
-            <div className="relative flex flex-wrap items-center gap-2">
+          {/* 5. THANH ĐÁY GỌN GÀNG 1 HÀNG TRÊN DESKTOP: Ván mới · Gợi ý cơ · Tia · Nỉ · AI · Luật · Safety · Khóa màn hình */}
+          <div className="relative z-30 flex flex-wrap items-center justify-between gap-2 rounded-b-2xl border-t border-[#E2E8E5] bg-[#F7F9F8] px-4 py-2.5 md:px-6 dark:border-[#243B32] dark:bg-[#0E1A15]">
+            <div className="relative flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 data-testid="billiards-new-rack-btn"
                 onClick={handleNewRack}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#CFD9D5] bg-[#FAFBF9] px-3.5 py-1.5 font-mono text-xs font-semibold text-[#182624] shadow-2xs transition-all hover:border-[#9C7A4C] hover:bg-[#EDF2F0] active:scale-[0.98] dark:border-[#244335] dark:bg-[#12241C] dark:text-[#E6ECE7] dark:hover:border-[#D5B47A]"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#CFD9D5] bg-[#FAFBF9] px-3 py-1 font-mono text-[11px] font-semibold text-[#182624] shadow-2xs transition-all duration-150 hover:-translate-y-[1px] hover:border-[#9C7A4C] hover:bg-[#EDF2F0] active:scale-[0.98] dark:border-[#244335] dark:bg-[#12241C] dark:text-[#E6ECE7] dark:hover:border-[#D5B47A]"
               >
                 <RotateCcw
                   className="h-3.5 w-3.5 text-[#8C6228] dark:text-[#D5B47A]"
@@ -2834,14 +3275,50 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
               </button>
 
               {gameMode === 'free' && (
+                <>
+                  <button
+                    type="button"
+                    data-testid="billiards-drill-toggle"
+                    data-drill-id={practiceDrill}
+                    title={`Đổi bài tập thế bi: ${currentDrillSpec.subtitle}`}
+                    onClick={handleCyclePracticeDrill}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#9C7A4C]/65 bg-[#FAF5EA] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#7A5622] shadow-2xs transition-all duration-150 hover:-translate-y-[1px] hover:border-[#9C7A4C] active:scale-[0.98] dark:border-[#D5B47A]/45 dark:bg-[#261F13] dark:text-[#E7C98F]"
+                  >
+                    <Target className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>Thế bi: {currentDrillSpec.label}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="billiards-retry-shot-btn"
+                    disabled={!hasFreeRetry}
+                    title={
+                      freeUndoDepth > 0
+                        ? `Lùi lại cú đánh trước (còn ${freeUndoDepth} bước · phím Z)`
+                        : 'Đánh ít nhất 1 cơ để dùng tính năng lùi cơ'
+                    }
+                    onClick={handleRetryLastShot}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#CFD9D5] bg-[#FAFBF9] px-3 py-1 font-mono text-[11px] font-semibold text-[#182624] shadow-2xs transition-all duration-150 hover:-translate-y-[1px] hover:border-[#3B7A65] hover:bg-[#EDF2F0] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 dark:border-[#244335] dark:bg-[#12241C] dark:text-[#E6ECE7] dark:hover:border-[#6EB59B]"
+                  >
+                    <span>Thử lại cú vừa rồi</span>
+                  </button>
+                </>
+              )}
+
+              {guidelineMode !== 'pro' && (
                 <button
                   type="button"
-                  data-testid="billiards-retry-shot-btn"
-                  disabled={!hasFreeRetry}
-                  onClick={handleRetryLastShot}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#CFD9D5] bg-[#FAFBF9] px-3.5 py-1.5 font-mono text-xs font-semibold text-[#182624] shadow-2xs transition-all hover:border-[#3B7A65] hover:bg-[#EDF2F0] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 dark:border-[#244335] dark:bg-[#12241C] dark:text-[#E6ECE7] dark:hover:border-[#6EB59B]"
+                  data-testid="billiards-hint-btn"
+                  disabled={!canUseHint}
+                  title="Cố vấn đường cơ & góc cắt tối ưu (phím tắt H)"
+                  onClick={handleTriggerShotHint}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#CFD9D5] bg-[#FAFBF9] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#182624] shadow-2xs transition-all duration-150 hover:-translate-y-[1px] hover:border-[#9C7A4C] hover:bg-[#FAF5EA] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 dark:border-[#244335] dark:bg-[#12241C] dark:text-[#E6ECE7] dark:hover:border-[#D5B47A]"
                 >
-                  <span>Thử lại cú vừa rồi</span>
+                  <Lightbulb
+                    className="h-3.5 w-3.5 text-[#B8862D] dark:text-[#F3D27A]"
+                    aria-hidden="true"
+                  />
+                  <span>Gợi ý cơ</span>
                 </button>
               )}
 
@@ -2851,9 +3328,25 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                 data-guideline-mode={guidelineMode}
                 title="Đổi cấp độ tia ngắm (Đầy đủ · Câu lạc bộ · Pro)"
                 onClick={handleCycleGuideline}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#CFD9D5] bg-[#FAFBF9] px-3 py-1.5 font-mono text-xs font-semibold text-[#182624] shadow-2xs transition-all hover:border-[#9C7A4C] hover:bg-[#EDF2F0] active:scale-[0.98] dark:border-[#244335] dark:bg-[#12241C] dark:text-[#E6ECE7] dark:hover:border-[#D5B47A]"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#CFD9D5] bg-[#FAFBF9] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#182624] shadow-2xs transition-all duration-150 hover:-translate-y-[1px] hover:border-[#9C7A4C] hover:bg-[#EDF2F0] active:scale-[0.98] dark:border-[#244335] dark:bg-[#12241C] dark:text-[#E6ECE7] dark:hover:border-[#D5B47A]"
               >
                 <span>{guidelineLabel}</span>
+              </button>
+
+              <button
+                type="button"
+                data-testid="billiards-cloth-toggle"
+                data-cloth-theme={clothTheme}
+                title="Đổi màu vải nỉ bàn thi đấu (Lục bảo · Lam WPA · Đỏ Rượu · Đá phiến)"
+                onClick={handleCycleClothTheme}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#CFD9D5] bg-[#FAFBF9] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#182624] shadow-2xs transition-all duration-150 hover:-translate-y-[1px] hover:border-[#9C7A4C] hover:bg-[#EDF2F0] active:scale-[0.98] dark:border-[#244335] dark:bg-[#12241C] dark:text-[#E6ECE7] dark:hover:border-[#D5B47A]"
+              >
+                <span
+                  aria-hidden="true"
+                  style={{ backgroundColor: currentClothSpec.swatchHex }}
+                  className="inline-block h-2.5 w-2.5 rounded-full ring-1 ring-black/20 dark:ring-white/25"
+                />
+                <span>Nỉ: {currentClothSpec.label}</span>
               </button>
 
               {gameMode === 'vs-ai' && (
@@ -2863,7 +3356,7 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                   data-ai-difficulty={aiDifficulty}
                   title="Đổi trình độ Máy AI (Tập sự · Câu lạc bộ · Cơ thủ)"
                   onClick={handleCycleAiDifficulty}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#CFD9D5] bg-[#FAFBF9] px-3 py-1.5 font-mono text-xs font-semibold text-[#182624] shadow-2xs transition-all hover:border-[#9C7A4C] hover:bg-[#EDF2F0] active:scale-[0.98] dark:border-[#244335] dark:bg-[#12241C] dark:text-[#E6ECE7] dark:hover:border-[#D5B47A]"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#CFD9D5] bg-[#FAFBF9] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#182624] shadow-2xs transition-all duration-150 hover:-translate-y-[1px] hover:border-[#9C7A4C] hover:bg-[#EDF2F0] active:scale-[0.98] dark:border-[#244335] dark:bg-[#12241C] dark:text-[#E6ECE7] dark:hover:border-[#D5B47A]"
                 >
                   <span>{aiDifficultyLabel}</span>
                 </button>
@@ -2879,7 +3372,7 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                     title="Chuyển bộ luật (Luật: CLB hoặc Luật: WPA Pro bắt buộc chỉ định lỗ)"
                     onClick={handleToggleRuleSet}
                     className={cn(
-                      'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-xs font-semibold shadow-2xs transition-all active:scale-[0.98]',
+                      'inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 font-mono text-[11px] font-semibold shadow-2xs transition-all duration-150 hover:-translate-y-[1px] active:scale-[0.98]',
                       ruleSet === 'wpa-pro'
                         ? 'border-[#9C7A4C] bg-[#FAF5EA] text-[#8C6228] dark:border-[#D5B47A] dark:bg-[#2A2215] dark:text-[#D5B47A]'
                         : 'border-[#CFD9D5] bg-[#FAFBF9] text-[#182624] hover:border-[#9C7A4C] hover:bg-[#EDF2F0] dark:border-[#244335] dark:bg-[#12241C] dark:text-[#E6ECE7] dark:hover:border-[#D5B47A]',
@@ -2901,7 +3394,7 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                     title="Tuyên bố Chạy đạn (Safety · WPA 3.6): cú đánh phòng thủ hợp lệ, không tính ăn bi & chuyển lượt"
                     onClick={handleToggleSafety}
                     className={cn(
-                      'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-xs font-semibold shadow-2xs transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45',
+                      'inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 font-mono text-[11px] font-semibold shadow-2xs transition-all duration-150 hover:-translate-y-[1px] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45',
                       isSafetyActive
                         ? 'border-[#9C7A4C] bg-[#1E332E] text-[#F3D27A] dark:border-[#D5B47A] dark:bg-[#245746]'
                         : 'border-[#CFD9D5] bg-[#FAFBF9] text-[#182624] hover:border-[#9C7A4C] hover:bg-[#EDF2F0] dark:border-[#244335] dark:bg-[#12241C] dark:text-[#E6ECE7] dark:hover:border-[#D5B47A]',
@@ -2921,7 +3414,7 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                 data-testid="billiards-rules-btn"
                 aria-expanded={isRulesOpen}
                 onClick={() => setIsRulesOpen((prev) => !prev)}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#CFD9D5] bg-[#FAFBF9] px-3.5 py-1.5 font-mono text-xs font-semibold text-[#182624] shadow-2xs transition-all hover:border-[#9C7A4C] hover:bg-[#EDF2F0] active:scale-[0.98] dark:border-[#244335] dark:bg-[#12241C] dark:text-[#E6ECE7] dark:hover:border-[#D5B47A]"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#CFD9D5] bg-[#FAFBF9] px-3 py-1 font-mono text-[11px] font-semibold text-[#182624] shadow-2xs transition-all duration-150 hover:-translate-y-[1px] hover:border-[#9C7A4C] hover:bg-[#EDF2F0] active:scale-[0.98] dark:border-[#244335] dark:bg-[#12241C] dark:text-[#E6ECE7] dark:hover:border-[#D5B47A]"
               >
                 <BookOpen
                   className="h-3.5 w-3.5 text-[#2D5266] dark:text-[#7FA8C0]"
@@ -3054,6 +3547,13 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                             <span className="font-mono font-semibold">WPA Pro</span>; bật{' '}
                             <span className="font-mono font-semibold">Chạy đạn (Safety)</span> khi
                             muốn phòng thủ chuyển lượt.
+                          </li>
+                          <li>
+                            • <strong>Cố vấn đường cơ &amp; Thế bi tập:</strong> Bấm{' '}
+                            <strong>Gợi ý cơ</strong> (hoặc phím{' '}
+                            <kbd className="font-mono font-bold">H</kbd>) để máy tính góc cắt tối
+                            ưu; ở <em>Tập tự do</em> có thể chuyển 4 bài tập thế bi và nhấn{' '}
+                            <kbd className="font-mono font-bold">Z</kbd> để lùi lại tối đa 10 cơ.
                           </li>
                           <li>
                             • <strong>Khóa màn hình (Focus Mode):</strong> Nhấn phím{' '}
@@ -3220,7 +3720,7 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
                 data-testid="billiards-screen-lock-btn"
@@ -3232,7 +3732,7 @@ export function MineralBilliardsStage({ className }: MineralBilliardsStageProps 
                 }
                 onClick={() => setIsScreenLocked((prev) => !prev)}
                 className={cn(
-                  'inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-xs font-semibold shadow-2xs transition-all active:scale-[0.98]',
+                  'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] font-semibold shadow-2xs transition-all duration-150 hover:-translate-y-[1px] active:scale-[0.98]',
                   isScreenLocked
                     ? 'border-[#9C7A4C] bg-[#1E332E] text-[#FAFBF9] shadow-[0_6px_18px_rgba(30,51,46,0.24)]'
                     : 'border-[#CFD9D5] bg-[#FAFBF9] text-[#1E332E] hover:border-[#9C7A4C] hover:bg-[#EDF2F0] dark:border-[#244335] dark:bg-[#12241C] dark:text-[#E6ECE7] dark:hover:border-[#D5B47A]',

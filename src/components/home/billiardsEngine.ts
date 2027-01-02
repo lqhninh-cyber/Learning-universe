@@ -60,6 +60,107 @@ export type BallGroup = 'solids' | 'stripes';
 export type GuidelineMode = 'full' | 'club' | 'pro';
 export type AiDifficulty = 'rookie' | 'club' | 'pro';
 export type BallInHandScope = 'full' | 'kitchen';
+export type ClothTheme = 'emerald' | 'tournament-blue' | 'burgundy' | 'slate';
+export type PracticeDrillId = 'standard-15' | 'endgame-8' | 'cut-position' | 'bank-kick';
+
+export interface ClothThemeSpec {
+  readonly id: ClothTheme;
+  readonly label: string;
+  readonly swatchHex: string;
+  readonly feltStops: readonly [string, string, string, string];
+  readonly cushionLit: readonly [string, string];
+  readonly cushionShade: readonly [string, string];
+  readonly noseEdgeRgba: string;
+  readonly fresnelRgb: string;
+}
+
+export const CLOTH_THEME_SPECS: Record<ClothTheme, ClothThemeSpec> = {
+  emerald: {
+    id: 'emerald',
+    label: 'Lục bảo',
+    swatchHex: '#23594A',
+    feltStops: ['#23594A', '#1C483C', '#163B31', '#112E26'],
+    cushionLit: ['#316E5D', '#193D33'],
+    cushionShade: ['#183B32', '#2C6455'],
+    noseEdgeRgba: 'rgba(154, 224, 198, 0.36)',
+    fresnelRgb: '64, 178, 138',
+  },
+  'tournament-blue': {
+    id: 'tournament-blue',
+    label: 'Lam WPA',
+    swatchHex: '#1F567C',
+    feltStops: ['#1F567C', '#184668', '#133753', '#0D293E'],
+    cushionLit: ['#2B6D98', '#163E5B'],
+    cushionShade: ['#153B56', '#256188'],
+    noseEdgeRgba: 'rgba(162, 220, 252, 0.38)',
+    fresnelRgb: '74, 172, 232',
+  },
+  burgundy: {
+    id: 'burgundy',
+    label: 'Đỏ Rượu',
+    swatchHex: '#682532',
+    feltStops: ['#682532', '#551D28', '#441620', '#330F17'],
+    cushionLit: ['#823141', '#4A1822'],
+    cushionShade: ['#461720', '#742B3A'],
+    noseEdgeRgba: 'rgba(244, 176, 188, 0.34)',
+    fresnelRgb: '208, 86, 108',
+  },
+  slate: {
+    id: 'slate',
+    label: 'Đá phiến',
+    swatchHex: '#34464C',
+    feltStops: ['#34464C', '#2A393E', '#212D32', '#172125'],
+    cushionLit: ['#435A61', '#233136'],
+    cushionShade: ['#212E33', '#3C5158'],
+    noseEdgeRgba: 'rgba(190, 218, 226, 0.34)',
+    fresnelRgb: '126, 168, 182',
+  },
+};
+
+export interface PracticeDrillSpec {
+  readonly id: PracticeDrillId;
+  readonly label: string;
+  readonly subtitle: string;
+  readonly targetBallCount: number;
+}
+
+export const PRACTICE_DRILL_SPECS: readonly PracticeDrillSpec[] = [
+  {
+    id: 'standard-15',
+    label: '15 Bi chuẩn',
+    subtitle: 'Xếp tam giác 15 bi tiêu chuẩn WPA',
+    targetBallCount: 15,
+  },
+  {
+    id: 'endgame-8',
+    label: 'Về đích Bi 8',
+    subtitle: 'Dọn 3 bi cuối & điều vị trí kết thúc Bi 8',
+    targetBallCount: 4,
+  },
+  {
+    id: 'cut-position',
+    label: 'Cắt góc & Điều bi',
+    subtitle: '5 góc cắt kinh điển luyện Stun 90° · Lăn 30° · Trô',
+    targetBallCount: 5,
+  },
+  {
+    id: 'bank-kick',
+    label: 'A-Băng & Bank',
+    subtitle: '4 thế bi phản xạ băng & giải snooker 1 băng',
+    targetBallCount: 4,
+  },
+];
+
+export interface TacticalHintPlan {
+  readonly targetAngle: number;
+  readonly recommendedPower: number;
+  readonly recommendedSpinX: number;
+  readonly recommendedSpinY: number;
+  readonly targetBallId: number | null;
+  readonly targetPocketId: number | null;
+  readonly isBankOrKick: boolean;
+  readonly summaryText: string;
+}
 
 export const POCKET_SINK_DURATION_SEC = 0.19;
 export const STRIKE_ANIM_DURATION_SEC = 0.07;
@@ -329,6 +430,7 @@ export interface TableSurfaceCache {
   height: number;
   dpr: number;
   isDarkTheme: boolean;
+  clothTheme: ClothTheme;
 }
 
 export interface AiTurnPlan {
@@ -397,6 +499,10 @@ export interface GhostBallRaycastResult {
   readonly cuePathPoints: readonly { readonly x: number; readonly y: number }[];
   readonly targetGuideLen: number;
   readonly targetedPocketId: number | null;
+  readonly cutAngleDeg: number | null;
+  readonly reboundHitBall: BilliardBall | null;
+  readonly reboundGhostX: number | null;
+  readonly reboundGhostY: number | null;
 }
 
 export interface BilliardsWorld {
@@ -406,7 +512,18 @@ export interface BilliardsWorld {
   guidelineMode: GuidelineMode;
   aiDifficulty: AiDifficulty;
   ruleSet: WpaRuleSet;
+  clothTheme: ClothTheme;
+  practiceDrill: PracticeDrillId;
   isSafetyActive: boolean;
+  hintHighlightSec: number;
+  hintBallId: number | null;
+  hintPocketId: number | null;
+  maxComboThisRack: number;
+  foulsP1ThisRack: number;
+  foulsP2ThisRack: number;
+  turnsP1ThisRack: number;
+  turnsP2ThisRack: number;
+  lastBreakSpeedKmh: number | null;
   balls: BilliardBall[];
   returnRailQueue: ReturnRailBall[];
   ripples: PocketRipple[];
@@ -831,6 +948,97 @@ export function buildOfficial15BallRack(metrics: TableMetrics): BilliardBall[] {
   return [cueBall, ...rackBalls];
 }
 
+/**
+ * Dựng bàn thế bi luyện tập chuyên đề (Practice Drills) cho chế độ Tập tự do:
+ * Giữ đủ 16 bản ghi bi (0..15) để tương thích hoàn toàn với engine, các bi không thuộc bài tập được đánh dấu `pocketed: true`.
+ */
+export function buildPracticeDrillRack(
+  metrics: TableMetrics,
+  drillId: PracticeDrillId,
+): BilliardBall[] {
+  const baseRack = buildOfficial15BallRack(metrics);
+  if (drillId === 'standard-15') {
+    return baseRack;
+  }
+
+  const { feltLeft, feltTop, feltWidth, feltHeight, centerY, ballRadius } = metrics;
+  const fx = (ratioX: number) =>
+    Math.max(
+      feltLeft + ballRadius * 1.8,
+      Math.min(feltLeft + feltWidth - ballRadius * 1.8, feltLeft + feltWidth * ratioX),
+    );
+  const fy = (ratioY: number) =>
+    Math.max(
+      feltTop + ballRadius * 1.8,
+      Math.min(feltTop + feltHeight - ballRadius * 1.8, feltTop + feltHeight * ratioY),
+    );
+
+  interface DrillPlacement {
+    readonly id: number;
+    readonly x: number;
+    readonly y: number;
+  }
+
+  let cuePos = { x: fx(0.24), y: centerY };
+  let placements: readonly DrillPlacement[] = [];
+
+  if (drillId === 'endgame-8') {
+    cuePos = { x: fx(0.28), y: fy(0.62) };
+    placements = [
+      { id: 1, x: fx(0.52), y: fy(0.76) },
+      { id: 3, x: fx(0.74), y: fy(0.3) },
+      { id: 6, x: fx(0.84), y: fy(0.72) },
+      { id: 8, x: fx(0.64), y: fy(0.5) },
+    ];
+  } else if (drillId === 'cut-position') {
+    cuePos = { x: fx(0.22), y: fy(0.5) };
+    placements = [
+      { id: 1, x: fx(0.46), y: fy(0.32) },
+      { id: 2, x: fx(0.68), y: fy(0.22) },
+      { id: 4, x: fx(0.68), y: fy(0.78) },
+      { id: 5, x: fx(0.85), y: fy(0.36) },
+      { id: 8, x: fx(0.85), y: fy(0.66) },
+    ];
+  } else if (drillId === 'bank-kick') {
+    cuePos = { x: fx(0.32), y: fy(0.72) };
+    placements = [
+      { id: 2, x: fx(0.5), y: fy(0.26) },
+      { id: 3, x: fx(0.66), y: fy(0.74) },
+      { id: 7, x: fx(0.78), y: fy(0.34) },
+      { id: 8, x: fx(0.5), y: fy(0.54) },
+    ];
+  }
+
+  const placeMap = new Map<number, DrillPlacement>(placements.map((p) => [p.id, p]));
+  const orderedById = [...baseRack].sort((a, b) => a.id - b.id);
+
+  for (const b of orderedById) {
+    b.vx = 0;
+    b.vy = 0;
+    b.sx = 0;
+    b.sy = 0;
+    b.omegaZ = 0;
+    b.sinking = false;
+    b.sinkProgress = 0;
+    if (b.id === 0) {
+      b.x = cuePos.x;
+      b.y = cuePos.y;
+      b.pocketed = false;
+    } else {
+      const slot = placeMap.get(b.id);
+      if (slot) {
+        b.x = slot.x;
+        b.y = slot.y;
+        b.pocketed = false;
+      } else {
+        b.pocketed = true;
+      }
+    }
+  }
+
+  return orderedById;
+}
+
 function rotateVectorByAxis(
   vx: number,
   vy: number,
@@ -930,7 +1138,18 @@ export function createBilliardsWorld(
     guidelineMode: 'full',
     aiDifficulty: 'club',
     ruleSet: 'club',
+    clothTheme: 'emerald',
+    practiceDrill: 'standard-15',
     isSafetyActive: false,
+    hintHighlightSec: 0,
+    hintBallId: null,
+    hintPocketId: null,
+    maxComboThisRack: 0,
+    foulsP1ThisRack: 0,
+    foulsP2ThisRack: 0,
+    turnsP1ThisRack: 0,
+    turnsP2ThisRack: 0,
+    lastBreakSpeedKmh: null,
     balls: buildOfficial15BallRack(metrics),
     returnRailQueue: [],
     ripples: Array.from({ length: 16 }, () => ({
@@ -1007,6 +1226,7 @@ export function createBilliardsWorld(
       height: 0,
       dpr: 1,
       isDarkTheme: false,
+      clothTheme: 'emerald',
     },
     aimAngle: 0,
     dragPullPower: 0,
@@ -1598,12 +1818,19 @@ export function computeGhostBallRaycast(
     }
   }
 
+  let cutAngleDeg: number | null = null;
+  let reboundHitBall: BilliardBall | null = null;
+  let reboundGhostX: number | null = null;
+  let reboundGhostY: number | null = null;
+
   if (hitBall) {
     const nxRaw = hitBall.x - ghostX;
     const nyRaw = hitBall.y - ghostY;
     const nLen = Math.hypot(nxRaw, nyRaw) || 1;
     const nx = nxRaw / nLen;
     const ny = nyRaw / nLen;
+    const cosCut = Math.max(-1, Math.min(1, launchDirX * nx + launchDirY * ny));
+    cutAngleDeg = Math.round((Math.acos(cosCut) * 180) / Math.PI);
 
     const simObj: RigidBallMotion = {
       x: hitBall.x,
@@ -1664,6 +1891,7 @@ export function computeGhostBallRaycast(
     cueCurveEndX = endPt.x;
     cueCurveEndY = endPt.y;
   } else {
+    // Dự báo phản xạ băng A-Băng (1-Cushion Kick Raycast) có tính sẵn Running / Reverse English (spinX)!
     applyCushionEnglishBounce(
       simCue,
       cushionNormalX,
@@ -1674,14 +1902,55 @@ export function computeGhostBallRaycast(
     const outSpd = Math.hypot(simCue.vx, simCue.vy) || 1;
     cueDeflectX = simCue.vx / outSpd;
     cueDeflectY = simCue.vy / outSpd;
-    cueCurveCtrlX = ghostX + cueDeflectX * (GHOST_CUE_VECTOR_LEN_PX * 0.5);
-    cueCurveCtrlY = ghostY + cueDeflectY * (GHOST_CUE_VECTOR_LEN_PX * 0.5);
-    cueCurveEndX = ghostX + cueDeflectX * GHOST_CUE_VECTOR_LEN_PX;
-    cueCurveEndY = ghostY + cueDeflectY * GHOST_CUE_VECTOR_LEN_PX;
-    cuePathPoints.push(
-      { x: cueCurveCtrlX, y: cueCurveCtrlY },
-      { x: cueCurveEndX, y: cueCurveEndY },
-    );
+
+    let maxReboundLen = 245;
+    if (cueDeflectX > 1e-5) {
+      const tx = (maxX - ghostX) / cueDeflectX;
+      if (tx > 2) maxReboundLen = Math.min(maxReboundLen, tx);
+    } else if (cueDeflectX < -1e-5) {
+      const tx = (minX - ghostX) / cueDeflectX;
+      if (tx > 2) maxReboundLen = Math.min(maxReboundLen, tx);
+    }
+    if (cueDeflectY > 1e-5) {
+      const ty = (maxY - ghostY) / cueDeflectY;
+      if (ty > 2) maxReboundLen = Math.min(maxReboundLen, ty);
+    } else if (cueDeflectY < -1e-5) {
+      const ty = (minY - ghostY) / cueDeflectY;
+      if (ty > 2) maxReboundLen = Math.min(maxReboundLen, ty);
+    }
+
+    for (const cand of balls) {
+      if (cand.id === 0 || cand.pocketed || cand.sinking) continue;
+      const ocX = cand.x - ghostX;
+      const ocY = cand.y - ghostY;
+      const proj = ocX * cueDeflectX + ocY * cueDeflectY;
+      if (proj <= 2 || proj >= maxReboundLen) continue;
+      const perpSq = ocX * ocX + ocY * ocY - proj * proj;
+      const radSq = twoR * twoR;
+      if (perpSq >= radSq) continue;
+      const dHit = proj - Math.sqrt(radSq - perpSq);
+      if (dHit > 2 && dHit < maxReboundLen) {
+        maxReboundLen = dHit;
+        reboundHitBall = cand;
+      }
+    }
+
+    cueCurveCtrlX = ghostX + cueDeflectX * (maxReboundLen * 0.5);
+    cueCurveCtrlY = ghostY + cueDeflectY * (maxReboundLen * 0.5);
+    cueCurveEndX = ghostX + cueDeflectX * maxReboundLen;
+    cueCurveEndY = ghostY + cueDeflectY * maxReboundLen;
+    if (reboundHitBall) {
+      reboundGhostX = cueCurveEndX;
+      reboundGhostY = cueCurveEndY;
+    }
+    const segCount = 8;
+    for (let i = 1; i <= segCount; i += 1) {
+      const frac = i / segCount;
+      cuePathPoints.push({
+        x: ghostX + cueDeflectX * (maxReboundLen * frac),
+        y: ghostY + cueDeflectY * (maxReboundLen * frac),
+      });
+    }
   }
 
   return {
@@ -1701,6 +1970,10 @@ export function computeGhostBallRaycast(
     cuePathPoints,
     targetGuideLen: computeObjectBallGuideLength(hitBall, targetDirX, targetDirY, balls, metrics),
     targetedPocketId: detectPocketTargetedByRay(hitBall, targetDirX, targetDirY, balls, metrics),
+    cutAngleDeg,
+    reboundHitBall,
+    reboundGhostX,
+    reboundGhostY,
   };
 }
 
@@ -1805,15 +2078,227 @@ export function hitTestCueStickBody(
   // Trục kéo cơ lùi về sau là (-dirX, -dirY)
   const alongCuePx = -(dx * dirX + dy * dirY);
   const perpDistPx = Math.abs(-dx * dirY + dy * dirX);
-  const cueLength = Math.max(250, Math.round(feltWidth * 0.52));
+  const cueLength = Math.max(195, Math.min(315, Math.round(feltWidth * 0.35)));
   const minStart = ballRadius * 1.15;
-  const maxEnd = ballRadius + 14 + cueLength + world.dragPullPower * 56;
+  const maxEnd = ballRadius + 14 + cueLength + world.dragPullPower * 48;
   const hitHalfWidth = Math.max(20, ballRadius * 1.55);
 
   return {
     hit: alongCuePx >= minStart && alongCuePx <= maxEnd && perpDistPx <= hitHalfWidth,
     alongCuePx,
     perpDistPx,
+  };
+}
+
+/**
+ * Cố vấn đường cơ chiến thuật không nhiễu (Tactical Shot Advisor) cho người chơi hiện tại:
+ * Tính toán góc ngắm bù sẵn CIT, lực đánh, độ xoáy né rơi bi cái và phương án A-Băng giải thế kẹt.
+ */
+export function computePlayerHintPlan(world: BilliardsWorld): TacticalHintPlan | null {
+  const cueBall = world.balls[0];
+  if (!cueBall || cueBall.pocketed || world.rackCleared) return null;
+  const { metrics, balls, currentPlayer } = world;
+
+  if (world.isBreakShot && world.practiceDrill === 'standard-15') {
+    const breakAngle = Math.atan2(
+      metrics.centerY - metrics.ballRadius * 0.1 - cueBall.y,
+      metrics.footSpotX - cueBall.x,
+    );
+    return {
+      targetAngle: breakAngle,
+      recommendedPower: 0.94,
+      recommendedSpinX: 0,
+      recommendedSpinY: -0.15,
+      targetBallId: 1,
+      targetPocketId: null,
+      isBankOrKick: false,
+      summaryText: 'PHÁ BI ĐỈNH TAM GIÁC · LỰC 94%',
+    };
+  }
+
+  const rawLegal = balls.filter((b) => isBallLegalTarget(world, b, currentPlayer));
+  const kitchenFiltered = world.mustShootOutOfKitchen
+    ? rawLegal.filter((b) => isBallKitchenExempted(world, b, currentPlayer))
+    : rawLegal;
+  const targets = kitchenFiltered.length > 0 ? kitchenFiltered : rawLegal;
+  if (targets.length === 0) return null;
+
+  let bestScore = -Infinity;
+  let bestAngle = world.aimAngle;
+  let bestPower = 0.54;
+  let bestSpinY = 0;
+  let bestBallId: number | null = null;
+  let bestPocketId: number | null = null;
+
+  for (const tBall of targets) {
+    for (const pocket of metrics.pockets) {
+      const toPX = pocket.x - tBall.x;
+      const toPY = pocket.y - tBall.y;
+      const distTP = Math.hypot(toPX, toPY) || 1;
+      const dirTPX = toPX / distTP;
+      const dirTPY = toPY / distTP;
+
+      const gx = tBall.x - dirTPX * metrics.ballRadius * 2;
+      const gy = tBall.y - dirTPY * metrics.ballRadius * 2;
+      if (
+        gx < metrics.feltLeft + metrics.ballRadius ||
+        gx > metrics.feltRight - metrics.ballRadius ||
+        gy < metrics.feltTop + metrics.ballRadius ||
+        gy > metrics.feltBottom - metrics.ballRadius
+      ) {
+        continue;
+      }
+
+      const cgX = gx - cueBall.x;
+      const cgY = gy - cueBall.y;
+      const distCG = Math.hypot(cgX, cgY) || 1;
+      const dirCGX = cgX / distCG;
+      const dirCGY = cgY / distCG;
+      const cutCos = dirCGX * dirTPX + dirCGY * dirTPY;
+      if (cutCos < 0.22) continue;
+
+      const cueClear = isSegmentClear(
+        cueBall.x,
+        cueBall.y,
+        gx,
+        gy,
+        balls,
+        0,
+        tBall.id,
+        metrics.ballRadius * 1.92,
+      );
+      const objClear = isSegmentClear(
+        tBall.x,
+        tBall.y,
+        pocket.x,
+        pocket.y,
+        balls,
+        0,
+        tBall.id,
+        metrics.ballRadius * 1.92,
+      );
+      if (!cueClear || !objClear) continue;
+
+      const cutCross = dirCGX * dirTPY - dirCGY * dirTPX;
+      const citCompRad = Math.max(-0.048, Math.min(0.048, cutCross * 0.041));
+      const angle = Math.atan2(dirCGY, dirCGX) + citCompRad;
+      const power = Math.max(
+        0.38,
+        Math.min(0.78, 0.32 + (distCG + distTP) / (metrics.feltWidth * 1.72)),
+      );
+
+      for (const candSpinY of [0, 0.56, -0.62] as const) {
+        const leave = simulateAiCueBallLeave(
+          cueBall.x,
+          cueBall.y,
+          gx,
+          gy,
+          tBall,
+          power,
+          candSpinY,
+          metrics,
+        );
+        const score =
+          1100 + cutCos * 440 - distTP * 0.45 - distCG * 0.28 - (leave.scratched ? 650 : 0);
+        if (score > bestScore) {
+          bestScore = score;
+          bestAngle = angle;
+          bestPower = power;
+          bestSpinY = candSpinY;
+          bestBallId = tBall.id;
+          bestPocketId = pocket.id;
+        }
+      }
+    }
+  }
+
+  if (bestBallId !== null && bestPocketId !== null) {
+    const spinNote = bestSpinY > 0.25 ? ' · CÙ LÊ' : bestSpinY < -0.25 ? ' · TRÔ' : ' · TÂM STUN';
+    return {
+      targetAngle: bestAngle,
+      recommendedPower: bestPower,
+      recommendedSpinX: 0,
+      recommendedSpinY: bestSpinY,
+      targetBallId: bestBallId,
+      targetPocketId: bestPocketId,
+      isBankOrKick: false,
+      summaryText: `GỢI Ý: BI #${bestBallId} → LỖ #${bestPocketId + 1} · LỰC ${Math.round(bestPower * 100)}%${spinNote}`,
+    };
+  }
+
+  // Nếu bị che kín toàn bộ đường ăn trực tiếp -> tìm đường A-Băng 1 băng giải vây chạm bi hợp lệ
+  const rPad = metrics.ballRadius;
+  const planes = [
+    { axis: 'y' as const, plane: metrics.feltTop + rPad },
+    { axis: 'y' as const, plane: metrics.feltBottom - rPad },
+    { axis: 'x' as const, plane: metrics.feltLeft + rPad },
+    { axis: 'x' as const, plane: metrics.feltRight - rPad },
+  ];
+  let bestKickDist = Infinity;
+  let kickBallId: number | null = null;
+  let kickAngle = world.aimAngle;
+
+  for (const tBall of targets) {
+    for (const c of planes) {
+      const refX = c.axis === 'x' ? 2 * c.plane - tBall.x : tBall.x;
+      const refY = c.axis === 'y' ? 2 * c.plane - tBall.y : tBall.y;
+      const dxR = refX - cueBall.x;
+      const dyR = refY - cueBall.y;
+      const tHit =
+        c.axis === 'x' && Math.abs(dxR) > 1e-4
+          ? (c.plane - cueBall.x) / dxR
+          : c.axis === 'y' && Math.abs(dyR) > 1e-4
+            ? (c.plane - cueBall.y) / dyR
+            : -1;
+      if (tHit <= 0.06 || tHit >= 0.94) continue;
+      const bx = cueBall.x + dxR * tHit;
+      const by = cueBall.y + dyR * tHit;
+      if (
+        bx < metrics.feltLeft + rPad ||
+        bx > metrics.feltRight - rPad ||
+        by < metrics.feltTop + rPad ||
+        by > metrics.feltBottom - rPad
+      ) {
+        continue;
+      }
+      if (
+        isSegmentClear(cueBall.x, cueBall.y, bx, by, balls, 0, tBall.id, rPad * 1.88) &&
+        isSegmentClear(bx, by, tBall.x, tBall.y, balls, 0, tBall.id, rPad * 1.88)
+      ) {
+        const d =
+          Math.hypot(bx - cueBall.x, by - cueBall.y) + Math.hypot(tBall.x - bx, tBall.y - by);
+        if (d < bestKickDist) {
+          bestKickDist = d;
+          kickBallId = tBall.id;
+          kickAngle = Math.atan2(by - cueBall.y, bx - cueBall.x);
+        }
+      }
+    }
+  }
+
+  if (kickBallId !== null) {
+    return {
+      targetAngle: kickAngle,
+      recommendedPower: 0.62,
+      recommendedSpinX: 0,
+      recommendedSpinY: 0,
+      targetBallId: kickBallId,
+      targetPocketId: null,
+      isBankOrKick: true,
+      summaryText: `GỢI Ý GIẢI SNOOKER: A-BĂNG 1 BĂNG CHẠM BI #${kickBallId} · LỰC 62%`,
+    };
+  }
+
+  const nearest = targets[0]!;
+  return {
+    targetAngle: Math.atan2(nearest.y - cueBall.y, nearest.x - cueBall.x),
+    recommendedPower: 0.48,
+    recommendedSpinX: 0,
+    recommendedSpinY: 0,
+    targetBallId: nearest.id,
+    targetPocketId: null,
+    isBankOrKick: false,
+    summaryText: `GỢI Ý AN TOÀN: CHẠM BI #${nearest.id} · LỰC 48%`,
   };
 }
 
@@ -2574,7 +3059,12 @@ function resolveTurnOutcome(world: BilliardsWorld): void {
   };
 
   if (world.gameMode === 'free') {
+    world.turnsP1ThisRack += 1;
+    if (world.combo > world.maxComboThisRack) {
+      world.maxComboThisRack = world.combo;
+    }
     if (world.scratchedThisTurn) {
+      world.foulsP1ThisRack += 1;
       world.ballInHand = true;
       world.ballInHandScope = 'full';
       world.mustShootOutOfKitchen = false;
@@ -2599,10 +3089,12 @@ function resolveTurnOutcome(world: BilliardsWorld): void {
     }
     const allCleared = world.balls.filter((b) => b.id >= 1).every((b) => b.pocketed);
     if (allCleared) {
+      const targetTotal =
+        PRACTICE_DRILL_SPECS.find((d) => d.id === world.practiceDrill)?.targetBallCount ?? 15;
       world.rackCleared = true;
       world.ballInHand = false;
       world.winner = 1;
-      world.winReason = `Hoàn thành bàn 15 bi · ${world.shots} cơ`;
+      world.winReason = `Hoàn thành bàn ${targetTotal} bi · ${world.shots} cơ`;
     }
     resetTurnTransient();
     return;
@@ -2610,6 +3102,9 @@ function resolveTurnOutcome(world: BilliardsWorld): void {
 
   // Luật 8-Ball đối kháng WPA (Bộ máy trọng tài thuần evaluateWpaShot)
   const shooter = world.currentPlayer;
+  if (world.combo > world.maxComboThisRack) {
+    world.maxComboThisRack = world.combo;
+  }
   const opponent: 1 | 2 = shooter === 1 ? 2 : 1;
   const shooterGroupBefore = getPlayerGroup(world, shooter);
   const opponentGroupBefore = getPlayerGroup(world, opponent);
@@ -2715,6 +3210,18 @@ function resolveTurnOutcome(world: BilliardsWorld): void {
     world.hoverPlaceValid = isCueBallPlacementValid(world, syncedPos.x, syncedPos.y);
   }
 
+  if (res.isFoul) {
+    if (shooter === 1) world.foulsP1ThisRack += 1;
+    else world.foulsP2ThisRack += 1;
+  }
+  if (!res.continuesTurn) {
+    if (shooter === 1) world.turnsP1ThisRack += 1;
+    else world.turnsP2ThisRack += 1;
+  } else if (res.winner !== null) {
+    if (shooter === 1) world.turnsP1ThisRack += 1;
+    else world.turnsP2ThisRack += 1;
+  }
+
   if (res.isFoul || !res.continuesTurn) {
     world.combo = 0;
   }
@@ -2757,6 +3264,13 @@ export function stepBilliardsPhysicsFrame(
 
   if (world.shakeRemainingSec > 0) {
     world.shakeRemainingSec = Math.max(0, world.shakeRemainingSec - dtSeconds);
+  }
+  if (world.hintHighlightSec > 0) {
+    world.hintHighlightSec = Math.max(0, world.hintHighlightSec - dtSeconds);
+    if (world.hintHighlightSec === 0) {
+      world.hintBallId = null;
+      world.hintPocketId = null;
+    }
   }
 
   // 1. Cập nhật Animation Gậy Lao Chạm Bi (70ms)
@@ -3407,6 +3921,7 @@ function drawSinglePoolBall3D(
   isInChute = false,
   alpha = 1,
   darkenFactor = 0,
+  fresnelRgb = '64, 178, 138',
 ): void {
   const { spec, fx, fy, fz, px, py, pz, rx, ry, rz } = ball;
 
@@ -3644,9 +4159,9 @@ function drawSinglePoolBall3D(
       ball.y + radius * 0.26,
       radius * 1.02,
     );
-    fresnelGrad.addColorStop(0, 'rgba(64, 178, 138, 0)');
-    fresnelGrad.addColorStop(0.84, 'rgba(64, 178, 138, 0.19)');
-    fresnelGrad.addColorStop(1, 'rgba(64, 178, 138, 0)');
+    fresnelGrad.addColorStop(0, `rgba(${fresnelRgb}, 0)`);
+    fresnelGrad.addColorStop(0.84, `rgba(${fresnelRgb}, 0.19)`);
+    fresnelGrad.addColorStop(1, `rgba(${fresnelRgb}, 0)`);
     ctx.fillStyle = fresnelGrad;
     ctx.fillRect(ball.x - radius, ball.y - radius, radius * 2, radius * 2);
   }
@@ -3780,8 +4295,10 @@ function bakeStaticTableSurface(
   metrics: TableMetrics,
   dpr: number,
   isDarkTheme: boolean,
+  clothTheme: ClothTheme,
   fallbackCtx: CanvasRenderingContext2D,
 ): TableSurfaceCache {
+  const clothPalette = CLOTH_THEME_SPECS[clothTheme] ?? CLOTH_THEME_SPECS.emerald;
   const {
     width,
     height,
@@ -4217,10 +4734,10 @@ function bakeStaticTableSurface(
     centerY,
     Math.hypot(feltWidth, feltHeight) * 0.62,
   );
-  feltGrad.addColorStop(0, '#23594A');
-  feltGrad.addColorStop(0.52, '#1C483C');
-  feltGrad.addColorStop(0.84, '#163B31');
-  feltGrad.addColorStop(1, '#112E26');
+  feltGrad.addColorStop(0, clothPalette.feltStops[0]);
+  feltGrad.addColorStop(0.52, clothPalette.feltStops[1]);
+  feltGrad.addColorStop(0.84, clothPalette.feltStops[2]);
+  feltGrad.addColorStop(1, clothPalette.feltStops[3]);
 
   ctx.fillStyle = feltGrad;
   ctx.fillRect(feltAreaLeft, feltAreaTop, feltAreaW, feltAreaH);
@@ -4426,18 +4943,18 @@ function bakeStaticTableSurface(
       trap.pts[2]![1],
     );
     if (trap.topLit) {
-      trapGrad.addColorStop(0, '#316E5D');
-      trapGrad.addColorStop(1, '#193D33');
+      trapGrad.addColorStop(0, clothPalette.cushionLit[0]);
+      trapGrad.addColorStop(1, clothPalette.cushionLit[1]);
     } else {
-      trapGrad.addColorStop(0, '#183B32');
-      trapGrad.addColorStop(1, '#2C6455');
+      trapGrad.addColorStop(0, clothPalette.cushionShade[0]);
+      trapGrad.addColorStop(1, clothPalette.cushionShade[1]);
     }
     ctx.fillStyle = trapGrad;
     ctx.fill();
     ctx.restore();
 
     // Đường sống mũi băng căng nỉ bắt sáng rõ nét
-    ctx.strokeStyle = 'rgba(154, 224, 198, 0.36)';
+    ctx.strokeStyle = clothPalette.noseEdgeRgba;
     ctx.lineWidth = 1.15;
     ctx.beginPath();
     ctx.moveTo(trap.lightEdge[0], trap.lightEdge[1]);
@@ -4556,6 +5073,7 @@ function bakeStaticTableSurface(
     height,
     dpr,
     isDarkTheme,
+    clothTheme,
   };
 }
 
@@ -4574,8 +5092,9 @@ function drawProTournamentCueStick(
 ): void {
   const { feltWidth, ballRadius } = world.metrics;
   const cueAngle = Math.atan2(-shotDirY, -shotDirX);
-  const cueLength = Math.max(255, Math.round(feltWidth * 0.53));
-  const cueScale = Math.max(1, Math.min(1.45, ballRadius / 13.5));
+  // Tỷ lệ chiếu phối cảnh 2.5D chuẩn góc nhìn từ trên cao (~35% mặt nỉ) giúp toàn thân & đế cơ hiển thị trọn vẹn
+  const cueLength = Math.max(195, Math.min(315, Math.round(feltWidth * 0.35)));
+  const cueScale = Math.max(1, Math.min(1.42, ballRadius / 13.5));
   const tipR = 2.15 * cueScale;
   const buttR = 5.4 * cueScale;
   const radiusAt = (distFromTip: number) => {
@@ -4792,7 +5311,7 @@ function renderActiveCueStickForWorld(
     const cueLatShift = world.spinX * ballRadius * 0.42;
     const cueOriginX = cueBall.x - dirY * cueLatShift;
     const cueOriginY = cueBall.y + dirX * cueLatShift;
-    const tipOffset = ballRadius + 7 + world.dragPullPower * 58;
+    const tipOffset = ballRadius + 6.5 + world.dragPullPower * 46;
     drawProTournamentCueStick(ctx, world, cueOriginX, cueOriginY, dirX, dirY, tipOffset);
     return true;
   }
@@ -4877,11 +5396,19 @@ export function renderBilliardsStageFrame(
     cache.width !== width ||
     cache.height !== height ||
     cache.dpr !== world.dpr ||
-    cache.isDarkTheme !== isDarkTheme
+    cache.isDarkTheme !== isDarkTheme ||
+    cache.clothTheme !== world.clothTheme
   ) {
-    world.staticTableCache = bakeStaticTableSurface(metrics, world.dpr, isDarkTheme, ctx);
+    world.staticTableCache = bakeStaticTableSurface(
+      metrics,
+      world.dpr,
+      isDarkTheme,
+      world.clothTheme,
+      ctx,
+    );
   }
 
+  const clothSpec = CLOTH_THEME_SPECS[world.clothTheme] ?? CLOTH_THEME_SPECS.emerald;
   const lightCenterX = feltLeft + feltWidth * 0.5;
   const lightCenterY = centerY;
 
@@ -5184,6 +5711,7 @@ export function renderBilliardsStageFrame(
         false,
         alpha,
         darken,
+        clothSpec.fresnelRgb,
       );
       ctx.restore();
     } else {
@@ -5196,8 +5724,41 @@ export function renderBilliardsStageFrame(
         false,
         alpha,
         darken,
+        clothSpec.fresnelRgb,
       );
     }
+  }
+
+  // Vòng sáng định vị gợi ý chiến thuật (Tactical Hint Beacon) quanh bi mục tiêu & lỗ gợi ý
+  if (world.hintHighlightSec > 0 && !world.shotInProgress && !world.rackCleared) {
+    const hintAlpha = Math.min(1, world.hintHighlightSec / 0.5) * 0.88;
+    ctx.save();
+    if (world.hintBallId !== null) {
+      const hBall = world.balls.find((b) => b.id === world.hintBallId && !b.pocketed);
+      if (hBall) {
+        ctx.beginPath();
+        ctx.arc(hBall.x, hBall.y, ballRadius + 5.5, 0, Math.PI * 2);
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = `rgba(243, 210, 122, ${hintAlpha.toFixed(3)})`;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+    if (world.hintPocketId !== null) {
+      const hPocket = metrics.pockets.find((p) => p.id === world.hintPocketId);
+      if (hPocket) {
+        const pR = hPocket.isCorner
+          ? metrics.cornerDropRadius * 1.12
+          : metrics.sideDropRadius * 1.12;
+        ctx.beginPath();
+        ctx.arc(hPocket.x, hPocket.y, pR + 5, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(243, 210, 122, ${hintAlpha.toFixed(3)})`;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
   }
 
   // 9. TIA NGẮM ĐA CẤP ĐỘ, VÒNG KHÓA MỤC TIÊU LỖ, CUNG ĐO LỰC TRỰC QUAN & GẬY CƠ PRO-TAPER
@@ -5349,8 +5910,23 @@ export function renderBilliardsStageFrame(
           ctx.stroke();
           ctx.setLineDash([]);
 
-          // Chấm tròn nhỏ báo vị trí hướng dừng dự kiến của bi cái ở chế độ Tia: Đầy đủ
-          if (!isClubGuide && maxPts >= 3) {
+          // Chấm tròn nhỏ báo vị trí hướng dừng dự kiến của bi cái ở chế độ Tia: Đầy đủ (hoặc vòng Bi Ảo phản xạ A-Băng!)
+          if (
+            !isClubGuide &&
+            raycast.hitBall === null &&
+            raycast.reboundHitBall !== null &&
+            raycast.reboundGhostX !== null &&
+            raycast.reboundGhostY !== null
+          ) {
+            const kickLegal = isBallLegalTarget(world, raycast.reboundHitBall, world.currentPlayer);
+            ctx.beginPath();
+            ctx.arc(raycast.reboundGhostX, raycast.reboundGhostY, ballRadius, 0, Math.PI * 2);
+            ctx.fillStyle = kickLegal ? 'rgba(243, 210, 122, 0.16)' : 'rgba(224, 82, 71, 0.2)';
+            ctx.fill();
+            ctx.strokeStyle = kickLegal ? '#F3D27A' : '#E05247';
+            ctx.lineWidth = 2.0;
+            ctx.stroke();
+          } else if (!isClubGuide && maxPts >= 3) {
             const lastCuePt = pathPts[maxPts - 1]!;
             ctx.beginPath();
             ctx.arc(lastCuePt.x, lastCuePt.y, 3.2, 0, Math.PI * 2);

@@ -6,9 +6,11 @@ import {
   applyEightOnBreakDecision,
   applyIllegalBreakDecision,
   buildOfficial15BallRack,
+  buildPracticeDrillRack,
   clampBreakCueBallPlacement,
   computeAiShotPlan,
   computeGhostBallRaycast,
+  computePlayerHintPlan,
   computeStereoPan,
   computeTableMetrics,
   createBilliardsWorld,
@@ -1263,6 +1265,69 @@ describe('Home Editorial Components & Scholarly Upgrades', () => {
         );
         expect(rayRes.hitBall).not.toBeNull();
         expect(rayRes.targetGuideLen).toBeGreaterThan(40);
+        expect(rayRes.cutAngleDeg).not.toBeNull();
+
+        // Kiểm chứng tia phản xạ A-Băng 1 băng (reboundHitBall) & Cố vấn đường cơ (computePlayerHintPlan) & Thế bi tập
+        const kickWorld = createBilliardsWorld(1200, 625, 'free');
+        for (const b of kickWorld.balls) {
+          if (b.id !== 0 && b.id !== 3) b.pocketed = true;
+        }
+        const kickCue = kickWorld.balls[0]!;
+        const kickObj = kickWorld.balls.find((b) => b.id === 3)!;
+        const topPlane = kickWorld.metrics.feltTop + kickWorld.metrics.ballRadius;
+        kickCue.x = kickWorld.metrics.feltLeft + 180;
+        kickCue.y = topPlane + 110;
+        kickObj.x = kickWorld.metrics.feltLeft + 380;
+        kickObj.y = topPlane + 110;
+        const bounceX = kickWorld.metrics.feltLeft + 280;
+        const kickAim = Math.atan2(topPlane - kickCue.y, bounceX - kickCue.x);
+        const kickRay = computeGhostBallRaycast(
+          kickCue,
+          Math.cos(kickAim),
+          Math.sin(kickAim),
+          0,
+          0,
+          kickWorld.balls,
+          kickWorld.metrics,
+          0.6,
+        );
+        expect(kickRay.hitBall).toBeNull();
+        expect(kickRay.reboundHitBall?.id).toBe(3);
+
+        kickWorld.isBreakShot = false;
+        const hintPlan = computePlayerHintPlan(kickWorld);
+        expect(hintPlan).not.toBeNull();
+        expect(hintPlan?.targetBallId).toBe(3);
+
+        const endgameRack = buildPracticeDrillRack(kickWorld.metrics, 'endgame-8');
+        expect(endgameRack.filter((b) => b.id >= 1 && !b.pocketed)).toHaveLength(4);
+
+        // Kiểm chứng Bảng tỷ số ván, Đổi 4 màu nỉ bàn, Telemetry góc cắt, Gợi ý cơ & 4 Thế bi luyện tập
+        expect(screen.getByTestId('billiards-series-score')).toHaveTextContent('0:0');
+        expect(screen.getByTestId('billiards-shot-telemetry')).toBeInTheDocument();
+
+        const clothBtn = screen.getByTestId('billiards-cloth-toggle');
+        expect(clothBtn).toHaveAttribute('data-cloth-theme', 'emerald');
+        fireEvent.click(clothBtn);
+        expect(clothBtn).toHaveAttribute('data-cloth-theme', 'tournament-blue');
+        fireEvent.click(clothBtn);
+        expect(clothBtn).toHaveAttribute('data-cloth-theme', 'burgundy');
+        fireEvent.click(clothBtn);
+        expect(clothBtn).toHaveAttribute('data-cloth-theme', 'slate');
+        fireEvent.click(clothBtn);
+        expect(clothBtn).toHaveAttribute('data-cloth-theme', 'emerald');
+
+        const hintBtn = screen.getByTestId('billiards-hint-btn');
+        fireEvent.click(hintBtn);
+        expect(screen.getByTestId('billiards-felt-toast')).toHaveTextContent(/PHÁ BI|GỢI Ý/i);
+
+        fireEvent.click(freeModeBtn);
+        const drillBtn = screen.getByTestId('billiards-drill-toggle');
+        expect(drillBtn).toHaveAttribute('data-drill-id', 'standard-15');
+        fireEvent.click(drillBtn);
+        expect(drillBtn).toHaveAttribute('data-drill-id', 'endgame-8');
+        expect(screen.getByTestId('billiards-free-progress')).toHaveTextContent('Đã ăn: 0 / 4');
+        fireEvent.click(vsAiBtn);
 
         const facingBall = { x: 0, y: 0, vx: -5, vy: 2, sx: -5, sy: 2, omegaZ: 0.5 };
         const facingImp = resolvePocketFacingImpact(facingBall, 1, 0, 1);
